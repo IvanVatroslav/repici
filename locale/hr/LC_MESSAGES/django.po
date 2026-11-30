@@ -433,8 +433,11 @@ msgid "Add at least one photo."
 msgstr "Dodaj barem jednu fotografiju."
 
 #, python-format
-msgid "You can add at most %(n)d photos."
-msgstr "Možeš dodati najviše %(n)d fotografija."
+msgid "You can add at most %(n)d photo."
+msgid_plural "You can add at most %(n)d photos."
+msgstr[0] "Možeš dodati najviše %(n)d fotografiju."
+msgstr[1] "Možeš dodati najviše %(n)d fotografije."
+msgstr[2] "Možeš dodati najviše %(n)d fotografija."
 
 msgid "Colours"
 msgstr "Boje"

@@ -6,6 +6,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext
 
 from .geo import make_point
 from .images import ACCEPT_ATTR, ProcessedPhoto, process_upload
@@ -88,7 +89,12 @@ def process_uploads(files, max_count: int) -> list[ProcessedPhoto]:
     if not files:
         raise ValidationError(_("Add at least one photo."))
     if len(files) > max_count:
-        raise ValidationError(_("You can add at most %(n)d photos.") % {"n": max_count})
+        raise ValidationError(
+            ngettext(
+                "You can add at most %(n)d photo.", "You can add at most %(n)d photos.", max_count
+            )
+            % {"n": max_count}
+        )
     errors, processed, seen = [], [], set()
     for upload in files:
         try:
