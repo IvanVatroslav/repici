@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django.contrib.gis",
     "django.contrib.postgres",
+    "core",
     "jobs",
     "reports",
     "contacts",
@@ -163,7 +164,10 @@ X_FRAME_OPTIONS = "DENY"
 NUM_PROXIES = env_int("NUM_PROXIES", 0)
 
 # --- Product settings -------------------------------------------------------
-REPORT_EXPIRY_DAYS = env_int("REPORT_EXPIRY_DAYS", 60)
+# Days a report stays active. Fractions are allowed (0.0003 is about 26 s), so
+# a test or staging instance can exercise expiry without waiting for days.
+_expiry_days = env_float("REPORT_EXPIRY_DAYS", 60)
+REPORT_EXPIRY_DAYS = int(_expiry_days) if _expiry_days.is_integer() else _expiry_days
 REPORT_MAX_PHOTOS = env_int("REPORT_MAX_PHOTOS", 6)
 PHOTO_MAX_BYTES = env_int("PHOTO_MAX_BYTES", 10 * 1024 * 1024)
 PHOTO_MIN_SIDE = env_int("PHOTO_MIN_SIDE", 400)
