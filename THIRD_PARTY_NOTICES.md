@@ -1,0 +1,40 @@
+# Third-party notices
+
+## Code adapted from other projects
+
+None. No source code was copied or adapted from other repositories.
+
+Some ideas were reimplemented independently, in our own words and code:
+
+- Anonymous ownership cookie with the owner marker kept out of public
+  output: idea from Cstrp/LostPets (MIT). See `reports/ownership.py`.
+- Privacy by construction (contact data unreachable from report code): idea
+  from j0yen/homeward (MIT OR Apache-2.0). See `contacts/models.py`,
+  `reports/public.py`.
+- Lost / found / spotted types, a canonical match-pair table and the need for
+  permanent ("sticky") dismissals: ideas from the review of
+  the-dot-squad/unlostpaws (AGPL-3.0). No code from that project was used.
+
+If code is ever adapted from j0yen/homeward or Cstrp/LostPets, add an
+attribution comment at the top of the adapted code and an entry here with the
+source path, commit and license text. Do not copy code from AGPL projects or
+from repositories without a license.
+
+## Bundled assets
+
+### Leaflet 1.9.4 (`static/vendor/leaflet/`)
+
+BSD 2-Clause License. Copyright (c) 2010-2023, Volodymyr Agafonkin;
+Copyright (c) 2010-2011, CloudMade. Full text: `static/vendor/leaflet/LICENSE`.
+
+## Python dependencies (installed, not bundled)
+
+Django (BSD-3-Clause), psycopg (LGPL-3.0), pgvector-python (MIT),
+dj-database-url (BSD-2-Clause), Pillow (MIT-CMU), django-storages
+(BSD-3-Clause), boto3 / botocore (Apache-2.0), WhiteNoise (MIT), gunicorn
+(MIT). Dev: pytest (MIT), pytest-django (BSD-3-Clause), ruff (MIT).
+
+## Data
+
+Map tiles: © OpenStreetMap contributors, ODbL. Attribution is shown on every
+map (`MAP_TILE_ATTRIBUTION`).
