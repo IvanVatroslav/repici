@@ -1,0 +1,175 @@
+"""Moderation of conversations. Staff can read message bodies (the privacy
+page says so) and see both participants' addresses, for abuse handling."""
+
+from django import forms
+from django.contrib import admin, messages
+from django.utils.translation import gettext_lazy as _
+
+from . import services
+from .models import BlockedEmail, ClosedBy, Conversation, Message, Participant, email_hash
+
+
+class ParticipantInline(admin.TabularInline):
+    model = Participant
+    extra = 0
+    can_delete = False
+    fields = ("role", "address_display", "first_name", "verified", "last_seen_at", "created_at")
+    readonly_fields = fields
+
+    @admin.display(description=_("Email"))
+    def address_display(self, obj):
+        return obj.address or "-"
+
+    @admin.display(description=_("Verified"), boolean=True)
+    def verified(self, obj):
+        return obj.is_verified
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+class MessageInline(admin.TabularInline):
+    model = Message
+    extra = 0
+    can_delete = False
+    fields = ("created_at", "author_role", "body", "risk_categories", "via_contact_form")
+    readonly_fields = fields
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(Conversation)
+class ConversationAdmin(admin.ModelAdmin):
+    list_display = (
+        "public_id",
+        "report",
+        "status",
+        "is_flagged",
+        "has_risky",
+        "message_count",
+        "created_at",
+        "last_message_at",
+    )
+    list_filter = ("is_flagged", "status", "has_risky", "closed_by", "created_at")
+    search_fields = (
+        "public_id",
+        "report__public_id",
+        "messages__body",
+        "participants__email",
+        "flag_reason",
+    )
+    readonly_fields = (
+        "public_id",
+        "report",
+        "sender_key",
+        "status",
+        "closed_at",
+        "closed_by",
+        "report_gone_at",
+        "flagged_at",
+        "flagged_by",
+        "flag_reason",
+        "has_risky",
+        "created_at",
+        "last_message_at",
+    )
+    fields = ("is_flagged", *readonly_fields)
+    inlines = [ParticipantInline, MessageInline]
+    actions = ["close_conversations", "block_senders", "clear_flags"]
+    date_hierarchy = "created_at"
+    list_per_page = 50
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("report").distinct()
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.display(description=_("Messages"))
+    def message_count(self, obj):
+        return obj.messages.count()
+
+    @admin.action(description=_("Close selected conversations"))
+    def close_conversations(self, request, queryset):
+        for conversation in queryset:
+            conversation.close(ClosedBy.ADMIN)
+        self.message_user(request, _("Conversations closed."), messages.SUCCESS)
+
+    @admin.action(description=_("Block the sender and close the conversation"))
+    def block_senders(self, request, queryset):
+        for conversation in queryset:
+            services.block_sender(conversation, note=f"admin: {request.user}")
+        self.message_user(request, _("Senders blocked and conversations closed."), messages.SUCCESS)
+
+    @admin.action(description=_("Clear the reported flag"))
+    def clear_flags(self, request, queryset):
+        queryset.update(is_flagged=False)
+
+
+@admin.register(Message)
+class MessageAdmin(admin.ModelAdmin):
+    list_display = ("id", "conversation", "author_role", "short_body", "is_risky", "created_at")
+    list_filter = ("is_risky", "author_role", "via_contact_form", "created_at")
+    search_fields = ("body", "conversation__public_id")
+    readonly_fields = [
+        "conversation",
+        "author_role",
+        "body",
+        "risk_categories",
+        "is_risky",
+        "via_contact_form",
+        "created_at",
+    ]
+    list_select_related = ("conversation",)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    @admin.display(description=_("Message"))
+    def short_body(self, obj):
+        return obj.body[:80]
+
+
+class BlockedEmailForm(forms.ModelForm):
+    email = forms.EmailField(
+        label=_("Email address"),
+        required=False,
+        help_text=_("Only a hash of the normalised address is stored."),
+    )
+
+    class Meta:
+        model = BlockedEmail
+        fields = ("email", "note")
+
+    def clean(self):
+        cleaned = super().clean()
+        if not self.instance.pk and not cleaned.get("email"):
+            self.add_error("email", _("Enter the address to block."))
+        if cleaned.get("email"):
+            digest = email_hash(cleaned["email"])
+            if BlockedEmail.objects.filter(email_hash=digest).exclude(pk=self.instance.pk).exists():
+                self.add_error("email", _("This address is already blocked."))
+            self.instance.email_hash = digest
+        return cleaned
+
+
+@admin.register(BlockedEmail)
+class BlockedEmailAdmin(admin.ModelAdmin):
+    form = BlockedEmailForm
+    list_display = ("short_hash", "note", "created_at")
+    search_fields = ("note", "email_hash")
+    readonly_fields = ("email_hash", "created_at")
+
+    def get_search_results(self, request, queryset, search_term):
+        # Searching for an address finds its hash.
+        if "@" in search_term:
+            return queryset.filter(email_hash=email_hash(search_term)), False
+        return super().get_search_results(request, queryset, search_term)
+
+    @admin.display(description=_("Hash"))
+    def short_hash(self, obj):
+        return f"{obj.email_hash[:16]}…"
