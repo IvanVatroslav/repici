@@ -2,6 +2,7 @@
 
 import logging
 
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import get_language
@@ -12,9 +13,101 @@ from jobs.queue import enqueue
 
 from .forms import ReportCreateForm
 from .geo import make_point
+from .images import ProcessedPhoto
 from .models import Photo, Report, photo_upload_path
 
 logger = logging.getLogger(__name__)
+
+
+class PhotoRuleError(Exception):
+    """A photo change that would break a rule (limit, last photo, wrong report)."""
+
+
+def _store_photo(
+    report: Report, processed: ProcessedPhoto, position: int, saved_files: list[str]
+) -> Photo:
+    image_name = save_bytes(photo_upload_path(report.public_id), processed.image_bytes)
+    saved_files.append(image_name)
+    thumb_name = save_bytes(photo_upload_path(report.public_id, "_t"), processed.thumb_bytes)
+    saved_files.append(thumb_name)
+    return Photo.objects.create(
+        report=report,
+        image=image_name,
+        thumbnail=thumb_name,
+        width=processed.width,
+        height=processed.height,
+        position=position,
+        sha256=processed.sha256,
+        phash=processed.phash,
+        exif_location=make_point(*processed.gps) if processed.gps else None,
+    )
+
+
+def _renumber(report: Report, ordered_ids: list[int]) -> None:
+    """Give photos positions 0..n-1 in the given order.
+
+    Two passes, because (report, position) is unique and Postgres checks the
+    constraint row by row.
+    """
+    offset = 1000
+    for i, pk in enumerate(ordered_ids):
+        Photo.objects.filter(pk=pk, report=report).update(position=offset + i)
+    for i, pk in enumerate(ordered_ids):
+        Photo.objects.filter(pk=pk, report=report).update(position=i)
+
+
+def _locked_photo_ids(report: Report) -> list[int]:
+    # Lock the report row so two concurrent edits cannot both pass the limits.
+    Report.objects.select_for_update().filter(pk=report.pk).first()
+    return list(report.photos.order_by("position", "id").values_list("pk", flat=True))
+
+
+def add_photos(report: Report, processed: list[ProcessedPhoto]) -> tuple[int, int]:
+    """Append photos after the existing ones. Returns (added, skipped duplicates)."""
+    saved_files: list[str] = []
+    try:
+        with transaction.atomic():
+            ids = _locked_photo_ids(report)
+            known = set(report.photos.values_list("sha256", flat=True))
+            fresh = []
+            for photo in processed:
+                if photo.sha256 not in known:
+                    known.add(photo.sha256)
+                    fresh.append(photo)
+            if len(ids) + len(fresh) > settings.REPORT_MAX_PHOTOS:
+                raise PhotoRuleError("too many photos")
+            for offset, photo in enumerate(fresh):
+                _store_photo(report, photo, len(ids) + offset, saved_files)
+    except Exception:
+        for name in saved_files:
+            delete_quietly(name)
+        raise
+    return len(fresh), len(processed) - len(fresh)
+
+
+def remove_photo(report: Report, photo_id: int) -> None:
+    """Delete one photo and its files. The last remaining photo cannot be removed."""
+    with transaction.atomic():
+        ids = _locked_photo_ids(report)
+        if photo_id not in ids:
+            raise PhotoRuleError("not a photo of this report")
+        if len(ids) <= 1:
+            raise PhotoRuleError("last photo")
+        photo = Photo.objects.get(pk=photo_id)
+        names = [photo.image.name, photo.thumbnail.name]
+        photo.delete()
+        _renumber(report, [pk for pk in ids if pk != photo_id])
+        # Files go only once the database change is committed.
+        transaction.on_commit(lambda: [delete_quietly(n) for n in names])
+
+
+def make_cover(report: Report, photo_id: int) -> None:
+    """Move a photo to the first position, keeping the others in order."""
+    with transaction.atomic():
+        ids = _locked_photo_ids(report)
+        if photo_id not in ids:
+            raise PhotoRuleError("not a photo of this report")
+        _renumber(report, [photo_id] + [pk for pk in ids if pk != photo_id])
 
 
 def create_report(form: ReportCreateForm) -> Report:
@@ -30,23 +123,7 @@ def create_report(form: ReportCreateForm) -> Report:
             report.save()
 
             for position, processed in enumerate(form.processed_photos):
-                image_name = save_bytes(photo_upload_path(report.public_id), processed.image_bytes)
-                saved_files.append(image_name)
-                thumb_name = save_bytes(
-                    photo_upload_path(report.public_id, "_t"), processed.thumb_bytes
-                )
-                saved_files.append(thumb_name)
-                Photo.objects.create(
-                    report=report,
-                    image=image_name,
-                    thumbnail=thumb_name,
-                    width=processed.width,
-                    height=processed.height,
-                    position=position,
-                    sha256=processed.sha256,
-                    phash=processed.phash,
-                    exif_location=make_point(*processed.gps) if processed.gps else None,
-                )
+                _store_photo(report, processed, position, saved_files)
 
             now = timezone.now()
             PosterContact.objects.create(

@@ -9,6 +9,7 @@ app_name = "reports"
 owner_patterns = [
     path("", views_owner.manage, name="manage"),
     path("uredi/", views_owner.edit, name="edit"),
+    path("uredi/fotografije/", views_owner.photos, name="photos"),
     path("rijeseno/", views_owner.resolve, name="resolve"),
     path("produlji/", views_owner.extend, name="extend"),
     path("obrisi/", views_owner.delete, name="delete"),

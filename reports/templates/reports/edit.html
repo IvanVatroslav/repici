@@ -4,6 +4,43 @@
 {% block content %}
 <h1>{% translate "Edit the report" %}</h1>
 <p><a href="{{ urls.manage }}">{% translate "Back" %}</a></p>
+<section class="form-section report-form" id="photos" aria-labelledby="photos-title">
+  <h2 id="photos-title">{% translate "Photos" %}</h2>
+  <p class="help">{% blocktranslate count n=max_photos %}A report can have up to {{ n }} photo. The first one is shown in lists and on the map.{% plural %}A report can have up to {{ n }} photos. The first one is shown in lists and on the map.{% endblocktranslate %}</p>
+  <ul class="photo-manage">
+    {% for photo in photos %}
+    <li>
+      <img src="{{ photo.thumbnail.url }}" alt="{% blocktranslate with n=forloop.counter %}Photo {{ n }}{% endblocktranslate %}" width="160" height="160">
+      {% if forloop.first %}<p class="badge">{% translate "Shown first" %}</p>{% else %}
+      <form method="post" action="{{ urls.photos }}">{% csrf_token %}<input type="hidden" name="action" value="cover"><input type="hidden" name="photo" value="{{ photo.pk }}">
+        <button type="submit" class="button button-secondary">{% translate "Show first" %}</button></form>
+      {% endif %}
+      {% if photos|length > 1 %}
+      <form method="post" action="{{ urls.photos }}">{% csrf_token %}<input type="hidden" name="action" value="remove"><input type="hidden" name="photo" value="{{ photo.pk }}">
+        <button type="submit" class="button button-danger">{% translate "Remove" %}</button></form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% if photos|length == 1 %}<p class="help">{% translate "The report needs at least one photo, so the last one cannot be removed." %}</p>{% endif %}
+  {% if free_slots > 0 %}
+  <form method="post" action="{{ urls.photos }}" enctype="multipart/form-data" novalidate>{% csrf_token %}
+    <input type="hidden" name="action" value="add">
+    <div class="field{% if photo_form.photos.errors %} has-error{% endif %}">
+      <label for="id_add_photos">{% blocktranslate count n=free_slots %}Add a photo (you can add {{ n }} more){% plural %}Add photos (you can add {{ n }} more){% endblocktranslate %}</label>
+      <p class="help" id="add_photos_help">{% blocktranslate %}JPEG, PNG, WebP or HEIC (iPhone), up to {{ max_mb }} MB each, at least {{ min_side }} pixels on each side. Clear photos of the whole animal help most. If you can, crop out people and house numbers.{% endblocktranslate %}</p>
+      <input type="file" name="photos" id="id_add_photos" accept="{{ photo_accept }}" multiple aria-describedby="add_photos_help" data-max="{{ free_slots }}">
+      <p class="help" id="photo-count" aria-live="polite" data-selected="{% translate 'Photos selected: {n}' %}" data-too-many="{% translate 'Too many photos. You can add at most {n}.' %}"></p>
+      <div class="previews" id="photo-previews"></div>
+      {% if photo_form.photos.errors %}<div class="errors" role="alert">{{ photo_form.photos.errors }}</div>{% endif %}
+    </div>
+    <p><button type="submit" class="button button-primary">{% translate "Upload photos" %}</button></p>
+  </form>
+  {% else %}
+  <p class="help">{% translate "To add another photo, remove one first." %}</p>
+  {% endif %}
+</section>
+
 {% if form.non_field_errors %}<div class="errors errors-box" role="alert">{{ form.non_field_errors }}</div>{% endif %}
 <form method="post" class="report-form" novalidate>
   {% csrf_token %}
@@ -30,4 +67,5 @@
 {{ map_config|json_script:"map-config" }}
 <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
 <script src="{% static 'js/location-picker.js' %}"></script>
+<script src="{% static 'js/photo-input.js' %}"></script>
 {% endblock %}

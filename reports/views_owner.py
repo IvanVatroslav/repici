@@ -16,8 +16,9 @@ from core import ratelimit
 from core.net import client_ip
 from jobs.queue import enqueue
 
-from . import ownership
-from .forms import LinkRequestForm, ReportDetailsForm
+from . import ownership, services
+from .forms import LinkRequestForm, PhotoAddForm, ReportDetailsForm
+from .images import ACCEPT_ATTR
 from .models import Report, Status
 
 
@@ -55,7 +56,7 @@ def _ctx(request, report, **extra):
         "token": token,
         "urls": {
             name: ownership.owner_url(name, report.public_id, token)
-            for name in ("manage", "edit", "resolve", "extend", "delete")
+            for name in ("manage", "edit", "photos", "resolve", "extend", "delete")
         },
     }
     ctx.update(extra)
@@ -94,12 +95,87 @@ def edit(request, report):
     else:
         form = ReportDetailsForm(instance=report, report_type=report.report_type)
         status = 200
+    return _render_edit(request, report, form=form, status=status)
+
+
+def _render_edit(request, report, *, form=None, photo_form=None, status=200):
+    photos = list(report.photos.all())
+    if form is None:
+        form = ReportDetailsForm(instance=report, report_type=report.report_type)
+    if photo_form is None:
+        photo_form = PhotoAddForm(free_slots=settings.REPORT_MAX_PHOTOS - len(photos))
     return render(
         request,
         "reports/edit.html",
-        _ctx(request, report, form=form, map_config=map_config()),
+        _ctx(
+            request,
+            report,
+            form=form,
+            photo_form=photo_form,
+            photos=photos,
+            max_photos=settings.REPORT_MAX_PHOTOS,
+            free_slots=settings.REPORT_MAX_PHOTOS - len(photos),
+            max_mb=settings.PHOTO_MAX_BYTES // (1024 * 1024),
+            min_side=settings.PHOTO_MIN_SIDE,
+            photo_accept=ACCEPT_ATTR,
+            map_config=map_config(),
+        ),
         status=status,
     )
+
+
+def _photo_id(request) -> int | None:
+    try:
+        return int(request.POST.get("photo", ""))
+    except ValueError:
+        return None
+
+
+@require_POST
+@owner_required
+def photos(request, report):
+    """Add photos, remove one, or make one the cover. Posted from the edit page."""
+    back = ownership.owner_url("edit", report.public_id, request.owner_token) + "#photos"
+    action = request.POST.get("action")
+    if action == "add":
+        count = report.photos.count()
+        form = PhotoAddForm(
+            request.POST, request.FILES, free_slots=settings.REPORT_MAX_PHOTOS - count
+        )
+        if not form.is_valid():
+            return _render_edit(request, report, photo_form=form, status=400)
+        try:
+            added, skipped = services.add_photos(report, form.processed_photos)
+        except services.PhotoRuleError:
+            messages.error(
+                request,
+                _("A report can have at most %(n)d photos.") % {"n": settings.REPORT_MAX_PHOTOS},
+            )
+            return redirect(back)
+        if added:
+            messages.success(request, _("Photos added."))
+        if skipped:
+            messages.info(request, _("Photos that were already in the report were skipped."))
+        return redirect(back)
+
+    photo_id = _photo_id(request)
+    if action == "remove" and photo_id is not None:
+        try:
+            services.remove_photo(report, photo_id)
+        except services.PhotoRuleError:
+            messages.error(request, _("The report needs at least one photo."))
+        else:
+            messages.success(request, _("Photo removed."))
+        return redirect(back)
+    if action == "cover" and photo_id is not None:
+        try:
+            services.make_cover(report, photo_id)
+        except services.PhotoRuleError:
+            pass
+        else:
+            messages.success(request, _("This photo is now shown first."))
+        return redirect(back)
+    return redirect(back)
 
 
 @require_POST

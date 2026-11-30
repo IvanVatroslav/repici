@@ -148,6 +148,7 @@ input[type="file"] { width: 100%; min-height: var(--tap); padding: .5rem 0; font
 .messages { margin: .5rem 0 1rem; }
 .message, .notice { padding: .75rem 1rem; border-radius: var(--radius); background: #eef2f8; border: 1px solid #c6d3e6; }
 .message-success, .notice-good { background: #eaf5ee; border-color: #b9dcc5; }
+.message-error, .notice-warn { background: #fff5f4; border-color: #e9b4ae; }
 .empty { padding: 1.5rem; text-align: center; background: var(--card); border: 1px dashed var(--border); border-radius: var(--radius); }
 .actions { list-style: none; padding: 0; display: grid; gap: .75rem; max-width: 30rem; }
 .actions .button { width: 100%; }
@@ -157,3 +158,10 @@ input[type="file"] { width: 100%; min-height: var(--tap); padding: .5rem 0; font
   .entry-choices { grid-template-columns: repeat(3, 1fr); }
   .button-large { width: auto; }
 }
+
+/* Photo management on the edit page */
+.photo-manage { list-style: none; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
+.photo-manage li { display: grid; gap: .4rem; align-content: start; }
+.photo-manage img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+.photo-manage .button { width: 100%; }
+.photo-manage .badge { justify-self: start; margin: 0; }

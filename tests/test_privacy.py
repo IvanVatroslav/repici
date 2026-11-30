@@ -41,7 +41,7 @@ PUBLIC_URL_NAMES = {
     "link_request",
     "link_request_done",
 }
-OWNER_URL_NAMES = {"manage", "edit", "resolve", "extend", "delete"}
+OWNER_URL_NAMES = {"manage", "edit", "photos", "resolve", "extend", "delete"}
 
 
 def _url_names(resolver, prefix=""):

@@ -83,6 +83,28 @@ MODEL_FIELDS = [
 UNKNOWN_DEFAULT_FIELDS = ("sex", "coat_pattern", "size", "age_band")
 
 
+def process_uploads(files, max_count: int) -> list[ProcessedPhoto]:
+    """Validate and process uploaded photos; duplicates in one upload are dropped."""
+    if not files:
+        raise ValidationError(_("Add at least one photo."))
+    if len(files) > max_count:
+        raise ValidationError(_("You can add at most %(n)d photos.") % {"n": max_count})
+    errors, processed, seen = [], [], set()
+    for upload in files:
+        try:
+            photo = process_upload(upload)
+        except ValidationError as exc:
+            errors.extend(exc.messages)
+            continue
+        if photo.sha256 in seen:
+            continue  # the same file picked twice
+        seen.add(photo.sha256)
+        processed.append(photo)
+    if errors:
+        raise ValidationError(errors)
+    return processed
+
+
 class MultipleFileInput(forms.ClearableFileInput):
     allow_multiple_selected = True
 
@@ -312,25 +334,7 @@ class ReportCreateForm(ReportDetailsForm):
 
     def clean_photos(self):
         files = self.cleaned_data.get("photos") or []
-        max_photos = settings.REPORT_MAX_PHOTOS
-        if not files:
-            raise ValidationError(_("Add at least one photo."))
-        if len(files) > max_photos:
-            raise ValidationError(_("You can add at most %(n)d photos.") % {"n": max_photos})
-        errors, processed, seen = [], [], set()
-        for upload in files:
-            try:
-                photo = process_upload(upload)
-            except ValidationError as exc:
-                errors.extend(exc.messages)
-                continue
-            if photo.sha256 in seen:
-                continue  # the same file picked twice
-            seen.add(photo.sha256)
-            processed.append(photo)
-        if errors:
-            raise ValidationError(errors)
-        self.processed_photos = processed
+        self.processed_photos = process_uploads(files, settings.REPORT_MAX_PHOTOS)
         return files
 
     def _fallback_location(self):
@@ -343,6 +347,31 @@ class ReportCreateForm(ReportDetailsForm):
     @property
     def is_honeypot_hit(self) -> bool:
         return any(e.code == "honeypot" for e in self.errors.as_data().get("website", []))
+
+
+class PhotoAddForm(forms.Form):
+    """Add photos to an existing report, up to the overall limit."""
+
+    photos = MultipleFileField(
+        label=_("Add photos"),
+        required=False,
+        widget=MultipleFileInput(attrs={"accept": ACCEPT_ATTR}),
+    )
+
+    def __init__(self, *args, free_slots: int, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.free_slots = free_slots
+        self.processed_photos: list[ProcessedPhoto] = []
+
+    def clean_photos(self):
+        files = self.cleaned_data.get("photos") or []
+        if self.free_slots <= 0:
+            raise ValidationError(
+                _("This report already has %(n)d photos, the most allowed. Remove one first.")
+                % {"n": settings.REPORT_MAX_PHOTOS}
+            )
+        self.processed_photos = process_uploads(files, self.free_slots)
+        return files
 
 
 class LinkRequestForm(forms.Form):
