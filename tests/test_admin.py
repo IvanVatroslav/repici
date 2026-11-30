@@ -49,3 +49,16 @@ def test_hide_action(admin_client, created_report):
         {"action": "unhide_reports", "_selected_action": [report.pk]},
     )
     assert Report.objects.get(pk=report.pk).status == "active"
+
+
+def test_admin_delete_removes_files(admin_client, created_report):
+    report, _client, _link = created_report
+    photo = report.photos.get()
+    storage, name = photo.image.storage, photo.image.name
+    response = admin_client.post(
+        "/admin/reports/report/",
+        {"action": "delete_selected", "_selected_action": [report.pk], "post": "yes"},
+    )
+    assert response.status_code == 302
+    assert not Report.objects.exists()
+    assert not storage.exists(name)

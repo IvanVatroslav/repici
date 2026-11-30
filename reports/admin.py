@@ -19,7 +19,9 @@ def _thumb(photo, size=80):
 class PhotoInline(admin.TabularInline):
     model = Photo
     extra = 0
-    can_delete = True
+    # Photos are removed together with their report (see delete_model below),
+    # so storage files are never orphaned by deleting a single row here.
+    can_delete = False
     fields = ("preview", "position", "width", "height", "phash", "sha256", "embedding_model")
     readonly_fields = fields
 
@@ -62,6 +64,13 @@ class ReportAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related("photos")
+
+    def delete_model(self, request, obj):
+        obj.delete_with_files()
+
+    def delete_queryset(self, request, queryset):
+        for report in queryset:
+            report.delete_with_files()
 
     @admin.display(description=_("Photo"))
     def cover(self, obj):
