@@ -1,0 +1,272 @@
+"""Conversations between the person who posted a report and someone who writes
+to them through the site.
+
+Privacy rules this module relies on (see docs/ARCHITECTURE.md):
+
+* The poster's address is never copied here: the poster participant points at
+  ``contacts.PosterContact`` by id. The sender's address is stored only on the
+  sender's ``Participant`` row.
+* ``Report`` and ``PosterContact`` have no reverse accessor to these models
+  (``related_name="+"``).
+* Templates never receive ``Participant`` or ``Conversation`` instances; views
+  build the frozen view objects in ``messaging/views.py`` from explicit fields.
+* Access tokens are stored only as SHA-256 hashes; sending a new link rotates
+  the token.
+"""
+
+import hashlib
+import hmac
+import secrets
+
+from django.contrib.postgres.fields import ArrayField
+from django.db import models
+from django.db.models import Q
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+
+from contacts.models import PosterContact, hash_token
+from reports.models import PUBLIC_ID_ALPHABET, Report
+
+CONVERSATION_ID_LENGTH = 16
+GMAIL_DOMAINS = {"gmail.com", "googlemail.com"}
+
+
+def new_conversation_id() -> str:
+    return "".join(secrets.choice(PUBLIC_ID_ALPHABET) for _ in range(CONVERSATION_ID_LENGTH))
+
+
+def normalise_email(address: str) -> str:
+    """Lower-case, drop a "+tag" and, for Gmail, dots in the local part.
+
+    Used for "same sender" checks, rate limits and the blocklist, so that
+    trivial variants of one address count as the same address. Mail is always
+    sent to the address exactly as the person typed it.
+    """
+    address = (address or "").strip().lower()
+    local, at, domain = address.rpartition("@")
+    if not at or not local:
+        return address
+    local = local.split("+", 1)[0]
+    if domain in GMAIL_DOMAINS:
+        local = local.replace(".", "")
+        domain = "gmail.com"
+    return f"{local}@{domain}"
+
+
+def email_hash(address: str) -> str:
+    return hashlib.sha256(normalise_email(address).encode()).hexdigest()
+
+
+class Role(models.TextChoices):
+    POSTER = "poster", _("Poster")
+    SENDER = "sender", _("Sender")
+
+
+class ConversationStatus(models.TextChoices):
+    OPEN = "open", _("Open")
+    CLOSED = "closed", _("Closed")
+
+
+class ClosedBy(models.TextChoices):
+    POSTER = "poster", _("Poster")
+    SENDER = "sender", _("Sender")
+    ADMIN = "admin", _("Moderator")
+    SYSTEM = "system", _("System")
+
+
+class Conversation(models.Model):
+    public_id = models.CharField(
+        max_length=CONVERSATION_ID_LENGTH, unique=True, default=new_conversation_id, editable=False
+    )
+    # SET_NULL: when a report is deleted its conversations are closed and kept
+    # for MESSAGE_RETENTION_DAYS (abuse handling), then purged.
+    report = models.ForeignKey(
+        Report, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    # email_hash() of the sender, for "one conversation per report and sender".
+    sender_key = models.CharField(max_length=64)
+    status = models.CharField(
+        max_length=10, choices=ConversationStatus.choices, default=ConversationStatus.OPEN
+    )
+    closed_at = models.DateTimeField(null=True, blank=True)
+    closed_by = models.CharField(max_length=10, choices=ClosedBy.choices, blank=True)
+    report_gone_at = models.DateTimeField(null=True, blank=True)
+
+    is_flagged = models.BooleanField(_("reported by a participant"), default=False)
+    flagged_at = models.DateTimeField(null=True, blank=True)
+    flagged_by = models.CharField(max_length=10, choices=Role.choices, blank=True)
+    flag_reason = models.TextField(blank=True, max_length=1000)
+    has_risky = models.BooleanField(_("has risky messages"), default=False)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_message_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-last_message_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["report", "sender_key"], name="conversation_unique_report_sender"
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["is_flagged"]),
+            models.Index(fields=["report_gone_at"]),
+        ]
+
+    def __str__(self):
+        return f"Conversation {self.public_id}"
+
+    @property
+    def is_open(self) -> bool:
+        return self.status == ConversationStatus.OPEN
+
+    def close(self, by: str) -> None:
+        if not self.is_open:
+            return
+        self.status = ConversationStatus.CLOSED
+        self.closed_at = timezone.now()
+        self.closed_by = by
+        self.save(update_fields=["status", "closed_at", "closed_by"])
+
+    def flag(self, by: str, reason: str = "") -> None:
+        self.is_flagged = True
+        self.flagged_at = timezone.now()
+        self.flagged_by = by
+        if reason:
+            self.flag_reason = reason[:1000]
+        self.save(update_fields=["is_flagged", "flagged_at", "flagged_by", "flag_reason"])
+
+
+class Participant(models.Model):
+    """One side of a conversation. Exactly one poster and one sender per conversation."""
+
+    public_id = models.CharField(
+        max_length=CONVERSATION_ID_LENGTH, unique=True, default=new_conversation_id, editable=False
+    )
+    conversation = models.ForeignKey(
+        Conversation, on_delete=models.CASCADE, related_name="participants"
+    )
+    role = models.CharField(max_length=10, choices=Role.choices)
+    # Poster only: the report's contact record (its address and verification).
+    contact = models.ForeignKey(
+        PosterContact, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    # Sender only: the address as typed, its verification and an optional name.
+    email = models.EmailField(max_length=254, blank=True)
+    email_verified_at = models.DateTimeField(null=True, blank=True)
+    first_name = models.CharField(max_length=40, blank=True)
+    language = models.CharField(max_length=8, default="hr")
+    consent_at = models.DateTimeField(null=True, blank=True)
+
+    token_hash = models.CharField(max_length=64, blank=True, db_index=True)
+    link_sent_at = models.DateTimeField(null=True, blank=True)
+    last_seen_at = models.DateTimeField(null=True, blank=True)
+
+    # Coalesced notifications: at most one email per MESSAGE_NOTIFY_INTERVAL.
+    notify_due_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    last_notified_at = models.DateTimeField(null=True, blank=True)
+    last_notified_message_id = models.BigIntegerField(default=0)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["conversation", "role"], name="participant_one_per_role"
+            ),
+            models.CheckConstraint(
+                condition=Q(role="sender", contact__isnull=True)
+                | Q(role="poster", email="", email_verified_at__isnull=True),
+                name="participant_fields_match_role",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.get_role_display()} in {self.conversation_id}"
+
+    @property
+    def address(self) -> str:
+        """Where to send mail. Empty when the poster's contact record is gone."""
+        if self.role == Role.POSTER:
+            return self.contact.email if self.contact_id else ""
+        return self.email
+
+    @property
+    def is_verified(self) -> bool:
+        if self.role == Role.POSTER:
+            return bool(self.contact_id and self.contact.email_confirmed_at)
+        return self.email_verified_at is not None
+
+    def mark_verified(self) -> None:
+        """Opening an emailed link proves the address works."""
+        now = timezone.now()
+        if self.role == Role.POSTER:
+            if self.contact_id and self.contact.email_confirmed_at is None:
+                self.contact.email_confirmed_at = now
+                self.contact.save(update_fields=["email_confirmed_at", "updated_at"])
+        elif self.email_verified_at is None:
+            self.email_verified_at = now
+            self.save(update_fields=["email_verified_at"])
+
+    def rotate_token(self) -> str:
+        raw = secrets.token_urlsafe(32)
+        self.token_hash = hash_token(raw)
+        self.link_sent_at = timezone.now()
+        self.save(update_fields=["token_hash", "link_sent_at"])
+        return raw
+
+    def token_matches(self, raw: str | None) -> bool:
+        if not raw or not self.token_hash:
+            return False
+        return hmac.compare_digest(self.token_hash, hash_token(raw))
+
+
+class Message(models.Model):
+    conversation = models.ForeignKey(
+        Conversation, on_delete=models.CASCADE, related_name="messages"
+    )
+    author_role = models.CharField(max_length=10, choices=Role.choices)
+    body = models.TextField(max_length=2000)
+    # Categories from messaging.safety.RISK_RULES found in the body.
+    risk_categories = ArrayField(models.CharField(max_length=20), default=list, blank=True)
+    is_risky = models.BooleanField(default=False)
+    # Sent from the report page's contact form (as opposed to the private
+    # conversation page). Anyone who knows the sender's address can do that.
+    via_contact_form = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+        indexes = [models.Index(fields=["is_risky"])]
+
+    def __str__(self):
+        return f"Message {self.pk} in {self.conversation_id}"
+
+
+class BlockedEmail(models.Model):
+    """An address that may not start conversations or send messages.
+
+    Only the SHA-256 of the normalised address is stored (see email_hash()).
+    """
+
+    email_hash = models.CharField(max_length=64, unique=True)
+    note = models.CharField(max_length=200, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("blocked email address")
+        verbose_name_plural = _("blocked email addresses")
+
+    def __str__(self):
+        return f"Blocked {self.email_hash[:12]}…"
+
+    @classmethod
+    def is_blocked(cls, address: str) -> bool:
+        return bool(address) and cls.objects.filter(email_hash=email_hash(address)).exists()
+
+    @classmethod
+    def block(cls, address: str, note: str = "") -> "BlockedEmail":
+        obj, _created = cls.objects.get_or_create(
+            email_hash=email_hash(address), defaults={"note": note[:200]}
+        )
+        return obj

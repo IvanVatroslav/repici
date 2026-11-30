@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "jobs",
     "reports",
     "contacts",
+    "messaging",
 ]
 
 MIDDLEWARE = [
@@ -183,6 +184,28 @@ LINK_REQUEST_RATE_WINDOW = env_int("LINK_REQUEST_RATE_WINDOW", 3600)
 OWNER_COOKIE_NAME = "owned_reports"
 OWNER_COOKIE_MAX_AGE = env_int("OWNER_COOKIE_MAX_AGE_DAYS", 365) * 24 * 3600
 OWNER_COOKIE_MAX_ITEMS = 30
+
+# Messaging between posters and the people who write to them (see messaging/)
+MESSAGE_MAX_LENGTH = 2000
+# At most one new-message email per conversation and recipient in this window.
+MESSAGE_NOTIFY_INTERVAL_SECONDS = env_int("MESSAGE_NOTIFY_INTERVAL_SECONDS", 600)
+# Starting conversations from the report page, per day (fixed 24 h window).
+CONTACT_START_IP_LIMIT = env_int("CONTACT_START_IP_LIMIT", 10)
+CONTACT_START_EMAIL_LIMIT = env_int("CONTACT_START_EMAIL_LIMIT", 5)
+CONTACT_START_WINDOW = 24 * 3600
+# Messages per conversation (both sides together) per hour.
+MESSAGE_RATE_LIMIT = env_int("MESSAGE_RATE_LIMIT", 30)
+MESSAGE_RATE_WINDOW = 3600
+CONVERSATION_COOKIE_NAME = "conversations"
+CONVERSATION_COOKIE_MAX_ITEMS = 30
+
+# Retention, run as daily jobs by the worker.
+# Conversations and messages: deleted this many days after their report is
+# resolved, expired or deleted.
+MESSAGE_RETENTION_DAYS = env_int("MESSAGE_RETENTION_DAYS", 90)
+# Poster contact record (email, phone, link token): deleted this many days
+# after the report is resolved or expired. The report stays as an archive entry.
+CONTACT_RETENTION_DAYS = env_int("CONTACT_RETENTION_DAYS", 90)
 
 # Maps (see adapters/maps.py)
 MAP_TILE_URL = env_str("MAP_TILE_URL", "https://tile.openstreetmap.org/{z}/{x}/{y}.png")
