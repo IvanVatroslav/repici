@@ -1,0 +1,46 @@
+@small_limits
+Feature: Limits against spam
+  One connection or one email address can only do so much in a short time.
+  The test instance runs with small limits (see bdd/run.py): 5 new reports per
+  hour from one connection, 3 new conversations per day from one connection,
+  2 new conversations per day from one email address, and 8 messages per
+  conversation per hour.
+
+  Scenario: Posting is limited per connection
+    Given Ana has posted 5 reports
+    When she tries to post another report
+    Then she is told "Previše oglasa s ove veze"
+    And the list shows 5 reports
+
+  Scenario: Starting conversations is limited per email address
+    Given these reports were posted:
+      | poster | kind | animal | place      | name  |
+      | Ana    | lost | cat    | Trešnjevka | Mrkva |
+      | Ivo    | lost | dog    | Jarun      | Rex   |
+      | Petra  | lost | cat    | Maksimir   | Crnka |
+    When Marko writes "Vidio sam Mrkvu." to the poster of "Mrkva"
+    And Marko writes "Vidio sam Rexa." to the poster of "Rex"
+    And Marko tries to write "Vidio sam i Crnku." to the poster of "Crnka"
+    Then Marko is told "Previše poruka"
+    And Petra's manage page of "Crnka" lists no conversations
+
+  Scenario: Starting conversations is limited per connection
+    Given Ana has posted a lost cat report named "Mrkva"
+    When Marko writes "Vidio sam je kod pekare." to the poster
+    And Ivo writes "Vidio sam je u parku." to the poster
+    And Petra writes "Vidjela sam je na tramvajskoj stanici." to the poster
+    And Luka tries to write "I ja sam je vidio." to the poster
+    Then Luka is told "Previše poruka"
+    And Ana's manage page lists 3 conversations
+
+  Scenario: Messages in one conversation are limited per hour
+    Given Ana has posted a lost cat report named "Mrkva"
+    When Marko writes "Poruka 1" to the poster
+    And Marko opens the conversation link from his email
+    And Marko replies 7 more times
+    And Marko tries to reply "Poruka 9"
+    Then Marko is told "Previše poruka u kratkom vremenu. Pričekaj malo pa pokušaj ponovno."
+    When Ana opens the conversation from her manage page
+    And Ana tries to reply "Odgovor koji ne prolazi"
+    Then Ana is told "Previše poruka u kratkom vremenu."
+    And Ana does not see "Odgovor koji ne prolazi"

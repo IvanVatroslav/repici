@@ -1,0 +1,139 @@
+"""Steps for the spam limits, report expiry and the retention clean-up."""
+
+import time
+
+from behave import then, when
+from playwright.sync_api import expect
+from support import manage, ui
+from support.scenario import page, person, report, visitor
+
+RETENTION_SETTINGS = {
+    "conversations": "MESSAGE_RETENTION_DAYS",
+    "contact details": "CONTACT_RETENTION_DAYS",
+}
+
+
+@when("{who:Person} tries to post another report")
+def step_try_post(context, who):
+    someone = person(context, who)
+    ui.open_form(someone.page, context.base_url, "lost")
+    ui.fill_complete_form(
+        someone.page,
+        context.photo_dir,
+        kind="lost",
+        name="Još jedna",
+        description="Još jedan oglas.",
+        email=someone.email,
+    )
+    ui.publish(someone.page)
+
+
+@then("the list shows {n:N} reports")
+def step_list_count(context, n):
+    p = visitor(context).page
+    p.goto(context.base_url + "/oglasi/")
+    expect(p.locator(".card")).to_have_count(n)
+
+
+@when("{who:Person} replies {n:N} more times")
+def step_reply_n(context, who, n):
+    p = page(context, who)
+    for i in range(2, n + 2):
+        p.get_by_label("Tvoj odgovor").fill(f"Poruka {i}")
+        ui.click_and_wait(p, p.get_by_role("button", name="Pošalji", exact=True))
+        expect(p.locator(".messages")).to_contain_text("Poruka je poslana.")
+
+
+# --- Expiry -----------------------------------------------------------------------------
+
+
+@when("the report's active period has passed")
+def step_wait_expired(context):
+    p = visitor(context).page
+    deadline = time.monotonic() + 120
+    badges = p.locator(".report-detail .badges")
+    while True:
+        p.goto(report(context).url)
+        if "Istekao" in badges.inner_text():
+            return
+        if time.monotonic() > deadline:
+            raise AssertionError("The report did not expire within 120 s on the short-expiry site")
+        time.sleep(1)
+
+
+@then("a visitor sees the report has expired")
+def step_expired(context):
+    p = visitor(context).page
+    p.goto(report(context).url)
+    expect(p.locator(".report-detail .badges")).to_contain_text("Istekao")
+    expect(p.locator("main")).to_contain_text("Ovaj oglas je istekao.")
+
+
+@when("{who:Person} extends the report")
+def step_extend(context, who):
+    p = page(context, who)
+    ui.click_and_wait(p, p.get_by_role("button", name="Produlji za još"))
+    expect(p.locator(".messages")).to_contain_text("Oglas je aktivan još")
+
+
+# --- Retention ---------------------------------------------------------------------------
+
+
+@when('{who:Person} marks "{label:Q}" as resolved')
+def step_mark_resolved(context, who, label):
+    p = page(context, who)
+    p.goto(report(context, label).manage_url)
+    ui.click_and_wait(p, p.get_by_role("button", name="Ljubimac je doma: označi kao riješeno"))
+    expect(p.locator(".messages")).to_contain_text("Označeno kao riješeno.")
+
+
+@when("the daily clean-up runs with {what} kept for {days:N} days after a report ends")
+def step_cleanup(context, what, days):
+    # run_worker --once runs every periodic job (expiry and both retention
+    # clean-ups) once, then drains the queue. The retention period is given
+    # to this one run through the app's own setting.
+    manage.run(
+        context.cfg.manage, "run_worker", "--once", env={RETENTION_SETTINGS[what]: str(days)}
+    )
+
+
+def _thread_link(context, name):
+    return context.thread_links[name]
+
+
+@then("Marko's conversation link no longer opens the conversation")
+def step_marko_link_dead(context):
+    p = person(context, "Marko").page
+    p.goto(_thread_link(context, "Marko"))
+    expect(p.get_by_role("heading", level=1)).to_have_text("Ne možemo otvoriti ovaj razgovor")
+    assert "Vidio sam Mrkvu." not in ui.visible_text(p)
+
+
+@then('Ivo\'s conversation about the active report "{label:Q}" still opens')
+def step_ivo_link_ok(context, label):
+    p = person(context, "Ivo").page
+    p.goto(_thread_link(context, "Ivo"))
+    expect(p.get_by_role("heading", level=1)).to_contain_text("Razgovor")
+    expect(p.locator(".thread")).to_contain_text("Vidio sam Crnku.")
+
+
+@then('a visitor sees that "{label:Q}" is resolved')
+def step_visitor_resolved(context, label):
+    p = visitor(context).page
+    p.goto(report(context, label).url)
+    expect(p.locator(".report-detail .badges")).to_contain_text("Riješen")
+
+
+@then('{who:Person}\'s manage page of "{label:Q}" offers no way to extend the report')
+def step_no_extend(context, who, label):
+    p = page(context, who)
+    p.goto(report(context, label).manage_url)
+    expect(p.get_by_role("heading", level=1)).to_have_text("Upravljanje oglasom")
+    expect(p.get_by_role("button", name="Produlji")).to_have_count(0)
+
+
+@then('{who:Person}\'s edit page of "{label:Q}" shows no microchip number')
+def step_no_chip(context, who, label):
+    p = page(context, who)
+    p.goto(report(context, label).manage_url + "uredi/")
+    expect(p.get_by_label("Broj čipa")).to_have_value("")
