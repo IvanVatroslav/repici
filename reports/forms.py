@@ -287,6 +287,19 @@ class ReportDetailsForm(forms.ModelForm):
         return report
 
 
+# Lost and found reports exist to be answered, so their posters must accept
+# messages through the site. Spotted reports may stay without contact.
+CONTACT_REQUIRED_TYPES = (ReportType.LOST, ReportType.FOUND)
+CONTACT_REQUIRED_HELP = _(
+    "Required for lost and found reports. People write to you through the site; "
+    "your email and phone number are never shown to anyone."
+)
+CONTACT_REQUIRED_ERROR = _(
+    "Lost and found reports need this: being contacted is the point of the post. "
+    "Your email and phone number are never shown; people write to you through the site."
+)
+
+
 class ReportCreateForm(ReportDetailsForm):
     photos = MultipleFileField(
         label=_("Photos"),
@@ -326,6 +339,12 @@ class ReportCreateForm(ReportDetailsForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.processed_photos: list[ProcessedPhoto] = []
+        if self.report_type in CONTACT_REQUIRED_TYPES:
+            # A lost or found report nobody can answer helps nobody.
+            field = self.fields["consent_contact"]
+            field.required = True
+            field.help_text = CONTACT_REQUIRED_HELP
+            field.error_messages["required"] = CONTACT_REQUIRED_ERROR
 
     def clean_website(self):
         if self.cleaned_data.get("website"):

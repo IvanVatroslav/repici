@@ -18,7 +18,7 @@ from jobs.queue import enqueue
 from messaging.services import owner_summaries
 
 from . import ownership, services
-from .forms import LinkRequestForm, PhotoAddForm, ReportDetailsForm
+from .forms import CONTACT_REQUIRED_TYPES, LinkRequestForm, PhotoAddForm, ReportDetailsForm
 from .images import ACCEPT_ATTR
 from .models import Report, Status
 
@@ -92,6 +92,7 @@ def manage(request, report):
             has_contact=contact is not None,
             email_verified=bool(contact and contact.email_confirmed_at),
             accepts_messages=bool(contact and contact.consent_contact),
+            contact_required=report.report_type in CONTACT_REQUIRED_TYPES,
             conversations=owner_summaries(report, _("The person who wrote to you")),
         ),
     )
@@ -102,8 +103,18 @@ def manage(request, report):
 def contact_setting(request, report):
     """Turn contact through the site on or off for this report."""
     contact = PosterContact.objects.filter(report=report).first()
-    if contact is not None:
-        allow = request.POST.get("allow") == "1"
+    allow = request.POST.get("allow") == "1"
+    if contact is not None and not allow and report.report_type in CONTACT_REQUIRED_TYPES:
+        # Lost and found reports always accept messages while they are active;
+        # resolving or deleting the report is how an owner stops them.
+        messages.error(
+            request,
+            _(
+                "The contact form cannot be turned off for lost and found reports. "
+                "If you no longer need messages, mark the report as resolved or delete it."
+            ),
+        )
+    elif contact is not None:
         contact.consent_contact = allow
         contact.consent_contact_at = timezone.now() if allow else None
         contact.save(update_fields=["consent_contact", "consent_contact_at", "updated_at"])

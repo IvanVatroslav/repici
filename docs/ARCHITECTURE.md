@@ -121,10 +121,18 @@ address is known; rate limited per IP and per address). This is also the
 either side seeing the other's address. There is no inbound email: replies
 are written on the site.
 
+- **Contact consent**: "people may contact me through the site" is
+  required when posting a LOST or FOUND report (the form explains that being
+  contacted is the point of the post and that the address and phone are never
+  shown) and optional for SPOTTED reports (`reports/forms.py`,
+  `CONTACT_REQUIRED_TYPES`). On the manage page the owner of a spotted report
+  can turn the contact form on and off; for lost and found reports it can
+  only be turned on (for records posted before the rule), never off: an
+  owner who wants no more messages marks the report resolved or deletes it,
+  so an active lost or found report is always reachable.
 - **Starting**: the form on an active report's page (shown only if the
-  poster ticked "people may contact me", which the owner can change on the
-  manage page) takes a message, the sender's email, an optional first name
-  and consent, with the posting honeypot. One conversation per report and
+  poster accepts messages, see above) takes a message, the sender's email,
+  an optional first name and consent, with the posting honeypot. One conversation per report and
   normalised sender address; writing again with the same address adds to it
   (marked "sent from the contact form" in the thread, because anyone who
   knows that address can do it). Writing to your own report does nothing and
