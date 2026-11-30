@@ -1,0 +1,277 @@
+"""Steps for filling in and publishing the posting form."""
+
+import re
+
+from behave import given, then, when
+from playwright.sync_api import expect
+from support import geo, photos, ui, web
+from support.places import PLACES
+from support.scenario import page, person, remember_report, report, split_list, visitor
+
+
+@given("{who:Person} opens the form for a {kind:Kind} report")
+@when("{who:Person} opens the form for a {kind:Kind} report")
+def step_open_form(context, who, kind):
+    ui.open_form(page(context, who), context.base_url, kind)
+    context.form_kind = kind
+
+
+@given("{who:Person} has filled in a complete {kind:Kind} report")
+def step_filled_complete(context, who, kind):
+    someone = person(context, who)
+    ui.open_form(someone.page, context.base_url, kind)
+    context.form_kind = kind
+    ui.fill_complete_form(
+        someone.page,
+        context.photo_dir,
+        kind=kind,
+        description=ui.DEFAULT_DESCRIPTION[(kind, "cat")],
+        name="Mrkva",
+        email=someone.email,
+    )
+
+
+@when("{who:Person} completes the rest of the form")
+def step_complete_rest(context, who):
+    someone = person(context, who)
+    p = someone.page
+    kind = context.form_kind
+    ui.set_when(p, "yesterday evening")
+    ui.choose(p, "Mačka")
+    p.get_by_label("Riđa", exact=True).check()
+    ui.fill(p, ui.DESCRIPTION_LABEL[kind], ui.DEFAULT_DESCRIPTION[(kind, "cat")])
+    ui.fill(p, "Tvoja e-mail adresa", someone.email)
+    ui.set_consent(p, ui.PUBLISH_CONSENT, True)
+    ui.set_consent(p, ui.CONTACT_CONSENT, True)
+
+
+@when('{who:Person} adds the photo "{name:Q}"')
+@when('{who:Person} adds the photo "{name:Q}" again')
+def step_add_photo(context, who, name):
+    ui.add_photos(page(context, who), context.photo_dir, [name])
+    context.form_photos = [name]
+
+
+@when('{who:Person} adds the photos "{names:Q}"')
+def step_add_photos(context, who, names):
+    listed = split_list(names)
+    ui.add_photos(page(context, who), context.photo_dir, listed)
+    context.form_photos = listed
+
+
+@when("{who:Person} enters the coordinates of {place}")
+def step_coordinates(context, who, place):
+    ui.set_coordinates(page(context, who), *PLACES[place])
+
+
+@when("{who:Person} sets the time to {when_phrase}")
+def step_time(context, who, when_phrase):
+    ui.set_when(page(context, who), when_phrase)
+
+
+@when('{who:Person} chooses "{label:Q}"')
+def step_choose(context, who, label):
+    ui.choose(page(context, who), label)
+
+
+@when('{who:Person} fills in "{label:Q}" with "{value:Q}"')
+def step_fill(context, who, label, value):
+    ui.fill(page(context, who), label, value)
+
+
+@when("{who:Person} enters her email address")
+@when("{who:Person} enters his email address")
+def step_email(context, who):
+    someone = person(context, who)
+    ui.fill(someone.page, "Tvoja e-mail adresa", someone.email)
+
+
+@when("{who:Person} agrees that the report is published")
+def step_consent_publish(context, who):
+    ui.set_consent(page(context, who), ui.PUBLISH_CONSENT, True)
+
+
+@when("{who:Person} agrees to be contacted through the site")
+def step_consent_contact(context, who):
+    ui.set_consent(page(context, who), ui.CONTACT_CONSENT, True)
+
+
+@given("{who:Person} does not agree to be contacted through the site")
+@when("{who:Person} does not agree to be contacted through the site")
+def step_no_consent_contact(context, who):
+    ui.set_consent(page(context, who), ui.CONTACT_CONSENT, False)
+
+
+@when("{who:Person} publishes the report")
+def step_publish(context, who):
+    p = page(context, who)
+    lat, lng = ui.coordinates(p)
+    ui.publish(p)
+    match = ui.REPORT_URL.search(p.url)
+    if match:
+        someone = person(context, who)
+        remember_report(
+            context,
+            ui.Report(
+                public_id=match.group(1),
+                base_url=context.base_url,
+                kind=getattr(context, "form_kind", "lost"),
+                species="cat",
+                poster=someone.name,
+                email=someone.email,
+                exact=(lat, lng) if lat is not None else None,
+            ),
+        )
+
+
+@when('a bot fills in the hidden field "{label:Q}"')
+def step_bot(context, label):
+    p = page(context, "she")
+    # The field is moved off screen for people; a bot fills in every field.
+    field = p.locator(f'label:text-is("{label}") + input')
+    field.fill("http://spam.example")
+
+
+@then('{who:Person} sees the public page of her report marked "{badge:Q}"')
+def step_sees_public(context, who, badge):
+    p = page(context, who)
+    public_id = ui.published_report_id(p)
+    assert context.report is not None and context.report.public_id == public_id
+    badges = p.locator(".report-detail .badges .badge").all_inner_texts()
+    assert badge in badges, f"Expected the report to be marked {badge!r}; its badges: {badges}"
+
+
+@then("the report is not published")
+def step_not_published(context):
+    p = page(context, "she")
+    assert not ui.REPORT_URL.search(p.url), f"The report was published: {p.url}"
+    expect(p.get_by_role("button", name="Objavi oglas")).to_be_visible()
+    expect(p.locator(".errors-box")).to_be_visible()
+
+
+@then('the form says "{text:Q}"')
+def step_form_says(context, text):
+    p = page(context, "she")
+    errors = p.locator(".errors").all_inner_texts()
+    assert any(text in e for e in errors), (
+        f"Expected the form to show the error {text!r}; it shows: {errors}"
+    )
+
+
+@then('the form explains "{text:Q}"')
+def step_form_explains(context, text):
+    p = page(context, "she")
+    expect(p.locator("form.report-form, main").first).to_contain_text(text)
+
+
+@then('the form warns "{text:Q}" before it is sent')
+def step_form_warns(context, text):
+    expect(page(context, "she").locator("#photo-count")).to_have_text(text)
+
+
+def _marked_labels(p) -> list[str]:
+    return [
+        t.strip() for t in p.locator(".has-error > label, .has-error > legend").all_inner_texts()
+    ]
+
+
+@then("the form marks these fields as missing: {labels}")
+def step_marked_missing(context, labels):
+    marked = _marked_labels(page(context, "she"))
+    missing = [lbl for lbl in split_list(labels) if not any(m.startswith(lbl) for m in marked)]
+    assert not missing, f"These fields should be marked as missing: {missing}; marked: {marked}"
+
+
+@then("the form does not mark these fields as missing: {labels}")
+def step_not_marked(context, labels):
+    marked = _marked_labels(page(context, "she"))
+    wrong = [lbl for lbl in split_list(labels) if any(m.startswith(lbl) for m in marked)]
+    assert not wrong, f"These optional fields are wrongly marked as missing: {wrong}"
+
+
+@then('a visitor of the report page is told "{text:Q}"')
+def step_visitor_told(context, text):
+    p = visitor(context).page
+    p.goto(report(context).url)
+    expect(p.locator("#contact")).to_contain_text(text)
+
+
+@then("the report page offers no contact form")
+def step_no_contact_form(context):
+    p = visitor(context).page
+    p.goto(report(context).url)
+    expect(p.get_by_role("button", name="Pošalji poruku")).to_have_count(0)
+    expect(p.get_by_label("Tvoja poruka")).to_have_count(0)
+
+
+def _served_photo(context, which: str) -> bytes:
+    p = visitor(context).page
+    p.goto(report(context).url)
+    first = p.locator(".gallery a").first
+    url = (
+        first.get_attribute("href")
+        if which == "photo"
+        else first.locator("img").get_attribute("src")
+    )
+    response = web.get(context.base_url + url if url.startswith("/") else url)
+    assert response.status == 200, f"The {which} at {url} is not served ({response.status})"
+    return response.body
+
+
+@then("the photo a visitor downloads is a JPEG that looks {colour}")
+def step_photo_jpeg(context, colour):
+    _check_served(context, "photo", colour)
+
+
+@then("its thumbnail is a JPEG that looks {colour}")
+def step_thumb_jpeg(context, colour):
+    _check_served(context, "thumbnail", colour)
+
+
+def _check_served(context, which, colour):
+    data = _served_photo(context, which)
+    info = photos.describe(data)
+    assert info["format"] == "JPEG", f"The served {which} is {info['format']}, not a JPEG"
+    avg = photos.average_colour(data)
+    assert photos.close_to(avg, photos.COLOURS[colour]), (
+        f"The served {which} should look {colour}; its average colour is {avg}"
+    )
+
+
+@then("the pin is placed at {place}")
+def step_pin_at(context, place):
+    p = page(context, "she")
+    lat, lng = PLACES[place]
+    expect(p.get_by_label("Geografska širina")).to_have_value(re.compile(rf"^{lat:.4f}"))
+    expect(p.get_by_label("Geografska dužina")).to_have_value(re.compile(rf"^{lng:.4f}"))
+    expect(p.locator("#picker-map .leaflet-marker-icon")).to_have_count(1)
+    context.photo_pin = (lat, lng)
+
+
+@when("{who:Person} taps the map a little above and to the right of the pin")
+def step_tap_map(context, who):
+    p = page(context, who)
+    marker = p.locator("#picker-map .leaflet-marker-icon").bounding_box()
+    box = p.locator("#picker-map").bounding_box()
+    x = marker["x"] + marker["width"] / 2 - box["x"] + 120
+    y = marker["y"] + marker["height"] - box["y"] - 120
+    p.locator("#picker-map").click(position={"x": x, "y": y})
+
+
+@then("the pin has moved away from the photo's location")
+def step_pin_moved(context):
+    p = page(context, "she")
+    lat0, lng0 = context.photo_pin
+    expect(p.get_by_label("Geografska širina")).not_to_have_value(re.compile(rf"^{lat0:.5f}"))
+    lat, lng = ui.coordinates(p)
+    assert lat > lat0 and lng > lng0, (
+        f"The pin should have moved north-east of {context.photo_pin}, it is at {(lat, lng)}"
+    )
+    context.moved_pin = (lat, lng)
+
+
+@then("the map data places the report within {meters:N} m of where she moved the pin")
+def step_near_moved(context, meters):
+    point = geo.public_point(context.base_url, report(context).public_id)
+    d = geo.distance_m(point, context.moved_pin)
+    assert d <= meters, f"The public point is {d:.0f} m from the moved pin (limit {meters} m)"

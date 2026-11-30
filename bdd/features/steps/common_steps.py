@@ -1,0 +1,289 @@
+"""Steps shared by every feature: seeing things, links and buttons, emails,
+and reports posted as a starting point."""
+
+import re
+
+from behave import given, then, when
+from playwright.sync_api import expect
+from support import ui, web
+from support.scenario import page, person, remember_report, report, split_list, visitor
+
+# --- Starting points -------------------------------------------------------------
+
+
+@given("{who:Person} has posted a {kind:Kind} {species:Species} report")
+def step_posted(context, who, kind, species):
+    _post(context, who, kind, species)
+
+
+@given('{who:Person} has posted a {kind:Kind} {species:Species} report named "{name:Q}"')
+def step_posted_named(context, who, kind, species, name):
+    _post(context, who, kind, species, name=name)
+
+
+@given("{who:Person} has posted a {kind:Kind} {species:Species} report in {place}")
+def step_posted_in(context, who, kind, species, place):
+    _post(context, who, kind, species, place=place)
+
+
+@given('{who:Person} has posted a lost cat report named "{name:Q}" with the secret mark "{mark:Q}"')
+def step_posted_secret(context, who, name, mark):
+    _post(context, who, "lost", "cat", name=name, secret_mark=mark)
+
+
+@given(
+    '{who:Person} has posted a lost cat report named "{name:Q}" with the microchip number '
+    '"{chip:Q}"'
+)
+def step_posted_chip(context, who, name, chip):
+    _post(context, who, "lost", "cat", name=name, microchip=chip)
+
+
+@given("{who:Person} has posted {n:N} reports")
+def step_posted_n(context, who, n):
+    for i in range(1, n + 1):
+        _post(context, who, "lost", "cat", name=f"Maca {i}")
+
+
+@given(
+    "{who:Person} has posted a spotted {species:Species} report without agreeing to be contacted"
+)
+def step_posted_no_contact(context, who, species):
+    _post(context, who, "spotted", species, contact=False)
+
+
+@given("these reports were posted")
+@given("these reports were posted:")
+def step_reports_table(context):
+    for row in context.table:
+        fields = {"place": row["place"]}
+        if "name" in row.headings and row["name"]:
+            fields["name"] = row["name"]
+        _post(context, row["poster"], row["kind"], row["animal"], **fields)
+
+
+def _post(context, who, kind, species, **fields):
+    someone = person(context, who)
+    fields.setdefault("email", someone.email)
+    if someone.phone:
+        fields.setdefault("phone", someone.phone)
+    posted = ui.post_report(
+        someone.page,
+        context.photo_dir,
+        context.base_url,
+        kind=kind,
+        species=species,
+        poster=someone.name,
+        **fields,
+    )
+    return remember_report(context, posted)
+
+
+# --- Navigating ------------------------------------------------------------------
+
+
+@when("{who:Person} opens the home page")
+def step_home(context, who):
+    page(context, who).goto(context.base_url + "/")
+
+
+@when("{who:Person} opens the report page")
+@when('{who:Person} opens the report page of "{label:Q}"')
+@given("{who:Person} opens the report page")
+def step_open_report(context, who, label=None):
+    page(context, who).goto(report(context, label).url)
+
+
+@when('{who:Person} follows "{text:Q}"')
+def step_follow(context, who, text):
+    p = page(context, who)
+    ui.click_and_wait(p, p.get_by_role("link", name=text).first)
+
+
+@when('{who:Person} presses "{text:Q}"')
+def step_press(context, who, text):
+    p = page(context, who)
+    ui.click_and_wait(p, p.get_by_role("button", name=text))
+
+
+@given("{who:Person} uses a different browser")
+@when("{who:Person} uses a different browser")
+def step_new_browser(context, who):
+    someone = person(context, who)
+    context.cast.new_browser(someone)
+
+
+# --- Seeing ----------------------------------------------------------------------
+
+
+@then('{who:Person} is told "{text:Q}"')
+@then('{who:Person} sees "{text:Q}"')
+def step_told(context, who, text):
+    p = page(context, who)
+    try:
+        expect(p.locator("body")).to_contain_text(text)
+    except AssertionError as exc:
+        raise AssertionError(
+            f"Expected {person(context, who).name} to be told {text!r} on {p.url}, "
+            f"but the page says:\n{ui.visible_text(p)[:1500]}"
+        ) from exc
+
+
+@then('{who:Person} does not see "{text:Q}"')
+def step_not_see(context, who, text):
+    p = page(context, who)
+    body = ui.visible_text(p)
+    assert text not in body, f"{person(context, who).name} should not see {text!r} on {p.url}"
+
+
+@then('the report page shows "{text:Q}"')
+def step_report_shows(context, text):
+    p = page(context, "she" if getattr(context, "last_person", None) else "a stranger")
+    if p.url != report(context).url:
+        p.goto(report(context).url)
+    expect(p.locator("main")).to_contain_text(text)
+
+
+@then("the report page shows {n:N} photo")
+@then("the report page shows {n:N} photos")
+def step_report_photo_count(context, n):
+    p = visitor(context).page
+    p.goto(report(context).url)
+    count = p.locator(".gallery img").count()
+    assert count == n, f"Expected the report page to show {n} photo(s), it shows {count}"
+
+
+@then("the list of reports is empty")
+def step_list_empty(context):
+    p = visitor(context).page
+    p.goto(context.base_url + "/oglasi/?scope=all")
+    titles = ui.card_titles(p)
+    assert not titles, f"Expected no reports in the list, but it shows {titles}"
+    expect(p.locator("main")).to_contain_text("Nema oglasa za odabrane filtre.")
+
+
+@then("the report is not in the list of active reports")
+def step_not_in_active_list(context):
+    p = visitor(context).page
+    p.goto(context.base_url + "/oglasi/")
+    links = p.locator(f'.card a[href$="/oglas/{report(context).public_id}/"]')
+    assert links.count() == 0, "The report is still listed among active reports"
+
+
+@then("the report is in the list that includes resolved and expired reports")
+def step_in_all_list(context):
+    p = visitor(context).page
+    p.goto(context.base_url + "/oglasi/")
+    p.get_by_label("Prikaži").select_option(label="I riješene i istekle")
+    p.get_by_role("button", name="Prikaži").click()
+    links = p.locator(f'.card a[href$="/oglas/{report(context).public_id}/"]')
+    assert links.count() == 1, "The report is missing from the list that includes all reports"
+
+
+@then("the report's public page no longer exists")
+def step_public_gone(context):
+    response = web.get(report(context).url)
+    assert response.status == 404, f"Expected 404 for the deleted report, got {response.status}"
+    p = visitor(context).page
+    p.goto(report(context).url)
+    expect(p.get_by_role("heading", level=1)).to_have_text("Stranica nije pronađena")
+
+
+# --- Email -----------------------------------------------------------------------
+
+
+@then('{who:Person} receives an email "{subject:Q}"')
+def step_receives(context, who, subject):
+    someone = person(context, who)
+    context.last_email = context.mailbox.wait_for(someone.email, subject=subject)[-1]
+
+
+@then('{who:Person} receives an email "{subject:Q}" containing "{text:Q}"')
+def step_receives_containing(context, who, subject, text):
+    someone = person(context, who)
+    emails = context.mailbox.wait_for(someone.email, subject=subject)
+    matching = [m for m in emails if text in m.body]
+    if not matching:
+        # A later email may still be on its way.
+        emails = _wait_containing(context, someone.email, subject, text)
+        matching = [m for m in emails if text in m.body]
+    context.last_email = matching[-1]
+
+
+def _wait_containing(context, address, subject, text, timeout=30):
+    import time
+
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        emails = [m for m in context.mailbox.to(address) if subject in m.subject]
+        if any(text in m.body for m in emails):
+            return emails
+        time.sleep(0.2)
+    bodies = [m.body for m in context.mailbox.to(address)]
+    raise AssertionError(
+        f"Expected an email {subject!r} to {address} containing {text!r}; it received: {bodies}"
+    )
+
+
+@then('{who:Person} receives an email "{subject:Q}" with her private link')
+@then('{who:Person} receives an email "{subject:Q}" with his private link')
+def step_receives_private_link(context, who, subject):
+    someone = person(context, who)
+    email = context.mailbox.wait_for(someone.email, subject=subject)[-1]
+    link = email.link_containing(f"/oglas/{report(context).public_id}/vlasnik/")
+    assert re.search(r"/vlasnik/[\w-]{20,}/$", link), f"No private token in the link {link}"
+    context.last_email = email
+
+
+@when('{who:Person} opens the private link from the email "{subject:Q}"')
+@given('{who:Person} opens the private link from the email "{subject:Q}"')
+def step_open_private_link(context, who, subject):
+    someone = person(context, who)
+    fragment = "/vlasnik/"
+    if context.report is not None:
+        fragment = f"/oglas/{context.report.public_id}/vlasnik/"
+    email = context.mailbox.wait_until(
+        someone.email,
+        lambda m: subject in m.subject and fragment in m.body,
+        f"{subject!r} with a link to {fragment}",
+    )
+    link = email.link_containing(fragment)
+    context.opened_private_links = [*getattr(context, "opened_private_links", []), link]
+    someone.page.goto(link)
+
+
+@then("{who:Person} has received exactly {n:N} email")
+@then("{who:Person} has received exactly {n:N} emails")
+def step_exactly(context, who, n):
+    someone = person(context, who)
+    if n:
+        context.mailbox.wait_for(someone.email, count=n)
+    emails = context.mailbox.to(someone.email)
+    assert len(emails) == n, (
+        f"Expected {someone.name} to have received exactly {n} email(s), "
+        f"but got {[m.subject for m in emails]}"
+    )
+
+
+@then('{who:Person} has received no email "{subject:Q}"')
+def step_no_email(context, who, subject):
+    someone = person(context, who)
+    emails = [m for m in context.mailbox.to(someone.email) if subject in m.subject]
+    assert not emails, f"{someone.name} should not have received {subject!r}, got {len(emails)}"
+
+
+@then('{who:Person} has received exactly {n:N} email "{subject:Q}"')
+@then('{who:Person} has received exactly {n:N} emails "{subject:Q}"')
+def step_exactly_subject(context, who, n, subject):
+    someone = person(context, who)
+    if n:
+        context.mailbox.wait_for(someone.email, subject=subject, count=n)
+    emails = [m for m in context.mailbox.to(someone.email) if subject in m.subject]
+    assert len(emails) == n, (
+        f"Expected {someone.name} to have received exactly {n} email(s) {subject!r}, "
+        f"got {len(emails)}: {[m.body[:200] for m in emails]}"
+    )
+
+
+def items(text: str) -> list[str]:
+    return split_list(text)
