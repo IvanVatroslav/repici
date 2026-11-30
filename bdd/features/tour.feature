@@ -1,0 +1,48 @@
+@tour
+Feature: Screenshot tour
+  Saves screenshots of the main pages, at phone size (the moderators' pages
+  at desktop size), to bdd/artifacts/tour/ for a person to review. It is not
+  part of the normal run; start it with `make bdd-tour`. Map tiles from
+  outside the site are replaced with blank images, so maps show no streets.
+
+  Scenario: Taking the screenshots
+    Given these reports were posted:
+      | poster | kind    | animal | place      | name  |
+      | Ivo    | found   | dog    | Jarun      |       |
+      | Petra  | spotted | cat    | Maksimir   |       |
+      | Ana    | lost    | cat    | Trešnjevka | Mrkva |
+    And Ana has confirmed her email address
+    When a visitor opens the home page
+    Then the tour saves "01-home"
+    When a visitor looks at the form for a lost report
+    Then the tour saves "02-form-lost"
+    When a visitor looks at the form for a found report
+    Then the tour saves "03-form-found"
+    When a visitor looks at the form for a spotted report
+    Then the tour saves "04-form-spotted"
+    When a visitor opens the report page
+    Then the tour saves "05-report-page"
+    When a visitor opens the list of reports
+    Then the tour saves "06-list"
+    When a visitor looks at the map with its places drawn
+    Then the tour saves "07-map"
+    When a visitor opens the contact page
+    Then the tour saves "08-contact-form"
+    When Marko writes "Mislim da sam vidio Mrkvu kod tržnice, sjedila je ispod klupe." to the poster
+    And Ana opens the conversation from her manage page
+    And Ana replies "Hvala ti! Možeš li mi reći koje je boje ogrlica?"
+    And Marko opens the conversation link from his email
+    And Marko replies "Nije imala ogrlicu. Ima mrlju na lijevom uhu."
+    And Ana opens the manage page of her report
+    Then the tour saves Ana's page as "09-manage-page"
+    When Ana opens the conversation from her manage page
+    Then the tour saves Ana's page as "10-conversation-owner"
+    When Marko opens the conversation link from his email
+    Then the tour saves Marko's page as "11-conversation-finder"
+    When Marko tries to write "Slike su na www.mace-zagreb.hr" to the poster
+    Then the tour saves Marko's page as "12-message-refused"
+    When a visitor opens the privacy page
+    Then the tour saves "13-privacy"
+    When the moderator signs in to the administration
+    And the moderator opens the list of reports in the administration
+    Then the tour saves the moderator's page as "14-admin-reports"
