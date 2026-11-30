@@ -1,0 +1,96 @@
+"""Public read-only views: anyone can open these.
+
+They work only with reports.public.PublicReport objects. Do not import
+``contacts`` here and do not pass Report model instances to templates;
+tests/test_privacy.py enforces both.
+"""
+
+from django.conf import settings
+from django.core.paginator import Paginator
+from django.http import Http404, JsonResponse
+from django.shortcuts import render
+from django.views.decorators.http import require_GET
+
+from adapters.maps import map_config
+
+from . import ownership
+from .forms import RADIUS_CHOICES, ReportFilterForm
+from .public import public_queryset, to_public
+
+GEOJSON_LIMIT = 500
+
+
+@require_GET
+def home(request):
+    recent = [to_public(r) for r in public_queryset().currently_active()[:6]]
+    return render(request, "reports/home.html", {"recent": recent})
+
+
+@require_GET
+def detail(request, public_id: str):
+    report = public_queryset().filter(public_id=public_id).first()
+    if report is None:
+        raise Http404
+    return render(
+        request,
+        "reports/detail.html",
+        {
+            "report": to_public(report),
+            "is_owner": ownership.has_cookie_access(request, public_id),
+            "map_config": map_config(),
+            "grid_meters": settings.PUBLIC_GRID_METERS,
+        },
+    )
+
+
+def _filtered(request):
+    form = ReportFilterForm(request.GET or None)
+    qs = form.filter(public_queryset()) if request.GET else public_queryset().currently_active()
+    return form, qs
+
+
+@require_GET
+def report_list(request):
+    form, qs = _filtered(request)
+    page = Paginator(qs, 24).get_page(request.GET.get("stranica"))
+    query = request.GET.copy()
+    query.pop("stranica", None)
+    return render(
+        request,
+        "reports/list.html",
+        {
+            "form": form,
+            "page": page,
+            "reports": [to_public(r) for r in page.object_list],
+            "query": query.urlencode(),
+            "map_config": map_config(),
+            "radius_choices": RADIUS_CHOICES,
+            "near": form.near_point is not None,
+        },
+    )
+
+
+@require_GET
+def report_map(request):
+    form, _qs = _filtered(request)
+    return render(
+        request,
+        "reports/map.html",
+        {"form": form, "query": request.GET.urlencode(), "map_config": map_config()},
+    )
+
+
+@require_GET
+def report_geojson(request):
+    _form, qs = _filtered(request)
+    features = [to_public(r).as_geojson_feature() for r in qs[:GEOJSON_LIMIT]]
+    return JsonResponse({"type": "FeatureCollection", "features": features})
+
+
+@require_GET
+def privacy(request):
+    return render(
+        request,
+        "reports/privacy.html",
+        {"grid_meters": settings.PUBLIC_GRID_METERS, "expiry_days": settings.REPORT_EXPIRY_DAYS},
+    )

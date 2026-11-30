@@ -1,0 +1,11 @@
+{% load i18n %}{% autoescape off %}{% translate "Hello," %}
+
+{% translate "you asked for links to manage your reports. Each link lets you edit the report, mark it as resolved, extend it or delete it together with your data. Older links no longer work." %}
+{% for item in links %}
+- {{ item.report.get_report_type_display }}, {{ item.report.get_species_display }}{% if item.report.name %} ({{ item.report.name }}){% endif %}, {{ item.report.created_at|date:"j. n. Y." }}
+  {{ item.manage_url }}
+{% endfor %}
+{% translate "If you did not ask for this, you can ignore this email." %}
+
+{{ site_name }}
+{% endautoescape %}

@@ -1,0 +1,382 @@
+from datetime import datetime, timedelta
+
+from django import forms
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+
+from .geo import make_point
+from .images import ProcessedPhoto, process_upload
+from .models import (
+    AgeBand,
+    CoatPattern,
+    Colour,
+    Report,
+    ReportType,
+    Sex,
+    Size,
+    Species,
+)
+
+COLLAR_CHOICES = [("unknown", _("Don't know")), ("yes", _("Yes")), ("no", _("No"))]
+RADIUS_CHOICES = [("1", "1 km"), ("2", "2 km"), ("5", "5 km"), ("10", "10 km"), ("25", "25 km")]
+
+# Fields shown per report type, and which of them are required.
+TYPE_FIELDS = {
+    ReportType.LOST: {
+        "show": [
+            "species",
+            "name",
+            "description",
+            "sex",
+            "colours",
+            "coat_pattern",
+            "size",
+            "age_band",
+            "has_collar",
+            "microchip_number",
+            "secret_mark",
+            "area_name",
+        ],
+        "required": ["species", "description", "colours"],
+    },
+    ReportType.FOUND: {
+        "show": [
+            "species",
+            "description",
+            "sex",
+            "colours",
+            "coat_pattern",
+            "size",
+            "age_band",
+            "has_collar",
+            "microchip_number",
+            "area_name",
+        ],
+        "required": ["species", "colours"],
+    },
+    ReportType.SPOTTED: {
+        "show": ["species", "description", "colours", "has_collar", "area_name"],
+        "required": ["species"],
+    },
+}
+
+MODEL_FIELDS = [
+    "species",
+    "name",
+    "description",
+    "sex",
+    "colours",
+    "coat_pattern",
+    "size",
+    "age_band",
+    "has_collar",
+    "microchip_number",
+    "secret_mark",
+    "area_name",
+]
+
+
+class MultipleFileInput(forms.ClearableFileInput):
+    allow_multiple_selected = True
+
+
+class MultipleFileField(forms.FileField):
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("widget", MultipleFileInput())
+        super().__init__(*args, **kwargs)
+
+    def clean(self, data, initial=None):
+        single = super().clean
+        if isinstance(data, (list, tuple)):
+            return [single(item, initial) for item in data if item]
+        return [single(data, initial)] if data else []
+
+
+class ReportDetailsForm(forms.ModelForm):
+    """Fields describing the animal, the time and the place. Used to create and edit."""
+
+    colours = forms.MultipleChoiceField(
+        label=_("Colours"),
+        choices=Colour.choices,
+        widget=forms.CheckboxSelectMultiple,
+        required=False,
+    )
+    has_collar = forms.ChoiceField(
+        label=_("Collar"),
+        choices=COLLAR_CHOICES,
+        widget=forms.RadioSelect,
+        required=False,
+        initial="unknown",
+    )
+    event_date = forms.DateField(
+        label=_("Date"), widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
+    )
+    event_time = forms.TimeField(
+        label=_("Time (approximate is fine)"),
+        widget=forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
+    )
+    lat = forms.FloatField(
+        label=_("Latitude"),
+        required=False,
+        min_value=-90,
+        max_value=90,
+        widget=forms.NumberInput(attrs={"step": "any", "inputmode": "decimal"}),
+    )
+    lng = forms.FloatField(
+        label=_("Longitude"),
+        required=False,
+        min_value=-180,
+        max_value=180,
+        widget=forms.NumberInput(attrs={"step": "any", "inputmode": "decimal"}),
+    )
+
+    class Meta:
+        model = Report
+        fields = MODEL_FIELDS
+        labels = {
+            "species": _("Animal"),
+            "name": _("Name of the animal"),
+            "description": _("Description"),
+            "sex": _("Sex"),
+            "coat_pattern": _("Coat pattern"),
+            "size": _("Size"),
+            "age_band": _("Age"),
+            "microchip_number": _("Microchip number"),
+            "secret_mark": _("Secret mark"),
+            "area_name": _("Neighbourhood or street"),
+        }
+        help_texts = {
+            "microchip_number": _("Optional. Never shown publicly; used only to match reports."),
+            "secret_mark": _(
+                "A detail only you know (a scar, a spot, a habit). Never shown publicly. "
+                "It will help you check that a finder really has your pet."
+            ),
+            "area_name": _("For example: Trešnjevka, near the Cvjetni market."),
+        }
+        widgets = {
+            "species": forms.RadioSelect,
+            "sex": forms.RadioSelect,
+            "size": forms.RadioSelect,
+            "description": forms.Textarea(attrs={"rows": 4, "maxlength": 2000}),
+            "microchip_number": forms.TextInput(attrs={"inputmode": "numeric", "maxlength": 32}),
+        }
+
+    def __init__(self, *args, report_type: str, **kwargs):
+        self.report_type = report_type
+        super().__init__(*args, **kwargs)
+        config = TYPE_FIELDS[report_type]
+        for name in MODEL_FIELDS:
+            if name not in config["show"]:
+                del self.fields[name]
+        for name in config["required"]:
+            self.fields[name].required = True
+        self.fields["species"].choices = Species.choices
+        if "sex" in self.fields:
+            self.fields["sex"].choices = Sex.choices
+        if "size" in self.fields:
+            self.fields["size"].choices = Size.choices
+        if "coat_pattern" in self.fields:
+            self.fields["coat_pattern"].choices = CoatPattern.choices
+        if "age_band" in self.fields:
+            self.fields["age_band"].choices = AgeBand.choices
+        if "description" in self.fields and report_type == ReportType.SPOTTED:
+            self.fields["description"].label = _("Short note (optional)")
+        if report_type == ReportType.LOST:
+            self.fields["event_date"].label = _("Date last seen")
+        elif report_type == ReportType.FOUND:
+            self.fields["event_date"].label = _("Date found")
+        else:
+            self.fields["event_date"].label = _("Date seen")
+        if "microchip_number" in self.fields and report_type == ReportType.FOUND:
+            self.fields["microchip_number"].help_text = _(
+                "If a vet or shelter scanned the animal. Never shown publicly."
+            )
+
+        instance = kwargs.get("instance")
+        if instance is not None and instance.pk:
+            local = timezone.localtime(instance.event_at)
+            self.initial.setdefault("event_date", local.date())
+            self.initial.setdefault("event_time", local.time().replace(second=0, microsecond=0))
+            self.initial.setdefault("lat", round(instance.location.y, 6))
+            self.initial.setdefault("lng", round(instance.location.x, 6))
+            self.initial["has_collar"] = {True: "yes", False: "no"}.get(
+                instance.has_collar, "unknown"
+            )
+
+    def clean_has_collar(self):
+        return {"yes": True, "no": False}.get(self.cleaned_data.get("has_collar"))
+
+    def clean_microchip_number(self):
+        value = "".join(self.cleaned_data.get("microchip_number", "").split())
+        if value and (not value.isdigit() or not 9 <= len(value) <= 15):
+            raise ValidationError(_("A microchip number has 9 to 15 digits."))
+        return value
+
+    def clean(self):
+        cleaned = super().clean()
+        date = cleaned.get("event_date")
+        time = cleaned.get("event_time")
+        if date and time:
+            event_at = timezone.make_aware(datetime.combine(date, time))
+            now = timezone.now()
+            if event_at > now + timedelta(minutes=30):
+                self.add_error("event_date", _("The date and time cannot be in the future."))
+            elif event_at < now - timedelta(days=365):
+                self.add_error("event_date", _("The date cannot be more than a year ago."))
+            cleaned["event_at"] = event_at
+        self._clean_location(cleaned)
+        return cleaned
+
+    def _fallback_location(self):
+        return None
+
+    def _clean_location(self, cleaned):
+        lat, lng = cleaned.get("lat"), cleaned.get("lng")
+        if lat is None or lng is None:
+            fallback = self._fallback_location()
+            if fallback is None:
+                self.add_error(None, _("Please mark the place on the map."))
+                return
+            lat, lng = fallback
+        south, west, north, east = settings.SERVICE_AREA_BBOX
+        if not (south <= lat <= north and west <= lng <= east):
+            self.add_error(None, _("The place on the map is outside the area this site covers."))
+            return
+        cleaned["point"] = make_point(lat, lng)
+
+    def apply_to(self, report: Report) -> Report:
+        """Copy cleaned non-model values onto a report instance."""
+        report.event_at = self.cleaned_data["event_at"]
+        report.location = self.cleaned_data["point"]
+        if "has_collar" in self.cleaned_data:
+            report.has_collar = self.cleaned_data["has_collar"]
+        return report
+
+
+class ReportCreateForm(ReportDetailsForm):
+    photos = MultipleFileField(
+        label=_("Photos"),
+        required=False,
+        widget=MultipleFileInput(attrs={"accept": "image/jpeg,image/png,image/webp"}),
+    )
+    email = forms.EmailField(
+        label=_("Your email"),
+        help_text=_(
+            "Required. We send you a private link to edit or remove the report. "
+            "Never shown publicly."
+        ),
+        widget=forms.EmailInput(attrs={"autocomplete": "email"}),
+    )
+    phone = forms.CharField(
+        label=_("Phone (optional)"),
+        required=False,
+        max_length=32,
+        validators=[RegexValidator(r"^\+?[0-9 ()/-]{6,30}$", _("Enter a valid phone number."))],
+        help_text=_("Never shown publicly."),
+        widget=forms.TextInput(attrs={"autocomplete": "tel", "inputmode": "tel"}),
+    )
+    consent_publish = forms.BooleanField(
+        label=_("I agree that the report and photos are published on this site."),
+        error_messages={"required": _("We can only publish the report with your consent.")},
+    )
+    consent_contact = forms.BooleanField(
+        label=_(
+            "People may contact me through this site about this report "
+            "(your address is never shown)."
+        ),
+        required=False,
+    )
+    # Honeypot: hidden from people, often filled by bots.
+    website = forms.CharField(label=_("Leave this field empty"), required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.processed_photos: list[ProcessedPhoto] = []
+
+    def clean_website(self):
+        if self.cleaned_data.get("website"):
+            raise ValidationError(_("This form could not be sent."), code="honeypot")
+        return ""
+
+    def clean_photos(self):
+        files = self.cleaned_data.get("photos") or []
+        max_photos = settings.REPORT_MAX_PHOTOS
+        if not files:
+            raise ValidationError(_("Add at least one photo."))
+        if len(files) > max_photos:
+            raise ValidationError(_("You can add at most %(n)d photos.") % {"n": max_photos})
+        errors, processed, seen = [], [], set()
+        for upload in files:
+            try:
+                photo = process_upload(upload)
+            except ValidationError as exc:
+                errors.extend(exc.messages)
+                continue
+            if photo.sha256 in seen:
+                continue  # the same file picked twice
+            seen.add(photo.sha256)
+            processed.append(photo)
+        if errors:
+            raise ValidationError(errors)
+        self.processed_photos = processed
+        return files
+
+    def _fallback_location(self):
+        # No pin (for example JavaScript is off): use the first photo's GPS.
+        for photo in self.processed_photos:
+            if photo.gps:
+                return photo.gps
+        return None
+
+    @property
+    def is_honeypot_hit(self) -> bool:
+        return any(e.code == "honeypot" for e in self.errors.as_data().get("website", []))
+
+
+class LinkRequestForm(forms.Form):
+    email = forms.EmailField(
+        label=_("Your email"), widget=forms.EmailInput(attrs={"autocomplete": "email"})
+    )
+    website = forms.CharField(label=_("Leave this field empty"), required=False)
+
+
+class ReportFilterForm(forms.Form):
+    type = forms.ChoiceField(
+        label=_("Type"), required=False, choices=[("", _("All types")), *ReportType.choices]
+    )
+    species = forms.ChoiceField(
+        label=_("Animal"), required=False, choices=[("", _("All animals")), *Species.choices]
+    )
+    scope = forms.ChoiceField(
+        label=_("Show"),
+        required=False,
+        choices=[("active", _("Active only")), ("all", _("Also resolved and expired"))],
+    )
+    lat = forms.FloatField(required=False, min_value=-90, max_value=90, widget=forms.HiddenInput)
+    lng = forms.FloatField(required=False, min_value=-180, max_value=180, widget=forms.HiddenInput)
+    km = forms.TypedChoiceField(
+        label=_("Within"), required=False, choices=RADIUS_CHOICES, coerce=float, empty_value=None
+    )
+
+    def filter(self, qs):
+        if not self.is_valid():
+            return qs.currently_active()
+        data = self.cleaned_data
+        qs = qs.currently_active() if data.get("scope") != "all" else qs
+        if data.get("type"):
+            qs = qs.filter(report_type=data["type"])
+        if data.get("species"):
+            qs = qs.filter(species=data["species"])
+        if self.near_point is not None:
+            qs = qs.near(self.near_point, data.get("km") or 5.0)
+        return qs
+
+    @property
+    def near_point(self):
+        data = getattr(self, "cleaned_data", {})
+        if data.get("lat") is not None and data.get("lng") is not None:
+            return make_point(data["lat"], data["lng"])
+        return None

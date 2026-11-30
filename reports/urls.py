@@ -1,2 +1,35 @@
+from django.urls import include, path
+
+from . import views_owner, views_post, views_public
+
 app_name = "reports"
-urlpatterns = []
+
+# Owner actions. Mounted twice: once with the magic-link token in the path,
+# once without (then the ownership cookie must be present).
+owner_patterns = [
+    path("", views_owner.manage, name="manage"),
+    path("uredi/", views_owner.edit, name="edit"),
+    path("rijeseno/", views_owner.resolve, name="resolve"),
+    path("produlji/", views_owner.extend, name="extend"),
+    path("obrisi/", views_owner.delete, name="delete"),
+]
+
+urlpatterns = [
+    path("", views_public.home, name="home"),
+    path("prijava/<slug:type_slug>/", views_post.create, name="create"),
+    path("oglasi/", views_public.report_list, name="list"),
+    path("oglasi/karta/", views_public.report_map, name="map"),
+    path("oglasi/karta.geojson", views_public.report_geojson, name="geojson"),
+    path("oglas/<str:public_id>/", views_public.detail, name="detail"),
+    path(
+        "oglas/<str:public_id>/vlasnik/",
+        include((owner_patterns, "owner"), namespace="owner"),
+    ),
+    path(
+        "oglas/<str:public_id>/vlasnik/<str:token>/",
+        include((owner_patterns, "owner_token"), namespace="owner_token"),
+    ),
+    path("izgubljena-poveznica/", views_owner.link_request, name="link_request"),
+    path("izgubljena-poveznica/poslano/", views_owner.link_request_done, name="link_request_done"),
+    path("privatnost/", views_public.privacy, name="privacy"),
+]

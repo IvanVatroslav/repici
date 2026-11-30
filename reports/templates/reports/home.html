@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<section class="hero">
+  <h1>{% translate "What happened?" %}</h1>
+  <p class="lead">{% translate "Free and without an account. Your email and the exact place are never shown publicly." %}</p>
+  <ul class="entry-choices">
+    <li><a class="entry entry-lost" href="{% url 'reports:create' 'nestao' %}">
+      <strong>{% translate "My pet is missing" %}</strong>
+      <span>{% translate "Post a lost pet report with photos and the place it was last seen." %}</span></a></li>
+    <li><a class="entry entry-found" href="{% url 'reports:create' 'pronaden' %}">
+      <strong>{% translate "I found an animal" %}</strong>
+      <span>{% translate "The animal is with you or somewhere safe, and you are looking for the owner." %}</span></a></li>
+    <li><a class="entry entry-spotted" href="{% url 'reports:create' 'viden' %}">
+      <strong>{% translate "I saw an animal" %}</strong>
+      <span>{% translate "You saw an animal that might be lost. One photo, the place and the time are enough." %}</span></a></li>
+  </ul>
+</section>
+<section>
+  <h2>{% translate "Latest reports" %}</h2>
+  {% if recent %}
+    <div class="cards">{% for r in recent %}{% include "reports/_card.html" %}{% endfor %}</div>
+    <p><a class="button button-secondary" href="{% url 'reports:list' %}">{% translate "See all reports" %}</a></p>
+  {% else %}
+    <p class="empty">{% translate "There are no active reports yet." %}</p>
+  {% endif %}
+</section>
+{% endblock %}

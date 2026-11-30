@@ -1,0 +1,64 @@
+{% extends "base.html" %}{% load i18n static report_tags %}
+{% block title %}{{ report.report_type_label }}: {% if report.name %}{{ report.name }}{% else %}{{ report.species_label }}{% endif %} · {{ SITE_NAME }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block content %}
+<article class="report-detail">
+  <p class="badges">
+    <span class="badge badge-{{ report.report_type }}">{{ report.report_type_label }}</span>
+    <span class="badge">{{ report.species_label }}</span>
+    <span class="badge badge-status badge-status-{{ report.status }}">{{ report.status_label }}</span>
+  </p>
+  <h1>{% if report.name %}{{ report.name }}{% else %}{{ report.species_label }}{% if report.area_name %} · {{ report.area_name }}{% endif %}{% endif %}</h1>
+
+  {% if report.status == "expired" %}
+    <p class="notice">{% translate "This report has expired. It stays visible, but it may be out of date." %}</p>
+  {% elif report.status == "resolved" %}
+    <p class="notice notice-good">{% translate "This report is resolved." %}</p>
+  {% endif %}
+
+  {% if is_owner %}
+    <p class="notice"><a href="{% url 'reports:owner:manage' report.public_id %}">{% translate "This is your report. Edit, resolve or delete it" %}</a></p>
+  {% endif %}
+
+  {% if report.photos %}
+  <div class="gallery">
+    {% for p in report.photos %}
+      <a href="{{ p.url }}"><img src="{{ p.thumb_url }}" width="{{ p.width }}" height="{{ p.height }}" alt="{% blocktranslate with n=forloop.counter %}Photo {{ n }}{% endblocktranslate %}" loading="lazy"></a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <dl class="facts">
+    <dt>{% if report.report_type == "lost" %}{% translate "Last seen" %}{% elif report.report_type == "found" %}{% translate "Found" %}{% else %}{% translate "Seen" %}{% endif %}</dt>
+    <dd><time datetime="{{ report.event_at|date:'c' }}">{{ report.event_at|date:"j. n. Y. H:i" }}</time></dd>
+    {% if report.area_name %}<dt>{% translate "Area" %}</dt><dd>{{ report.area_name }}</dd>{% endif %}
+    {% if report.colour_labels %}<dt>{% translate "Colours" %}</dt><dd>{{ report.colour_labels|join:", " }}</dd>{% endif %}
+    {% if report.report_type != "spotted" %}
+      <dt>{% translate "Coat pattern" %}</dt><dd>{{ report.coat_pattern_label }}</dd>
+      <dt>{% translate "Sex" %}</dt><dd>{{ report.sex_label }}</dd>
+      <dt>{% translate "Size" %}</dt><dd>{{ report.size_label }}</dd>
+      <dt>{% translate "Age" %}</dt><dd>{{ report.age_band_label }}</dd>
+    {% endif %}
+    <dt>{% translate "Collar" %}</dt><dd>{{ report.has_collar|collar_label }}</dd>
+    <dt>{% translate "Posted" %}</dt><dd>{{ report.created_at|date:"j. n. Y." }}</dd>
+    {% if report.status == "active" %}<dt>{% translate "Active until" %}</dt><dd>{{ report.expires_at|date:"j. n. Y." }}</dd>{% endif %}
+  </dl>
+
+  {% if report.description %}
+    <h2>{% translate "Description" %}</h2>
+    <p class="description">{{ report.description|linebreaksbr }}</p>
+  {% endif %}
+
+  <h2>{% translate "Approximate place" %}</h2>
+  <p class="help">{% blocktranslate %}The circle shows the area to within about {{ grid_meters }} m. The exact place is not published.{% endblocktranslate %}</p>
+  <div class="map map-small" id="detail-map" data-lat="{{ report.lat|stringformat:'f' }}" data-lng="{{ report.lng|stringformat:'f' }}" data-radius="{{ grid_meters }}" role="img" aria-label="{% translate 'Map of the approximate place' %}"></div>
+
+  <h2>{% translate "Do you know something?" %}</h2>
+  <p>{% translate "Contacting the person who posted this report through the site is coming soon. Until then, please share the report with people in the neighbourhood." %}</p>
+</article>
+{% endblock %}
+{% block scripts %}
+{{ map_config|json_script:"map-config" }}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/report-map.js' %}"></script>
+{% endblock %}

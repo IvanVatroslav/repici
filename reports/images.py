@@ -1,0 +1,173 @@
+"""Server-side photo validation and processing.
+
+Every uploaded photo is decoded with Pillow, checked, re-oriented, resized and
+re-encoded as a JPEG without any metadata. Re-encoding (rather than editing
+EXIF in place) guarantees that GPS, camera serials and other metadata do not
+survive. GPS is read from the original EXIF first so it can prefill the pin
+server-side and is then kept only in a private column.
+"""
+
+import hashlib
+import io
+import warnings
+from dataclasses import dataclass
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.utils.translation import gettext as _
+from PIL import Image, ImageOps, UnidentifiedImageError
+
+ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
+GPS_IFD = 0x8825
+
+
+@dataclass
+class ProcessedPhoto:
+    image_bytes: bytes
+    thumb_bytes: bytes
+    width: int
+    height: int
+    sha256: str
+    phash: str
+    gps: tuple[float, float] | None  # (lat, lng)
+
+
+def _ratio(value) -> float:
+    try:
+        return float(value)
+    except (TypeError, ValueError, ZeroDivisionError):
+        num, den = value
+        return float(num) / float(den)
+
+
+def _dms_to_degrees(dms) -> float:
+    d, m, s = (_ratio(v) for v in dms)
+    return d + m / 60.0 + s / 3600.0
+
+
+def extract_gps(img: Image.Image) -> tuple[float, float] | None:
+    """Return (lat, lng) from EXIF GPS tags, or None if absent or invalid."""
+    try:
+        gps = img.getexif().get_ifd(GPS_IFD)
+    except Exception:
+        return None
+    if not gps or 2 not in gps or 4 not in gps:
+        return None
+    try:
+        lat = _dms_to_degrees(gps[2])
+        lng = _dms_to_degrees(gps[4])
+    except Exception:
+        return None
+    lat_ref = str(gps.get(1, "N")).strip().upper()
+    lng_ref = str(gps.get(3, "E")).strip().upper()
+    if lat_ref.startswith("S"):
+        lat = -lat
+    if lng_ref.startswith("W"):
+        lng = -lng
+    if not (-90 <= lat <= 90 and -180 <= lng <= 180) or (lat == 0 and lng == 0):
+        return None
+    return round(lat, 6), round(lng, 6)
+
+
+def dhash(img: Image.Image, size: int = 8) -> str:
+    """64-bit difference hash as 16 hex characters (for near-duplicate checks)."""
+    small = img.convert("L").resize((size + 1, size), Image.Resampling.LANCZOS)
+    pixels = list(small.getdata())
+    bits = 0
+    for row in range(size):
+        for col in range(size):
+            left = pixels[row * (size + 1) + col]
+            right = pixels[row * (size + 1) + col + 1]
+            bits = (bits << 1) | (1 if left > right else 0)
+    return f"{bits:016x}"
+
+
+def hamming(hash_a: str, hash_b: str) -> int:
+    return (int(hash_a, 16) ^ int(hash_b, 16)).bit_count()
+
+
+def _to_rgb(img: Image.Image) -> Image.Image:
+    if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
+        rgba = img.convert("RGBA")
+        background = Image.new("RGB", rgba.size, (255, 255, 255))
+        background.paste(rgba, mask=rgba.getchannel("A"))
+        return background
+    return img.convert("RGB")
+
+
+def _encode_jpeg(img: Image.Image, quality: int) -> bytes:
+    out = io.BytesIO()
+    # No exif=, no icc_profile=: the output carries no metadata at all.
+    img.save(out, format="JPEG", quality=quality, optimize=True, progressive=True)
+    return out.getvalue()
+
+
+def process_upload(uploaded) -> ProcessedPhoto:
+    """Validate one uploaded file and return processed bytes. Raises ValidationError."""
+    name = getattr(uploaded, "name", "") or ""
+    if uploaded.size > settings.PHOTO_MAX_BYTES:
+        raise ValidationError(
+            _("%(name)s is too large. The limit is %(mb)d MB per photo.")
+            % {"name": name, "mb": settings.PHOTO_MAX_BYTES // (1024 * 1024)}
+        )
+    uploaded.seek(0)
+    raw = uploaded.read()
+    if not raw:
+        raise ValidationError(_("%(name)s is empty.") % {"name": name})
+
+    not_image = ValidationError(
+        _("%(name)s is not a photo we can read. Please use JPEG, PNG or WebP.") % {"name": name}
+    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", Image.DecompressionBombWarning)
+        try:
+            with Image.open(io.BytesIO(raw)) as probe:
+                fmt = probe.format
+                width, height = probe.size
+                probe.verify()
+        except (
+            UnidentifiedImageError,
+            Image.DecompressionBombWarning,
+            Image.DecompressionBombError,
+        ):
+            raise not_image from None
+        except Exception:
+            raise not_image from None
+
+        if fmt not in ALLOWED_FORMATS:
+            raise not_image
+        if width * height > settings.PHOTO_MAX_PIXELS:
+            raise ValidationError(_("%(name)s has too many pixels.") % {"name": name})
+        if min(width, height) < settings.PHOTO_MIN_SIDE:
+            raise ValidationError(
+                _("%(name)s is too small. Each side must be at least %(px)d pixels.")
+                % {"name": name, "px": settings.PHOTO_MIN_SIDE}
+            )
+
+        try:
+            img = Image.open(io.BytesIO(raw))
+            img.load()
+        except Exception:
+            raise not_image from None
+
+    gps = extract_gps(img)
+    img = ImageOps.exif_transpose(img)
+    img = _to_rgb(img)
+    max_side = settings.PHOTO_STORED_MAX_SIDE
+    img.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
+    image_bytes = _encode_jpeg(img, quality=85)
+
+    thumb = img.copy()
+    thumb_side = settings.PHOTO_THUMB_SIDE
+    thumb.thumbnail((thumb_side, thumb_side), Image.Resampling.LANCZOS)
+    thumb_bytes = _encode_jpeg(thumb, quality=80)
+
+    return ProcessedPhoto(
+        image_bytes=image_bytes,
+        thumb_bytes=thumb_bytes,
+        width=img.width,
+        height=img.height,
+        sha256=hashlib.sha256(raw).hexdigest(),
+        phash=dhash(img),
+        gps=gps,
+    )

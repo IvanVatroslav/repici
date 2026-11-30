@@ -1,0 +1,11 @@
+    {% include "reports/_field.html" with field=form.species %}
+    {% if form.name %}{% include "reports/_field.html" with field=form.name %}{% endif %}
+    {% if form.colours %}{% include "reports/_field.html" with field=form.colours %}{% endif %}
+    {% if form.coat_pattern %}{% include "reports/_field.html" with field=form.coat_pattern %}{% endif %}
+    {% if form.sex %}{% include "reports/_field.html" with field=form.sex %}{% endif %}
+    {% if form.size %}{% include "reports/_field.html" with field=form.size %}{% endif %}
+    {% if form.age_band %}{% include "reports/_field.html" with field=form.age_band %}{% endif %}
+    {% if form.has_collar %}{% include "reports/_field.html" with field=form.has_collar %}{% endif %}
+    {% if form.description %}{% include "reports/_field.html" with field=form.description %}{% endif %}
+    {% if form.microchip_number %}{% include "reports/_field.html" with field=form.microchip_number %}{% endif %}
+    {% if form.secret_mark %}{% include "reports/_field.html" with field=form.secret_mark %}{% endif %}

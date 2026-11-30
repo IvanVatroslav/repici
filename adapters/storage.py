@@ -12,6 +12,8 @@ FileField) and the two helpers below, so swapping vendors is a configuration
 change.
 """
 
+import contextlib
+
 from django.core.exceptions import ImproperlyConfigured
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
@@ -71,7 +73,5 @@ def delete_quietly(name: str | None) -> None:
     """Delete a stored file, ignoring files that are already gone."""
     if not name:
         return
-    try:
+    with contextlib.suppress(FileNotFoundError):
         default_storage.delete(name)
-    except FileNotFoundError:
-        pass

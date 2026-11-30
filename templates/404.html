@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Page not found" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1>{% translate "Page not found" %}</h1>
+<p>{% translate "This page does not exist, or the report was removed." %}</p>
+<p><a class="button" href="{% url 'reports:list' %}">{% translate "See all reports" %}</a></p>
+{% endblock %}

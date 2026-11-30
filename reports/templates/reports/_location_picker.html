@@ -1,0 +1,14 @@
+{% load i18n %}
+<div class="location-picker">
+  <p class="help">{% translate "Tap the map to drop a pin where it happened. You can drag the pin. Only an approximate area (about 150 m) is shown publicly." %}</p>
+  <div class="map map-picker" id="picker-map" role="application" aria-label="{% translate 'Map for choosing the place' %}"></div>
+  <p class="exif-note" id="exif-note" aria-live="polite" data-text="{% translate 'The pin was placed from the photo location. Check it and move it if needed.' %}" hidden></p>
+  <p><button type="button" class="button button-secondary" id="use-my-location" data-error-text="{% translate 'We could not get your location. Tap the map instead.' %}">{% translate "Use my current location" %}</button></p>
+  <details class="coords"{% if form.lat.errors or form.lng.errors %} open{% endif %}>
+    <summary>{% translate "Enter coordinates by hand" %}</summary>
+    <div class="row">
+      {% include "reports/_field.html" with field=form.lat %}
+      {% include "reports/_field.html" with field=form.lng %}
+    </div>
+  </details>
+</div>

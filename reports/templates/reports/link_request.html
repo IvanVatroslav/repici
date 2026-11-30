@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Manage or delete my report" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1>{% translate "Manage or delete my report" %}</h1>
+<p>{% translate "Enter the email you used when posting. We will send you new private links for all your reports, where you can edit them or delete them together with your data." %}</p>
+<form method="post" class="narrow-form" novalidate>{% csrf_token %}
+  {% include "reports/_field.html" with field=form.email %}
+  <div class="hp-field" aria-hidden="true"><label for="{{ form.website.id_for_label }}">{{ form.website.label }}</label><input type="text" name="website" id="{{ form.website.id_for_label }}" tabindex="-1" autocomplete="off" value=""></div>
+  <p><button type="submit" class="button button-primary">{% translate "Send the links" %}</button></p>
+</form>
+{% endblock %}

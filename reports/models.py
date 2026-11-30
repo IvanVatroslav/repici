@@ -23,6 +23,7 @@ from django.db import models
 from django.db.models import F, Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 from pgvector.django import VectorField
 
 from .geo import public_point_for
@@ -81,7 +82,7 @@ class CoatPattern(models.TextChoices):
     BICOLOUR = "bicolour", _("Two colours")
     TUXEDO = "tuxedo", _("Tuxedo (black and white)")
     COLOURPOINT = "colourpoint", _("Colourpoint (darker ears, face and tail)")
-    SPOTTED = "spotted", _("Spotted")
+    SPOTTED = "spotted", pgettext_lazy("coat pattern", "Spotted")
     BRINDLE = "brindle", _("Brindle")
     MERLE = "merle", _("Merle")
     OTHER = "other", _("Other pattern")
@@ -188,10 +189,6 @@ class Report(models.Model):
     def __str__(self):
         return f"{self.get_report_type_display()} {self.get_species_display()} ({self.public_id})"
 
-    def clean(self):
-        if self.report_type != ReportType.LOST and self.secret_mark:
-            raise ValidationError({"secret_mark": _("Only lost reports have a secret mark.")})
-
     def save(self, *args, **kwargs):
         if self.location is not None:
             self.public_location = public_point_for(self.location)
@@ -203,6 +200,10 @@ class Report(models.Model):
         if update_fields is not None and "location" in update_fields:
             kwargs["update_fields"] = {*update_fields, "public_location"}
         super().save(*args, **kwargs)
+
+    def clean(self):
+        if self.report_type != ReportType.LOST and self.secret_mark:
+            raise ValidationError({"secret_mark": _("Only lost reports have a secret mark.")})
 
     # --- lifecycle --------------------------------------------------------
     @property
@@ -309,7 +310,9 @@ class MatchCandidate(models.Model):
     time_score = models.FloatField(null=True, blank=True)
     final_score = models.FloatField(null=True, blank=True)
     scorer_version = models.CharField(max_length=50, blank=True)
-    status = models.CharField(max_length=10, choices=MatchStatus.choices, default=MatchStatus.PENDING)
+    status = models.CharField(
+        max_length=10, choices=MatchStatus.choices, default=MatchStatus.PENDING
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     notified_at = models.DateTimeField(null=True, blank=True)
@@ -327,6 +330,13 @@ class MatchCandidate(models.Model):
     def __str__(self):
         return f"Match {self.report_a_id}-{self.report_b_id} ({self.status})"
 
+    def save(self, *args, **kwargs):
+        if self.pk is not None:
+            stored = type(self).objects.filter(pk=self.pk).values_list("status", flat=True).first()
+            if stored == MatchStatus.DISMISSED and self.status != MatchStatus.DISMISSED:
+                raise MatchCandidateError("Dismissed match candidates cannot be reopened")
+        super().save(*args, **kwargs)
+
     @staticmethod
     def ordered(report_x: Report, report_y: Report) -> tuple[Report, Report]:
         if report_x.pk == report_y.pk:
@@ -343,13 +353,6 @@ class MatchCandidate(models.Model):
                 setattr(candidate, key, value)
             candidate.save()
         return candidate
-
-    def save(self, *args, **kwargs):
-        if self.pk is not None:
-            stored = type(self).objects.filter(pk=self.pk).values_list("status", flat=True).first()
-            if stored == MatchStatus.DISMISSED and self.status != MatchStatus.DISMISSED:
-                raise MatchCandidateError("Dismissed match candidates cannot be reopened")
-        super().save(*args, **kwargs)
 
     def dismiss(self) -> None:
         self.status = MatchStatus.DISMISSED

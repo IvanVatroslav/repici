@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Too many reports" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1>{% translate "Too many reports from this connection" %}</h1>
+<p>{% blocktranslate %}To protect the site from spam, only a few reports can be posted from one connection in {{ window_minutes }} minutes. Please try again later.{% endblocktranslate %}</p>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Privacy" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1>{% translate "Privacy" %}</h1>
+<p class="notice">{% translate "Draft text, to be reviewed before launch." %}</p>
+<h2>{% translate "What is public" %}</h2>
+<p>{% blocktranslate %}The report text, the photos, the date and time, and an approximate place rounded to about {{ grid_meters }} m. Photos are re-saved without any hidden data (such as GPS position or camera details).{% endblocktranslate %}</p>
+<h2>{% translate "What is never public" %}</h2>
+<p>{% translate "Your email and phone number, the exact place you marked, the microchip number and the secret mark. They are used only to run the site: to send you your private link and, later, to pass on messages and match reports." %}</p>
+<h2>{% translate "Where the data is kept" %}</h2>
+<p>{% translate "On servers in the European Union." %}</p>
+<h2>{% translate "How long" %}</h2>
+<p>{% blocktranslate %}Reports expire after {{ expiry_days }} days unless you extend them. Expired reports stay visible as expired. You can delete your report and your data at any time with your private link, or by asking for a new link with your email.{% endblocktranslate %}</p>
+<p><a class="button button-secondary" href="{% url 'reports:link_request' %}">{% translate "Manage or delete my report" %}</a></p>
+{% endblock %}

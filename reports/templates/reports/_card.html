@@ -1,0 +1,17 @@
+{% load i18n %}
+<article class="card">
+  <a class="card-link" href="{{ r.url }}">
+    {% if r.cover %}
+      <img class="card-img" src="{{ r.cover.thumb_url }}" alt="{% blocktranslate with t=r.report_type_label s=r.species_label %}Photo: {{ t }} – {{ s }}{% endblocktranslate %}" loading="lazy">
+    {% endif %}
+    <div class="card-body">
+      <p class="badges">
+        <span class="badge badge-{{ r.report_type }}">{{ r.report_type_label }}</span>
+        <span class="badge">{{ r.species_label }}</span>
+        {% if not r.is_active %}<span class="badge badge-status">{{ r.status_label }}</span>{% endif %}
+      </p>
+      <h3 class="card-title">{% if r.name %}{{ r.name }}{% else %}{{ r.species_label }}{% if r.area_name %} · {{ r.area_name }}{% endif %}{% endif %}</h3>
+      <p class="muted"><time datetime="{{ r.event_at|date:'c' }}">{{ r.event_at|date:"j. n. Y. H:i" }}</time>{% if r.name and r.area_name %} · {{ r.area_name }}{% endif %}</p>
+    </div>
+  </a>
+</article>

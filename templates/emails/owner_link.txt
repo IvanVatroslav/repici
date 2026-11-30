@@ -1,0 +1,16 @@
+{% load i18n %}{% autoescape off %}{% translate "Hello," %}
+
+{% if reason == "created" %}{% translate "your report is published:" %}{% else %}{% translate "here is the public page of your report:" %}{% endif %}
+{{ public_url }}
+
+{% translate "Your private link for editing the report, marking it as resolved, extending it or deleting it together with your data:" %}
+{{ manage_url }}
+
+{% translate "Do not share this link: whoever has it can change your report." %}
+
+{% blocktranslate %}The report stays active for {{ expiry_days }} days. You can extend it with the same link.{% endblocktranslate %}
+
+{% translate "Stay safe: never pay anyone who says they found your pet before you see the animal, and never pass on codes you get by SMS." %}
+
+{{ site_name }}
+{% endautoescape %}

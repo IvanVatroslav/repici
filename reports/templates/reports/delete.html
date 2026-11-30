@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Delete the report" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1>{% translate "Delete the report and my data?" %}</h1>
+<p>{% translate "This permanently deletes the report, all its photos and your email and phone number. It cannot be undone." %}</p>
+<p>{% translate "If your pet is home, you can mark the report as resolved instead, so neighbours know." %}</p>
+<form method="post" action="{{ urls.delete }}">{% csrf_token %}
+  <p><button type="submit" class="button button-danger">{% translate "Yes, delete everything" %}</button>
+  <a class="button button-secondary" href="{{ urls.manage }}">{% translate "Cancel" %}</a></p>
+</form>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load i18n static %}
+{% block title %}{% translate "Edit the report" %} · {{ SITE_NAME }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block content %}
+<h1>{% translate "Edit the report" %}</h1>
+<p><a href="{{ urls.manage }}">{% translate "Back" %}</a></p>
+{% if form.non_field_errors %}<div class="errors errors-box" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+<form method="post" class="report-form" novalidate>
+  {% csrf_token %}
+  <section class="form-section">
+    <h2>{% translate "Where" %}</h2>
+    {% include "reports/_location_picker.html" %}
+    {% if form.area_name %}{% include "reports/_field.html" with field=form.area_name %}{% endif %}
+  </section>
+  <section class="form-section">
+    <h2>{% translate "When" %}</h2>
+    <div class="row">
+      {% include "reports/_field.html" with field=form.event_date %}
+      {% include "reports/_field.html" with field=form.event_time %}
+    </div>
+  </section>
+  <section class="form-section">
+    <h2>{% translate "About the animal" %}</h2>
+    {% include "reports/_animal_fields.html" %}
+  </section>
+  <p><button type="submit" class="button button-primary button-large">{% translate "Save changes" %}</button></p>
+</form>
+{% endblock %}
+{% block scripts %}
+{{ map_config|json_script:"map-config" }}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/location-picker.js' %}"></script>
+{% endblock %}

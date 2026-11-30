@@ -1,0 +1,151 @@
+"""The public representation of a report.
+
+Public views, templates and JSON endpoints only ever receive these objects,
+never ``Report`` model instances. Each field is copied explicitly, so a field
+added to the model later stays private until someone adds it here on purpose.
+
+This module must not import ``contacts``; tests/test_privacy.py checks that.
+"""
+
+from dataclasses import asdict, dataclass, field
+from datetime import datetime
+
+from django.urls import reverse
+
+from .models import Report, Status
+
+# Columns a public query may load. Exact location, microchip number, secret
+# mark and moderation notes are deliberately absent.
+PUBLIC_FIELDS = (
+    "id",
+    "public_id",
+    "report_type",
+    "species",
+    "status",
+    "name",
+    "description",
+    "sex",
+    "colours",
+    "coat_pattern",
+    "size",
+    "age_band",
+    "has_collar",
+    "event_at",
+    "public_location",
+    "area_name",
+    "created_at",
+    "updated_at",
+    "expires_at",
+    "resolved_at",
+)
+
+
+@dataclass(frozen=True)
+class PublicPhoto:
+    url: str
+    thumb_url: str
+    width: int
+    height: int
+
+
+@dataclass(frozen=True)
+class PublicReport:
+    public_id: str
+    report_type: str
+    report_type_label: str
+    species: str
+    species_label: str
+    status: str
+    status_label: str
+    name: str
+    description: str
+    sex_label: str
+    colour_labels: list[str]
+    coat_pattern_label: str
+    size_label: str
+    age_band_label: str
+    has_collar: bool | None
+    event_at: datetime
+    lat: float
+    lng: float
+    area_name: str
+    created_at: datetime
+    expires_at: datetime
+    url: str
+    photos: list[PublicPhoto] = field(default_factory=list)
+
+    @property
+    def cover(self) -> PublicPhoto | None:
+        return self.photos[0] if self.photos else None
+
+    @property
+    def is_active(self) -> bool:
+        return self.status == Status.ACTIVE
+
+    def as_geojson_feature(self) -> dict:
+        cover = self.cover
+        return {
+            "type": "Feature",
+            "geometry": {"type": "Point", "coordinates": [self.lng, self.lat]},
+            "properties": {
+                "id": self.public_id,
+                "type": self.report_type,
+                "typeLabel": self.report_type_label,
+                "species": self.species,
+                "speciesLabel": self.species_label,
+                "status": self.status,
+                "name": self.name,
+                "area": self.area_name,
+                "eventAt": self.event_at.isoformat(),
+                "url": self.url,
+                "thumb": cover.thumb_url if cover else None,
+            },
+        }
+
+    def as_dict(self) -> dict:
+        return asdict(self)
+
+
+def public_queryset(qs=None):
+    """A queryset restricted to public columns, with photos prefetched."""
+    qs = Report.objects.all() if qs is None else qs
+    return qs.publicly_visible().only(*PUBLIC_FIELDS).prefetch_related("photos")
+
+
+def to_public(report: Report) -> PublicReport:
+    status = report.effective_status
+    colour_choices = dict(Report._meta.get_field("colours").base_field.choices)
+    photos = [
+        PublicPhoto(
+            url=p.image.url,
+            thumb_url=p.thumbnail.url,
+            width=p.width,
+            height=p.height,
+        )
+        for p in report.photos.all()
+    ]
+    return PublicReport(
+        public_id=report.public_id,
+        report_type=report.report_type,
+        report_type_label=str(report.get_report_type_display()),
+        species=report.species,
+        species_label=str(report.get_species_display()),
+        status=status,
+        status_label=str(Status(status).label),
+        name=report.name,
+        description=report.description,
+        sex_label=str(report.get_sex_display()),
+        colour_labels=[str(colour_choices.get(c, c)) for c in report.colours],
+        coat_pattern_label=str(report.get_coat_pattern_display()),
+        size_label=str(report.get_size_display()),
+        age_band_label=str(report.get_age_band_display()),
+        has_collar=report.has_collar,
+        event_at=report.event_at,
+        lat=round(report.public_location.y, 6),
+        lng=round(report.public_location.x, 6),
+        area_name=report.area_name,
+        created_at=report.created_at,
+        expires_at=report.expires_at,
+        url=reverse("reports:detail", args=[report.public_id]),
+        photos=photos,
+    )

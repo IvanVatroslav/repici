@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load i18n static %}
+{% block title %}{% translate "Map" %} · {{ SITE_NAME }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block content %}
+<h1>{% translate "Map of reports" %}</h1>
+<p><a href="{% url 'reports:list' %}{% if query %}?{{ query }}{% endif %}">{% translate "Show as a list" %}</a></p>
+{% include "reports/_filters.html" %}
+<p class="help">{% translate "Places on the map are approximate (about 150 m)." %}</p>
+<div class="map map-large" id="reports-map" data-geojson="{% url 'reports:geojson' %}{% if query %}?{{ query }}{% endif %}" role="region" aria-label="{% translate 'Map of reports' %}"></div>
+<p class="empty" id="map-empty" hidden>{% translate "No reports match these filters." %}</p>
+<noscript><p>{% translate "The map needs JavaScript. The list of reports works without it." %}</p></noscript>
+{% endblock %}
+{% block scripts %}
+{{ map_config|json_script:"map-config" }}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/near-filter.js' %}"></script>
+<script src="{% static 'js/reports-map.js' %}"></script>
+{% endblock %}

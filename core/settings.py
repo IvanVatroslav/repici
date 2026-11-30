@@ -171,6 +171,10 @@ PHOTO_STORED_MAX_SIDE = env_int("PHOTO_STORED_MAX_SIDE", 2048)
 PHOTO_THUMB_SIDE = env_int("PHOTO_THUMB_SIDE", 480)
 # Public locations are snapped to a grid of this many metres.
 PUBLIC_GRID_METERS = env_int("PUBLIC_GRID_METERS", 150)
+# Pins outside this box (south, west, north, east) are rejected. Default: Croatia.
+SERVICE_AREA_BBOX = tuple(
+    float(v) for v in env_list("SERVICE_AREA_BBOX", ["42.3", "13.4", "46.6", "19.5"])
+)
 # Posting rate limit per client IP: N reports per window (seconds).
 POST_RATE_LIMIT = env_int("POST_RATE_LIMIT", 5)
 POST_RATE_WINDOW = env_int("POST_RATE_WINDOW", 3600)

@@ -1,0 +1,970 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-30 12:16+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: hr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
+
+msgid "Photo"
+msgstr "Fotografija"
+
+msgid "Hide selected reports (moderation)"
+msgstr "Sakrij odabrane oglase (moderacija)"
+
+#, python-format
+msgid "%(n)d report(s) hidden."
+msgstr "Sakriveno oglasa: %(n)d."
+
+msgid "Make selected hidden reports active again"
+msgstr "Ponovno aktiviraj odabrane sakrivene oglase"
+
+#, python-format
+msgid "%(n)d report(s) restored."
+msgstr "Vraćeno oglasa: %(n)d."
+
+msgid "Mark selected reports as resolved"
+msgstr "Označi odabrane oglase kao riješene"
+
+msgid "Don't know"
+msgstr "Ne znam"
+
+msgid "Yes"
+msgstr "Da"
+
+msgid "No"
+msgstr "Ne"
+
+msgid "Colours"
+msgstr "Boje"
+
+msgid "Collar"
+msgstr "Ogrlica"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Time (approximate is fine)"
+msgstr "Vrijeme (može i otprilike)"
+
+msgid "Latitude"
+msgstr "Geografska širina"
+
+msgid "Longitude"
+msgstr "Geografska dužina"
+
+msgid "Animal"
+msgstr "Životinja"
+
+msgid "Name of the animal"
+msgstr "Ime životinje"
+
+msgid "Description"
+msgstr "Opis"
+
+msgid "Sex"
+msgstr "Spol"
+
+msgid "Coat pattern"
+msgstr "Uzorak krzna"
+
+msgid "Size"
+msgstr "Veličina"
+
+msgid "Age"
+msgstr "Dob"
+
+msgid "Microchip number"
+msgstr "Broj čipa"
+
+msgid "Secret mark"
+msgstr "Tajni znak"
+
+msgid "Neighbourhood or street"
+msgstr "Kvart ili ulica"
+
+msgid "Optional. Never shown publicly; used only to match reports."
+msgstr ""
+"Nije obavezno. Nikad se ne prikazuje javno; koristi se samo za povezivanje "
+"oglasa."
+
+msgid ""
+"A detail only you know (a scar, a spot, a habit). Never shown publicly. It "
+"will help you check that a finder really has your pet."
+msgstr ""
+"Detalj koji znaš samo ti (ožiljak, mrlja, navika). Nikad se ne prikazuje "
+"javno. Pomoći će ti provjeriti ima li osoba koja se javi stvarno tvog "
+"ljubimca."
+
+msgid "For example: Trešnjevka, near the Cvjetni market."
+msgstr "Na primjer: Trešnjevka, kod Cvjetnog placa."
+
+msgid "Short note (optional)"
+msgstr "Kratka napomena (nije obavezno)"
+
+msgid "Date last seen"
+msgstr "Datum kad je zadnji put viđen"
+
+msgid "Date found"
+msgstr "Datum pronalaska"
+
+msgid "Date seen"
+msgstr "Datum kad je viđen"
+
+msgid "If a vet or shelter scanned the animal. Never shown publicly."
+msgstr ""
+"Ako je veterinar ili sklonište očitalo čip. Nikad se ne prikazuje javno."
+
+msgid "A microchip number has 9 to 15 digits."
+msgstr "Broj čipa ima od 9 do 15 znamenki."
+
+msgid "The date and time cannot be in the future."
+msgstr "Datum i vrijeme ne mogu biti u budućnosti."
+
+msgid "The date cannot be more than a year ago."
+msgstr "Datum ne može biti stariji od godinu dana."
+
+msgid "Please mark the place on the map."
+msgstr "Označi mjesto na karti."
+
+msgid "The place on the map is outside the area this site covers."
+msgstr "Označeno mjesto je izvan područja koje ova stranica pokriva."
+
+msgid "Photos"
+msgstr "Fotografije"
+
+msgid "Your email"
+msgstr "Tvoja e-mail adresa"
+
+msgid ""
+"Required. We send you a private link to edit or remove the report. Never "
+"shown publicly."
+msgstr ""
+"Obavezno. Na nju ti šaljemo privatnu poveznicu za uređivanje ili brisanje "
+"oglasa. Nikad se ne prikazuje javno."
+
+msgid "Phone (optional)"
+msgstr "Telefon (nije obavezno)"
+
+msgid "Enter a valid phone number."
+msgstr "Upiši ispravan broj telefona."
+
+msgid "Never shown publicly."
+msgstr "Nikad se ne prikazuje javno."
+
+msgid "I agree that the report and photos are published on this site."
+msgstr "Slažem se da se oglas i fotografije objave na ovoj stranici."
+
+msgid "We can only publish the report with your consent."
+msgstr "Oglas možemo objaviti samo uz tvoj pristanak."
+
+msgid ""
+"People may contact me through this site about this report (your address is "
+"never shown)."
+msgstr ""
+"Ljudi mi se smiju javiti preko ove stranice u vezi s ovim oglasom (tvoja "
+"adresa se nikad ne prikazuje)."
+
+msgid "Leave this field empty"
+msgstr "Ostavi ovo polje prazno"
+
+msgid "This form could not be sent."
+msgstr "Obrazac nije moguće poslati."
+
+msgid "Add at least one photo."
+msgstr "Dodaj barem jednu fotografiju."
+
+#, python-format
+msgid "You can add at most %(n)d photos."
+msgstr "Možeš dodati najviše %(n)d fotografija."
+
+msgid "Type"
+msgstr "Vrsta oglasa"
+
+msgid "All types"
+msgstr "Sve vrste"
+
+msgid "All animals"
+msgstr "Sve životinje"
+
+msgid "Show"
+msgstr "Prikaži"
+
+msgid "Active only"
+msgstr "Samo aktivne"
+
+msgid "Also resolved and expired"
+msgstr "I riješene i istekle"
+
+msgid "Within"
+msgstr "Udaljenost do"
+
+#, python-format
+msgid "%(name)s is too large. The limit is %(mb)d MB per photo."
+msgstr ""
+"%(name)s je prevelika. Najveća dopuštena veličina je %(mb)d MB po "
+"fotografiji."
+
+#, python-format
+msgid "%(name)s is empty."
+msgstr "%(name)s je prazna datoteka."
+
+#, python-format
+msgid "%(name)s is not a photo we can read. Please use JPEG, PNG or WebP."
+msgstr ""
+"%(name)s nije fotografija koju možemo pročitati. Koristi JPEG, PNG ili WebP."
+
+#, python-format
+msgid "%(name)s has too many pixels."
+msgstr "%(name)s ima previše piksela."
+
+#, python-format
+msgid "%(name)s is too small. Each side must be at least %(px)d pixels."
+msgstr "%(name)s je premala. Svaka stranica mora imati barem %(px)d piksela."
+
+msgid "Lost"
+msgstr "Nestao"
+
+msgid "Found"
+msgstr "Pronađen"
+
+msgid "Spotted"
+msgstr "Viđen"
+
+msgid "Cat"
+msgstr "Mačka"
+
+msgid "Dog"
+msgstr "Pas"
+
+msgid "Other animal"
+msgstr "Druga životinja"
+
+msgid "Active"
+msgstr "Aktivan"
+
+msgid "Resolved"
+msgstr "Riješen"
+
+msgid "Expired"
+msgstr "Istekao"
+
+msgid "Hidden"
+msgstr "Sakriven"
+
+msgid "Male"
+msgstr "Mužjak"
+
+msgid "Female"
+msgstr "Ženka"
+
+msgid "Black"
+msgstr "Crna"
+
+msgid "White"
+msgstr "Bijela"
+
+msgid "Grey"
+msgstr "Siva"
+
+msgid "Brown"
+msgstr "Smeđa"
+
+msgid "Ginger"
+msgstr "Riđa"
+
+msgid "Cream"
+msgstr "Krem"
+
+msgid "Golden / yellow"
+msgstr "Zlatna / žuta"
+
+msgid "Other colour"
+msgstr "Druga boja"
+
+msgid "Solid (one colour)"
+msgstr "Jednobojna"
+
+msgid "Tabby (stripes)"
+msgstr "Tigrasta (pruge)"
+
+msgid "Tortoiseshell"
+msgstr "Kornjačevina (crno-riđe mrlje)"
+
+msgid "Calico (three colours)"
+msgstr "Trobojna"
+
+msgid "Two colours"
+msgstr "Dvobojna"
+
+msgid "Tuxedo (black and white)"
+msgstr "Crno-bijela („smoking“)"
+
+msgid "Colourpoint (darker ears, face and tail)"
+msgstr "Sijamski uzorak (tamnije uši, njuška i rep)"
+
+msgctxt "coat pattern"
+msgid "Spotted"
+msgstr "Pjegava"
+
+msgid "Brindle"
+msgstr "Tigrasta (kod pasa)"
+
+msgid "Merle"
+msgstr "Merle (mramorna)"
+
+msgid "Other pattern"
+msgstr "Drugi uzorak"
+
+msgid "Small"
+msgstr "Mala"
+
+msgid "Medium"
+msgstr "Srednja"
+
+msgid "Large"
+msgstr "Velika"
+
+msgid "Kitten or puppy (under about 6 months)"
+msgstr "Mače ili štene (do otprilike 6 mjeseci)"
+
+msgid "Young (up to about 2 years)"
+msgstr "Mlada (do otprilike 2 godine)"
+
+msgid "Adult"
+msgstr "Odrasla"
+
+msgid "Senior (about 8 years and older)"
+msgstr "Starija (otprilike 8 godina i više)"
+
+msgid "report type"
+msgstr "vrsta oglasa"
+
+msgid "species"
+msgstr "životinja"
+
+msgid "status"
+msgstr "status"
+
+msgid "name or title"
+msgstr "ime ili naslov"
+
+msgid "description"
+msgstr "opis"
+
+msgid "sex"
+msgstr "spol"
+
+msgid "colours"
+msgstr "boje"
+
+msgid "coat pattern"
+msgstr "uzorak krzna"
+
+msgid "size"
+msgstr "veličina"
+
+msgid "age"
+msgstr "dob"
+
+msgid "collar"
+msgstr "ogrlica"
+
+msgid "microchip number"
+msgstr "broj čipa"
+
+msgid "secret mark"
+msgstr "tajni znak"
+
+msgid "date and time"
+msgstr "datum i vrijeme"
+
+msgid "exact location"
+msgstr "točna lokacija"
+
+msgid "public location"
+msgstr "javna lokacija"
+
+msgid "area"
+msgstr "područje"
+
+msgid "Only lost reports have a secret mark."
+msgstr "Tajni znak imaju samo oglasi o nestalim ljubimcima."
+
+msgid "Pending"
+msgstr "Na čekanju"
+
+msgid "Notified"
+msgstr "Obaviješten"
+
+msgid "Dismissed"
+msgstr "Odbačen"
+
+msgid "Confirmed"
+msgstr "Potvrđen"
+
+#, python-format
+msgid "Photo: %(t)s – %(s)s"
+msgstr "Fotografija: %(t)s – %(s)s"
+
+msgid "Near a place"
+msgstr "U blizini mjesta"
+
+msgid "Near me"
+msgstr "U mojoj blizini"
+
+msgid "We could not get your location. Tap the small map instead."
+msgstr "Nismo uspjeli dohvatiti tvoju lokaciju. Dodirni malu kartu."
+
+msgid "Showing reports near the chosen place."
+msgstr "Prikazani su oglasi u blizini odabranog mjesta."
+
+msgid "Clear"
+msgstr "Poništi"
+
+msgid "Use your location, or tap the small map to choose a place."
+msgstr "Koristi svoju lokaciju ili dodirni malu kartu da odabereš mjesto."
+
+msgid "Choose a place on the map"
+msgstr "Odaberi mjesto na karti"
+
+msgid "Map for choosing a place to search near"
+msgstr "Karta za odabir mjesta oko kojeg se traži"
+
+msgid ""
+"Tap the map to drop a pin where it happened. You can drag the pin. Only an "
+"approximate area (about 150 m) is shown publicly."
+msgstr ""
+"Dodirni kartu da označiš mjesto. Oznaku možeš povući. Javno se prikazuje "
+"samo približno područje (oko 150 m)."
+
+msgid "Map for choosing the place"
+msgstr "Karta za odabir mjesta"
+
+msgid ""
+"The pin was placed from the photo location. Check it and move it if needed."
+msgstr ""
+"Oznaka je postavljena prema lokaciji iz fotografije. Provjeri je i pomakni "
+"ako treba."
+
+msgid "We could not get your location. Tap the map instead."
+msgstr "Nismo uspjeli dohvatiti tvoju lokaciju. Dodirni kartu."
+
+msgid "Use my current location"
+msgstr "Koristi moju trenutačnu lokaciju"
+
+msgid "Enter coordinates by hand"
+msgstr "Upiši koordinate ručno"
+
+msgid "Report a missing pet"
+msgstr "Prijavi nestalog ljubimca"
+
+msgid "Report a found animal"
+msgstr "Prijavi pronađenu životinju"
+
+msgid "Report a sighting"
+msgstr "Prijavi viđenu životinju"
+
+msgid "Fields marked with * are required."
+msgstr "Polja označena sa * su obavezna."
+
+msgid "Please check the fields marked below."
+msgstr "Provjeri označena polja ispod."
+
+#, python-format
+msgid "Add 1 to %(max_photos)s photos"
+msgstr "Dodaj od 1 do %(max_photos)s fotografija"
+
+#, python-format
+msgid ""
+"JPEG, PNG or WebP, up to %(max_mb)s MB each, at least %(min_side)s pixels on"
+" each side. Clear photos of the whole animal help most. If you can, crop out"
+" people and house numbers."
+msgstr ""
+"JPEG, PNG ili WebP, do %(max_mb)s MB po fotografiji, barem %(min_side)s "
+"piksela po stranici. Najviše pomažu jasne fotografije cijele životinje. Ako "
+"možeš, izreži ljude i kućne brojeve."
+
+#, python-brace-format
+msgid "Photos selected: {n}"
+msgstr "Odabrano fotografija: {n}"
+
+#, python-brace-format
+msgid "Too many photos. You can add at most {n}."
+msgstr "Previše fotografija. Možeš dodati najviše {n}."
+
+msgid ""
+"For your safety, photos are not kept when the form has errors. Please add "
+"them again."
+msgstr ""
+"Radi sigurnosti, fotografije se ne pamte kad obrazac ima greške. Dodaj ih "
+"ponovno."
+
+msgid "Where"
+msgstr "Gdje"
+
+msgid "When"
+msgstr "Kada"
+
+msgid "About the animal"
+msgstr "O životinji"
+
+msgid "Your contact"
+msgstr "Tvoj kontakt"
+
+msgid "What we store and for how long"
+msgstr "Što spremamo i koliko dugo"
+
+msgid "Publish the report"
+msgstr "Objavi oglas"
+
+msgid "Delete the report"
+msgstr "Obriši oglas"
+
+msgid "Delete the report and my data?"
+msgstr "Obrisati oglas i moje podatke?"
+
+msgid ""
+"This permanently deletes the report, all its photos and your email and phone"
+" number. It cannot be undone."
+msgstr ""
+"Ovime trajno brišeš oglas, sve njegove fotografije te svoju e-mail adresu i "
+"broj telefona. To se ne može poništiti."
+
+msgid ""
+"If your pet is home, you can mark the report as resolved instead, so "
+"neighbours know."
+msgstr ""
+"Ako je ljubimac kod kuće, oglas možeš radije označiti kao riješen, da i "
+"susjedi znaju."
+
+msgid "Yes, delete everything"
+msgstr "Da, obriši sve"
+
+msgid "Cancel"
+msgstr "Odustani"
+
+msgid "This report has expired. It stays visible, but it may be out of date."
+msgstr ""
+"Ovaj oglas je istekao. I dalje je vidljiv, ali možda više nije aktualan."
+
+msgid "This report is resolved."
+msgstr "Ovaj oglas je riješen."
+
+msgid "This is your report. Edit, resolve or delete it"
+msgstr "Ovo je tvoj oglas. Uredi ga, označi kao riješen ili obriši"
+
+#, python-format
+msgid "Photo %(n)s"
+msgstr "Fotografija %(n)s"
+
+msgid "Last seen"
+msgstr "Zadnji put viđen"
+
+msgid "Seen"
+msgstr "Viđen"
+
+msgid "Area"
+msgstr "Područje"
+
+msgid "Posted"
+msgstr "Objavljeno"
+
+msgid "Active until"
+msgstr "Aktivan do"
+
+msgid "Approximate place"
+msgstr "Približno mjesto"
+
+#, python-format
+msgid ""
+"The circle shows the area to within about %(grid_meters)s m. The exact place"
+" is not published."
+msgstr ""
+"Krug prikazuje područje s točnošću od oko %(grid_meters)s m. Točno mjesto se"
+" ne objavljuje."
+
+msgid "Map of the approximate place"
+msgstr "Karta približnog mjesta"
+
+msgid "Do you know something?"
+msgstr "Znaš nešto?"
+
+msgid ""
+"Contacting the person who posted this report through the site is coming "
+"soon. Until then, please share the report with people in the neighbourhood."
+msgstr ""
+"Uskoro ćeš se moći javiti autoru oglasa preko ove stranice. Do tada podijeli"
+" oglas s ljudima iz kvarta."
+
+msgid "Edit the report"
+msgstr "Uredi oglas"
+
+msgid "Back"
+msgstr "Natrag"
+
+msgid "Save changes"
+msgstr "Spremi promjene"
+
+msgid "What happened?"
+msgstr "Što se dogodilo?"
+
+msgid ""
+"Free and without an account. Your email and the exact place are never shown "
+"publicly."
+msgstr ""
+"Besplatno i bez registracije. Tvoja e-mail adresa i točno mjesto nikad se ne"
+" prikazuju javno."
+
+msgid "My pet is missing"
+msgstr "Nestao mi je ljubimac"
+
+msgid "Post a lost pet report with photos and the place it was last seen."
+msgstr "Objavi oglas s fotografijama i mjestom gdje je zadnji put viđen."
+
+msgid "I found an animal"
+msgstr "Pronašao/la sam životinju"
+
+msgid ""
+"The animal is with you or somewhere safe, and you are looking for the owner."
+msgstr "Životinja je kod tebe ili na sigurnom, a tražiš vlasnika."
+
+msgid "I saw an animal"
+msgstr "Vidio/la sam životinju"
+
+msgid ""
+"You saw an animal that might be lost. One photo, the place and the time are "
+"enough."
+msgstr ""
+"Vidio/la si životinju koja je možda izgubljena. Dovoljni su jedna "
+"fotografija, mjesto i vrijeme."
+
+msgid "Latest reports"
+msgstr "Najnoviji oglasi"
+
+msgid "See all reports"
+msgstr "Pogledaj sve oglase"
+
+msgid "There are no active reports yet."
+msgstr "Još nema aktivnih oglasa."
+
+msgid "Manage or delete my report"
+msgstr "Uredi ili obriši moj oglas"
+
+msgid ""
+"Enter the email you used when posting. We will send you new private links "
+"for all your reports, where you can edit them or delete them together with "
+"your data."
+msgstr ""
+"Upiši e-mail adresu koju si koristio/la pri objavi. Poslat ćemo ti nove "
+"privatne poveznice za sve tvoje oglase, gdje ih možeš urediti ili obrisati "
+"zajedno sa svojim podacima."
+
+msgid "Send the links"
+msgstr "Pošalji poveznice"
+
+msgid "Check your email"
+msgstr "Provjeri e-poštu"
+
+msgid ""
+"If we have reports posted with that address, we have sent the links. The "
+"email can take a few minutes; check the spam folder too. Older links stop "
+"working once new ones are sent."
+msgstr ""
+"Ako postoje oglasi objavljeni s tom adresom, poslali smo poveznice. E-mail "
+"može stići za nekoliko minuta; provjeri i mapu za neželjenu poštu. Starije "
+"poveznice prestaju vrijediti kad pošaljemo nove."
+
+msgid "Reports"
+msgstr "Oglasi"
+
+msgid "Show on a map"
+msgstr "Prikaži na karti"
+
+#, python-format
+msgid "%(n)s report"
+msgid_plural "%(n)s reports"
+msgstr[0] "%(n)s oglas"
+msgstr[1] "%(n)s oglasa"
+msgstr[2] "%(n)s oglasa"
+
+msgid "Pages"
+msgstr "Stranice"
+
+msgid "Previous"
+msgstr "Prethodna"
+
+#, python-format
+msgid "Page %(n)s of %(total)s"
+msgstr "Stranica %(n)s od %(total)s"
+
+msgid "Next"
+msgstr "Sljedeća"
+
+msgid "No reports match these filters."
+msgstr "Nema oglasa za odabrane filtre."
+
+msgid "Try a larger distance, or include resolved and expired reports."
+msgstr "Pokušaj s većom udaljenošću ili uključi riješene i istekle oglase."
+
+msgid "Clear the filters"
+msgstr "Poništi filtre"
+
+msgid "Manage your report"
+msgstr "Upravljanje oglasom"
+
+msgid "See the public page"
+msgstr "Pogledaj javnu stranicu oglasa"
+
+msgid ""
+"A moderator has hidden this report. It is not visible to others. You can "
+"still delete it."
+msgstr ""
+"Moderator je sakrio ovaj oglas. Drugima nije vidljiv. I dalje ga možeš "
+"obrisati."
+
+msgid "Edit the details"
+msgstr "Uredi podatke"
+
+msgid "My pet is home: mark as resolved"
+msgstr "Ljubimac je doma: označi kao riješeno"
+
+msgid "Mark as resolved"
+msgstr "Označi kao riješeno"
+
+#, python-format
+msgid "Keep active for %(expiry_days)s more days"
+msgstr "Produlji za još %(expiry_days)s dana"
+
+#, python-format
+msgid "Currently active until %(d)s."
+msgstr "Trenutačno aktivan do %(d)s"
+
+msgid "Delete the report and my data"
+msgstr "Obriši oglas i moje podatke"
+
+msgid "If someone says they found your pet"
+msgstr "Ako ti se netko javi da je pronašao ljubimca"
+
+msgid ""
+"Ask them to describe your secret mark before you meet. Never pay anyone in "
+"advance and never send them codes you receive by SMS."
+msgstr ""
+"Prije susreta zamoli tu osobu da opiše tajni znak. Nikad nikome ne plaćaj "
+"unaprijed i nikad ne šalji kodove koje dobiješ SMS-om."
+
+msgid "Map"
+msgstr "Karta"
+
+msgid "Map of reports"
+msgstr "Karta oglasa"
+
+msgid "Show as a list"
+msgstr "Prikaži kao popis"
+
+msgid "Places on the map are approximate (about 150 m)."
+msgstr "Mjesta na karti su približna (oko 150 m)."
+
+msgid "The map needs JavaScript. The list of reports works without it."
+msgstr "Karta treba JavaScript. Popis oglasa radi i bez njega."
+
+msgid "No access"
+msgstr "Nema pristupa"
+
+msgid "We could not confirm that this is your report"
+msgstr "Ne možemo potvrditi da je ovo tvoj oglas"
+
+msgid ""
+"Open the link from the email we sent you when you posted the report, or use "
+"the same browser you posted it from."
+msgstr ""
+"Otvori poveznicu iz e-maila koji smo ti poslali kad si objavio/la oglas ili "
+"koristi isti preglednik iz kojeg si ga objavio/la."
+
+msgid ""
+"If the link is old, it may have been replaced by a newer one. You can ask "
+"for a new link:"
+msgstr ""
+"Ako je poveznica stara, možda ju je zamijenila novija. Možeš zatražiti novu "
+"poveznicu:"
+
+msgid "Send me a new link"
+msgstr "Pošalji mi novu poveznicu"
+
+msgid "Privacy"
+msgstr "Privatnost"
+
+msgid "Draft text, to be reviewed before launch."
+msgstr "Radna verzija teksta, provjerit će se prije pokretanja."
+
+msgid "What is public"
+msgstr "Što je javno"
+
+#, python-format
+msgid ""
+"The report text, the photos, the date and time, and an approximate place "
+"rounded to about %(grid_meters)s m. Photos are re-saved without any hidden "
+"data (such as GPS position or camera details)."
+msgstr ""
+"Tekst oglasa, fotografije, datum i vrijeme te približno mjesto zaokruženo na"
+" oko %(grid_meters)s m. Fotografije spremamo iznova, bez skrivenih podataka "
+"(poput GPS lokacije ili podataka o kameri)."
+
+msgid "What is never public"
+msgstr "Što nikad nije javno"
+
+msgid ""
+"Your email and phone number, the exact place you marked, the microchip "
+"number and the secret mark. They are used only to run the site: to send you "
+"your private link and, later, to pass on messages and match reports."
+msgstr ""
+"Tvoja e-mail adresa i broj telefona, točno mjesto koje si označio/la, broj "
+"čipa i tajni znak. Koristimo ih samo za rad stranice: da ti pošaljemo "
+"privatnu poveznicu, a kasnije i za prosljeđivanje poruka i povezivanje "
+"oglasa."
+
+msgid "Where the data is kept"
+msgstr "Gdje se podaci čuvaju"
+
+msgid "On servers in the European Union."
+msgstr "Na poslužiteljima u Europskoj uniji."
+
+msgid "How long"
+msgstr "Koliko dugo"
+
+#, python-format
+msgid ""
+"Reports expire after %(expiry_days)s days unless you extend them. Expired "
+"reports stay visible as expired. You can delete your report and your data at"
+" any time with your private link, or by asking for a new link with your "
+"email."
+msgstr ""
+"Oglasi istječu nakon %(expiry_days)s dana ako ih ne produljiš. Istekli "
+"oglasi ostaju vidljivi s oznakom da su istekli. Oglas i svoje podatke možeš "
+"obrisati bilo kad preko privatne poveznice ili tako da zatražiš novu "
+"poveznicu svojom e-mail adresom."
+
+msgid "Too many reports"
+msgstr "Previše oglasa"
+
+msgid "Too many reports from this connection"
+msgstr "Previše oglasa s ove veze"
+
+#, python-format
+msgid ""
+"To protect the site from spam, only a few reports can be posted from one "
+"connection in %(window_minutes)s minutes. Please try again later."
+msgstr ""
+"Kako bismo stranicu zaštitili od spama, s jedne veze može se objaviti samo "
+"nekoliko oglasa u %(window_minutes)s minuta. Pokušaj ponovno kasnije."
+
+msgid "Changes saved."
+msgstr "Promjene su spremljene."
+
+msgid "Marked as resolved. We are glad! Thank you for letting us know."
+msgstr "Označeno kao riješeno. Drago nam je! Hvala što si javio/la."
+
+#, python-format
+msgid "The report is active for another %(days)d days."
+msgstr "Oglas je aktivan još %(days)d dana."
+
+msgid "The report, its photos and your contact details are deleted."
+msgstr "Oglas, njegove fotografije i tvoji kontakt podaci su obrisani."
+
+msgid ""
+"Your report is published. We sent you an email with a private link to edit "
+"it, mark it as resolved or delete it."
+msgstr ""
+"Oglas je objavljen. Poslali smo ti e-mail s privatnom poveznicom za "
+"uređivanje, označavanje kao riješenog ili brisanje."
+
+msgid "Page not found"
+msgstr "Stranica nije pronađena"
+
+msgid "This page does not exist, or the report was removed."
+msgstr "Ova stranica ne postoji ili je oglas uklonjen."
+
+msgid "Lost, found and spotted pets in Zagreb. Free, no account needed."
+msgstr ""
+"Nestali, pronađeni i viđeni ljubimci u Zagrebu. Besplatno, bez registracije."
+
+msgid "Skip to content"
+msgstr "Preskoči na sadržaj"
+
+msgid "Main navigation"
+msgstr "Glavna navigacija"
+
+msgid "Post a report"
+msgstr "Objavi oglas"
+
+msgid "A free, non-commercial site for lost and found animals in Zagreb."
+msgstr ""
+"Besplatna, nekomercijalna stranica za izgubljene i pronađene životinje u "
+"Zagrebu."
+
+msgid "Hello,"
+msgstr "Pozdrav,"
+
+msgid "your report is published:"
+msgstr "tvoj oglas je objavljen:"
+
+msgid "here is the public page of your report:"
+msgstr "ovo je javna stranica tvog oglasa:"
+
+msgid ""
+"Your private link for editing the report, marking it as resolved, extending "
+"it or deleting it together with your data:"
+msgstr ""
+"Tvoja privatna poveznica za uređivanje oglasa, označavanje kao riješenog, "
+"produljivanje ili brisanje zajedno s tvojim podacima:"
+
+msgid "Do not share this link: whoever has it can change your report."
+msgstr "Ne dijeli ovu poveznicu: tko je ima, može mijenjati tvoj oglas."
+
+#, python-format
+msgid ""
+"The report stays active for %(expiry_days)s days. You can extend it with the"
+" same link."
+msgstr ""
+"Oglas je aktivan %(expiry_days)s dana. Možeš ga produljiti istom poveznicom."
+
+msgid ""
+"Stay safe: never pay anyone who says they found your pet before you see the "
+"animal, and never pass on codes you get by SMS."
+msgstr ""
+"Pazi se prevaranata: nikad ne plaćaj nikome tko kaže da je pronašao tvog "
+"ljubimca prije nego što vidiš životinju i nikad nikome ne prosljeđuj kodove "
+"koje dobiješ SMS-om."
+
+msgid "Your report is published"
+msgstr "Tvoj oglas je objavljen"
+
+msgid "Your link for managing the report"
+msgstr "Tvoja poveznica za upravljanje oglasom"
+
+msgid ""
+"you asked for links to manage your reports. Each link lets you edit the "
+"report, mark it as resolved, extend it or delete it together with your data."
+" Older links no longer work."
+msgstr ""
+"zatražio/la si poveznice za upravljanje svojim oglasima. Svakom poveznicom "
+"možeš urediti oglas, označiti ga kao riješenog, produljiti ga ili obrisati "
+"zajedno sa svojim podacima. Starije poveznice više ne vrijede."
+
+msgid "If you did not ask for this, you can ignore this email."
+msgstr "Ako ovo nisi tražio/la, slobodno zanemari ovaj e-mail."
+
+msgid "Links for managing your reports"
+msgstr "Poveznice za upravljanje tvojim oglasima"

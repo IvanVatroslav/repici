@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load i18n static %}
+{% block title %}{% translate "Reports" %} · {{ SITE_NAME }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block content %}
+<h1>{% translate "Reports" %}</h1>
+<p><a href="{% url 'reports:map' %}{% if query %}?{{ query }}{% endif %}">{% translate "Show on a map" %}</a></p>
+{% include "reports/_filters.html" %}
+{% if reports %}
+  <p class="muted">{% blocktranslate count n=page.paginator.count %}{{ n }} report{% plural %}{{ n }} reports{% endblocktranslate %}</p>
+  <div class="cards">{% for r in reports %}{% include "reports/_card.html" %}{% endfor %}</div>
+  {% if page.has_other_pages %}
+  <nav class="pagination" aria-label="{% translate 'Pages' %}">
+    {% if page.has_previous %}<a class="button button-secondary" href="?{% if query %}{{ query }}&amp;{% endif %}stranica={{ page.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
+    <span>{% blocktranslate with n=page.number total=page.paginator.num_pages %}Page {{ n }} of {{ total }}{% endblocktranslate %}</span>
+    {% if page.has_next %}<a class="button button-secondary" href="?{% if query %}{{ query }}&amp;{% endif %}stranica={{ page.next_page_number }}">{% translate "Next" %}</a>{% endif %}
+  </nav>
+  {% endif %}
+{% else %}
+  <div class="empty">
+    <p>{% translate "No reports match these filters." %}</p>
+    {% if near %}<p>{% translate "Try a larger distance, or include resolved and expired reports." %}</p>{% endif %}
+    <p><a class="button button-secondary" href="{% url 'reports:list' %}">{% translate "Clear the filters" %}</a></p>
+  </div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{{ map_config|json_script:"map-config" }}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/near-filter.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,72 @@
+"""Posting a new report (no account needed)."""
+
+from django.conf import settings
+from django.contrib import messages
+from django.http import Http404
+from django.shortcuts import redirect, render
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_http_methods
+
+from adapters.maps import map_config
+from core import ratelimit
+from core.net import client_ip
+
+from . import ownership
+from .forms import ReportCreateForm
+from .models import ReportType
+from .services import create_report
+
+TYPE_SLUGS = {
+    "nestao": ReportType.LOST,
+    "pronaden": ReportType.FOUND,
+    "viden": ReportType.SPOTTED,
+}
+SLUG_FOR_TYPE = {v: k for k, v in TYPE_SLUGS.items()}
+
+
+@require_http_methods(["GET", "POST"])
+def create(request, type_slug: str):
+    report_type = TYPE_SLUGS.get(type_slug)
+    if report_type is None:
+        raise Http404
+    ip = client_ip(request)
+    limited = ratelimit.is_limited("post", ip, settings.POST_RATE_LIMIT, settings.POST_RATE_WINDOW)
+    if request.method == "POST":
+        if limited:
+            return render(
+                request,
+                "reports/rate_limited.html",
+                {"window_minutes": settings.POST_RATE_WINDOW // 60},
+                status=429,
+            )
+        form = ReportCreateForm(request.POST, request.FILES, report_type=report_type)
+        if form.is_valid():
+            report = create_report(form)
+            ratelimit.record("post", ip, settings.POST_RATE_WINDOW)
+            messages.success(
+                request,
+                _(
+                    "Your report is published. We sent you an email with a private link "
+                    "to edit it, mark it as resolved or delete it."
+                ),
+            )
+            response = redirect("reports:detail", public_id=report.public_id)
+            ownership.remember(request, response, report.public_id)
+            return response
+        status = 400
+    else:
+        form = ReportCreateForm(report_type=report_type)
+        status = 200
+    return render(
+        request,
+        "reports/create.html",
+        {
+            "form": form,
+            "report_type": report_type,
+            "max_photos": settings.REPORT_MAX_PHOTOS,
+            "max_mb": settings.PHOTO_MAX_BYTES // (1024 * 1024),
+            "min_side": settings.PHOTO_MIN_SIDE,
+            "map_config": map_config(),
+        },
+        status=status,
+    )

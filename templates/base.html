@@ -1,0 +1,45 @@
+{% load static i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
+  <meta name="description" content="{% translate 'Lost, found and spotted pets in Zagreb. Free, no account needed.' %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">{% translate "Skip to content" %}</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="{% url 'reports:home' %}">{{ SITE_NAME }}</a>
+      <nav aria-label="{% translate 'Main navigation' %}">
+        <ul class="nav">
+          <li><a href="{% url 'reports:home' %}">{% translate "Post a report" %}</a></li>
+          <li><a href="{% url 'reports:list' %}">{% translate "Reports" %}</a></li>
+          <li><a href="{% url 'reports:map' %}">{% translate "Map" %}</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    {% if messages %}
+      <div class="messages" role="status">
+        {% for message in messages %}<p class="message message-{{ message.tags }}">{{ message }}</p>{% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>{% translate "A free, non-commercial site for lost and found animals in Zagreb." %}</p>
+      <p>
+        <a href="{% url 'reports:privacy' %}">{% translate "Privacy" %}</a> ·
+        <a href="{% url 'reports:link_request' %}">{% translate "Manage or delete my report" %}</a>
+      </p>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Manage your report" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1>{% translate "Manage your report" %}</h1>
+<p class="badges">
+  <span class="badge badge-{{ report.report_type }}">{{ report.get_report_type_display }}</span>
+  <span class="badge">{{ report.get_species_display }}</span>
+  <span class="badge badge-status">{% if report.is_expired %}{% translate "Expired" %}{% else %}{{ report.get_status_display }}{% endif %}</span>
+</p>
+<p><a href="{% url 'reports:detail' report.public_id %}">{% translate "See the public page" %}</a></p>
+{% if report.status == "hidden" %}
+  <p class="notice">{% translate "A moderator has hidden this report. It is not visible to others. You can still delete it." %}</p>
+{% endif %}
+
+<ul class="actions">
+  {% if report.status != "hidden" %}
+  <li><a class="button button-primary" href="{{ urls.edit }}">{% translate "Edit the details" %}</a></li>
+  {% endif %}
+  {% if can_resolve %}
+  <li><form method="post" action="{{ urls.resolve }}">{% csrf_token %}
+    <button type="submit" class="button button-good">{% if report.report_type == "lost" %}{% translate "My pet is home: mark as resolved" %}{% else %}{% translate "Mark as resolved" %}{% endif %}</button>
+  </form></li>
+  {% endif %}
+  {% if can_extend %}
+  <li><form method="post" action="{{ urls.extend }}">{% csrf_token %}
+    <button type="submit" class="button button-secondary">{% blocktranslate %}Keep active for {{ expiry_days }} more days{% endblocktranslate %}</button>
+    <p class="help">{% blocktranslate with d=report.expires_at|date:"j. n. Y." %}Currently active until {{ d }}.{% endblocktranslate %}</p>
+  </form></li>
+  {% endif %}
+  <li><a class="button button-danger" href="{{ urls.delete }}">{% translate "Delete the report and my data" %}</a></li>
+</ul>
+
+{% if report.report_type == "lost" %}
+<section>
+  <h2>{% translate "If someone says they found your pet" %}</h2>
+  <p>{% translate "Ask them to describe your secret mark before you meet. Never pay anyone in advance and never send them codes you receive by SMS." %}</p>
+</section>
+{% endif %}
+{% endblock %}
