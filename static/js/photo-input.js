@@ -24,6 +24,8 @@
       img.alt = "";
       img.src = URL.createObjectURL(file);
       img.onload = function () { URL.revokeObjectURL(img.src); };
+      // Most browsers cannot show HEIC; drop the broken preview, the upload still works.
+      img.onerror = function () { URL.revokeObjectURL(img.src); img.remove(); };
       previews.appendChild(img);
     });
     if (window.readExifGps) {

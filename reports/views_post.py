@@ -13,6 +13,7 @@ from core.net import client_ip
 
 from . import ownership
 from .forms import ReportCreateForm
+from .images import ACCEPT_ATTR
 from .models import ReportType
 from .services import create_report
 
@@ -66,6 +67,7 @@ def create(request, type_slug: str):
             "max_photos": settings.REPORT_MAX_PHOTOS,
             "max_mb": settings.PHOTO_MAX_BYTES // (1024 * 1024),
             "min_side": settings.PHOTO_MIN_SIDE,
+            "photo_accept": ACCEPT_ATTR,
             "map_config": map_config(),
         },
         status=status,

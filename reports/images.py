@@ -5,6 +5,11 @@ re-encoded as a JPEG without any metadata. Re-encoding (rather than editing
 EXIF in place) guarantees that GPS, camera serials and other metadata do not
 survive. GPS is read from the original EXIF first so it can prefill the pin
 server-side and is then kept only in a private column.
+
+HEIC/HEIF (the default iPhone camera format) is decoded through pillow-heif,
+which registers itself as a Pillow plugin below. It applies the HEIF rotation
+on decode and resets the EXIF orientation tag, so the same pipeline (GPS read,
+orientation, re-encode to JPEG) works for it unchanged.
 """
 
 import hashlib
@@ -16,8 +21,15 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
 from PIL import Image, ImageOps, UnidentifiedImageError
+from pillow_heif import register_heif_opener
 
-ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
+register_heif_opener()
+
+# Pillow format names. pillow-heif reports both .heic and .heif files as "HEIF".
+ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP", "HEIF"}
+# For the file input's accept attribute. Some browsers do not know the HEIC
+# MIME types, so the extensions are listed too.
+ACCEPT_ATTR = "image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
 GPS_IFD = 0x8825
 
 
@@ -116,7 +128,8 @@ def process_upload(uploaded) -> ProcessedPhoto:
         raise ValidationError(_("%(name)s is empty.") % {"name": name})
 
     not_image = ValidationError(
-        _("%(name)s is not a photo we can read. Please use JPEG, PNG or WebP.") % {"name": name}
+        _("%(name)s is not a photo we can read. Please use JPEG, PNG, WebP or HEIC.")
+        % {"name": name}
     )
     with warnings.catch_warnings():
         warnings.simplefilter("error", Image.DecompressionBombWarning)

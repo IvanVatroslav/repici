@@ -21,6 +21,18 @@ def _isolated(settings, tmp_path):
     cache.clear()
 
 
+def _dms(value):
+    value = abs(value)
+    d = int(value)
+    m = int(round((value - d) * 60, 9))
+    s = round((value - d - m / 60) * 3600, 4)
+    return (float(d), float(m), float(s))
+
+
+def _gps_ifd(lat, lng):
+    return {1: "N" if lat >= 0 else "S", 2: _dms(lat), 3: "E" if lng >= 0 else "W", 4: _dms(lng)}
+
+
 def make_image_bytes(
     width=800, height=600, fmt="JPEG", seed=0, gps=None, camera=None, orientation=None, mode="RGB"
 ) -> bytes:
@@ -43,22 +55,32 @@ def make_image_bytes(
         if gps:
             lat, lng = gps
 
-            def dms(value):
-                value = abs(value)
-                d = int(value)
-                m = int((value - d) * 60)
-                s = round((value - d - m / 60) * 3600, 4)
-                return (float(d), float(m), float(s))
-
-            exif[0x8825] = {
-                1: "N" if lat >= 0 else "S",
-                2: dms(lat),
-                3: "E" if lng >= 0 else "W",
-                4: dms(lng),
-            }
+            exif[0x8825] = _gps_ifd(lat, lng)
         kwargs["exif"] = exif
     img.save(out, format=fmt, **kwargs)
     return out.getvalue()
+
+
+def make_heic_bytes(width=800, height=600, seed=0, gps=None, camera=None, orientation=None):
+    """A real HEIC file, encoded with the x265 encoder bundled in pillow-heif."""
+    import pillow_heif
+
+    img = Image.open(io.BytesIO(make_image_bytes(width=width, height=height, seed=seed)))
+    exif = Image.Exif()
+    if camera:
+        exif[0x010F] = camera
+    if orientation:
+        exif[0x0112] = orientation
+    if gps:
+        exif[0x8825] = _gps_ifd(*gps)
+    heif = pillow_heif.from_pillow(img)
+    out = io.BytesIO()
+    heif.save(out, quality=80, exif=exif.tobytes() if len(exif) else None)
+    return out.getvalue()
+
+
+def heic_upload(name="IMG_0001.HEIC", **kwargs) -> SimpleUploadedFile:
+    return SimpleUploadedFile(name, make_heic_bytes(**kwargs), content_type="image/heic")
 
 
 def upload(name="cat.jpg", content_type="image/jpeg", **kwargs) -> SimpleUploadedFile:

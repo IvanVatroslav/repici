@@ -231,3 +231,24 @@ def test_report_email_failure_does_not_lose_the_report(client, monkeypatch):
 def test_zagreb_constant_inside_service_area():
     south, west, north, east = settings.SERVICE_AREA_BBOX
     assert south < ZAGREB[0] < north and west < ZAGREB[1] < east
+
+
+def test_heic_photo_posts_through_the_form(client):
+    from .conftest import heic_upload
+
+    photos = [heic_upload(gps=(45.80, 15.95), camera="SecretCam")]
+    response = post_report(client, "spotted", photos=photos, lat=None, lng=None)
+    assert response.status_code == 302, response.content.decode()[:2000]
+    photo = Photo.objects.get()
+    # Stored as JPEG, the pin came from the HEIC's GPS, and the GPS is kept privately.
+    assert photo.image.name.endswith(".jpg")
+    with photo.image.open("rb") as fh:
+        assert fh.read(3) == b"\xff\xd8\xff"
+    assert photo.exif_location.y == pytest.approx(45.80, abs=1e-4)
+    assert Report.objects.get().location.x == pytest.approx(15.95, abs=1e-4)
+
+
+def test_form_accepts_heic_and_says_so(client):
+    html = client.get("/prijava/nestao/").content.decode()
+    assert "image/heic" in html and ".heic" in html
+    assert "HEIC" in html

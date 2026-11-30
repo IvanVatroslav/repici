@@ -7,7 +7,7 @@ from PIL import Image
 
 from reports.images import dhash, hamming, process_upload
 
-from .conftest import make_image_bytes, upload
+from .conftest import heic_upload, make_image_bytes, upload
 
 
 def test_jpeg_is_processed_and_metadata_stripped():
@@ -94,3 +94,35 @@ def test_dhash_finds_reencoded_duplicates():
     h2 = dhash(Image.open(reencoded))
     assert hamming(h1, h2) <= 5
     assert hamming(h1, dhash(other)) > 5
+
+
+def test_heic_is_converted_to_jpeg_with_gps_read_and_metadata_stripped():
+    up = heic_upload(width=1200, height=900, gps=(45.8131, 15.9772), camera="SecretCam 3000")
+    assert up.read(12)[4:12] == b"ftypheic"  # really HEIC, not a renamed JPEG
+    result = process_upload(up)
+    assert result.gps == pytest.approx((45.8131, 15.9772), abs=1e-4)
+    assert b"SecretCam" not in result.image_bytes
+    stored = Image.open(io.BytesIO(result.image_bytes))
+    assert stored.format == "JPEG"
+    assert len(stored.getexif()) == 0
+    assert (stored.width, stored.height) == (1200, 900)
+    assert Image.open(io.BytesIO(result.thumb_bytes)).format == "JPEG"
+
+
+def test_heic_orientation_is_applied_once():
+    # pillow-heif applies the rotation on decode and resets the tag; the
+    # pipeline must not rotate a second time.
+    result = process_upload(heic_upload(width=800, height=500, orientation=6))
+    assert (result.width, result.height) == (500, 800)
+
+
+def test_heic_too_small_is_rejected(settings):
+    settings.PHOTO_MIN_SIDE = 400
+    with pytest.raises(ValidationError, match="400"):
+        process_upload(heic_upload(width=399, height=800))
+
+
+def test_truncated_heic_is_rejected():
+    data = heic_upload().read()
+    with pytest.raises(ValidationError):
+        process_upload(SimpleUploadedFile("x.heic", data[:200], content_type="image/heic"))

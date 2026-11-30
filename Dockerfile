@@ -1,4 +1,7 @@
 # App image: Django + gunicorn. GDAL/GEOS/PROJ are needed by django.contrib.gis.
+# HEIC photos are decoded by pillow-heif, whose manylinux wheels (amd64 and
+# arm64) bundle libheif, libde265 and x265, so no system package is needed for
+# it. On a platform without a wheel, add libheif-dev to the apt line below.
 FROM python:3.13-slim-trixie
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

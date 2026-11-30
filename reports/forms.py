@@ -8,7 +8,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from .geo import make_point
-from .images import ProcessedPhoto, process_upload
+from .images import ACCEPT_ATTR, ProcessedPhoto, process_upload
 from .models import (
     AgeBand,
     CoatPattern,
@@ -269,7 +269,7 @@ class ReportCreateForm(ReportDetailsForm):
     photos = MultipleFileField(
         label=_("Photos"),
         required=False,
-        widget=MultipleFileInput(attrs={"accept": "image/jpeg,image/png,image/webp"}),
+        widget=MultipleFileInput(attrs={"accept": ACCEPT_ATTR}),
     )
     email = forms.EmailField(
         label=_("Your email"),

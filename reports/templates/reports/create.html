@@ -17,8 +17,8 @@
     <h2>{% translate "Photos" %}</h2>
     <div class="field{% if form.photos.errors %} has-error{% endif %}">
       <label for="{{ form.photos.id_for_label }}">{% blocktranslate %}Add 1 to {{ max_photos }} photos{% endblocktranslate %} <span class="req" aria-hidden="true">*</span></label>
-      <p class="help" id="photos_help">{% blocktranslate %}JPEG, PNG or WebP, up to {{ max_mb }} MB each, at least {{ min_side }} pixels on each side. Clear photos of the whole animal help most. If you can, crop out people and house numbers.{% endblocktranslate %}</p>
-      <input type="file" name="photos" id="{{ form.photos.id_for_label }}" accept="image/jpeg,image/png,image/webp" multiple required aria-describedby="photos_help" data-max="{{ max_photos }}">
+      <p class="help" id="photos_help">{% blocktranslate %}JPEG, PNG, WebP or HEIC (iPhone), up to {{ max_mb }} MB each, at least {{ min_side }} pixels on each side. Clear photos of the whole animal help most. If you can, crop out people and house numbers.{% endblocktranslate %}</p>
+      <input type="file" name="photos" id="{{ form.photos.id_for_label }}" accept="{{ photo_accept }}" multiple required aria-describedby="photos_help" data-max="{{ max_photos }}">
       <p class="help" id="photo-count" aria-live="polite" data-selected="{% translate 'Photos selected: {n}' %}" data-too-many="{% translate 'Too many photos. You can add at most {n}.' %}"></p>
       <div class="previews" id="photo-previews"></div>
       {% if form.photos.errors %}<div class="errors" role="alert">{{ form.photos.errors }}</div>{% endif %}

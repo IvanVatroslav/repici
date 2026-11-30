@@ -9,6 +9,7 @@ dependencies = [
     "pgvector>=0.4",
     "dj-database-url>=2.3",
     "pillow>=11",
+    "pillow-heif>=1.0",
     "django-storages[s3]>=1.14",
     "boto3>=1.35",
     "whitenoise>=6.8",

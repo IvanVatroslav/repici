@@ -28,6 +28,10 @@ jmespath==1.1.0
 pgvector==0.5.1
     # via pet-platform (pyproject.toml)
 pillow==13.0.0
+    # via
+    #   pet-platform (pyproject.toml)
+    #   pillow-heif
+pillow-heif==1.9.0
     # via pet-platform (pyproject.toml)
 psycopg==3.3.9
     # via pet-platform (pyproject.toml)
