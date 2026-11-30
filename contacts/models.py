@@ -1,0 +1,68 @@
+"""Poster contact details, kept apart from reports.
+
+This is the privacy boundary of the app. Rules:
+
+* ``Report`` has no reverse accessor to this model (``related_name="+"``), so
+  ``report.<anything>`` can never reach an email or phone number from a
+  template or serializer.
+* Public views (reports/views_public.py) and the public data builder
+  (reports/public.py) must never import this module; a test enforces it.
+* Only owner-facing code (reports/views_owner.py, reports/tasks.py) and the
+  admin read it.
+"""
+
+import hashlib
+import hmac
+import secrets
+
+from django.db import models
+from django.db.models.functions import Lower
+from django.utils import timezone
+
+from reports.models import Report
+
+
+def hash_token(raw: str) -> str:
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
+class PosterContact(models.Model):
+    report = models.OneToOneField(
+        Report, on_delete=models.CASCADE, related_name="+", primary_key=True
+    )
+    email = models.EmailField(max_length=254)
+    phone = models.CharField(max_length=32, blank=True)
+
+    # Consent: publishing the report and photos (required to post) and being
+    # contacted by other people through the site (used by a later phase).
+    consent_publish = models.BooleanField(default=False)
+    consent_publish_at = models.DateTimeField(null=True, blank=True)
+    consent_contact = models.BooleanField(default=False)
+    consent_contact_at = models.DateTimeField(null=True, blank=True)
+
+    # Only a SHA-256 of the owner token is stored; the raw token exists only
+    # in the email we send. Sending a new link rotates the token.
+    owner_token_hash = models.CharField(max_length=64, blank=True, db_index=True)
+    last_link_sent_at = models.DateTimeField(null=True, blank=True)
+    email_confirmed_at = models.DateTimeField(null=True, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        indexes = [models.Index(Lower("email"), name="contact_email_lower")]
+
+    def __str__(self):
+        return f"Contact for report {self.report_id}"
+
+    def rotate_token(self) -> str:
+        raw = secrets.token_urlsafe(32)
+        self.owner_token_hash = hash_token(raw)
+        self.last_link_sent_at = timezone.now()
+        self.save(update_fields=["owner_token_hash", "last_link_sent_at", "updated_at"])
+        return raw
+
+    def token_matches(self, raw: str | None) -> bool:
+        if not raw or not self.owner_token_hash:
+            return False
+        return hmac.compare_digest(self.owner_token_hash, hash_token(raw))

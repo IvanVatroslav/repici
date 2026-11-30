@@ -1,0 +1,357 @@
+"""Reports, photos and match candidates.
+
+Privacy rules that this module relies on (see docs/ARCHITECTURE.md):
+
+* ``Report.location`` is the exact pin and is never rendered publicly;
+  ``Report.public_location`` is snapped to a grid and is what maps show.
+* ``microchip_number`` and ``secret_mark`` are never rendered publicly.
+* Poster contact details live in ``contacts.PosterContact``; this module has
+  no relation that leads to them.
+* Public views never hand a model instance to a template: they build a
+  ``reports.public.PublicReport`` from an explicit allow-list of fields.
+"""
+
+import secrets
+from datetime import timedelta
+
+from django.conf import settings
+from django.contrib.gis.db import models as gis_models
+from django.contrib.gis.measure import D
+from django.contrib.postgres.fields import ArrayField
+from django.core.exceptions import ValidationError
+from django.db import models
+from django.db.models import F, Q
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+from pgvector.django import VectorField
+
+from .geo import public_point_for
+
+PUBLIC_ID_ALPHABET = "23456789abcdefghjkmnpqrstuvwxyz"
+PUBLIC_ID_LENGTH = 10
+EMBEDDING_DIMENSIONS = 512
+
+
+def new_public_id() -> str:
+    return "".join(secrets.choice(PUBLIC_ID_ALPHABET) for _ in range(PUBLIC_ID_LENGTH))
+
+
+class ReportType(models.TextChoices):
+    LOST = "lost", _("Lost")
+    FOUND = "found", _("Found")
+    SPOTTED = "spotted", _("Spotted")
+
+
+class Species(models.TextChoices):
+    CAT = "cat", _("Cat")
+    DOG = "dog", _("Dog")
+    OTHER = "other", _("Other animal")
+
+
+class Status(models.TextChoices):
+    ACTIVE = "active", _("Active")
+    RESOLVED = "resolved", _("Resolved")
+    EXPIRED = "expired", _("Expired")
+    HIDDEN = "hidden", _("Hidden")
+
+
+class Sex(models.TextChoices):
+    UNKNOWN = "unknown", _("Don't know")
+    MALE = "male", _("Male")
+    FEMALE = "female", _("Female")
+
+
+class Colour(models.TextChoices):
+    BLACK = "black", _("Black")
+    WHITE = "white", _("White")
+    GREY = "grey", _("Grey")
+    BROWN = "brown", _("Brown")
+    GINGER = "ginger", _("Ginger")
+    CREAM = "cream", _("Cream")
+    GOLDEN = "golden", _("Golden / yellow")
+    OTHER = "other", _("Other colour")
+
+
+class CoatPattern(models.TextChoices):
+    UNKNOWN = "unknown", _("Don't know")
+    SOLID = "solid", _("Solid (one colour)")
+    TABBY = "tabby", _("Tabby (stripes)")
+    TORTOISESHELL = "tortoiseshell", _("Tortoiseshell")
+    CALICO = "calico", _("Calico (three colours)")
+    BICOLOUR = "bicolour", _("Two colours")
+    TUXEDO = "tuxedo", _("Tuxedo (black and white)")
+    COLOURPOINT = "colourpoint", _("Colourpoint (darker ears, face and tail)")
+    SPOTTED = "spotted", _("Spotted")
+    BRINDLE = "brindle", _("Brindle")
+    MERLE = "merle", _("Merle")
+    OTHER = "other", _("Other pattern")
+
+
+class Size(models.TextChoices):
+    UNKNOWN = "unknown", _("Don't know")
+    SMALL = "small", _("Small")
+    MEDIUM = "medium", _("Medium")
+    LARGE = "large", _("Large")
+
+
+class AgeBand(models.TextChoices):
+    UNKNOWN = "unknown", _("Don't know")
+    BABY = "baby", _("Kitten or puppy (under about 6 months)")
+    YOUNG = "young", _("Young (up to about 2 years)")
+    ADULT = "adult", _("Adult")
+    SENIOR = "senior", _("Senior (about 8 years and older)")
+
+
+class ReportQuerySet(models.QuerySet):
+    def publicly_visible(self):
+        """Everything except moderator-hidden reports (expired/resolved stay visible)."""
+        return self.exclude(status=Status.HIDDEN)
+
+    def currently_active(self, now=None):
+        now = now or timezone.now()
+        return self.filter(status=Status.ACTIVE, expires_at__gt=now)
+
+    def due_to_expire(self, now=None):
+        now = now or timezone.now()
+        return self.filter(status=Status.ACTIVE, expires_at__lte=now)
+
+    def near(self, point, km: float):
+        """Reports whose PUBLIC location is within ``km`` of ``point``.
+
+        The public point is used on purpose: filtering on the exact pin would
+        let repeated queries narrow down the private location.
+        """
+        return self.filter(public_location__dwithin=(point, D(km=km)))
+
+
+class Report(models.Model):
+    public_id = models.CharField(max_length=16, unique=True, default=new_public_id, editable=False)
+    report_type = models.CharField(_("report type"), max_length=10, choices=ReportType.choices)
+    species = models.CharField(_("species"), max_length=10, choices=Species.choices)
+    status = models.CharField(
+        _("status"), max_length=10, choices=Status.choices, default=Status.ACTIVE
+    )
+
+    name = models.CharField(_("name or title"), max_length=80, blank=True)
+    description = models.TextField(_("description"), blank=True, max_length=2000)
+    sex = models.CharField(_("sex"), max_length=10, choices=Sex.choices, default=Sex.UNKNOWN)
+    colours = ArrayField(
+        models.CharField(max_length=10, choices=Colour.choices),
+        verbose_name=_("colours"),
+        default=list,
+        blank=True,
+    )
+    coat_pattern = models.CharField(
+        _("coat pattern"), max_length=15, choices=CoatPattern.choices, default=CoatPattern.UNKNOWN
+    )
+    size = models.CharField(_("size"), max_length=10, choices=Size.choices, default=Size.UNKNOWN)
+    age_band = models.CharField(
+        _("age"), max_length=10, choices=AgeBand.choices, default=AgeBand.UNKNOWN
+    )
+    has_collar = models.BooleanField(_("collar"), null=True, blank=True)
+
+    # Private fields: never rendered on public pages.
+    microchip_number = models.CharField(_("microchip number"), max_length=32, blank=True)
+    secret_mark = models.CharField(_("secret mark"), max_length=200, blank=True)
+
+    event_at = models.DateTimeField(_("date and time"))
+    location = gis_models.PointField(_("exact location"), geography=True, srid=4326)
+    public_location = gis_models.PointField(
+        _("public location"), geography=True, srid=4326, editable=False
+    )
+    area_name = models.CharField(_("area"), max_length=120, blank=True)
+    language = models.CharField(max_length=8, default="hr")
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    expires_at = models.DateTimeField()
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    extension_count = models.PositiveSmallIntegerField(default=0)
+    moderation_note = models.TextField(blank=True)
+
+    objects = ReportQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["-event_at", "-id"]
+        indexes = [
+            models.Index(fields=["status", "report_type", "species"]),
+            models.Index(fields=["expires_at"]),
+            gis_models.Index(fields=["public_location"], name="report_public_loc_gist"),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(report_type=ReportType.LOST) | Q(secret_mark=""),
+                name="secret_mark_only_on_lost",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.get_report_type_display()} {self.get_species_display()} ({self.public_id})"
+
+    def clean(self):
+        if self.report_type != ReportType.LOST and self.secret_mark:
+            raise ValidationError({"secret_mark": _("Only lost reports have a secret mark.")})
+
+    def save(self, *args, **kwargs):
+        if self.location is not None:
+            self.public_location = public_point_for(self.location)
+        if self.expires_at is None:
+            self.expires_at = timezone.now() + timedelta(days=settings.REPORT_EXPIRY_DAYS)
+        if self.report_type != ReportType.LOST:
+            self.secret_mark = ""
+        update_fields = kwargs.get("update_fields")
+        if update_fields is not None and "location" in update_fields:
+            kwargs["update_fields"] = {*update_fields, "public_location"}
+        super().save(*args, **kwargs)
+
+    # --- lifecycle --------------------------------------------------------
+    @property
+    def effective_status(self) -> str:
+        if self.status == Status.ACTIVE and self.expires_at <= timezone.now():
+            return Status.EXPIRED
+        return self.status
+
+    @property
+    def is_expired(self) -> bool:
+        return self.effective_status == Status.EXPIRED
+
+    def extend(self) -> None:
+        """Give the report another full expiry period from now and reactivate it."""
+        self.expires_at = timezone.now() + timedelta(days=settings.REPORT_EXPIRY_DAYS)
+        self.extension_count = F("extension_count") + 1
+        if self.status == Status.EXPIRED:
+            self.status = Status.ACTIVE
+        self.save(update_fields=["expires_at", "extension_count", "status", "updated_at"])
+        self.refresh_from_db(fields=["extension_count"])
+
+    def resolve(self) -> None:
+        self.status = Status.RESOLVED
+        self.resolved_at = timezone.now()
+        self.save(update_fields=["status", "resolved_at", "updated_at"])
+
+    def delete_with_files(self) -> None:
+        """Delete the report, its photos (rows and files) and its contact record."""
+        from adapters.storage import delete_quietly
+
+        names = []
+        for photo in self.photos.all():
+            names += [photo.image.name, photo.thumbnail.name]
+        self.delete()  # cascades to photos, contact, match candidates
+        for name in names:
+            delete_quietly(name)
+
+
+def photo_upload_path(public_id: str, suffix: str = "") -> str:
+    return f"reports/{public_id}/{secrets.token_hex(8)}{suffix}.jpg"
+
+
+class Photo(models.Model):
+    report = models.ForeignKey(Report, on_delete=models.CASCADE, related_name="photos")
+    image = models.FileField(max_length=200)
+    thumbnail = models.FileField(max_length=200)
+    width = models.PositiveIntegerField()
+    height = models.PositiveIntegerField()
+    position = models.PositiveSmallIntegerField(default=0)
+    # SHA-256 of the uploaded bytes (exact duplicates) and a 64-bit dHash of
+    # the stored image as 16 hex chars (near duplicates, e.g. re-encoded reposts).
+    sha256 = models.CharField(max_length=64, db_index=True)
+    phash = models.CharField(max_length=16, db_index=True)
+    # GPS read from the upload's EXIF before it was stripped. Private.
+    exif_location = gis_models.PointField(geography=True, srid=4326, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    # Filled later by the detect-crop-embed worker; nothing computes it yet.
+    embedding = VectorField(dimensions=EMBEDDING_DIMENSIONS, null=True, blank=True)
+    embedding_model = models.CharField(max_length=100, blank=True)
+    embedding_model_version = models.CharField(max_length=50, blank=True)
+    embedded_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["position", "id"]
+        constraints = [
+            models.UniqueConstraint(fields=["report", "position"], name="photo_unique_position"),
+        ]
+
+    def __str__(self):
+        return f"Photo {self.position} of {self.report.public_id}"
+
+
+class MatchStatus(models.TextChoices):
+    PENDING = "pending", _("Pending")
+    NOTIFIED = "notified", _("Notified")
+    DISMISSED = "dismissed", _("Dismissed")
+    CONFIRMED = "confirmed", _("Confirmed")
+
+
+class MatchCandidateError(Exception):
+    pass
+
+
+class MatchCandidate(models.Model):
+    """A possible pairing of two reports, stored once per unordered pair.
+
+    ``report_a`` always has the smaller primary key. A dismissed candidate
+    stays dismissed: the model refuses to change its status and a database
+    trigger (migration 0002) enforces the same rule for raw updates.
+    """
+
+    report_a = models.ForeignKey(Report, on_delete=models.CASCADE, related_name="+")
+    report_b = models.ForeignKey(Report, on_delete=models.CASCADE, related_name="+")
+    photo_a = models.ForeignKey(
+        Photo, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    photo_b = models.ForeignKey(
+        Photo, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    visual_score = models.FloatField(null=True, blank=True)
+    attribute_score = models.FloatField(null=True, blank=True)
+    geo_score = models.FloatField(null=True, blank=True)
+    time_score = models.FloatField(null=True, blank=True)
+    final_score = models.FloatField(null=True, blank=True)
+    scorer_version = models.CharField(max_length=50, blank=True)
+    status = models.CharField(max_length=10, choices=MatchStatus.choices, default=MatchStatus.PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    notified_at = models.DateTimeField(null=True, blank=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["report_a", "report_b"], name="match_unique_pair"),
+            models.CheckConstraint(
+                condition=Q(report_a__lt=F("report_b")), name="match_canonical_order"
+            ),
+        ]
+        indexes = [models.Index(fields=["status"])]
+
+    def __str__(self):
+        return f"Match {self.report_a_id}-{self.report_b_id} ({self.status})"
+
+    @staticmethod
+    def ordered(report_x: Report, report_y: Report) -> tuple[Report, Report]:
+        if report_x.pk == report_y.pk:
+            raise MatchCandidateError("A report cannot match itself")
+        return (report_x, report_y) if report_x.pk < report_y.pk else (report_y, report_x)
+
+    @classmethod
+    def record(cls, report_x: Report, report_y: Report, **scores) -> "MatchCandidate":
+        """Create or update the candidate for a pair without reopening dismissals."""
+        a, b = cls.ordered(report_x, report_y)
+        candidate, created = cls.objects.get_or_create(report_a=a, report_b=b, defaults=scores)
+        if not created and candidate.status != MatchStatus.DISMISSED:
+            for key, value in scores.items():
+                setattr(candidate, key, value)
+            candidate.save()
+        return candidate
+
+    def save(self, *args, **kwargs):
+        if self.pk is not None:
+            stored = type(self).objects.filter(pk=self.pk).values_list("status", flat=True).first()
+            if stored == MatchStatus.DISMISSED and self.status != MatchStatus.DISMISSED:
+                raise MatchCandidateError("Dismissed match candidates cannot be reopened")
+        super().save(*args, **kwargs)
+
+    def dismiss(self) -> None:
+        self.status = MatchStatus.DISMISSED
+        self.decided_at = timezone.now()
+        self.save(update_fields=["status", "decided_at", "updated_at"])
