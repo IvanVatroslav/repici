@@ -1,9 +1,11 @@
 # pet-platform
 
 A free website for Zagreb that helps lost pets get home, cats first and dogs
-included. People post **lost**, **found** or **spotted** reports with photos, a
-map pin and a date. No accounts: owners manage their report through an
-emailed private link or the browser that posted it. The UI is Croatian.
+included. People post **lost**, **found** or **spotted** reports with photos (JPEG, PNG,
+WebP or HEIC), a map pin and a date. No accounts: owners manage their report
+through an emailed private link or the browser that posted it. Anyone can
+write to the poster through the site; neither side sees the other's address.
+The UI is Croatian.
 
 The product name is not decided yet. It is set only by the `SITE_NAME`
 environment variable (default "Radni naziv").
@@ -90,14 +92,18 @@ translate the new entries, `make compilemessages`, and commit both `.po` and
 | `/oglasi/` | List with filters (type, species, active/all, near a point) |
 | `/oglasi/karta/` | Map view (`/oglasi/karta.geojson` behind it) |
 | `/oglas/<id>/` | Report page |
-| `/oglas/<id>/vlasnik/[<token>/]` | Owner management (token or cookie) |
+| `/oglas/<id>/vlasnik/[<token>/]` | Owner management (token or cookie): edit, photos, contact on/off, conversations |
+| `/oglas/<id>/kontakt/` | Contact form (also embedded in the report page) |
+| `/razgovor/<id>/[<token>/]` | Conversation page (emailed link, browser cookie, or owner cookie) |
 | `/izgubljena-poveznica/` | Get new owner links by email; delete-my-data path |
 | `/privatnost/` | Privacy summary (draft) |
 | `/admin/` | Moderation |
 
 ## Background worker
 
-`python manage.py run_worker` processes queued jobs (owner emails) and runs
-periodic tasks (hourly expiry, daily purge of finished jobs). Run one or more
+`python manage.py run_worker` processes queued jobs (owner and conversation
+emails) and runs periodic tasks (hourly expiry, a one-minute sweep for
+coalesced message notifications, daily retention of conversations and poster
+contact details, daily purge of finished jobs). Run one or more
 anywhere that can reach the database. `--once` drains due jobs and exits
 (usable from cron).

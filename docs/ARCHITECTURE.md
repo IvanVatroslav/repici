@@ -12,7 +12,8 @@ maps). No accounts. Croatian UI through Django's translation system.
 | `adapters/` | The only code that knows about outside services: `storage.py` (filesystem or any S3 API), `email.py` (Django email backend), `maps.py` (tile URL and attribution). |
 | `jobs/` | Postgres-backed job queue: `Job` model, `queue.py` (`@task`, `@periodic`, `enqueue`), `run_worker` command. |
 | `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), geo helpers (`geo.py`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), background tasks (`tasks.py`), admin. |
-| `contacts/` | `PosterContact`: email, phone, consents, owner token hash. The privacy boundary. |
+| `contacts/` | `PosterContact`: email, phone, consents, owner token hash. The privacy boundary. `retention.py` deletes old contact records. |
+| `messaging/` | Contact through the site: conversations, participants, messages, the email blocklist. Rules and writes (`services.py`), scam rules (`safety.py`), page access (`access.py`), views, notification and retention jobs (`tasks.py`), admin. |
 | `templates/`, `reports/templates/` | Base layout, emails, report pages. |
 | `static/` | `css/site.css`, small JS files, vendored Leaflet. |
 | `locale/hr/` | Croatian catalogue. Source strings (msgids) are English. |
@@ -32,7 +33,11 @@ maps). No accounts. Croatian UI through Django's translation system.
 - **Photo**: FK to report, `image` and `thumbnail` (storage names), `width`,
   `height`, `position`, `sha256` (of the upload), `phash` (64-bit dHash, hex),
   `exif_location` (private), `embedding` (pgvector, 512-d, nullable),
-  `embedding_model`, `embedding_model_version`, `embedded_at`.
+  `embedding_model`, `embedding_model_version`, `embedded_at`. Owners can add
+  photos up to `REPORT_MAX_PHOTOS`, remove any but the last, and choose the
+  first one (`reports/services.py`: `add_photos`, `remove_photo`,
+  `make_cover`); positions stay 0..n-1 and a removed photo's files are deleted
+  after the transaction commits.
 - **PosterContact** (`contacts`): one-to-one with report (primary key), `email`,
   `phone`, `consent_publish(_at)`, `consent_contact(_at)`, `owner_token_hash`,
   `last_link_sent_at`, `email_confirmed_at`.
@@ -45,8 +50,23 @@ maps). No accounts. Croatian UI through Django's translation system.
 - **Job** (`jobs`): task name, JSON payload, status, attempts, `run_after`,
   lock time, last error.
 
-Later phases add tables next to these without changing them: messages can
-reference `Report` and `PosterContact` (relay by contact id, never by email),
+- **Conversation** (`messaging`): `public_id` (16 random chars, in URLs),
+  `report` (FK, `SET_NULL`, no reverse accessor), `sender_key` (SHA-256 of the
+  sender's normalised address; unique together with `report`), `status`
+  (open / closed), `closed_at`, `closed_by` (poster / sender / admin /
+  system), `report_gone_at`, `is_flagged`, `flagged_at`, `flagged_by`,
+  `flag_reason`, `has_risky`, `created_at`, `last_message_at`.
+- **Participant**: exactly one `poster` and one `sender` per conversation.
+  The poster row points at `PosterContact` by id (its address is never
+  copied); the sender row holds `email`, `email_verified_at` and an optional
+  `first_name`. Both have `token_hash`, `link_sent_at`, `last_seen_at`,
+  `language`, and the notification state `notify_due_at`, `last_notified_at`,
+  `last_notified_message_id`.
+- **Message**: `author_role`, `body` (max 2000), `risk_categories`,
+  `is_risky`, `via_contact_form`, `created_at`.
+- **BlockedEmail**: `email_hash` (SHA-256 of the normalised address), `note`.
+
+Later phases add tables next to these without changing them:
 alert subscriptions are their own table with a geography point and radius,
 clinics and organisations are independent tables. If several embedding models
 must coexist, move the embedding columns to a `PhotoEmbedding(photo, model,
@@ -67,15 +87,26 @@ version, vector)` table.
    not a marker.
 4. **Photos are re-encoded** without EXIF/ICC/XMP; GPS is read first and kept
    in a private column (`Photo.exif_location`) and used only to prefill the pin.
-5. **Owner tokens are stored hashed** (SHA-256). Sending a new link rotates
-   the token, so old links stop working.
-6. **Tests enforce it.** `tests/test_privacy.py` posts a report with sentinel
+   JPEG, PNG, WebP and HEIC/HEIF are accepted; HEIC is decoded by pillow-heif
+   (its wheels bundle libheif) and goes through the same pipeline.
+5. **Owner and conversation tokens are stored hashed** (SHA-256). Sending a
+   new link rotates the token, so old links stop working.
+6. **Messaging keeps addresses apart.** Conversation pages and emails get
+   only frozen view objects (`messaging/views.py`) and short strings, never
+   `Participant`, `Conversation` or `Report` instances, so a template cannot
+   reach the other side's address, the poster's phone or the secret mark.
+   The secret mark is shown only on the owner's conversation page and never
+   in any email.
+7. **Tests enforce it.** `tests/test_privacy.py` posts a report with sentinel
    values, fetches every public URL as a stranger and as the owner, and checks
    none of the email, phone, microchip number, secret mark, exact coordinates,
    token or token hash appear; checks that no model instance reaches a public
    template; checks GeoJSON keys; checks that `views_public.py` and `public.py`
    do not import `contacts`; and requires every URL name to be classified as
-   public or owner.
+   public, owner or conversation participant. `tests/test_messaging_privacy.py`
+   runs a full two-way conversation and checks every page, the GeoJSON and
+   every email for the other side's address, the poster's phone and the
+   secret mark, and that one conversation's link never opens another.
 
 ## Ownership without accounts
 
@@ -91,6 +122,78 @@ cookie are recovered at `/izgubljena-poveznica/`: enter the email and every
 report posted with it gets a fresh link (same response whether or not the
 address is known; rate limited per IP and per address). This is also the
 "delete my data" path.
+
+## Contact through the site
+
+`messaging/` lets someone write to the person who posted a report without
+either side seeing the other's address. There is no inbound email: replies
+are written on the site.
+
+- **Starting**: the form on an active report's page (shown only if the
+  poster ticked "people may contact me", which the owner can change on the
+  manage page) takes a message, the sender's email, an optional first name
+  and consent, with the posting honeypot. One conversation per report and
+  normalised sender address; writing again with the same address adds to it
+  (marked "sent from the contact form" in the thread, because anyone who
+  knows that address can do it). Writing to your own report does nothing and
+  looks like a success, so the form cannot reveal who posted a report.
+- **Access** (`messaging/access.py`): a participant's emailed link
+  `/razgovor/<id>/<token>/`; a signed `conversations` cookie set when such a
+  link is opened (it keeps working after newer emails rotate the token); for
+  the poster also the report's ownership cookie, so the manage page links to
+  `/razgovor/<id>/`. A token or cookie entry belongs to one participant of one
+  conversation.
+- **Verification rule**: a poster's address is verified when their owner
+  magic link is opened (`PosterContact.email_confirmed_at`); a sender's when
+  their conversation link is opened (`Participant.email_verified_at`).
+  Starting a conversation sends the sender exactly one email, with the link
+  (`messaging.send_sender_link`). Nothing else is ever sent to an unverified
+  address. An unverified poster's messages are stored and listed on the
+  manage page, which asks them to confirm their address.
+- **Notifications** (`messaging.notify`): only to verified addresses, with
+  the new messages as plain text, the safety warning and a fresh link (each
+  email rotates the token). At most one per conversation and recipient per
+  `MESSAGE_NOTIFY_INTERVAL_SECONDS` (600): a new message sets
+  `notify_due_at` (now, or the end of the interval) unless one is pending,
+  and queues a delayed job; a periodic sweep every minute picks up anything
+  due. The job locks the row and sends everything since
+  `last_notified_message_id`, so duplicates are harmless. With
+  `JOBS_RUN_INLINE=1` delays are ignored, so a coalesced email waits for the
+  sweep: run the worker (or `run_worker --once` from cron).
+- **Safeguards** (`messaging/safety.py`, `services.py`): a permanent banner
+  (never pay, never pass on SMS codes, ask for a fresh photo) on the form, the
+  thread and every email; links and IBAN-like strings refused with a Croatian
+  explanation (phone numbers and email addresses are allowed); risky wording
+  (money, payment services, gift cards, codes; Croatian and English, one
+  editable list `RISK_RULES`) stored and shown to the recipient with an extra
+  warning; the owner of a LOST report with a secret mark sees a reminder to
+  ask for it; daily limits on new conversations per IP and per sender address
+  and an hourly limit per conversation (`core/ratelimit.py`); either side can
+  close or report a conversation; blocked addresses (hash of the normalised
+  address) get a neutral error. The poster can mark the report resolved from
+  the thread.
+- **Moderation**: the admin lists conversations with filters (reported,
+  open/closed, risky), search (including message text and sender address),
+  read-only participants and messages, and actions to close, block the
+  sender, and clear the flag. Moderators can read messages; the privacy page
+  says so.
+- **Deleted reports**: a `pre_delete` signal closes the report's
+  conversations and records `report_gone_at`; the foreign key becomes NULL
+  and the messages are kept for the retention period for abuse handling.
+
+## Retention
+
+Daily periodic jobs in the worker:
+
+- `messaging.purge_old_conversations`: deletes conversations (with their
+  participants and messages) `MESSAGE_RETENTION_DAYS` (90) after their report
+  was resolved, expired or deleted.
+- `contacts.purge_old_contacts`: deletes the `PosterContact`
+  `CONTACT_RETENTION_DAYS` (90) after the report was resolved or expired, and
+  clears the report's microchip number and secret mark. The report stays as
+  an anonymous archive entry; without a contact record it can no longer be
+  extended.
+- `jobs.purge_finished`: removes finished job rows after 14 days.
 
 ## Lifecycle
 

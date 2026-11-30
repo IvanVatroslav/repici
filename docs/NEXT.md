@@ -2,30 +2,16 @@
 
 Each slice should ship with tests and keep the privacy test passing.
 
-## 1. Contact through the site, with scam safeguards
-
-- Relay form on the report page; messages stored in a `Message` table that
-  references `Report` and the recipient `PosterContact` id, never an email.
-  Delivery by email through the job queue; replies by a reply link with a
-  per-thread token (no raw addresses exchanged).
-- Only for reports whose poster gave `consent_contact`.
-- Safeguards: a visible "never pay in advance, never share SMS codes" banner;
-  block links, IBANs and phone numbers in first messages; ask finders of a
-  lost pet to describe the `secret_mark` and show the owner the answer
-  side by side; rate limits per IP and per report; a "report this message"
-  button; honeypot and a time-to-submit check.
-- Retention: delete messages and contact data 30 to 90 days after a report is
-  resolved, expired or deleted (decide the number).
-
-## 2. Poster and share image
+## 1. Poster and share image
 
 - Printable A4 poster (HTML print stylesheet first, PDF later if needed) with
   the cover photo, type, short description, approximate area and a QR code to
-  the report page. No phone number on the poster.
+  the report page. No phone number on the poster: the QR code leads to the
+  report page, whose contact form is the way to reach the owner.
 - 1080x1350 share image for social posts, plus "share" buttons with
   prewritten Croatian text. Open Graph tags on the report page.
 
-## 3. Radius alerts
+## 2. Radius alerts
 
 - `AlertSubscription`: email, geography point, radius (default 500 m for cats,
   about 2 km for dogs), species filter, double opt-in, one-click unsubscribe
@@ -33,7 +19,7 @@ Each slice should ship with tests and keep the privacy test passing.
 - On new report: job that finds subscriptions whose circle contains the
   report's public point and sends grouped emails. Web push later.
 
-## 4. Cats-first 7-day search plan and nudges
+## 3. Cats-first 7-day search plan and nudges
 
 - Shown right after posting a lost report: search 3 to 5 houses each way, at
   night, basements (podrumi) and garages, ask neighbours, humane traps, call
@@ -42,13 +28,13 @@ Each slice should ship with tests and keep the privacy test passing.
 - Nudges by email on days 1, 3, 7 and 30 (queue jobs with `delay_seconds`),
   each with "still missing? / found!" links that extend or resolve.
 
-## 5. Static emergency page
+## 4. Static emergency page
 
 - "Hitno": verified 0-24 vet numbers with click-to-call (phone-verify each
   one), "call before you go", red-flag checklist, poison do/don't, night
   surcharge note. No AI. Plain template, reviewed by a vet before launch.
 
-## 6. Detect-crop-embed worker and look-alike matching
+## 5. Detect-crop-embed worker and look-alike matching
 
 - Worker job per new photo: RF-DETR (Apache-2.0) crop of the animal, with a
   whole-image fallback; 512-d embedding with open-noodle pet-recognition-base
@@ -63,3 +49,17 @@ Each slice should ship with tests and keep the privacy test passing.
 - Show matches only to the developer until a private evaluation set (50 to
   100 animals, cross-session photos) reaches an agreed Recall@10, then expose
   as "look-alikes nearby" to lost-report owners first.
+
+## Follow-ups from the messaging slice
+
+Smaller items noticed while building contact through the site; none blocks
+the slices above.
+
+- A recovery path for a sender who lost both the first email and the browser
+  cookie (for example: include verified conversation links in the
+  "lost link" email).
+- Tune `messaging/safety.py` `RISK_RULES` on real (moderated) messages, and
+  consider holding the first message of a sender whose address is not yet
+  confirmed if spam to posters becomes a problem.
+- Decide whether a deleted report's conversations should really be kept for
+  the retention period, or deleted at once with the report.
