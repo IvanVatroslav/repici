@@ -1,0 +1,20 @@
+{% load i18n %}{% autoescape off %}{% translate "Hello," %}
+
+{% if report_label %}{% blocktranslate %}there is a new message about the report "{{ report_label }}".{% endblocktranslate %}{% else %}{% translate "there is a new message in your conversation." %}{% endif %}
+{% for m in messages %}
+--- {{ m.author }}, {{ m.created_at|date:"j. n. Y. H:i" }}
+{{ m.body }}
+{% endfor %}---
+{% if any_risky %}
+{% translate "Be careful: a message mentions money, payment, gift cards or a code. That is how lost-pet scams usually start." %}
+{% endif %}
+{% translate "Read and reply on the private page (the link replaces the one in earlier emails):" %}
+{{ thread_url }}
+{% if ask_secret_mark %}
+{% translate "If someone says they found your pet, ask them to describe your secret mark before you meet." %}
+{% endif %}
+{% include "emails/_safety.txt" %}
+{% translate "Do not reply to this email; replies are written on the site." %}
+
+{{ site_name }}
+{% endautoescape %}

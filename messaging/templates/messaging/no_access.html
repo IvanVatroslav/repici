@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "No access" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1>{% translate "We could not open this conversation" %}</h1>
+<p>{% translate "Open the link from the most recent email we sent you about this conversation. Each new email replaces the link in the earlier ones, but a browser where you already opened a link keeps working." %}</p>
+<p>{% translate "If you posted the report, you can also open your conversations from the report's management page." %}</p>
+<p><a class="button button-secondary" href="{% url 'reports:link_request' %}">{% translate "Manage or delete my report" %}</a></p>
+{% endblock %}

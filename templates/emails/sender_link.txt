@@ -1,0 +1,17 @@
+{% load i18n %}{% autoescape off %}{% translate "Hello," %}
+
+{% if report_label %}{% blocktranslate %}your message about the report "{{ report_label }}" was passed on to the person who posted it.{% endblocktranslate %}{% else %}{% translate "your message was passed on to the person who posted the report." %}{% endif %}
+
+{% translate "Their replies appear on this private page, where you can also answer:" %}
+{{ thread_url }}
+
+{% translate "Opening the link confirms your email address. Only then can we email you when a reply arrives. Do not share the link: whoever has it can read and write in the conversation." %}
+
+{% translate "Your message:" %}
+{{ first_message }}
+
+{% include "emails/_safety.txt" %}
+{% translate "Do not reply to this email; replies are written on the site. If you did not write this message, ignore this email and we will not write to you again." %}
+
+{{ site_name }}
+{% endautoescape %}

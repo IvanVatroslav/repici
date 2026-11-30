@@ -142,3 +142,51 @@ def created_report(client, db):
     assert response.status_code == 302, response.content.decode()[:2000]
     report = Report.objects.latest("id")
     return report, client, manage_link_from_mail()
+
+
+THREAD_LINK = re.compile(r"http://testserver(/razgovor/[^/\s]+/[^/\s]+/)")
+
+
+def thread_link_from_mail(index=-1) -> str:
+    body = mail.outbox[index].body
+    match = THREAD_LINK.search(body)
+    assert match, body
+    return match.group(1)
+
+
+def contact_data(**overrides) -> dict:
+    data = {
+        "message": "Mislim da sam vidio tvoju mačku kod Konzuma u Ilici.",
+        "email": "finder@example.net",
+        "first_name": "Ana",
+        "consent": "on",
+        "website": "",
+    }
+    data.update(overrides)
+    return {k: v for k, v in data.items() if v is not None}
+
+
+def contact_poster(client, report, **overrides):
+    return client.post(f"/oglas/{report.public_id}/kontakt/", contact_data(**overrides))
+
+
+@pytest.fixture
+def contactable(db):
+    """A lost report whose poster accepts messages and has confirmed the address.
+
+    Returns (report, owner_client, owner_magic_path).
+    """
+    from django.test import Client
+
+    from reports.models import Report
+
+    owner = Client()
+    response = post_report(
+        owner, "lost", consent_contact="on", secret_mark="bijela zvjezdica na prsima"
+    )
+    assert response.status_code == 302, response.content.decode()[:2000]
+    report = Report.objects.latest("id")
+    link = manage_link_from_mail()
+    assert owner.get(link).status_code == 200  # confirms the poster's address
+    mail.outbox.clear()
+    return report, owner, link

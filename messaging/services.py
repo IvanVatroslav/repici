@@ -1,0 +1,304 @@
+"""Messaging rules and write operations, kept out of the views.
+
+The verification rule (see docs/ARCHITECTURE.md):
+
+* A poster's address is verified when their emailed owner link is opened
+  (PosterContact.email_confirmed_at). A sender's address is verified when
+  their emailed conversation link is opened (Participant.email_verified_at).
+* Starting a conversation sends the sender exactly one email, with the link to
+  the conversation. Nothing else is ever sent to an unverified address.
+* New-message notifications go only to verified addresses, at most one per
+  conversation and recipient per MESSAGE_NOTIFY_INTERVAL_SECONDS.
+"""
+
+import logging
+import math
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+
+from django.conf import settings
+from django.db import IntegrityError, transaction
+from django.db.models import Count, Q
+from django.utils import timezone
+
+from contacts.models import PosterContact
+from core import ratelimit
+from jobs.queue import enqueue
+from reports.models import Report, Status
+
+from . import safety
+from .models import (
+    BlockedEmail,
+    ClosedBy,
+    Conversation,
+    Message,
+    Participant,
+    Role,
+    email_hash,
+)
+
+logger = logging.getLogger(__name__)
+
+
+class MessagingError(Exception):
+    """A message or conversation that the rules do not allow."""
+
+
+class NotAccepting(MessagingError):
+    pass
+
+
+class Blocked(MessagingError):
+    pass
+
+
+class RateLimited(MessagingError):
+    pass
+
+
+class Closed(MessagingError):
+    pass
+
+
+class BlockedContent(MessagingError):
+    pass
+
+
+def accepts_messages(report: Report) -> bool:
+    """Whether the report page may offer the contact form.
+
+    Only active reports whose poster agreed to be contacted through the site.
+    Returns a plain bool so public views never touch contact data.
+    """
+    if report.effective_status != Status.ACTIVE:
+        return False
+    return PosterContact.objects.filter(report_id=report.pk, consent_contact=True).exists()
+
+
+def _other(conversation: Conversation, role: str) -> Participant:
+    return (
+        conversation.participants.select_related("contact")
+        .exclude(role=role)
+        .get(conversation=conversation)
+    )
+
+
+def add_message(
+    conversation: Conversation, author: Participant, body: str, *, via_contact_form: bool = False
+) -> Message:
+    """Store a message after checking every rule. Does not notify."""
+    body = body.strip()
+    if not conversation.is_open:
+        raise Closed
+    if safety.blocked_reasons(body):
+        raise BlockedContent
+    if BlockedEmail.is_blocked(author.address):
+        raise Blocked
+    scope, ident = "msg-conv", conversation.public_id
+    if ratelimit.is_limited(
+        scope, ident, settings.MESSAGE_RATE_LIMIT, settings.MESSAGE_RATE_WINDOW
+    ):
+        raise RateLimited
+    categories = safety.risk_categories(body)
+    message = Message.objects.create(
+        conversation=conversation,
+        author_role=author.role,
+        body=body,
+        risk_categories=categories,
+        is_risky=bool(categories),
+        via_contact_form=via_contact_form,
+    )
+    ratelimit.record(scope, ident, settings.MESSAGE_RATE_WINDOW)
+    conversation.last_message_at = message.created_at
+    fields = ["last_message_at"]
+    if categories and not conversation.has_risky:
+        conversation.has_risky = True
+        fields.append("has_risky")
+    conversation.save(update_fields=fields)
+    return message
+
+
+def schedule_notification(recipient: Participant) -> None:
+    """Queue a coalesced new-message email for a verified recipient.
+
+    If a notification is already pending for this recipient, the new message
+    is simply included in it. Otherwise the email is due now, or when the
+    interval since the last one has passed.
+    """
+    if not recipient.is_verified or not recipient.address:
+        return
+    now = timezone.now()
+    interval = timedelta(seconds=settings.MESSAGE_NOTIFY_INTERVAL_SECONDS)
+    due = now
+    if recipient.last_notified_at and recipient.last_notified_at + interval > now:
+        due = recipient.last_notified_at + interval
+    claimed = Participant.objects.filter(pk=recipient.pk, notify_due_at__isnull=True).update(
+        notify_due_at=due
+    )
+    if claimed:
+        delay = math.ceil((due - now).total_seconds())
+        enqueue("messaging.notify", participant_id=recipient.pk, delay_seconds=delay)
+
+
+def post_reply(conversation: Conversation, author: Participant, body: str) -> Message:
+    with transaction.atomic():
+        Conversation.objects.select_for_update().filter(pk=conversation.pk).first()
+        message = add_message(conversation, author, body)
+    schedule_notification(_other(conversation, author.role))
+    return message
+
+
+@dataclass
+class StartResult:
+    conversation: Conversation | None
+    created: bool
+
+
+def start_or_continue(
+    report: Report, *, email: str, first_name: str, body: str, ip: str, language: str
+) -> StartResult:
+    """Handle the report page's contact form.
+
+    One conversation per report and sender address: writing again with the
+    same address adds the message to the existing conversation.
+    """
+    if not accepts_messages(report):
+        raise NotAccepting
+    if BlockedEmail.is_blocked(email):
+        raise Blocked
+    key = email_hash(email)
+    contact = PosterContact.objects.get(report_id=report.pk)
+    if email_hash(contact.email) == key:
+        # Writing to your own report. Do nothing, and look the same as a
+        # success so the form cannot be used to test who posted a report.
+        return StartResult(None, False)
+
+    created = False
+    with transaction.atomic():
+        conversation = (
+            Conversation.objects.select_for_update().filter(report=report, sender_key=key).first()
+        )
+        if conversation is None:
+            day = settings.CONTACT_START_WINDOW
+            if ratelimit.is_limited(
+                "contact-ip", ip, settings.CONTACT_START_IP_LIMIT, day
+            ) or ratelimit.is_limited(
+                "contact-email", key, settings.CONTACT_START_EMAIL_LIMIT, day
+            ):
+                raise RateLimited
+            try:
+                with transaction.atomic():
+                    conversation = Conversation.objects.create(report=report, sender_key=key)
+            except IntegrityError:
+                # Someone posted with the same address at the same moment.
+                conversation = Conversation.objects.select_for_update().get(
+                    report=report, sender_key=key
+                )
+            else:
+                created = True
+                Participant.objects.create(
+                    conversation=conversation,
+                    role=Role.POSTER,
+                    contact=contact,
+                    language=report.language or settings.LANGUAGE_CODE,
+                )
+                Participant.objects.create(
+                    conversation=conversation,
+                    role=Role.SENDER,
+                    email=email.strip(),
+                    first_name=first_name.strip(),
+                    language=(language or settings.LANGUAGE_CODE)[:8],
+                    consent_at=timezone.now(),
+                )
+                ratelimit.record("contact-ip", ip, day)
+                ratelimit.record("contact-email", key, day)
+        sender = conversation.participants.get(role=Role.SENDER)
+        if first_name.strip() and not sender.first_name:
+            sender.first_name = first_name.strip()
+            sender.save(update_fields=["first_name"])
+        add_message(conversation, sender, body, via_contact_form=True)
+
+    if created:
+        # The one email an unverified sender ever gets: the link to the thread.
+        enqueue("messaging.send_sender_link", participant_id=sender.pk)
+    schedule_notification(_other(conversation, Role.SENDER))
+    return StartResult(conversation, created)
+
+
+def close(conversation: Conversation, by: str) -> None:
+    conversation.close(by)
+
+
+def block_sender(conversation: Conversation, note: str = "") -> None:
+    """Admin action: block the sender's address and close the conversation."""
+    sender = conversation.participants.filter(role=Role.SENDER).first()
+    if sender and sender.email:
+        BlockedEmail.block(sender.email, note or f"conversation {conversation.public_id}")
+    conversation.close(ClosedBy.ADMIN)
+
+
+# --- Summaries for the owner's manage page ----------------------------------
+
+
+@dataclass(frozen=True)
+class ConversationSummary:
+    public_id: str
+    other_label: str
+    is_open: bool
+    message_count: int
+    unread_count: int
+    last_message_at: datetime | None
+    last_excerpt: str
+    last_from_me: bool
+    has_risky: bool
+
+
+def owner_summaries(report: Report, other_label_default: str) -> list[ConversationSummary]:
+    conversations = (
+        Conversation.objects.filter(report=report)
+        .annotate(n=Count("messages"))
+        .order_by("-last_message_at", "-id")
+    )
+    out = []
+    for conv in conversations:
+        parts = {p.role: p for p in conv.participants.all()}
+        poster, sender = parts.get(Role.POSTER), parts.get(Role.SENDER)
+        last = conv.messages.order_by("-created_at", "-id").first()
+        unread = conv.messages.filter(author_role=Role.SENDER)
+        if poster and poster.last_seen_at:
+            unread = unread.filter(created_at__gt=poster.last_seen_at)
+        out.append(
+            ConversationSummary(
+                public_id=conv.public_id,
+                other_label=(sender.first_name if sender and sender.first_name else "")
+                or other_label_default,
+                is_open=conv.is_open,
+                message_count=conv.n,
+                unread_count=unread.count(),
+                last_message_at=conv.last_message_at,
+                last_excerpt=(last.body[:140] + ("…" if len(last.body) > 140 else ""))
+                if last
+                else "",
+                last_from_me=bool(last and last.author_role == Role.POSTER),
+                has_risky=conv.has_risky,
+            )
+        )
+    return out
+
+
+# --- Retention ----------------------------------------------------------------
+
+
+def purge_old_conversations(now=None) -> int:
+    """Delete conversations (and their messages and participants) whose report
+    was resolved, expired or deleted more than MESSAGE_RETENTION_DAYS ago."""
+    now = now or timezone.now()
+    cutoff = now - timedelta(days=settings.MESSAGE_RETENTION_DAYS)
+    finished = (
+        Q(report__isnull=True, report_gone_at__lte=cutoff)
+        | Q(report__isnull=True, report_gone_at__isnull=True, created_at__lte=cutoff)
+        | Q(report__status=Status.RESOLVED, report__resolved_at__lte=cutoff)
+        | Q(report__status__in=[Status.ACTIVE, Status.EXPIRED], report__expires_at__lte=cutoff)
+    )
+    _total, per_model = Conversation.objects.filter(finished).delete()
+    return per_model.get("messaging.Conversation", 0)

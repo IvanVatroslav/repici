@@ -2,7 +2,8 @@
 
 They work only with reports.public.PublicReport objects. Do not import
 ``contacts`` here and do not pass Report model instances to templates;
-tests/test_privacy.py enforces both.
+tests/test_privacy.py enforces both. Whether a poster accepts messages comes
+from messaging.services.accepts_messages(), which returns a plain bool.
 """
 
 from django.conf import settings
@@ -12,6 +13,8 @@ from django.shortcuts import render
 from django.views.decorators.http import require_GET
 
 from adapters.maps import map_config
+from messaging.forms import ContactForm
+from messaging.services import accepts_messages
 
 from . import ownership
 from .forms import RADIUS_CHOICES, ReportFilterForm
@@ -39,6 +42,9 @@ def detail(request, public_id: str):
             "is_owner": ownership.has_cookie_access(request, public_id),
             "map_config": map_config(),
             "grid_meters": settings.PUBLIC_GRID_METERS,
+            # A plain bool: whether the poster accepts messages through the site.
+            "accepting": accepts_messages(report),
+            "form": ContactForm(),
         },
     )
 
@@ -92,5 +98,10 @@ def privacy(request):
     return render(
         request,
         "reports/privacy.html",
-        {"grid_meters": settings.PUBLIC_GRID_METERS, "expiry_days": settings.REPORT_EXPIRY_DAYS},
+        {
+            "grid_meters": settings.PUBLIC_GRID_METERS,
+            "expiry_days": settings.REPORT_EXPIRY_DAYS,
+            "message_days": settings.MESSAGE_RETENTION_DAYS,
+            "contact_days": settings.CONTACT_RETENTION_DAYS,
+        },
     )

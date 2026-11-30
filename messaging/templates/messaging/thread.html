@@ -1,0 +1,88 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Conversation" %} · {{ SITE_NAME }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<h1>{% translate "Conversation" %}{% if thread.report %}: {{ thread.report.report_type_label }}, {% if thread.report.name %}{{ thread.report.name }}{% else %}{{ thread.report.species_label }}{% endif %}{% endif %}</h1>
+{% if thread.report %}
+  <p><a href="{{ thread.report.url }}">{% translate "See the report" %}</a>{% if thread.report.status != "active" %} · {{ thread.report.status_label }}{% endif %}</p>
+{% elif thread.report_gone %}
+  <p class="notice">{% translate "The report was deleted, so this conversation is closed." %}</p>
+{% endif %}
+
+{% include "messaging/_safety_banner.html" %}
+
+{% if thread.is_poster and thread.secret_mark %}
+<aside class="notice notice-owner" role="note">
+  <h2>{% translate "Check that they really have your pet" %}</h2>
+  <p>{% translate "Your report has a secret mark. Ask the other person to describe that detail before you meet or tell them anything else. Do not reveal it yourself, not even as a hint." %}</p>
+  <p class="help">{% translate "Your secret mark (only you can see this):" %} <strong>{{ thread.secret_mark }}</strong></p>
+</aside>
+{% endif %}
+
+{% if thread.is_poster and not thread.me_verified %}
+<p class="notice notice-warn">{% translate "You will not get an email about new messages until you confirm your email address. To confirm it, open the private link from the email we sent you when you posted the report." %} <a href="{% url 'reports:link_request' %}">{% translate "Send me a new link" %}</a></p>
+{% endif %}
+
+<p class="help">
+  {% if thread.is_poster %}
+    {% if thread.other_verified %}{% translate "This person has confirmed their email address." %}{% else %}{% translate "This person has not confirmed their email address yet." %}{% endif %}
+  {% endif %}
+  {% translate "Email addresses are never shown here. Phone numbers appear only if someone writes theirs in a message." %}
+</p>
+
+<section class="thread" aria-label="{% translate 'Messages' %}">
+  {% for m in thread.messages %}
+  <article class="msg{% if m.mine %} msg-mine{% endif %}">
+    {% if m.show_risk %}
+    <div class="msg-risk" role="alert">
+      <strong>{% translate "Be careful with this message." %}</strong>
+      {% if "money" in m.risk or "payment" in m.risk or "giftcard" in m.risk %}<p>{% translate "It mentions money, payment or gift cards. Never pay anyone to get your pet back, not even for transport, food or a vet." %}</p>{% endif %}
+      {% if "code" in m.risk %}<p>{% translate "It mentions a code. Never pass on a code you received by SMS: that is how scammers take over accounts." %}</p>{% endif %}
+    </div>
+    {% endif %}
+    <header class="msg-meta"><strong>{{ m.author }}</strong> · <time datetime="{{ m.created_at|date:'c' }}">{{ m.created_at|date:"j. n. Y. H:i" }}</time></header>
+    <p class="msg-body">{{ m.body|linebreaksbr }}</p>
+    {% if m.via_contact_form_note %}<p class="help">{% translate "Sent from the report page's contact form with the same email address, not from this private page." %}</p>{% endif %}
+  </article>
+  {% empty %}
+  <p class="empty">{% translate "No messages yet." %}</p>
+  {% endfor %}
+</section>
+
+{% if thread.is_open %}
+<form method="post" class="narrow-form reply-form" novalidate>{% csrf_token %}
+  <input type="hidden" name="action" value="reply">
+  {% include "reports/_field.html" with field=reply_form.body %}
+  <p><button type="submit" class="button button-primary">{% translate "Send" %}</button></p>
+</form>
+{% else %}
+<p class="notice">{% if thread.closed_by == "admin" %}{% translate "A moderator closed this conversation. No new messages can be sent." %}{% else %}{% translate "This conversation is closed. No new messages can be sent." %}{% endif %}</p>
+{% endif %}
+
+<ul class="actions">
+  {% if thread.can_resolve %}
+  <li><form method="post">{% csrf_token %}<input type="hidden" name="action" value="resolve">
+    <button type="submit" class="button button-good">{% if thread.report.report_type == "lost" %}{% translate "My pet is home: mark the report as resolved" %}{% else %}{% translate "Mark the report as resolved" %}{% endif %}</button>
+  </form></li>
+  {% endif %}
+  {% if thread.is_open %}
+  <li><form method="post">{% csrf_token %}<input type="hidden" name="action" value="close">
+    <button type="submit" class="button button-secondary">{% translate "Close this conversation" %}</button>
+  </form></li>
+  {% endif %}
+  <li>
+    {% if thread.is_flagged %}
+      <p class="help">{% translate "You reported this conversation. A moderator will look at it." %}</p>
+    {% else %}
+    <details>
+      <summary>{% translate "Report this conversation" %}</summary>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="flag">
+        {% include "reports/_field.html" with field=flag_form.reason %}
+        <p class="help">{% translate "A moderator will read the conversation. If someone asks you for money or a code, report it." %}</p>
+        <button type="submit" class="button button-danger">{% translate "Report to a moderator" %}</button>
+      </form>
+    </details>
+    {% endif %}
+  </li>
+</ul>
+{% endblock %}

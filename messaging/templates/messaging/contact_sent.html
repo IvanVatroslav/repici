@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Message sent" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1>{% translate "Message sent" %}</h1>
+<p class="lead">{% translate "Thank you! Your message was passed on to the person who posted the report." %}</p>
+<p>{% translate "The first time you write about a report, we email you a private link to the conversation. Replies appear there, so please open that email (check your spam folder too). If you write again with the same address, your message is added to the same conversation." %}</p>
+{% include "messaging/_safety_banner.html" %}
+<p><a href="{% url 'reports:list' %}">{% translate "Back to the reports" %}</a></p>
+{% endblock %}

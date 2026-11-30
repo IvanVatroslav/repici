@@ -1,0 +1,1 @@
+{% load i18n %}{% translate "New message about a report" %} · {{ site_name }}

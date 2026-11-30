@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Contact the poster" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1>{% translate "Contact the poster" %}</h1>
+<p><a href="{{ report.url }}">{{ report.report_type_label }}: {% if report.name %}{{ report.name }}{% else %}{{ report.species_label }}{% endif %}{% if report.area_name %} · {{ report.area_name }}{% endif %}</a></p>
+{% if form.errors and not form.non_field_errors %}<div class="errors errors-box" role="alert"><p>{% translate "Please check the fields marked below." %}</p></div>{% endif %}
+{% include "messaging/_contact_block.html" %}
+{% endblock %}

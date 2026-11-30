@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Too many messages" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1>{% translate "Too many messages" %}</h1>
+<p>{% translate "To protect people from spam, only a few new conversations can be started per day from one connection or one email address. Please try again tomorrow." %}</p>
+{% endblock %}

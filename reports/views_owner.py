@@ -15,6 +15,7 @@ from contacts.models import PosterContact
 from core import ratelimit
 from core.net import client_ip
 from jobs.queue import enqueue
+from messaging.services import owner_summaries
 
 from . import ownership, services
 from .forms import LinkRequestForm, PhotoAddForm, ReportDetailsForm
@@ -56,7 +57,15 @@ def _ctx(request, report, **extra):
         "token": token,
         "urls": {
             name: ownership.owner_url(name, report.public_id, token)
-            for name in ("manage", "edit", "photos", "resolve", "extend", "delete")
+            for name in (
+                "manage",
+                "edit",
+                "photos",
+                "contact_setting",
+                "resolve",
+                "extend",
+                "delete",
+            )
         },
     }
     ctx.update(extra)
@@ -66,6 +75,7 @@ def _ctx(request, report, **extra):
 @require_http_methods(["GET"])
 @owner_required
 def manage(request, report):
+    contact = PosterContact.objects.filter(report=report).first()
     return render(
         request,
         "reports/manage.html",
@@ -73,11 +83,41 @@ def manage(request, report):
             request,
             report,
             photos=list(report.photos.all()),
-            can_extend=report.effective_status in (Status.ACTIVE, Status.EXPIRED),
+            # Without a contact record (deleted by retention) the report cannot
+            # be reactivated: nobody could be reached about it.
+            can_extend=contact is not None
+            and report.effective_status in (Status.ACTIVE, Status.EXPIRED),
             can_resolve=report.effective_status in (Status.ACTIVE, Status.EXPIRED),
             expiry_days=settings.REPORT_EXPIRY_DAYS,
+            has_contact=contact is not None,
+            email_verified=bool(contact and contact.email_confirmed_at),
+            accepts_messages=bool(contact and contact.consent_contact),
+            conversations=owner_summaries(report, _("The person who wrote to you")),
         ),
     )
+
+
+@require_POST
+@owner_required
+def contact_setting(request, report):
+    """Turn contact through the site on or off for this report."""
+    contact = PosterContact.objects.filter(report=report).first()
+    if contact is not None:
+        allow = request.POST.get("allow") == "1"
+        contact.consent_contact = allow
+        contact.consent_contact_at = timezone.now() if allow else None
+        contact.save(update_fields=["consent_contact", "consent_contact_at", "updated_at"])
+        if allow:
+            messages.success(request, _("People can now contact you through the site."))
+        else:
+            messages.success(
+                request,
+                _(
+                    "The contact form is turned off. Conversations you already have "
+                    "stay open until you close them."
+                ),
+            )
+    return redirect(ownership.owner_url("manage", report.public_id, request.owner_token))
 
 
 @require_http_methods(["GET", "POST"])
@@ -192,7 +232,8 @@ def resolve(request, report):
 @require_POST
 @owner_required
 def extend(request, report):
-    if report.effective_status in (Status.ACTIVE, Status.EXPIRED):
+    has_contact = PosterContact.objects.filter(report=report).exists()
+    if has_contact and report.effective_status in (Status.ACTIVE, Status.EXPIRED):
         report.extend()
         messages.success(
             request,
@@ -212,7 +253,11 @@ def delete(request, report):
         response = redirect("reports:home")
         ownership.forget(request, response, public_id)
         return response
-    return render(request, "reports/delete.html", _ctx(request, report))
+    return render(
+        request,
+        "reports/delete.html",
+        _ctx(request, report, message_days=settings.MESSAGE_RETENTION_DAYS),
+    )
 
 
 @require_http_methods(["GET", "POST"])

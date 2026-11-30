@@ -41,7 +41,11 @@ PUBLIC_URL_NAMES = {
     "link_request",
     "link_request_done",
 }
-OWNER_URL_NAMES = {"manage", "edit", "photos", "resolve", "extend", "delete"}
+OWNER_URL_NAMES = {"manage", "edit", "photos", "contact_setting", "resolve", "extend", "delete"}
+# The messaging app: the contact form is public, conversation pages need a
+# participant's link, a participant cookie or (for the poster) ownership.
+MESSAGING_PUBLIC_URL_NAMES = {"contact", "contact_sent"}
+MESSAGING_PARTICIPANT_URL_NAMES = {"thread", "thread_token"}
 
 
 def _url_names(resolver, prefix=""):
@@ -61,6 +65,17 @@ def test_every_url_is_classified():
         if isinstance(p, URLResolver) and p.app_name == "reports"
     )
     assert _url_names(reports_resolver) == PUBLIC_URL_NAMES | OWNER_URL_NAMES
+    messaging_resolver = next(
+        p
+        for p in get_resolver().url_patterns
+        if isinstance(p, URLResolver) and p.app_name == "messaging"
+    )
+    assert (
+        _url_names(messaging_resolver)
+        == MESSAGING_PUBLIC_URL_NAMES | MESSAGING_PARTICIPANT_URL_NAMES
+    )
+    app_names = {p.app_name for p in get_resolver().url_patterns if isinstance(p, URLResolver)}
+    assert app_names == {"admin", "reports", "messaging"}
 
 
 @pytest.fixture
@@ -98,6 +113,8 @@ def _public_urls(report):
         "/oglasi/karta.geojson",
         "/oglasi/karta.geojson?scope=all",
         f"/oglas/{pid}/",
+        f"/oglas/{pid}/kontakt/",
+        "/poruka-poslana/",
         "/privatnost/",
         "/izgubljena-poveznica/",
         "/izgubljena-poveznica/poslano/",

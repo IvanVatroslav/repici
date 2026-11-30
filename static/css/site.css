@@ -165,3 +165,20 @@ input[type="file"] { width: 100%; min-height: var(--tap); padding: .5rem 0; font
 .photo-manage img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
 .photo-manage .button { width: 100%; }
 .photo-manage .badge { justify-self: start; margin: 0; }
+
+/* Messaging */
+.safety-banner { background: #fff4e5; border: 2px solid #c25e00; border-radius: var(--radius); padding: .25rem 1rem .5rem; margin: 1rem 0; }
+.safety-banner h2 { font-size: 1.1rem; margin: .5rem 0 .25rem; color: #8a3f00; }
+.safety-banner ul { margin: .25rem 0; padding-left: 1.2rem; }
+.notice-owner { background: #f3eefc; border-color: #c9b8ec; margin: 1rem 0; }
+.notice-owner h2 { font-size: 1.1rem; margin: .25rem 0; }
+.thread { display: grid; gap: .75rem; margin: 1rem 0; max-width: 44rem; }
+.msg { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: .5rem 1rem; margin-right: 3rem; }
+.msg-mine { background: #eef2f8; border-color: #c6d3e6; margin-right: 0; margin-left: 3rem; }
+.msg-meta { color: var(--muted); font-size: .9rem; }
+.msg-body { margin: .35rem 0; overflow-wrap: anywhere; }
+.msg-risk { background: #fff5f4; border: 2px solid var(--danger); border-radius: 8px; padding: .4rem .75rem; margin: .25rem 0 .5rem; }
+.msg-risk p { margin: .25rem 0; }
+.conversations { list-style: none; padding: 0; display: grid; gap: .75rem; max-width: 44rem; }
+.conversations li { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: .5rem 1rem; }
+.contact-block { margin-top: 2rem; }

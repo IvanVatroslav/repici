@@ -1,0 +1,4 @@
+{% load i18n %}{% translate "Stay safe:" %}
+- {% translate "Never pay anyone to get your pet back, not even for transport, food or a vet." %}
+- {% translate "Never pass on a code you received by SMS, whoever asks and whatever the reason. Scammers use it to take over your accounts." %}
+- {% translate "Ask for a fresh photo of the animal, taken today, for example next to an object you name. Meet in a public place." %}
