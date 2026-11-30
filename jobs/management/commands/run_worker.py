@@ -24,7 +24,9 @@ class Command(BaseCommand):
         last_run: dict[str, float] = {}
         self.stdout.write("Worker started")
         while not self._stop:
-            close_old_connections()
+            if not once:
+                # Drop broken or expired DB connections between long-running loops.
+                close_old_connections()
             now = time.monotonic()
             for p in queue.periodic_tasks():
                 if now - last_run.get(p.name, -1e9) >= p.every_seconds:

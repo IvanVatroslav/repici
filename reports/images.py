@@ -72,7 +72,7 @@ def extract_gps(img: Image.Image) -> tuple[float, float] | None:
 def dhash(img: Image.Image, size: int = 8) -> str:
     """64-bit difference hash as 16 hex characters (for near-duplicate checks)."""
     small = img.convert("L").resize((size + 1, size), Image.Resampling.LANCZOS)
-    pixels = list(small.getdata())
+    pixels = small.tobytes()  # one byte per pixel in mode "L"
     bits = 0
     for row in range(size):
         for col in range(size):

@@ -79,6 +79,10 @@ MODEL_FIELDS = [
 ]
 
 
+# Optional choice fields that fall back to "unknown" when left empty.
+UNKNOWN_DEFAULT_FIELDS = ("sex", "coat_pattern", "size", "age_band")
+
+
 class MultipleFileInput(forms.ClearableFileInput):
     allow_multiple_selected = True
 
@@ -167,12 +171,14 @@ class ReportDetailsForm(forms.ModelForm):
     def __init__(self, *args, report_type: str, **kwargs):
         self.report_type = report_type
         super().__init__(*args, **kwargs)
+        # Model.clean() checks type-specific rules during form validation.
+        self.instance.report_type = report_type
         config = TYPE_FIELDS[report_type]
         for name in MODEL_FIELDS:
             if name not in config["show"]:
                 del self.fields[name]
-        for name in config["required"]:
-            self.fields[name].required = True
+        for name in config["show"]:
+            self.fields[name].required = name in config["required"]
         self.fields["species"].choices = Species.choices
         if "sex" in self.fields:
             self.fields["sex"].choices = Sex.choices
@@ -217,6 +223,9 @@ class ReportDetailsForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
+        for name in UNKNOWN_DEFAULT_FIELDS:
+            if name in self.fields and not cleaned.get(name):
+                cleaned[name] = "unknown"
         date = cleaned.get("event_date")
         time = cleaned.get("event_time")
         if date and time:
