@@ -4,7 +4,7 @@ Public views, templates and JSON endpoints only ever receive these objects,
 never ``Report`` model instances. Each field is copied explicitly, so a field
 added to the model later stays private until someone adds it here on purpose.
 
-This module must not import ``contacts``; tests/test_privacy.py checks that.
+This module must not import ``contacts``.
 """
 
 from dataclasses import asdict, dataclass, field

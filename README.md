@@ -35,8 +35,6 @@ docker compose --profile s3 up --build
 # S3_PUBLIC_DOMAIN=localhost:9000/pet-photos, S3_URL_PROTOCOL=http:
 ```
 
-Tests in Docker: `docker compose run --rm app pytest`.
-
 ## Run without Docker
 
 Needs Postgres 16 with the PostGIS and pgvector extensions, and GDAL/GEOS
@@ -52,20 +50,17 @@ make run                                   # migrate, create cache table, runser
 ```
 
 The database user needs permission to create the `postgis` and `vector`
-extensions (the first migration does it), and to create a test database for
-the test run.
+extensions (the first migration does it).
 
-## Tests and lint
+## Lint and checks
+
+This project has no automated tests, by the owner's decision. Changes are
+checked by hand.
 
 ```sh
-DATABASE_URL=postgis://USER:PASS@localhost:5432/DBNAME .venv/bin/pytest
 make lint         # ruff check + ruff format --check
 make check        # Django checks + missing migrations
 ```
-
-Tests run against real Postgres with PostGIS and pgvector; there is no SQLite
-fallback. `tests/settings.py` supplies test defaults (locmem cache, inline
-jobs, locmem email).
 
 If your GDAL is older than 3.9, Django prints warning `gis.W001`; set
 `DJANGO_SILENCED_CHECKS=gis.W001` to hide it (the app never parses

@@ -3,8 +3,7 @@
 Templates receive only the frozen view objects built here (and the public
 report representation from reports/public.py), never model instances, so a
 template cannot reach the other participant's email address, the poster's
-phone number or the secret mark. tests/test_privacy.py and
-tests/test_messaging_privacy.py check this.
+phone number or the secret mark.
 """
 
 from dataclasses import dataclass, field

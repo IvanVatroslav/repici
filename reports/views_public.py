@@ -1,9 +1,9 @@
 """Public read-only views: anyone can open these.
 
 They work only with reports.public.PublicReport objects. Do not import
-``contacts`` here and do not pass Report model instances to templates;
-tests/test_privacy.py enforces both. Whether a poster accepts messages comes
-from messaging.services.accepts_messages(), which returns a plain bool.
+``contacts`` here and do not pass Report model instances to templates.
+Whether a poster accepts messages comes from
+messaging.services.accepts_messages(), which returns a plain bool.
 """
 
 from django.conf import settings

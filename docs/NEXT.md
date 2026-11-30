@@ -1,6 +1,8 @@
 # Next slices, in order
 
-Each slice should ship with tests and keep the privacy test passing.
+There are no automated tests, by the owner's decision. After each slice,
+check the privacy boundary by hand: no public or participant page, GeoJSON
+or email may contain the other side's email, phone or the secret mark.
 
 ## 1. Poster and share image
 

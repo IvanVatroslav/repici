@@ -12,8 +12,7 @@ Two kinds of checks, both run on every message:
 RISK_RULES below is the one place to edit the warning keywords. Patterns run
 on a normalised copy of the text: lower case, Croatian letters folded to
 ASCII (č ć -> c, š -> s, ž -> z, đ -> d), whitespace collapsed. Write
-patterns in that folded form. tests/test_messaging_safety.py has examples
-that must and must not match; add one when you add a rule.
+patterns in that folded form.
 """
 
 import re

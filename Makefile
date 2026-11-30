@@ -2,8 +2,8 @@
 PY ?= .venv/bin/python
 COMPOSE ?= docker compose
 
-.PHONY: help up down logs build migrate superuser shell test lint fmt check \
-        messages compilemessages venv run worker local-test
+.PHONY: help up down logs build migrate superuser shell lint fmt check \
+        messages compilemessages venv run worker
 
 help:
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -29,9 +29,6 @@ superuser: ## Create an admin user in the app container
 shell: ## Django shell in the app container
 	$(COMPOSE) run --rm app python manage.py shell
 
-test: ## Run the test suite in the app container
-	$(COMPOSE) run --rm app pytest
-
 # --- Without Docker (needs a local Postgres with PostGIS + pgvector) ---------
 venv: ## Create .venv with dev dependencies (uses uv)
 	uv venv .venv && uv pip install --python .venv -r requirements-dev.txt
@@ -41,9 +38,6 @@ run: ## Run the dev server locally
 
 worker: ## Run the background worker locally
 	$(PY) manage.py run_worker
-
-local-test: ## Run tests locally
-	$(PY) -m pytest
 
 lint: ## Lint and check formatting
 	$(PY) -m ruff check .

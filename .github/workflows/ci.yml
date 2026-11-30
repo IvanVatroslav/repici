@@ -20,7 +20,7 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
 
-  test:
+  checks:
     runs-on: ubuntu-24.04
     services:
       postgres:
@@ -65,4 +65,3 @@ jobs:
           python manage.py makemigrations --check --dry-run
         env:
           DJANGO_SECRET_KEY: ci-only
-      - run: pytest

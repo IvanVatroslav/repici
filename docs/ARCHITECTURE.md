@@ -17,7 +17,6 @@ maps). No accounts. Croatian UI through Django's translation system.
 | `templates/`, `reports/templates/` | Base layout, emails, report pages. |
 | `static/` | `css/site.css`, small JS files, vendored Leaflet. |
 | `locale/hr/` | Croatian catalogue. Source strings (msgids) are English. |
-| `tests/` | pytest suite against real Postgres + PostGIS + pgvector. |
 
 ## Data model
 
@@ -97,16 +96,9 @@ version, vector)` table.
    reach the other side's address, the poster's phone or the secret mark.
    The secret mark is shown only on the owner's conversation page and never
    in any email.
-7. **Tests enforce it.** `tests/test_privacy.py` posts a report with sentinel
-   values, fetches every public URL as a stranger and as the owner, and checks
-   none of the email, phone, microchip number, secret mark, exact coordinates,
-   token or token hash appear; checks that no model instance reaches a public
-   template; checks GeoJSON keys; checks that `views_public.py` and `public.py`
-   do not import `contacts`; and requires every URL name to be classified as
-   public, owner or conversation participant. `tests/test_messaging_privacy.py`
-   runs a full two-way conversation and checks every page, the GeoJSON and
-   every email for the other side's address, the poster's phone and the
-   secret mark, and that one conversation's link never opens another.
+7. **Nothing enforces it automatically.** There are no automated tests, by
+   the owner's decision, so this boundary is kept by the code structure above
+   and by checking it by hand after each change.
 
 ## Ownership without accounts
 
@@ -218,7 +210,7 @@ stay manageable by the owner.
   (`manage.py run_worker`) can run in any container that reaches the database.
   To move to another queue, reimplement `jobs.queue.enqueue` and the worker;
   tasks are plain functions registered with `@task`. `JOBS_RUN_INLINE=1` runs
-  tasks in-process (tests, tiny deployments).
+  tasks in-process (tiny deployments).
 - **Maps**: `MAP_TILE_URL` and `MAP_TILE_ATTRIBUTION`. Leaflet is vendored so
   no CDN is contacted. OpenStreetMap's public tiles suit low traffic only; for
   real traffic use a tile provider or self-hosted tiles. No geocoder is used.
