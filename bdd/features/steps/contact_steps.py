@@ -1,0 +1,375 @@
+"""Steps for contact through the site: the contact form, conversation pages,
+the emails about them, and the privacy of both sides."""
+
+import os
+import re
+
+from behave import given, then, when
+from playwright.sync_api import expect
+from support import ui
+from support.scenario import page, person, report, visitor
+
+THREAD_LINK = re.compile(r"/razgovor/([A-Za-z0-9]+)/([\w-]+)/$")
+BLOCKED_TEXT = "Makni poveznicu ili broj bankovnog računa iz poruke."
+
+
+def notify_interval() -> int:
+    return int(os.environ.get("MESSAGE_NOTIFY_INTERVAL_SECONDS", "600"))
+
+
+# --- Writing through the report page ----------------------------------------------
+
+
+def _fill_contact_form(context, who, message):
+    someone = person(context, who)
+    p = someone.page
+    p.goto(report(context).url)
+    p.get_by_label("Tvoja poruka").fill(message)
+    p.get_by_label("Tvoja e-mail adresa").fill(someone.email)
+    p.get_by_label("Tvoje ime").fill(someone.first_name)
+    p.get_by_label("Slažem se da se moja poruka i adresa e-pošte spremaju").check()
+    ui.click_and_wait(p, p.get_by_role("button", name="Pošalji poruku"))
+    return p
+
+
+@when('{who:Person} writes "{message:Q}" to the poster')
+def step_write(context, who, message):
+    p = _fill_contact_form(context, who, message)
+    heading = p.get_by_role("heading", level=1)
+    if heading.inner_text() != "Poruka je poslana":
+        raise AssertionError(
+            f"{who}'s message should have been sent, but the page says: "
+            f"{p.locator('.errors').all_inner_texts() or ui.visible_text(p)[:500]}"
+        )
+
+
+@when('{who:Person} tries to write "{message:Q}" to the poster')
+def step_try_write(context, who, message):
+    _fill_contact_form(context, who, message)
+
+
+@then('his message is refused with "{text:Q}"')
+def step_refused(context, text):
+    p = page(context, "he")
+    expect(p.get_by_role("heading", level=1)).not_to_have_text("Poruka je poslana")
+    errors = p.locator(".errors").all_inner_texts()
+    assert any(text in e for e in errors), f"Expected the refusal {text!r}, the page shows {errors}"
+    context.refusal = " ".join(errors)
+
+
+@then('the explanation says "{text:Q}"')
+def step_explanation(context, text):
+    assert text in context.refusal, f"The refusal does not explain {text!r}: {context.refusal}"
+
+
+# --- Conversation links and pages ---------------------------------------------------
+
+
+def _latest_thread_email(context, someone, subject=""):
+    return context.mailbox.wait_until(
+        someone.email,
+        lambda m: subject in m.subject and any(THREAD_LINK.search(u) for u in m.links),
+        f"with a conversation link{f' and {subject!r}' if subject else ''}",
+    )
+
+
+def _thread_link(email) -> str:
+    for link in email.links:
+        if THREAD_LINK.search(link):
+            return link
+    raise AssertionError(f"No conversation link in {email.subject!r}")
+
+
+@when("{who:Person} opens the conversation link from his email")
+@when("{who:Person} opens the conversation link from her email")
+def step_open_thread_link(context, who):
+    someone = person(context, who)
+    link = _thread_link(_latest_thread_email(context, someone))
+    context.conversations[someone.name] = THREAD_LINK.search(link).group(1)
+    context.thread_links = {**getattr(context, "thread_links", {}), someone.name: link}
+    ui.goto_checked(someone.page, link, "Razgovor")
+
+
+@when('{who:Person} opens the conversation link from the email "{subject:Q}"')
+def step_open_thread_link_subject(context, who, subject):
+    someone = person(context, who)
+    link = _thread_link(_latest_thread_email(context, someone, subject))
+    ui.goto_checked(someone.page, link, "Razgovor")
+
+
+@when("{who:Person} opens the conversation link from that email")
+def step_open_thread_from_that(context, who):
+    someone = person(context, who)
+    ui.goto_checked(someone.page, _thread_link(context.last_email), "Razgovor")
+
+
+def _open_manage(context, who):
+    p = page(context, who)
+    p.goto(report(context).url)
+    ui.click_and_wait(p, p.get_by_role("link", name="Ovo je tvoj oglas"))
+    return p
+
+
+@when("{who:Person} opens the conversation from her manage page")
+@given("{who:Person} opens the conversation from her manage page")
+def step_open_from_manage(context, who):
+    p = _open_manage(context, who)
+    ui.click_and_wait(p, p.get_by_role("link", name="Otvori razgovor").first)
+
+
+def _reply(context, who, text):
+    p = page(context, who)
+    expect(p.get_by_role("heading", level=1)).to_contain_text("Razgovor")
+    p.get_by_label("Tvoj odgovor").fill(text)
+    ui.click_and_wait(p, p.get_by_role("button", name="Pošalji", exact=True))
+    return p
+
+
+@when('{who:Person} replies "{text:Q}"')
+def step_reply(context, who, text):
+    p = _reply(context, who, text)
+    expect(p.locator(".messages")).to_contain_text("Poruka je poslana.")
+
+
+@when('{who:Person} tries to reply "{text:Q}"')
+def step_try_reply(context, who, text):
+    _reply(context, who, text)
+
+
+@then('her reply is refused with "{text:Q}"')
+def step_reply_refused(context, text):
+    p = page(context, "she")
+    expect(p.locator(".reply-form .errors")).to_contain_text(text)
+
+
+def _message(p, text, author):
+    return (
+        p.locator("article.msg")
+        .filter(has=p.locator(".msg-body", has_text=text))
+        .filter(has=p.locator(".msg-meta strong", has_text=re.compile(rf"^{re.escape(author)}$")))
+    )
+
+
+@then('{who:Person} sees the message "{text:Q}" from "{author:Q}"')
+def step_sees_message(context, who, text, author):
+    p = page(context, who)
+    p.reload()
+    messages = _message(p, text, author)
+    if messages.count() == 0:
+        shown = p.locator("article.msg").all_inner_texts()
+        raise AssertionError(
+            f"{who} should see the message {text!r} from {author!r}; the conversation shows {shown}"
+        )
+
+
+@then('{who:Person} sees the warning "{title:Q}" with "{text:Q}"')
+def step_sees_warning(context, who, title, text):
+    warning = page(context, who).locator(".msg-risk")
+    expect(warning).to_contain_text(title)
+    expect(warning).to_contain_text(text)
+
+
+@then("{who:Person} is offered no way to reply")
+def step_no_reply(context, who):
+    p = page(context, who)
+    expect(p.get_by_label("Tvoj odgovor")).to_have_count(0)
+    expect(p.get_by_role("button", name="Pošalji", exact=True)).to_have_count(0)
+
+
+@then('Marko\'s conversation does not show "{text:Q}"')
+def step_marko_not_shown(context, text):
+    marko = person(context, "Marko")
+    link = _thread_link(_latest_thread_email(context, marko))
+    marko.page.goto(link)
+    assert text not in ui.visible_text(marko.page), f"Marko's conversation shows {text!r}"
+
+
+@when('{who:Person} reports the conversation because "{reason:Q}"')
+def step_flag(context, who, reason):
+    p = page(context, who)
+    p.get_by_text("Prijavi ovaj razgovor").click()
+    p.get_by_label("Što nije u redu?").fill(reason)
+    ui.click_and_wait(p, p.get_by_role("button", name="Prijavi moderatoru"))
+
+
+# --- The poster's side ------------------------------------------------------------
+
+
+@given("Ana has confirmed her email address")
+def step_ana_confirmed(context):
+    ana = person(context, "Ana")
+    fragment = f"/oglas/{report(context).public_id}/vlasnik/"
+    email = context.mailbox.wait_until(
+        ana.email, lambda m: fragment in m.body, f"with a private link to {fragment}"
+    )
+    ui.goto_checked(ana.page, email.link_containing(fragment), "Upravljanje oglasom")
+
+
+@given('Ana\'s phone number is "{phone:Q}"')
+def step_ana_phone(context, phone):
+    person(context, "Ana").phone = phone
+
+
+@then('Ana\'s manage page lists a conversation with "{text:Q}"')
+def step_manage_lists(context, text):
+    p = _open_manage(context, "Ana")
+    expect(p.locator("ul.conversations")).to_contain_text(text)
+
+
+@then("Ana's manage page lists {n:N} conversation")
+@then("Ana's manage page lists {n:N} conversations")
+def step_manage_count(context, n):
+    p = _open_manage(context, "Ana")
+    expect(p.locator("ul.conversations > li")).to_have_count(n)
+
+
+@then("Ana's manage page lists no conversations")
+def step_manage_none(context):
+    p = _open_manage(context, "Ana")
+    expect(p.locator("ul.conversations > li")).to_have_count(0)
+    expect(p.locator("#messages")).to_contain_text("Još nema poruka.")
+
+
+@then("Ana's manage page asks her to confirm her email address")
+def step_manage_confirm(context):
+    p = _open_manage(context, "Ana")
+    expect(p.locator("#messages .notice-warn")).to_contain_text("Potvrdi svoju adresu e-pošte")
+
+
+@then('Ana\'s manage page marks the conversation "{badge:Q}"')
+def step_manage_badge(context, badge):
+    p = _open_manage(context, "Ana")
+    expect(p.locator("ul.conversations > li").first.locator(".badge")).to_contain_text([badge])
+
+
+@then("the page offers Ana no contact form")
+def step_ana_no_form(context):
+    p = page(context, "Ana")
+    expect(p.get_by_role("button", name="Pošalji poruku")).to_have_count(0)
+
+
+# --- Emails ---------------------------------------------------------------------------
+
+
+@then("that email is the link to his conversation")
+def step_that_is_link(context):
+    marko_mail = context.mailbox.to(person(context, "he").email)[-1]
+    assert marko_mail.subject.startswith("Tvoj razgovor o oglasu"), marko_mail.subject
+    _thread_link(marko_mail)
+
+
+@then('that email does not contain "{text:Q}"')
+def step_email_not_contains(context, text):
+    assert text not in context.last_email.text, (
+        f"The email {context.last_email.subject!r} should not contain {text!r}"
+    )
+
+
+@then('{who:Person} then receives one email "{subject:Q}" with both "{one:Q}" and "{two:Q}"')
+def step_grouped_email(context, who, subject, one, two):
+    someone = person(context, who)
+    email = context.mailbox.wait_until(
+        someone.email,
+        lambda m: subject in m.subject and one in m.body and two in m.body,
+        f"{subject!r} containing both {one!r} and {two!r}",
+        timeout=notify_interval() + 30,
+    )
+    matching = [m for m in context.mailbox.to(someone.email) if subject in m.subject]
+    assert len(matching) == 2, f"Expected exactly 2 such emails in total, got {len(matching)}"
+    context.first_notification, context.last_email = matching[0], email
+
+
+@then("it arrived no sooner than the notification interval after the first one")
+def step_interval(context):
+    gap = context.last_email.received_at - context.first_notification.received_at
+    assert gap >= notify_interval() - 1, (
+        f"The grouped email came {gap:.1f} s after the first; the interval is {notify_interval()} s"
+    )
+
+
+# --- Access ---------------------------------------------------------------------------
+
+
+def _conversation_id(context, name):
+    if name not in context.conversations:
+        someone = person(context, name)
+        link = _thread_link(_latest_thread_email(context, someone))
+        context.conversations[name] = THREAD_LINK.search(link).group(1)
+    return context.conversations[name]
+
+
+@then("Marko cannot open Ivo's conversation in his browser")
+def step_marko_cannot_open_ivo(context):
+    ivo_id = _conversation_id(context, "Ivo")
+    p = person(context, "Marko").page
+    p.goto(f"{context.base_url}/razgovor/{ivo_id}/")
+    expect(p.get_by_role("heading", level=1)).to_have_text("Ne možemo otvoriti ovaj razgovor")
+    assert "Ja sam Ivo" not in ui.visible_text(p)
+
+
+@then("Marko's private link does not open Ivo's conversation in any browser")
+def step_marko_link_ivo(context):
+    ivo_id = _conversation_id(context, "Ivo")
+    marko_link = context.thread_links["Marko"]
+    token = THREAD_LINK.search(marko_link).group(2)
+    p = visitor(context).page
+    p.goto(f"{context.base_url}/razgovor/{ivo_id}/{token}/")
+    expect(p.get_by_role("heading", level=1)).to_have_text("Ne možemo otvoriti ovaj razgovor")
+    assert "Ja sam Ivo" not in ui.visible_text(p)
+
+
+@when("{who:Person} opens Marko's conversation without a link")
+def step_stranger_thread(context, who):
+    conversation_id = _conversation_id(context, "Marko")
+    page(context, who).goto(f"{context.base_url}/razgovor/{conversation_id}/")
+
+
+# --- Nothing leaks between the two sides ----------------------------------------------
+
+
+def _everything_seen(context, someone, extra_urls) -> list[tuple[str, str]]:
+    p = someone.page
+    for url in extra_urls:
+        p.goto(url)
+        someone.seen.append((p.url, p.content()))
+    shown = list(someone.seen)
+    shown += [(f"email {m.subject!r}", m.text) for m in context.mailbox.to(someone.email)]
+    return shown
+
+
+def _check_nothing_contains(context, viewer_name, values, what):
+    viewer = person(context, viewer_name)
+    extra = [report(context).url]
+    if viewer_name == "Ana":
+        extra.append(report(context).manage_url)
+    conversation_id = _conversation_id(context, "Marko")
+    extra.append(f"{context.base_url}/razgovor/{conversation_id}/")
+    places = _everything_seen(context, viewer, extra)
+    assert len(places) > len(extra), "Nothing was recorded as seen"
+    leaks = [(where, value) for where, text in places for value in values if value in text]
+    assert not leaks, f"{viewer_name} was shown {what}: {leaks[:5]}"
+
+
+@then("nothing Ana was shown or emailed contains Marko's email address")
+def step_ana_never_sees_marko(context):
+    email = person(context, "Marko").email
+    _check_nothing_contains(context, "Ana", [email, email.split("@")[0]], "Marko's address")
+
+
+@then("nothing Marko was shown or emailed contains Ana's email address")
+def step_marko_never_sees_ana_email(context):
+    email = person(context, "Ana").email
+    _check_nothing_contains(context, "Marko", [email, email.split("@")[0]], "Ana's address")
+
+
+@then("nothing Marko was shown or emailed contains Ana's phone number")
+def step_marko_never_sees_phone(context):
+    phone = person(context, "Ana").phone
+    assert phone, "Ana has no phone number in this scenario"
+    digits = "".join(c for c in phone if c.isdigit())
+    _check_nothing_contains(context, "Marko", [phone, digits, digits[3:]], "Ana's phone number")
+
+
+@then('nothing Marko was shown or emailed contains the secret mark "{mark:Q}"')
+def step_marko_never_sees_mark(context, mark):
+    _check_nothing_contains(context, "Marko", [mark], "the secret mark")

@@ -1,0 +1,43 @@
+Feature: Moderation
+  Moderators work in the administration, on a computer. They can hide a
+  report, read conversations that someone reported, and block a sender's
+  address so it can no longer write to anyone.
+
+  Background:
+    Given Ana has posted a lost cat report named "Mrkva"
+
+  Scenario: A moderator hides a report and it disappears from public pages
+    When the moderator signs in to the administration
+    And he hides the report "Mrkva"
+    Then he is told "Sakriveno oglasa: 1."
+    And the report's public page no longer exists
+    And the report is in no list, not even the one with resolved and expired reports
+    And the report is not in the map data
+    And Ana's manage page says "Moderator je sakrio ovaj oglas. Drugima nije vidljiv. I dalje ga možeš obrisati."
+
+  Scenario: A moderator sees a reported conversation
+    Given Marko has written "Vidio sam mačku." to the poster and reported the conversation because "Traži novac unaprijed."
+    And Ivo has written "Ja sam je isto vidio." to the poster
+    When the moderator signs in to the administration
+    And he opens the conversations that were reported
+    Then he sees only Marko's conversation in the list
+    When he opens Marko's conversation
+    Then he sees "Traži novac unaprijed."
+    And he sees "Vidio sam mačku."
+
+  Scenario: A moderator blocks a sender, who can then no longer write
+    Given Ana has posted a lost cat report named "Crnka"
+    And Marko has written "Pošalji mi kod iz SMS-a." to the poster
+    And Ivo has written "Vidio sam Crnku." to the poster
+    When the moderator signs in to the administration
+    And he blocks the sender of Marko's conversation
+    Then he is told "Pošiljatelji su blokirani, a razgovori zatvoreni."
+    When Marko opens the conversation link from his email
+    Then Marko sees "Moderator je zatvorio ovaj razgovor. Nove poruke više se ne mogu slati."
+    And Marko is offered no way to reply
+    When Marko tries to write "Opet ja, pošalji kod." to the poster of "Mrkva"
+    Then Marko is told "Tvoju poruku nije moguće poslati."
+    And Ana's manage page of "Mrkva" lists no conversations
+    When Ivo opens the conversation link from his email
+    And Ivo replies "Još je tamo."
+    Then Ivo is told "Poruka je poslana."
