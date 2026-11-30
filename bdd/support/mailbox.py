@@ -1,0 +1,88 @@
+"""Reading the emails the app sent, through the mail catcher's HTTP API."""
+
+import json
+import re
+import time
+import urllib.request
+from dataclasses import dataclass
+
+URL_RE = re.compile(r"https?://\S+")
+
+
+@dataclass(frozen=True)
+class Email:
+    id: int
+    received_at: float
+    to: list[str]
+    subject: str
+    body: str
+
+    @property
+    def links(self) -> list[str]:
+        return URL_RE.findall(self.body)
+
+    def link_containing(self, fragment: str) -> str:
+        for link in self.links:
+            if fragment in link:
+                return link
+        raise AssertionError(
+            f"The email {self.subject!r} has no link containing {fragment!r}. Links: {self.links}"
+        )
+
+    @property
+    def text(self) -> str:
+        return f"{self.subject}\n{self.body}"
+
+
+class Mailbox:
+    def __init__(self, api_url: str):
+        self.api_url = api_url
+
+    def _request(self, method: str) -> list:
+        req = urllib.request.Request(f"{self.api_url}/messages", method=method)
+        with urllib.request.urlopen(req, timeout=10) as response:
+            return json.loads(response.read().decode())
+
+    def clear(self) -> None:
+        self._request("DELETE")
+
+    def all(self) -> list[Email]:
+        return [
+            Email(m["id"], m["received_at"], [t.lower() for t in m["to"]], m["subject"], m["body"])
+            for m in self._request("GET")
+        ]
+
+    def to(self, address: str) -> list[Email]:
+        address = address.lower()
+        return [m for m in self.all() if address in m.to]
+
+    def wait_until(self, address: str, predicate, description: str, timeout: float = 30):
+        """Wait until one of ``address``'s emails matches; return the latest match."""
+        deadline = time.monotonic() + timeout
+        while True:
+            found = [m for m in self.to(address) if predicate(m)]
+            if found:
+                return found[-1]
+            if time.monotonic() > deadline:
+                subjects = [m.subject for m in self.to(address)]
+                raise AssertionError(
+                    f"Expected an email to {address} {description} within {timeout:.0f} s, "
+                    f"but it received {subjects}"
+                )
+            time.sleep(0.2)
+
+    def wait_for(self, address: str, *, subject: str = "", count: int = 1, timeout: float = 30):
+        """Wait until ``address`` has at least ``count`` emails whose subject
+        contains ``subject``; return them (oldest first)."""
+        deadline = time.monotonic() + timeout
+        while True:
+            found = [m for m in self.to(address) if subject in m.subject]
+            if len(found) >= count:
+                return found
+            if time.monotonic() > deadline:
+                subjects = [m.subject for m in self.to(address)]
+                raise AssertionError(
+                    f"Expected {count} email(s) to {address} with {subject!r} in the subject "
+                    f"within {timeout:.0f} s, but it received {subjects}"
+                )
+            time.sleep(0.2)

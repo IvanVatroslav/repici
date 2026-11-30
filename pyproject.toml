@@ -31,3 +31,8 @@ select = ["E", "F", "W", "I", "B", "UP", "DJ", "S", "SIM", "C4"]
 ignore = [
     "S308",  # mark_safe is reviewed where used
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# The BDD suite is a black-box client: it asserts, starts the app's processes
+# and fetches from the local test instance, by design.
+"bdd/**" = ["S101", "S310", "S603", "S607", "S608"]

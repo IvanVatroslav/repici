@@ -1,0 +1,279 @@
+"""What a person does in the browser, written once and shared by the steps.
+
+Elements are found the way a person finds them: by their visible Croatian
+label, role or text.
+"""
+
+import re
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+from playwright.sync_api import Page, expect
+
+from . import photos as photo_files
+from .places import PLACES
+
+ZAGREB = ZoneInfo("Europe/Zagreb")
+
+ENTRY_LINK = {
+    "lost": "Nestao mi je ljubimac",
+    "found": "Pronašao/la sam životinju",
+    "spotted": "Vidio/la sam životinju",
+}
+FORM_TITLE = {
+    "lost": "Prijavi nestalog ljubimca",
+    "found": "Prijavi pronađenu životinju",
+    "spotted": "Prijavi viđenu životinju",
+}
+TYPE_BADGE = {"lost": "Nestao", "found": "Pronađen", "spotted": "Viđen"}
+SPECIES_LABEL = {"cat": "Mačka", "dog": "Pas", "other": "Druga životinja"}
+COLOUR_LABEL = {
+    "ginger": "Riđa",
+    "black": "Crna",
+    "white": "Bijela",
+    "grey": "Siva",
+    "brown": "Smeđa",
+    "cream": "Krem",
+}
+DESCRIPTION_LABEL = {"lost": "Opis", "found": "Opis", "spotted": "Kratka napomena"}
+PUBLISH_CONSENT = "Slažem se da se oglas i fotografije objave na ovoj stranici."
+CONTACT_CONSENT = "Ljudi mi se smiju javiti preko ove stranice"
+REPORT_URL = re.compile(r"/oglas/([a-z0-9]+)/$")
+
+
+@dataclass
+class Report:
+    """What the scenario knows about a report it posted."""
+
+    public_id: str
+    base_url: str
+    kind: str
+    species: str
+    poster: str
+    name: str = ""
+    area: str = ""
+    email: str = ""
+    exact: tuple[float, float] | None = None
+    photos: list[str] = field(default_factory=list)
+    # Absolute addresses of the served photos and thumbnails, seen after posting.
+    photo_urls: list[str] = field(default_factory=list)
+
+    @property
+    def url(self) -> str:
+        return f"{self.base_url}/oglas/{self.public_id}/"
+
+    @property
+    def manage_url(self) -> str:
+        return f"{self.base_url}/oglas/{self.public_id}/vlasnik/"
+
+    @property
+    def label(self) -> str:
+        return self.name or self.area or self.public_id
+
+
+def when_text(when: str) -> tuple[str, str]:
+    """(date, time) in Zagreb for phrases like "yesterday evening"."""
+    now = datetime.now(ZAGREB)
+    if when == "yesterday evening":
+        moment = (now - timedelta(days=1)).replace(hour=19, minute=30)
+    elif when == "an hour ago":
+        moment = now - timedelta(hours=1)
+    elif when == "tomorrow":
+        moment = (now + timedelta(days=1)).replace(hour=10, minute=0)
+    else:
+        raise ValueError(f"Unknown time {when!r}")
+    return moment.strftime("%Y-%m-%d"), moment.strftime("%H:%M")
+
+
+def open_form(page: Page, base_url: str, kind: str) -> None:
+    page.goto(base_url + "/")
+    page.get_by_role("link", name=ENTRY_LINK[kind]).click()
+    expect(page.get_by_role("heading", level=1)).to_have_text(FORM_TITLE[kind])
+
+
+def photo_input(page: Page):
+    return page.get_by_label(re.compile(r"^Dodaj (od 1 do|fotografij)"))
+
+
+def add_photos(page: Page, photo_dir, names: list[str]) -> None:
+    paths = [str(photo_files.make(n, photo_dir)) for n in names]
+    photo_input(page).set_input_files(paths)
+
+
+def open_coordinates(page: Page) -> None:
+    summary = page.get_by_text("Upiši koordinate ručno")
+    if not page.get_by_label("Geografska širina").is_visible():
+        summary.click()
+
+
+def set_coordinates(page: Page, lat: float, lng: float) -> None:
+    open_coordinates(page)
+    page.get_by_label("Geografska širina").fill(f"{lat:.6f}")
+    page.get_by_label("Geografska dužina").fill(f"{lng:.6f}")
+    page.get_by_label("Geografska dužina").blur()
+
+
+def coordinates(page: Page) -> tuple[float | None, float | None]:
+    open_coordinates(page)
+    lat = page.get_by_label("Geografska širina").input_value()
+    lng = page.get_by_label("Geografska dužina").input_value()
+    return (float(lat) if lat else None, float(lng) if lng else None)
+
+
+def set_when(page: Page, when: str) -> None:
+    date, time = when_text(when)
+    page.get_by_label("Datum").fill(date)
+    page.get_by_label("Vrijeme").fill(time)
+
+
+def choose(page: Page, label: str) -> None:
+    page.get_by_label(label, exact=True).check()
+
+
+def fill(page: Page, label: str, value: str) -> None:
+    page.get_by_label(label).fill(value)
+
+
+def set_consent(page: Page, label: str, ticked: bool) -> None:
+    box = page.get_by_label(label)
+    if ticked:
+        box.check()
+    else:
+        box.uncheck()
+
+
+def click_and_wait(page: Page, locator) -> None:
+    """Click something that loads a new page, and wait until it has loaded."""
+    with page.expect_navigation(wait_until="domcontentloaded"):
+        locator.click()
+
+
+def goto_checked(page: Page, url: str, heading: str) -> None:
+    """Open a link and make sure the expected page opened (not an error page)."""
+    page.goto(url)
+    title = page.get_by_role("heading", level=1).inner_text()
+    if heading not in title:
+        raise AssertionError(
+            f"Opening {url} should show {heading!r}, but it shows {title!r}: "
+            f"{visible_text(page)[:400]}"
+        )
+
+
+def publish(page: Page) -> None:
+    click_and_wait(page, page.get_by_role("button", name="Objavi oglas"))
+
+
+def fill_complete_form(
+    page: Page,
+    photo_dir,
+    *,
+    kind: str,
+    species: str = "cat",
+    name: str = "",
+    colours: tuple[str, ...] = ("ginger",),
+    description: str = "",
+    place: str = "Trešnjevka",
+    exact: tuple[float, float] | None = None,
+    area: str | None = None,
+    when: str = "yesterday evening",
+    photos: tuple[str, ...] = ("ginger-cat.jpg",),
+    email: str,
+    phone: str = "",
+    microchip: str = "",
+    secret_mark: str = "",
+    contact: bool = True,
+) -> None:
+    """Fill in every field a careful person would, on an open form."""
+    if photos:
+        add_photos(page, photo_dir, list(photos))
+    lat, lng = exact or PLACES[place]
+    set_coordinates(page, lat, lng)
+    area = place if area is None else area
+    if area:
+        fill(page, "Kvart ili ulica", area)
+    set_when(page, when)
+    choose(page, SPECIES_LABEL[species])
+    if name and kind == "lost":
+        fill(page, "Ime životinje", name)
+    for colour in colours:
+        page.get_by_label(COLOUR_LABEL[colour], exact=True).check()
+    if description:
+        fill(page, DESCRIPTION_LABEL[kind], description)
+    if microchip:
+        fill(page, "Broj čipa", microchip)
+    if secret_mark:
+        fill(page, "Tajni znak", secret_mark)
+    fill(page, "Tvoja e-mail adresa", email)
+    if phone:
+        fill(page, "Telefon", phone)
+    set_consent(page, PUBLISH_CONSENT, True)
+    set_consent(page, CONTACT_CONSENT, contact)
+
+
+def published_report_id(page: Page) -> str:
+    """After publishing: the public id from the report page the browser landed on."""
+    try:
+        page.wait_for_url(REPORT_URL, timeout=15000)
+    except Exception as exc:
+        errors = page.locator(".errors").all_inner_texts()
+        raise AssertionError(
+            f"Expected the report to be published and its page to open, but the browser is "
+            f"on {page.url} showing these errors: {errors}"
+        ) from exc
+    return REPORT_URL.search(page.url).group(1)
+
+
+DEFAULT_DESCRIPTION = {
+    ("lost", "cat"): "Riđi mačak s bijelim šapama, plašljiv.",
+    ("lost", "dog"): "Mali smeđi pas, odaziva se na ime.",
+    ("found", "cat"): "Pronađena mačka, mirna, sada je kod mene.",
+    ("found", "dog"): "Pronađen pas s plavom ogrlicom, kod mene je.",
+    ("spotted", "cat"): "Mačka sjedi ispod klupe.",
+    ("spotted", "dog"): "Pas trči uz cestu.",
+}
+DEFAULT_COLOURS = {"cat": ("ginger",), "dog": ("brown",), "other": ("grey",)}
+DEFAULT_PHOTO = {"cat": "ginger-cat.jpg", "dog": "brown-dog.jpg", "other": "grey-animal.jpg"}
+
+
+def post_report(
+    page: Page, photo_dir, base_url: str, *, kind: str, species: str, poster: str, **fields
+) -> Report:
+    """Post a complete report through the form and return what we know about it."""
+    fields.setdefault("description", DEFAULT_DESCRIPTION.get((kind, species), ""))
+    fields.setdefault("colours", DEFAULT_COLOURS[species])
+    fields.setdefault("photos", (DEFAULT_PHOTO[species],))
+    open_form(page, base_url, kind)
+    fill_complete_form(page, photo_dir, kind=kind, species=species, **fields)
+    publish(page)
+    public_id = published_report_id(page)
+    photo_urls = [
+        base_url + src
+        for src in page.locator(".gallery a").evaluate_all(
+            "links => links.flatMap(a => [a.getAttribute('href'),"
+            " a.querySelector('img').getAttribute('src')])"
+        )
+    ]
+    place = fields.get("place", "Trešnjevka")
+    area = fields.get("area")
+    return Report(
+        public_id=public_id,
+        base_url=base_url,
+        kind=kind,
+        species=species,
+        poster=poster,
+        name=fields.get("name", "") if kind == "lost" else "",
+        area=place if area is None else area,
+        email=fields["email"],
+        exact=fields.get("exact") or PLACES[place],
+        photos=list(fields["photos"]),
+        photo_urls=photo_urls,
+    )
+
+
+def card_titles(page: Page) -> list[str]:
+    return [t.strip() for t in page.locator(".card .card-title").all_inner_texts()]
+
+
+def visible_text(page: Page) -> str:
+    return page.locator("body").inner_text()

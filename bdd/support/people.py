@@ -1,0 +1,94 @@
+"""The people in the scenarios. Each one has their own browser (a separate
+browser context: own cookies, own storage), as if on their own phone."""
+
+import re
+from dataclasses import dataclass, field
+
+from playwright.sync_api import Browser, BrowserContext, Page
+
+PHONE = {"width": 390, "height": 844}
+DESKTOP = {"width": 1280, "height": 900}
+
+# Who is who. Ana posts reports; Marko, Ivo, Petra and Luka write to posters.
+CAST = {
+    "Ana": {"email": "ana.vlasnica@example.test", "first_name": "Ana"},
+    "Marko": {"email": "marko.nalaznik@example.test", "first_name": "Marko"},
+    "Ivo": {"email": "ivo.susjed@example.test", "first_name": "Ivo"},
+    "Petra": {"email": "petra.setac@example.test", "first_name": "Petra"},
+    "Luka": {"email": "luka.biciklist@example.test", "first_name": "Luka"},
+    "a stranger": {"email": "", "first_name": ""},
+    "the moderator": {"email": "", "first_name": ""},
+}
+PERSON_PATTERN = "|".join(re.escape(name) for name in CAST)
+
+# A 1x1 transparent PNG, served instead of map tiles from outside the site.
+BLANK_PNG = bytes.fromhex(
+    "89504e470d0a1a0a0000000d4948445200000001000000010806000000"
+    "1f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082"
+)
+
+
+@dataclass
+class Person:
+    name: str
+    email: str
+    first_name: str
+    phone: str = ""
+    browser_context: BrowserContext | None = None
+    page: Page | None = None
+    # (url, html) of every page this person was shown, captured after each step.
+    seen: list[tuple[str, str]] = field(default_factory=list)
+
+
+class Cast:
+    def __init__(self, browser: Browser, allowed_origins: list[str], timeout_ms: int):
+        self.browser = browser
+        self.allowed_origins = allowed_origins
+        self.timeout_ms = timeout_ms
+        self.people: dict[str, Person] = {}
+
+    def _route(self, route):
+        url = route.request.url
+        if any(url.startswith(origin) for origin in self.allowed_origins) or url.startswith(
+            ("data:", "blob:")
+        ):
+            route.continue_()
+        elif route.request.resource_type == "image":
+            # Map tiles: keep the scenarios independent of outside services.
+            route.fulfill(status=200, content_type="image/png", body=BLANK_PNG)
+        else:
+            route.abort()
+
+    def new_browser(self, person: Person, viewport: dict | None = None) -> Page:
+        """Give the person a fresh browser: no cookies, nothing remembered."""
+        if person.browser_context is not None:
+            person.browser_context.close()
+        if viewport is None:
+            viewport = DESKTOP if person.name == "the moderator" else PHONE
+        ctx = self.browser.new_context(
+            viewport=viewport,
+            locale="hr-HR",
+            timezone_id="Europe/Zagreb",
+            is_mobile=viewport is PHONE,
+            has_touch=viewport is PHONE,
+            accept_downloads=False,
+        )
+        ctx.set_default_timeout(self.timeout_ms)
+        ctx.route("**/*", self._route)
+        person.browser_context = ctx
+        person.page = ctx.new_page()
+        return person.page
+
+    def get(self, name: str) -> Person:
+        if name not in self.people:
+            info = CAST[name]
+            person = Person(name=name, email=info["email"], first_name=info["first_name"])
+            self.people[name] = person
+            self.new_browser(person)
+        return self.people[name]
+
+    def close(self) -> None:
+        for person in self.people.values():
+            if person.browser_context is not None:
+                person.browser_context.close()
+        self.people.clear()

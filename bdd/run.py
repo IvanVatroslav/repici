@@ -1,0 +1,298 @@
+"""Run the BDD suite against the live app.
+
+    python bdd/run.py [behave arguments...]      (what `make bdd` calls)
+
+Local mode (default): this script builds a complete, production-like
+environment, runs behave against it and tears everything down again:
+
+1. a fresh database (BDD_DB_NAME, default pet_bdd) with PostGIS and pgvector,
+   created on the server named by DATABASE_URL (or BDD_DATABASE_URL);
+2. `migrate`, `createcachetable`, `collectstatic` and an admin user;
+3. a local SMTP catcher (bdd/mailcatcher.py) with an HTTP API;
+4. the web app under gunicorn with DJANGO_DEBUG=0, sending email over SMTP
+   to the catcher, and the background worker in queue mode;
+5. a second gunicorn on the same database whose reports expire after about
+   26 seconds (REPORT_EXPIRY_DAYS=0.0003), for the @short_expiry scenarios;
+6. behave, with the addresses of all of the above in its environment.
+
+The exit code is behave's. Logs of every process are in bdd/artifacts/logs/.
+
+External mode: set BDD_BASE_URL (and BDD_MAIL_URL, the HTTP API of a mail
+catcher that the target instance sends to) to run the suite against an
+instance that is already running, for example a staging site. Nothing is
+started then. Scenarios that need to reset data or run management commands
+use BDD_MANAGE (a command prefix such as "python manage.py", run with the
+environment of this process); without it they are skipped. Scenarios tagged
+@short_expiry need BDD_SHORT_EXPIRY_URL and are skipped without it.
+"""
+
+import os
+import secrets
+import shlex
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BDD = ROOT / "bdd"
+ARTIFACTS = BDD / "artifacts"
+LOGS = ARTIFACTS / "logs"
+PYTHON = sys.executable
+
+# Settings for the instance under test. Limits are small so the limit
+# scenarios stay quick; the notification interval is short so grouped
+# notifications can be observed. Everything else uses the app's defaults.
+APP_SETTINGS = {
+    "DJANGO_DEBUG": "0",
+    "JOBS_RUN_INLINE": "0",
+    "SITE_NAME": "Radni naziv",
+    "DJANGO_SECURE_COOKIES": "0",  # plain http on 127.0.0.1
+    "SERVE_MEDIA": "1",  # no separate file server here; gunicorn serves photos
+    "STORAGE_BACKEND": "filesystem",
+    "EMAIL_BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+    "EMAIL_HOST": "127.0.0.1",
+    "EMAIL_USE_TLS": "0",
+    "EMAIL_HOST_USER": "",
+    "EMAIL_HOST_PASSWORD": "",
+    "DEFAULT_FROM_EMAIL": "noreply@bdd.example.test",
+    "MESSAGE_NOTIFY_INTERVAL_SECONDS": "8",
+    "CONTACT_START_IP_LIMIT": "3",
+    "CONTACT_START_EMAIL_LIMIT": "2",
+    "MESSAGE_RATE_LIMIT": "8",
+    "POST_RATE_LIMIT": "5",
+    "LOG_LEVEL": "WARNING",
+}
+SHORT_EXPIRY_DAYS = "0.0003"  # about 26 seconds
+ADMIN_USER = "moderator"
+ADMIN_PASSWORD = "bdd-moderator-password-42"  # noqa: S105 (local throwaway instance)
+
+
+def log(msg: str) -> None:
+    print(f"[bdd] {msg}", flush=True)
+
+
+def free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def wait_http(url: str, timeout: float, procs: list) -> None:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        for name, proc in procs:
+            if proc.poll() is not None:
+                raise RuntimeError(f"{name} exited early; see {LOGS}/{name}.log")
+        try:
+            with urllib.request.urlopen(url, timeout=2) as response:
+                if response.status < 500:
+                    return
+        except urllib.error.HTTPError as exc:
+            if exc.code < 500:
+                return
+        except OSError:
+            pass
+        time.sleep(0.2)
+    raise RuntimeError(f"{url} did not answer within {timeout:.0f} s")
+
+
+def database_urls() -> tuple[str, str]:
+    """(URL of the BDD database, URL of the server's maintenance database)."""
+    base = os.environ.get("BDD_DATABASE_URL") or os.environ.get(
+        "DATABASE_URL", "postgis://pet:pet@localhost:5432/pet"
+    )
+    parts = urllib.parse.urlsplit(base)
+    name = os.environ.get("BDD_DB_NAME", "pet_bdd")
+    if not name.replace("_", "").isalnum():
+        raise SystemExit(f"BDD_DB_NAME must be a plain identifier, got {name!r}")
+    if os.environ.get("BDD_DATABASE_URL") is None:
+        parts = parts._replace(path=f"/{name}")
+    bdd_url = urllib.parse.urlunsplit(parts)
+    maintenance = urllib.parse.urlunsplit(parts._replace(path="/postgres", scheme="postgresql"))
+    return bdd_url, maintenance
+
+
+def create_database(bdd_url: str, maintenance_url: str) -> None:
+    """Drop and create the BDD database with the extensions the app needs."""
+    import psycopg  # the app's own driver, already installed
+
+    name = urllib.parse.urlsplit(bdd_url).path.lstrip("/")
+    with psycopg.connect(maintenance_url, autocommit=True) as conn:
+        conn.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
+        conn.execute(f'CREATE DATABASE "{name}"')
+    target = urllib.parse.urlunsplit(urllib.parse.urlsplit(bdd_url)._replace(scheme="postgresql"))
+    with psycopg.connect(target, autocommit=True) as conn:
+        conn.execute("CREATE EXTENSION IF NOT EXISTS postgis")
+        conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
+    log(f"created database {name} with postgis and vector")
+
+
+def manage(env: dict, *args: str) -> None:
+    name = "manage-" + args[0]
+    with open(LOGS / f"{name}.log", "a") as out:
+        subprocess.run(
+            [PYTHON, "manage.py", *args],
+            cwd=ROOT,
+            env=env,
+            stdout=out,
+            stderr=subprocess.STDOUT,
+            check=True,
+        )
+
+
+def start(name: str, cmd: list[str], env: dict) -> subprocess.Popen:
+    out = open(LOGS / f"{name}.log", "w")  # noqa: SIM115 (closed with the process)
+    return subprocess.Popen(
+        cmd, cwd=ROOT, env=env, stdout=out, stderr=subprocess.STDOUT, start_new_session=True
+    )
+
+
+def stop(procs: list) -> None:
+    for _name, proc in procs:
+        if proc.poll() is None:
+            os.killpg(proc.pid, signal.SIGTERM)
+    deadline = time.monotonic() + 10
+    for _name, proc in procs:
+        try:
+            proc.wait(timeout=max(0.1, deadline - time.monotonic()))
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.wait()
+
+
+def run_behave(env: dict, args: list[str]) -> int:
+    cmd = [PYTHON, "-m", "behave", *args]
+    log("running: " + shlex.join(cmd))
+    return subprocess.run(cmd, cwd=BDD, env=env, check=False).returncode
+
+
+def external(args: list[str]) -> int:
+    env = dict(os.environ)
+    if not env.get("BDD_MAIL_URL"):
+        raise SystemExit("BDD_BASE_URL is set, so BDD_MAIL_URL must point at the mail catcher API")
+    log(f"external mode: {env['BDD_BASE_URL']} (nothing is started)")
+    return run_behave(env, args)
+
+
+def local(args: list[str]) -> int:
+    LOGS.mkdir(parents=True, exist_ok=True)
+    for old in LOGS.glob("*.log"):
+        old.unlink()
+    bdd_url, maintenance_url = database_urls()
+    create_database(bdd_url, maintenance_url)
+
+    web_port, short_port, smtp_port, mail_port = (free_port() for _ in range(4))
+    base_url = f"http://127.0.0.1:{web_port}"
+    short_url = f"http://127.0.0.1:{short_port}"
+    mail_url = f"http://127.0.0.1:{mail_port}"
+    media_root = tempfile.mkdtemp(prefix="pet-bdd-media-")
+
+    app_env = {k: v for k, v in os.environ.items() if not k.startswith("BDD_")}
+    app_env.update(APP_SETTINGS)
+    app_env.update(
+        {
+            "DATABASE_URL": bdd_url,
+            "DJANGO_SECRET_KEY": secrets.token_urlsafe(50),
+            "DJANGO_ALLOWED_HOSTS": "127.0.0.1,localhost",
+            "SITE_URL": base_url,
+            "EMAIL_PORT": str(smtp_port),
+            "MEDIA_ROOT": media_root,
+            "PYTHONUNBUFFERED": "1",
+        }
+    )
+
+    log("migrate, createcachetable, collectstatic, admin user")
+    manage(app_env, "migrate", "--noinput")
+    manage(app_env, "createcachetable")
+    manage(app_env, "collectstatic", "--noinput")
+    manage(
+        {
+            **app_env,
+            "DJANGO_SUPERUSER_USERNAME": ADMIN_USER,
+            "DJANGO_SUPERUSER_PASSWORD": ADMIN_PASSWORD,
+            "DJANGO_SUPERUSER_EMAIL": "moderator@bdd.example.test",
+        },
+        "createsuperuser",
+        "--noinput",
+    )
+
+    gunicorn = [PYTHON, "-m", "gunicorn", "core.wsgi:application", "--workers", "2"]
+    procs = []
+    try:
+        procs.append(
+            (
+                "mailcatcher",
+                start(
+                    "mailcatcher",
+                    [
+                        PYTHON,
+                        str(BDD / "mailcatcher.py"),
+                        "--smtp-port",
+                        str(smtp_port),
+                        "--http-port",
+                        str(mail_port),
+                    ],
+                    app_env,
+                ),
+            )
+        )
+        procs.append(("web", start("web", [*gunicorn, "--bind", f"127.0.0.1:{web_port}"], app_env)))
+        short_env = {**app_env, "REPORT_EXPIRY_DAYS": SHORT_EXPIRY_DAYS, "SITE_URL": short_url}
+        procs.append(
+            (
+                "web-short-expiry",
+                start(
+                    "web-short-expiry",
+                    [*gunicorn, "--bind", f"127.0.0.1:{short_port}"],
+                    short_env,
+                ),
+            )
+        )
+        procs.append(
+            (
+                "worker",
+                start("worker", [PYTHON, "manage.py", "run_worker", "--poll", "0.3"], app_env),
+            )
+        )
+        wait_http(f"{mail_url}/health", 30, procs)
+        wait_http(f"{base_url}/", 60, procs)
+        wait_http(f"{short_url}/", 60, procs)
+        log(f"app {base_url}, short-expiry app {short_url}, mail API {mail_url}")
+
+        behave_env = {
+            **app_env,
+            # Only for the reset_data command the scenarios run between them.
+            "ALLOW_DATA_RESET": "1",
+            "BDD_BASE_URL": base_url,
+            "BDD_SHORT_EXPIRY_URL": short_url,
+            "BDD_MAIL_URL": mail_url,
+            "BDD_MANAGE": shlex.join([PYTHON, str(ROOT / "manage.py")]),
+            "BDD_ADMIN_USER": ADMIN_USER,
+            "BDD_ADMIN_PASSWORD": ADMIN_PASSWORD,
+        }
+        for key in ("BDD_BROWSER_CHANNEL", "BDD_HEADED", "BDD_SLOWMO"):
+            if key in os.environ:
+                behave_env[key] = os.environ[key]
+        code = run_behave(behave_env, args)
+    finally:
+        log("stopping web, worker and mail catcher")
+        stop(procs)
+    return code
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    code = external(args) if os.environ.get("BDD_BASE_URL") else local(args)
+    log(f"behave exit code: {code}")
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -10,3 +10,5 @@ htmlcov/
 *.log
 .DS_Store
 .pgdata/
+# BDD suite output: failure screenshots, logs, the screenshot tour
+bdd/artifacts/
