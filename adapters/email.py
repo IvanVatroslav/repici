@@ -1,0 +1,28 @@
+"""Email adapter.
+
+Sending goes through Django's email backend API only. Which provider actually
+delivers the mail is configured with EMAIL_BACKEND / EMAIL_HOST etc. (SMTP
+works with every EU transactional provider; the console backend prints mail in
+development). Nothing else in the code calls a mail vendor.
+"""
+
+from django.conf import settings
+from django.core.mail import EmailMessage
+from django.template.loader import render_to_string
+
+
+def send_templated(
+    to: str, subject_template: str, body_template: str, context: dict | None = None
+) -> None:
+    ctx = {"site_name": settings.SITE_NAME, "site_url": settings.SITE_URL}
+    ctx.update(context or {})
+    subject = " ".join(render_to_string(subject_template, ctx).split())
+    body = render_to_string(body_template, ctx)
+    message = EmailMessage(
+        subject=subject,
+        body=body,
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        to=[to],
+        headers={"Auto-Submitted": "auto-generated"},
+    )
+    message.send(fail_silently=False)

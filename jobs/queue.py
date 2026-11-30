@@ -1,0 +1,162 @@
+"""Postgres-backed job queue.
+
+Usage::
+
+    from jobs.queue import task, enqueue
+
+    @task("reports.send_owner_link")
+    def send_owner_link(report_id: int) -> None: ...
+
+    enqueue("reports.send_owner_link", report_id=42)
+
+Task modules named ``tasks.py`` in installed apps are imported on start-up.
+Payloads must be JSON-serialisable. Tasks must be idempotent: a job can run
+more than once if a worker dies mid-way.
+
+Periodic work (for example expiring reports) is registered with
+``periodic(seconds)`` and run by the worker loop; see run_worker.
+"""
+
+import logging
+import traceback
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import timedelta
+
+from django.conf import settings
+from django.db import transaction
+from django.utils import timezone
+
+from .models import Job
+
+logger = logging.getLogger(__name__)
+
+_registry: dict[str, Callable[..., None]] = {}
+
+
+@dataclass
+class Periodic:
+    name: str
+    every_seconds: int
+    func: Callable[[], None]
+
+
+_periodic: list[Periodic] = []
+
+STALE_LOCK = timedelta(minutes=15)
+
+
+def task(name: str):
+    def decorator(func):
+        if name in _registry and _registry[name] is not func:
+            raise ValueError(f"Task {name!r} registered twice")
+        _registry[name] = func
+        return func
+
+    return decorator
+
+
+def periodic(name: str, every_seconds: int):
+    def decorator(func):
+        if not any(p.name == name for p in _periodic):
+            _periodic.append(Periodic(name, every_seconds, func))
+        return func
+
+    return decorator
+
+
+def registered_tasks() -> dict[str, Callable[..., None]]:
+    return dict(_registry)
+
+
+def periodic_tasks() -> list[Periodic]:
+    return list(_periodic)
+
+
+def enqueue(name: str, *, delay_seconds: int = 0, **payload) -> Job | None:
+    """Queue a job. With JOBS_RUN_INLINE the task runs immediately instead."""
+    if name not in _registry:
+        raise KeyError(f"Unknown task {name!r}")
+    if settings.JOBS_RUN_INLINE:
+        _registry[name](**payload)
+        return None
+    return Job.objects.create(
+        task=name,
+        payload=payload,
+        run_after=timezone.now() + timedelta(seconds=delay_seconds),
+    )
+
+
+def _backoff(attempts: int) -> timedelta:
+    return timedelta(seconds=min(30 * (2 ** (attempts - 1)), 3600))
+
+
+def claim_next() -> Job | None:
+    """Atomically move one due job to RUNNING and return it."""
+    now = timezone.now()
+    with transaction.atomic():
+        job = (
+            Job.objects.select_for_update(skip_locked=True)
+            .filter(status=Job.Status.QUEUED, run_after__lte=now)
+            .order_by("run_after", "id")
+            .first()
+        )
+        if job is None:
+            return None
+        job.status = Job.Status.RUNNING
+        job.locked_at = now
+        job.attempts += 1
+        job.save(update_fields=["status", "locked_at", "attempts"])
+        return job
+
+
+def execute(job: Job) -> None:
+    func = _registry.get(job.task)
+    try:
+        if func is None:
+            raise KeyError(f"Unknown task {job.task!r}")
+        func(**job.payload)
+    except Exception:
+        job.last_error = traceback.format_exc()[-4000:]
+        if job.attempts >= job.max_attempts:
+            job.status = Job.Status.FAILED
+            job.finished_at = timezone.now()
+            logger.error("Job %s failed permanently", job)
+        else:
+            job.status = Job.Status.QUEUED
+            job.run_after = timezone.now() + _backoff(job.attempts)
+            logger.warning("Job %s failed, will retry", job)
+        job.locked_at = None
+        job.save(update_fields=["status", "run_after", "last_error", "locked_at", "finished_at"])
+        return
+    job.status = Job.Status.DONE
+    job.finished_at = timezone.now()
+    job.locked_at = None
+    # Payloads may contain identifiers of personal data; keep finished rows lean.
+    job.payload = {}
+    job.save(update_fields=["status", "finished_at", "locked_at", "payload"])
+
+
+def run_once() -> bool:
+    """Run one due job. Returns True if a job was processed."""
+    job = claim_next()
+    if job is None:
+        return False
+    execute(job)
+    return True
+
+
+def requeue_stale() -> int:
+    """Put back jobs whose worker died while running them."""
+    cutoff = timezone.now() - STALE_LOCK
+    return Job.objects.filter(status=Job.Status.RUNNING, locked_at__lt=cutoff).update(
+        status=Job.Status.QUEUED, locked_at=None
+    )
+
+
+def purge_finished(older_than_days: int = 14) -> int:
+    cutoff = timezone.now() - timedelta(days=older_than_days)
+    deleted, _ = Job.objects.filter(
+        status__in=[Job.Status.DONE, Job.Status.FAILED], finished_at__lt=cutoff
+    ).delete()
+    return deleted

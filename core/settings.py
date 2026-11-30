@@ -1,0 +1,201 @@
+"""Django settings. Every value that differs between environments comes from
+environment variables; see .env.example for the full list."""
+
+from pathlib import Path
+
+import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
+
+from adapters.storage import build_storages
+from core.env import env_bool, env_float, env_int, env_list, env_str
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+DEBUG = env_bool("DJANGO_DEBUG", False)
+
+SECRET_KEY = env_str("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = "dev-only-insecure-key-do-not-use-in-production"  # noqa: S105
+    else:
+        raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is off")
+
+ALLOWED_HOSTS = env_list(
+    "DJANGO_ALLOWED_HOSTS", ["localhost", "127.0.0.1", "[::1]"] if DEBUG else []
+)
+CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", [])
+
+# Product name is not decided yet: this is the only place it lives.
+SITE_NAME = env_str("SITE_NAME", "Radni naziv")
+# Absolute base URL used in emails (magic links).
+SITE_URL = (env_str("SITE_URL", "http://localhost:8000") or "").rstrip("/")
+
+INSTALLED_APPS = [
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "django.contrib.gis",
+    "django.contrib.postgres",
+    "jobs",
+    "reports",
+    "contacts",
+]
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+
+ROOT_URLCONF = "core.urls"
+WSGI_APPLICATION = "core.wsgi.application"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+                "core.context_processors.site",
+            ],
+        },
+    },
+]
+
+DATABASES = {
+    "default": dj_database_url.parse(
+        env_str("DATABASE_URL", "postgis://pet:pet@localhost:5432/pet"),
+        engine="django.contrib.gis.db.backends.postgis",
+        conn_max_age=env_int("DATABASE_CONN_MAX_AGE", 60),
+        conn_health_checks=True,
+    )
+}
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Cache is used for rate limiting. The database cache needs no extra service;
+# run `manage.py createcachetable` once (the entrypoint and Makefile do).
+CACHES = {
+    "default": {
+        "BACKEND": env_str("CACHE_BACKEND", "django.core.cache.backends.db.DatabaseCache"),
+        "LOCATION": env_str("CACHE_LOCATION", "app_cache"),
+    }
+}
+
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+
+# Internationalisation: Croatian is the default and, for now, the only UI
+# language. Source strings are English msgids, so adding ("en", "English")
+# here later only needs a locale/en catalogue (or none at all).
+LANGUAGE_CODE = "hr"
+LANGUAGES = [("hr", "Hrvatski")]
+LOCALE_PATHS = [BASE_DIR / "locale"]
+TIME_ZONE = "Europe/Zagreb"
+USE_I18N = True
+USE_TZ = True
+
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+MEDIA_URL = env_str("MEDIA_URL", "/media/")
+MEDIA_ROOT = Path(env_str("MEDIA_ROOT", str(BASE_DIR / "media")))
+# Serve MEDIA_ROOT from Django (development with the filesystem backend only).
+SERVE_MEDIA = env_bool("SERVE_MEDIA", DEBUG)
+
+STORAGES = build_storages(debug=DEBUG)
+
+# Uploads: photos above this size are written to a temp file, not kept in RAM.
+FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+DATA_UPLOAD_MAX_NUMBER_FILES = 10
+
+# Email (see adapters/email.py)
+EMAIL_BACKEND = env_str(
+    "EMAIL_BACKEND",
+    "django.core.mail.backends.console.EmailBackend"
+    if DEBUG
+    else "django.core.mail.backends.smtp.EmailBackend",
+)
+EMAIL_HOST = env_str("EMAIL_HOST", "localhost")
+EMAIL_PORT = env_int("EMAIL_PORT", 587)
+EMAIL_HOST_USER = env_str("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = env_str("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
+EMAIL_TIMEOUT = env_int("EMAIL_TIMEOUT", 15)
+DEFAULT_FROM_EMAIL = env_str("DEFAULT_FROM_EMAIL", "noreply@localhost")
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+
+# Background jobs (see jobs/). When JOBS_RUN_INLINE is on, jobs run in the
+# request instead of being queued; handy for tests, not for production.
+JOBS_RUN_INLINE = env_bool("JOBS_RUN_INLINE", False)
+
+# Security
+SECURE_PROXY_SSL_HEADER = (
+    ("HTTP_X_FORWARDED_PROTO", "https") if env_bool("DJANGO_BEHIND_TLS_PROXY", False) else None
+)
+_secure = env_bool("DJANGO_SECURE_COOKIES", not DEBUG)
+SESSION_COOKIE_SECURE = _secure
+CSRF_COOKIE_SECURE = _secure
+SECURE_SSL_REDIRECT = env_bool("DJANGO_SSL_REDIRECT", False)
+SECURE_HSTS_SECONDS = env_int("DJANGO_HSTS_SECONDS", 0)
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+X_FRAME_OPTIONS = "DENY"
+# Number of trusted reverse proxies in front of the app; used to read the
+# client IP from X-Forwarded-For for rate limiting. 0 means use REMOTE_ADDR.
+NUM_PROXIES = env_int("NUM_PROXIES", 0)
+
+# --- Product settings -------------------------------------------------------
+REPORT_EXPIRY_DAYS = env_int("REPORT_EXPIRY_DAYS", 60)
+REPORT_MAX_PHOTOS = env_int("REPORT_MAX_PHOTOS", 6)
+PHOTO_MAX_BYTES = env_int("PHOTO_MAX_BYTES", 10 * 1024 * 1024)
+PHOTO_MIN_SIDE = env_int("PHOTO_MIN_SIDE", 400)
+PHOTO_MAX_PIXELS = env_int("PHOTO_MAX_PIXELS", 50_000_000)
+PHOTO_STORED_MAX_SIDE = env_int("PHOTO_STORED_MAX_SIDE", 2048)
+PHOTO_THUMB_SIDE = env_int("PHOTO_THUMB_SIDE", 480)
+# Public locations are snapped to a grid of this many metres.
+PUBLIC_GRID_METERS = env_int("PUBLIC_GRID_METERS", 150)
+# Posting rate limit per client IP: N reports per window (seconds).
+POST_RATE_LIMIT = env_int("POST_RATE_LIMIT", 5)
+POST_RATE_WINDOW = env_int("POST_RATE_WINDOW", 3600)
+LINK_REQUEST_RATE_LIMIT = env_int("LINK_REQUEST_RATE_LIMIT", 5)
+LINK_REQUEST_RATE_WINDOW = env_int("LINK_REQUEST_RATE_WINDOW", 3600)
+OWNER_COOKIE_NAME = "owned_reports"
+OWNER_COOKIE_MAX_AGE = env_int("OWNER_COOKIE_MAX_AGE_DAYS", 365) * 24 * 3600
+OWNER_COOKIE_MAX_ITEMS = 30
+
+# Maps (see adapters/maps.py)
+MAP_TILE_URL = env_str("MAP_TILE_URL", "https://tile.openstreetmap.org/{z}/{x}/{y}.png")
+MAP_TILE_ATTRIBUTION = env_str(
+    "MAP_TILE_ATTRIBUTION",
+    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+)
+MAP_DEFAULT_LAT = env_float("MAP_DEFAULT_LAT", 45.8150)
+MAP_DEFAULT_LNG = env_float("MAP_DEFAULT_LNG", 15.9819)
+MAP_DEFAULT_ZOOM = env_int("MAP_DEFAULT_ZOOM", 12)
+MAP_MAX_ZOOM = env_int("MAP_MAX_ZOOM", 19)
+
+SILENCED_SYSTEM_CHECKS = env_list("DJANGO_SILENCED_CHECKS", [])
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "root": {"handlers": ["console"], "level": env_str("LOG_LEVEL", "INFO")},
+}

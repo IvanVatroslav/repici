@@ -1,0 +1,47 @@
+[project]
+name = "pet-platform"
+version = "0.1.0"
+description = "Lost, found and spotted pet reports for Zagreb"
+requires-python = ">=3.13"
+dependencies = [
+    "django>=5.2,<5.3",
+    "psycopg[binary]>=3.2",
+    "pgvector>=0.4",
+    "dj-database-url>=2.3",
+    "pillow>=11",
+    "django-storages[s3]>=1.14",
+    "boto3>=1.35",
+    "whitenoise>=6.8",
+    "gunicorn>=23",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-django>=4.9",
+    "ruff>=0.8",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["static/vendor", "*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "S", "SIM", "C4"]
+ignore = [
+    "S101",  # assert is fine in tests
+    "S308",  # mark_safe is reviewed where used
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106", "S311"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "core.settings"
+python_files = ["test_*.py"]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+filterwarnings = [
+    "error::RuntimeWarning",
+]
