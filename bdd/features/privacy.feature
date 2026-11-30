@@ -1,0 +1,53 @@
+Feature: Privacy on public pages
+  The poster's email and phone, the microchip number, the secret mark and the
+  exact pin are never public: not on any page, not in the page source, not in
+  the map data. The public place is rounded to about 150 m, and photos are
+  re-saved without their hidden location data.
+
+  Background:
+    Given Ana has posted a lost cat report with these private details:
+      | detail      | value                                   |
+      | email       | ana.k.privatna7781@example.test         |
+      | phone       | 091 778 1234                            |
+      | microchip   | 385098765432101                         |
+      | secret mark | bijela mrlja u obliku srca ispod brade  |
+      | exact pin   | 45.812345, 15.976543                    |
+      | photo       | teal-cat-gps-dubrava.jpg                |
+
+  Scenario Outline: No private detail appears on <public page>
+    When a visitor opens <public page>
+    Then none of the private details appear on the page or in its source
+
+    Examples:
+      | public page                         |
+      | the home page                       |
+      | the list of reports                 |
+      | the list of reports near Maksimir   |
+      | the list including resolved reports |
+      | the map page                        |
+      | the report page                     |
+      | the contact page                    |
+      | the privacy page                    |
+
+  Scenario: No private detail appears in the map data
+    When a visitor downloads the map data
+    Then none of the private details appear in it
+
+  Scenario: The public place is near the exact pin, but not at it
+    When a visitor downloads the map data
+    Then the report's public place is within 150 m of the exact pin
+    But it is not the exact pin
+    And the circle on the report page is drawn around the same public place
+
+  Scenario: Stored photos carry no location data
+    When a visitor downloads the report's photo and its thumbnail
+    Then neither file contains EXIF data or GPS coordinates
+
+  Scenario: Private details stay private after the owner edits the report
+    When Ana opens the manage page of her report
+    And she follows "Uredi podatke"
+    And she fills in "Opis" with "Još uvijek je tražimo."
+    And she presses "Spremi promjene"
+    And a visitor opens the report page
+    Then the report page shows "Još uvijek je tražimo."
+    And none of the private details appear on the page or in its source
