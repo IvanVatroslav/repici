@@ -116,3 +116,21 @@ Feature: Owning a report without an account
     When Ana adds the photos "ginger-cat.jpg" on the edit page
     Then she is told "Preskočili smo fotografije koje su već u oglasu."
     And the report page shows 1 photo
+
+  Scenario: The contact form of a lost report cannot be turned off
+    When Ana opens the manage page of her report
+    Then she sees "Kod oglasa o nestalim i pronađenim životinjama obrazac za kontakt ostaje uključen dok je oglas aktivan"
+    And she is offered no way to turn off the contact form
+    When she sends the form that turns off the contact form anyway
+    Then she is told "Kod oglasa o nestalim i pronađenim životinjama obrazac za kontakt ne može se isključiti."
+    And a visitor of the report page is offered the contact form
+
+  Scenario: The poster of a spotted report can turn the contact form on and off
+    Given Ana has posted a spotted cat report without agreeing to be contacted
+    When Ana opens the manage page of her report
+    And she presses "Dopusti da mi ljudi pišu preko stranice"
+    Then she is told "Sada ti ljudi mogu pisati preko stranice."
+    And a visitor of the report page is offered the contact form
+    When she presses "Isključi obrazac za kontakt"
+    Then she is told "Obrazac za kontakt je isključen."
+    And the report page offers no contact form

@@ -240,3 +240,35 @@ def step_no_add(context):
     p = _edit_page(context)
     expect(p.get_by_role("button", name="Učitaj fotografije")).to_have_count(0)
     expect(ui.photo_input(p)).to_have_count(0)
+
+
+# --- The contact switch on the manage page ---------------------------------------------
+
+
+@then("{who:Person} is offered no way to turn off the contact form")
+def step_no_contact_off(context, who):
+    expect(
+        page(context, who).get_by_role("button", name="Isključi obrazac za kontakt")
+    ).to_have_count(0)
+
+
+@when("{who:Person} sends the form that turns off the contact form anyway")
+def step_force_contact_off(context, who):
+    p = page(context, who)
+    token = p.locator('input[name="csrfmiddlewaretoken"]').first.input_value()
+    response = p.request.post(
+        report(context).manage_url + "kontakt/",
+        form={"csrfmiddlewaretoken": token, "allow": "0"},
+        headers={"Referer": report(context).manage_url},
+    )
+    assert response.ok, f"Sending the form failed with {response.status}"
+    # The answer is the manage page again (after a redirect) with the outcome.
+    p.set_content(response.text())
+
+
+@then("a visitor of the report page is offered the contact form")
+def step_visitor_offered_form(context):
+    p = visitor(context).page
+    p.goto(report(context).url)
+    expect(p.get_by_label("Tvoja poruka")).to_be_visible()
+    expect(p.get_by_role("button", name="Pošalji poruku")).to_be_visible()
