@@ -65,3 +65,60 @@ jobs:
           python manage.py makemigrations --check --dry-run
         env:
           DJANGO_SECRET_KEY: ci-only
+
+  # BDD scenarios against the live app: bdd/run.py creates the pet_bdd
+  # database, starts gunicorn, the worker and the mail catcher, runs behave
+  # in Playwright's Chromium and stops everything again.
+  bdd:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgis/postgis:16-3.5
+        env:
+          POSTGRES_USER: pet
+          POSTGRES_PASSWORD: pet
+          POSTGRES_DB: pet
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pet -d pet"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # The service's "pet" user is a superuser, so it can create pet_bdd
+      # and the postgis and vector extensions.
+      DATABASE_URL: postgis://pet:pet@localhost:5432/pet
+      DJANGO_SILENCED_CHECKS: gis.W001
+      BDD_BROWSER_CHANNEL: chromium
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add pgvector to the PostGIS service container
+        run: |
+          docker exec ${{ job.services.postgres.id }} sh -c \
+            "apt-get update && apt-get install -y --no-install-recommends postgresql-16-pgvector"
+      - name: Install GDAL and gettext
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gdal-bin libgdal-dev gettext
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements-dev.txt
+            requirements-bdd.txt
+      - run: pip install -r requirements-dev.txt -r requirements-bdd.txt
+      - name: Install Chromium for Playwright
+        run: python -m playwright install --with-deps chromium
+      - name: Run the BDD scenarios
+        run: make bdd PY=python
+      - name: Save the screenshot tour
+        if: always()
+        run: make bdd-tour PY=python
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bdd-artifacts
+          path: bdd/artifacts/
+          if-no-files-found: ignore

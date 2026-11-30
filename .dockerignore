@@ -5,3 +5,5 @@ media
 staticfiles
 .ruff_cache
 **/__pycache__
+bdd/
+requirements-bdd.txt

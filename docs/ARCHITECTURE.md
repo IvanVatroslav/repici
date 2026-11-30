@@ -96,9 +96,14 @@ version, vector)` table.
    reach the other side's address, the poster's phone or the secret mark.
    The secret mark is shown only on the owner's conversation page and never
    in any email.
-7. **Nothing enforces it automatically.** There are no automated tests, by
-   the owner's decision, so this boundary is kept by the code structure above
-   and by checking it by hand after each change.
+7. **The BDD privacy scenarios check it from outside.** `bdd/features/
+   privacy.feature` posts a report with a distinctive email, phone,
+   microchip number, secret mark, exact pin and a photo with GPS, then
+   checks that none of them appears on any public page (as shown and in the
+   raw HTML), in the map data, and that the public pin is within the grid
+   but not the exact one and the served photo and thumbnail carry no EXIF.
+   `contact.feature` checks the same for both sides of a conversation, on
+   every page each person saw and in every email they got.
 
 ## Ownership without accounts
 
@@ -224,6 +229,36 @@ stay manageable by the owner.
   real traffic use a tile provider or self-hosted tiles. No geocoder is used.
 - **Rate limiting** uses Django's cache (database cache by default, no extra
   service).
+
+## Live test environment (BDD)
+
+The only tests are Gherkin scenarios in `bdd/features/`, run by behave
+against the running app (see README). Pieces:
+
+- `bdd/run.py` (`make bdd`): drops and creates the `pet_bdd` database with
+  PostGIS and pgvector, migrates, `collectstatic`, creates a moderator, then
+  starts as separate processes on free ports: `bdd/mailcatcher.py` (aiosmtpd
+  SMTP server plus a small JSON API), gunicorn with `DJANGO_DEBUG=0` and the
+  real SMTP email backend pointed at the catcher, `run_worker` in queue mode,
+  and a second gunicorn on the same database with `REPORT_EXPIRY_DAYS=0.0003`
+  for the `@short_expiry` scenario. Small limits and an 8-second
+  notification interval are set through the normal environment settings.
+  Photos are served by the app (`SERVE_MEDIA=1`) from a temporary
+  `MEDIA_ROOT`; cookies are not marked Secure because it is plain http.
+- `bdd/features/environment.py`: one Chrome (Playwright) for the run; before
+  each scenario `manage.py reset_data` (refuses unless `ALLOW_DATA_RESET=1`;
+  waits for a running job, locks the queue, deletes reports, conversations,
+  jobs, sessions, rate-limit counters and stored photos, keeps admin users)
+  and an empty mailbox; each person gets their own browser context (phone
+  viewport, Europe/Zagreb, hr-HR); requests to other hosts (map tiles) are
+  answered with a blank image or refused.
+- `bdd/support/`: the black-box helpers (browser actions by visible Croatian
+  labels, mailbox, generated photos, plain HTTP, management commands). Time
+  is never faked: expiry uses the short-expiry instance, grouped emails the
+  short interval, and retention runs `run_worker --once` with
+  `MESSAGE_RETENTION_DAYS=0` or `CONTACT_RETENTION_DAYS=0` in its
+  environment. Absence of an email is checked after a later email from the
+  same single worker has arrived (jobs run in order).
 
 ## Request limits
 

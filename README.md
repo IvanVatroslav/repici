@@ -52,10 +52,61 @@ make run                                   # migrate, create cache table, runser
 The database user needs permission to create the `postgis` and `vector`
 extensions (the first migration does it).
 
-## Lint and checks
+## Tests: BDD scenarios against the live app only
 
-This project has no automated tests, by the owner's decision. Changes are
-checked by hand.
+The owner's rule for this project: the only tests are behaviour-driven
+scenarios, written in plain-language Gherkin (`bdd/features/*.feature`), that
+run against the real, running application through a real browser. Never
+unit tests: no pytest, no Django test client, no test that imports the app.
+The step definitions are a black-box client: they drive the browser, make
+plain HTTP requests (map data, served photos), read the emails the app sent
+over SMTP, and run the app's own management commands as subprocesses for
+setup. They never import Django or the project and never read the database.
+
+```sh
+make bdd-install    # behave, Playwright, aiosmtpd, Pillow (requirements-bdd.txt)
+export DATABASE_URL=postgis://pet:pet@localhost:5432/pet   # the server to use
+make bdd            # everything, about 7 minutes
+make bdd BDD_ARGS="features/contact.feature"                # one feature
+make bdd BDD_ARGS="features/posting.feature:42 --format plain"  # one scenario
+make bdd-tour       # screenshots of the main pages in bdd/artifacts/tour/
+```
+
+`make bdd` (`bdd/run.py`) builds the whole environment and tears it down:
+it drops and creates the database `pet_bdd` (`BDD_DB_NAME`) on the server in
+`DATABASE_URL` (or uses `BDD_DATABASE_URL`) with PostGIS and pgvector, runs
+migrations, `collectstatic` and creates a moderator account, starts a local
+SMTP catcher, the app under gunicorn with `DJANGO_DEBUG=0`, the worker in
+queue mode and a second gunicorn whose reports expire in about 26 seconds,
+runs behave, stops everything and exits with behave's code. Logs are in
+`bdd/artifacts/logs/`; a failing step saves a screenshot and the page HTML
+of every person's browser in `bdd/artifacts/failures/` (git-ignored).
+
+Database permissions: the role in `DATABASE_URL` must be able to drop and
+create the `pet_bdd` database (`CREATEDB`) and create the `postgis` and
+`vector` extensions in it. PostGIS is not a trusted extension, so in
+practice that is a superuser role on a development server, for example
+`ALTER ROLE pet SUPERUSER;` (the Docker and CI database users are already
+superusers). Never point it at a server with data you care about: the
+database named `pet_bdd` is dropped on every run.
+
+Browser: by default the installed Google Chrome (`BDD_BROWSER_CHANNEL=chrome`).
+Elsewhere use Playwright's Chromium: `.venv/bin/playwright install chromium`
+and `BDD_BROWSER_CHANNEL=chromium`. `BDD_HEADED=1` shows the browser,
+`BDD_SLOWMO=300` slows it down. Every scenario runs at a phone viewport
+(390 x 844); the moderator uses a desktop-size one.
+
+Against an instance that is already running (for example staging), set
+`BDD_BASE_URL`, `BDD_MAIL_URL` (the HTTP API of `bdd/mailcatcher.py`, which
+the instance must use as its SMTP server), `BDD_MANAGE` (a command prefix
+that runs that instance's `manage.py`, with `ALLOW_DATA_RESET=1` in its
+environment; scenarios reset the data between them, so never use it on
+production), `BDD_ADMIN_USER` and `BDD_ADMIN_PASSWORD`, and optionally
+`BDD_SHORT_EXPIRY_URL` (an instance with `REPORT_EXPIRY_DAYS=0.0003`;
+without it the expiry scenario is skipped). The `@small_limits` scenarios
+assume the limits set in `bdd/run.py`.
+
+## Lint and checks
 
 ```sh
 make lint         # ruff check + ruff format --check
@@ -68,8 +119,9 @@ user-supplied spatial reference systems).
 
 ## Common commands
 
-`make help` lists them: `up`, `down`, `logs`, `migrate`, `superuser`, `test`,
-`run`, `worker`, `lint`, `fmt`, `check`, `messages`, `compilemessages`.
+`make help` lists them: `up`, `down`, `logs`, `migrate`, `superuser`, `run`,
+`worker`, `lint`, `fmt`, `check`, `messages`, `compilemessages`, `bdd-install`,
+`bdd`, `bdd-tour`.
 
 ## Translations
 

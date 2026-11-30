@@ -1,8 +1,11 @@
 # Next slices, in order
 
-There are no automated tests, by the owner's decision. After each slice,
-check the privacy boundary by hand: no public or participant page, GeoJSON
-or email may contain the other side's email, phone or the secret mark.
+Each slice ships with BDD scenarios (`bdd/features/`, Gherkin, run against
+the live app with `make bdd`) for the behaviour it adds, and the whole suite
+must pass. Never unit tests. If a slice adds a page, an email or a public
+field, extend the privacy scenarios so the new output is checked too: no
+public or participant page, GeoJSON or email may contain the other side's
+email, phone or the secret mark.
 
 ## 1. Poster and share image
 
@@ -48,6 +51,9 @@ or email may contain the other side's email, phone or the secret mark.
   a `sha256`/near-identical `phash`.
 - Fusion score (visual + attributes + geo decay + time decay) written to
   `MatchCandidate`, `scorer_version` set; dismissals already permanent.
+- Scenarios: matching needs real photo pairs; generate look-alike and
+  different-animal photos in the suite's helpers and assert on what a lost
+  report's owner is shown, not on scores.
 - Show matches only to the developer until a private evaluation set (50 to
   100 animals, cross-session photos) reaches an agreed Recall@10, then expose
   as "look-alikes nearby" to lost-report owners first.

@@ -3,7 +3,7 @@ PY ?= .venv/bin/python
 COMPOSE ?= docker compose
 
 .PHONY: help up down logs build migrate superuser shell lint fmt check \
-        messages compilemessages venv run worker
+        messages compilemessages venv run worker bdd bdd-tour bdd-install
 
 help:
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -33,6 +33,16 @@ shell: ## Django shell in the app container
 venv: ## Create .venv with dev dependencies (uses uv)
 	uv venv .venv && uv pip install --python .venv -r requirements-dev.txt
 
+# --- BDD scenarios against the live app (see README) ------------------------
+bdd-install: ## Install the BDD suite's dependencies into .venv
+	uv pip install --python .venv -r requirements-bdd.txt
+
+bdd: ## Run every BDD scenario against a freshly started app (DB pet_bdd)
+	$(PY) bdd/run.py $(BDD_ARGS)
+
+bdd-tour: ## Save phone-size screenshots of the main pages to bdd/artifacts/tour/
+	$(PY) bdd/run.py --tags=@tour $(BDD_ARGS)
+
 run: ## Run the dev server locally
 	$(PY) manage.py migrate && $(PY) manage.py createcachetable && $(PY) manage.py runserver
 
@@ -52,7 +62,7 @@ check: ## Django system checks and missing-migration check
 	$(PY) manage.py makemigrations --check --dry-run
 
 messages: ## Extract translatable strings into locale/hr
-	$(PY) manage.py makemessages -l hr --ignore=.venv --ignore=staticfiles --ignore=tests --no-location
+	$(PY) manage.py makemessages -l hr --ignore=.venv --ignore=staticfiles --ignore=bdd --no-location
 
 compilemessages: ## Compile translations (.po -> .mo)
 	$(PY) manage.py compilemessages -l hr --ignore=.venv
