@@ -32,7 +32,16 @@ Copyright (c) 2010-2011, CloudMade. Full text: `static/vendor/leaflet/LICENSE`.
 Django (BSD-3-Clause), psycopg (LGPL-3.0), pgvector-python (MIT),
 dj-database-url (BSD-2-Clause), Pillow (MIT-CMU), django-storages
 (BSD-3-Clause), boto3 / botocore (Apache-2.0), WhiteNoise (MIT), gunicorn
-(MIT). Dev: pytest (MIT), pytest-django (BSD-3-Clause), ruff (MIT).
+(MIT), pillow-heif (BSD-3-Clause). Dev: pytest (MIT), pytest-django
+(BSD-3-Clause), ruff (MIT).
+
+pillow-heif's binary wheels bundle native libraries under their own
+licenses: libheif (LGPL-3.0), libde265 (LGPL-3.0) and the x265 HEVC encoder
+(GPL-2.0). The site only decodes HEIC, but the encoder ships inside the
+wheel. Running the site as a service does not distribute them; publishing a
+built container image does, so check the obligations (license texts and
+source offers, see `LICENSES_bundled.txt` in the wheel) before publishing an
+image.
 
 ## Data
 
