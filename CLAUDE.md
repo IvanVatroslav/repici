@@ -24,6 +24,9 @@ Read `README.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` and
 4. **Say what is true.** Report what was actually run and what was not. The
    containers and CI have never been run; do not describe them as working
    until they have been.
+5. **CI runs by hand only, never automatically.** `.github/workflows/` may
+   only use `workflow_dispatch`. Never add `push`, `pull_request`, merge,
+   `schedule` or any other automatic trigger, to any workflow.
 
 ## Commands
 
@@ -79,8 +82,10 @@ Known problems, most important first:
    it is a hole.
 2. A finder who loses the first email and clears their browser cannot get
    back into a conversation until the owner replies.
-3. The Dockerfile, `docker-compose.yml` and the CI workflow have never been
-   run.
+3. The Dockerfile and `docker-compose.yml` have never been run. The CI
+   workflow ran twice by accident on push (before it was made manual) and
+   failed both times at "Add pgvector to the PostGIS service container";
+   lint passed. It has not been fixed or run by hand since.
 4. The privacy page is a draft and needs a legal read.
 5. No LICENSE file has been chosen yet.
 

@@ -1,9 +1,10 @@
 name: CI
 
+# Manual only. The owner forbids running CI on push, pull request, merge,
+# schedule or any other automatic trigger. Start it by hand from the Actions
+# tab ("Run workflow") or with `gh workflow run ci.yml`. Do not add triggers.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
