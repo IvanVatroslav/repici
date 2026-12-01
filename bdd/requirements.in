@@ -1,9 +1,11 @@
 # Dependencies of the BDD suite only (bdd/). Never installed in the app image.
 # Compile with:
-#   uv pip compile bdd/requirements.in --python-version 3.13 -o requirements-bdd.txt
+#   uv pip compile bdd/requirements.in --python-version 3.13 --universal -o requirements-bdd.txt
 behave>=1.2.6
 playwright>=1.49
 aiosmtpd>=1.4.6
+# The web server bdd/run.py starts on Windows, where gunicorn cannot run.
+waitress>=3 ; sys_platform == 'win32'
 # Generating test photos (JPEG with GPS EXIF, HEIC) and checking served ones.
 pillow>=11
 pillow-heif>=1.0

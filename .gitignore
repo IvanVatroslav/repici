@@ -12,3 +12,4 @@ htmlcov/
 .pgdata/
 # BDD suite output: failure screenshots, logs, the screenshot tour
 bdd/artifacts/
+.winenv/

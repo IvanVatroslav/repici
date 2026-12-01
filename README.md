@@ -52,6 +52,42 @@ make run                                   # migrate, create cache table, runser
 The database user needs permission to create the `postgis` and `vector`
 extensions (the first migration does it).
 
+## Run on Windows (native, no WSL or Docker)
+
+Everything lives in two git-ignored folders in the project, `.winenv/` (tools
+and libraries) and `.pgdata/` (the database), and needs no administrator
+rights. Requirements: [uv](https://docs.astral.sh/uv/), Google Chrome and
+micromamba (`winget install Mamba.Micromamba`). In Git Bash:
+
+```sh
+# GDAL, GEOS, make, gettext and a pgvector build for Postgres 16 (conda-forge)
+micromamba create -y -p ./.winenv -c conda-forge "postgresql=16" pgvector \
+  libgdal-core geos make gettext-tools
+export PATH="$PWD/.winenv/Library/bin:$PATH"     # make, msgfmt, xgettext
+
+# PostgreSQL 16 binaries (EDB zip) and the PostGIS bundle for it (OSGeo).
+# conda-forge has no PostGIS for Windows, so the server comes from here.
+curl -LO https://get.enterprisedb.com/postgresql/postgresql-16.15-1-windows-x64-binaries.zip
+curl -LO https://download.osgeo.org/postgis/windows/pg16/postgis-bundle-pg16-3.7.0x64.zip
+unzip -q postgresql-16.15-1-windows-x64-binaries.zip -d .winenv     # .winenv/pgsql
+unzip -q postgis-bundle-pg16-3.7.0x64.zip
+cp -r postgis-bundle-pg16-3.7.0x64/{bin,lib,share,gdal-data,proj} .winenv/pgsql/ 2>/dev/null
+cp .winenv/Library/lib/vector.dll .winenv/pgsql/lib/
+cp .winenv/Library/share/extension/vector* .winenv/pgsql/share/extension/
+
+make venv bdd-install
+make win-db-init          # once: cluster in .pgdata, user "pet", trust on localhost
+make win-db-start         # each session; make win-db-stop to stop it
+.winenv/pgsql/bin/createdb -U pet -h localhost pet   # once: the dev database
+export DJANGO_DEBUG=1     # or set DJANGO_SECRET_KEY; needed by `make check` and `make run`
+make lint check bdd       # DATABASE_URL defaults to the local server
+```
+
+On Windows the Makefile uses `.venv/Scripts/python.exe` and points Django at
+`.winenv`'s GDAL and GEOS (`GDAL_LIBRARY_PATH`, `GEOS_LIBRARY_PATH`), and
+`bdd/run.py` starts the app under waitress instead of gunicorn, which cannot
+run on Windows. Production still runs gunicorn in the Linux container.
+
 ## Tests: BDD scenarios against the live app only
 
 The owner's rule for this project: the only tests are behaviour-driven

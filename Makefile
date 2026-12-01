@@ -1,9 +1,20 @@
 # Common commands. Docker targets use docker compose; local targets use .venv.
+ifeq ($(OS),Windows_NT)
+# Native Windows (see README, "Run on Windows"): Python from .venv, GDAL and
+# GEOS from the local .winenv environment.
+PY ?= $(CURDIR)/.venv/Scripts/python.exe
+WINENV ?= $(CURDIR)/.winenv
+export GDAL_LIBRARY_PATH ?= $(WINENV)/Library/bin/gdal.dll
+export GEOS_LIBRARY_PATH ?= $(WINENV)/Library/bin/geos_c.dll
+export PROJ_DATA ?= $(WINENV)/Library/share/proj
+export PYTHONUTF8 ?= 1
+else
 PY ?= .venv/bin/python
+endif
 COMPOSE ?= docker compose
 
 .PHONY: help up down logs build migrate superuser shell lint fmt check \
-        messages compilemessages venv run worker bdd bdd-tour bdd-install
+        messages compilemessages venv run worker bdd bdd-tour bdd-install \n        win-db-init win-db-start win-db-stop
 
 help:
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -66,3 +77,16 @@ messages: ## Extract translatable strings into locale/hr
 
 compilemessages: ## Compile translations (.po -> .mo)
 	$(PY) manage.py compilemessages -l hr --ignore=.venv
+
+# --- Native Windows: a local Postgres in .pgdata (see README) ----------------
+# One plain command per recipe, so they work under both cmd.exe and sh.
+PG ?= $(WINENV)/pgsql/bin
+
+win-db-init: ## Windows: create the local database cluster in .pgdata (user pet)
+	$(PG)/initdb -D .pgdata -U pet -A trust -E UTF8 --locale=C
+
+win-db-start: ## Windows: start the local Postgres on port 5432
+	$(PG)/pg_ctl -D .pgdata -l .pgdata/server.log -w start
+
+win-db-stop: ## Windows: stop the local Postgres
+	$(PG)/pg_ctl -D .pgdata -m fast stop

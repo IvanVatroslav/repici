@@ -11,6 +11,13 @@ from core.env import env_bool, env_float, env_int, env_list, env_str
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# GeoDjango finds GDAL and GEOS by itself on Linux. Where it cannot (Windows,
+# a conda environment) name the library files here.
+if env_str("GDAL_LIBRARY_PATH"):
+    GDAL_LIBRARY_PATH = env_str("GDAL_LIBRARY_PATH")
+if env_str("GEOS_LIBRARY_PATH"):
+    GEOS_LIBRARY_PATH = env_str("GEOS_LIBRARY_PATH")
+
 DEBUG = env_bool("DJANGO_DEBUG", False)
 
 SECRET_KEY = env_str("DJANGO_SECRET_KEY")

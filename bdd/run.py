@@ -9,8 +9,9 @@ environment, runs behave against it and tears everything down again:
    created on the server named by DATABASE_URL (or BDD_DATABASE_URL);
 2. `migrate`, `createcachetable`, `collectstatic` and an admin user;
 3. a local SMTP catcher (bdd/mailcatcher.py) with an HTTP API;
-4. the web app under gunicorn with DJANGO_DEBUG=0, sending email over SMTP
-   to the catcher, and the background worker in queue mode;
+4. the web app under gunicorn (on Windows, where gunicorn cannot run, under
+   waitress) with DJANGO_DEBUG=0, sending email over SMTP to the catcher,
+   and the background worker in queue mode;
 5. a second gunicorn on the same database whose reports expire after about
    26 seconds (REPORT_EXPIRY_DAYS=0.0003), for the @short_expiry scenarios;
 6. behave, with the addresses of all of the above in its environment.
@@ -45,6 +46,7 @@ BDD = ROOT / "bdd"
 ARTIFACTS = BDD / "artifacts"
 LOGS = ARTIFACTS / "logs"
 PYTHON = sys.executable
+WINDOWS = os.name == "nt"
 
 # Settings for the instance under test. Limits are small so the limit
 # scenarios stay quick; the notification interval is short so grouped
@@ -149,12 +151,43 @@ def manage(env: dict, *args: str) -> None:
 
 def start(name: str, cmd: list[str], env: dict) -> subprocess.Popen:
     out = open(LOGS / f"{name}.log", "w")  # noqa: SIM115 (closed with the process)
-    return subprocess.Popen(
-        cmd, cwd=ROOT, env=env, stdout=out, stderr=subprocess.STDOUT, start_new_session=True
+    # Each process leads its own group, so stop() can end it with its children.
+    group = (
+        {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
+        if WINDOWS
+        else {"start_new_session": True}
     )
+    return subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=out, stderr=subprocess.STDOUT, **group)
+
+
+def web_server(port: int) -> list[str]:
+    bind = f"127.0.0.1:{port}"
+    if WINDOWS:  # gunicorn needs fork(); waitress is a WSGI server that runs here
+        return [
+            PYTHON,
+            "-m",
+            "waitress",
+            f"--listen={bind}",
+            "--threads=8",
+            "core.wsgi:application",
+        ]
+    return [PYTHON, "-m", "gunicorn", "core.wsgi:application", "--workers", "2", "--bind", bind]
+
+
+def stop_windows(procs: list) -> None:
+    for _name, proc in procs:
+        if proc.poll() is None:
+            subprocess.run(
+                ["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True, check=False
+            )
+    for _name, proc in procs:
+        proc.wait(timeout=10)
 
 
 def stop(procs: list) -> None:
+    if WINDOWS:
+        stop_windows(procs)
+        return
     for _name, proc in procs:
         if proc.poll() is None:
             os.killpg(proc.pid, signal.SIGTERM)
@@ -223,7 +256,6 @@ def local(args: list[str]) -> int:
         "--noinput",
     )
 
-    gunicorn = [PYTHON, "-m", "gunicorn", "core.wsgi:application", "--workers", "2"]
     procs = []
     try:
         procs.append(
@@ -243,16 +275,12 @@ def local(args: list[str]) -> int:
                 ),
             )
         )
-        procs.append(("web", start("web", [*gunicorn, "--bind", f"127.0.0.1:{web_port}"], app_env)))
+        procs.append(("web", start("web", web_server(web_port), app_env)))
         short_env = {**app_env, "REPORT_EXPIRY_DAYS": SHORT_EXPIRY_DAYS, "SITE_URL": short_url}
         procs.append(
             (
                 "web-short-expiry",
-                start(
-                    "web-short-expiry",
-                    [*gunicorn, "--bind", f"127.0.0.1:{short_port}"],
-                    short_env,
-                ),
+                start("web-short-expiry", web_server(short_port), short_env),
             )
         )
         procs.append(
