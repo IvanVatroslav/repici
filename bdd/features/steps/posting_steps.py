@@ -38,7 +38,7 @@ def step_complete_rest(context, who):
     kind = context.form_kind
     ui.set_when(p, "yesterday evening")
     ui.choose(p, "Mačka")
-    p.get_by_label("Riđa", exact=True).check()
+    ui.choose(p, "Riđa")
     ui.fill(p, ui.DESCRIPTION_LABEL[kind], ui.DEFAULT_DESCRIPTION[(kind, "cat")])
     ui.fill(p, "Tvoja e-mail adresa", someone.email)
     ui.set_consent(p, ui.PUBLISH_CONSENT, True)
@@ -167,6 +167,55 @@ def step_form_explains(context, text):
 @then('the form warns "{text:Q}" before it is sent')
 def step_form_warns(context, text):
     expect(page(context, "she").locator("#photo-count")).to_have_text(text)
+
+
+def _field(p, label: str):
+    """A single input by its label, or a group of choices by its legend.
+
+    Labels are matched by their start ("Datum" finds "Datum kad je zadnji put viđen").
+    """
+    pattern = re.compile(r"^\s*" + re.escape(label))
+    return p.get_by_label(pattern).or_(p.get_by_role("group", name=pattern))
+
+
+@then("{who:Person} sees the fields {labels}")
+def step_sees_fields(context, who, labels):
+    p = page(context, who)
+    hidden = [lbl for lbl in split_list(labels) if not _field(p, lbl).first.is_visible()]
+    assert not hidden, f"These fields should be visible: {hidden}"
+
+
+@then("{who:Person} does not see the fields {labels}")
+def step_not_sees_fields(context, who, labels):
+    p = page(context, who)
+    shown = [lbl for lbl in split_list(labels) if _field(p, lbl).first.is_visible()]
+    assert not shown, f"These fields should be folded away: {shown}"
+
+
+@when('{who:Person} opens "{summary:Q}"')
+def step_open_details(context, who, summary):
+    p = page(context, who)
+    p.locator("summary", has_text=summary).click()
+
+
+@then("every required mark is on the same line as the end of its label")
+def step_req_inline(context):
+    p = page(context, "she")
+    # Compare where each "*" is drawn with the last line of the text before it.
+    stray = p.evaluate(
+        """() => [...document.querySelectorAll('.req')].filter(el => {
+            const host = el.parentElement;
+            const range = document.createRange();
+            range.setStart(host, 0);
+            range.setEndBefore(el);
+            const rects = [...range.getClientRects()].filter(r => r.width > 0);
+            if (!rects.length) return true;
+            const last = rects[rects.length - 1];
+            const star = el.getBoundingClientRect();
+            return Math.abs(star.top - last.top) > last.height / 2;
+        }).map(el => el.parentElement.innerText.trim())"""
+    )
+    assert not stray, f"The required mark is on its own line for: {stray}"
 
 
 def _marked_labels(p) -> list[str]:

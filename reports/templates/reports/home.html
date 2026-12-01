@@ -2,7 +2,6 @@
 {% block content %}
 <section class="hero">
   <h1>{% translate "What happened?" %}</h1>
-  <p class="lead">{% translate "Free and without an account. Your email and the exact place are never shown publicly." %}</p>
   <ul class="entry-choices">
     <li><a class="entry entry-lost" href="{% url 'reports:create' 'nestao' %}">
       <strong>{% translate "My pet is missing" %}</strong>
@@ -14,12 +13,15 @@
       <strong>{% translate "I saw an animal" %}</strong>
       <span>{% translate "You saw an animal that might be lost. One photo, the place and the time are enough." %}</span></a></li>
   </ul>
+  <p class="hero-note">{% translate "Free and without an account. Your email and the exact place are never shown publicly." %}</p>
 </section>
-<section>
-  <h2>{% translate "Latest reports" %}</h2>
+<section class="recent">
+  <div class="section-head">
+    <h2>{% translate "Latest reports" %}</h2>
+    {% if recent %}<a href="{% url 'reports:list' %}">{% translate "See all reports" %}</a>{% endif %}
+  </div>
   {% if recent %}
     <div class="cards">{% for r in recent %}{% include "reports/_card.html" %}{% endfor %}</div>
-    <p><a class="button button-secondary" href="{% url 'reports:list' %}">{% translate "See all reports" %}</a></p>
   {% else %}
     <p class="empty">{% translate "There are no active reports yet." %}</p>
   {% endif %}

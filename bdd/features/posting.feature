@@ -43,7 +43,7 @@ Feature: Posting a report
 
     Examples:
       | kind    | missing                                                                  | optional                                                      |
-      | lost    | Životinja, Boje, Opis, Datum, Vrijeme, Tvoja e-mail adresa, Ljudi mi se smiju javiti | Ime životinje, Broj čipa, Tajni znak, Telefon, Kvart ili ulica |
+      | lost    | Životinja, Boje, Datum, Vrijeme, Tvoja e-mail adresa, Ljudi mi se smiju javiti       | Opis, Ime životinje, Broj čipa, Tajni znak, Telefon, Kvart ili ulica |
       | found   | Životinja, Boje, Datum, Vrijeme, Tvoja e-mail adresa, Ljudi mi se smiju javiti       | Opis, Broj čipa, Telefon, Kvart ili ulica                     |
       | spotted | Životinja, Datum, Vrijeme, Tvoja e-mail adresa                                       | Boje, Kratka napomena, Telefon, Ljudi mi se smiju javiti      |
 
@@ -76,6 +76,43 @@ Feature: Posting a report
     When Ana opens the form for a lost report
     Then the form explains "Obavezno za oglase o nestalim i pronađenim životinjama"
     And the form explains "tvoja adresa e-pošte i broj telefona nikad se nikome ne prikazuju"
+
+  Scenario Outline: The <kind> form asks for the essentials first and folds away the rest
+    When Ana opens the form for a <kind> report
+    Then she sees the fields <shown>
+    And she does not see the fields <folded>
+    When she opens "Dodaj više detalja"
+    Then she sees the fields <folded>
+
+    Examples:
+      | kind    | shown                                                       | folded                                                                         |
+      | lost    | Životinja, Boje, Datum, Vrijeme, Tvoja e-mail adresa        | Ime životinje, Opis, Spol, Veličina, Ogrlica, Broj čipa, Tajni znak, Telefon   |
+      | found   | Životinja, Boje, Datum, Vrijeme, Tvoja e-mail adresa        | Opis, Spol, Veličina, Ogrlica, Broj čipa, Telefon                              |
+      | spotted | Životinja, Datum, Vrijeme, Tvoja e-mail adresa              | Boje, Ogrlica, Kratka napomena, Telefon                                        |
+
+  Scenario: Every required mark sits on the same line as its label
+    When Ana opens the form for a lost report
+    Then every required mark is on the same line as the end of its label
+    When she publishes the report
+    Then every required mark is on the same line as the end of its label
+
+  Scenario: A lost report with only the essentials, and a page without blanks
+    Given Ana opens the form for a lost report
+    When she adds the photo "ginger-cat.jpg"
+    And she enters the coordinates of Trešnjevka
+    And she sets the time to yesterday evening
+    And she chooses "Mačka"
+    And she chooses "Riđa"
+    And she enters her email address
+    And she agrees that the report is published
+    And she agrees to be contacted through the site
+    And she publishes the report
+    Then she sees the public page of her report marked "Nestao"
+    And the report page shows "Riđa"
+    And she does not see "Ne znam"
+    And she does not see "Spol"
+    And she does not see "Veličina"
+    And she does not see "Ogrlica"
 
   Scenario: At most 6 photos
     Given Ana has filled in a complete lost report

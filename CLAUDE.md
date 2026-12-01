@@ -69,22 +69,37 @@ a report without an account, photo upload rules including HEIC, browsing with
 filters and a map, contact through the site with scam safeguards, moderation
 in the Django admin, expiry and data retention.
 
+The design pass is done (see "Design" below). It has been checked only in
+headless Chrome at phone size through `make bdd-tour`, never on a real phone.
+
 Known problems, most important first:
 
-1. **The interface is unstyled scaffolding.** It works on a phone but has had
-   no design work. It needs a real design pass before anyone sees it.
-2. The lost-pet form is about five screens long on a phone. Cut it to photos,
-   place, time and email, and put the rest behind "add more details".
-3. The "required" star renders on its own line under several labels.
-4. The report page lists every unknown field as "Ne znam". Hide those rows.
-5. Anyone who knows a finder's email can add a message to that finder's
+1. Anyone who knows a finder's email can add a message to that finder's
    conversation through the public contact form. The message is labelled, but
    it is a hole.
-6. A finder who loses the first email and clears their browser cannot get
+2. A finder who loses the first email and clears their browser cannot get
    back into a conversation until the owner replies.
-7. The Dockerfile, `docker-compose.yml` and the CI workflow have never been
+3. The Dockerfile, `docker-compose.yml` and the CI workflow have never been
    run.
-8. The privacy page is a draft and needs a legal read.
-9. No LICENSE file has been chosen yet.
+4. The privacy page is a draft and needs a legal read.
+5. No LICENSE file has been chosen yet.
 
 What comes next is in `docs/NEXT.md`.
+
+## Design
+
+A lost-pet notice on a Zagreb lamp post: the report type ("Nestao",
+"Pronađen", "Viđen") is the loudest thing on each page, in heavy condensed
+Bricolage Grotesque in its signal colour (red, green, amber). Everything else
+is quiet: Atkinson Hyperlegible Next for text, cool grey paper, tram blue for
+actions and the header. Both fonts are SIL OFL and self-hosted in
+`static/fonts/`. All styles are in `static/css/site.css`; the comment at its
+top explains the idea. Keep one loud thing per page.
+
+The posting form shows only the required fields; every optional field and
+the phone are behind "Dodaj više detalja". The report page leaves out any
+field the poster did not know.
+
+Known small things: the native file picker and date field show the browser's
+own language (English in the headless test browser, Croatian on a Croatian
+phone), and Atkinson's zero is slashed by design.

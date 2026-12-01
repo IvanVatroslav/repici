@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: repici\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 20:51+0100\n"
+"POT-Creation-Date: 2026-12-01 11:55+0100\n"
 "PO-Revision-Date: 2026-11-30 20:51+0100\n"
 "Last-Translator: Repići maintainers\n"
 "Language-Team: Croatian\n"
@@ -11,68 +11,90 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
+"Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
 
+#: messaging/admin.py:19
 msgid "Email"
 msgstr "E-pošta"
 
+#: messaging/admin.py:23
 msgid "Verified"
 msgstr "Potvrđena"
 
+#: messaging/admin.py:89 messaging/templates/messaging/thread.html:33
+#: reports/templates/reports/manage.html:34
 msgid "Messages"
 msgstr "Poruke"
 
+#: messaging/admin.py:93
 msgid "Close selected conversations"
 msgstr "Zatvori odabrane razgovore"
 
+#: messaging/admin.py:97
 msgid "Conversations closed."
 msgstr "Razgovori su zatvoreni."
 
+#: messaging/admin.py:99
 msgid "Block the sender and close the conversation"
 msgstr "Blokiraj pošiljatelja i zatvori razgovor"
 
+#: messaging/admin.py:103
 msgid "Senders blocked and conversations closed."
 msgstr "Pošiljatelji su blokirani, a razgovori zatvoreni."
 
+#: messaging/admin.py:105
 msgid "Clear the reported flag"
 msgstr "Ukloni oznaku prijave"
 
+#: messaging/admin.py:132
 msgid "Message"
 msgstr "Poruka"
 
+#: messaging/admin.py:139
 msgid "Email address"
 msgstr "Adresa e-pošte"
 
+#: messaging/admin.py:141
 msgid "Only a hash of the normalised address is stored."
 msgstr "Sprema se samo sažetak (hash) normalizirane adrese."
 
+#: messaging/admin.py:151
 msgid "Enter the address to block."
 msgstr "Upiši adresu koju želiš blokirati."
 
+#: messaging/admin.py:155
 msgid "This address is already blocked."
 msgstr "Ta je adresa već blokirana."
 
+#: messaging/admin.py:173
 msgid "Hash"
 msgstr "Sažetak (hash)"
 
+#: messaging/forms.py:10
 msgid ""
 "Please remove the link or bank account number from your message. To protect "
 "people from scams, messages cannot contain links or account numbers (IBAN). "
 "You can write a phone number if you want to arrange a meeting."
 msgstr ""
-"Makni poveznicu ili broj bankovnog računa iz poruke. Da bismo ljude zaštitili"
-" od prijevara, poruke ne smiju sadržavati poveznice (linkove) ni brojeve "
-"računa (IBAN). Ako želiš dogovoriti susret, slobodno napiši broj telefona."
+"Makni poveznicu ili broj bankovnog računa iz poruke. Da bismo ljude "
+"zaštitili od prijevara, poruke ne smiju sadržavati poveznice (linkove) ni "
+"brojeve računa (IBAN). Ako želiš dogovoriti susret, slobodno napiši broj "
+"telefona."
 
+#: messaging/forms.py:19
 msgid "Write a message."
 msgstr "Napiši poruku."
 
+#: messaging/forms.py:36
 msgid "Your message"
 msgstr "Tvoja poruka"
 
+#: messaging/forms.py:38 reports/forms.py:329 reports/forms.py:417
 msgid "Your email"
 msgstr "Tvoja e-mail adresa"
 
+#: messaging/forms.py:40
 msgid ""
 "Required. We email you a private link to the conversation, where the replies "
 "appear. The other person never sees your address."
@@ -80,79 +102,103 @@ msgstr ""
 "Obavezno. E-poštom ti šaljemo privatnu poveznicu na razgovor, gdje će se "
 "pojaviti odgovori. Druga osoba nikad ne vidi tvoju adresu."
 
+#: messaging/forms.py:46
 msgid "Your first name (optional)"
 msgstr "Tvoje ime (nije obavezno)"
 
+#: messaging/forms.py:51
 msgid "Use just a first name, without numbers or addresses."
 msgstr "Upiši samo ime, bez brojeva i adresa."
 
+#: messaging/forms.py:58
 msgid ""
-"I agree that my message and email address are stored to pass messages between"
-" me and the person who posted the report."
+"I agree that my message and email address are stored to pass messages "
+"between me and the person who posted the report."
 msgstr ""
 "Slažem se da se moja poruka i adresa e-pošte spremaju kako bi se poruke "
 "prenosile između mene i osobe koja je objavila oglas."
 
+#: messaging/forms.py:61
 msgid "We can only pass on your message with your consent."
 msgstr "Tvoju poruku možemo proslijediti samo uz tvoj pristanak."
 
+#: messaging/forms.py:64 reports/forms.py:356 reports/forms.py:419
 msgid "Leave this field empty"
 msgstr "Ostavi ovo polje prazno"
 
+#: messaging/forms.py:71 reports/forms.py:370
 msgid "This form could not be sent."
 msgstr "Obrazac nije moguće poslati."
 
+#: messaging/forms.py:76
 msgid "Your reply"
 msgstr "Tvoj odgovor"
 
+#: messaging/forms.py:84
 msgid "What is wrong? (optional)"
 msgstr "Što nije u redu? (nije obavezno)"
 
+#: messaging/models.py:61 messaging/models.py:71
 msgid "Poster"
 msgstr "Objavitelj"
 
+#: messaging/models.py:62 messaging/models.py:72
 msgid "Sender"
 msgstr "Pošiljatelj"
 
+#: messaging/models.py:66
 msgid "Open"
 msgstr "Otvoren"
 
+#: messaging/models.py:67 reports/templates/reports/manage.html:56
 msgid "Closed"
 msgstr "Zatvoren"
 
+#: messaging/models.py:73
 msgid "Moderator"
 msgstr "Moderator"
 
+#: messaging/models.py:74
 msgid "System"
 msgstr "Sustav"
 
+#: messaging/models.py:95
 msgid "reported by a participant"
 msgstr "prijavio sudionik"
 
+#: messaging/models.py:99
 msgid "has risky messages"
 msgstr "ima rizične poruke"
 
+#: messaging/models.py:257
 msgid "blocked email address"
 msgstr "blokirana adresa e-pošte"
 
+#: messaging/models.py:258
 msgid "blocked email addresses"
 msgstr "blokirane adrese e-pošte"
 
+#: messaging/tasks.py:42 messaging/views.py:142
 msgid "You"
 msgstr "Ti"
 
+#: messaging/tasks.py:44 messaging/views.py:118
 msgid "The person who posted the report"
 msgstr "Osoba koja je objavila oglas"
 
+#: messaging/tasks.py:46 messaging/views.py:121 reports/views_owner.py:96
 msgid "The person who wrote to you"
 msgstr "Osoba koja ti je pisala"
 
+#: messaging/templates/messaging/_contact_block.html:2
 msgid "Have you seen this animal?"
 msgstr "Jesi li vidio ovu životinju?"
 
+#: messaging/templates/messaging/_contact_block.html:2
 msgid "Is this your animal, or do you know something?"
 msgstr "Je li ovo tvoja životinja ili znaš nešto o njoj?"
 
+#: messaging/templates/messaging/_contact_block.html:4
 msgid ""
 "This is your report. Messages people send you appear on your report's "
 "management page."
@@ -160,19 +206,22 @@ msgstr ""
 "Ovo je tvoj oglas. Poruke koje ti ljudi pošalju vidjet ćeš na stranici za "
 "upravljanje oglasom."
 
+#: messaging/templates/messaging/_contact_block.html:6
 msgid ""
 "This report is no longer active, so it cannot be contacted through the site."
 msgstr ""
 "Ovaj oglas više nije aktivan pa osobi koja ga je objavila ne možeš pisati "
 "preko stranice."
 
+#: messaging/templates/messaging/_contact_block.html:8
 msgid ""
-"The person who posted this report chose not to be contacted through the site."
-" Please share the report with people in the neighbourhood."
+"The person who posted this report chose not to be contacted through the "
+"site. Please share the report with people in the neighbourhood."
 msgstr ""
 "Osoba koja je objavila oglas ne želi da joj se piše preko stranice. Podijeli "
 "oglas s ljudima iz susjedstva."
 
+#: messaging/templates/messaging/_contact_block.html:10
 msgid ""
 "Write to the person who posted this report. Neither of you sees the other's "
 "email address or phone number unless you write it in a message."
@@ -180,28 +229,38 @@ msgstr ""
 "Piši osobi koja je objavila oglas. Nitko od vas ne vidi adresu e-pošte ni "
 "broj telefona onog drugog, osim ako ga sam ne napiše u poruci."
 
+#: messaging/templates/messaging/_contact_block.html:19
+#: reports/templates/reports/create.html:53
 msgid "What we store and for how long"
 msgstr "Što spremamo i koliko dugo"
 
+#: messaging/templates/messaging/_contact_block.html:26
 msgid "Send the message"
 msgstr "Pošalji poruku"
 
+#: messaging/templates/messaging/_safety_banner.html:2
 msgid "Stay safe"
 msgstr "Čuvaj se prijevara"
 
+#: messaging/templates/messaging/_safety_banner.html:4
+#: templates/emails/_safety.txt:2
 msgid ""
 "Never pay anyone to get your pet back, not even for transport, food or a vet."
 msgstr ""
 "Nikad nikome ne plaćaj da ti vrati ljubimca, pa ni za prijevoz, hranu ili "
 "veterinara."
 
+#: messaging/templates/messaging/_safety_banner.html:5
+#: templates/emails/_safety.txt:3
 msgid ""
 "Never pass on a code you received by SMS, whoever asks and whatever the "
 "reason. Scammers use it to take over your accounts."
 msgstr ""
-"Nikad nikome ne šalji kod koji si dobio SMS-om, bez obzira na to tko ga traži"
-" i zašto. Prevaranti njime preuzimaju tvoje račune."
+"Nikad nikome ne šalji kod koji si dobio SMS-om, bez obzira na to tko ga "
+"traži i zašto. Prevaranti njime preuzimaju tvoje račune."
 
+#: messaging/templates/messaging/_safety_banner.html:6
+#: templates/emails/_safety.txt:4
 msgid ""
 "Ask for a fresh photo of the animal, taken today, for example next to an "
 "object you name. Meet in a public place."
@@ -209,19 +268,27 @@ msgstr ""
 "Zatraži novu fotografiju životinje snimljenu danas, na primjer pokraj "
 "predmeta koji ti odabereš. Nađite se na javnom mjestu."
 
+#: messaging/templates/messaging/contact.html:2
+#: messaging/templates/messaging/contact.html:4
 msgid "Contact the poster"
 msgstr "Piši osobi koja je objavila oglas"
 
+#: messaging/templates/messaging/contact.html:6
+#: reports/templates/reports/create.html:11
 msgid "Please check the fields marked below."
 msgstr "Provjeri označena polja ispod."
 
+#: messaging/templates/messaging/contact_sent.html:2
+#: messaging/templates/messaging/contact_sent.html:4
 msgid "Message sent"
 msgstr "Poruka je poslana"
 
+#: messaging/templates/messaging/contact_sent.html:5
 msgid ""
 "Thank you! Your message was passed on to the person who posted the report."
 msgstr "Hvala! Tvoju smo poruku proslijedili osobi koja je objavila oglas."
 
+#: messaging/templates/messaging/contact_sent.html:6
 msgid ""
 "The first time you write about a report, we email you a private link to the "
 "conversation. Replies appear there, so please open that email (check your "
@@ -233,24 +300,30 @@ msgstr ""
 "mapu za neželjenu poštu). Ako opet pišeš s istom adresom, poruka se dodaje u "
 "isti razgovor."
 
+#: messaging/templates/messaging/contact_sent.html:8
 msgid "Back to the reports"
 msgstr "Natrag na oglase"
 
+#: messaging/templates/messaging/no_access.html:2
+#: reports/templates/reports/no_access.html:2
 msgid "No access"
 msgstr "Nema pristupa"
 
+#: messaging/templates/messaging/no_access.html:4
 msgid "We could not open this conversation"
 msgstr "Ne možemo otvoriti ovaj razgovor"
 
+#: messaging/templates/messaging/no_access.html:5
 msgid ""
-"Open the link from the most recent email we sent you about this conversation."
-" Each new email replaces the link in the earlier ones, but a browser where "
-"you already opened a link keeps working."
+"Open the link from the most recent email we sent you about this "
+"conversation. Each new email replaces the link in the earlier ones, but a "
+"browser where you already opened a link keeps working."
 msgstr ""
 "Otvori poveznicu iz najnovije poruke koju smo ti poslali o ovom razgovoru. "
 "Svaka nova poruka zamjenjuje poveznicu iz prethodnih, ali preglednik u kojem "
 "si već otvorio poveznicu i dalje radi."
 
+#: messaging/templates/messaging/no_access.html:6
 msgid ""
 "If you posted the report, you can also open your conversations from the "
 "report's management page."
@@ -258,12 +331,19 @@ msgstr ""
 "Ako si ti objavio oglas, razgovore možeš otvoriti i na stranici za "
 "upravljanje oglasom."
 
+#: messaging/templates/messaging/no_access.html:7
+#: reports/templates/reports/link_request.html:2
+#: reports/templates/reports/link_request.html:4
+#: reports/templates/reports/privacy.html:23 templates/base.html:40
 msgid "Manage or delete my report"
 msgstr "Uredi ili obriši moj oglas"
 
+#: messaging/templates/messaging/rate_limited.html:2
+#: messaging/templates/messaging/rate_limited.html:4
 msgid "Too many messages"
 msgstr "Previše poruka"
 
+#: messaging/templates/messaging/rate_limited.html:5
 msgid ""
 "To protect people from spam, only a few new conversations can be started per "
 "day from one connection or one email address. Please try again tomorrow."
@@ -272,57 +352,74 @@ msgstr ""
 "e-pošte dnevno se može započeti samo nekoliko novih razgovora. Pokušaj "
 "ponovno sutra."
 
+#: messaging/templates/messaging/thread.html:2
+#: messaging/templates/messaging/thread.html:5
 msgid "Conversation"
 msgstr "Razgovor"
 
+#: messaging/templates/messaging/thread.html:7
 msgid "See the report"
 msgstr "Pogledaj oglas"
 
+#: messaging/templates/messaging/thread.html:9
 msgid "The report was deleted, so this conversation is closed."
 msgstr "Oglas je obrisan pa je ovaj razgovor zatvoren."
 
+#: messaging/templates/messaging/thread.html:16
 msgid "Check that they really have your pet"
 msgstr "Provjeri ima li ta osoba stvarno tvog ljubimca"
 
+#: messaging/templates/messaging/thread.html:17
 msgid ""
 "Your report has a secret mark. Ask the other person to describe that detail "
 "before you meet or tell them anything else. Do not reveal it yourself, not "
 "even as a hint."
 msgstr ""
-"Tvoj oglas ima tajni znak. Prije nego što se nađete ili kažeš bilo što drugo,"
-" zamoli tu osobu da opiše taj detalj. Nemoj ga sam otkriti, ni kao natuknicu."
+"Tvoj oglas ima tajni znak. Prije nego što se nađete ili kažeš bilo što "
+"drugo, zamoli tu osobu da opiše taj detalj. Nemoj ga sam otkriti, ni kao "
+"natuknicu."
 
+#: messaging/templates/messaging/thread.html:18
 msgid "Your secret mark (only you can see this):"
 msgstr "Tvoj tajni znak (vidiš ga samo ti):"
 
+#: messaging/templates/messaging/thread.html:23
 msgid ""
 "You will not get an email about new messages until you confirm your email "
-"address. To confirm it, open the private link from the email we sent you when"
-" you posted the report."
+"address. To confirm it, open the private link from the email we sent you "
+"when you posted the report."
 msgstr ""
-"Dok ne potvrdiš svoju adresu e-pošte, nećeš dobiti e-poruku o novim porukama."
-" Potvrdit ćeš je kad otvoriš privatnu poveznicu iz poruke koju smo ti poslali"
-" kad si objavio oglas."
+"Dok ne potvrdiš svoju adresu e-pošte, nećeš dobiti e-poruku o novim "
+"porukama. Potvrdit ćeš je kad otvoriš privatnu poveznicu iz poruke koju smo "
+"ti poslali kad si objavio oglas."
 
+#: messaging/templates/messaging/thread.html:23
+#: reports/templates/reports/manage.html:37
+#: reports/templates/reports/no_access.html:7
 msgid "Send me a new link"
 msgstr "Pošalji mi novu poveznicu"
 
+#: messaging/templates/messaging/thread.html:28
 msgid "This person has confirmed their email address."
 msgstr "Ta je osoba potvrdila svoju adresu e-pošte."
 
+#: messaging/templates/messaging/thread.html:28
 msgid "This person has not confirmed their email address yet."
 msgstr "Ta osoba još nije potvrdila svoju adresu e-pošte."
 
+#: messaging/templates/messaging/thread.html:30
 msgid ""
 "Email addresses are never shown here. Phone numbers appear only if someone "
 "writes theirs in a message."
 msgstr ""
-"Adrese e-pošte ovdje se nikad ne prikazuju. Broj telefona vidi se samo ako ga"
-" netko sam napiše u poruci."
+"Adrese e-pošte ovdje se nikad ne prikazuju. Broj telefona vidi se samo ako "
+"ga netko sam napiše u poruci."
 
+#: messaging/templates/messaging/thread.html:38
 msgid "Be careful with this message."
 msgstr "Oprezno s ovom porukom."
 
+#: messaging/templates/messaging/thread.html:39
 msgid ""
 "It mentions money, payment or gift cards. Never pay anyone to get your pet "
 "back, not even for transport, food or a vet."
@@ -330,13 +427,15 @@ msgstr ""
 "Spominje novac, plaćanje ili poklon-kartice. Nikad nikome ne plaćaj da ti "
 "vrati ljubimca, pa ni za prijevoz, hranu ili veterinara."
 
+#: messaging/templates/messaging/thread.html:40
 msgid ""
 "It mentions a code. Never pass on a code you received by SMS: that is how "
 "scammers take over accounts."
 msgstr ""
-"Spominje kod. Nikad nikome ne šalji kod koji si dobio SMS-om: tako prevaranti"
-" preuzimaju račune."
+"Spominje kod. Nikad nikome ne šalji kod koji si dobio SMS-om: tako "
+"prevaranti preuzimaju račune."
 
+#: messaging/templates/messaging/thread.html:45
 msgid ""
 "Sent from the report page's contact form with the same email address, not "
 "from this private page."
@@ -344,34 +443,45 @@ msgstr ""
 "Poslano obrascem na stranici oglasa s istom adresom e-pošte, a ne s ove "
 "privatne stranice."
 
+#: messaging/templates/messaging/thread.html:48
+#: reports/templates/reports/manage.html:64
 msgid "No messages yet."
 msgstr "Još nema poruka."
 
+#: messaging/templates/messaging/thread.html:56
 msgid "Send"
 msgstr "Pošalji"
 
+#: messaging/templates/messaging/thread.html:59
 msgid "A moderator closed this conversation. No new messages can be sent."
 msgstr ""
 "Moderator je zatvorio ovaj razgovor. Nove poruke više se ne mogu slati."
 
+#: messaging/templates/messaging/thread.html:59 messaging/views.py:227
 msgid "This conversation is closed. No new messages can be sent."
 msgstr "Ovaj je razgovor zatvoren. Nove poruke više se ne mogu slati."
 
+#: messaging/templates/messaging/thread.html:65
 msgid "My pet is home: mark the report as resolved"
 msgstr "Moj je ljubimac doma: označi oglas kao riješen"
 
+#: messaging/templates/messaging/thread.html:65
 msgid "Mark the report as resolved"
 msgstr "Označi oglas kao riješen"
 
+#: messaging/templates/messaging/thread.html:70
 msgid "Close this conversation"
 msgstr "Zatvori ovaj razgovor"
 
+#: messaging/templates/messaging/thread.html:75
 msgid "You reported this conversation. A moderator will look at it."
 msgstr "Prijavio si ovaj razgovor. Moderator će ga pregledati."
 
+#: messaging/templates/messaging/thread.html:78
 msgid "Report this conversation"
 msgstr "Prijavi ovaj razgovor"
 
+#: messaging/templates/messaging/thread.html:81
 msgid ""
 "A moderator will read the conversation. If someone asks you for money or a "
 "code, report it."
@@ -379,59 +489,79 @@ msgstr ""
 "Moderator će pročitati razgovor. Ako netko od tebe traži novac ili kod, "
 "prijavi to."
 
+#: messaging/templates/messaging/thread.html:82
 msgid "Report to a moderator"
 msgstr "Prijavi moderatoru"
 
+#: messaging/views.py:31
 msgid "Your message could not be sent."
 msgstr "Tvoju poruku nije moguće poslati."
 
+#: messaging/views.py:230
 msgid "Too many messages in a short time. Please wait a while and try again."
 msgstr "Previše poruka u kratkom vremenu. Pričekaj malo pa pokušaj ponovno."
 
+#: messaging/views.py:238
 msgid "Message sent."
 msgstr "Poruka je poslana."
 
+#: messaging/views.py:244
 msgid "The conversation is closed. No new messages can be sent."
 msgstr "Razgovor je zatvoren. Nove poruke više se ne mogu slati."
 
+#: messaging/views.py:250
 msgid "Thank you. A moderator will look at this conversation."
 msgstr "Hvala. Moderator će pregledati ovaj razgovor."
 
+#: messaging/views.py:257 reports/views_owner.py:238
 msgid "Marked as resolved. We are glad! Thank you for letting us know."
 msgstr "Označeno kao riješeno. Drago nam je! Hvala što si javio/la."
 
+#: reports/admin.py:28 reports/admin.py:75
 msgid "Photo"
 msgstr "Fotografija"
 
+#: reports/admin.py:80
 msgid "Hide selected reports (moderation)"
 msgstr "Sakrij odabrane oglase (moderacija)"
 
+#: reports/admin.py:83
 #, python-format
 msgid "%(n)d report(s) hidden."
 msgstr "Sakriveno oglasa: %(n)d."
 
+#: reports/admin.py:85
 msgid "Make selected hidden reports active again"
 msgstr "Ponovno aktiviraj odabrane sakrivene oglase"
 
+#: reports/admin.py:88
 #, python-format
 msgid "%(n)d report(s) restored."
 msgstr "Vraćeno oglasa: %(n)d."
 
+#: reports/admin.py:90
 msgid "Mark selected reports as resolved"
 msgstr "Označi odabrane oglase kao riješene"
 
+#: reports/forms.py:24 reports/models.py:60 reports/models.py:77
+#: reports/models.py:92 reports/models.py:99
+#: reports/templatetags/report_tags.py:13
 msgid "Don't know"
 msgstr "Ne znam"
 
+#: reports/forms.py:24 reports/templatetags/report_tags.py:10
 msgid "Yes"
 msgstr "Da"
 
+#: reports/forms.py:24 reports/templatetags/report_tags.py:12
 msgid "No"
 msgstr "Ne"
 
+#: reports/forms.py:93
 msgid "Add at least one photo."
 msgstr "Dodaj barem jednu fotografiju."
 
+#: reports/forms.py:97
 #, python-format
 msgid "You can add at most %(n)d photo."
 msgid_plural "You can add at most %(n)d photos."
@@ -439,59 +569,77 @@ msgstr[0] "Možeš dodati najviše %(n)d fotografiju."
 msgstr[1] "Možeš dodati najviše %(n)d fotografije."
 msgstr[2] "Možeš dodati najviše %(n)d fotografija."
 
+#: reports/forms.py:137 reports/templates/reports/detail.html:37
 msgid "Colours"
 msgstr "Boje"
 
+#: reports/forms.py:143 reports/templates/reports/detail.html:42
 msgid "Collar"
 msgstr "Ogrlica"
 
+#: reports/forms.py:150
 msgid "Date"
 msgstr "Datum"
 
+#: reports/forms.py:153
 msgid "Time (approximate is fine)"
 msgstr "Vrijeme (može i otprilike)"
 
+#: reports/forms.py:157
 msgid "Latitude"
 msgstr "Geografska širina"
 
+#: reports/forms.py:164
 msgid "Longitude"
 msgstr "Geografska dužina"
 
+#: reports/forms.py:175 reports/forms.py:427
 msgid "Animal"
 msgstr "Životinja"
 
+#: reports/forms.py:176
 msgid "Name of the animal"
 msgstr "Ime životinje"
 
+#: reports/forms.py:177 reports/templates/reports/detail.html:48
 msgid "Description"
 msgstr "Opis"
 
+#: reports/forms.py:178 reports/templates/reports/detail.html:39
 msgid "Sex"
 msgstr "Spol"
 
+#: reports/forms.py:179 reports/templates/reports/detail.html:38
 msgid "Coat pattern"
 msgstr "Uzorak krzna"
 
+#: reports/forms.py:180 reports/templates/reports/detail.html:40
 msgid "Size"
 msgstr "Veličina"
 
+#: reports/forms.py:181 reports/templates/reports/detail.html:41
 msgid "Age"
 msgstr "Dob"
 
+#: reports/forms.py:182
 msgid "Microchip number"
 msgstr "Broj čipa"
 
+#: reports/forms.py:183
 msgid "Secret mark"
 msgstr "Tajni znak"
 
+#: reports/forms.py:184
 msgid "Neighbourhood or street"
 msgstr "Kvart ili ulica"
 
+#: reports/forms.py:187
 msgid "Optional. Never shown publicly; used only to match reports."
 msgstr ""
 "Nije obavezno. Nikad se ne prikazuje javno; koristi se samo za povezivanje "
 "oglasa."
 
+#: reports/forms.py:189
 msgid ""
 "A detail only you know (a scar, a spot, a habit). Never shown publicly. It "
 "will help you check that a finder really has your pet."
@@ -500,43 +648,75 @@ msgstr ""
 "javno. Pomoći će ti provjeriti ima li osoba koja se javi stvarno tvog "
 "ljubimca."
 
+#: reports/forms.py:192
 msgid "For example: Trešnjevka, near the Cvjetni market."
 msgstr "Na primjer: Trešnjevka, kod Cvjetnog placa."
 
+#: reports/forms.py:223
 msgid "Short note (optional)"
 msgstr "Kratka napomena (nije obavezno)"
 
+#: reports/forms.py:225
 msgid "Date last seen"
 msgstr "Datum kad je zadnji put viđen"
 
+#: reports/forms.py:227
 msgid "Date found"
 msgstr "Datum pronalaska"
 
+#: reports/forms.py:229
 msgid "Date seen"
 msgstr "Datum kad je viđen"
 
+#: reports/forms.py:232
 msgid "If a vet or shelter scanned the animal. Never shown publicly."
 msgstr ""
 "Ako je veterinar ili sklonište očitalo čip. Nikad se ne prikazuje javno."
 
+#: reports/forms.py:262
 msgid "A microchip number has 9 to 15 digits."
 msgstr "Broj čipa ima od 9 do 15 znamenki."
 
+#: reports/forms.py:276
 msgid "The date and time cannot be in the future."
 msgstr "Datum i vrijeme ne mogu biti u budućnosti."
 
+#: reports/forms.py:278
 msgid "The date cannot be more than a year ago."
 msgstr "Datum ne može biti stariji od godinu dana."
 
+#: reports/forms.py:291
 msgid "Please mark the place on the map."
 msgstr "Označi mjesto na karti."
 
+#: reports/forms.py:296
 msgid "The place on the map is outside the area this site covers."
 msgstr "Označeno mjesto je izvan područja koje ova stranica pokriva."
 
+#: reports/forms.py:313
+msgid ""
+"Required for lost and found reports. People write to you through the site; "
+"your email and phone number are never shown to anyone."
+msgstr ""
+"Obavezno za oglase o nestalim i pronađenim životinjama. Ljudi ti pišu preko "
+"stranice; tvoja adresa e-pošte i broj telefona nikad se nikome ne prikazuju."
+
+#: reports/forms.py:317
+msgid ""
+"Lost and found reports need this: being contacted is the point of the post. "
+"Your email and phone number are never shown; people write to you through the "
+"site."
+msgstr ""
+"Ovo je obavezno za oglase o nestalim i pronađenim životinjama: oglas postoji "
+"upravo zato da ti se ljudi mogu javiti. Tvoja adresa e-pošte i broj telefona "
+"nikad se ne prikazuju; ljudi ti pišu preko stranice."
+
+#: reports/forms.py:324 reports/templates/reports/create.html:17
+#: reports/templates/reports/edit.html:8
 msgid "Photos"
 msgstr "Fotografije"
 
+#: reports/forms.py:331
 msgid ""
 "Required. We send you a private link to edit or remove the report. Never "
 "shown publicly."
@@ -544,21 +724,27 @@ msgstr ""
 "Obavezno. Na nju ti šaljemo privatnu poveznicu za uređivanje ili brisanje "
 "oglasa. Nikad se ne prikazuje javno."
 
+#: reports/forms.py:337
 msgid "Phone (optional)"
 msgstr "Telefon (nije obavezno)"
 
+#: reports/forms.py:340
 msgid "Enter a valid phone number."
 msgstr "Upiši ispravan broj telefona."
 
+#: reports/forms.py:341
 msgid "Never shown publicly."
 msgstr "Nikad se ne prikazuje javno."
 
+#: reports/forms.py:345
 msgid "I agree that the report and photos are published on this site."
 msgstr "Slažem se da se oglas i fotografije objave na ovoj stranici."
 
+#: reports/forms.py:346
 msgid "We can only publish the report with your consent."
 msgstr "Oglas možemo objaviti samo uz tvoj pristanak."
 
+#: reports/forms.py:350
 msgid ""
 "People may contact me through this site about this report (your address is "
 "never shown)."
@@ -566,9 +752,11 @@ msgstr ""
 "Ljudi mi se smiju javiti preko ove stranice u vezi s ovim oglasom (tvoja "
 "adresa se nikad ne prikazuje)."
 
+#: reports/forms.py:394
 msgid "Add photos"
 msgstr "Dodaj fotografije"
 
+#: reports/forms.py:408
 #, python-format
 msgid ""
 "This report already has %(n)d photos, the most allowed. Remove one first."
@@ -576,37 +764,47 @@ msgstr ""
 "Oglas već ima %(n)d fotografija, koliko je najviše dopušteno. Prvo ukloni "
 "jednu."
 
+#: reports/forms.py:424
 msgid "Type"
 msgstr "Vrsta oglasa"
 
+#: reports/forms.py:424
 msgid "All types"
 msgstr "Sve vrste"
 
+#: reports/forms.py:427
 msgid "All animals"
 msgstr "Sve životinje"
 
+#: reports/forms.py:430 reports/templates/reports/_filters.html:26
 msgid "Show"
 msgstr "Prikaži"
 
+#: reports/forms.py:432
 msgid "Active only"
 msgstr "Samo aktivne"
 
+#: reports/forms.py:432
 msgid "Also resolved and expired"
 msgstr "I riješene i istekle"
 
+#: reports/forms.py:437
 msgid "Within"
 msgstr "Udaljenost do"
 
+#: reports/images.py:122
 #, python-format
 msgid "%(name)s is too large. The limit is %(mb)d MB per photo."
 msgstr ""
 "%(name)s je prevelika. Najveća dopuštena veličina je %(mb)d MB po "
 "fotografiji."
 
+#: reports/images.py:128
 #, python-format
 msgid "%(name)s is empty."
 msgstr "%(name)s je prazna datoteka."
 
+#: reports/images.py:131
 #, python-format
 msgid ""
 "%(name)s is not a photo we can read. Please use JPEG, PNG, WebP or HEIC."
@@ -614,282 +812,377 @@ msgstr ""
 "%(name)s nije fotografija koju možemo pročitati. Koristi JPEG, PNG, WebP ili "
 "HEIC."
 
+#: reports/images.py:153
 #, python-format
 msgid "%(name)s has too many pixels."
 msgstr "%(name)s ima previše piksela."
 
+#: reports/images.py:156
 #, python-format
 msgid "%(name)s is too small. Each side must be at least %(px)d pixels."
 msgstr "%(name)s je premala. Svaka stranica mora imati barem %(px)d piksela."
 
+#: reports/models.py:41
 msgid "Lost"
 msgstr "Nestao"
 
+#: reports/models.py:42 reports/templates/reports/detail.html:35
 msgid "Found"
 msgstr "Pronađen"
 
+#: reports/models.py:43
 msgid "Spotted"
 msgstr "Viđen"
 
+#: reports/models.py:47
 msgid "Cat"
 msgstr "Mačka"
 
+#: reports/models.py:48
 msgid "Dog"
 msgstr "Pas"
 
+#: reports/models.py:49
 msgid "Other animal"
 msgstr "Druga životinja"
 
+#: reports/models.py:53
 msgid "Active"
 msgstr "Aktivan"
 
+#: reports/models.py:54
 msgid "Resolved"
 msgstr "Riješen"
 
+#: reports/models.py:55 reports/templates/reports/manage.html:8
 msgid "Expired"
 msgstr "Istekao"
 
+#: reports/models.py:56
 msgid "Hidden"
 msgstr "Sakriven"
 
+#: reports/models.py:61
 msgid "Male"
 msgstr "Mužjak"
 
+#: reports/models.py:62
 msgid "Female"
 msgstr "Ženka"
 
+#: reports/models.py:66
 msgid "Black"
 msgstr "Crna"
 
+#: reports/models.py:67
 msgid "White"
 msgstr "Bijela"
 
+#: reports/models.py:68
 msgid "Grey"
 msgstr "Siva"
 
+#: reports/models.py:69
 msgid "Brown"
 msgstr "Smeđa"
 
+#: reports/models.py:70
 msgid "Ginger"
 msgstr "Riđa"
 
+#: reports/models.py:71
 msgid "Cream"
 msgstr "Krem"
 
+#: reports/models.py:72
 msgid "Golden / yellow"
 msgstr "Zlatna / žuta"
 
+#: reports/models.py:73
 msgid "Other colour"
 msgstr "Druga boja"
 
+#: reports/models.py:78
 msgid "Solid (one colour)"
 msgstr "Jednobojna"
 
+#: reports/models.py:79
 msgid "Tabby (stripes)"
 msgstr "Tigrasta (pruge)"
 
+#: reports/models.py:80
 msgid "Tortoiseshell"
 msgstr "Kornjačevina (crno-riđe mrlje)"
 
+#: reports/models.py:81
 msgid "Calico (three colours)"
 msgstr "Trobojna"
 
+#: reports/models.py:82
 msgid "Two colours"
 msgstr "Dvobojna"
 
+#: reports/models.py:83
 msgid "Tuxedo (black and white)"
 msgstr "Crno-bijela („smoking“)"
 
+#: reports/models.py:84
 msgid "Colourpoint (darker ears, face and tail)"
 msgstr "Sijamski uzorak (tamnije uši, njuška i rep)"
 
+#: reports/models.py:85
 msgctxt "coat pattern"
 msgid "Spotted"
 msgstr "Pjegava"
 
+#: reports/models.py:86
 msgid "Brindle"
 msgstr "Tigrasta (kod pasa)"
 
+#: reports/models.py:87
 msgid "Merle"
 msgstr "Merle (mramorna)"
 
+#: reports/models.py:88
 msgid "Other pattern"
 msgstr "Drugi uzorak"
 
+#: reports/models.py:93
 msgid "Small"
 msgstr "Mala"
 
+#: reports/models.py:94
 msgid "Medium"
 msgstr "Srednja"
 
+#: reports/models.py:95
 msgid "Large"
 msgstr "Velika"
 
+#: reports/models.py:100
 msgid "Kitten or puppy (under about 6 months)"
 msgstr "Mače ili štene (do otprilike 6 mjeseci)"
 
+#: reports/models.py:101
 msgid "Young (up to about 2 years)"
 msgstr "Mlada (do otprilike 2 godine)"
 
+#: reports/models.py:102
 msgid "Adult"
 msgstr "Odrasla"
 
+#: reports/models.py:103
 msgid "Senior (about 8 years and older)"
 msgstr "Starija (otprilike 8 godina i više)"
 
+#: reports/models.py:130
 msgid "report type"
 msgstr "vrsta oglasa"
 
+#: reports/models.py:131
 msgid "species"
 msgstr "životinja"
 
+#: reports/models.py:133
 msgid "status"
 msgstr "status"
 
+#: reports/models.py:136
 msgid "name or title"
 msgstr "ime ili naslov"
 
+#: reports/models.py:137
 msgid "description"
 msgstr "opis"
 
+#: reports/models.py:138
 msgid "sex"
 msgstr "spol"
 
+#: reports/models.py:141
 msgid "colours"
 msgstr "boje"
 
+#: reports/models.py:146
 msgid "coat pattern"
 msgstr "uzorak krzna"
 
+#: reports/models.py:148
 msgid "size"
 msgstr "veličina"
 
+#: reports/models.py:150
 msgid "age"
 msgstr "dob"
 
+#: reports/models.py:152
 msgid "collar"
 msgstr "ogrlica"
 
+#: reports/models.py:155
 msgid "microchip number"
 msgstr "broj čipa"
 
+#: reports/models.py:156
 msgid "secret mark"
 msgstr "tajni znak"
 
+#: reports/models.py:158
 msgid "date and time"
 msgstr "datum i vrijeme"
 
+#: reports/models.py:159
 msgid "exact location"
 msgstr "točna lokacija"
 
+#: reports/models.py:161
 msgid "public location"
 msgstr "javna lokacija"
 
+#: reports/models.py:163
 msgid "area"
 msgstr "područje"
 
+#: reports/models.py:206
 msgid "Only lost reports have a secret mark."
 msgstr "Tajni znak imaju samo oglasi o nestalim ljubimcima."
 
+#: reports/models.py:281
 msgid "Pending"
 msgstr "Na čekanju"
 
+#: reports/models.py:282
 msgid "Notified"
 msgstr "Obaviješten"
 
+#: reports/models.py:283
 msgid "Dismissed"
 msgstr "Odbačen"
 
+#: reports/models.py:284
 msgid "Confirmed"
 msgstr "Potvrđen"
 
+#: reports/templates/reports/_card.html:6
 #, python-format
 msgid "Photo: %(t)s – %(s)s"
 msgstr "Fotografija: %(t)s – %(s)s"
 
+#: reports/templates/reports/_filters.html:9
 msgid "Near a place"
 msgstr "U blizini mjesta"
 
+#: reports/templates/reports/_filters.html:17
 msgid "Near me"
 msgstr "U mojoj blizini"
 
+#: reports/templates/reports/_filters.html:20
 msgid "We could not get your location. Tap the small map instead."
 msgstr "Nismo uspjeli dohvatiti tvoju lokaciju. Dodirni malu kartu."
 
+#: reports/templates/reports/_filters.html:20
 msgid "Showing reports near the chosen place."
 msgstr "Prikazani su oglasi u blizini odabranog mjesta."
 
+#: reports/templates/reports/_filters.html:20
 msgid "Clear"
 msgstr "Poništi"
 
+#: reports/templates/reports/_filters.html:20
 msgid "Use your location, or tap the small map to choose a place."
 msgstr "Koristi svoju lokaciju ili dodirni malu kartu da odabereš mjesto."
 
+#: reports/templates/reports/_filters.html:22
 msgid "Choose a place on the map"
 msgstr "Odaberi mjesto na karti"
 
+#: reports/templates/reports/_filters.html:23
 msgid "Map for choosing a place to search near"
 msgstr "Karta za odabir mjesta oko kojeg se traži"
 
+#: reports/templates/reports/_location_picker.html:3
 msgid ""
 "Tap the map to drop a pin where it happened. You can drag the pin. Only an "
 "approximate area (about 150 m) is shown publicly."
 msgstr ""
-"Dodirni kartu da označiš mjesto. Oznaku možeš povući. Javno se prikazuje samo"
-" približno područje (oko 150 m)."
+"Dodirni kartu da označiš mjesto. Oznaku možeš povući. Javno se prikazuje "
+"samo približno područje (oko 150 m)."
 
+#: reports/templates/reports/_location_picker.html:4
 msgid "Map for choosing the place"
 msgstr "Karta za odabir mjesta"
 
+#: reports/templates/reports/_location_picker.html:5
 msgid ""
 "The pin was placed from the photo location. Check it and move it if needed."
 msgstr ""
 "Oznaka je postavljena prema lokaciji iz fotografije. Provjeri je i pomakni "
 "ako treba."
 
+#: reports/templates/reports/_location_picker.html:6
 msgid "We could not get your location. Tap the map instead."
 msgstr "Nismo uspjeli dohvatiti tvoju lokaciju. Dodirni kartu."
 
+#: reports/templates/reports/_location_picker.html:6
 msgid "Use my current location"
 msgstr "Koristi moju trenutačnu lokaciju"
 
+#: reports/templates/reports/_location_picker.html:8
 msgid "Enter coordinates by hand"
 msgstr "Upiši koordinate ručno"
 
+#: reports/templates/reports/create.html:2
+#: reports/templates/reports/create.html:5
 msgid "Report a missing pet"
 msgstr "Prijavi nestalog ljubimca"
 
+#: reports/templates/reports/create.html:2
+#: reports/templates/reports/create.html:5
 msgid "Report a found animal"
 msgstr "Prijavi pronađenu životinju"
 
+#: reports/templates/reports/create.html:2
+#: reports/templates/reports/create.html:5
 msgid "Report a sighting"
 msgstr "Prijavi viđenu životinju"
 
-msgid "Fields marked with * are required."
-msgstr "Polja označena sa * su obavezna."
+#: reports/templates/reports/create.html:6
+msgid ""
+"Fields marked with * are required. Everything else is under “Add more "
+"details” at the end."
+msgstr ""
+"Polja sa * su obavezna. Sve ostalo je pod „Dodaj više detalja” na kraju."
 
+#: reports/templates/reports/create.html:19
 #, python-format
 msgid "Add 1 to %(max_photos)s photos"
 msgstr "Dodaj od 1 do %(max_photos)s fotografija"
 
+#: reports/templates/reports/create.html:20
+#: reports/templates/reports/edit.html:31
 #, python-format
 msgid ""
 "JPEG, PNG, WebP or HEIC (iPhone), up to %(max_mb)s MB each, at least "
-"%(min_side)s pixels on each side. Clear photos of the whole animal help most."
-" If you can, crop out people and house numbers."
+"%(min_side)s pixels on each side. Clear photos of the whole animal help "
+"most. If you can, crop out people and house numbers."
 msgstr ""
 "JPEG, PNG, WebP ili HEIC (iPhone), do %(max_mb)s MB po fotografiji, barem "
 "%(min_side)s piksela po stranici. Najviše pomažu jasne fotografije cijele "
 "životinje. Ako možeš, izreži ljude i kućne brojeve."
 
+#: reports/templates/reports/create.html:22
+#: reports/templates/reports/edit.html:33
 #, python-brace-format
 msgid "Photos selected: {n}"
 msgstr "Odabrano fotografija: {n}"
 
+#: reports/templates/reports/create.html:22
+#: reports/templates/reports/edit.html:33
 #, python-brace-format
 msgid "Too many photos. You can add at most {n}."
 msgstr "Previše fotografija. Možeš dodati najviše {n}."
 
+#: reports/templates/reports/create.html:25
 msgid ""
 "For your safety, photos are not kept when the form has errors. Please add "
 "them again."
@@ -897,27 +1190,62 @@ msgstr ""
 "Radi sigurnosti, fotografije se ne pamte kad obrazac ima greške. Dodaj ih "
 "ponovno."
 
+#: reports/templates/reports/create.html:30
+#: reports/templates/reports/edit.html:48
 msgid "Where"
 msgstr "Gdje"
 
+#: reports/templates/reports/create.html:36
+#: reports/templates/reports/edit.html:53
 msgid "When"
 msgstr "Kada"
 
+#: reports/templates/reports/create.html:44
+#: reports/templates/reports/edit.html:60
 msgid "About the animal"
 msgstr "O životinji"
 
+#: reports/templates/reports/create.html:49
 msgid "Your contact"
 msgstr "Tvoj kontakt"
 
+#: reports/templates/reports/create.html:69
+msgid "Add more details"
+msgstr "Dodaj više detalja"
+
+#: reports/templates/reports/create.html:70
+msgid ""
+"Name, description, sex, size, collar, microchip, secret mark, phone. "
+"Optional, but they help people recognise your pet."
+msgstr ""
+"Ime, opis, spol, veličina, ogrlica, čip, tajni znak, telefon. Nije obavezno, "
+"ali ljudima pomaže prepoznati tvog ljubimca."
+
+#: reports/templates/reports/create.html:70
+msgid ""
+"Description, sex, size, collar, microchip, phone. Optional, but they help "
+"the owner recognise the animal."
+msgstr ""
+"Opis, spol, veličina, ogrlica, čip, telefon. Nije obavezno, ali vlasniku "
+"pomaže prepoznati životinju."
+
+#: reports/templates/reports/create.html:70
+msgid "Colours, collar, a short note, phone. Optional."
+msgstr "Boje, ogrlica, kratka napomena, telefon. Nije obavezno."
+
+#: reports/templates/reports/create.html:78
 msgid "Publish the report"
 msgstr "Objavi oglas"
 
+#: reports/templates/reports/delete.html:2
 msgid "Delete the report"
 msgstr "Obriši oglas"
 
+#: reports/templates/reports/delete.html:4
 msgid "Delete the report and my data?"
 msgstr "Obrisati oglas i moje podatke?"
 
+#: reports/templates/reports/delete.html:5
 msgid ""
 "This permanently deletes the report, all its photos and your email and phone "
 "number. It cannot be undone."
@@ -925,6 +1253,7 @@ msgstr ""
 "Ovime trajno brišeš oglas, sve njegove fotografije te svoju e-mail adresu i "
 "broj telefona. To se ne može poništiti."
 
+#: reports/templates/reports/delete.html:6
 #, python-format
 msgid ""
 "Conversations about the report are closed. Their messages are kept for "
@@ -933,6 +1262,7 @@ msgstr ""
 "Razgovori o oglasu se zatvaraju. Poruke se čuvaju još %(message_days)s dana "
 "kako bi moderatori mogli riješiti eventualne zlouporabe, a zatim se brišu."
 
+#: reports/templates/reports/delete.html:7
 msgid ""
 "If your pet is home, you can mark the report as resolved instead, so "
 "neighbours know."
@@ -940,44 +1270,54 @@ msgstr ""
 "Ako je ljubimac kod kuće, oglas možeš radije označiti kao riješen, da i "
 "susjedi znaju."
 
+#: reports/templates/reports/delete.html:9
 msgid "Yes, delete everything"
 msgstr "Da, obriši sve"
 
+#: reports/templates/reports/delete.html:10
 msgid "Cancel"
 msgstr "Odustani"
 
+#: reports/templates/reports/detail.html:17
 msgid "This report has expired. It stays visible, but it may be out of date."
 msgstr ""
 "Ovaj oglas je istekao. I dalje je vidljiv, ali možda više nije aktualan."
 
+#: reports/templates/reports/detail.html:19
 msgid "This report is resolved."
 msgstr "Ovaj oglas je riješen."
 
+#: reports/templates/reports/detail.html:23
 msgid "This is your report. Edit, resolve or delete it"
 msgstr "Ovo je tvoj oglas. Uredi ga, označi kao riješen ili obriši"
 
+#: reports/templates/reports/detail.html:29
+#: reports/templates/reports/edit.html:13
 #, python-format
 msgid "Photo %(n)s"
 msgstr "Fotografija %(n)s"
 
+#: reports/templates/reports/detail.html:35
 msgid "Last seen"
 msgstr "Zadnji put viđen"
 
+#: reports/templates/reports/detail.html:35
 msgid "Seen"
 msgstr "Viđen"
 
-msgid "Area"
-msgstr "Područje"
-
+#: reports/templates/reports/detail.html:43
 msgid "Posted"
 msgstr "Objavljeno"
 
+#: reports/templates/reports/detail.html:44
 msgid "Active until"
 msgstr "Aktivan do"
 
+#: reports/templates/reports/detail.html:52
 msgid "Approximate place"
 msgstr "Približno mjesto"
 
+#: reports/templates/reports/detail.html:53
 #, python-format
 msgid ""
 "The circle shows the area to within about %(grid_meters)s m. The exact place "
@@ -986,15 +1326,19 @@ msgstr ""
 "Krug prikazuje područje s točnošću od oko %(grid_meters)s m. Točno mjesto se "
 "ne objavljuje."
 
+#: reports/templates/reports/detail.html:54
 msgid "Map of the approximate place"
 msgstr "Karta približnog mjesta"
 
+#: reports/templates/reports/edit.html:2 reports/templates/reports/edit.html:5
 msgid "Edit the report"
 msgstr "Uredi oglas"
 
+#: reports/templates/reports/edit.html:6
 msgid "Back"
 msgstr "Natrag"
 
+#: reports/templates/reports/edit.html:9
 #, python-format
 msgid ""
 "A report can have up to %(n)s photo. The first one is shown in lists and on "
@@ -1012,18 +1356,23 @@ msgstr[2] ""
 "Oglas može imati najviše %(n)s fotografija. Prva se prikazuje u popisu i na "
 "karti."
 
+#: reports/templates/reports/edit.html:14
 msgid "Shown first"
 msgstr "Prikazuje se prva"
 
+#: reports/templates/reports/edit.html:16
 msgid "Show first"
 msgstr "Prikaži prvu"
 
+#: reports/templates/reports/edit.html:20
 msgid "Remove"
 msgstr "Ukloni"
 
+#: reports/templates/reports/edit.html:25
 msgid "The report needs at least one photo, so the last one cannot be removed."
 msgstr "Oglas mora imati barem jednu fotografiju, pa zadnju ne možeš ukloniti."
 
+#: reports/templates/reports/edit.html:30
 #, python-format
 msgid "Add a photo (you can add %(n)s more)"
 msgid_plural "Add photos (you can add %(n)s more)"
@@ -1031,41 +1380,44 @@ msgstr[0] "Dodaj fotografiju (možeš dodati još %(n)s)"
 msgstr[1] "Dodaj fotografije (možeš dodati još %(n)s)"
 msgstr[2] "Dodaj fotografije (možeš dodati još %(n)s)"
 
+#: reports/templates/reports/edit.html:37
 msgid "Upload photos"
 msgstr "Učitaj fotografije"
 
+#: reports/templates/reports/edit.html:40
 msgid "To add another photo, remove one first."
 msgstr "Ako želiš dodati novu fotografiju, prvo ukloni jednu."
 
+#: reports/templates/reports/edit.html:63
 msgid "Save changes"
 msgstr "Spremi promjene"
 
+#: reports/templates/reports/home.html:4
 msgid "What happened?"
 msgstr "Što se dogodilo?"
 
-msgid ""
-"Free and without an account. Your email and the exact place are never shown "
-"publicly."
-msgstr ""
-"Besplatno i bez registracije. Tvoja e-mail adresa i točno mjesto nikad se ne "
-"prikazuju javno."
-
+#: reports/templates/reports/home.html:7
 msgid "My pet is missing"
 msgstr "Nestao mi je ljubimac"
 
+#: reports/templates/reports/home.html:8
 msgid "Post a lost pet report with photos and the place it was last seen."
 msgstr "Objavi oglas s fotografijama i mjestom gdje je zadnji put viđen."
 
+#: reports/templates/reports/home.html:10
 msgid "I found an animal"
 msgstr "Pronašao/la sam životinju"
 
+#: reports/templates/reports/home.html:11
 msgid ""
 "The animal is with you or somewhere safe, and you are looking for the owner."
 msgstr "Životinja je kod tebe ili na sigurnom, a tražiš vlasnika."
 
+#: reports/templates/reports/home.html:13
 msgid "I saw an animal"
 msgstr "Vidio/la sam životinju"
 
+#: reports/templates/reports/home.html:14
 msgid ""
 "You saw an animal that might be lost. One photo, the place and the time are "
 "enough."
@@ -1073,30 +1425,46 @@ msgstr ""
 "Vidio/la si životinju koja je možda izgubljena. Dovoljni su jedna "
 "fotografija, mjesto i vrijeme."
 
+#: reports/templates/reports/home.html:16
+msgid ""
+"Free and without an account. Your email and the exact place are never shown "
+"publicly."
+msgstr ""
+"Besplatno i bez registracije. Tvoja e-mail adresa i točno mjesto nikad se ne "
+"prikazuju javno."
+
+#: reports/templates/reports/home.html:20
 msgid "Latest reports"
 msgstr "Najnoviji oglasi"
 
+#: reports/templates/reports/home.html:21 templates/404.html:6
 msgid "See all reports"
 msgstr "Pogledaj sve oglase"
 
+#: reports/templates/reports/home.html:26
 msgid "There are no active reports yet."
 msgstr "Još nema aktivnih oglasa."
 
+#: reports/templates/reports/link_request.html:5
 msgid ""
-"Enter the email you used when posting. We will send you new private links for"
-" all your reports, where you can edit them or delete them together with your "
-"data."
+"Enter the email you used when posting. We will send you new private links "
+"for all your reports, where you can edit them or delete them together with "
+"your data."
 msgstr ""
 "Upiši e-mail adresu koju si koristio/la pri objavi. Poslat ćemo ti nove "
 "privatne poveznice za sve tvoje oglase, gdje ih možeš urediti ili obrisati "
 "zajedno sa svojim podacima."
 
+#: reports/templates/reports/link_request.html:9
 msgid "Send the links"
 msgstr "Pošalji poveznice"
 
+#: reports/templates/reports/link_request_done.html:2
+#: reports/templates/reports/link_request_done.html:4
 msgid "Check your email"
 msgstr "Provjeri e-poštu"
 
+#: reports/templates/reports/link_request_done.html:5
 msgid ""
 "If we have reports posted with that address, we have sent the links. The "
 "email can take a few minutes; check the spam folder too. Older links stop "
@@ -1106,12 +1474,16 @@ msgstr ""
 "može stići za nekoliko minuta; provjeri i mapu za neželjenu poštu. Starije "
 "poveznice prestaju vrijediti kad pošaljemo nove."
 
+#: reports/templates/reports/list.html:2 reports/templates/reports/list.html:5
+#: templates/base.html:22
 msgid "Reports"
 msgstr "Oglasi"
 
+#: reports/templates/reports/list.html:6
 msgid "Show on a map"
 msgstr "Prikaži na karti"
 
+#: reports/templates/reports/list.html:9
 #, python-format
 msgid "%(n)s report"
 msgid_plural "%(n)s reports"
@@ -1119,34 +1491,45 @@ msgstr[0] "%(n)s oglas"
 msgstr[1] "%(n)s oglasa"
 msgstr[2] "%(n)s oglasa"
 
+#: reports/templates/reports/list.html:12
 msgid "Pages"
 msgstr "Stranice"
 
+#: reports/templates/reports/list.html:13
 msgid "Previous"
 msgstr "Prethodna"
 
+#: reports/templates/reports/list.html:14
 #, python-format
 msgid "Page %(n)s of %(total)s"
 msgstr "Stranica %(n)s od %(total)s"
 
+#: reports/templates/reports/list.html:15
 msgid "Next"
 msgstr "Sljedeća"
 
+#: reports/templates/reports/list.html:20 reports/templates/reports/map.html:10
 msgid "No reports match these filters."
 msgstr "Nema oglasa za odabrane filtre."
 
+#: reports/templates/reports/list.html:21
 msgid "Try a larger distance, or include resolved and expired reports."
 msgstr "Pokušaj s većom udaljenošću ili uključi riješene i istekle oglase."
 
+#: reports/templates/reports/list.html:22
 msgid "Clear the filters"
 msgstr "Poništi filtre"
 
+#: reports/templates/reports/manage.html:2
+#: reports/templates/reports/manage.html:4
 msgid "Manage your report"
 msgstr "Upravljanje oglasom"
 
+#: reports/templates/reports/manage.html:10
 msgid "See the public page"
 msgstr "Pogledaj javnu stranicu oglasa"
 
+#: reports/templates/reports/manage.html:12
 msgid ""
 "A moderator has hidden this report. It is not visible to others. You can "
 "still delete it."
@@ -1154,35 +1537,44 @@ msgstr ""
 "Moderator je sakrio ovaj oglas. Drugima nije vidljiv. I dalje ga možeš "
 "obrisati."
 
+#: reports/templates/reports/manage.html:17
 msgid "Edit the details"
 msgstr "Uredi podatke"
 
+#: reports/templates/reports/manage.html:21
 msgid "My pet is home: mark as resolved"
 msgstr "Ljubimac je doma: označi kao riješeno"
 
+#: reports/templates/reports/manage.html:21
 msgid "Mark as resolved"
 msgstr "Označi kao riješeno"
 
+#: reports/templates/reports/manage.html:26
 #, python-format
 msgid "Keep active for %(expiry_days)s more days"
 msgstr "Produlji za još %(expiry_days)s dana"
 
+#: reports/templates/reports/manage.html:27
 #, python-format
 msgid "Currently active until %(d)s."
 msgstr "Trenutačno aktivan do %(d)s"
 
+#: reports/templates/reports/manage.html:30
 msgid "Delete the report and my data"
 msgstr "Obriši oglas i moje podatke"
 
+#: reports/templates/reports/manage.html:37
 msgid ""
 "Confirm your email address to get an email when someone writes to you: open "
-"the private link from the email we sent you when you posted the report. Until"
-" then, messages are kept here and you can read them on this page."
+"the private link from the email we sent you when you posted the report. "
+"Until then, messages are kept here and you can read them on this page."
 msgstr ""
 "Potvrdi svoju adresu e-pošte da bi dobio e-poruku kad ti netko piše: otvori "
 "privatnu poveznicu iz poruke koju smo ti poslali kad si objavio oglas. Do "
 "tada poruke čuvamo ovdje i možeš ih čitati na ovoj stranici."
 
+#: reports/templates/reports/manage.html:41
+#: reports/templates/reports/manage.html:44
 msgid ""
 "People can write to you through the form on the report page. They never see "
 "your email address or phone number."
@@ -1190,426 +1582,7 @@ msgstr ""
 "Ljudi ti mogu pisati preko obrasca na stranici oglasa. Nikad ne vide tvoju "
 "adresu e-pošte ni broj telefona."
 
-msgid "Turn off the contact form"
-msgstr "Isključi obrazac za kontakt"
-
-msgid ""
-"The contact form on your report page is off, so nobody can write to you "
-"through the site."
-msgstr ""
-"Obrazac za kontakt na stranici tvog oglasa je isključen, pa ti nitko ne može "
-"pisati preko stranice."
-
-msgid "Let people contact me through the site"
-msgstr "Dopusti da mi ljudi pišu preko stranice"
-
-#, python-format
-msgid "%(n)s new"
-msgid_plural "%(n)s new"
-msgstr[0] "%(n)s nova"
-msgstr[1] "%(n)s nove"
-msgstr[2] "%(n)s novih"
-
-msgid "Be careful"
-msgstr "Oprezno"
-
-msgid "You:"
-msgstr "Ti:"
-
-msgid "Open the conversation"
-msgstr "Otvori razgovor"
-
-#, python-format
-msgid "%(n)s message"
-msgid_plural "%(n)s messages"
-msgstr[0] "%(n)s poruka"
-msgstr[1] "%(n)s poruke"
-msgstr[2] "%(n)s poruka"
-
-msgid "If someone says they found your pet"
-msgstr "Ako ti se netko javi da je pronašao ljubimca"
-
-msgid ""
-"Ask them to describe your secret mark before you meet. Never pay anyone in "
-"advance and never send them codes you receive by SMS."
-msgstr ""
-"Prije susreta zamoli tu osobu da opiše tajni znak. Nikad nikome ne plaćaj "
-"unaprijed i nikad ne šalji kodove koje dobiješ SMS-om."
-
-msgid "Map"
-msgstr "Karta"
-
-msgid "Map of reports"
-msgstr "Karta oglasa"
-
-msgid "Show as a list"
-msgstr "Prikaži kao popis"
-
-msgid "Places on the map are approximate (about 150 m)."
-msgstr "Mjesta na karti su približna (oko 150 m)."
-
-msgid "The map needs JavaScript. The list of reports works without it."
-msgstr "Karta treba JavaScript. Popis oglasa radi i bez njega."
-
-msgid "We could not confirm that this is your report"
-msgstr "Ne možemo potvrditi da je ovo tvoj oglas"
-
-msgid ""
-"Open the link from the email we sent you when you posted the report, or use "
-"the same browser you posted it from."
-msgstr ""
-"Otvori poveznicu iz e-maila koji smo ti poslali kad si objavio/la oglas ili "
-"koristi isti preglednik iz kojeg si ga objavio/la."
-
-msgid ""
-"If the link is old, it may have been replaced by a newer one. You can ask for"
-" a new link:"
-msgstr ""
-"Ako je poveznica stara, možda ju je zamijenila novija. Možeš zatražiti novu "
-"poveznicu:"
-
-msgid "Privacy"
-msgstr "Privatnost"
-
-msgid "Draft text, to be reviewed before launch."
-msgstr "Radna verzija teksta, provjerit će se prije pokretanja."
-
-msgid "What is public"
-msgstr "Što je javno"
-
-#, python-format
-msgid ""
-"The report text, the photos, the date and time, and an approximate place "
-"rounded to about %(grid_meters)s m. Photos are re-saved without any hidden "
-"data (such as GPS position or camera details)."
-msgstr ""
-"Tekst oglasa, fotografije, datum i vrijeme te približno mjesto zaokruženo na "
-"oko %(grid_meters)s m. Fotografije spremamo iznova, bez skrivenih podataka "
-"(poput GPS lokacije ili podataka o kameri)."
-
-msgid "What is never public"
-msgstr "Što nikad nije javno"
-
-msgid ""
-"Your email and phone number, the exact place you marked, the microchip number"
-" and the secret mark. They are used only to run the site: to send you your "
-"private link, to pass on messages and, later, to match reports."
-msgstr ""
-"Tvoja adresa e-pošte i broj telefona, točno mjesto koje si označio, broj "
-"mikročipa i tajni znak. Koriste se samo za rad stranice: da ti pošaljemo "
-"privatnu poveznicu, da prenosimo poruke i, kasnije, da povezujemo slične "
-"oglase."
-
-msgid "Messages through the site"
-msgstr "Poruke preko stranice"
-
-msgid ""
-"When someone writes about a report, we store the message, their email address"
-" and, if they give it, their first name, so we can pass messages between the "
-"two people. Neither side sees the other's email address or phone number "
-"unless they write it in a message themselves."
-msgstr ""
-"Kad netko piše o oglasu, spremamo poruku, njegovu adresu e-pošte i, ako ga "
-"navede, ime, kako bismo mogli prenositi poruke između dviju osoba. Nijedna "
-"strana ne vidi adresu e-pošte ni broj telefona druge, osim ako ga netko sam "
-"ne napiše u poruci."
-
-msgid ""
-"We email a link to the conversation and, once an address is confirmed, a "
-"short notice when a new message arrives, with the message text. An address "
-"that has not been confirmed gets only the first email with the link."
-msgstr ""
-"E-poštom šaljemo poveznicu na razgovor, a kad je adresa potvrđena, i kratku "
-"obavijest s tekstom kad stigne nova poruka. Na adresu koja nije potvrđena "
-"šaljemo samo prvu poruku s poveznicom."
-
-msgid ""
-"Site moderators can read messages, to deal with reported conversations, scams"
-" and abuse. Messages with links or bank account numbers are refused, and "
-"messages that mention money, payments or codes are marked with a warning."
-msgstr ""
-"Moderatori stranice mogu čitati poruke kako bi riješili prijavljene "
-"razgovore, prijevare i zlouporabe. Poruke s poveznicama ili brojevima "
-"bankovnih računa ne prihvaćamo, a poruke koje spominju novac, plaćanje ili "
-"kodove označavamo upozorenjem."
-
-msgid "Where the data is kept"
-msgstr "Gdje se podaci čuvaju"
-
-msgid "On servers in the European Union."
-msgstr "Na poslužiteljima u Europskoj uniji."
-
-msgid "How long"
-msgstr "Koliko dugo"
-
-#, python-format
-msgid ""
-"Reports expire after %(expiry_days)s days unless you extend them. Expired "
-"reports stay visible as expired. You can delete your report and your data at "
-"any time with your private link, or by asking for a new link with your email."
-msgstr ""
-"Oglasi istječu nakon %(expiry_days)s dana ako ih ne produljiš. Istekli oglasi"
-" ostaju vidljivi s oznakom da su istekli. Oglas i svoje podatke možeš "
-"obrisati bilo kad preko privatne poveznice ili tako da zatražiš novu "
-"poveznicu svojom e-mail adresom."
-
-#, python-format
-msgid ""
-"Conversations and messages are deleted %(message_days)s days after their "
-"report is resolved, expires or is deleted."
-msgstr ""
-"Razgovori i poruke brišu se %(message_days)s dana nakon što je oglas riješen,"
-" istekao ili obrisan."
-
-#, python-format
-msgid ""
-"Your email, phone number and private link are deleted %(contact_days)s days "
-"after the report is resolved or expires. The microchip number and secret mark"
-" are deleted at the same time. The report itself stays visible as an "
-"anonymous archive entry (photos, description, date and approximate place); "
-"you can still delete it from the browser you posted it from."
-msgstr ""
-"Tvoja adresa e-pošte, broj telefona i privatna poveznica brišu se "
-"%(contact_days)s dana nakon što je oglas riješen ili istekao. Tada se brišu i"
-" broj mikročipa i tajni znak. Sam oglas ostaje vidljiv kao anonimni arhivski "
-"zapis (fotografije, opis, datum i približno mjesto); i dalje ga možeš "
-"obrisati iz preglednika iz kojeg si ga objavio."
-
-msgid ""
-"Deleting a report deletes it, its photos and your contact details at once."
-msgstr ""
-"Kad obrišeš oglas, odmah se brišu i on, i njegove fotografije, i tvoji "
-"kontaktni podaci."
-
-msgid "Too many reports"
-msgstr "Previše oglasa"
-
-msgid "Too many reports from this connection"
-msgstr "Previše oglasa s ove veze"
-
-#, python-format
-msgid ""
-"To protect the site from spam, only a few reports can be posted from one "
-"connection in %(window_minutes)s minutes. Please try again later."
-msgstr ""
-"Kako bismo stranicu zaštitili od spama, s jedne veze može se objaviti samo "
-"nekoliko oglasa u %(window_minutes)s minuta. Pokušaj ponovno kasnije."
-
-msgid "People can now contact you through the site."
-msgstr "Sada ti ljudi mogu pisati preko stranice."
-
-msgid ""
-"The contact form is turned off. Conversations you already have stay open "
-"until you close them."
-msgstr ""
-"Obrazac za kontakt je isključen. Razgovori koje već imaš ostaju otvoreni dok "
-"ih ne zatvoriš."
-
-msgid "Changes saved."
-msgstr "Promjene su spremljene."
-
-#, python-format
-msgid "A report can have at most %(n)d photos."
-msgstr "Oglas može imati najviše %(n)d fotografija."
-
-msgid "Photos added."
-msgstr "Fotografije su dodane."
-
-msgid "Photos that were already in the report were skipped."
-msgstr "Preskočili smo fotografije koje su već u oglasu."
-
-msgid "The report needs at least one photo."
-msgstr "Oglas mora imati barem jednu fotografiju."
-
-msgid "Photo removed."
-msgstr "Fotografija je uklonjena."
-
-msgid "This photo is now shown first."
-msgstr "Ova se fotografija sada prikazuje prva."
-
-#, python-format
-msgid "The report is active for another %(days)d days."
-msgstr "Oglas je aktivan još %(days)d dana."
-
-msgid "The report, its photos and your contact details are deleted."
-msgstr "Oglas, njegove fotografije i tvoji kontakt podaci su obrisani."
-
-msgid ""
-"Your report is published. We sent you an email with a private link to edit "
-"it, mark it as resolved or delete it."
-msgstr ""
-"Oglas je objavljen. Poslali smo ti e-mail s privatnom poveznicom za "
-"uređivanje, označavanje kao riješenog ili brisanje."
-
-msgid "Page not found"
-msgstr "Stranica nije pronađena"
-
-msgid "This page does not exist, or the report was removed."
-msgstr "Ova stranica ne postoji ili je oglas uklonjen."
-
-msgid "Lost, found and spotted pets in Zagreb. Free, no account needed."
-msgstr ""
-"Nestali, pronađeni i viđeni ljubimci u Zagrebu. Besplatno, bez registracije."
-
-msgid "Skip to content"
-msgstr "Preskoči na sadržaj"
-
-msgid "Main navigation"
-msgstr "Glavna navigacija"
-
-msgid "Post a report"
-msgstr "Objavi oglas"
-
-msgid "A free, non-commercial site for lost and found animals in Zagreb."
-msgstr ""
-"Besplatna, nekomercijalna stranica za izgubljene i pronađene životinje u "
-"Zagrebu."
-
-msgid "Stay safe:"
-msgstr "Čuvaj se prijevara:"
-
-msgid "Hello,"
-msgstr "Pozdrav,"
-
-#, python-format
-msgid "there is a new message about the report \"%(report_label)s\"."
-msgstr "stigla je nova poruka o oglasu „%(report_label)s”."
-
-msgid "there is a new message in your conversation."
-msgstr "stigla je nova poruka u tvom razgovoru."
-
-msgid ""
-"Be careful: a message mentions money, payment, gift cards or a code. That is "
-"how lost-pet scams usually start."
-msgstr ""
-"Oprezno: poruka spominje novac, plaćanje, poklon-kartice ili kod. Tako obično"
-" počinju prijevare s izgubljenim ljubimcima."
-
-msgid ""
-"Read and reply on the private page (the link replaces the one in earlier "
-"emails):"
-msgstr ""
-"Pročitaj i odgovori na privatnoj stranici (ova poveznica zamjenjuje onu iz "
-"prijašnjih poruka):"
-
-msgid ""
-"If someone says they found your pet, ask them to describe your secret mark "
-"before you meet."
-msgstr ""
-"Ako netko kaže da je pronašao tvog ljubimca, prije susreta ga zamoli da opiše"
-" tvoj tajni znak."
-
-msgid "Do not reply to this email; replies are written on the site."
-msgstr "Ne odgovaraj na ovu poruku; odgovori se pišu na stranici."
-
-msgid "New message about a report"
-msgstr "Nova poruka o oglasu"
-
-msgid "your report is published:"
-msgstr "tvoj oglas je objavljen:"
-
-msgid "here is the public page of your report:"
-msgstr "ovo je javna stranica tvog oglasa:"
-
-msgid ""
-"Your private link for editing the report, marking it as resolved, extending "
-"it or deleting it together with your data:"
-msgstr ""
-"Tvoja privatna poveznica za uređivanje oglasa, označavanje kao riješenog, "
-"produljivanje ili brisanje zajedno s tvojim podacima:"
-
-msgid "Do not share this link: whoever has it can change your report."
-msgstr "Ne dijeli ovu poveznicu: tko je ima, može mijenjati tvoj oglas."
-
-#, python-format
-msgid ""
-"The report stays active for %(expiry_days)s days. You can extend it with the "
-"same link."
-msgstr ""
-"Oglas je aktivan %(expiry_days)s dana. Možeš ga produljiti istom poveznicom."
-
-msgid ""
-"Stay safe: never pay anyone who says they found your pet before you see the "
-"animal, and never pass on codes you get by SMS."
-msgstr ""
-"Pazi se prevaranata: nikad ne plaćaj nikome tko kaže da je pronašao tvog "
-"ljubimca prije nego što vidiš životinju i nikad nikome ne prosljeđuj kodove "
-"koje dobiješ SMS-om."
-
-msgid "Your report is published"
-msgstr "Tvoj oglas je objavljen"
-
-msgid "Your link for managing the report"
-msgstr "Tvoja poveznica za upravljanje oglasom"
-
-msgid ""
-"you asked for links to manage your reports. Each link lets you edit the "
-"report, mark it as resolved, extend it or delete it together with your data. "
-"Older links no longer work."
-msgstr ""
-"zatražio/la si poveznice za upravljanje svojim oglasima. Svakom poveznicom "
-"možeš urediti oglas, označiti ga kao riješenog, produljiti ga ili obrisati "
-"zajedno sa svojim podacima. Starije poveznice više ne vrijede."
-
-msgid "If you did not ask for this, you can ignore this email."
-msgstr "Ako ovo nisi tražio/la, slobodno zanemari ovaj e-mail."
-
-msgid "Links for managing your reports"
-msgstr "Poveznice za upravljanje tvojim oglasima"
-
-#, python-format
-msgid ""
-"your message about the report \"%(report_label)s\" was passed on to the "
-"person who posted it."
-msgstr ""
-"tvoju poruku o oglasu „%(report_label)s” proslijedili smo osobi koja ga je "
-"objavila."
-
-msgid "your message was passed on to the person who posted the report."
-msgstr "tvoju smo poruku proslijedili osobi koja je objavila oglas."
-
-msgid "Their replies appear on this private page, where you can also answer:"
-msgstr ""
-"Odgovori će se pojaviti na ovoj privatnoj stranici, gdje možeš i odgovoriti:"
-
-msgid ""
-"Opening the link confirms your email address. Only then can we email you when"
-" a reply arrives. Do not share the link: whoever has it can read and write in"
-" the conversation."
-msgstr ""
-"Kad otvoriš poveznicu, potvrđuješ svoju adresu e-pošte. Tek tada ti možemo "
-"javiti kad stigne odgovor. Nemoj nikome slati poveznicu: tko je ima, može "
-"čitati i pisati u razgovoru."
-
-msgid "Your message:"
-msgstr "Tvoja poruka:"
-
-msgid ""
-"Do not reply to this email; replies are written on the site. If you did not "
-"write this message, ignore this email and we will not write to you again."
-msgstr ""
-"Ne odgovaraj na ovu poruku; odgovori se pišu na stranici. Ako nisi ti napisao"
-" tu poruku, zanemari ovaj e-mail i više ti nećemo pisati."
-
-msgid "Your conversation about a report"
-msgstr "Tvoj razgovor o oglasu"
-
-msgid ""
-"Required for lost and found reports. People write to you through the site; "
-"your email and phone number are never shown to anyone."
-msgstr ""
-"Obavezno za oglase o nestalim i pronađenim životinjama. Ljudi ti pišu preko "
-"stranice; tvoja adresa e-pošte i broj telefona nikad se nikome ne prikazuju."
-
-msgid ""
-"Lost and found reports need this: being contacted is the point of the post. "
-"Your email and phone number are never shown; people write to you through the"
-" site."
-msgstr ""
-"Ovo je obavezno za oglase o nestalim i pronađenim životinjama: oglas postoji"
-" upravo zato da ti se ljudi mogu javiti. Tvoja adresa e-pošte i broj "
-"telefona nikad se ne prikazuju; ljudi ti pišu preko stranice."
-
+#: reports/templates/reports/manage.html:42
 msgid ""
 "For lost and found reports the contact form stays on while the report is "
 "active, because being contacted is the point of the post. If you no longer "
@@ -1620,10 +1593,501 @@ msgstr ""
 "mogu javiti. Ako ti poruke više ne trebaju, označi oglas kao riješen ili ga "
 "obriši."
 
+#: reports/templates/reports/manage.html:45
+msgid "Turn off the contact form"
+msgstr "Isključi obrazac za kontakt"
+
+#: reports/templates/reports/manage.html:47
+msgid ""
+"The contact form on your report page is off, so nobody can write to you "
+"through the site."
+msgstr ""
+"Obrazac za kontakt na stranici tvog oglasa je isključen, pa ti nitko ne može "
+"pisati preko stranice."
+
+#: reports/templates/reports/manage.html:48
+msgid "Let people contact me through the site"
+msgstr "Dopusti da mi ljudi pišu preko stranice"
+
+#: reports/templates/reports/manage.html:56
+#, python-format
+msgid "%(n)s new"
+msgid_plural "%(n)s new"
+msgstr[0] "%(n)s nova"
+msgstr[1] "%(n)s nove"
+msgstr[2] "%(n)s novih"
+
+#: reports/templates/reports/manage.html:56
+msgid "Be careful"
+msgstr "Oprezno"
+
+#: reports/templates/reports/manage.html:57
+msgid "You:"
+msgstr "Ti:"
+
+#: reports/templates/reports/manage.html:58
+msgid "Open the conversation"
+msgstr "Otvori razgovor"
+
+#: reports/templates/reports/manage.html:59
+#, python-format
+msgid "%(n)s message"
+msgid_plural "%(n)s messages"
+msgstr[0] "%(n)s poruka"
+msgstr[1] "%(n)s poruke"
+msgstr[2] "%(n)s poruka"
+
+#: reports/templates/reports/manage.html:70
+msgid "If someone says they found your pet"
+msgstr "Ako ti se netko javi da je pronašao ljubimca"
+
+#: reports/templates/reports/manage.html:71
+msgid ""
+"Ask them to describe your secret mark before you meet. Never pay anyone in "
+"advance and never send them codes you receive by SMS."
+msgstr ""
+"Prije susreta zamoli tu osobu da opiše tajni znak. Nikad nikome ne plaćaj "
+"unaprijed i nikad ne šalji kodove koje dobiješ SMS-om."
+
+#: reports/templates/reports/map.html:2 templates/base.html:23
+msgid "Map"
+msgstr "Karta"
+
+#: reports/templates/reports/map.html:5 reports/templates/reports/map.html:9
+msgid "Map of reports"
+msgstr "Karta oglasa"
+
+#: reports/templates/reports/map.html:6
+msgid "Show as a list"
+msgstr "Prikaži kao popis"
+
+#: reports/templates/reports/map.html:8
+msgid "Places on the map are approximate (about 150 m)."
+msgstr "Mjesta na karti su približna (oko 150 m)."
+
+#: reports/templates/reports/map.html:11
+msgid "The map needs JavaScript. The list of reports works without it."
+msgstr "Karta treba JavaScript. Popis oglasa radi i bez njega."
+
+#: reports/templates/reports/no_access.html:4
+msgid "We could not confirm that this is your report"
+msgstr "Ne možemo potvrditi da je ovo tvoj oglas"
+
+#: reports/templates/reports/no_access.html:5
+msgid ""
+"Open the link from the email we sent you when you posted the report, or use "
+"the same browser you posted it from."
+msgstr ""
+"Otvori poveznicu iz e-maila koji smo ti poslali kad si objavio/la oglas ili "
+"koristi isti preglednik iz kojeg si ga objavio/la."
+
+#: reports/templates/reports/no_access.html:6
+msgid ""
+"If the link is old, it may have been replaced by a newer one. You can ask "
+"for a new link:"
+msgstr ""
+"Ako je poveznica stara, možda ju je zamijenila novija. Možeš zatražiti novu "
+"poveznicu:"
+
+#: reports/templates/reports/privacy.html:2
+#: reports/templates/reports/privacy.html:4 templates/base.html:41
+msgid "Privacy"
+msgstr "Privatnost"
+
+#: reports/templates/reports/privacy.html:5
+msgid "Draft text, to be reviewed before launch."
+msgstr "Radna verzija teksta, provjerit će se prije pokretanja."
+
+#: reports/templates/reports/privacy.html:6
+msgid "What is public"
+msgstr "Što je javno"
+
+#: reports/templates/reports/privacy.html:7
+#, python-format
+msgid ""
+"The report text, the photos, the date and time, and an approximate place "
+"rounded to about %(grid_meters)s m. Photos are re-saved without any hidden "
+"data (such as GPS position or camera details)."
+msgstr ""
+"Tekst oglasa, fotografije, datum i vrijeme te približno mjesto zaokruženo na "
+"oko %(grid_meters)s m. Fotografije spremamo iznova, bez skrivenih podataka "
+"(poput GPS lokacije ili podataka o kameri)."
+
+#: reports/templates/reports/privacy.html:8
+msgid "What is never public"
+msgstr "Što nikad nije javno"
+
+#: reports/templates/reports/privacy.html:9
+msgid ""
+"Your email and phone number, the exact place you marked, the microchip "
+"number and the secret mark. They are used only to run the site: to send you "
+"your private link, to pass on messages and, later, to match reports."
+msgstr ""
+"Tvoja adresa e-pošte i broj telefona, točno mjesto koje si označio, broj "
+"mikročipa i tajni znak. Koriste se samo za rad stranice: da ti pošaljemo "
+"privatnu poveznicu, da prenosimo poruke i, kasnije, da povezujemo slične "
+"oglase."
+
+#: reports/templates/reports/privacy.html:10
+msgid "Messages through the site"
+msgstr "Poruke preko stranice"
+
+#: reports/templates/reports/privacy.html:11
+msgid ""
+"When someone writes about a report, we store the message, their email "
+"address and, if they give it, their first name, so we can pass messages "
+"between the two people. Neither side sees the other's email address or phone "
+"number unless they write it in a message themselves."
+msgstr ""
+"Kad netko piše o oglasu, spremamo poruku, njegovu adresu e-pošte i, ako ga "
+"navede, ime, kako bismo mogli prenositi poruke između dviju osoba. Nijedna "
+"strana ne vidi adresu e-pošte ni broj telefona druge, osim ako ga netko sam "
+"ne napiše u poruci."
+
+#: reports/templates/reports/privacy.html:12
+msgid ""
+"We email a link to the conversation and, once an address is confirmed, a "
+"short notice when a new message arrives, with the message text. An address "
+"that has not been confirmed gets only the first email with the link."
+msgstr ""
+"E-poštom šaljemo poveznicu na razgovor, a kad je adresa potvrđena, i kratku "
+"obavijest s tekstom kad stigne nova poruka. Na adresu koja nije potvrđena "
+"šaljemo samo prvu poruku s poveznicom."
+
+#: reports/templates/reports/privacy.html:13
+msgid ""
+"Site moderators can read messages, to deal with reported conversations, "
+"scams and abuse. Messages with links or bank account numbers are refused, "
+"and messages that mention money, payments or codes are marked with a warning."
+msgstr ""
+"Moderatori stranice mogu čitati poruke kako bi riješili prijavljene "
+"razgovore, prijevare i zlouporabe. Poruke s poveznicama ili brojevima "
+"bankovnih računa ne prihvaćamo, a poruke koje spominju novac, plaćanje ili "
+"kodove označavamo upozorenjem."
+
+#: reports/templates/reports/privacy.html:14
+msgid "Where the data is kept"
+msgstr "Gdje se podaci čuvaju"
+
+#: reports/templates/reports/privacy.html:15
+msgid "On servers in the European Union."
+msgstr "Na poslužiteljima u Europskoj uniji."
+
+#: reports/templates/reports/privacy.html:16
+msgid "How long"
+msgstr "Koliko dugo"
+
+#: reports/templates/reports/privacy.html:17
+#, python-format
+msgid ""
+"Reports expire after %(expiry_days)s days unless you extend them. Expired "
+"reports stay visible as expired. You can delete your report and your data at "
+"any time with your private link, or by asking for a new link with your email."
+msgstr ""
+"Oglasi istječu nakon %(expiry_days)s dana ako ih ne produljiš. Istekli "
+"oglasi ostaju vidljivi s oznakom da su istekli. Oglas i svoje podatke možeš "
+"obrisati bilo kad preko privatne poveznice ili tako da zatražiš novu "
+"poveznicu svojom e-mail adresom."
+
+#: reports/templates/reports/privacy.html:19
+#, python-format
+msgid ""
+"Conversations and messages are deleted %(message_days)s days after their "
+"report is resolved, expires or is deleted."
+msgstr ""
+"Razgovori i poruke brišu se %(message_days)s dana nakon što je oglas "
+"riješen, istekao ili obrisan."
+
+#: reports/templates/reports/privacy.html:20
+#, python-format
+msgid ""
+"Your email, phone number and private link are deleted %(contact_days)s days "
+"after the report is resolved or expires. The microchip number and secret "
+"mark are deleted at the same time. The report itself stays visible as an "
+"anonymous archive entry (photos, description, date and approximate place); "
+"you can still delete it from the browser you posted it from."
+msgstr ""
+"Tvoja adresa e-pošte, broj telefona i privatna poveznica brišu se "
+"%(contact_days)s dana nakon što je oglas riješen ili istekao. Tada se brišu "
+"i broj mikročipa i tajni znak. Sam oglas ostaje vidljiv kao anonimni "
+"arhivski zapis (fotografije, opis, datum i približno mjesto); i dalje ga "
+"možeš obrisati iz preglednika iz kojeg si ga objavio."
+
+#: reports/templates/reports/privacy.html:21
+msgid ""
+"Deleting a report deletes it, its photos and your contact details at once."
+msgstr ""
+"Kad obrišeš oglas, odmah se brišu i on, i njegove fotografije, i tvoji "
+"kontaktni podaci."
+
+#: reports/templates/reports/rate_limited.html:2
+msgid "Too many reports"
+msgstr "Previše oglasa"
+
+#: reports/templates/reports/rate_limited.html:4
+msgid "Too many reports from this connection"
+msgstr "Previše oglasa s ove veze"
+
+#: reports/templates/reports/rate_limited.html:5
+#, python-format
+msgid ""
+"To protect the site from spam, only a few reports can be posted from one "
+"connection in %(window_minutes)s minutes. Please try again later."
+msgstr ""
+"Kako bismo stranicu zaštitili od spama, s jedne veze može se objaviti samo "
+"nekoliko oglasa u %(window_minutes)s minuta. Pokušaj ponovno kasnije."
+
+#: reports/views_owner.py:113
 msgid ""
 "The contact form cannot be turned off for lost and found reports. If you no "
 "longer need messages, mark the report as resolved or delete it."
 msgstr ""
-"Kod oglasa o nestalim i pronađenim životinjama obrazac za kontakt ne može se"
-" isključiti. Ako ti poruke više ne trebaju, označi oglas kao riješen ili ga "
+"Kod oglasa o nestalim i pronađenim životinjama obrazac za kontakt ne može se "
+"isključiti. Ako ti poruke više ne trebaju, označi oglas kao riješen ili ga "
 "obriši."
+
+#: reports/views_owner.py:122
+msgid "People can now contact you through the site."
+msgstr "Sada ti ljudi mogu pisati preko stranice."
+
+#: reports/views_owner.py:127
+msgid ""
+"The contact form is turned off. Conversations you already have stay open "
+"until you close them."
+msgstr ""
+"Obrazac za kontakt je isključen. Razgovori koje već imaš ostaju otvoreni dok "
+"ih ne zatvoriš."
+
+#: reports/views_owner.py:143
+msgid "Changes saved."
+msgstr "Promjene su spremljene."
+
+#: reports/views_owner.py:203
+#, python-format
+msgid "A report can have at most %(n)d photos."
+msgstr "Oglas može imati najviše %(n)d fotografija."
+
+#: reports/views_owner.py:207
+msgid "Photos added."
+msgstr "Fotografije su dodane."
+
+#: reports/views_owner.py:209
+msgid "Photos that were already in the report were skipped."
+msgstr "Preskočili smo fotografije koje su već u oglasu."
+
+#: reports/views_owner.py:217
+msgid "The report needs at least one photo."
+msgstr "Oglas mora imati barem jednu fotografiju."
+
+#: reports/views_owner.py:219
+msgid "Photo removed."
+msgstr "Fotografija je uklonjena."
+
+#: reports/views_owner.py:227
+msgid "This photo is now shown first."
+msgstr "Ova se fotografija sada prikazuje prva."
+
+#: reports/views_owner.py:251
+#, python-format
+msgid "The report is active for another %(days)d days."
+msgstr "Oglas je aktivan još %(days)d dana."
+
+#: reports/views_owner.py:263
+msgid "The report, its photos and your contact details are deleted."
+msgstr "Oglas, njegove fotografije i tvoji kontakt podaci su obrisani."
+
+#: reports/views_post.py:50
+msgid ""
+"Your report is published. We sent you an email with a private link to edit "
+"it, mark it as resolved or delete it."
+msgstr ""
+"Oglas je objavljen. Poslali smo ti e-mail s privatnom poveznicom za "
+"uređivanje, označavanje kao riješenog ili brisanje."
+
+#: templates/404.html:2 templates/404.html:4
+msgid "Page not found"
+msgstr "Stranica nije pronađena"
+
+#: templates/404.html:5
+msgid "This page does not exist, or the report was removed."
+msgstr "Ova stranica ne postoji ili je oglas uklonjen."
+
+#: templates/base.html:8
+msgid "Lost, found and spotted pets in Zagreb. Free, no account needed."
+msgstr ""
+"Nestali, pronađeni i viđeni ljubimci u Zagrebu. Besplatno, bez registracije."
+
+#: templates/base.html:15
+msgid "Skip to content"
+msgstr "Preskoči na sadržaj"
+
+#: templates/base.html:19
+msgid "Main navigation"
+msgstr "Glavna navigacija"
+
+#: templates/base.html:21
+msgid "Post a report"
+msgstr "Objavi oglas"
+
+#: templates/base.html:38
+msgid "A free, non-commercial site for lost and found animals in Zagreb."
+msgstr ""
+"Besplatna, nekomercijalna stranica za izgubljene i pronađene životinje u "
+"Zagrebu."
+
+#: templates/emails/_safety.txt:1
+msgid "Stay safe:"
+msgstr "Čuvaj se prijevara:"
+
+#: templates/emails/new_message.txt:1 templates/emails/owner_link.txt:1
+#: templates/emails/owner_links.txt:1 templates/emails/sender_link.txt:1
+msgid "Hello,"
+msgstr "Pozdrav,"
+
+#: templates/emails/new_message.txt:3
+#, python-format
+msgid "there is a new message about the report \"%(report_label)s\"."
+msgstr "stigla je nova poruka o oglasu „%(report_label)s”."
+
+#: templates/emails/new_message.txt:3
+msgid "there is a new message in your conversation."
+msgstr "stigla je nova poruka u tvom razgovoru."
+
+#: templates/emails/new_message.txt:9
+msgid ""
+"Be careful: a message mentions money, payment, gift cards or a code. That is "
+"how lost-pet scams usually start."
+msgstr ""
+"Oprezno: poruka spominje novac, plaćanje, poklon-kartice ili kod. Tako "
+"obično počinju prijevare s izgubljenim ljubimcima."
+
+#: templates/emails/new_message.txt:11
+msgid ""
+"Read and reply on the private page (the link replaces the one in earlier "
+"emails):"
+msgstr ""
+"Pročitaj i odgovori na privatnoj stranici (ova poveznica zamjenjuje onu iz "
+"prijašnjih poruka):"
+
+#: templates/emails/new_message.txt:14
+msgid ""
+"If someone says they found your pet, ask them to describe your secret mark "
+"before you meet."
+msgstr ""
+"Ako netko kaže da je pronašao tvog ljubimca, prije susreta ga zamoli da "
+"opiše tvoj tajni znak."
+
+#: templates/emails/new_message.txt:17
+msgid "Do not reply to this email; replies are written on the site."
+msgstr "Ne odgovaraj na ovu poruku; odgovori se pišu na stranici."
+
+#: templates/emails/new_message_subject.txt:1
+msgid "New message about a report"
+msgstr "Nova poruka o oglasu"
+
+#: templates/emails/owner_link.txt:3
+msgid "your report is published:"
+msgstr "tvoj oglas je objavljen:"
+
+#: templates/emails/owner_link.txt:3
+msgid "here is the public page of your report:"
+msgstr "ovo je javna stranica tvog oglasa:"
+
+#: templates/emails/owner_link.txt:6
+msgid ""
+"Your private link for editing the report, marking it as resolved, extending "
+"it or deleting it together with your data:"
+msgstr ""
+"Tvoja privatna poveznica za uređivanje oglasa, označavanje kao riješenog, "
+"produljivanje ili brisanje zajedno s tvojim podacima:"
+
+#: templates/emails/owner_link.txt:9
+msgid "Do not share this link: whoever has it can change your report."
+msgstr "Ne dijeli ovu poveznicu: tko je ima, može mijenjati tvoj oglas."
+
+#: templates/emails/owner_link.txt:11
+#, python-format
+msgid ""
+"The report stays active for %(expiry_days)s days. You can extend it with the "
+"same link."
+msgstr ""
+"Oglas je aktivan %(expiry_days)s dana. Možeš ga produljiti istom poveznicom."
+
+#: templates/emails/owner_link.txt:13
+msgid ""
+"Stay safe: never pay anyone who says they found your pet before you see the "
+"animal, and never pass on codes you get by SMS."
+msgstr ""
+"Pazi se prevaranata: nikad ne plaćaj nikome tko kaže da je pronašao tvog "
+"ljubimca prije nego što vidiš životinju i nikad nikome ne prosljeđuj kodove "
+"koje dobiješ SMS-om."
+
+#: templates/emails/owner_link_subject.txt:1
+msgid "Your report is published"
+msgstr "Tvoj oglas je objavljen"
+
+#: templates/emails/owner_link_subject.txt:1
+msgid "Your link for managing the report"
+msgstr "Tvoja poveznica za upravljanje oglasom"
+
+#: templates/emails/owner_links.txt:3
+msgid ""
+"you asked for links to manage your reports. Each link lets you edit the "
+"report, mark it as resolved, extend it or delete it together with your data. "
+"Older links no longer work."
+msgstr ""
+"zatražio/la si poveznice za upravljanje svojim oglasima. Svakom poveznicom "
+"možeš urediti oglas, označiti ga kao riješenog, produljiti ga ili obrisati "
+"zajedno sa svojim podacima. Starije poveznice više ne vrijede."
+
+#: templates/emails/owner_links.txt:8
+msgid "If you did not ask for this, you can ignore this email."
+msgstr "Ako ovo nisi tražio/la, slobodno zanemari ovaj e-mail."
+
+#: templates/emails/owner_links_subject.txt:1
+msgid "Links for managing your reports"
+msgstr "Poveznice za upravljanje tvojim oglasima"
+
+#: templates/emails/sender_link.txt:3
+#, python-format
+msgid ""
+"your message about the report \"%(report_label)s\" was passed on to the "
+"person who posted it."
+msgstr ""
+"tvoju poruku o oglasu „%(report_label)s” proslijedili smo osobi koja ga je "
+"objavila."
+
+#: templates/emails/sender_link.txt:3
+msgid "your message was passed on to the person who posted the report."
+msgstr "tvoju smo poruku proslijedili osobi koja je objavila oglas."
+
+#: templates/emails/sender_link.txt:5
+msgid "Their replies appear on this private page, where you can also answer:"
+msgstr ""
+"Odgovori će se pojaviti na ovoj privatnoj stranici, gdje možeš i odgovoriti:"
+
+#: templates/emails/sender_link.txt:8
+msgid ""
+"Opening the link confirms your email address. Only then can we email you "
+"when a reply arrives. Do not share the link: whoever has it can read and "
+"write in the conversation."
+msgstr ""
+"Kad otvoriš poveznicu, potvrđuješ svoju adresu e-pošte. Tek tada ti možemo "
+"javiti kad stigne odgovor. Nemoj nikome slati poveznicu: tko je ima, može "
+"čitati i pisati u razgovoru."
+
+#: templates/emails/sender_link.txt:10
+msgid "Your message:"
+msgstr "Tvoja poruka:"
+
+#: templates/emails/sender_link.txt:14
+msgid ""
+"Do not reply to this email; replies are written on the site. If you did not "
+"write this message, ignore this email and we will not write to you again."
+msgstr ""
+"Ne odgovaraj na ovu poruku; odgovori se pišu na stranici. Ako nisi ti "
+"napisao tu poruku, zanemari ovaj e-mail i više ti nećemo pisati."
+
+#: templates/emails/sender_link_subject.txt:1
+msgid "Your conversation about a report"
+msgstr "Tvoj razgovor o oglasu"

@@ -27,6 +27,15 @@ from repositories without a license.
 BSD 2-Clause License. Copyright (c) 2010-2023, Volodymyr Agafonkin;
 Copyright (c) 2010-2011, CloudMade. Full text: `static/vendor/leaflet/LICENSE`.
 
+### Fonts (`static/fonts/`)
+
+Bricolage Grotesque (Copyright 2022 The Bricolage Grotesque Project Authors)
+and Atkinson Hyperlegible Next (Copyright 2020-2024 The Atkinson Hyperlegible
+Next Project Authors), both under the SIL Open Font License 1.1. Taken from
+the Fontsource npm packages `@fontsource-variable/bricolage-grotesque` and
+`@fontsource/atkinson-hyperlegible-next` 5.3.0, latin and latin-ext subsets.
+Full texts: `static/fonts/OFL-*.txt`.
+
 ## Python dependencies (installed, not bundled)
 
 Django (BSD-3-Clause), psycopg (LGPL-3.0), pgvector-python (MIT),

@@ -112,6 +112,13 @@ def public_queryset(qs=None):
     return qs.publicly_visible().only(*PUBLIC_FIELDS).prefetch_related("photos")
 
 
+def _known_label(report: Report, name: str) -> str:
+    """The display label of a choice, or "" when the poster did not know it."""
+    if getattr(report, name) == "unknown":
+        return ""
+    return str(getattr(report, f"get_{name}_display")())
+
+
 def to_public(report: Report) -> PublicReport:
     status = report.effective_status
     colour_choices = dict(Report._meta.get_field("colours").base_field.choices)
@@ -134,11 +141,11 @@ def to_public(report: Report) -> PublicReport:
         status_label=str(Status(status).label),
         name=report.name,
         description=report.description,
-        sex_label=str(report.get_sex_display()),
+        sex_label=_known_label(report, "sex"),
         colour_labels=[str(colour_choices.get(c, c)) for c in report.colours],
-        coat_pattern_label=str(report.get_coat_pattern_display()),
-        size_label=str(report.get_size_display()),
-        age_band_label=str(report.get_age_band_display()),
+        coat_pattern_label=_known_label(report, "coat_pattern"),
+        size_label=_known_label(report, "size"),
+        age_band_label=_known_label(report, "age_band"),
         has_collar=report.has_collar,
         event_at=report.event_at,
         lat=round(report.public_location.y, 6),

@@ -77,7 +77,7 @@ so check current limits before setting any of this up.
 ## Build order
 
 1. Lost, found and spotted reports with contact through the site (built).
-2. A design pass and the form shortening.
+2. A design pass and the form shortening (done 1 December 2026).
 3. Poster and share image, radius alerts, the 7-day search plan and nudges.
 4. A static emergency page with phone-verified 24/7 clinics and a red-flag
    checklist, no AI.

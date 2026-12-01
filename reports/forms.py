@@ -41,7 +41,7 @@ TYPE_FIELDS = {
             "secret_mark",
             "area_name",
         ],
-        "required": ["species", "description", "colours"],
+        "required": ["species", "colours"],
     },
     ReportType.FOUND: {
         "show": [
@@ -79,6 +79,9 @@ MODEL_FIELDS = [
     "area_name",
 ]
 
+
+# Fields describing the animal, in the order the form shows them.
+ANIMAL_FIELDS = [name for name in MODEL_FIELDS if name != "area_name"]
 
 # Optional choice fields that fall back to "unknown" when left empty.
 UNKNOWN_DEFAULT_FIELDS = ("sex", "coat_pattern", "size", "age_band")
@@ -239,6 +242,16 @@ class ReportDetailsForm(forms.ModelForm):
             self.initial["has_collar"] = {True: "yes", False: "no"}.get(
                 instance.has_collar, "unknown"
             )
+
+    # The posting form shows the required animal fields up front and keeps the
+    # optional ones behind "add more details", so a short report is quick.
+    @property
+    def essential_animal_fields(self):
+        return [self[n] for n in ANIMAL_FIELDS if n in self.fields and self.fields[n].required]
+
+    @property
+    def extra_animal_fields(self):
+        return [self[n] for n in ANIMAL_FIELDS if n in self.fields and not self.fields[n].required]
 
     def clean_has_collar(self):
         return {"yes": True, "no": False}.get(self.cleaned_data.get("has_collar"))

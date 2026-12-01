@@ -1,13 +1,13 @@
 {% if field.use_fieldset %}
 <fieldset class="field{% if field.errors %} has-error{% endif %}"{% if field.errors %} aria-invalid="true"{% endif %}>
-  <legend>{{ field.label }}{% if field.field.required %} <span class="req" aria-hidden="true">*</span>{% endif %}</legend>
+  <legend>{{ field.label }}{% if field.field.required %}<span class="req" aria-hidden="true">*</span>{% endif %}</legend>
   {% if field.help_text %}<p class="help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}
-  <div class="choices">{{ field }}</div>
+  <div class="choices choices-{{ field.name }}">{{ field }}</div>
   {% if field.errors %}<div class="errors" role="alert">{{ field.errors }}</div>{% endif %}
 </fieldset>
 {% else %}
 <div class="field{% if field.errors %} has-error{% endif %}">
-  {{ field.label_tag }}{% if field.field.required %} <span class="req" aria-hidden="true">*</span>{% endif %}
+  <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="req" aria-hidden="true">*</span>{% endif %}</label>
   {% if field.help_text %}<p class="help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}
   {{ field }}
   {% if field.errors %}<div class="errors" role="alert">{{ field.errors }}</div>{% endif %}

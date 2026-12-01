@@ -127,12 +127,24 @@ def set_when(page: Page, when: str) -> None:
     page.get_by_label("Vrijeme").fill(time)
 
 
+MORE_DETAILS = "Dodaj više detalja"
+
+
+def reveal(page: Page, locator):
+    """Open "add more details" first if the field is folded away, as a person would."""
+    if not locator.is_visible():
+        more = page.locator("summary", has_text=MORE_DETAILS)
+        if more.count() and more.is_visible():
+            more.click()
+    return locator
+
+
 def choose(page: Page, label: str) -> None:
-    page.get_by_label(label, exact=True).check()
+    reveal(page, page.get_by_label(label, exact=True)).check()
 
 
 def fill(page: Page, label: str, value: str) -> None:
-    page.get_by_label(label).fill(value)
+    reveal(page, page.get_by_label(label)).fill(value)
 
 
 def set_consent(page: Page, label: str, ticked: bool) -> None:
@@ -197,7 +209,7 @@ def fill_complete_form(
     if name and kind == "lost":
         fill(page, "Ime životinje", name)
     for colour in colours:
-        page.get_by_label(COLOUR_LABEL[colour], exact=True).check()
+        choose(page, COLOUR_LABEL[colour])
     if description:
         fill(page, DESCRIPTION_LABEL[kind], description)
     if microchip:
