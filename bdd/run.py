@@ -52,7 +52,7 @@ PYTHON = sys.executable
 APP_SETTINGS = {
     "DJANGO_DEBUG": "0",
     "JOBS_RUN_INLINE": "0",
-    "SITE_NAME": "Radni naziv",
+    "SITE_NAME": "Repići",
     "DJANGO_SECURE_COOKIES": "0",  # plain http on 127.0.0.1
     "SERVE_MEDIA": "1",  # no separate file server here; gunicorn serves photos
     "STORAGE_BACKEND": "filesystem",

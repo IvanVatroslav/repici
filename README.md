@@ -1,4 +1,4 @@
-# pet-platform
+# Repići
 
 A free website for Zagreb that helps lost pets get home, cats first and dogs
 included. People post **lost**, **found** or **spotted** reports with photos (JPEG, PNG,
@@ -7,8 +7,8 @@ through an emailed private link or the browser that posted it. Anyone can
 write to the poster through the site; neither side sees the other's address.
 The UI is Croatian.
 
-The product name is not decided yet. It is set only by the `SITE_NAME`
-environment variable (default "Radni naziv").
+The product name is Repići ("little tails"). It is set only by the
+`SITE_NAME` environment variable, so it can change without touching code.
 
 Stack: Python 3.13, Django 5.2 LTS, Postgres 16 with PostGIS and pgvector,
 server-rendered templates, Leaflet with OpenStreetMap tiles, a Postgres-backed

@@ -4,37 +4,37 @@ asgiref==3.13.0
     # via django
 boto3==1.44.15
     # via
-    #   pet-platform (pyproject.toml)
+    #   repici (pyproject.toml)
     #   django-storages
 botocore==1.44.15
     # via
     #   boto3
     #   s3transfer
 dj-database-url==3.1.2
-    # via pet-platform (pyproject.toml)
+    # via repici (pyproject.toml)
 django==5.2.19
     # via
-    #   pet-platform (pyproject.toml)
+    #   repici (pyproject.toml)
     #   dj-database-url
     #   django-storages
 django-storages==1.14.6
-    # via pet-platform (pyproject.toml)
+    # via repici (pyproject.toml)
 gunicorn==27.0.1
-    # via pet-platform (pyproject.toml)
+    # via repici (pyproject.toml)
 jmespath==1.1.0
     # via
     #   boto3
     #   botocore
 pgvector==0.5.1
-    # via pet-platform (pyproject.toml)
+    # via repici (pyproject.toml)
 pillow==13.0.0
     # via
-    #   pet-platform (pyproject.toml)
+    #   repici (pyproject.toml)
     #   pillow-heif
 pillow-heif==1.9.0
-    # via pet-platform (pyproject.toml)
+    # via repici (pyproject.toml)
 psycopg==3.3.9
-    # via pet-platform (pyproject.toml)
+    # via repici (pyproject.toml)
 psycopg-binary==3.3.9
     # via psycopg
 python-dateutil==2.9.0.post0
@@ -48,4 +48,4 @@ sqlparse==0.6.1
 urllib3==2.8.0
     # via botocore
 whitenoise==6.12.0
-    # via pet-platform (pyproject.toml)
+    # via repici (pyproject.toml)

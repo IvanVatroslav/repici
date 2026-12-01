@@ -1,11 +1,11 @@
-# Croatian translation of pet-platform.
+# Croatian translation of Repići.
 msgid ""
 msgstr ""
-"Project-Id-Version: pet-platform\n"
+"Project-Id-Version: repici\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 20:51+0100\n"
 "PO-Revision-Date: 2026-11-30 20:51+0100\n"
-"Last-Translator: pet-platform maintainers\n"
+"Last-Translator: Repići maintainers\n"
 "Language-Team: Croatian\n"
 "Language: hr\n"
 "MIME-Version: 1.0\n"

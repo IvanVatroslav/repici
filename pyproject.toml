@@ -1,5 +1,5 @@
 [project]
-name = "pet-platform"
+name = "repici"
 version = "0.1.0"
 description = "Lost, found and spotted pet reports for Zagreb"
 requires-python = ">=3.13"

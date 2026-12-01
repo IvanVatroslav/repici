@@ -26,7 +26,7 @@ ALLOWED_HOSTS = env_list(
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", [])
 
 # Product name is not decided yet: this is the only place it lives.
-SITE_NAME = env_str("SITE_NAME", "Radni naziv")
+SITE_NAME = env_str("SITE_NAME", "Repići")
 # Absolute base URL used in emails (magic links).
 SITE_URL = (env_str("SITE_URL", "http://localhost:8000") or "").rstrip("/")
 
