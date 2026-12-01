@@ -6,7 +6,7 @@
   var cfg = JSON.parse(document.getElementById("map-config").textContent);
   var map = L.map(el).setView(cfg.center, cfg.zoom);
   L.tileLayer(cfg.tileUrl, { maxZoom: cfg.maxZoom, attribution: cfg.attribution }).addTo(map);
-  var colours = { lost: "#b4361f", found: "#1f6f3f", spotted: "#8a5a00" };
+  var colours = { lost: "#b3402a", found: "#2b724c", spotted: "#845900" };
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -20,7 +20,7 @@
         pointToLayer: function (f, latlng) {
           return L.circleMarker(latlng, {
             radius: 9, weight: 2, color: "#fff",
-            fillColor: colours[f.properties.type] || "#333", fillOpacity: 0.9
+            fillColor: colours[f.properties.type] || "#3b2550", fillOpacity: 0.9
           });
         },
         onEachFeature: function (f, l) {

@@ -2091,3 +2091,43 @@ msgstr ""
 #: templates/emails/sender_link_subject.txt:1
 msgid "Your conversation about a report"
 msgstr "Tvoj razgovor o oglasu"
+
+#: reports/templates/reports/home.html:6
+msgid "Breathe. We will sort this out together."
+msgstr "Diši. Zajedno ćemo to riješiti."
+
+#: reports/templates/reports/detail.html:34
+msgid "If you see this animal"
+msgstr "Ako vidiš ovu životinju"
+
+#: reports/templates/reports/detail.html:36
+msgid "Do not chase it. Stay where you are and note the exact place."
+msgstr "Ne trči za njom. Ostani gdje jesi i zapamti točno mjesto."
+
+#: reports/templates/reports/detail.html:37
+msgid "If you can, take a photo."
+msgstr "Ako možeš, fotografiraj je."
+
+#: reports/templates/reports/detail.html:38
+msgid "Write a message here. Your email address stays hidden."
+msgstr "Javi se porukom ovdje. Tvoja e-mail adresa ostaje skrivena."
+
+#: reports/templates/reports/detail.html:41
+msgid "Is this your animal?"
+msgstr "Je li ovo tvoja životinja?"
+
+#: reports/templates/reports/detail.html:43
+msgid "Compare the photos and details with your own photos."
+msgstr "Usporedi fotografije i opis sa svojim fotografijama."
+
+#: reports/templates/reports/detail.html:44
+msgid "Write a message and describe something only you would know."
+msgstr "Napiši poruku i opiši nešto što samo ti znaš o svojoj životinji."
+
+#: reports/templates/reports/detail.html:45
+msgid "Never pay anyone to get an animal back."
+msgstr "Nikad nikome ne plaćaj da ti vrati životinju."
+
+#: reports/templates/reports/detail.html:48
+msgid "Write a message"
+msgstr "Napiši poruku"

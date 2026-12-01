@@ -72,8 +72,14 @@ a report without an account, photo upload rules including HEIC, browsing with
 filters and a map, contact through the site with scam safeguards, moderation
 in the Django admin, expiry and data retention.
 
-The design pass is done (see "Design" below). It has been checked only in
-headless Chrome at phone size through `make bdd-tour`, never on a real phone.
+The redesign is in (see "Design" below). It has been checked only in headless
+Chrome at phone size, never on a real phone.
+
+The suite also runs on native Windows (README, "Run on Windows"): Postgres in
+`.pgdata`, tools in `.winenv`, the app under waitress because gunicorn cannot
+run there. On 1 December 2026 `make lint`, `make check`, `make bdd` (100
+scenarios) and `make bdd-tour` passed that way. It has not been run on Linux
+since the redesign.
 
 Known problems, most important first:
 
@@ -93,13 +99,18 @@ What comes next is in `docs/NEXT.md`.
 
 ## Design
 
-A lost-pet notice on a Zagreb lamp post: the report type ("Nestao",
-"Pronađen", "Viđen") is the loudest thing on each page, in heavy condensed
-Bricolage Grotesque in its signal colour (red, green, amber). Everything else
-is quiet: Atkinson Hyperlegible Next for text, cool grey paper, tram blue for
-actions and the header. Both fonts are SIL OFL and self-hosted in
-`static/fonts/`. All styles are in `static/css/site.css`; the comment at its
-top explains the idea. Keep one loud thing per page.
+"Butter and plum" (chosen by the owner on 1 December 2026 from three
+mock-ups; it replaced a rejected lamp-post-notice look). A calm neighbour,
+not an alarm: warm white paper, lots of space, one butter-yellow panel per
+page that says "start here" or "what to do next", deep plum ink and pill
+buttons, Lexend for everything (SIL OFL, self-hosted in `static/fonts/`). The
+animal's photo and name are the biggest things on a report; the type
+("Nestao", "Pronađen", "Viđen") is a coloured word, never a tag on the photo.
+The contact form sits on a plum ground of its own. The owner ruled out
+gradients, shadows, glassmorphism, glow, a coloured header bar, white cards on
+grey, coloured left-border callouts and thin borders on everything; only form
+fields keep a 2px outline. All styles are in `static/css/site.css`; the
+comment at its top explains the idea.
 
 The posting form shows only the required fields; every optional field and
 the phone are behind "Dodaj više detalja". The report page leaves out any
@@ -107,4 +118,4 @@ field the poster did not know.
 
 Known small things: the native file picker and date field show the browser's
 own language (English in the headless test browser, Croatian on a Croatian
-phone), and Atkinson's zero is slashed by design.
+phone).

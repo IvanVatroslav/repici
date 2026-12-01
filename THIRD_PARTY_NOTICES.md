@@ -29,12 +29,10 @@ Copyright (c) 2010-2011, CloudMade. Full text: `static/vendor/leaflet/LICENSE`.
 
 ### Fonts (`static/fonts/`)
 
-Bricolage Grotesque (Copyright 2022 The Bricolage Grotesque Project Authors)
-and Atkinson Hyperlegible Next (Copyright 2020-2024 The Atkinson Hyperlegible
-Next Project Authors), both under the SIL Open Font License 1.1. Taken from
-the Fontsource npm packages `@fontsource-variable/bricolage-grotesque` and
-`@fontsource/atkinson-hyperlegible-next` 5.3.0, latin and latin-ext subsets.
-Full texts: `static/fonts/OFL-*.txt`.
+Lexend (Copyright 2019 The Lexend Project Authors), variable weight axis,
+under the SIL Open Font License 1.1. Taken from the Fontsource npm package
+`@fontsource-variable/lexend` 5.3.0, latin and latin-ext subsets, unmodified.
+Full text: `static/fonts/OFL-lexend.txt`.
 
 ## Python dependencies (installed, not bundled)
 
@@ -47,7 +45,8 @@ BDD suite only (`requirements-bdd.txt`, never in the app image): behave
 (BSD-2-Clause), Playwright for Python (Apache-2.0), aiosmtpd (Apache-2.0),
 atpublic (Apache-2.0), attrs (MIT), parse (MIT), parse-type (MIT),
 cucumber-tag-expressions (MIT), cucumber-expressions (MIT), colorama
-(BSD-3-Clause), greenlet (MIT and PSF-2.0), six (MIT), plus Pillow and
+(BSD-3-Clause), greenlet (MIT and PSF-2.0), six (MIT), waitress (ZPL-2.1,
+Windows only, the web server `bdd/run.py` starts there), plus Pillow and
 pillow-heif (above) to generate test photos. The suite drives an installed
 Google Chrome (its own license, installed separately) or the Chromium that
 `playwright install chromium` downloads (BSD-3-Clause and bundled third-party

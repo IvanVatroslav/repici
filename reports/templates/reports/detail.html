@@ -3,14 +3,21 @@
 {% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
 {% block content %}
 <article class="report-detail">
+  {% if report.photos %}
+  <div class="gallery">
+    {% for p in report.photos %}
+      <a href="{{ p.url }}"{% if forloop.first %} class="gallery-main"{% endif %}><img src="{% if forloop.first %}{{ p.url }}{% else %}{{ p.thumb_url }}{% endif %}" width="{{ p.width }}" height="{{ p.height }}" alt="{% blocktranslate with n=forloop.counter %}Photo {{ n }}{% endblocktranslate %}"{% if not forloop.first %} loading="lazy"{% endif %}></a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
   <header class="detail-head">
+    <h1>{% if report.name %}{{ report.name }}{% else %}{{ report.species_label }}{% endif %}</h1>
     <p class="badges">
       <span class="badge badge-type badge-{{ report.report_type }}">{{ report.report_type_label }}</span>
       <span class="badge">{{ report.species_label }}</span>
       <span class="badge badge-status badge-status-{{ report.status }}">{{ report.status_label }}</span>
     </p>
-    <h1>{% if report.name %}{{ report.name }}{% else %}{{ report.species_label }}{% endif %}</h1>
-    {% if report.area_name %}<p class="detail-sub">{{ report.area_name }}</p>{% endif %}
   </header>
 
   {% if report.status == "expired" %}
@@ -21,27 +28,36 @@
 
   {% if is_owner %}
     <p class="notice"><a href="{% url 'reports:owner:manage' report.public_id %}">{% translate "This is your report. Edit, resolve or delete it" %}</a></p>
-  {% endif %}
-
-  {% if report.photos %}
-  <div class="gallery">
-    {% for p in report.photos %}
-      <a href="{{ p.url }}"{% if forloop.first %} class="gallery-main"{% endif %}><img src="{% if forloop.first %}{{ p.url }}{% else %}{{ p.thumb_url }}{% endif %}" width="{{ p.width }}" height="{{ p.height }}" alt="{% blocktranslate with n=forloop.counter %}Photo {{ n }}{% endblocktranslate %}"{% if not forloop.first %} loading="lazy"{% endif %}></a>
-    {% endfor %}
-  </div>
+  {% elif report.status == "active" and accepting %}
+    <div class="next-step">
+      {% if report.report_type == "lost" %}
+        <p class="next-title">{% translate "If you see this animal" %}</p>
+        <ol>
+          <li>{% translate "Do not chase it. Stay where you are and note the exact place." %}</li>
+          <li>{% translate "If you can, take a photo." %}</li>
+          <li>{% translate "Write a message here. Your email address stays hidden." %}</li>
+        </ol>
+      {% else %}
+        <p class="next-title">{% translate "Is this your animal?" %}</p>
+        <ol>
+          <li>{% translate "Compare the photos and details with your own photos." %}</li>
+          <li>{% translate "Write a message and describe something only you would know." %}</li>
+          <li>{% translate "Never pay anyone to get an animal back." %}</li>
+        </ol>
+      {% endif %}
+      <a class="button button-primary button-block" href="#contact">{% translate "Write a message" %}</a>
+    </div>
   {% endif %}
 
   <dl class="facts">
-    <dt>{% if report.report_type == "lost" %}{% translate "Last seen" %}{% elif report.report_type == "found" %}{% translate "Found" %}{% else %}{% translate "Seen" %}{% endif %}</dt>
-    <dd><time datetime="{{ report.event_at|date:'c' }}">{{ report.event_at|date:"j. n. Y. H:i" }}</time></dd>
-    {% if report.colour_labels %}<dt>{% translate "Colours" %}</dt><dd>{{ report.colour_labels|join:", " }}</dd>{% endif %}
-    {% if report.coat_pattern_label %}<dt>{% translate "Coat pattern" %}</dt><dd>{{ report.coat_pattern_label }}</dd>{% endif %}
-    {% if report.sex_label %}<dt>{% translate "Sex" %}</dt><dd>{{ report.sex_label }}</dd>{% endif %}
-    {% if report.size_label %}<dt>{% translate "Size" %}</dt><dd>{{ report.size_label }}</dd>{% endif %}
-    {% if report.age_band_label %}<dt>{% translate "Age" %}</dt><dd>{{ report.age_band_label }}</dd>{% endif %}
-    {% if report.has_collar is not None %}<dt>{% translate "Collar" %}</dt><dd>{{ report.has_collar|collar_label }}</dd>{% endif %}
-    <dt>{% translate "Posted" %}</dt><dd>{{ report.created_at|date:"j. n. Y." }}</dd>
-    {% if report.status == "active" %}<dt>{% translate "Active until" %}</dt><dd>{{ report.expires_at|date:"j. n. Y." }}</dd>{% endif %}
+    <div><dt>{% if report.report_type == "lost" %}{% translate "Last seen" %}{% elif report.report_type == "found" %}{% translate "Found" %}{% else %}{% translate "Seen" %}{% endif %}</dt>
+      <dd><time datetime="{{ report.event_at|date:'c' }}">{{ report.event_at|date:"j. n. Y. H:i" }}</time>{% if report.area_name %}<br>{{ report.area_name }}{% endif %}</dd></div>
+    {% if report.colour_labels %}<div><dt>{% translate "Colours" %}</dt><dd>{{ report.colour_labels|join:", " }}</dd></div>{% endif %}
+    {% if report.coat_pattern_label %}<div><dt>{% translate "Coat pattern" %}</dt><dd>{{ report.coat_pattern_label }}</dd></div>{% endif %}
+    {% if report.sex_label %}<div><dt>{% translate "Sex" %}</dt><dd>{{ report.sex_label }}</dd></div>{% endif %}
+    {% if report.size_label %}<div><dt>{% translate "Size" %}</dt><dd>{{ report.size_label }}</dd></div>{% endif %}
+    {% if report.age_band_label %}<div><dt>{% translate "Age" %}</dt><dd>{{ report.age_band_label }}</dd></div>{% endif %}
+    {% if report.has_collar is not None %}<div><dt>{% translate "Collar" %}</dt><dd>{{ report.has_collar|collar_label }}</dd></div>{% endif %}
   </dl>
 
   {% if report.description %}
@@ -52,9 +68,11 @@
   <h2>{% translate "Approximate place" %}</h2>
   <p class="help">{% blocktranslate %}The circle shows the area to within about {{ grid_meters }} m. The exact place is not published.{% endblocktranslate %}</p>
   <div class="map map-small" id="detail-map" data-lat="{{ report.lat|stringformat:'f' }}" data-lng="{{ report.lng|stringformat:'f' }}" data-radius="{{ grid_meters }}" role="img" aria-label="{% translate 'Map of the approximate place' %}"></div>
-
-  {% include "messaging/_contact_block.html" %}
+  <p class="help">{% translate "Posted" %} {{ report.created_at|date:"j. n. Y." }}{% if report.status == "active" %} · {% translate "Active until" %} {{ report.expires_at|date:"j. n. Y." }}{% endif %}</p>
 </article>
+{% endblock %}
+{% block after_content %}
+<div class="contact-ground"><div class="wrap">{% include "messaging/_contact_block.html" %}</div></div>
 {% endblock %}
 {% block scripts %}
 {{ map_config|json_script:"map-config" }}

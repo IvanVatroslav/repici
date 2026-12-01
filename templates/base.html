@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
   <meta name="description" content="{% translate 'Lost, found and spotted pets in Zagreb. Free, no account needed.' %}">
-  <meta name="theme-color" content="#1550a3">
-  <link rel="preload" href="{% static 'fonts/bricolage-grotesque-latin-standard-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <meta name="theme-color" content="#fffcf5">
+  <link rel="preload" href="{% static 'fonts/lexend-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   {% block head %}{% endblock %}
 </head>
@@ -25,13 +25,16 @@
       </nav>
     </div>
   </header>
-  <main id="main" class="wrap">
-    {% if messages %}
-      <div class="messages" role="status">
-        {% for message in messages %}<p class="message message-{{ message.tags }}">{{ message }}</p>{% endfor %}
-      </div>
-    {% endif %}
-    {% block content %}{% endblock %}
+  <main id="main">
+    <div class="wrap">
+      {% if messages %}
+        <div class="messages" role="status">
+          {% for message in messages %}<p class="message message-{{ message.tags }}">{{ message }}</p>{% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </div>
+    {% block after_content %}{% endblock %}
   </main>
   <footer class="site-footer">
     <div class="wrap">

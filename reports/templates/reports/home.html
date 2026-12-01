@@ -1,18 +1,24 @@
 {% extends "base.html" %}{% load i18n %}
 {% block content %}
 <section class="hero">
-  <h1>{% translate "What happened?" %}</h1>
-  <ul class="entry-choices">
-    <li><a class="entry entry-lost" href="{% url 'reports:create' 'nestao' %}">
-      <strong>{% translate "My pet is missing" %}</strong>
-      <span>{% translate "Post a lost pet report with photos and the place it was last seen." %}</span></a></li>
-    <li><a class="entry entry-found" href="{% url 'reports:create' 'pronaden' %}">
-      <strong>{% translate "I found an animal" %}</strong>
-      <span>{% translate "The animal is with you or somewhere safe, and you are looking for the owner." %}</span></a></li>
-    <li><a class="entry entry-spotted" href="{% url 'reports:create' 'viden' %}">
-      <strong>{% translate "I saw an animal" %}</strong>
-      <span>{% translate "You saw an animal that might be lost. One photo, the place and the time are enough." %}</span></a></li>
-  </ul>
+  <div class="hero-panel">
+    <h1>{% translate "What happened?" %}</h1>
+    <p class="hero-lead">{% translate "Breathe. We will sort this out together." %}</p>
+    <ul class="entry-choices">
+      <li><a class="entry entry-lost" href="{% url 'reports:create' 'nestao' %}">
+        <span class="entry-text"><strong>{% translate "My pet is missing" %}</strong>
+        <span>{% translate "Post a lost pet report with photos and the place it was last seen." %}</span></span>
+        {% include "reports/_arrow.html" %}</a></li>
+      <li><a class="entry entry-found" href="{% url 'reports:create' 'pronaden' %}">
+        <span class="entry-text"><strong>{% translate "I found an animal" %}</strong>
+        <span>{% translate "The animal is with you or somewhere safe, and you are looking for the owner." %}</span></span>
+        {% include "reports/_arrow.html" %}</a></li>
+      <li><a class="entry entry-spotted" href="{% url 'reports:create' 'viden' %}">
+        <span class="entry-text"><strong>{% translate "I saw an animal" %}</strong>
+        <span>{% translate "You saw an animal that might be lost. One photo, the place and the time are enough." %}</span></span>
+        {% include "reports/_arrow.html" %}</a></li>
+    </ul>
+  </div>
   <p class="hero-note">{% translate "Free and without an account. Your email and the exact place are never shown publicly." %}</p>
 </section>
 <section class="recent">
@@ -21,7 +27,7 @@
     {% if recent %}<a href="{% url 'reports:list' %}">{% translate "See all reports" %}</a>{% endif %}
   </div>
   {% if recent %}
-    <div class="cards">{% for r in recent %}{% include "reports/_card.html" %}{% endfor %}</div>
+    <div class="cards cards-strip">{% for r in recent %}{% include "reports/_card.html" %}{% endfor %}</div>
   {% else %}
     <p class="empty">{% translate "There are no active reports yet." %}</p>
   {% endif %}

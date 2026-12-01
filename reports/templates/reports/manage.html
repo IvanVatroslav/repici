@@ -1,12 +1,14 @@
 {% extends "base.html" %}{% load i18n %}
 {% block title %}{% translate "Manage your report" %} · {{ SITE_NAME }}{% endblock %}
 {% block content %}
+<header class="manage-head">
 <h1>{% translate "Manage your report" %}</h1>
 <p class="badges">
-  <span class="badge badge-{{ report.report_type }}">{{ report.get_report_type_display }}</span>
+  <span class="badge badge-type badge-{{ report.report_type }}">{{ report.get_report_type_display }}</span>
   <span class="badge">{{ report.get_species_display }}</span>
   <span class="badge badge-status">{% if report.is_expired %}{% translate "Expired" %}{% else %}{{ report.get_status_display }}{% endif %}</span>
 </p>
+</header>
 <p><a href="{% url 'reports:detail' report.public_id %}">{% translate "See the public page" %}</a></p>
 {% if report.status == "hidden" %}
   <p class="notice">{% translate "A moderator has hidden this report. It is not visible to others. You can still delete it." %}</p>
