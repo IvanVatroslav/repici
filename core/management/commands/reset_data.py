@@ -1,4 +1,4 @@
-"""Delete every report, conversation, job and uploaded photo. Dev and BDD only.
+"""Delete every report, conversation, alert subscription, job and photo. Dev and BDD only.
 
 The BDD suite (bdd/) runs this between scenarios so each one starts from an
 empty site. It refuses to run unless ALLOW_DATA_RESET=1 is set in the
@@ -16,6 +16,7 @@ from django.core.files.storage import default_storage
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection, transaction
 
+from alerts.models import AlertSubscription
 from jobs.models import Job
 from messaging.models import BlockedEmail, Conversation
 from reports.models import Report
@@ -41,8 +42,8 @@ def _delete_tree(path: str) -> int:
 
 class Command(BaseCommand):
     help = (
-        f"Delete all reports, conversations, jobs, rate-limit counters and photos. "
-        f"Refuses to run unless {GUARD}=1. For development and the BDD suite only."
+        "Delete all reports, conversations, alert subscriptions, jobs, rate-limit counters "
+        f"and photos. Refuses to run unless {GUARD}=1. For development and the BDD suite only."
     )
 
     def handle(self, *args, **options):
@@ -60,6 +61,7 @@ class Command(BaseCommand):
                 list(Job.objects.select_for_update().values_list("pk", flat=True))
                 if not Job.objects.filter(status=Job.Status.RUNNING).exists():
                     Conversation.objects.all().delete()
+                    AlertSubscription.objects.all().delete()
                     BlockedEmail.objects.all().delete()
                     Report.objects.all().delete()  # photos, contacts, match candidates
                     Job.objects.all().delete()

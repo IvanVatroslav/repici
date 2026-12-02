@@ -1,0 +1,18 @@
+{% load i18n %}{% autoescape off %}{% translate "Hello," %}
+
+{% blocktranslate count n=reports|length %}a new report was posted within {{ radius }} of the place you chose:{% plural %}{{ n }} new reports were posted within {{ radius }} of the place you chose:{% endblocktranslate %}
+{% for item in reports %}{% with r=item.report %}
+{{ r.report_type_label }}: {{ r.species_label }}{% if r.name %}, {{ r.name }}{% endif %}
+{% if r.area_name %}{{ r.area_name }}, {% endif %}{{ r.event_at|date:"j. n. Y. H:i" }}{% if r.colour_labels %}
+{% translate "Colours" %}: {{ r.colour_labels|join:", " }}{% endif %}
+{{ item.url }}
+{% endwith %}{% endfor %}
+{% translate "If you recognise an animal, open its page and write to the person who posted it." %}
+
+{% translate "Stay safe: never pay anyone who says they found your pet before you see the animal, and never pass on codes you get by SMS." %}
+
+{% translate "You get this email because you asked for alerts and confirmed them. Stop them with one click:" %}
+{{ unsubscribe_url }}
+
+{{ site_name }}
+{% endautoescape %}

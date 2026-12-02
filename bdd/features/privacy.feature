@@ -1,8 +1,9 @@
 Feature: Privacy on public pages
   The poster's email and phone, the microchip number, the secret mark and the
   exact pin are never public: not on any page, not in the page source, not in
-  the map data, not in a reminder email or on the pages its links open. The public place is rounded to about 150 m, and photos are
-  re-saved without their hidden location data.
+  the map data, not in a reminder email or an alert email or on the pages
+  their links open. The public place is rounded to about 150 m, and photos
+  are re-saved without their hidden location data.
 
   Background:
     Given Ana has posted a lost cat report with these private details:
@@ -29,6 +30,8 @@ Feature: Privacy on public pages
       | the contact page                    |
       | the poster page                     |
       | the privacy page                    |
+      | the alerts page                     |
+      | the page after asking for alerts    |
 
   Scenario: No private detail appears in the map data
     When a visitor downloads the map data
@@ -62,4 +65,16 @@ Feature: Privacy on public pages
     When a visitor follows the "still looking" link in Ana's reminder
     Then none of the private details appear on the page or in its source
     When a visitor follows the "home" link in Ana's reminder
+    Then none of the private details appear on the page or in its source
+
+  Scenario: No private detail appears in an alert or on the pages its links open
+    Given Petra gets alerts for cats within 5 km of Trešnjevka
+    When Ana posts another lost cat report with the same private details
+    Then Petra receives an alert about "Mrkva"
+    And none of the private details appear in the alert
+    When a visitor follows the link to the report in Petra's alert
+    Then none of the private details appear on the page or in its source
+    When a visitor follows the stop link in Petra's alert
+    Then none of the private details appear on the page or in its source
+    When a visitor follows the confirmation link in Petra's email
     Then none of the private details appear on the page or in its source

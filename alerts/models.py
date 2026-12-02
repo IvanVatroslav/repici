@@ -1,0 +1,143 @@
+"""Radius alerts: email me when a report is posted near a place I chose.
+
+Privacy rules this module relies on (see docs/ARCHITECTURE.md):
+
+* A subscriber's address and chosen point are private. They are never shown
+  on a public page or to anybody else, and only the subscriber's own emails
+  and the admin use them.
+* Matching uses the report's PUBLIC point (``Report.public_location``), never
+  the exact pin, so an alert reveals nothing the public map does not.
+* The confirmation token is stored only as a SHA-256 hash. The unsubscribe
+  link is signed (``alerts/links.py``), so nothing about it is stored and
+  every alert email's link keeps working until the row is deleted.
+"""
+
+import hmac
+import secrets
+
+from django.contrib.gis.db import models as gis_models
+from django.db import models
+from django.db.models import Q
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+
+from contacts.models import hash_token
+from reports.models import PUBLIC_ID_ALPHABET, Report, Species
+
+SUBSCRIPTION_ID_LENGTH = 16
+
+# Radius choices in metres, offered on the sign-up page.
+RADIUS_CHOICES = (250, 500, 1000, 2000, 5000)
+# The radius preselected for cats only, and when dogs are included: cats
+# rarely go far, dogs can cover kilometres.
+DEFAULT_RADIUS_CATS = 500
+DEFAULT_RADIUS_DOGS = 2000
+
+
+def new_subscription_id() -> str:
+    return "".join(secrets.choice(PUBLIC_ID_ALPHABET) for _ in range(SUBSCRIPTION_ID_LENGTH))
+
+
+def radius_label(metres: int) -> str:
+    if metres >= 1000 and metres % 1000 == 0:
+        return f"{metres // 1000} km"
+    if metres >= 1000:
+        return f"{metres / 1000:.1f} km".replace(".", ",")
+    return f"{metres} m"
+
+
+class SpeciesFilter(models.TextChoices):
+    CATS = "cats", _("Cats")
+    DOGS = "dogs", _("Dogs")
+    BOTH = "both", _("Cats and dogs")
+
+    @classmethod
+    def matching(cls, species: str) -> list[str]:
+        """The filters that want a report about ``species`` (none for other animals)."""
+        if species == Species.CAT:
+            return [cls.CATS, cls.BOTH]
+        if species == Species.DOG:
+            return [cls.DOGS, cls.BOTH]
+        return []
+
+
+class AlertSubscription(models.Model):
+    public_id = models.CharField(
+        max_length=SUBSCRIPTION_ID_LENGTH, unique=True, default=new_subscription_id, editable=False
+    )
+    # The address as typed (mail goes there) and the hash of its normalised
+    # form (messaging.models.email_hash) for duplicate and self-alert checks.
+    email = models.EmailField(max_length=254)
+    email_hash = models.CharField(max_length=64, db_index=True)
+    point = gis_models.PointField(_("place"), geography=True, srid=4326)
+    radius_m = models.PositiveIntegerField(_("radius in metres"))
+    species = models.CharField(_("animals"), max_length=5, choices=SpeciesFilter.choices)
+    language = models.CharField(max_length=8, default="hr")
+    consent_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    # Double opt-in: one email with a confirmation link, nothing else until
+    # it is opened and confirmed.
+    confirm_token_hash = models.CharField(max_length=64, blank=True)
+    confirm_sent_at = models.DateTimeField(null=True, blank=True)
+    confirmed_at = models.DateTimeField(null=True, blank=True, db_index=True)
+
+    # Grouped alerts: at most one email per ALERT_MIN_INTERVAL_SECONDS.
+    notify_due_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    last_notified_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("alert subscription")
+        verbose_name_plural = _("alert subscriptions")
+        ordering = ["-created_at", "-id"]
+        indexes = [gis_models.Index(fields=["point"], name="alert_point_gist")]
+        constraints = [
+            # One unconfirmed subscription per address at a time, so a form
+            # sent again and again cannot fill someone's inbox.
+            models.UniqueConstraint(
+                fields=["email_hash"],
+                condition=Q(confirmed_at__isnull=True),
+                name="alert_one_unconfirmed_per_address",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Alert subscription {self.public_id}"
+
+    @property
+    def radius_label(self) -> str:
+        return radius_label(self.radius_m)
+
+    @property
+    def is_confirmed(self) -> bool:
+        return self.confirmed_at is not None
+
+    def rotate_confirm_token(self) -> str:
+        raw = secrets.token_urlsafe(32)
+        self.confirm_token_hash = hash_token(raw)
+        self.confirm_sent_at = timezone.now()
+        self.save(update_fields=["confirm_token_hash", "confirm_sent_at"])
+        return raw
+
+    def confirm_token_matches(self, raw: str | None) -> bool:
+        if not raw or not self.confirm_token_hash:
+            return False
+        return hmac.compare_digest(self.confirm_token_hash, hash_token(raw))
+
+
+class PendingAlert(models.Model):
+    """A report waiting to go out in a subscription's next alert email."""
+
+    subscription = models.ForeignKey(
+        AlertSubscription, on_delete=models.CASCADE, related_name="pending"
+    )
+    report = models.ForeignKey(Report, on_delete=models.CASCADE, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["subscription", "report"], name="pending_alert_unique"),
+        ]
+
+    def __str__(self):
+        return f"Report {self.report_id} for {self.subscription_id}"

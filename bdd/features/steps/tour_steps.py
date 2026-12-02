@@ -4,8 +4,9 @@ import shutil
 
 from behave import then, when
 from playwright.sync_api import expect
-from support import ui
+from support import alerts, ui
 from support.config import ARTIFACTS
+from support.places import PLACES
 from support.scenario import page, visitor
 
 TOUR = ARTIFACTS / "tour"
@@ -34,6 +35,15 @@ def step_visitor_map(context):
     p = visitor(context).page
     p.goto(context.base_url + "/oglasi/karta/")
     expect(p.locator("#reports-map path.leaflet-interactive").first).to_be_visible()
+
+
+@when('a visitor marks {place} on the alerts page and chooses "{label:Q}"')
+def step_visitor_alerts(context, place, label):
+    p = visitor(context).page
+    p.goto(context.base_url + alerts.PATH)
+    ui.choose(p, label)
+    ui.set_coordinates(p, *PLACES[place])
+    expect(p.locator("#picker-map path").first).to_be_visible()
 
 
 @when("the moderator opens the list of reports in the administration")

@@ -353,6 +353,9 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .filters .field { margin: .75rem 0; }
 .filters .row { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
 .page-links { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; }
+.page-link-quiet { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 .25rem; font-size: .95rem; }
+.quiet-link { margin: 1.5rem .6rem 0; max-width: 40rem; }
+.quiet-link a { font-size: 1.05rem; }
 
 /* Maps ------------------------------------------------------------------- */
 

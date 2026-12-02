@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Check your email" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="narrow">
+<h1>{% translate "Check your email" %}</h1>
+<p class="lead">{% translate "If this address can get alerts, we have sent it an email with a link to confirm them." %}</p>
+<div class="next-step">
+  <p>{% translate "Open the email and confirm. Until then nothing else is sent, and an alert nobody confirms is deleted after a few days." %}</p>
+  <p>{% translate "The email can take a few minutes; check the spam folder too. If you already asked for alerts with this address and have not confirmed yet, use the link from that first email." %}</p>
+</div>
+<p><a href="{% url 'reports:list' %}">{% translate "Back to the reports" %}</a></p>
+</div>
+{% endblock %}

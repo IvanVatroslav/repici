@@ -1,0 +1,75 @@
+from django import forms
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_lazy as _
+
+from reports.geo import make_point
+
+from .models import DEFAULT_RADIUS_CATS, RADIUS_CHOICES, SpeciesFilter, radius_label
+
+
+class AlertSignupForm(forms.Form):
+    species = forms.ChoiceField(
+        label=_("Which animals"),
+        choices=SpeciesFilter.choices,
+        initial=SpeciesFilter.CATS,
+        widget=forms.RadioSelect,
+    )
+    radius = forms.TypedChoiceField(
+        label=_("How far from that place"),
+        choices=[(m, radius_label(m)) for m in RADIUS_CHOICES],
+        coerce=int,
+        initial=DEFAULT_RADIUS_CATS,
+        help_text=_("Cats usually stay close to home, dogs can go much further."),
+    )
+    lat = forms.FloatField(
+        label=_("Latitude"),
+        required=False,
+        min_value=-90,
+        max_value=90,
+        widget=forms.NumberInput(attrs={"step": "any", "inputmode": "decimal"}),
+    )
+    lng = forms.FloatField(
+        label=_("Longitude"),
+        required=False,
+        min_value=-180,
+        max_value=180,
+        widget=forms.NumberInput(attrs={"step": "any", "inputmode": "decimal"}),
+    )
+    email = forms.EmailField(
+        label=_("Your email"),
+        help_text=_("We send the alerts here. Never shown to anyone."),
+        widget=forms.EmailInput(attrs={"autocomplete": "email"}),
+    )
+    consent = forms.BooleanField(
+        label=_("Send me emails about new reports near this place."),
+        help_text=_(
+            "We store your email address, the place and the distance you chose, only to "
+            "send these emails. Every email has a link that stops them and deletes this data."
+        ),
+        error_messages={"required": _("We can only send alerts with your consent.")},
+    )
+    # Honeypot: hidden from people, often filled by bots.
+    website = forms.CharField(label=_("Leave this field empty"), required=False)
+
+    def clean(self):
+        cleaned = super().clean()
+        lat, lng = cleaned.get("lat"), cleaned.get("lng")
+        if lat is None or lng is None:
+            self.add_error(None, _("Please mark the place on the map."))
+            return cleaned
+        south, west, north, east = settings.SERVICE_AREA_BBOX
+        if not (south <= lat <= north and west <= lng <= east):
+            self.add_error(None, _("The place on the map is outside the area this site covers."))
+            return cleaned
+        cleaned["point"] = make_point(lat, lng)
+        return cleaned
+
+    def clean_website(self):
+        if self.cleaned_data.get("website"):
+            raise ValidationError(_("This form could not be sent."), code="honeypot")
+        return ""
+
+    @property
+    def is_honeypot_hit(self) -> bool:
+        return any(e.code == "honeypot" for e in self.errors.as_data().get("website", []))

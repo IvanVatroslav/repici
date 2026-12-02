@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "reports",
     "contacts",
     "messaging",
+    "alerts",
 ]
 
 MIDDLEWARE = [
@@ -225,6 +226,16 @@ NUDGE_DELAYS_SECONDS = [
 ]
 # How long the "still looking" and "home" links in those emails keep working.
 NUDGE_LINK_MAX_AGE_DAYS = env_int("NUDGE_LINK_MAX_AGE_DAYS", 60)
+
+# Radius alerts (see alerts/): at most one alert email per subscription in
+# this interval; reports that arrive meanwhile go out together in the next.
+ALERT_MIN_INTERVAL_SECONDS = env_int("ALERT_MIN_INTERVAL_SECONDS", 3600)
+# Sign-ups per client IP and per (normalised) address, per day.
+ALERT_SIGNUP_IP_LIMIT = env_int("ALERT_SIGNUP_IP_LIMIT", 10)
+ALERT_SIGNUP_EMAIL_LIMIT = env_int("ALERT_SIGNUP_EMAIL_LIMIT", 3)
+ALERT_SIGNUP_WINDOW = 24 * 3600
+# Subscriptions nobody confirmed are deleted after this many days.
+ALERT_UNCONFIRMED_DAYS = env_int("ALERT_UNCONFIRMED_DAYS", 3)
 
 # Maps (see adapters/maps.py)
 MAP_TILE_URL = env_str("MAP_TILE_URL", "https://tile.openstreetmap.org/{z}/{x}/{y}.png")

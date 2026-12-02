@@ -70,7 +70,10 @@ that database on every run.
 Built and covered by BDD scenarios: posting the three report types, managing
 a report without an account, photo upload rules including HEIC, browsing with
 filters and a map, contact through the site with scam safeguards, moderation
-in the Django admin, expiry and data retention.
+in the Django admin, expiry and data retention, the poster and share links,
+the search plan with reminder emails, and radius alerts (`alerts/`: email
+only, double opt-in, grouped, matched on the public point, one-click stop
+link). Alerts have only been seen in the BDD mail catcher.
 
 Also built (2 December 2026, slice 3): the cats-first search plan for lost
 cat and dog reports and reminder emails on days 1, 3, 7 and 30 with signed

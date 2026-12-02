@@ -22,13 +22,51 @@ Still to do:
 - Print the poster on paper and adjust the layout if it does not fill one A4
   page well.
 
-## 2. Radius alerts
+## 2. Radius alerts (built, email only)
 
-- `AlertSubscription`: email, geography point, radius (default 500 m for cats,
-  about 2 km for dogs), species filter, double opt-in, one-click unsubscribe
-  token, created/confirmed timestamps.
-- On new report: job that finds subscriptions whose circle contains the
-  report's public point and sends grouped emails. Web push later.
+Built on 2 December 2026 (`alerts/`, `bdd/features/alerts.feature`, plus an
+alert scenario and two pages in `privacy.feature`):
+
+- `AlertSubscription`: email (as typed) and the hash of the normalised
+  address, geography point, radius in metres (250 m, 500 m, 1 km, 2 km,
+  5 km; the form preselects 500 m for cats only and 2 km when dogs are
+  included), animals (cats, dogs, or both), language, consent time, created
+  and confirmed timestamps, the confirmation token as a hash. `PendingAlert`
+  holds reports waiting for a subscription's next email.
+- Sign-up page `/obavijesti/` (map picker with the circle drawn, animals,
+  distance, email, consent, honeypot), linked quietly from the home page and
+  the list. One confirmation email; nothing else until its link is opened
+  and confirmed with a button (GET only shows the page, because mail
+  scanners open links). The response is the same whether or not the address
+  is known. Limits per IP and per normalised address per day.
+- Every newly posted report queues `alerts.match_report`: confirmed
+  subscriptions whose circle contains the report's PUBLIC point and whose
+  animals match, one per address, never the poster's own address. Emails
+  are grouped like message notifications: at most one per subscription per
+  `ALERT_MIN_INTERVAL_SECONDS`; reports no longer public and active when the
+  email is built are left out.
+- One-click stop link in every alert (signed, GET asks, POST deletes the
+  row). Unconfirmed subscriptions are deleted after `ALERT_UNCONFIRMED_DAYS`.
+  Admin: read-only list, search by address or hash, delete.
+
+Not verified: alerts have only been seen in the BDD mail catcher with a
+15-second interval, never in a real mailbox or with the real one-hour
+interval; nobody has checked how they look in Gmail or on a phone. The
+Croatian texts have not been read by a native speaker other than the
+author. There is no `List-Unsubscribe` header, because
+`adapters/email.py` has no clean way to add headers yet.
+
+Open questions for the owner:
+
+- Reports about "other animals" never trigger alerts (the filter is cats,
+  dogs, or both).
+- An address with an unconfirmed subscription gets nothing more until it is
+  confirmed or deleted (after 3 days), so a lost confirmation email means
+  waiting. An address whose subscriptions are all confirmed can add another
+  place; each place needs its own confirmation.
+- The stop link never expires (it names one subscription, which is deleted
+  when used).
+- Web push later.
 
 ## 3. Cats-first 7-day search plan and nudges (built)
 

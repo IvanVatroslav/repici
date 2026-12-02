@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Too many sign-ups" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1>{% translate "Too many sign-ups from this connection" %}</h1>
+<p>{% translate "To protect people from unwanted email, only a few alerts can be requested per day from one connection. Please try again tomorrow." %}</p>
+{% endblock %}

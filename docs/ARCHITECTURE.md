@@ -13,6 +13,7 @@ maps). No accounts. Croatian UI through Django's translation system.
 | `jobs/` | Postgres-backed job queue: `Job` model, `queue.py` (`@task`, `@periodic`, `enqueue`), `run_worker` command. |
 | `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), geo helpers (`geo.py`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), background tasks (`tasks.py`), admin. |
 | `contacts/` | `PosterContact`: email, phone, consents, owner token hash. The privacy boundary. `retention.py` deletes old contact records. |
+| `alerts/` | Radius alerts: `AlertSubscription` and `PendingAlert`, sign-up, confirm and stop pages (`views.py`), matching and grouping (`services.py`), jobs (`tasks.py`), the signed stop link (`links.py`), admin. |
 | `messaging/` | Contact through the site: conversations, participants, messages, the email blocklist. Rules and writes (`services.py`), scam rules (`safety.py`), page access (`access.py`), views, notification and retention jobs (`tasks.py`), admin. |
 | `templates/`, `reports/templates/` | Base layout, emails, report pages. |
 | `static/` | `css/site.css`, small JS files, vendored Leaflet. |
@@ -65,9 +66,17 @@ maps). No accounts. Croatian UI through Django's translation system.
   `is_risky`, `via_contact_form`, `created_at`.
 - **BlockedEmail**: `email_hash` (SHA-256 of the normalised address), `note`.
 
-Later phases add tables next to these without changing them:
-alert subscriptions are their own table with a geography point and radius,
-clinics and organisations are independent tables. If several embedding models
+- **AlertSubscription** (`alerts`): `public_id`, `email`, `email_hash`
+  (SHA-256 of the normalised address), `point` (geography, private),
+  `radius_m`, `species` (cats / dogs / both), `language`, `consent_at`,
+  `created_at`, `confirm_token_hash`, `confirm_sent_at`, `confirmed_at`,
+  `notify_due_at`, `last_notified_at`. At most one unconfirmed row per
+  address (partial unique constraint).
+- **PendingAlert**: (subscription, report) pairs waiting for the next alert
+  email; both foreign keys cascade.
+
+Later phases add tables next to these without changing them: clinics and
+organisations are independent tables. If several embedding models
 must coexist, move the embedding columns to a `PhotoEmbedding(photo, model,
 version, vector)` table.
 
@@ -224,6 +233,48 @@ are written on the site.
   `services.extend_report` / `resolve_report` as the manage page. The link
   gives no other access and sets no cookie.
 
+## Radius alerts
+
+`alerts/` emails people about new reports near a place they chose. Email
+only; no web push yet.
+
+- **Sign-up** (`/obavijesti/`): the posting form's map picker (with the
+  chosen distance drawn as a circle), animals, distance, email, consent and
+  the honeypot. Limited per IP (`ALERT_SIGNUP_IP_LIMIT`, over it a "too
+  many" page) and per normalised address (`ALERT_SIGNUP_EMAIL_LIMIT`, over
+  it nothing is sent but the page is the same) per day. The response never
+  says whether an address is known. An address with an unconfirmed
+  subscription gets nothing new; an address whose subscriptions are all
+  confirmed can add another place, which needs its own confirmation.
+- **Double opt-in**: `alerts.send_confirmation` sends the one email an
+  unconfirmed subscription ever gets (token stored hashed). Its link opens
+  a page; the button on it confirms (mail scanners open links).
+- **Matching**: `reports.services.create_report` queues
+  `alerts.match_report` for every new report. It takes confirmed
+  subscriptions whose circle contains the report's `public_location`
+  (`ST_DWithin` on geography, never the exact pin) and whose animals match
+  ("other animal" reports match nobody), one per address, leaving out the
+  poster's own address (hash of the normalised address), and adds a
+  `PendingAlert` row for each.
+- **Grouping**: the same scheme as message notifications. A new pending
+  report sets `notify_due_at` (now, or `ALERT_MIN_INTERVAL_SECONDS` after
+  the last alert) unless one is pending, and queues a delayed
+  `alerts.send_alert`; a periodic sweep every minute picks up anything due.
+  The job locks the row, builds `PublicReport` objects for the pending
+  reports that are still publicly visible and active, sends one email with
+  their public facts and links, and deletes the pending rows.
+- **Stopping**: every alert email has a stop link signed with
+  `django.core.signing` (salt `alerts.unsubscribe.v1`, the subscription's
+  public id; nothing stored, so older emails' links keep working). GET
+  shows a confirmation page, POST deletes the subscription. There is no
+  `List-Unsubscribe` header: `adapters/email.py` has no extra-headers
+  parameter yet.
+- **Privacy**: the subscriber's address and point are never shown on any
+  page or in anyone else's email; the confirm and stop pages show only the
+  animals and distance. `alerts.feature` checks that neither the poster's
+  pages and emails nor public pages contain them, and that the public
+  point, not the pin, decides matching.
+
 ## Retention
 
 Daily periodic jobs in the worker:
@@ -236,6 +287,8 @@ Daily periodic jobs in the worker:
   clears the report's microchip number and secret mark. The report stays as
   an anonymous archive entry; without a contact record it can no longer be
   extended.
+- `alerts.purge_unconfirmed`: deletes alert subscriptions nobody confirmed
+  within `ALERT_UNCONFIRMED_DAYS` (3).
 - `jobs.purge_finished`: removes finished job rows after 14 days.
 
 ## Lifecycle
@@ -280,8 +333,9 @@ against the running app (see README). Pieces:
   real SMTP email backend pointed at the catcher, `run_worker` in queue mode,
   and a second gunicorn on the same database with `REPORT_EXPIRY_DAYS=0.0003`
   and `NUDGE_DELAYS_SECONDS=10,18,19,20` for the `@short_expiry` scenarios
-  (expiry and reminders). Small limits and an 8-second
-  notification interval are set through the normal environment settings.
+  (expiry and reminders). Small limits, an 8-second notification interval
+  and a 15-second alert interval are set through the normal environment
+  settings.
   Photos are served by the app (`SERVE_MEDIA=1`) from a temporary
   `MEDIA_ROOT`; cookies are not marked Secure because it is plain http.
 - `bdd/features/environment.py`: one Chrome (Playwright) for the run; before

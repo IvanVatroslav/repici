@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: repici\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 11:24+0100\n"
+"POT-Creation-Date: 2026-12-02 11:57+0100\n"
 "PO-Revision-Date: 2026-11-30 20:51+0100\n"
 "Last-Translator: Repići maintainers\n"
 "Language-Team: Croatian\n"
@@ -12,6 +12,263 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
+
+msgid "Which animals"
+msgstr "Za koje životinje"
+
+msgid "How far from that place"
+msgstr "Koliko daleko od tog mjesta"
+
+msgid "Cats usually stay close to home, dogs can go much further."
+msgstr "Mačke se obično drže blizu doma, psi mogu otići puno dalje."
+
+msgid "Latitude"
+msgstr "Geografska širina"
+
+msgid "Longitude"
+msgstr "Geografska dužina"
+
+msgid "Your email"
+msgstr "Tvoja e-mail adresa"
+
+msgid "We send the alerts here. Never shown to anyone."
+msgstr "Ovamo šaljemo obavijesti. Nikome se ne prikazuje."
+
+msgid "Send me emails about new reports near this place."
+msgstr "Šalji mi e-poštu o novim oglasima u blizini ovog mjesta."
+
+msgid ""
+"We store your email address, the place and the distance you chose, only to "
+"send these emails. Every email has a link that stops them and deletes this "
+"data."
+msgstr ""
+"Spremamo tvoju e-mail adresu, mjesto i udaljenost koje si odabrao/la, samo "
+"da bismo ti slali ove poruke. Svaka poruka ima poveznicu koja ih zaustavlja "
+"i briše te podatke."
+
+msgid "We can only send alerts with your consent."
+msgstr "Obavijesti možemo slati samo uz tvoj pristanak."
+
+msgid "Leave this field empty"
+msgstr "Ostavi ovo polje prazno"
+
+msgid "Please mark the place on the map."
+msgstr "Označi mjesto na karti."
+
+msgid "The place on the map is outside the area this site covers."
+msgstr "Označeno mjesto je izvan područja koje ova stranica pokriva."
+
+msgid "This form could not be sent."
+msgstr "Obrazac nije moguće poslati."
+
+msgid "Cats"
+msgstr "Mačke"
+
+msgid "Dogs"
+msgstr "Psi"
+
+msgid "Cats and dogs"
+msgstr "Mačke i psi"
+
+msgid "place"
+msgstr "mjesto"
+
+msgid "radius in metres"
+msgstr "polumjer u metrima"
+
+msgid "animals"
+msgstr "životinje"
+
+msgid "alert subscription"
+msgstr "prijava za obavijesti"
+
+msgid "alert subscriptions"
+msgstr "prijave za obavijesti"
+
+msgid "Confirm the alerts"
+msgstr "Potvrdi obavijesti"
+
+msgid "Alerts are on"
+msgstr "Obavijesti su uključene"
+
+#, python-format
+msgid "%(species)s, within %(radius)s of the place you chose."
+msgstr "%(species)s, do %(radius)s od odabranog mjesta."
+
+msgid ""
+"We will email you when a new report is posted near that place. Every email "
+"has a link that stops the alerts."
+msgstr ""
+"Javit ćemo ti e-poštom kad netko objavi novi oglas blizu tog mjesta. Svaka "
+"poruka ima poveznicu koja zaustavlja obavijesti."
+
+msgid "See the current reports"
+msgstr "Pogledaj trenutne oglase"
+
+msgid "Changed your mind? Stop the alerts"
+msgstr "Predomislio/la si se? Zaustavi obavijesti"
+
+msgid ""
+"Confirm and we will email you when a new report is posted near that place."
+msgstr ""
+"Potvrdi i javit ćemo ti e-poštom kad netko objavi novi oglas blizu tog "
+"mjesta."
+
+msgid "Yes, send me alerts"
+msgstr "Da, šalji mi obavijesti"
+
+msgid ""
+"Did not ask for this? Simply close the page: without confirmation nothing is"
+" sent, and the request is deleted after a few days."
+msgstr ""
+"Nisi ovo tražio/la? Samo zatvori stranicu: bez potvrde ništa ne šaljemo, a "
+"zahtjev se briše nakon nekoliko dana."
+
+msgid "This link no longer works"
+msgstr "Ova poveznica više ne radi"
+
+msgid ""
+"The alert it belonged to may already be stopped, or it was never confirmed "
+"and has been deleted."
+msgstr ""
+"Obavijesti na koje se odnosi možda su već zaustavljene, ili nisu potvrđene "
+"pa su obrisane."
+
+msgid "Ask for alerts again"
+msgstr "Ponovno zatraži obavijesti"
+
+msgid "Too many sign-ups"
+msgstr "Previše prijava"
+
+msgid "Too many sign-ups from this connection"
+msgstr "Previše prijava s ove veze"
+
+msgid ""
+"To protect people from unwanted email, only a few alerts can be requested "
+"per day from one connection. Please try again tomorrow."
+msgstr ""
+"Da bismo ljude zaštitili od neželjene pošte, s jedne veze može se dnevno "
+"zatražiti samo nekoliko obavijesti. Pokušaj ponovno sutra."
+
+msgid "Tell me when something turns up nearby"
+msgstr "Javi mi kad se nešto pojavi u blizini"
+
+msgid ""
+"Get an email when someone reports a lost, found or seen cat or dog near a "
+"place you care about: your street, your building, your neighbourhood."
+msgstr ""
+"Dobij poruku kad netko prijavi nestalu, pronađenu ili viđenu mačku ili psa "
+"blizu mjesta do kojeg ti je stalo: tvoje ulice, zgrade ili kvarta."
+
+msgid "How it works"
+msgstr "Kako to radi"
+
+msgid "Mark a place on the map and choose how far from it."
+msgstr "Označi mjesto na karti i odaberi koliko daleko od njega."
+
+msgid ""
+"We send you one email. Nothing else comes until you confirm with the link in"
+" it."
+msgstr ""
+"Pošaljemo ti jednu poruku. Ništa drugo ne stiže dok ne potvrdiš poveznicom "
+"iz nje."
+
+#, python-format
+msgid ""
+"Then at most one email every %(n)s minute, with every new report from that "
+"time together."
+msgid_plural ""
+"Then at most one email every %(n)s minutes, with every new report from that "
+"time together."
+msgstr[0] ""
+"Zatim najviše jedna poruka na svaku %(n)s minutu, sa svim novim oglasima iz "
+"tog vremena zajedno."
+msgstr[1] ""
+"Zatim najviše jedna poruka na svake %(n)s minute, sa svim novim oglasima iz "
+"tog vremena zajedno."
+msgstr[2] ""
+"Zatim najviše jedna poruka na svakih %(n)s minuta, sa svim novim oglasima iz"
+" tog vremena zajedno."
+
+msgid "Every email has a link that stops the alerts at once."
+msgstr "Svaka poruka ima poveznicu koja odmah zaustavlja obavijesti."
+
+msgid "Please check the fields marked below."
+msgstr "Provjeri označena polja ispod."
+
+msgid "Where"
+msgstr "Gdje"
+
+msgid ""
+"Tap the map to mark the place you care about. You can drag the pin. Nobody "
+"else ever sees this place."
+msgstr ""
+"Dodirni kartu i označi mjesto do kojeg ti je stalo. Oznaku možeš povući. To "
+"mjesto nitko drugi nikad ne vidi."
+
+msgid "Your contact"
+msgstr "Tvoj kontakt"
+
+msgid "What we store and for how long"
+msgstr "Što spremamo i koliko dugo"
+
+msgid "Send me alerts"
+msgstr "Šalji mi obavijesti"
+
+msgid "Check your email"
+msgstr "Provjeri e-poštu"
+
+msgid ""
+"If this address can get alerts, we have sent it an email with a link to "
+"confirm them."
+msgstr ""
+"Ako ova adresa može primati obavijesti, poslali smo joj poruku s poveznicom "
+"za potvrdu."
+
+msgid ""
+"Open the email and confirm. Until then nothing else is sent, and an alert "
+"nobody confirms is deleted after a few days."
+msgstr ""
+"Otvori poruku i potvrdi. Do tada ništa drugo ne šaljemo, a obavijesti koje "
+"nitko ne potvrdi brišu se nakon nekoliko dana."
+
+msgid ""
+"The email can take a few minutes; check the spam folder too. If you already "
+"asked for alerts with this address and have not confirmed yet, use the link "
+"from that first email."
+msgstr ""
+"Poruka može stići za nekoliko minuta; provjeri i mapu za neželjenu poštu. "
+"Ako si već zatražio/la obavijesti s ovom adresom, a još ih nisi potvrdio/la,"
+" upotrijebi poveznicu iz te prve poruke."
+
+msgid "Back to the reports"
+msgstr "Natrag na oglase"
+
+msgid "Stop the alerts"
+msgstr "Zaustavi obavijesti"
+
+msgid "Stop the alerts?"
+msgstr "Zaustaviti obavijesti?"
+
+msgid ""
+"Confirm and these alerts stop at once. Your email address and the place are "
+"deleted."
+msgstr ""
+"Potvrdi i ove obavijesti odmah prestaju. Tvoja e-mail adresa i mjesto brišu "
+"se."
+
+msgid "Yes, stop the alerts"
+msgstr "Da, zaustavi obavijesti"
+
+msgid "The alerts are stopped"
+msgstr "Obavijesti su zaustavljene"
+
+msgid ""
+"You will not get any more alerts for this place. Your email address and the "
+"place are deleted."
+msgstr ""
+"Za ovo mjesto više nećeš dobivati obavijesti. Tvoja e-mail adresa i mjesto "
+"su obrisani."
 
 msgid "Email"
 msgstr "E-pošta"
@@ -71,9 +328,6 @@ msgstr "Napiši poruku."
 msgid "Your message"
 msgstr "Tvoja poruka"
 
-msgid "Your email"
-msgstr "Tvoja e-mail adresa"
-
 msgid ""
 "Required. We email you a private link to the conversation, where the replies"
 " appear. The other person never sees your address."
@@ -96,12 +350,6 @@ msgstr ""
 
 msgid "We can only pass on your message with your consent."
 msgstr "Tvoju poruku možemo proslijediti samo uz tvoj pristanak."
-
-msgid "Leave this field empty"
-msgstr "Ostavi ovo polje prazno"
-
-msgid "This form could not be sent."
-msgstr "Obrazac nije moguće poslati."
 
 msgid "Your reply"
 msgstr "Tvoj odgovor"
@@ -181,9 +429,6 @@ msgstr ""
 "Piši osobi koja je objavila oglas. Nitko od vas ne vidi adresu e-pošte ni "
 "broj telefona onog drugog, osim ako ga sam ne napiše u poruci."
 
-msgid "What we store and for how long"
-msgstr "Što spremamo i koliko dugo"
-
 msgid "Send the message"
 msgstr "Pošalji poruku"
 
@@ -214,12 +459,6 @@ msgstr ""
 msgid "Contact the poster"
 msgstr "Piši osobi koja je objavila oglas"
 
-msgid "Please check the fields marked below."
-msgstr "Provjeri označena polja ispod."
-
-msgid "Check your email"
-msgstr "Provjeri e-poštu"
-
 msgid ""
 "Thank you! We have emailed you a private link to your conversation with the "
 "person who posted the report."
@@ -244,9 +483,6 @@ msgstr ""
 "Ako si o ovom oglasu već pisao/la iz drugog preglednika ili s drugog "
 "uređaja, nova poruka nije poslana: otvori poveznicu iz e-pošte i napiši je "
 "tamo. Tako nitko drugi ne može pisati u tvoje ime."
-
-msgid "Back to the reports"
-msgstr "Natrag na oglase"
 
 msgid "No access"
 msgstr "Nema pristupa"
@@ -464,12 +700,6 @@ msgstr "Datum"
 msgid "Time (approximate is fine)"
 msgstr "Vrijeme (može i otprilike)"
 
-msgid "Latitude"
-msgstr "Geografska širina"
-
-msgid "Longitude"
-msgstr "Geografska dužina"
-
 msgid "Animal"
 msgstr "Životinja"
 
@@ -540,12 +770,6 @@ msgstr "Datum i vrijeme ne mogu biti u budućnosti."
 
 msgid "The date cannot be more than a year ago."
 msgstr "Datum ne može biti stariji od godinu dana."
-
-msgid "Please mark the place on the map."
-msgstr "Označi mjesto na karti."
-
-msgid "The place on the map is outside the area this site covers."
-msgstr "Označeno mjesto je izvan područja koje ova stranica pokriva."
 
 msgid ""
 "Required for lost and found reports. People write to you through the site; "
@@ -1086,17 +1310,11 @@ msgstr ""
 "Radi sigurnosti, fotografije se ne pamte kad obrazac ima greške. Dodaj ih "
 "ponovno."
 
-msgid "Where"
-msgstr "Gdje"
-
 msgid "When"
 msgstr "Kada"
 
 msgid "About the animal"
 msgstr "O životinji"
-
-msgid "Your contact"
-msgstr "Tvoj kontakt"
 
 msgid "Add more details"
 msgstr "Dodaj više detalja"
@@ -1322,6 +1540,9 @@ msgid ""
 msgstr ""
 "Besplatno i bez registracije. Tvoja e-mail adresa i točno mjesto nikad se ne"
 " prikazuju javno."
+
+msgid "An email when a cat or dog is reported near your street."
+msgstr "Poruka kad netko prijavi mačku ili psa blizu tvoje ulice."
 
 msgid "Latest reports"
 msgstr "Najnoviji oglasi"
@@ -1626,6 +1847,34 @@ msgstr ""
 "bankovnih računa ne prihvaćamo, a poruke koje spominju novac, plaćanje ili "
 "kodove označavamo upozorenjem."
 
+msgid "Alerts about reports nearby"
+msgstr "Obavijesti o oglasima u blizini"
+
+msgid ""
+"If you ask for alerts, we store your email address, the place you marked, "
+"the distance and which animals you chose, only to send you those emails. "
+"Nobody else sees them, not even the people whose reports you are told about."
+" Alerts are matched against the approximate public place of a report, never "
+"its exact pin."
+msgstr ""
+"Ako zatražiš obavijesti, spremamo tvoju e-mail adresu, mjesto koje si "
+"označio/la, udaljenost i životinje koje si odabrao/la, samo da bismo ti "
+"slali te poruke. Nitko drugi ih ne vidi, pa ni ljudi o čijim ti oglasima "
+"javljamo. Obavijesti se uspoređuju s približnim javnim mjestom oglasa, nikad"
+" s njegovom točnom oznakom."
+
+#, python-format
+msgid ""
+"Until you confirm with the link in the first email nothing else is sent, and"
+" an unconfirmed request is deleted after %(alert_unconfirmed_days)s days. "
+"Every alert email has a link that stops the alerts and deletes this data at "
+"once."
+msgstr ""
+"Dok ne potvrdiš poveznicom iz prve poruke, ništa drugo ne šaljemo, a "
+"nepotvrđeni zahtjev briše se nakon %(alert_unconfirmed_days)s dana. Svaka "
+"poruka s obavijestima ima poveznicu koja odmah zaustavlja obavijesti i briše"
+" te podatke."
+
 msgid "Where the data is kept"
 msgstr "Gdje se podaci čuvaju"
 
@@ -1807,6 +2056,76 @@ msgid "Hello,"
 msgstr "Pozdrav,"
 
 #, python-format
+msgid "a new report was posted within %(radius)s of the place you chose:"
+msgid_plural ""
+"%(n)s new reports were posted within %(radius)s of the place you chose:"
+msgstr[0] ""
+"u blizini mjesta koje si odabrao/la (do %(radius)s) objavljen je %(n)s novi "
+"oglas:"
+msgstr[1] ""
+"u blizini mjesta koje si odabrao/la (do %(radius)s) objavljena su %(n)s nova"
+" oglasa:"
+msgstr[2] ""
+"u blizini mjesta koje si odabrao/la (do %(radius)s) objavljeno je %(n)s "
+"novih oglasa:"
+
+msgid ""
+"If you recognise an animal, open its page and write to the person who posted"
+" it."
+msgstr ""
+"Ako prepoznaš životinju, otvori njezinu stranicu i javi se osobi koja je "
+"objavila oglas."
+
+msgid ""
+"Stay safe: never pay anyone who says they found your pet before you see the "
+"animal, and never pass on codes you get by SMS."
+msgstr ""
+"Pazi se prevaranata: nikad ne plaćaj nikome tko kaže da je pronašao tvog "
+"ljubimca prije nego što vidiš životinju i nikad nikome ne prosljeđuj kodove "
+"koje dobiješ SMS-om."
+
+msgid ""
+"You get this email because you asked for alerts and confirmed them. Stop "
+"them with one click:"
+msgstr ""
+"Ovu poruku dobivaš jer si zatražio/la i potvrdio/la obavijesti. Zaustavi ih "
+"jednim klikom:"
+
+#, python-format
+msgid ""
+"someone, hopefully you, asked for email alerts about new reports near a "
+"place: %(species)s, within %(radius)s."
+msgstr ""
+"netko, nadamo se ti, zatražio je obavijesti e-poštom o novim oglasima blizu "
+"jednog mjesta: %(species)s, do %(radius)s."
+
+msgid "To start the alerts, open this link and confirm:"
+msgstr "Da bi obavijesti počele stizati, otvori ovu poveznicu i potvrdi:"
+
+#, python-format
+msgid ""
+"Did not ask for this? Ignore this email. Nothing else is sent to this "
+"address, and the request is deleted after %(days)s day."
+msgid_plural ""
+"Did not ask for this? Ignore this email. Nothing else is sent to this "
+"address, and the request is deleted after %(days)s days."
+msgstr[0] ""
+"Nisi ovo tražio/la? Zanemari ovu poruku. Na ovu adresu ništa se drugo ne "
+"šalje, a zahtjev se briše nakon %(days)s dana."
+msgstr[1] ""
+"Nisi ovo tražio/la? Zanemari ovu poruku. Na ovu adresu ništa se drugo ne "
+"šalje, a zahtjev se briše nakon %(days)s dana."
+msgstr[2] ""
+"Nisi ovo tražio/la? Zanemari ovu poruku. Na ovu adresu ništa se drugo ne "
+"šalje, a zahtjev se briše nakon %(days)s dana."
+
+msgid "Confirm your alerts"
+msgstr "Potvrdi obavijesti"
+
+msgid "New near you"
+msgstr "Novo u tvojoj blizini"
+
+#, python-format
 msgid "there is a new message about the report \"%(report_label)s\"."
 msgstr "stigla je nova poruka o oglasu „%(report_label)s”."
 
@@ -1888,14 +2207,6 @@ msgid ""
 msgstr ""
 "Ove podsjetnike dobivaš jer si objavio/la ovaj oglas. Prestaju kad je oglas "
 "riješen, obrisan ili više nije aktivan."
-
-msgid ""
-"Stay safe: never pay anyone who says they found your pet before you see the "
-"animal, and never pass on codes you get by SMS."
-msgstr ""
-"Pazi se prevaranata: nikad ne plaćaj nikome tko kaže da je pronašao tvog "
-"ljubimca prije nego što vidiš životinju i nikad nikome ne prosljeđuj kodove "
-"koje dobiješ SMS-om."
 
 msgid "How is the search going?"
 msgstr "Kako ide potraga?"

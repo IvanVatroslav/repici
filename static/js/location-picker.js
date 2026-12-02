@@ -1,5 +1,7 @@
-/* Map pin picker for the report forms. Writes into the lat/lng inputs,
-   which stay usable by hand when JavaScript or the map is unavailable. */
+/* Map pin picker for the report and alert forms. Writes into the lat/lng
+   inputs, which stay usable by hand when JavaScript or the map is
+   unavailable. With data-radius-input on the map element (the alert form) it
+   also draws the chosen distance as a circle around the pin. */
 (function () {
   "use strict";
   var el = document.getElementById("picker-map");
@@ -10,8 +12,31 @@
   var note = document.getElementById("exif-note");
   var map = L.map(el, { scrollWheelZoom: false }).setView(cfg.center, cfg.zoom);
   L.tileLayer(cfg.tileUrl, { maxZoom: cfg.maxZoom, attribution: cfg.attribution }).addTo(map);
+  // Leaflet guesses its marker image path from its stylesheet, which fails
+  // with hashed static file names, so the template passes the real addresses.
+  var pinIcon = el.dataset.icon ? new L.Icon.Default({
+    iconUrl: el.dataset.icon, iconRetinaUrl: el.dataset.icon2x, shadowUrl: el.dataset.shadow, imagePath: ""
+  }) : new L.Icon.Default();
   var marker = null;
   var pinnedByHand = false;
+  var radiusInput = el.dataset.radiusInput ? document.getElementById(el.dataset.radiusInput) : null;
+  var circle = null;
+
+  function drawCircle() {
+    if (!radiusInput || !marker) return;
+    var metres = parseInt(radiusInput.value, 10);
+    if (!isFinite(metres)) return;
+    if (!circle) {
+      circle = L.circle(marker.getLatLng(), {
+        radius: metres, color: "#3b2550", weight: 2, fillColor: "#f2c14e", fillOpacity: 0.25, interactive: false
+      }).addTo(map);
+    } else {
+      circle.setLatLng(marker.getLatLng());
+      circle.setRadius(metres);
+    }
+    map.fitBounds(circle.getBounds(), { padding: [16, 16] });
+  }
+  if (radiusInput) radiusInput.addEventListener("change", drawCircle);
 
   function setPin(lat, lng, zoom) {
     lat = Math.round(lat * 1e6) / 1e6;
@@ -19,7 +44,7 @@
     latInput.value = lat;
     lngInput.value = lng;
     if (!marker) {
-      marker = L.marker([lat, lng], { draggable: true, keyboard: true }).addTo(map);
+      marker = L.marker([lat, lng], { draggable: true, keyboard: true, icon: pinIcon }).addTo(map);
       marker.on("dragend", function () {
         var p = marker.getLatLng();
         pinnedByHand = true;
@@ -28,7 +53,8 @@
     } else {
       marker.setLatLng([lat, lng]);
     }
-    if (zoom) map.setView([lat, lng], zoom);
+    if (radiusInput) drawCircle();
+    else if (zoom) map.setView([lat, lng], zoom);
   }
 
   var initialLat = parseFloat(latInput.value), initialLng = parseFloat(lngInput.value);

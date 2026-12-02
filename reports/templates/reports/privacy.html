@@ -11,6 +11,9 @@
 <p>{% translate "When someone writes about a report, we store the message, their email address and, if they give it, their first name, so we can pass messages between the two people. Neither side sees the other's email address or phone number unless they write it in a message themselves." %}</p>
 <p>{% translate "We email a link to the conversation and, once an address is confirmed, a short notice when a new message arrives, with the message text. An address that has not been confirmed gets only the first email with the link." %}</p>
 <p>{% translate "Site moderators can read messages, to deal with reported conversations, scams and abuse. Messages with links or bank account numbers are refused, and messages that mention money, payments or codes are marked with a warning." %}</p>
+<h2>{% translate "Alerts about reports nearby" %}</h2>
+<p>{% translate "If you ask for alerts, we store your email address, the place you marked, the distance and which animals you chose, only to send you those emails. Nobody else sees them, not even the people whose reports you are told about. Alerts are matched against the approximate public place of a report, never its exact pin." %}</p>
+<p>{% blocktranslate %}Until you confirm with the link in the first email nothing else is sent, and an unconfirmed request is deleted after {{ alert_unconfirmed_days }} days. Every alert email has a link that stops the alerts and deletes this data at once.{% endblocktranslate %}</p>
 <h2>{% translate "Where the data is kept" %}</h2>
 <p>{% translate "On servers in the European Union." %}</p>
 <h2>{% translate "How long" %}</h2>

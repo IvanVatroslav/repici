@@ -2,7 +2,7 @@
 
 from behave import given, then, when
 from playwright.sync_api import expect
-from support import photos, reminders, ui, web
+from support import alerts, photos, reminders, ui, web
 from support.geo import distance_m, public_point
 from support.places import PLACES
 from support.scenario import person, remember_report, report, visitor
@@ -40,6 +40,17 @@ def step_post_private(context):
     lat, lng = (float(v) for v in details["exact pin"].split(","))
     details["exact"] = (lat, lng)
     context.private = details
+    _post_private(context)
+
+
+@when("Ana posts another lost cat report with the same private details")
+def step_post_private_again(context):
+    _post_private(context)
+
+
+def _post_private(context):
+    details = context.private
+    lat, lng = details["exact"]
     ana = person(context, "Ana")
     ana.email = details["email"]
     ana.phone = details["phone"]
@@ -77,6 +88,8 @@ def _public_url(context, name: str) -> str:
         "the contact page": f"{report(context).url}kontakt/",
         "the poster page": f"{report(context).url}plakat/",
         "the privacy page": f"{base}/privatnost/",
+        "the alerts page": f"{base}{alerts.PATH}",
+        "the page after asking for alerts": f"{base}{alerts.PATH}provjeri-email/",
     }[name]
 
 
@@ -176,4 +189,39 @@ def step_visitor_reminder_link(context, which):
     url = reminders.link(context.last_email, which, report(context).public_id)
     p = visitor(context).page
     ui.goto_checked(p, url, reminders.PAGE_TITLE[which])
+    context.checked_url = url
+
+
+@then("none of the private details appear in the alert")
+def step_no_leaks_in_alert(context):
+    email = context.last_email
+    assert email is not None and alerts.ALERT_SUBJECT in email.subject
+    leaks = _leaks(context, email.text)
+    assert not leaks, f"Private details leak in the alert email: {leaks}"
+
+
+def _petra_email(context, subject: str):
+    petra = person(context, "Petra")
+    return context.mailbox.wait_for(petra.email, subject=subject)[-1]
+
+
+@when("a visitor follows the link to the report in Petra's alert")
+def step_visitor_alert_report(context):
+    email = _petra_email(context, alerts.ALERT_SUBJECT)
+    url = email.link_containing(f"/oglas/{report(context).public_id}/")
+    visitor(context).page.goto(url)
+    context.checked_url = url
+
+
+@when("a visitor follows the stop link in Petra's alert")
+def step_visitor_alert_stop(context):
+    url = alerts.stop_link(_petra_email(context, alerts.ALERT_SUBJECT))
+    ui.goto_checked(visitor(context).page, url, "Zaustaviti obavijesti?")
+    context.checked_url = url
+
+
+@when("a visitor follows the confirmation link in Petra's email")
+def step_visitor_alert_confirm(context):
+    url = alerts.confirm_link(_petra_email(context, alerts.CONFIRM_SUBJECT))
+    ui.goto_checked(visitor(context).page, url, alerts.CONFIRMED)
     context.checked_url = url

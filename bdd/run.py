@@ -51,8 +51,8 @@ PYTHON = sys.executable
 WINDOWS = os.name == "nt"
 
 # Settings for the instance under test. Limits are small so the limit
-# scenarios stay quick; the notification interval is short so grouped
-# notifications can be observed. Everything else uses the app's defaults.
+# scenarios stay quick; the notification and alert intervals are short so
+# grouped emails can be observed. Everything else uses the app's defaults.
 APP_SETTINGS = {
     "DJANGO_DEBUG": "0",
     "JOBS_RUN_INLINE": "0",
@@ -71,6 +71,9 @@ APP_SETTINGS = {
     "CONTACT_START_EMAIL_LIMIT": "2",
     "MESSAGE_RATE_LIMIT": "8",
     "POST_RATE_LIMIT": "5",
+    "ALERT_MIN_INTERVAL_SECONDS": "15",
+    "ALERT_SIGNUP_IP_LIMIT": "5",
+    "ALERT_SIGNUP_EMAIL_LIMIT": "2",
     "LOG_LEVEL": "WARNING",
 }
 SHORT_EXPIRY_DAYS = "0.0003"  # about 26 seconds

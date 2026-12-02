@@ -1,0 +1,11 @@
+{% load i18n %}{% autoescape off %}{% translate "Hello," %}
+
+{% blocktranslate %}someone, hopefully you, asked for email alerts about new reports near a place: {{ species }}, within {{ radius }}.{% endblocktranslate %}
+
+{% translate "To start the alerts, open this link and confirm:" %}
+{{ confirm_url }}
+
+{% blocktranslate count days=unconfirmed_days %}Did not ask for this? Ignore this email. Nothing else is sent to this address, and the request is deleted after {{ days }} day.{% plural %}Did not ask for this? Ignore this email. Nothing else is sent to this address, and the request is deleted after {{ days }} days.{% endblocktranslate %}
+
+{{ site_name }}
+{% endautoescape %}

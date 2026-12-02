@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "This link no longer works" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="narrow">
+<h1>{% translate "This link no longer works" %}</h1>
+<p>{% translate "The alert it belonged to may already be stopped, or it was never confirmed and has been deleted." %}</p>
+<p><a class="button button-primary" href="{% url 'alerts:signup' %}">{% translate "Ask for alerts again" %}</a></p>
+</div>
+{% endblock %}

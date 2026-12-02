@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Confirm the alerts" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="narrow">
+{% if confirmed %}
+  <h1>{% translate "Alerts are on" %}</h1>
+  <p class="lead">{% blocktranslate %}{{ species }}, within {{ radius }} of the place you chose.{% endblocktranslate %}</p>
+  <div class="next-step">
+    <p>{% translate "We will email you when a new report is posted near that place. Every email has a link that stops the alerts." %}</p>
+    <p><a class="button button-primary" href="{% url 'reports:list' %}">{% translate "See the current reports" %}</a></p>
+  </div>
+  <p><a href="{{ unsubscribe_url }}">{% translate "Changed your mind? Stop the alerts" %}</a></p>
+{% else %}
+  <h1>{% translate "Confirm the alerts" %}</h1>
+  <p class="lead">{% blocktranslate %}{{ species }}, within {{ radius }} of the place you chose.{% endblocktranslate %}</p>
+  <div class="next-step">
+    <p>{% translate "Confirm and we will email you when a new report is posted near that place." %}</p>
+    <form method="post">{% csrf_token %}
+      <button type="submit" class="button button-primary button-block">{% translate "Yes, send me alerts" %}</button>
+    </form>
+  </div>
+  <p class="help">{% translate "Did not ask for this? Simply close the page: without confirmation nothing is sent, and the request is deleted after a few days." %}</p>
+{% endif %}
+</div>
+{% endblock %}

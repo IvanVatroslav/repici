@@ -148,6 +148,12 @@ def create_report(form: ReportCreateForm) -> Report:
         # new link, so a failed email must not lose the report.
         logger.exception("Could not queue owner email for report %s", report.public_id)
     nudges.schedule(report)
+    try:
+        # Radius alerts (alerts/tasks.py) for people who asked to hear about
+        # new reports near a place; matched on the public point only.
+        enqueue("alerts.match_report", report_id=report.pk)
+    except Exception:
+        logger.exception("Could not queue alerts for report %s", report.public_id)
     return report
 
 

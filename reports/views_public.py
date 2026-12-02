@@ -174,5 +174,6 @@ def privacy(request):
             "expiry_days": settings.REPORT_EXPIRY_DAYS,
             "message_days": settings.MESSAGE_RETENTION_DAYS,
             "contact_days": settings.CONTACT_RETENTION_DAYS,
+            "alert_unconfirmed_days": settings.ALERT_UNCONFIRMED_DAYS,
         },
     )

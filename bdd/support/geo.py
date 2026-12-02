@@ -24,3 +24,24 @@ def public_point(base_url: str, public_id: str) -> tuple[float, float]:
             lng, lat = feature["geometry"]["coordinates"]
             return lat, lng
     raise AssertionError(f"The report {public_id} is not in the map data")
+
+
+METRES_PER_DEGREE = 2 * math.pi * 6_371_000 / 360
+
+
+def moved(point: tuple[float, float], north_m: float, east_m: float) -> tuple[float, float]:
+    """The point ``north_m`` metres north and ``east_m`` metres east of ``point``
+    (a flat approximation, good to well under a metre at these distances)."""
+    lat, lng = point
+    return (
+        lat + north_m / METRES_PER_DEGREE,
+        lng + east_m / (METRES_PER_DEGREE * math.cos(math.radians(lat))),
+    )
+
+
+def beyond(start: tuple[float, float], through: tuple[float, float], metres: float):
+    """The point ``metres`` past ``through`` on the line from ``start`` through it."""
+    north = (through[0] - start[0]) * METRES_PER_DEGREE
+    east = (through[1] - start[1]) * METRES_PER_DEGREE * math.cos(math.radians(start[0]))
+    length = math.hypot(north, east)
+    return moved(through, north / length * metres, east / length * metres)

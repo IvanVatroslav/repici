@@ -3,7 +3,7 @@
 {% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
 {% block content %}
 <h1>{% translate "Reports" %}</h1>
-<p class="page-links"><a class="button button-secondary" href="{% url 'reports:map' %}{% if query %}?{{ query }}{% endif %}">{% translate "Show on a map" %}</a></p>
+<p class="page-links"><a class="button button-secondary" href="{% url 'reports:map' %}{% if query %}?{{ query }}{% endif %}">{% translate "Show on a map" %}</a> <a class="page-link-quiet" href="{% url 'alerts:signup' %}">{% translate "Tell me when something turns up nearby" %}</a></p>
 {% include "reports/_filters.html" %}
 {% if reports %}
   <p class="muted">{% blocktranslate count n=page.paginator.count %}{{ n }} report{% plural %}{{ n }} reports{% endblocktranslate %}</p>

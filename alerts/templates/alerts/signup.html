@@ -1,0 +1,59 @@
+{% extends "base.html" %}{% load i18n static %}
+{% block title %}{% translate "Tell me when something turns up nearby" %} · {{ SITE_NAME }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block content %}
+<h1>{% translate "Tell me when something turns up nearby" %}</h1>
+<p class="lead">{% translate "Get an email when someone reports a lost, found or seen cat or dog near a place you care about: your street, your building, your neighbourhood." %}</p>
+
+<div class="next-step alert-how">
+  <p class="next-title">{% translate "How it works" %}</p>
+  <ol>
+    <li>{% translate "Mark a place on the map and choose how far from it." %}</li>
+    <li>{% translate "We send you one email. Nothing else comes until you confirm with the link in it." %}</li>
+    <li>{% blocktranslate count n=interval_minutes %}Then at most one email every {{ n }} minute, with every new report from that time together.{% plural %}Then at most one email every {{ n }} minutes, with every new report from that time together.{% endblocktranslate %}</li>
+    <li>{% translate "Every email has a link that stops the alerts at once." %}</li>
+  </ol>
+</div>
+
+{% if form.non_field_errors %}
+  <div class="errors errors-box" role="alert">{{ form.non_field_errors }}</div>
+{% elif form.errors %}
+  <div class="errors errors-box" role="alert"><p>{% translate "Please check the fields marked below." %}</p></div>
+{% endif %}
+
+<form method="post" class="report-form" id="alert-form" novalidate data-radius-cats="{{ radius_cats }}" data-radius-dogs="{{ radius_dogs }}"{% if form.is_bound %} data-bound="1"{% endif %}>
+  {% csrf_token %}
+  <section class="form-section">
+    {% include "reports/_field.html" with field=form.species %}
+  </section>
+
+  <section class="form-section">
+    <h2>{% translate "Where" %}</h2>
+    {% translate "Tap the map to mark the place you care about. You can drag the pin. Nobody else ever sees this place." as picker_help %}
+    {% include "reports/_location_picker.html" with picker_help=picker_help picker_radius_input="id_radius" %}
+    {% include "reports/_field.html" with field=form.radius %}
+  </section>
+
+  <section class="form-section">
+    <h2>{% translate "Your contact" %}</h2>
+    {% include "reports/_field.html" with field=form.email %}
+    <div class="field checkbox-field{% if form.consent.errors %} has-error{% endif %}">
+      {{ form.consent }} <label for="{{ form.consent.id_for_label }}">{{ form.consent.label }}<span class="req" aria-hidden="true">*</span></label>
+      <p class="help" id="{{ form.consent.auto_id }}_helptext">{{ form.consent.help_text }} <a href="{% url 'reports:privacy' %}" target="_blank" rel="noopener">{% translate "What we store and for how long" %}</a></p>
+      {% if form.consent.errors %}<div class="errors" role="alert">{{ form.consent.errors }}</div>{% endif %}
+    </div>
+    <div class="hp-field" aria-hidden="true">
+      <label for="{{ form.website.id_for_label }}">{{ form.website.label }}</label>
+      <input type="text" name="website" id="{{ form.website.id_for_label }}" tabindex="-1" autocomplete="off" value="">
+    </div>
+  </section>
+
+  <p><button type="submit" class="button button-primary button-large">{% translate "Send me alerts" %}</button></p>
+</form>
+{% endblock %}
+{% block scripts %}
+{{ map_config|json_script:"map-config" }}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/location-picker.js' %}"></script>
+<script src="{% static 'js/alert-form.js' %}"></script>
+{% endblock %}

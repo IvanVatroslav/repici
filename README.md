@@ -180,14 +180,18 @@ translate the new entries, `make compilemessages`, and commit both `.po` and
 | `/oglas/<id>/kontakt/` | Contact form (also embedded in the report page) |
 | `/razgovor/<id>/[<token>/]` | Conversation page (emailed link, browser cookie, or owner cookie) |
 | `/izgubljena-poveznica/` | Get new owner links by email; delete-my-data path |
+| `/obavijesti/` | Radius alerts sign-up (confirm and stop links under `/obavijesti/potvrdi/…` and `/obavijesti/odjava/…`) |
 | `/privatnost/` | Privacy summary (draft) |
 | `/admin/` | Moderation |
 
 ## Background worker
 
 `python manage.py run_worker` processes queued jobs (owner and conversation
-emails) and runs periodic tasks (hourly expiry, a one-minute sweep for
-coalesced message notifications, daily retention of conversations and poster
-contact details, daily purge of finished jobs). Run one or more
+emails) and runs periodic tasks (hourly expiry, one-minute sweeps for
+coalesced message notifications and grouped alerts, daily retention of
+conversations, poster contact details and unconfirmed alert subscriptions,
+daily purge of finished jobs). Radius alerts are set with
+`ALERT_MIN_INTERVAL_SECONDS`, `ALERT_SIGNUP_IP_LIMIT`,
+`ALERT_SIGNUP_EMAIL_LIMIT` and `ALERT_UNCONFIRMED_DAYS` (see `.env.example`). Run one or more
 anywhere that can reach the database. `--once` drains due jobs and exits
 (usable from cron).

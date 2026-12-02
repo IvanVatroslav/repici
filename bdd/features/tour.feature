@@ -47,6 +47,12 @@ Feature: Screenshot tour
     Then the tour saves Marko's page as "12-message-refused"
     When a visitor opens the privacy page
     Then the tour saves "13-privacy"
+    When a visitor marks Trešnjevka on the alerts page and chooses "Psi"
+    Then the tour saves "17-alerts-signup"
+    When Petra signs up for alerts for cats within 500 m of Trešnjevka
+    Then the tour saves Petra's page as "18-alerts-check-email"
+    When Petra opens the confirmation link from her email
+    Then the tour saves Petra's page as "19-alerts-confirm"
     When the moderator signs in to the administration
     And the moderator opens the list of reports in the administration
     Then the tour saves the moderator's page as "14-admin-reports"

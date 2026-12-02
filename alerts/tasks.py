@@ -1,0 +1,108 @@
+"""Background tasks for radius alerts (registered with the Postgres job queue)."""
+
+from datetime import timedelta
+
+from django.conf import settings
+from django.db import transaction
+from django.utils import timezone, translation
+
+from adapters.email import send_templated
+from jobs.queue import enqueue, periodic, task
+from reports.models import Report
+from reports.public import public_queryset, to_public
+
+from . import links, services
+from .models import AlertSubscription
+
+# A delayed job may start a moment before its due time.
+DUE_TOLERANCE = timedelta(seconds=5)
+
+
+@task("alerts.send_confirmation")
+def send_confirmation(subscription_id: int) -> None:
+    """The one email an unconfirmed subscription ever gets."""
+    subscription = AlertSubscription.objects.filter(
+        pk=subscription_id, confirmed_at__isnull=True, confirm_sent_at__isnull=True
+    ).first()
+    if subscription is None:
+        return  # deleted, already confirmed, or already sent (the job ran twice)
+    token = subscription.rotate_confirm_token()
+    with translation.override(subscription.language or settings.LANGUAGE_CODE):
+        send_templated(
+            subscription.email,
+            "emails/alert_confirm_subject.txt",
+            "emails/alert_confirm.txt",
+            {
+                "confirm_url": links.confirm_url(subscription.public_id, token),
+                "radius": subscription.radius_label,
+                "species": subscription.get_species_display(),
+                "unconfirmed_days": settings.ALERT_UNCONFIRMED_DAYS,
+            },
+        )
+
+
+@task("alerts.match_report")
+def match_report(report_id: int) -> None:
+    report = Report.objects.filter(pk=report_id).first()
+    if report is not None:
+        services.queue_report(report)
+
+
+@task("alerts.send_alert")
+def send_alert(subscription_id: int) -> None:
+    """Send one email with every pending report that is still public and active."""
+    now = timezone.now()
+    with transaction.atomic():
+        subscription = (
+            AlertSubscription.objects.select_for_update(skip_locked=True)
+            .filter(
+                pk=subscription_id,
+                confirmed_at__isnull=False,
+                notify_due_at__lte=now + DUE_TOLERANCE,
+            )
+            .first()
+        )
+        if subscription is None:
+            return  # not due yet (the periodic sweep sends it later), taken or gone
+        subscription.notify_due_at = None
+        fields = ["notify_due_at"]
+        pending = list(subscription.pending.values_list("pk", "report_id"))
+        reports = [
+            to_public(r)
+            for r in public_queryset(
+                Report.objects.filter(pk__in=[report_id for _pk, report_id in pending])
+            )
+            .currently_active()
+            .order_by("created_at", "id")
+        ]
+        if reports:
+            with translation.override(subscription.language or settings.LANGUAGE_CODE):
+                send_templated(
+                    subscription.email,
+                    "emails/alert_subject.txt",
+                    "emails/alert.txt",
+                    {
+                        "reports": [{"report": r, "url": links.absolute(r.url)} for r in reports],
+                        "radius": subscription.radius_label,
+                        "unsubscribe_url": links.unsubscribe_url(subscription.public_id),
+                    },
+                )
+            subscription.last_notified_at = now
+            fields.append("last_notified_at")
+        subscription.pending.filter(pk__in=[pk for pk, _report_id in pending]).delete()
+        subscription.save(update_fields=fields)
+
+
+@periodic("alerts.send_due_alerts", every_seconds=60)
+def send_due_alerts() -> None:
+    """Pick up grouped alerts whose interval has passed."""
+    due = AlertSubscription.objects.filter(notify_due_at__lte=timezone.now()).values_list(
+        "pk", flat=True
+    )
+    for pk in due[:500]:
+        enqueue("alerts.send_alert", subscription_id=pk)
+
+
+@periodic("alerts.purge_unconfirmed", every_seconds=24 * 3600)
+def purge_unconfirmed() -> None:
+    services.purge_unconfirmed()

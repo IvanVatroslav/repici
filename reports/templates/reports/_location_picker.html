@@ -1,7 +1,7 @@
-{% load i18n %}
+{% load i18n static %}
 <div class="location-picker">
-  <p class="help">{% translate "Tap the map to drop a pin where it happened. You can drag the pin. Only an approximate area (about 150 m) is shown publicly." %}</p>
-  <div class="map map-picker" id="picker-map" role="application" aria-label="{% translate 'Map for choosing the place' %}"></div>
+  <p class="help">{% if picker_help %}{{ picker_help }}{% else %}{% translate "Tap the map to drop a pin where it happened. You can drag the pin. Only an approximate area (about 150 m) is shown publicly." %}{% endif %}</p>
+  <div class="map map-picker" id="picker-map" role="application" aria-label="{% translate 'Map for choosing the place' %}"{% if picker_radius_input %} data-radius-input="{{ picker_radius_input }}"{% endif %} data-icon="{% static 'vendor/leaflet/images/marker-icon.png' %}" data-icon-2x="{% static 'vendor/leaflet/images/marker-icon-2x.png' %}" data-shadow="{% static 'vendor/leaflet/images/marker-shadow.png' %}"></div>
   <p class="exif-note" id="exif-note" aria-live="polite" data-text="{% translate 'The pin was placed from the photo location. Check it and move it if needed.' %}" hidden></p>
   <p><button type="button" class="button button-secondary" id="use-my-location" data-error-text="{% translate 'We could not get your location. Tap the map instead.' %}">{% translate "Use my current location" %}</button></p>
   <details class="coords"{% if form.lat.errors or form.lng.errors %} open{% endif %}>
