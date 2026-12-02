@@ -7,3 +7,4 @@ staticfiles
 **/__pycache__
 bdd/
 requirements-bdd.txt
+.models

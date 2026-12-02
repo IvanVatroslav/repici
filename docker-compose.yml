@@ -1,6 +1,10 @@
 # Local development. `docker compose up` starts Postgres (PostGIS + pgvector),
 # the web app and the background worker. MinIO (S3-compatible storage) is
 # optional: `docker compose --profile s3 up` and set STORAGE_BACKEND=s3.
+# The project folder is mounted, so the matching models from `make models`
+# (.models/) are seen by the worker; or download them in the container:
+# `docker compose run --rm worker python manage.py download_models`.
+# NEVER RUN YET (no Docker on the development machine).
 name: repici
 
 x-app: &app

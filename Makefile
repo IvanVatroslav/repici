@@ -14,7 +14,8 @@ endif
 COMPOSE ?= docker compose
 
 .PHONY: help up down logs build migrate superuser shell lint fmt check \
-        messages compilemessages venv run worker bdd bdd-tour bdd-install \n        win-db-init win-db-start win-db-stop
+        messages compilemessages venv run worker bdd bdd-tour bdd-install models \
+        win-db-init win-db-start win-db-stop
 
 help:
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -43,6 +44,9 @@ shell: ## Django shell in the app container
 # --- Without Docker (needs a local Postgres with PostGIS + pgvector) ---------
 venv: ## Create .venv with dev dependencies (uses uv)
 	uv venv .venv && uv pip install --python .venv -r requirements-dev.txt
+
+models: ## Download the matching model weights (about 460 MB) into .models/, checksums verified
+	$(PY) manage.py download_models
 
 # --- BDD scenarios against the live app (see README) ------------------------
 bdd-install: ## Install the BDD suite's dependencies into .venv

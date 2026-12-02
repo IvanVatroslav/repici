@@ -13,3 +13,5 @@ htmlcov/
 # BDD suite output: failure screenshots, logs, the screenshot tour
 bdd/artifacts/
 .winenv/
+# Model weights, downloaded by `make models` (never committed)
+.models/

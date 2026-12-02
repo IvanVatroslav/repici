@@ -260,6 +260,18 @@ ALERT_SIGNUP_WINDOW = 24 * 3600
 # Subscriptions nobody confirmed are deleted after this many days.
 ALERT_UNCONFIRMED_DAYS = env_int("ALERT_UNCONFIRMED_DAYS", 3)
 
+# Look-alike matching: adapters/vision.py, reports/matching.py, .env.example.
+MATCHING_EMBEDDER = (env_str("MATCHING_EMBEDDER", "onnx") or "onnx").lower()
+VISION_MODELS_DIR = BASE_DIR / (env_str("VISION_MODELS_DIR", ".models") or ".models")
+VISION_THREADS = env_int("VISION_THREADS", 2)
+# Off until the owner's evaluation set reaches an agreed Recall@10.
+MATCHES_VISIBLE_TO_OWNERS = env_bool("MATCHES_VISIBLE_TO_OWNERS", False)
+MATCH_RADIUS_KM = env_float("MATCH_RADIUS_KM", 10)
+MATCH_DAYS_BEFORE = env_int("MATCH_DAYS_BEFORE", 7)
+MATCH_DAYS_AFTER = env_int("MATCH_DAYS_AFTER", 90)
+MATCH_MIN_VISUAL = env_float("MATCH_MIN_VISUAL", 0.4)
+MATCH_SHOWN = env_int("MATCH_SHOWN", 10)
+
 # Maps (see adapters/maps.py)
 MAP_TILE_URL = env_str("MAP_TILE_URL", "https://tile.openstreetmap.org/{z}/{x}/{y}.png")
 MAP_TILE_ATTRIBUTION = env_str(

@@ -15,6 +15,8 @@ dependencies = [
     "whitenoise>=6.8",
     "gunicorn>=23",
     "segno>=1.6",
+    "numpy>=2.1",
+    "onnxruntime>=1.20",
 ]
 
 [project.optional-dependencies]

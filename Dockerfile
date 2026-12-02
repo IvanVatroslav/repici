@@ -2,6 +2,9 @@
 # HEIC photos are decoded by pillow-heif, whose manylinux wheels (amd64 and
 # arm64) bundle libheif, libde265 and x265, so no system package is needed for
 # it. On a platform without a wheel, add libheif-dev to the apt line below.
+# The matching models (about 460 MB) are not baked in: mount a volume at
+# /app/.models and run `python manage.py download_models` once.
+# NEVER BUILT OR RUN YET (no Docker on the development machine).
 FROM python:3.13-slim-trixie
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -26,7 +29,8 @@ COPY . .
 RUN DJANGO_SECRET_KEY=build-only python manage.py compilemessages -l hr --ignore=.venv \
     && DJANGO_SECRET_KEY=build-only python manage.py collectstatic --noinput
 
-RUN useradd --create-home --uid 10001 app && mkdir -p /app/media && chown -R app /app/media
+RUN useradd --create-home --uid 10001 app \
+    && mkdir -p /app/media /app/.models && chown -R app /app/media /app/.models
 USER app
 
 EXPOSE 8000

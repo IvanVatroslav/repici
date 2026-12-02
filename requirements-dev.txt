@@ -19,12 +19,22 @@ django==5.2.19
     #   django-storages
 django-storages==1.14.6
     # via repici (pyproject.toml)
+flatbuffers==25.12.19
+    # via onnxruntime
 gunicorn==27.0.1
     # via repici (pyproject.toml)
 jmespath==1.1.0
     # via
     #   boto3
     #   botocore
+numpy==2.5.5
+    # via
+    #   repici (pyproject.toml)
+    #   onnxruntime
+onnxruntime==1.32.0
+    # via repici (pyproject.toml)
+packaging==26.4
+    # via onnxruntime
 pgvector==0.5.1
     # via repici (pyproject.toml)
 pillow==13.0.0
@@ -33,6 +43,8 @@ pillow==13.0.0
     #   pillow-heif
 pillow-heif==1.9.0
     # via repici (pyproject.toml)
+protobuf==7.36.2
+    # via onnxruntime
 psycopg==3.3.9
     # via repici (pyproject.toml)
 psycopg-binary==3.3.9
