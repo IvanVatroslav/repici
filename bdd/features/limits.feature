@@ -39,6 +39,22 @@ Feature: Limits against spam
     Then Marko is told "Previše poruka"
     And Petra's manage page of "Crnka" lists no conversations
 
+  Scenario: Clearing out expired counters keeps the limits that still run
+    # The worker deletes expired rows from the database cache every hour;
+    # a counter whose day is not over must survive it.
+    Given these reports were posted:
+      | poster | kind | animal | place      | name  |
+      | Ana    | lost | cat    | Trešnjevka | Mrkva |
+      | Ivo    | lost | dog    | Jarun      | Rex   |
+      | Petra  | lost | cat    | Maksimir   | Crnka |
+    When Marko writes "Vidio sam Mrkvu." to the poster of "Mrkva"
+    And Marko writes "Vidio sam Rexa." to the poster of "Rex"
+    And more time passes than the cache keeps an entry by default
+    And the worker's periodic clean-ups run
+    And Marko tries to write "Vidio sam i Crnku." to the poster of "Crnka"
+    Then Marko is told "Previše poruka"
+    And Petra's manage page of "Crnka" lists no conversations
+
   Scenario: At the limit, the form does not tell who posted a report or who wrote about it
     # Three new conversations per connection and day on the test instance.
     # Past that, a poster's address and a finder's address must get the same

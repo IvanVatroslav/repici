@@ -19,7 +19,11 @@ import hashlib
 import math
 import time
 
-from django.core.cache import cache
+from django.conf import settings
+from django.core.cache import cache, caches
+from django.core.cache.backends.db import DatabaseCache
+from django.db import connections, router
+from django.utils import timezone
 
 
 def _base(scope: str, ident: str) -> str:
@@ -70,3 +74,26 @@ def record(scope: str, ident: str, window: int) -> int:
     # incr() may have reset the lifetime to the cache's default; put it back.
     cache.touch(count_key, left)
     return count
+
+
+def purge_expired() -> int:
+    """Delete expired rows of the database cache. Returns how many.
+
+    Django's database cache deletes an expired row only when that same key
+    is read again, or when the table holds more than MAX_ENTRIES rows. A
+    counter's key names its window, so an old window is never read again,
+    and every cache write counts the whole table (SELECT COUNT(*)). Without
+    this the table would grow towards MAX_ENTRIES and every write would get
+    slower. Other cache backends expire entries themselves.
+    """
+    if not isinstance(caches["default"], DatabaseCache):
+        return 0
+    db = router.db_for_write(caches["default"].cache_model_class)
+    connection = connections[db]
+    quote = connection.ops.quote_name
+    table = quote(settings.CACHES["default"]["LOCATION"])
+    # The same comparison as Django's own cull of expired rows.
+    now = connection.ops.adapt_datetimefield_value(timezone.now().replace(microsecond=0))
+    with connection.cursor() as cursor:
+        cursor.execute(f"DELETE FROM {table} WHERE {quote('expires')} < %s", [now])  # noqa: S608 (quoted table name from settings)
+        return cursor.rowcount

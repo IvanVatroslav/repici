@@ -106,6 +106,12 @@ def step_cleanup(context, what, days):
     )
 
 
+@when("the worker's periodic clean-ups run")
+def step_periodic_cleanups(context):
+    # Among them the hourly removal of expired rate-limit counters.
+    manage.run(context.cfg.manage, "run_worker", "--once")
+
+
 def _thread_link(context, name):
     return context.thread_links[name]
 
