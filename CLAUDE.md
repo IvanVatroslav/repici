@@ -110,6 +110,20 @@ Known problems, most important first:
    of margin: the owner must confirm within 10 s of posting, and "home" must
    be pressed within 8 s of the first reminder. They have not failed, but a
    very slow machine could make them flaky.
+7. Anyone who knows a finder's address and a report they wrote about can,
+   through the contact form, rotate the finder's conversation token (links
+   in older emails stop working; the cookie and the new email still work)
+   and use up the address's daily contact-form allowance. Bounded by the
+   daily limits. Logged in `docs/NEEDS_OWNER.md`; the owner's call.
+
+Reviewed again on 2 December 2026 (the commits after `1dc6a87`): expired
+rate-limit rows are now deleted hourly by the worker (the database cache
+never deleted them, and every cache write counts the table); photo
+embedding waits until no other job is due, so a backlog never delays an
+email; without the model files an embedding job ends at once with one log
+line per process instead of five failing attempts per photo; "not my
+animal" gives the same answer for any report id; the poster page has a
+`<main>` landmark and is checked to print on one A4 page.
 
 Hardened on 2 December 2026 after a review of that day's code (see the
 commits after `0a0c0ed`): rate-limit counters no longer vanish five minutes

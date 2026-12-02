@@ -55,9 +55,25 @@ Newest section first. Remove an item once it is answered.
 
 1. **Lost-link form.** 3 requests per hour per address: up to 72 link emails
    a day to a poster, and each request kills their older links.
-2. **Confirmed alert subscriptions have no time limit.** Kept until the stop
+2. **Contact form, a finder's address from a stranger's browser.** Since the
+   message is dropped and a fresh link is emailed (decision 1 above), anyone
+   who knows a finder's address and the report can, by filling in the form
+   with that address, (a) make the site email the finder "A new link to your
+   conversation" and (b) rotate the finder's token, so every link in the
+   finder's earlier emails stops working. The finder's browser cookie keeps
+   working and the new email has a working link. Bounded by the daily limits
+   (`CONTACT_START_EMAIL_LIMIT`, 5 per address, across all reports, and
+   `CONTACT_START_IP_LIMIT`, 10 per connection, both per day). Each attempt also spends the
+   finder's own daily allowance, so the stranger can stop the finder from
+   starting a conversation about another report until the window ends. The
+   stranger cannot read or add messages, learn the link, or learn whether the
+   address wrote about the report (same page and same limits as a first
+   message). Options: keep it; do not rotate (send the existing link, which
+   needs storing it unhashed); or send a fresh link at most once a day per
+   conversation. Nothing changed meanwhile.
+3. **Confirmed alert subscriptions have no time limit.** Kept until the stop
    link is used.
-3. **Messages to a poster are limited per IP only.** Many IPs can each start
+4. **Messages to a poster are limited per IP only.** Many IPs can each start
    a conversation with one poster.
 
 ## Things only you can do

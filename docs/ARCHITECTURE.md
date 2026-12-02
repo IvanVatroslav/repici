@@ -48,7 +48,11 @@ maps). No accounts. Croatian UI through Django's translation system.
   timestamps. `MatchCandidate.record()` never reopens a dismissal, `save()`
   refuses it, and a database trigger (`reports/0002`) blocks it for raw SQL.
 - **Job** (`jobs`): task name, JSON payload, status, attempts, `run_after`,
-  lock time, last error.
+  lock time, last error. Due jobs run in the order they became due, except
+  that tasks registered with `@task(..., slow=True)` (photo embedding and
+  rematching, seconds of CPU each) are taken only when no other job is due,
+  so a backlog of them (`embed_photos --all`) never holds up an email. Each
+  group keeps its own order.
 
 - **Conversation** (`messaging`): `public_id` (16 random chars, in URLs),
   `report` (FK, `SET_NULL`, no reverse accessor), `sender_key` (SHA-256 of the
@@ -299,8 +303,9 @@ only; no web push yet.
   candidates in the same transaction, so a photo counts as compared only
   when its matches exist. The job is idempotent: a photo already embedded
   with the current model is only rematched, a deleted one is skipped.
-  `manage.py embed_photos [--all] [--now]` catches up after a model change
-  or lost jobs. Editing a report, removing a photo or extending a report
+  `manage.py embed_photos [--all] [--now]` catches up after a model change,
+  lost jobs or missing weights (without the model files the job logs once
+  per process and ends without retrying; README, "Photo matching models"). Editing a report, removing a photo or extending a report
   queues `reports.match_report` (rematch without embedding).
   `MATCHING_EMBEDDER=off` queues nothing; `fake` is a colour stand-in for
   development only (a system check warns outside DEBUG).
@@ -331,7 +336,9 @@ only; no web push yet.
   wrong, and that only the owner sees the list. While a photo of the report
   is not compared yet it says so. "Ovo nije moja životinja" dismisses a
   pair for good (a dismissal row is created even if the pair was never a
-  candidate). Scores, embeddings and the fact that two reports were paired
+  candidate, but only for a found or spotted report of the same species).
+  The answer is the same whatever report id the form names, so it cannot
+  be used to test which ids exist. Scores, embeddings and the fact that two reports were paired
   never reach a public page, map data, the other poster's pages or any
   email. Staff see every candidate with its scores in the admin ("Match
   candidates", read-only).
@@ -354,6 +361,7 @@ Daily periodic jobs in the worker:
 - `alerts.purge_unconfirmed`: deletes alert subscriptions nobody confirmed
   within `ALERT_UNCONFIRMED_DAYS` (3).
 - `jobs.purge_finished`: removes finished job rows after 14 days.
+- `core.purge_expired_cache` (hourly): deletes expired rate-limit counters.
 
 ## Lifecycle
 
@@ -386,7 +394,10 @@ stay manageable by the owner.
   service). Every counter sets its own lifetime, because the database
   cache's `incr()` would otherwise reset it to the cache's five-minute
   default, and `MAX_ENTRIES` is raised so that a full cache does not cull
-  live counters. Rendered share images are kept in a separate small
+  live counters. Because Django's database cache deletes an expired row only
+  when that key is read again or the table is over `MAX_ENTRIES`, and every
+  write counts the whole table, the worker deletes expired rows every hour
+  (`core.purge_expired_cache`, `ratelimit.purge_expired`). Rendered share images are kept in a separate small
   per-process memory cache (`share_images`), keyed by their ETag.
 
 ## Live test environment (BDD)
@@ -430,7 +441,8 @@ against the running app (see README). Pieces:
   short interval, and retention runs `run_worker --once` with
   `MESSAGE_RETENTION_DAYS=0` or `CONTACT_RETENTION_DAYS=0` in its
   environment. Absence of an email is checked after a later email from the
-  same single worker has arrived (jobs run in order).
+  same single worker has arrived (jobs run in order; photo embedding, which
+  waits for every other due job, keeps its own order).
 
 ## Request limits
 
