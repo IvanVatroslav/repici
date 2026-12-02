@@ -96,6 +96,13 @@ not opened it. It emails the address a fresh link instead, which is also how
 a finder who lost the first email and the cookie gets back in
 (`docs/ARCHITECTURE.md`, "Starting").
 
+Added on 2 December 2026, also not yet reviewed: a printable poster with a QR
+code and sharing links on the report page (`bdd/features/sharing.feature`).
+Never printed on paper, the code never scanned with a real phone.
+
+On 2 December 2026 `make lint`, `make check`, `make bdd` (110 scenarios) and
+`make bdd-tour` passed on native Windows with both changes.
+
 What comes next is in `docs/NEXT.md`.
 
 ## Design

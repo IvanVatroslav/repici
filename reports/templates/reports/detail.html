@@ -1,6 +1,14 @@
 {% extends "base.html" %}{% load i18n static report_tags %}
 {% block title %}{{ report.report_type_label }}: {% if report.name %}{{ report.name }}{% else %}{{ report.species_label }}{% endif %} · {{ SITE_NAME }}{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
+  <link rel="canonical" href="{{ share_url }}">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="{{ SITE_NAME }}">
+  <meta property="og:url" content="{{ share_url }}">
+  <meta property="og:title" content="{{ report.report_type_label }}: {% if report.name %}{{ report.name }}{% else %}{{ report.species_label }}{% endif %}">
+  <meta property="og:description" content="{{ share_text }}">
+  {% if share_image %}<meta property="og:image" content="{{ share_image }}">
+  <meta name="twitter:card" content="summary_large_image">{% else %}<meta name="twitter:card" content="summary">{% endif %}{% endblock %}
 {% block content %}
 <article class="report-detail">
   {% if report.photos %}
@@ -69,6 +77,21 @@
   <p class="help">{% blocktranslate %}The circle shows the area to within about {{ grid_meters }} m. The exact place is not published.{% endblocktranslate %}</p>
   <div class="map map-small" id="detail-map" data-lat="{{ report.lat|stringformat:'f' }}" data-lng="{{ report.lng|stringformat:'f' }}" data-radius="{{ grid_meters }}" role="img" aria-label="{% translate 'Map of the approximate place' %}"></div>
   <p class="help">{% translate "Posted" %} {{ report.created_at|date:"j. n. Y." }}{% if report.status == "active" %} · {% translate "Active until" %} {{ report.expires_at|date:"j. n. Y." }}{% endif %}</p>
+
+  {% if report.status == "active" %}
+  <section class="spread" aria-labelledby="spread-title">
+    <h2 id="spread-title">{% translate "Help spread the word" %}</h2>
+    <p class="help">{% translate "The more neighbours see this, the better the chances." %}</p>
+    <ul class="spread-links">
+      {% if can_poster %}<li><a class="button button-secondary" href="{% url 'reports:poster' report.public_id %}">{% translate "Print a poster" %}</a></li>{% endif %}
+      <li><a class="button button-secondary" href="https://wa.me/?text={{ share_text|add:' '|add:share_url|urlencode:'' }}" rel="noopener noreferrer" target="_blank">{% translate "Share on WhatsApp" %}</a></li>
+      <li><a class="button button-secondary" href="https://www.facebook.com/sharer/sharer.php?u={{ share_url|urlencode:'' }}" rel="noopener noreferrer" target="_blank">{% translate "Share on Facebook" %}</a></li>
+    </ul>
+    <label class="spread-copy">{% translate "Link to this report" %}
+      <input type="text" readonly value="{{ share_url }}" onfocus="this.select()">
+    </label>
+  </section>
+  {% endif %}
 </article>
 {% endblock %}
 {% block after_content %}

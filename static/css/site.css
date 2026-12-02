@@ -386,6 +386,55 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .conversations .button + .help { display: block; margin-top: .4rem; }
 .manage-head h1 { margin-bottom: 0; }
 
+/* Sharing and the printable poster ---------------------------------------- */
+
+.spread { margin-top: 2.5rem; max-width: 40rem; }
+.spread-links { list-style: none; padding: 0; margin: 1rem 0; display: flex; flex-wrap: wrap; gap: .6rem; }
+.spread-copy { display: block; font-size: .95rem; color: var(--muted); }
+.spread-copy input { display: block; width: 100%; margin-top: .3rem; }
+
+/* The poster is paper, not a screen: black on white so it survives a cheap
+   printer, one sheet of A4, the photo and the code as large as they can be. */
+.poster-page { background: var(--butter-soft); }
+.poster-tools { max-width: 210mm; margin: 0 auto; padding: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+.poster-tools .help { flex-basis: 100%; margin: 0; }
+.poster { background: #fff; color: #000; box-sizing: border-box; width: 210mm; max-width: 100%; min-height: 297mm; margin: 0 auto 2rem; padding: 12mm 14mm; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3mm; }
+.poster p { margin: 0; }
+.poster-kind { font-size: 54pt; font-weight: 800; line-height: 1; text-transform: uppercase; letter-spacing: .02em; }
+.poster-lost .poster-kind { color: var(--lost); }
+.poster-found .poster-kind { color: var(--found); }
+.poster-photo { width: 100%; max-height: 120mm; object-fit: contain; border-radius: 4mm; }
+.poster-name { font-size: 34pt; line-height: 1.1; margin: 2mm 0 0; color: #000; }
+.poster-facts, .poster-where { font-size: 16pt; }
+.poster-where { font-weight: 600; }
+.poster-description { font-size: 13pt; max-width: 160mm; overflow-wrap: anywhere; }
+.poster-contact { display: flex; align-items: center; gap: 8mm; text-align: left; margin-top: auto; padding-top: 4mm; font-size: 13pt; }
+.poster-qr { flex: 0 0 48mm; }
+.poster-qr svg { display: block; width: 48mm; height: 48mm; }
+.poster-ask { font-size: 20pt; font-weight: 800; }
+.poster-url { font-size: 11pt; overflow-wrap: anywhere; margin-top: 2mm; }
+.poster-tip { font-size: 12pt; font-weight: 600; }
+.poster-site { font-size: 10pt; }
+
+/* On a phone the poster is only a preview: stack it so it stays readable. */
+@media screen and (max-width: 40rem) {
+  .poster { min-height: 0; padding: 1.5rem 1rem; }
+  .poster-kind { font-size: 3rem; }
+  .poster-name { font-size: 2.2rem; }
+  .poster-facts, .poster-where { font-size: 1.1rem; }
+  .poster-description, .poster-contact, .poster-tip { font-size: 1rem; }
+  .poster-contact { flex-direction: column; text-align: center; gap: 1rem; margin-top: 1rem; }
+  .poster-ask { font-size: 1.4rem; }
+}
+
+@page { size: A4; margin: 0; }
+@media print {
+  .poster-page { background: #fff; }
+  .poster-tools { display: none; }
+  .poster { margin: 0; width: 210mm; height: 297mm; min-height: 0; overflow: hidden; }
+  .poster-lost .poster-kind, .poster-found .poster-kind { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
 /* Wider screens ---------------------------------------------------------- */
 
 @media (min-width: 40rem) {

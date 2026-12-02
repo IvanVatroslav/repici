@@ -192,6 +192,7 @@ def step_public_gone(context):
 # --- Email -----------------------------------------------------------------------
 
 
+@given('{who:Person} has received the email "{subject:Q}"')
 @then('{who:Person} receives an email "{subject:Q}"')
 def step_receives(context, who, subject):
     someone = person(context, who)

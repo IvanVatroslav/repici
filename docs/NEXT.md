@@ -7,14 +7,20 @@ field, extend the privacy scenarios so the new output is checked too: no
 public or participant page, GeoJSON or email may contain the other side's
 email, phone or the secret mark.
 
-## 1. Poster and share image
+## 1. Poster and share image (partly built)
 
-- Printable A4 poster (HTML print stylesheet first, PDF later if needed) with
-  the cover photo, type, short description, approximate area and a QR code to
-  the report page. No phone number on the poster: the QR code leads to the
-  report page, whose contact form is the way to reach the owner.
-- 1080x1350 share image for social posts, plus "share" buttons with
-  prewritten Croatian text. Open Graph tags on the report page.
+Built on 2 December 2026 (`bdd/features/sharing.feature`): the printable A4
+poster at `/oglas/<id>/plakat/` for active lost and found reports (HTML with
+a print stylesheet, QR code to the report page, no phone number), Open Graph
+tags on the report page, WhatsApp and Facebook links with prewritten Croatian
+text. The poster has only been seen as a phone-size screenshot: nobody has
+printed it or scanned its code with a phone yet.
+
+Still to do:
+
+- 1080x1350 share image for social posts.
+- Print the poster on paper and adjust the layout if it does not fill one A4
+  page well.
 
 ## 2. Radius alerts
 

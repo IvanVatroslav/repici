@@ -39,7 +39,8 @@ Full text: `static/fonts/OFL-lexend.txt`.
 Django (BSD-3-Clause), psycopg (LGPL-3.0), pgvector-python (MIT),
 dj-database-url (BSD-2-Clause), Pillow (MIT-CMU), django-storages
 (BSD-3-Clause), boto3 / botocore (Apache-2.0), WhiteNoise (MIT), gunicorn
-(MIT), pillow-heif (BSD-3-Clause). Dev: ruff (MIT).
+(MIT), pillow-heif (BSD-3-Clause), segno (BSD-3-Clause, draws the QR code on
+the printable poster). Dev: ruff (MIT).
 
 BDD suite only (`requirements-bdd.txt`, never in the app image): behave
 (BSD-2-Clause), Playwright for Python (Apache-2.0), aiosmtpd (Apache-2.0),
@@ -47,7 +48,8 @@ atpublic (Apache-2.0), attrs (MIT), parse (MIT), parse-type (MIT),
 cucumber-tag-expressions (MIT), cucumber-expressions (MIT), colorama
 (BSD-3-Clause), greenlet (MIT and PSF-2.0), six (MIT), waitress (ZPL-2.1,
 Windows only, the web server `bdd/run.py` starts there), plus Pillow and
-pillow-heif (above) to generate test photos. The suite drives an installed
+pillow-heif (above) to generate test photos and segno (above) to check the
+poster's QR code. The suite drives an installed
 Google Chrome (its own license, installed separately) or the Chromium that
 `playwright install chromium` downloads (BSD-3-Clause and bundled third-party
 licenses). No browser is stored in the repository.

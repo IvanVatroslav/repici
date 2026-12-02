@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: repici\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 10:05+0100\n"
+"POT-Creation-Date: 2026-12-02 10:13+0100\n"
 "PO-Revision-Date: 2026-11-30 20:51+0100\n"
 "Last-Translator: Repići maintainers\n"
 "Language-Team: Croatian\n"
@@ -1065,6 +1065,24 @@ msgstr "Objavljeno"
 msgid "Active until"
 msgstr "Aktivan do"
 
+msgid "Help spread the word"
+msgstr "Pomozi proširiti vijest"
+
+msgid "The more neighbours see this, the better the chances."
+msgstr "Što više susjeda ovo vidi, to su veće šanse."
+
+msgid "Print a poster"
+msgstr "Ispiši plakat"
+
+msgid "Share on WhatsApp"
+msgstr "Podijeli na WhatsAppu"
+
+msgid "Share on Facebook"
+msgstr "Podijeli na Facebooku"
+
+msgid "Link to this report"
+msgstr "Poveznica na ovaj oglas"
+
 msgid "Edit the report"
 msgstr "Uredi oglas"
 
@@ -1356,6 +1374,41 @@ msgstr ""
 "Ako je poveznica stara, možda ju je zamijenila novija. Možeš zatražiti novu "
 "poveznicu:"
 
+msgid "Printable poster"
+msgstr "Plakat za ispis"
+
+msgid "Back to the report"
+msgstr "Natrag na oglas"
+
+msgid "Print"
+msgstr "Ispiši"
+
+msgid ""
+"One A4 page. Put it up where the animal was last seen: entrances, shops, "
+"tram stops, the vet."
+msgstr ""
+"Jedna stranica A4. Zalijepi ga ondje gdje je životinja zadnji put viđena: na"
+" ulazima, u trgovinama, na tramvajskim stanicama, kod veterinara."
+
+msgid "Photo of the animal"
+msgstr "Fotografija životinje"
+
+msgid "QR code that opens the report page"
+msgstr "QR kod koji otvara stranicu oglasa"
+
+msgid ""
+"Scan the code with your phone camera and write a message. It is free and "
+"your details stay hidden."
+msgstr ""
+"Skeniraj kod kamerom mobitela i napiši poruku. Besplatno je, a tvoji podaci "
+"ostaju skriveni."
+
+msgid ""
+"Please do not chase the animal. Note the exact place and write right away."
+msgstr ""
+"Molimo te, nemoj loviti životinju. Zapamti točno mjesto i odmah napiši "
+"poruku."
+
 msgid "Privacy"
 msgstr "Privatnost"
 
@@ -1538,6 +1591,9 @@ msgid ""
 msgstr ""
 "Oglas je objavljen. Poslali smo ti e-mail s privatnom poveznicom za "
 "uređivanje, označavanje kao riješenog ili brisanje."
+
+msgid "Have you seen this animal? Write through the site."
+msgstr "Jesi li vidio ovu životinju? Javi se preko stranice."
 
 msgid "Page not found"
 msgstr "Stranica nije pronađena"

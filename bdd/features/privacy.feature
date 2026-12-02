@@ -27,6 +27,7 @@ Feature: Privacy on public pages
       | the map page                        |
       | the report page                     |
       | the contact page                    |
+      | the poster page                     |
       | the privacy page                    |
 
   Scenario: No private detail appears in the map data

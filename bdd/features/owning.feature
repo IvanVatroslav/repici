@@ -51,6 +51,7 @@ Feature: Owning a report without an account
     Then she is told "Oglas je aktivan još 60 dana."
 
   Scenario: Deleting the report removes it everywhere
+    Given Ana has received the email "Tvoj oglas je objavljen"
     When Ana opens the manage page of her report
     And she follows "Obriši oglas i moje podatke"
     And she presses "Da, obriši sve"

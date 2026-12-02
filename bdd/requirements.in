@@ -6,6 +6,8 @@ playwright>=1.49
 aiosmtpd>=1.4.6
 # The web server bdd/run.py starts on Windows, where gunicorn cannot run.
 waitress>=3 ; sys_platform == 'win32'
+# Re-encoding the report address, to compare with the QR code on the poster.
+segno>=1.6
 # Generating test photos (JPEG with GPS EXIF, HEIC) and checking served ones.
 pillow>=11
 pillow-heif>=1.0

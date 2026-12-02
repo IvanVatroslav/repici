@@ -22,6 +22,8 @@ Feature: Screenshot tour
     Then the tour saves "04-form-spotted"
     When a visitor opens the report page
     Then the tour saves "05-report-page"
+    When a visitor opens the poster page
+    Then the tour saves "05b-poster"
     When a visitor opens the list of reports
     Then the tour saves "06-list"
     When a visitor looks at the map with its places drawn

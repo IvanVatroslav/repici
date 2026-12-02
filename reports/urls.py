@@ -23,6 +23,7 @@ urlpatterns = [
     path("oglasi/karta/", views_public.report_map, name="map"),
     path("oglasi/karta.geojson", views_public.report_geojson, name="geojson"),
     path("oglas/<str:public_id>/", views_public.detail, name="detail"),
+    path("oglas/<str:public_id>/plakat/", views_public.poster, name="poster"),
     path(
         "oglas/<str:public_id>/vlasnik/",
         include((owner_patterns, "owner"), namespace="owner"),

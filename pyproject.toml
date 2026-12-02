@@ -14,6 +14,7 @@ dependencies = [
     "boto3>=1.35",
     "whitenoise>=6.8",
     "gunicorn>=23",
+    "segno>=1.6",
 ]
 
 [project.optional-dependencies]

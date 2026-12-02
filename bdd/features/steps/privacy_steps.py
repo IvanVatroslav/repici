@@ -75,6 +75,7 @@ def _public_url(context, name: str) -> str:
         "the map page": f"{base}/oglasi/karta/",
         "the report page": report(context).url,
         "the contact page": f"{report(context).url}kontakt/",
+        "the poster page": f"{report(context).url}plakat/",
         "the privacy page": f"{base}/privatnost/",
     }[name]
 
