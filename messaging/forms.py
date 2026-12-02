@@ -4,6 +4,8 @@ from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.utils.translation import gettext_lazy as _
 
+from core.forms import HoneypotMixin
+
 from . import safety
 
 BLOCKED_CONTENT_MESSAGE = _(
@@ -30,7 +32,7 @@ def _body_field(label):
     )
 
 
-class ContactForm(forms.Form):
+class ContactForm(HoneypotMixin, forms.Form):
     """The "Contact the poster" form on a report page. No account needed."""
 
     message = _body_field(_("Your message"))
@@ -65,11 +67,6 @@ class ContactForm(forms.Form):
 
     def clean_message(self):
         return clean_body(self.cleaned_data.get("message"))
-
-    def clean_website(self):
-        if self.cleaned_data.get("website"):
-            raise ValidationError(_("This form could not be sent."), code="honeypot")
-        return ""
 
 
 class ReplyForm(forms.Form):

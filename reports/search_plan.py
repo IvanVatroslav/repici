@@ -18,6 +18,8 @@ from dataclasses import dataclass
 
 from django.utils.translation import gettext_lazy as _
 
+from .models import Status
+
 
 @dataclass(frozen=True)
 class Step:
@@ -207,6 +209,13 @@ def plan_for(report_type: str, species: str) -> Plan | None:
     if report_type != "lost":
         return None
     return PLANS.get(species)
+
+
+def shown_plan(status: str, report_type: str, species: str) -> Plan | None:
+    """The plan its owner sees: only while the report is active."""
+    if status != Status.ACTIVE:
+        return None
+    return plan_for(report_type, species)
 
 
 # Reminder number (1-based) -> which part of the plan the email repeats.

@@ -12,7 +12,7 @@ from datetime import datetime
 
 from django.urls import reverse
 
-from .models import Report, Status
+from .models import Report, ReportType, Status
 
 # Columns a public query may load. Exact location, microchip number, secret
 # mark and moderation notes are deliberately absent.
@@ -104,6 +104,16 @@ class PublicReport:
 
     def as_dict(self) -> dict:
         return asdict(self)
+
+
+def poster_url(public_id: str, status: str, report_type: str) -> str:
+    """The printable poster's address, or "" when there is none.
+
+    Posters are for active lost and found reports: the ones looking for a person.
+    """
+    if status != Status.ACTIVE or report_type not in (ReportType.LOST, ReportType.FOUND):
+        return ""
+    return reverse("reports:poster", args=[public_id])
 
 
 def public_queryset(qs=None):

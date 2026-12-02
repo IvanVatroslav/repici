@@ -147,11 +147,6 @@ def step_posts_named(context, who, kind, species, name, place):
     _post(context, who, kind, species, name=name, place=place)
 
 
-@when("{who:Person} posts a {kind:Kind} {species:Species} report in {place}")
-def step_posts_in(context, who, kind, species, place):
-    _post(context, who, kind, species, place=place)
-
-
 # --- Alert emails --------------------------------------------------------------------
 
 

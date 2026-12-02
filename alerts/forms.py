@@ -1,14 +1,14 @@
 from django import forms
 from django.conf import settings
-from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
+from core.forms import HoneypotMixin
 from reports.geo import make_point
 
 from .models import DEFAULT_RADIUS_CATS, RADIUS_CHOICES, SpeciesFilter, radius_label
 
 
-class AlertSignupForm(forms.Form):
+class AlertSignupForm(HoneypotMixin, forms.Form):
     species = forms.ChoiceField(
         label=_("Which animals"),
         choices=SpeciesFilter.choices,
@@ -64,12 +64,3 @@ class AlertSignupForm(forms.Form):
             return cleaned
         cleaned["point"] = make_point(lat, lng)
         return cleaned
-
-    def clean_website(self):
-        if self.cleaned_data.get("website"):
-            raise ValidationError(_("This form could not be sent."), code="honeypot")
-        return ""
-
-    @property
-    def is_honeypot_hit(self) -> bool:
-        return any(e.code == "honeypot" for e in self.errors.as_data().get("website", []))

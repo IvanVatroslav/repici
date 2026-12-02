@@ -19,6 +19,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from core.net import client_ip
 from reports import ownership
+from reports import services as report_services
 from reports.models import Report, ReportType, Status
 from reports.public import PublicReport, public_queryset, to_public
 
@@ -163,11 +164,7 @@ def build_thread_view(conversation: Conversation, viewer: Participant) -> Thread
         report=public,
         report_gone=report is None,
         secret_mark=secret_mark,
-        can_resolve=bool(
-            is_poster
-            and report is not None
-            and report.effective_status in (Status.ACTIVE, Status.EXPIRED)
-        ),
+        can_resolve=bool(is_poster and report is not None and report_services.can_resolve(report)),
         is_flagged=conversation.is_flagged and conversation.flagged_by == viewer.role,
         messages=message_views,
     )
@@ -256,8 +253,7 @@ def _handle_action(request, conversation: Conversation, viewer: Participant):
         return here
     if action == "resolve" and viewer.role == Role.POSTER:
         report = conversation.report
-        if report is not None and report.effective_status in (Status.ACTIVE, Status.EXPIRED):
-            report.resolve()
+        if report is not None and report_services.resolve_report(report):
             messages.success(
                 request, _("Marked as resolved. We are glad! Thank you for letting us know.")
             )

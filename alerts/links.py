@@ -7,27 +7,20 @@ unsubscribe, and a new sign-up gets a new id, so an old link can never stop
 a later subscription.
 """
 
-from django.conf import settings
-from django.core import signing
 from django.urls import reverse
+
+from core.links import absolute, sign, unsign
 
 UNSUBSCRIBE_SALT = "alerts.unsubscribe.v1"
 
 
 def unsubscribe_token(public_id: str) -> str:
-    return signing.dumps({"s": public_id}, salt=UNSUBSCRIBE_SALT, compress=True)
+    return sign({"s": public_id}, UNSUBSCRIBE_SALT)
 
 
 def unsubscribe_token_ok(token: str, public_id: str) -> bool:
-    try:
-        data = signing.loads(token, salt=UNSUBSCRIBE_SALT)
-    except signing.BadSignature:
-        return False
-    return isinstance(data, dict) and data.get("s") == public_id
-
-
-def absolute(path: str) -> str:
-    return f"{settings.SITE_URL}{path}"
+    data = unsign(token, UNSUBSCRIBE_SALT)
+    return data is not None and data.get("s") == public_id
 
 
 def unsubscribe_url(public_id: str) -> str:

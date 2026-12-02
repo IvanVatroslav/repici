@@ -7,6 +7,7 @@ from django.db import transaction
 from django.utils import timezone, translation
 
 from adapters.email import send_templated
+from core.links import absolute
 from jobs.queue import enqueue, periodic, task
 from reports.models import Report
 from reports.public import public_queryset, to_public
@@ -82,7 +83,7 @@ def send_alert(subscription_id: int) -> None:
                     "emails/alert_subject.txt",
                     "emails/alert.txt",
                     {
-                        "reports": [{"report": r, "url": links.absolute(r.url)} for r in reports],
+                        "reports": [{"report": r, "url": absolute(r.url)} for r in reports],
                         "radius": subscription.radius_label,
                         "unsubscribe_url": links.unsubscribe_url(subscription.public_id),
                     },

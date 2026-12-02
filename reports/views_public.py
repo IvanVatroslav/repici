@@ -11,20 +11,19 @@ from django.conf import settings
 from django.core.paginator import Paginator
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
-from django.urls import reverse
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET
 
 from adapters.maps import map_config
+from core.links import absolute
 from messaging.forms import ContactForm
 from messaging.services import accepts_messages
 
 from . import ownership
 from .forms import RADIUS_CHOICES, ReportFilterForm
-from .models import ReportType, Status
-from .public import PublicReport, public_queryset, to_public
-from .search_plan import plan_for
+from .public import PublicReport, poster_url, public_queryset, to_public
+from .search_plan import shown_plan
 
 GEOJSON_LIMIT = 500
 
@@ -41,9 +40,9 @@ def detail(request, public_id: str):
     if report is None:
         raise Http404
     public = to_public(report)
-    share_url = _absolute(public.url)
+    share_url = absolute(public.url)
     is_owner = ownership.has_cookie_access(request, public_id)
-    can_poster = _can_poster(public)
+    poster = poster_url(public_id, public.status, public.report_type)
     return render(
         request,
         "reports/detail.html",
@@ -51,16 +50,14 @@ def detail(request, public_id: str):
             "report": public,
             "share_url": share_url,
             "share_text": _share_text(public),
-            "share_image": _absolute(public.cover.url) if public.cover else "",
-            "can_poster": can_poster,
+            "share_image": absolute(public.cover.url) if public.cover else "",
+            "can_poster": bool(poster),
             "is_owner": is_owner,
             # The owner of an active lost cat or dog report sees the search plan.
             "plan": (
-                plan_for(public.report_type, public.species)
-                if is_owner and public.status == Status.ACTIVE
-                else None
+                shown_plan(public.status, public.report_type, public.species) if is_owner else None
             ),
-            "poster_url": reverse("reports:poster", args=[public_id]) if can_poster else "",
+            "poster_url": poster,
             "map_config": map_config(),
             "grid_meters": settings.PUBLIC_GRID_METERS,
             # A plain bool: whether the poster accepts messages through the site.
@@ -68,11 +65,6 @@ def detail(request, public_id: str):
             "form": ContactForm(),
         },
     )
-
-
-def _absolute(path: str) -> str:
-    """A full address for links that leave the site (QR code, share previews)."""
-    return path if "://" in path else f"{settings.SITE_URL}{path}"
 
 
 def _share_text(report: PublicReport) -> str:
@@ -86,14 +78,6 @@ def _share_text(report: PublicReport) -> str:
     return text + ". " + _("Have you seen this animal? Write through the site.")
 
 
-def _can_poster(report: PublicReport) -> bool:
-    """Posters are for active lost and found reports: the ones looking for a person."""
-    return report.status == Status.ACTIVE and report.report_type in (
-        ReportType.LOST,
-        ReportType.FOUND,
-    )
-
-
 @require_GET
 def poster(request, public_id: str):
     """A printable A4 poster: photo, a few public facts and a QR code to the
@@ -103,9 +87,9 @@ def poster(request, public_id: str):
     if report is None:
         raise Http404
     public = to_public(report)
-    if not _can_poster(public):
+    if not poster_url(public_id, public.status, public.report_type):
         return redirect(public.url)
-    url = _absolute(public.url)
+    url = absolute(public.url)
     qr = segno.make(url, error="m")
     return render(
         request,

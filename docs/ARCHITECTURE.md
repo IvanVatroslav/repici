@@ -8,7 +8,7 @@ maps). No accounts. Croatian UI through Django's translation system.
 
 | Path | What it holds |
 |---|---|
-| `core/` | Project package: settings (all from env), URLs, WSGI/ASGI, `env.py` helpers, `net.py` (client IP behind proxies), `ratelimit.py` (cache-based fixed window). |
+| `core/` | Project package: settings (all from env), URLs, WSGI/ASGI, `env.py` helpers, `net.py` (client IP behind proxies), `ratelimit.py` (cache-based fixed window), `links.py` (full addresses from `SITE_URL`, signed action links), `forms.py` (the honeypot check). |
 | `adapters/` | The only code that knows about outside services: `storage.py` (filesystem or any S3 API), `email.py` (Django email backend), `maps.py` (tile URL and attribution). |
 | `jobs/` | Postgres-backed job queue: `Job` model, `queue.py` (`@task`, `@periodic`, `enqueue`), `run_worker` command. |
 | `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), geo helpers (`geo.py`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), background tasks (`tasks.py`), admin. |

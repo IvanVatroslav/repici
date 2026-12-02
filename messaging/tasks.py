@@ -9,6 +9,7 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 
 from adapters.email import send_templated
+from core.links import absolute
 from jobs.queue import enqueue, periodic, task
 
 from . import services
@@ -18,12 +19,8 @@ from .models import BlockedEmail, Participant, Role
 DUE_TOLERANCE = timedelta(seconds=5)
 
 
-def _absolute(path: str) -> str:
-    return f"{settings.SITE_URL}{path}"
-
-
 def _thread_url(participant: Participant, token: str) -> str:
-    return _absolute(
+    return absolute(
         reverse("messaging:thread_token", args=[participant.conversation.public_id, token])
     )
 

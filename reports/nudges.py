@@ -19,8 +19,8 @@ on the POST from that page, because mail scanners open links in emails.
 import logging
 
 from django.conf import settings
-from django.core import signing
 
+from core.links import sign, unsign
 from jobs.queue import enqueue
 
 logger = logging.getLogger(__name__)
@@ -32,17 +32,12 @@ ACTIONS = (EXTEND, RESOLVE)
 
 
 def action_token(public_id: str, action: str) -> str:
-    return signing.dumps({"r": public_id, "a": action}, salt=ACTION_SALT, compress=True)
+    return sign({"r": public_id, "a": action}, ACTION_SALT)
 
 
 def action_token_ok(token: str, public_id: str, action: str) -> bool:
-    try:
-        data = signing.loads(
-            token, salt=ACTION_SALT, max_age=settings.NUDGE_LINK_MAX_AGE_DAYS * 24 * 3600
-        )
-    except signing.BadSignature:  # also covers SignatureExpired
-        return False
-    return isinstance(data, dict) and data.get("r") == public_id and data.get("a") == action
+    data = unsign(token, ACTION_SALT, max_age=settings.NUDGE_LINK_MAX_AGE_DAYS * 24 * 3600)
+    return data is not None and data.get("r") == public_id and data.get("a") == action
 
 
 def schedule(report) -> None:

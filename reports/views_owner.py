@@ -22,7 +22,8 @@ from . import nudges, ownership, services
 from .forms import CONTACT_REQUIRED_TYPES, LinkRequestForm, PhotoAddForm, ReportDetailsForm
 from .images import ACCEPT_ATTR
 from .models import Report, Status
-from .search_plan import plan_for
+from .public import poster_url
+from .search_plan import shown_plan
 
 
 def owner_required(view):
@@ -60,20 +61,6 @@ def _extended_message() -> str:
 
 def _resolved_message() -> str:
     return _("Marked as resolved. We are glad! Thank you for letting us know.")
-
-
-def _plan(report):
-    """The search plan for an active lost cat or dog report, else None."""
-    if report.effective_status != Status.ACTIVE:
-        return None
-    return plan_for(report.report_type, report.species)
-
-
-def _poster_url(report) -> str:
-    """The printable poster exists for active, visible lost and found reports."""
-    if report.effective_status != Status.ACTIVE or report.report_type not in ("lost", "found"):
-        return ""
-    return reverse("reports:poster", args=[report.public_id])
 
 
 def _ctx(request, report, **extra):
@@ -119,8 +106,8 @@ def manage(request, report):
             accepts_messages=bool(contact and contact.consent_contact),
             contact_required=report.report_type in CONTACT_REQUIRED_TYPES,
             conversations=owner_summaries(report, _("The person who wrote to you")),
-            plan=_plan(report),
-            poster_url=_poster_url(report),
+            plan=shown_plan(report.effective_status, report.report_type, report.species),
+            poster_url=poster_url(report.public_id, report.effective_status, report.report_type),
         ),
     )
 

@@ -22,6 +22,7 @@ def step_posted_named(context, who, kind, species, name):
 
 
 @given("{who:Person} has posted a {kind:Kind} {species:Species} report in {place}")
+@when("{who:Person} posts a {kind:Kind} {species:Species} report in {place}")
 def step_posted_in(context, who, kind, species, place):
     _post(context, who, kind, species, place=place)
 

@@ -7,6 +7,7 @@ from django.utils import translation
 
 from adapters.email import send_templated
 from contacts.models import PosterContact
+from core.links import absolute
 from jobs.queue import periodic, task
 
 from . import nudges
@@ -14,10 +15,6 @@ from .models import ReportType, Status
 from .ownership import owner_url
 from .search_plan import nudge_steps
 from .services import expire_due_reports
-
-
-def _absolute(path: str) -> str:
-    return f"{settings.SITE_URL}{path}"
 
 
 @task("reports.send_owner_link")
@@ -35,8 +32,8 @@ def send_owner_link(report_id: int, reason: str = "created") -> None:
             {
                 "reason": reason,
                 "report": report,
-                "manage_url": _absolute(owner_url("manage", report.public_id, token)),
-                "public_url": _absolute(reverse("reports:detail", args=[report.public_id])),
+                "manage_url": absolute(owner_url("manage", report.public_id, token)),
+                "public_url": absolute(reverse("reports:detail", args=[report.public_id])),
                 "expiry_days": settings.REPORT_EXPIRY_DAYS,
             },
         )
@@ -57,7 +54,7 @@ def send_owner_links_for_email(email: str) -> None:
         links.append(
             {
                 "report": contact.report,
-                "manage_url": _absolute(owner_url("manage", contact.report.public_id, token)),
+                "manage_url": absolute(owner_url("manage", contact.report.public_id, token)),
             }
         )
     with translation.override(settings.LANGUAGE_CODE):
@@ -100,7 +97,7 @@ def send_nudge(report_id: int, number: int) -> None:
         for step in nudge_steps(report.species, number):
             link = ""
             if step.link == "poster":
-                link = _absolute(reverse("reports:poster", args=[public_id]))
+                link = absolute(reverse("reports:poster", args=[public_id]))
             steps.append({"text": step.text, "link": link})
         with translation.override(report.language or settings.LANGUAGE_CODE):
             send_templated(
@@ -110,15 +107,15 @@ def send_nudge(report_id: int, number: int) -> None:
                 {
                     "number": number,
                     "label": report.name or report.get_species_display(),
-                    "public_url": _absolute(reverse("reports:detail", args=[public_id])),
+                    "public_url": absolute(reverse("reports:detail", args=[public_id])),
                     "steps": steps,
-                    "extend_url": _absolute(
+                    "extend_url": absolute(
                         reverse(
                             "reports:reminder_extend",
                             args=[public_id, nudges.action_token(public_id, nudges.EXTEND)],
                         )
                     ),
-                    "resolve_url": _absolute(
+                    "resolve_url": absolute(
                         reverse(
                             "reports:reminder_resolve",
                             args=[public_id, nudges.action_token(public_id, nudges.RESOLVE)],

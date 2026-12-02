@@ -8,6 +8,8 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
+from core.forms import HoneypotMixin
+
 from .geo import make_point
 from .images import ACCEPT_ATTR, ProcessedPhoto, process_upload
 from .models import (
@@ -319,7 +321,7 @@ CONTACT_REQUIRED_ERROR = _(
 )
 
 
-class ReportCreateForm(ReportDetailsForm):
+class ReportCreateForm(HoneypotMixin, ReportDetailsForm):
     photos = MultipleFileField(
         label=_("Photos"),
         required=False,
@@ -365,11 +367,6 @@ class ReportCreateForm(ReportDetailsForm):
             field.help_text = CONTACT_REQUIRED_HELP
             field.error_messages["required"] = CONTACT_REQUIRED_ERROR
 
-    def clean_website(self):
-        if self.cleaned_data.get("website"):
-            raise ValidationError(_("This form could not be sent."), code="honeypot")
-        return ""
-
     def clean_photos(self):
         files = self.cleaned_data.get("photos") or []
         self.processed_photos = process_uploads(files, settings.REPORT_MAX_PHOTOS)
@@ -381,10 +378,6 @@ class ReportCreateForm(ReportDetailsForm):
             if photo.gps:
                 return photo.gps
         return None
-
-    @property
-    def is_honeypot_hit(self) -> bool:
-        return any(e.code == "honeypot" for e in self.errors.as_data().get("website", []))
 
 
 class PhotoAddForm(forms.Form):
