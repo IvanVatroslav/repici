@@ -1,5 +1,6 @@
 """Steps for the spam limits, report expiry and the retention clean-up."""
 
+import os
 import time
 
 from behave import then, when
@@ -26,6 +27,14 @@ def step_try_post(context, who):
         email=someone.email,
     )
     ui.publish(someone.page)
+
+
+@when("more time passes than the cache keeps an entry by default")
+def step_cache_default_passes(context):
+    # Waiting is the point here: the test instance's cache drops an entry
+    # this many seconds after it was written unless given its own lifetime
+    # (CACHE_DEFAULT_TIMEOUT in bdd/run.py). There is no condition to poll.
+    time.sleep(int(os.environ.get("CACHE_DEFAULT_TIMEOUT", "300")) + 1)
 
 
 @then("the list shows {n:N} reports")

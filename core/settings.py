@@ -95,13 +95,36 @@ DATABASES = {
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Cache is used for rate limiting. The database cache needs no extra service;
+# The default cache holds only rate-limit counters (core/ratelimit.py), each
+# with its own explicit lifetime. The database cache needs no extra service;
 # run `manage.py createcachetable` once (the entrypoint and Makefile do).
+# MAX_ENTRIES is far above Django's 300, because a full database cache deletes
+# a third of its live entries, and many throwaway addresses or connections
+# could otherwise wipe the counter that protects one person's inbox.
+# CACHE_DEFAULT_TIMEOUT is Django's default of five minutes; the BDD suite
+# shortens it to show that no counter depends on it.
+_cache_backend = env_str("CACHE_BACKEND", "django.core.cache.backends.db.DatabaseCache")
 CACHES = {
     "default": {
-        "BACKEND": env_str("CACHE_BACKEND", "django.core.cache.backends.db.DatabaseCache"),
+        "BACKEND": _cache_backend,
         "LOCATION": env_str("CACHE_LOCATION", "app_cache"),
-    }
+        "TIMEOUT": env_int("CACHE_DEFAULT_TIMEOUT", 300),
+        # Only these backends cull; Redis and memcached take OPTIONS as client settings.
+        "OPTIONS": (
+            {"MAX_ENTRIES": env_int("CACHE_MAX_ENTRIES", 1_000_000)}
+            if _cache_backend.rsplit(".", 1)[-1]
+            in ("DatabaseCache", "LocMemCache", "FileBasedCache")
+            else {}
+        ),
+    },
+    # Rendered share images (reports/share_card.py), per process, keyed by
+    # their ETag, so a burst of requests for one image draws it only once.
+    "share_images": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "share-images",
+        "TIMEOUT": 3600,
+        "OPTIONS": {"MAX_ENTRIES": 64},
+    },
 }
 
 AUTH_PASSWORD_VALIDATORS = [

@@ -74,6 +74,9 @@ APP_SETTINGS = {
     "ALERT_MIN_INTERVAL_SECONDS": "15",
     "ALERT_SIGNUP_IP_LIMIT": "5",
     "ALERT_SIGNUP_EMAIL_LIMIT": "2",
+    # The cache's default lifetime for entries (Django's is 300 s). Short, so
+    # a counter that relied on it would visibly vanish (limits.feature).
+    "CACHE_DEFAULT_TIMEOUT": "2",
     "LOG_LEVEL": "WARNING",
 }
 SHORT_EXPIRY_DAYS = "0.0003"  # about 26 seconds
