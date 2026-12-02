@@ -50,7 +50,11 @@ def step_poster_main(context):
 
 @then("the poster prints on one A4 page")
 def step_poster_one_page(context):
-    # Chrome's own print to PDF, with the page's print stylesheet.
+    # Chrome's own print to PDF, with the page's print stylesheet. Playwright
+    # prints to PDF only in headless Chrome, so a headed run skips this check.
+    if context.cfg.headed:
+        print("Skipped: printing to PDF needs headless Chrome (BDD_HEADED is set)")
+        return
     p = page(context, "he")
     p.emulate_media(media="print")
     try:

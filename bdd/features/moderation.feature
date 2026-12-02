@@ -7,6 +7,9 @@ Feature: Moderation
     Given Ana has posted a lost cat report named "Mrkva"
 
   Scenario: A moderator hides a report and it disappears from public pages
+    # The image is drawn (and kept in the app's memory) before it is hidden.
+    When a visitor downloads the report's share image
+    Then it is a picture of 1080 by 1350 pixels
     When the moderator signs in to the administration
     And he hides the report "Mrkva"
     Then he is told "Sakriveno oglasa: 1."
