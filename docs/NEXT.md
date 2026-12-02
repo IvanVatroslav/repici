@@ -141,24 +141,60 @@ Open questions for the owner:
   one), "call before you go", red-flag checklist, poison do/don't, night
   surcharge note. No AI. Plain template, reviewed by a vet before launch.
 
-## 5. Detect-crop-embed worker and look-alike matching
+## 5. Detect-crop-embed worker and look-alike matching (built, switched off for owners)
 
-- Worker job per new photo: RF-DETR (Apache-2.0) crop of the animal, with a
-  whole-image fallback; 512-d embedding with open-noodle pet-recognition-base
-  (Apache-2.0) via ONNX on CPU; write `Photo.embedding`, model name and
-  version.
-- Candidate search: same species, opposite type (lost vs found/spotted),
-  radius and date window prefilter on `public_location` and `event_at`, then
-  pgvector cosine ranking; best score over photo pairs; skip pairs that share
-  a `sha256`/near-identical `phash`.
-- Fusion score (visual + attributes + geo decay + time decay) written to
-  `MatchCandidate`, `scorer_version` set; dismissals already permanent.
-- Scenarios: matching needs real photo pairs; generate look-alike and
-  different-animal photos in the suite's helpers and assert on what a lost
-  report's owner is shown, not on scores.
-- Show matches only to the developer until a private evaluation set (50 to
-  100 animals, cross-session photos) reaches an agreed Recall@10, then expose
-  as "look-alikes nearby" to lost-report owners first.
+Built on 2 December 2026 (`adapters/vision.py`, `reports/matching.py`,
+`bdd/features/matching.feature`; details in `docs/ARCHITECTURE.md`, "Look-alike
+matching"):
+
+- Worker job per new photo (`reports.embed_photo`): RF-DETR Small crop of
+  the cat or dog, whole photo when none is found; 512-d embedding with
+  open-noodle pet-recognition-base; both ONNX on CPU through onnxruntime.
+  Writes `Photo.embedding`, model name, version and `embedded_at`.
+  Idempotent; deleted photos are skipped. `manage.py embed_photos` re-embeds
+  stale or all photos. Weights: `make models` (about 460 MB, pinned
+  revisions, SHA-256 checked on download and load), never in git.
+- Candidate search both ways (lost against found and spotted, and back):
+  same species, public points within 10 km, the other date 7 days before to
+  90 days after the loss, pgvector cosine over photo pairs, best pair per
+  report pair, same-picture pairs (hash or dHash) skipped, only active,
+  publicly visible reports.
+- One fusion formula (`matching.fuse`, `scorer_version` "fusion-1"), kept
+  only when the photo similarity is at least 0.4. Dismissals are permanent,
+  also against new photos on either side.
+- "Slični oglasi u blizini" on the manage page of an active lost report:
+  public cards, "Ovo nije moja životinja", honest wording, a "still
+  comparing" notice. Behind `MATCHES_VISIBLE_TO_OWNERS` (off by default; on
+  in the BDD main instance, off in its second instance). Staff see all
+  candidates with scores in the admin.
+- `manage.py evaluate_matching <folder>` prints Recall@1/5/10 for the
+  owner's evaluation set.
+- Scenarios (12, about 30 seconds) with four public-domain cat photos (see
+  `THIRD_PARTY_NOTICES.md`), since drawn animals did not work with the real
+  model (`docs/DECISIONS.md`).
+
+Not verified: the models have only been run on the development laptop
+(Windows, CPU), never in the Linux container or on the planned home
+worker. The threshold 0.4 and the fusion weights come from 19 photos of four
+cats; nobody has measured Recall@10 on a real evaluation set. Whether the
+detector finds cats in typical night, blurry or partly hidden photos from
+Zagreb streets is unknown. Dogs have not been tried at all, beyond the
+dog report that is never compared with a cat. The look-alike section has
+only been seen as a phone-size screenshot.
+
+Open questions for the owner:
+
+- When to switch `MATCHES_VISIBLE_TO_OWNERS` on: after `evaluate_matching`
+  on 50 to 100 animals reaches an agreed Recall@10, and with what threshold.
+- Should found and spotted posters also see possible lost owners later, and
+  should matches ever be emailed? Neither is built.
+
+Still to do:
+
+- The owner's evaluation set, then tuning `MATCH_MIN_VISUAL`, the radius,
+  the date window and the weights.
+- If a second model must coexist, move embeddings to a `PhotoEmbedding`
+  table (see the data model note in `docs/ARCHITECTURE.md`).
 
 ## Follow-ups from the messaging slice
 

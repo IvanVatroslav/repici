@@ -43,6 +43,7 @@ on Ubuntu 24.04).
 
 ```sh
 make venv                                  # .venv with dev dependencies (uv)
+make models                                # matching model weights, about 460 MB
 cp .env.example .env && set -a && . ./.env && set +a
 export DATABASE_URL=postgis://USER:PASS@localhost:5432/DBNAME
 export JOBS_RUN_INLINE=1                   # or run `make worker` in another shell
@@ -75,7 +76,7 @@ cp -r postgis-bundle-pg16-3.7.0x64/{bin,lib,share,gdal-data,proj} .winenv/pgsql/
 cp .winenv/Library/lib/vector.dll .winenv/pgsql/lib/
 cp .winenv/Library/share/extension/vector* .winenv/pgsql/share/extension/
 
-make venv bdd-install
+make venv bdd-install models
 make win-db-init          # once: cluster in .pgdata, user "pet", trust on localhost
 make win-db-start         # each session; make win-db-stop to stop it
 .winenv/pgsql/bin/createdb -U pet -h localhost pet   # once: the dev database
@@ -87,6 +88,38 @@ On Windows the Makefile uses `.venv/Scripts/python.exe` and points Django at
 `.winenv`'s GDAL and GEOS (`GDAL_LIBRARY_PATH`, `GEOS_LIBRARY_PATH`), and
 `bdd/run.py` starts the app under waitress instead of gunicorn, which cannot
 run on Windows. Production still runs gunicorn in the Linux container.
+
+## Photo matching models
+
+Look-alike matching (`docs/ARCHITECTURE.md`, "Look-alike matching") runs two
+ONNX models on the CPU with onnxruntime: RF-DETR Small finds the animal in a
+photo and pet-recognition-base turns the crop into a 512-number embedding.
+The weights are not in git. `make models` (`manage.py download_models`)
+downloads them, about 460 MB, from pinned revisions on Hugging Face into
+`.models/` (git-ignored; `VISION_MODELS_DIR` to change it) and checks their
+SHA-256, which is checked again whenever the worker loads them. Licences and
+sources: `THIRD_PARTY_NOTICES.md`.
+
+Without the weights:
+
+- `MATCHING_EMBEDDER=onnx` (the default): posting still works, but every
+  embedding job fails with "Run `make models`" (retried a few times, then
+  marked failed), and
+  `manage.py check` warns (`reports.W002`). After downloading, run
+  `manage.py embed_photos` to catch up.
+- `MATCHING_EMBEDDER=off`: photos are not embedded or matched at all.
+- `MATCHING_EMBEDDER=fake`: a colour-layout stand-in for development, which
+  says nothing about animals. Never use it in production (`reports.W001`).
+- `make bdd` checks for the files first. If they are missing it says so,
+  runs the app with matching off, and every `@matching` scenario fails with
+  a message telling you to run `make models`; the rest of the suite runs.
+
+Owners see "look-alikes nearby" only with `MATCHES_VISIBLE_TO_OWNERS=1`
+(default off). Staff always see candidates and their scores in the admin
+under "Match candidates". To measure the model on your own photos:
+`manage.py evaluate_matching <folder>`, where the folder has one subfolder
+per animal with photos of it from different days; it prints Recall@1, @5
+and @10 and the similarity of same-animal and different-animal photo pairs.
 
 ## Tests: BDD scenarios against the live app only
 
@@ -102,6 +135,7 @@ setup. They never import Django or the project and never read the database.
 ```sh
 make bdd-install    # behave, Playwright, aiosmtpd, Pillow (requirements-bdd.txt)
 export DATABASE_URL=postgis://pet:pet@localhost:5432/pet   # the server to use
+make models         # the real matching models, needed by @matching scenarios
 make bdd            # everything, about 7 minutes
 make bdd BDD_ARGS="features/contact.feature"                # one feature
 make bdd BDD_ARGS="features/posting.feature:42 --format plain"  # one scenario
@@ -113,7 +147,8 @@ it drops and creates the database `pet_bdd` (`BDD_DB_NAME`) on the server in
 `DATABASE_URL` (or uses `BDD_DATABASE_URL`) with PostGIS and pgvector, runs
 migrations, `collectstatic` and creates a moderator account, starts a local
 SMTP catcher, the app under gunicorn with `DJANGO_DEBUG=0`, the worker in
-queue mode and a second gunicorn whose reports expire in about 26 seconds,
+queue mode (with the real matching models) and a second gunicorn whose
+reports expire in about 26 seconds and whose owners see no look-alikes,
 runs behave, stops everything and exits with behave's code. Logs are in
 `bdd/artifacts/logs/`; a failing step saves a screenshot and the page HTML
 of every person's browser in `bdd/artifacts/failures/` (git-ignored).
@@ -157,8 +192,8 @@ user-supplied spatial reference systems).
 ## Common commands
 
 `make help` lists them: `up`, `down`, `logs`, `migrate`, `superuser`, `run`,
-`worker`, `lint`, `fmt`, `check`, `messages`, `compilemessages`, `bdd-install`,
-`bdd`, `bdd-tour`.
+`worker`, `lint`, `fmt`, `check`, `messages`, `compilemessages`, `models`,
+`bdd-install`, `bdd`, `bdd-tour`.
 
 ## Translations
 
@@ -187,7 +222,7 @@ translate the new entries, `make compilemessages`, and commit both `.po` and
 ## Background worker
 
 `python manage.py run_worker` processes queued jobs (owner and conversation
-emails) and runs periodic tasks (hourly expiry, one-minute sweeps for
+emails, photo embedding and look-alike matching) and runs periodic tasks (hourly expiry, one-minute sweeps for
 coalesced message notifications and grouped alerts, daily retention of
 conversations, poster contact details and unconfirmed alert subscriptions,
 daily purge of finished jobs). Radius alerts are set with

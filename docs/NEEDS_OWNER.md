@@ -4,6 +4,30 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Photo matching (slice 5, 2 December 2026): confirm or change
+
+1. **Models: the ones the review named, no substitution.** RF-DETR Small
+   (Apache-2.0) and open-noodle pet-recognition-base (Apache-2.0), both
+   ONNX, about 460 MB, downloaded by `make models`, never committed. The
+   RF-DETR ONNX file is a third-party export (open-noodle's, of the
+   unmodified Roboflow weights), because Roboflow publishes none; the same
+   account publishes AGPL code, which is not used. Details:
+   `docs/DECISIONS.md`, `THIRD_PARTY_NOTICES.md`.
+2. **Look-alikes are off for owners** (`MATCHES_VISIBLE_TO_OWNERS=0`).
+   Turning them on in production waits for your evaluation set: 50 to 100
+   animals, one folder each, photos from different days, then
+   `manage.py evaluate_matching <folder>`. Tell me the Recall@10 you want.
+3. **Threshold 0.4 photo similarity** (`MATCH_MIN_VISUAL`), radius 10 km,
+   7 days before to 90 days after the loss, weights 70/10/10/10. Guesses
+   from 19 public-domain photos of four cats; your set should replace them.
+4. **Four public-domain (CC0) cat photos from Flickr are now in the
+   repository** (`bdd/support/cc0/`, 470 KB) for the scenarios, because the
+   real model cannot tell drawn animals apart. Sources in
+   `THIRD_PARTY_NOTICES.md`.
+5. **Only owners of lost reports** would see look-alikes; finders and
+   spotters see nothing, and nobody gets a match email.
+6. **"Not my animal" is final**, also when either side adds photos later.
+
 ## Decisions made without you (2 December 2026): confirm or change
 
 1. **Contact form, same address from a new browser.** The message is dropped
@@ -48,6 +72,6 @@ Newest section first. Remove an item once it is answered.
    poster printed on paper and its QR code scanned; the share image posted to
    a social network; any email in a real inbox; a native speaker's read of
    the new Croatian texts; a run on Linux.
-6. **Photo matching (slice 5):** needs your private evaluation photos (50 to
-   100 animals, photos from different days) before matches are shown to
-   anyone. The pipeline is being built without them.
+6. **Photo matching (slice 5):** built, but needs your private evaluation
+   photos (50 to 100 animals, photos from different days) before matches are
+   shown to anyone; see the section at the top.

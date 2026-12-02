@@ -34,7 +34,7 @@ openly. Its design ideas were reused; its code was not. Permissively licensed
 projects were used as references for a crop-then-embed matching pipeline and
 for posting without accounts. See `THIRD_PARTY_NOTICES.md`.
 
-## Photo matching (not built yet)
+## Photo matching (built 2 December 2026, not shown to owners yet)
 
 - Detect and crop the animal first, then embed the crop, then search by
   similarity among reports of the same species nearby and close in time.
@@ -48,6 +48,45 @@ for posting without accounts. See `THIRD_PARTY_NOTICES.md`.
   often the right animal is in the top ten.
 - Embeddings live in a pgvector column. At this scale plain similarity search
   in Postgres is enough.
+
+What was checked and chosen when building it (2 December 2026):
+
+- **Both named models exist and were used, no substitution.**
+  `open-noodle/pet-recognition-base` (Hugging Face) is Apache-2.0 on its
+  card; it is a frozen DINOv2-base (Apache-2.0) plus a projection trained on
+  Dogs-World (CC0) and Cat Individual Images (CC BY), and it is published
+  as ONNX (348 MB, 224 x 224 input, 512-d unit vectors). RF-DETR's code is
+  Apache-2.0, and its README says the Nano to Large detection weights are
+  Apache-2.0 (the smallest and largest sizes are not, and are not used).
+  Roboflow publishes no ONNX file; the one used is open-noodle's export of
+  the unmodified COCO weights of RF-DETR Small (114 MB, Apache-2.0 on its
+  card). Doing the export ourselves would need PyTorch and the `rfdetr`
+  package outside the app; it was not done. Total download about 460 MB,
+  within the 500 MB budget. Small rather than Nano: 0.07 s against 0.04 s per
+  photo on the development laptop, a difference nobody waits for.
+- **The account behind both files also publishes AGPL code** (its "Gallery"
+  photo manager). Only the separately published Apache-2.0 weight files are
+  used; the pre- and post-processing was written from the model cards.
+- **onnxruntime on CPU, numpy, nothing else.** No PyTorch in the app.
+- **Matching threshold 0.4** (`MATCH_MIN_VISUAL`), from a small check on
+  public-domain photos (four cats, 19 photos, `evaluate_matching`): photo
+  pairs of the same cat scored 0.36 to 0.85, different cats -0.18 to 0.53
+  (two tabbies were the 0.53). Recall@1 was 1.0 on that tiny set, which
+  means little. 0.4 keeps about 90% of same-cat pairs. The owner's
+  evaluation set has to settle it.
+- **Test photos are real.** Drawn "animals" were tried first: the real model
+  could not tell them apart (photos of the same drawing as low as 0.50,
+  of different drawings as high as 0.94), and the detector found an animal
+  in 2 of 48 of them. The scenarios use
+  four public-domain (CC0) Flickr photos instead: one grey cat photographed
+  on film in 2014 and digitally in 2015 (pairs 0.65 to 0.76) and a tabby
+  (-0.14 to 0.01 against the grey cat).
+- **The same picture is not a look-alike.** Pairs with the same upload hash
+  or near-identical dHash are skipped: one photo posted twice says nothing
+  about two animals.
+- **Shown only behind a switch.** `MATCHES_VISIBLE_TO_OWNERS` is off by
+  default; only staff see candidates (admin) until the owner's evaluation
+  reaches an agreed Recall@10. No emails about matches yet.
 
 ## Contact and scams
 

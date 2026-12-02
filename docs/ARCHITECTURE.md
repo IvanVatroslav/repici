@@ -9,9 +9,9 @@ maps). No accounts. Croatian UI through Django's translation system.
 | Path | What it holds |
 |---|---|
 | `core/` | Project package: settings (all from env), URLs, WSGI/ASGI, `env.py` helpers, `net.py` (client IP behind proxies), `ratelimit.py` (cache-based; each counter's window opens at its first hit and every counter has an explicit lifetime), `links.py` (full addresses from `SITE_URL`, signed action links), `forms.py` (the honeypot check). |
-| `adapters/` | The only code that knows about outside services: `storage.py` (filesystem or any S3 API), `email.py` (Django email backend), `maps.py` (tile URL and attribution). |
+| `adapters/` | The only code that knows about outside services: `storage.py` (filesystem or any S3 API), `email.py` (Django email backend), `maps.py` (tile URL and attribution), `vision.py` (the matching models: download, checksums, detect-crop-embed on CPU with onnxruntime, the fake and off embedders). |
 | `jobs/` | Postgres-backed job queue: `Job` model, `queue.py` (`@task`, `@periodic`, `enqueue`), `run_worker` command. |
-| `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), the 1080x1350 share image (`share_card.py`, Lexend TTF in `fonts/`), geo helpers (`geo.py`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), background tasks (`tasks.py`), admin. |
+| `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), the 1080x1350 share image (`share_card.py`, Lexend TTF in `fonts/`), geo helpers (`geo.py`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), look-alike matching (`matching.py`), background tasks (`tasks.py`), admin. |
 | `contacts/` | `PosterContact`: email, phone, consents, owner token hash. The privacy boundary. `retention.py` deletes old contact records. |
 | `alerts/` | Radius alerts: `AlertSubscription` and `PendingAlert`, sign-up, confirm and stop pages (`views.py`), matching and grouping (`services.py`), jobs (`tasks.py`), the signed stop link (`links.py`), admin. |
 | `messaging/` | Contact through the site: conversations, participants, messages, the email blocklist. Rules and writes (`services.py`), scam rules (`safety.py`), page access (`access.py`), views, notification and retention jobs (`tasks.py`), admin. |
@@ -282,6 +282,63 @@ only; no web push yet.
   pages and emails nor public pages contain them, and that the public
   point, not the pin, decides matching.
 
+## Look-alike matching
+
+`reports/matching.py` and `adapters/vision.py`; why these models in
+`docs/DECISIONS.md`, their licences in `THIRD_PARTY_NOTICES.md`.
+
+- **Embedding**: every stored photo (posting, or added on the edit page)
+  queues `reports.embed_photo`. The worker opens the stored image through
+  the storage API (so S3 works too), finds the best cat or dog box with
+  RF-DETR Small (`dog` only for dog reports, `cat` only for cats, either
+  for other animals; score at least 0.4; 8% margin), crops it (the whole
+  photo when nothing is found) and embeds the crop with
+  pet-recognition-base (224 x 224, ImageNet normalisation, unit-length
+  512-d vector). It stores `embedding`, `embedding_model`,
+  `embedding_model_version` and `embedded_at`, and recomputes the report's
+  candidates in the same transaction, so a photo counts as compared only
+  when its matches exist. The job is idempotent: a photo already embedded
+  with the current model is only rematched, a deleted one is skipped.
+  `manage.py embed_photos [--all] [--now]` catches up after a model change
+  or lost jobs. Editing a report, removing a photo or extending a report
+  queues `reports.match_report` (rematch without embedding).
+  `MATCHING_EMBEDDER=off` queues nothing; `fake` is a colour stand-in for
+  development only (a system check warns outside DEBUG).
+- **Search** (`update_candidates`): a lost report is compared with active
+  found and spotted reports, a found or spotted report with active lost
+  ones; same species; the other report's PUBLIC point within
+  `MATCH_RADIUS_KM` (10) of this one's; the other date from
+  `MATCH_DAYS_BEFORE` (7) days before the loss to `MATCH_DAYS_AFTER` (90)
+  after it. Among their photos with an embedding from the same model and
+  version, pgvector orders by cosine distance; a report pair's visual score
+  is the best photo pair, leaving out pairs with the same SHA-256 or dHashes
+  at most 4 bits apart (the same picture posted twice).
+- **Score** (`fuse`, one function): `0.70 visual + 0.10 attributes + 0.10
+  geo + 0.10 time`. Attributes average what both posters said (colour
+  overlap, sex, size with neighbours counting half, coat pattern, collar
+  with a difference counting half); geo halves every 2 km between the
+  public points; time halves every 14 days. A pair is stored only when
+  visual is at least `MATCH_MIN_VISUAL` (0.4), as a `MatchCandidate` with
+  every part and `scorer_version` ("fusion-1"). Undecided candidates that
+  no longer qualify are deleted on the next rematch; dismissed ones are
+  never touched.
+- **Who sees it**: only the owner of an active lost report, on the manage
+  page, and only with `MATCHES_VISIBLE_TO_OWNERS=1` (default off, until the
+  owner's evaluation set is good enough). "Slični oglasi u blizini" shows
+  the other reports as ordinary `PublicReport` cards (`_card.html`), at most
+  `MATCH_SHOWN` (10), best first, only while the other report is active and
+  publicly visible; it says that these are automatic guesses that are often
+  wrong, and that only the owner sees the list. While a photo of the report
+  is not compared yet it says so. "Ovo nije moja životinja" dismisses a
+  pair for good (a dismissal row is created even if the pair was never a
+  candidate). Scores, embeddings and the fact that two reports were paired
+  never reach a public page, map data, the other poster's pages or any
+  email. Staff see every candidate with its scores in the admin ("Match
+  candidates", read-only).
+- **Evaluation**: `manage.py evaluate_matching <folder>` (one subfolder per
+  animal) prints Recall@1/5/10 and same and different-animal similarities,
+  without touching the database.
+
 ## Retention
 
 Daily periodic jobs in the worker:
@@ -352,6 +409,13 @@ against the running app (see README). Pieces:
   temporary error (`POST /refuse`), to check that the worker's retry sends it.
   Photos are served by the app (`SERVE_MEDIA=1`) from a temporary
   `MEDIA_ROOT`; cookies are not marked Secure because it is plain http.
+  The worker embeds photos with the real models; `run.py` checks for them
+  first (`download_models --check`) and, if they are missing, runs with
+  matching off and makes every `@matching` scenario fail with a message
+  saying to run `make models`. The main instance shows look-alikes to
+  owners (`MATCHES_VISIBLE_TO_OWNERS=1`); the short-expiry instance keeps
+  the production default (off), which `matching.feature` uses to check the
+  switch.
 - `bdd/features/environment.py`: one Chrome (Playwright) for the run; before
   each scenario `manage.py reset_data` (refuses unless `ALLOW_DATA_RESET=1`;
   waits for a running job, locks the queue, deletes reports, conversations,
@@ -360,7 +424,8 @@ against the running app (see README). Pieces:
   viewport, Europe/Zagreb, hr-HR); requests to other hosts (map tiles) are
   answered with a blank image or refused.
 - `bdd/support/`: the black-box helpers (browser actions by visible Croatian
-  labels, mailbox, generated photos, plain HTTP, management commands). Time
+  labels, mailbox, generated photos and four public-domain cat photos for
+  matching (`cc0/`), the private-details leak check (`leaks.py`), plain HTTP, management commands). Time
   is never faked: expiry uses the short-expiry instance, grouped emails the
   short interval, and retention runs `run_worker --once` with
   `MESSAGE_RETENTION_DAYS=0` or `CONTACT_RETENTION_DAYS=0` in its

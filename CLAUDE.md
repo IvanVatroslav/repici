@@ -33,6 +33,7 @@ Read `README.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` and
 ```sh
 make venv            # create .venv and install dependencies
 make bdd-install     # install the BDD suite's dependencies
+make models          # download the matching model weights (~460 MB, .models/)
 make run             # web server (needs DATABASE_URL)
 make worker          # background worker
 make bdd             # the whole BDD suite against a freshly started app
@@ -49,7 +50,7 @@ that database on every run.
 
 - Python, Django, Postgres with PostGIS and pgvector, server-rendered
   templates with a little JavaScript. Everything in containers.
-- Every outside service sits behind `adapters/` (storage, email, maps) or
+- Every outside service sits behind `adapters/` (storage, email, maps, vision) or
   `jobs/` (the Postgres-backed queue). No vendor SDK calls anywhere else.
 - No user accounts. Ownership is an emailed private link plus a signed cookie.
 - Email is required on every report. Agreeing to be contacted is required for
@@ -138,6 +139,18 @@ files saved by `make bdd-tour`, never posted to a social network.
 
 On 2 December 2026 `make lint`, `make check`, `make bdd` (142 scenarios) and
 `make bdd-tour` passed on native Windows with the share image.
+
+Added on 2 December 2026 (slice 5), not yet reviewed: look-alike matching.
+The worker crops each photo with RF-DETR Small and embeds it with
+open-noodle pet-recognition-base (both Apache-2.0, ONNX on CPU through
+onnxruntime, weights downloaded by `make models`, never committed), and
+`reports/matching.py` writes `MatchCandidate` rows. Owners of lost reports
+see "Slični oglasi u blizini" only with `MATCHES_VISIBLE_TO_OWNERS=1`, which
+is off by default until the owner's evaluation set is good enough; staff
+see candidates in the admin. `bdd/features/matching.feature` uses four
+public-domain cat photos (`bdd/support/cc0/`) and the real models. Run only
+on the Windows laptop, never in the container; threshold and weights are
+guesses from 19 photos (`docs/NEEDS_OWNER.md`).
 
 What comes next is in `docs/NEXT.md`.
 

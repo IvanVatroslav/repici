@@ -44,13 +44,70 @@ beda156f5a2abc96ec52442f60bb1ab4d122e38d), unmodified, renamed only. Full
 text, as shipped with it: `reports/fonts/OFL-lexend.txt`. It is not served to
 browsers.
 
+## Model weights (downloaded, never committed)
+
+`make models` downloads these into `.models/` (git-ignored). The URLs, pinned
+to a repository revision, and the SHA-256 of each file are in
+`adapters/vision.py`; the files are checked on download and on load. They
+were read and verified on 2 December 2026.
+
+- **RF-DETR Small, ONNX** (`rfdetr-small.onnx`, 114,448,791 bytes),
+  detects the cat or dog to crop. From
+  https://huggingface.co/open-noodle/rfdetr-small, revision
+  2273529e3faaf306659186df6da4333bc2a763dc, file `detection/model.onnx`. The
+  model card says it is an unmodified ONNX export of Roboflow's
+  COCO-pretrained RF-DETR Small, licence Apache-2.0. Upstream,
+  https://github.com/roboflow/rf-detr is Apache-2.0 (its LICENSE file), and
+  its README states that RF-DETR Nano, Small, Medium and Large detection
+  weights are Apache-2.0 (only Atto, Femto, Pico, XL and 2XL are under
+  Roboflow's PML 1.0; none of those is used). Roboflow publishes no ONNX file
+  itself; this export is by the open-noodle account (see below).
+- **pet-recognition-base, ONNX** (`pet-recognition-base.onnx`, 348,108,213
+  bytes), the 512-number embedding of the crop. From
+  https://huggingface.co/open-noodle/pet-recognition-base, revision
+  fa30eb7785ceb764d5c2840c4585fb89821be385, file `recognition/model.onnx`.
+  Licence Apache-2.0 (model card). It is a frozen `facebook/dinov2-base`
+  backbone (Apache-2.0 on its Hugging Face card; the DINOv2 GitHub repository
+  is Apache-2.0) plus a linear projection that the card says was trained only
+  on Dogs-World (CC0) and Cat Individual Images (CC BY), with DogFaceNet
+  (CC BY) used for evaluation only.
+
+The open-noodle account publishes these for its photo manager "Gallery"
+(https://github.com/open-noodle/gallery), whose code is AGPL-3.0. None of
+that code is used here: only the weight files, which are published
+separately under Apache-2.0, are downloaded, and the pre- and
+post-processing in `adapters/vision.py` was written from the input and
+output description on the model cards.
+
+## BDD test photos (`bdd/support/cc0/`)
+
+Four real cat photos for the look-alike scenarios, resized to at most 800
+pixels and re-saved as JPEG without metadata. Each photo page on Flickr
+states "Public domain", linking to the CC0 1.0 Public Domain Dedication
+(read on 2 December 2026):
+
+- `myshinka-1.jpg`: "Myshinka 01", Jaroslav A. Polák (Kojotisko), taken
+  28 October 2015, https://www.flickr.com/photos/98796230@N03/22363009999
+- `myshinka-2.jpg`: "Canon EOS 30 - Myšinka (cat of my ex-wife) 2",
+  Jaroslav A. Polák (Kojotisko), taken 10 January 2014,
+  https://www.flickr.com/photos/98796230@N03/11967460974
+- `myshinka-3.jpg`: "Myshinka 02", Jaroslav A. Polák (Kojotisko), taken
+  28 October 2015, https://www.flickr.com/photos/98796230@N03/22560872871
+- `tuffy-1.jpg`: "Miss Tuffy, my cat, 2013 01 28.JPG", Geo Swan
+  (booledozer), taken 28 January 2013,
+  https://www.flickr.com/photos/55289779@N00/8429982840
+
 ## Python dependencies (installed, not bundled)
 
 Django (BSD-3-Clause), psycopg (LGPL-3.0), pgvector-python (MIT),
 dj-database-url (BSD-2-Clause), Pillow (MIT-CMU), django-storages
 (BSD-3-Clause), boto3 / botocore (Apache-2.0), WhiteNoise (MIT), gunicorn
 (MIT), pillow-heif (BSD-3-Clause), segno (BSD-3-Clause, draws the QR code on
-the printable poster). Dev: ruff (MIT).
+the printable poster), onnxruntime (MIT, runs the matching models on the
+CPU) with its dependencies flatbuffers (Apache-2.0), protobuf
+(BSD-3-Clause), packaging (Apache-2.0 or BSD-2-Clause) and numpy
+(BSD-3-Clause, with bundled parts under 0BSD, MIT, Zlib and CC0-1.0, as its
+PyPI metadata states). Dev: ruff (MIT).
 
 BDD suite only (`requirements-bdd.txt`, never in the app image): behave
 (BSD-2-Clause), Playwright for Python (Apache-2.0), aiosmtpd (Apache-2.0),
