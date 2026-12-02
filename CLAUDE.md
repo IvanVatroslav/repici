@@ -89,7 +89,9 @@ The suite also runs on native Windows (README, "Run on Windows"): Postgres in
 run there. On 1 December 2026 `make lint`, `make check`, `make bdd` (100
 scenarios) and `make bdd-tour` passed that way; on 2 December 2026, after the
 review fixes, `make bdd` passed with 147 scenarios (3 tour scenarios skipped)
-and `make bdd-tour` passed too. It has not been run on Linux since the
+and `make bdd-tour` passed too; later that day, after the second review,
+`make bdd` passed with 161 scenarios (4 tour scenarios skipped, model files
+present) and `make bdd-tour` passed with 4. It has not been run on Linux since the
 redesign.
 
 Known problems, most important first:
