@@ -25,6 +25,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Case, IntegerField, Value, When
 from django.utils import timezone
 
 from .models import Job
@@ -32,6 +33,9 @@ from .models import Job
 logger = logging.getLogger(__name__)
 
 _registry: dict[str, Callable[..., None]] = {}
+# Tasks that take seconds of CPU (photo embedding). A worker takes them only
+# when no other job is due, so a backlog of them never holds up an email.
+_slow: set[str] = set()
 
 
 @dataclass
@@ -46,11 +50,15 @@ _periodic: list[Periodic] = []
 STALE_LOCK = timedelta(minutes=15)
 
 
-def task(name: str):
+def task(name: str, *, slow: bool = False):
+    """Register a task. ``slow=True`` runs it only when no other job is due."""
+
     def decorator(func):
         if name in _registry and _registry[name] is not func:
             raise ValueError(f"Task {name!r} registered twice")
         _registry[name] = func
+        if slow:
+            _slow.add(name)
         return func
 
     return decorator
@@ -92,13 +100,22 @@ def _backoff(attempts: int) -> timedelta:
 
 
 def claim_next() -> Job | None:
-    """Atomically move one due job to RUNNING and return it."""
+    """Atomically move one due job to RUNNING and return it.
+
+    Due jobs run in the order they became due, except that slow tasks wait
+    until no other job is due. Each group keeps its own order.
+    """
     now = timezone.now()
     with transaction.atomic():
+        slow = Case(
+            When(task__in=sorted(_slow) or [""], then=Value(1)),
+            default=Value(0),
+            output_field=IntegerField(),
+        )
         job = (
             Job.objects.select_for_update(skip_locked=True)
             .filter(status=Job.Status.QUEUED, run_after__lte=now)
-            .order_by("run_after", "id")
+            .order_by(slow, "run_after", "id")
             .first()
         )
         if job is None:

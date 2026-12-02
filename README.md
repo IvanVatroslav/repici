@@ -102,11 +102,21 @@ sources: `THIRD_PARTY_NOTICES.md`.
 
 Without the weights:
 
-- `MATCHING_EMBEDDER=onnx` (the default): posting still works, but every
-  embedding job fails with "Run `make models`" (retried a few times, then
-  marked failed), and
-  `manage.py check` warns (`reports.W002`). After downloading, run
-  `manage.py embed_photos` to catch up.
+- `MATCHING_EMBEDDER=onnx` (the default): the site runs and posting works.
+  `manage.py check` (so also `make check`, `make run` and the worker at
+  start) prints a warning (`reports.W002`) and exits normally. Each photo
+  still queues an embedding job; without the files that job ends at once
+  without retrying, and the worker logs one line per process ("Photos are
+  not compared with look-alikes: ... Run `make models`"). The same happens
+  inside the web request with `JOBS_RUN_INLINE=1`. Nothing piles up and no
+  other job waits for it. Photos stay uncompared: after downloading, run
+  `manage.py embed_photos` to catch up. Do not switch on
+  `MATCHES_VISIBLE_TO_OWNERS` without the files, or owners of lost reports
+  see "still comparing" for good.
+- With the files, the first photo a worker process embeds also loads the
+  models (under a second on the development laptop), then each photo takes
+  about 0.3 s of CPU (measured on 2 December 2026, `VISION_THREADS=2`). With
+  `JOBS_RUN_INLINE=1` that time is spent inside the posting request.
 - `MATCHING_EMBEDDER=off`: photos are not embedded or matched at all.
 - `MATCHING_EMBEDDER=fake`: a colour-layout stand-in for development, which
   says nothing about animals. Never use it in production (`reports.W001`).
@@ -136,7 +146,7 @@ setup. They never import Django or the project and never read the database.
 make bdd-install    # behave, Playwright, aiosmtpd, Pillow (requirements-bdd.txt)
 export DATABASE_URL=postgis://pet:pet@localhost:5432/pet   # the server to use
 make models         # the real matching models, needed by @matching scenarios
-make bdd            # everything, about 7 minutes
+make bdd            # everything, about 7 to 11 minutes
 make bdd BDD_ARGS="features/contact.feature"                # one feature
 make bdd BDD_ARGS="features/posting.feature:42 --format plain"  # one scenario
 make bdd-tour       # screenshots of the main pages in bdd/artifacts/tour/

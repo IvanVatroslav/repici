@@ -1,10 +1,13 @@
 """Background tasks for reports (registered with the Postgres job queue)."""
 
+import logging
+
 from django.conf import settings
 from django.db import transaction
 from django.urls import reverse
 from django.utils import translation
 
+from adapters import vision
 from adapters.email import send_templated
 from contacts.models import PosterContact
 from core.links import absolute
@@ -15,6 +18,8 @@ from .models import Report, ReportType, Status
 from .ownership import owner_url
 from .search_plan import nudge_steps
 from .services import expire_due_reports
+
+logger = logging.getLogger(__name__)
 
 
 @task("reports.send_owner_link")
@@ -128,13 +133,28 @@ def send_nudge(report_id: int, number: int) -> None:
         contact.save(update_fields=["nudges_sent", "updated_at"])
 
 
-@task("reports.embed_photo")
+_models_missing_logged = False
+
+
+@task("reports.embed_photo", slow=True)
 def embed_photo(photo_id: int) -> None:
-    """Detect, crop and embed one photo, then rematch its report (reports/matching.py)."""
-    matching.embed_photo(photo_id)
+    """Detect, crop and embed one photo, then rematch its report (reports/matching.py).
+
+    Without the model files the job ends at once instead of failing and
+    being retried: retrying cannot help until someone runs `make models`,
+    and `manage.py embed_photos` catches up then. That is logged once per
+    process, not once per photo.
+    """
+    global _models_missing_logged
+    try:
+        matching.embed_photo(photo_id)
+    except vision.ModelsMissing as exc:
+        if not _models_missing_logged:
+            _models_missing_logged = True
+            logger.warning("Photos are not compared with look-alikes: %s", exc)
 
 
-@task("reports.match_report")
+@task("reports.match_report", slow=True)
 def match_report(report_id: int) -> None:
     """Recompute a report's look-alike candidates after an edit or a removed photo."""
     report = Report.objects.filter(pk=report_id).first()
