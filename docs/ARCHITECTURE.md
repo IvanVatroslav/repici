@@ -138,9 +138,18 @@ are written on the site.
 - **Starting**: the form on an active report's page (shown only if the
   poster accepts messages, see above) takes a message, the sender's email,
   an optional first name and consent, with the posting honeypot. One conversation per report and
-  normalised sender address; writing again with the same address adds to it
-  (marked "sent from the contact form" in the thread, because anyone who
-  knows that address can do it). Writing to your own report does nothing and
+  normalised sender address. Writing again with the same address adds to it
+  only from a browser whose `conversations` cookie already holds that
+  conversation (the sender opened their emailed link there); the sender is
+  then taken to the conversation and the message is marked "sent from the
+  contact form". From any other browser the message is not stored and the
+  address is emailed a fresh link ("A new link to your conversation"), so
+  knowing someone's address is not enough to write in their name, and a
+  sender who lost both the first email and the cookie gets back in by
+  filling in the form again. Both outcomes show the same "check your email"
+  page as a first message, so the form does not reveal whether an address
+  has written about a report. These link emails count against
+  `CONTACT_START_EMAIL_LIMIT`; over the limit nothing is sent. Writing to your own report does nothing and
   looks like a success, so the form cannot reveal who posted a report.
 - **Access** (`messaging/access.py`): a participant's emailed link
   `/razgovor/<id>/<token>/`; a signed `conversations` cookie set when such a

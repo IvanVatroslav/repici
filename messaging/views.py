@@ -46,13 +46,14 @@ def contact(request, public_id: str):
         if form.is_valid():
             data = form.cleaned_data
             try:
-                services.start_or_continue(
+                result = services.start_or_continue(
                     report,
                     email=data["email"],
                     first_name=data.get("first_name", ""),
                     body=data["message"],
                     ip=client_ip(request),
                     language=get_language() or "hr",
+                    remembered=frozenset(access.remembered_ids(request)),
                 )
             except services.RateLimited:
                 return render(request, "messaging/rate_limited.html", status=429)
@@ -63,6 +64,10 @@ def contact(request, public_id: str):
             except services.NotAccepting:
                 accepting = False
             else:
+                if result.conversation is not None and not result.created:
+                    # A browser that already holds this conversation: show it.
+                    messages.success(request, _("Message sent."))
+                    return redirect("messaging:thread", result.conversation.public_id)
                 return redirect("messaging:contact_sent")
     return render(
         request,

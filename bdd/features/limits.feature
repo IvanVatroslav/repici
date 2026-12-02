@@ -24,6 +24,19 @@ Feature: Limits against spam
     Then Marko is told "Previše poruka"
     And Petra's manage page of "Crnka" lists no conversations
 
+  Scenario: A new conversation link counts against the same limit
+    Given these reports were posted:
+      | poster | kind | animal | place      | name  |
+      | Ana    | lost | cat    | Trešnjevka | Mrkva |
+      | Ivo    | lost | dog    | Jarun      | Rex   |
+    When Marko writes "Vidio sam Mrkvu." to the poster of "Mrkva"
+    And Marko uses a different browser
+    And Marko writes "Opet ja, o Mrkvi." to the poster of "Mrkva"
+    And Marko tries to write "Vidio sam i Rexa." to the poster of "Rex"
+    Then Marko is told "Previše poruka"
+    And Marko receives an email "Nova poveznica na tvoj razgovor"
+    And Marko has received exactly 2 emails
+
   Scenario: Starting conversations is limited per connection
     Given Ana has posted a lost cat report named "Mrkva"
     When Marko writes "Vidio sam je kod pekare." to the poster

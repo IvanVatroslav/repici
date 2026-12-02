@@ -70,7 +70,7 @@ def _write(context, who, message, label=None):
 @given('{who:Person} has written "{message:Q}" to the poster of "{label:Q}"')
 def step_has_written(context, who, message, label=None):
     p = _write(context, who, message, label)
-    expect(p.get_by_role("heading", level=1)).to_have_text("Poruka je poslana")
+    expect(p.get_by_role("heading", level=1)).to_have_text("Provjeri e-poštu")
     someone = person(context, who)
     email = context.mailbox.wait_for(someone.email, subject="Tvoj razgovor o oglasu")[-1]
     link = next(u for u in email.links if "/razgovor/" in u)
@@ -81,7 +81,7 @@ def step_has_written(context, who, message, label=None):
 @when('{who:Person} writes "{message:Q}" to the poster of "{label:Q}"')
 def step_write_to(context, who, message, label):
     p = _write(context, who, message, label)
-    expect(p.get_by_role("heading", level=1)).to_have_text("Poruka je poslana")
+    expect(p.get_by_role("heading", level=1)).to_have_text("Provjeri e-poštu")
 
 
 @given(

@@ -6,7 +6,14 @@ The verification rule (see docs/ARCHITECTURE.md):
   (PosterContact.email_confirmed_at). A sender's address is verified when
   their emailed conversation link is opened (Participant.email_verified_at).
 * Starting a conversation sends the sender exactly one email, with the link to
-  the conversation. Nothing else is ever sent to an unverified address.
+  the conversation. The only other email an unverified address can get is a
+  fresh copy of that link, when the contact form is used again with the
+  address from a browser that has not opened the conversation; those count
+  against the same daily limit as starting conversations.
+* The contact form adds a message to an existing conversation only from a
+  browser that has opened that conversation's private link. From any other
+  browser the message is dropped and the address is sent a fresh link, so
+  knowing someone's address is not enough to write in their name.
 * New-message notifications go only to verified addresses, at most one per
   conversation and recipient per MESSAGE_NOTIFY_INTERVAL_SECONDS.
 """
@@ -155,12 +162,22 @@ class StartResult:
 
 
 def start_or_continue(
-    report: Report, *, email: str, first_name: str, body: str, ip: str, language: str
+    report: Report,
+    *,
+    email: str,
+    first_name: str,
+    body: str,
+    ip: str,
+    language: str,
+    remembered: frozenset[str] = frozenset(),
 ) -> StartResult:
     """Handle the report page's contact form.
 
-    One conversation per report and sender address: writing again with the
-    same address adds the message to the existing conversation.
+    One conversation per report and sender address. Writing again with the
+    same address adds the message to the existing conversation only when the
+    browser is known to belong to that sender (``remembered`` holds the
+    participant ids from its conversation cookie). Otherwise the message is
+    not stored and the address is sent a fresh link to the conversation.
     """
     if not accepts_messages(report):
         raise NotAccepting
@@ -174,6 +191,7 @@ def start_or_continue(
         return StartResult(None, False)
 
     created = False
+    resend = False
     with transaction.atomic():
         conversation = (
             Conversation.objects.select_for_update().filter(report=report, sender_key=key).first()
@@ -213,13 +231,28 @@ def start_or_continue(
                 ratelimit.record("contact-ip", ip, day)
                 ratelimit.record("contact-email", key, day)
         sender = conversation.participants.get(role=Role.SENDER)
-        if first_name.strip() and not sender.first_name:
-            sender.first_name = first_name.strip()
-            sender.save(update_fields=["first_name"])
-        add_message(conversation, sender, body, via_contact_form=True)
+        known = created or sender.public_id in remembered
+        if known:
+            if first_name.strip() and not sender.first_name:
+                sender.first_name = first_name.strip()
+                sender.save(update_fields=["first_name"])
+            add_message(conversation, sender, body, via_contact_form=True)
+        else:
+            # Same address, unknown browser: this may be the sender on another
+            # device, or someone else who knows the address. Store nothing.
+            day = settings.CONTACT_START_WINDOW
+            if not ratelimit.is_limited(
+                "contact-email", key, settings.CONTACT_START_EMAIL_LIMIT, day
+            ):
+                ratelimit.record("contact-email", key, day)
+                resend = True
 
+    if not known:
+        if resend:
+            enqueue("messaging.resend_sender_link", participant_id=sender.pk)
+        return StartResult(None, False)
     if created:
-        # The one email an unverified sender ever gets: the link to the thread.
+        # The first email a sender gets: the link to the thread.
         enqueue("messaging.send_sender_link", participant_id=sender.pk)
     schedule_notification(_other(conversation, Role.SENDER))
     return StartResult(conversation, created)

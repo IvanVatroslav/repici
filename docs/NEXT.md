@@ -63,9 +63,6 @@ email, phone or the secret mark.
 Smaller items noticed while building contact through the site; none blocks
 the slices above.
 
-- A recovery path for a sender who lost both the first email and the browser
-  cookie (for example: include verified conversation links in the
-  "lost link" email).
 - Tune `messaging/safety.py` `RISK_RULES` on real (moderated) messages, and
   consider holding the first message of a sender whose address is not yet
   confirmed if spam to posters becomes a problem.

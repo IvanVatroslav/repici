@@ -1,0 +1,14 @@
+{% load i18n %}{% autoescape off %}{% translate "Hello," %}
+
+{% if report_label %}{% blocktranslate %}someone used this email address again in the contact form of the report "{{ report_label }}".{% endblocktranslate %}{% else %}{% translate "someone used this email address again in the contact form of a report." %}{% endif %}
+
+{% translate "That browser had not opened your conversation before, so to be safe the new message was NOT sent. If it was you, open your conversation with this new link and write the message there:" %}
+{{ thread_url }}
+
+{% translate "This link replaces the one in our earlier emails. Do not share it: whoever has it can read and write in the conversation." %}
+
+{% include "emails/_safety.txt" %}
+{% translate "Do not reply to this email; replies are written on the site. If it was not you, you do not need to do anything: nothing was added to your conversation." %}
+
+{{ site_name }}
+{% endautoescape %}

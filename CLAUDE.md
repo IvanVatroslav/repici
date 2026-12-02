@@ -83,17 +83,18 @@ since the redesign.
 
 Known problems, most important first:
 
-1. Anyone who knows a finder's email can add a message to that finder's
-   conversation through the public contact form. The message is labelled, but
-   it is a hole.
-2. A finder who loses the first email and clears their browser cannot get
-   back into a conversation until the owner replies.
-3. The Dockerfile and `docker-compose.yml` have never been run. The CI
+1. The Dockerfile and `docker-compose.yml` have never been run. The CI
    workflow ran twice by accident on push (before it was made manual) and
    failed both times at "Add pgvector to the PostGIS service container";
    lint passed. It has not been fixed or run by hand since.
-4. The privacy page is a draft and needs a legal read.
-5. No LICENSE file has been chosen yet.
+2. The privacy page is a draft and needs a legal read.
+3. No LICENSE file has been chosen yet.
+
+Fixed on 2 December 2026, not yet reviewed by the owner: the contact form no
+longer adds a message to an existing conversation from a browser that has
+not opened it. It emails the address a fresh link instead, which is also how
+a finder who lost the first email and the cookie gets back in
+(`docs/ARCHITECTURE.md`, "Starting").
 
 What comes next is in `docs/NEXT.md`.
 

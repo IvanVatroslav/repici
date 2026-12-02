@@ -10,6 +10,7 @@ from support import ui
 from support.scenario import page, person, report, visitor
 
 THREAD_LINK = re.compile(r"/razgovor/([A-Za-z0-9]+)/([\w-]+)/$")
+SENT_HEADING = "Provjeri e-poštu"
 BLOCKED_TEXT = "Makni poveznicu ili broj bankovnog računa iz poruke."
 
 
@@ -35,12 +36,29 @@ def _fill_contact_form(context, who, message):
 @when('{who:Person} writes "{message:Q}" to the poster')
 def step_write(context, who, message):
     p = _fill_contact_form(context, who, message)
-    heading = p.get_by_role("heading", level=1)
-    if heading.inner_text() != "Poruka je poslana":
+    heading = p.get_by_role("heading", level=1).inner_text()
+    # First message: the "check your email" page. From a browser that already
+    # holds the conversation: straight to the conversation, with a notice.
+    continued = "Razgovor" in heading and "Poruka je poslana." in ui.visible_text(p)
+    if heading != SENT_HEADING and not continued:
         raise AssertionError(
             f"{who}'s message should have been sent, but the page says: "
             f"{p.locator('.errors').all_inner_texts() or ui.visible_text(p)[:500]}"
         )
+
+
+@when('someone else writes "{message:Q}" to the poster with {who:Person}\'s address')
+def step_impostor_writes(context, message, who):
+    """Another browser, the same address. They are shown what anyone is shown."""
+    owner = person(context, who)
+    p = visitor(context).page
+    p.goto(report(context).url)
+    p.get_by_label("Tvoja poruka").fill(message)
+    p.get_by_label("Tvoja e-mail adresa").fill(owner.email)
+    p.get_by_label("Slažem se da se moja poruka i adresa e-pošte spremaju").check()
+    ui.click_and_wait(p, p.get_by_role("button", name="Pošalji poruku"))
+    expect(p.get_by_role("heading", level=1)).to_have_text(SENT_HEADING)
+    assert message not in ui.visible_text(p)
 
 
 @when('{who:Person} tries to write "{message:Q}" to the poster')
@@ -51,7 +69,7 @@ def step_try_write(context, who, message):
 @then('his message is refused with "{text:Q}"')
 def step_refused(context, text):
     p = page(context, "he")
-    expect(p.get_by_role("heading", level=1)).not_to_have_text("Poruka je poslana")
+    expect(p.get_by_role("heading", level=1)).not_to_have_text(SENT_HEADING)
     errors = p.locator(".errors").all_inner_texts()
     assert any(text in e for e in errors), f"Expected the refusal {text!r}, the page shows {errors}"
     context.refusal = " ".join(errors)

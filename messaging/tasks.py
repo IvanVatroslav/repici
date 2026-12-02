@@ -85,6 +85,34 @@ def send_sender_link(participant_id: int) -> None:
         )
 
 
+@task("messaging.resend_sender_link")
+def resend_sender_link(participant_id: int) -> None:
+    """A fresh conversation link, after the contact form was used again with the
+    sender's address from a browser that does not hold the conversation.
+
+    The message typed into the form is never included: it may have been
+    written by someone else who knows the address.
+    """
+    participant = (
+        Participant.objects.select_related("conversation__report")
+        .filter(pk=participant_id, role=Role.SENDER)
+        .first()
+    )
+    if participant is None or BlockedEmail.is_blocked(participant.email):
+        return
+    token = participant.rotate_token()
+    with translation.override(participant.language or settings.LANGUAGE_CODE):
+        send_templated(
+            participant.email,
+            "emails/sender_relink_subject.txt",
+            "emails/sender_relink.txt",
+            {
+                "thread_url": _thread_url(participant, token),
+                "report_label": _report_label(participant),
+            },
+        )
+
+
 @task("messaging.notify")
 def notify(participant_id: int) -> None:
     """Send one email with every message the recipient has not been told about."""

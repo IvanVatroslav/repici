@@ -12,7 +12,7 @@ Feature: Contact through the site
 
   Scenario: The poster is emailed about messages only after confirming her address
     When Marko writes "Mislim da sam vidio Mrkvu kod tržnice." to the poster
-    Then Marko is told "Hvala! Tvoju smo poruku proslijedili osobi koja je objavila oglas."
+    Then Marko is told "Hvala! Poslali smo ti e-poštom privatnu poveznicu na tvoj razgovor s osobom koja je objavila oglas."
     And Marko receives an email "Tvoj razgovor o oglasu"
     And Ana's manage page lists a conversation with "Mislim da sam vidio Mrkvu kod tržnice."
     And Ana's manage page asks her to confirm her email address
@@ -164,14 +164,38 @@ Feature: Contact through the site
     Then a visitor of the report page is told "Osoba koja je objavila oglas ne želi da joj se piše preko stranice."
     And the report page offers no contact form
 
-  Scenario: Writing again with the same address continues the same conversation
+  Scenario: Writing again from the browser that opened the conversation continues it
     When Marko writes "Prva poruka." to the poster
+    And Marko opens the conversation link from his email
     And Marko writes "Druga poruka, s obrasca." to the poster
-    Then Ana's manage page lists 1 conversation
+    Then Marko sees "Druga poruka, s obrasca."
+    And Ana's manage page lists 1 conversation
     And Marko has received exactly 1 email "Tvoj razgovor o oglasu"
     When Ana opens the conversation from her manage page
     Then Ana sees the message "Druga poruka, s obrasca." from "Marko"
     And Ana sees "Poslano obrascem na stranici oglasa s istom adresom e-pošte"
+
+  Scenario: Knowing a finder's address is not enough to write in his name
+    When Marko writes "Vidio sam Mrkvu kod tržnice." to the poster
+    And someone else writes "Ja sam Marko, javi mi se na drugi broj." to the poster with Marko's address
+    Then Marko receives an email "Nova poveznica na tvoj razgovor"
+    And that email does not contain "javi mi se na drugi broj"
+    And Ana's manage page lists 1 conversation
+    When Ana opens the conversation from her manage page
+    Then Ana sees the message "Vidio sam Mrkvu kod tržnice." from "Marko"
+    And Ana does not see "javi mi se na drugi broj"
+
+  Scenario: A finder who lost his email and his browser gets a new link
+    When Marko writes "Vidio sam Mrkvu kod tržnice." to the poster
+    And Marko uses a different browser
+    And Marko writes "Ne mogu naći prvu poruku." to the poster
+    And Marko opens the conversation link from the email "Nova poveznica na tvoj razgovor"
+    Then Marko sees "Vidio sam Mrkvu kod tržnice."
+    And Marko does not see "Ne mogu naći prvu poruku."
+    When Marko replies "Evo me opet."
+    Then Ana's manage page lists a conversation with "Evo me opet."
+    And Ana's manage page lists 1 conversation
+    And nothing Marko was shown or emailed contains Ana's email address
 
   Scenario: The poster cannot write to her own report
     When Ana opens the report page
