@@ -86,8 +86,10 @@ Chrome at phone size, never on a real phone.
 The suite also runs on native Windows (README, "Run on Windows"): Postgres in
 `.pgdata`, tools in `.winenv`, the app under waitress because gunicorn cannot
 run there. On 1 December 2026 `make lint`, `make check`, `make bdd` (100
-scenarios) and `make bdd-tour` passed that way. It has not been run on Linux
-since the redesign.
+scenarios) and `make bdd-tour` passed that way; on 2 December 2026, after the
+review fixes, `make bdd` passed with 147 scenarios (3 tour scenarios skipped)
+and `make bdd-tour` passed too. It has not been run on Linux since the
+redesign.
 
 Known problems, most important first:
 
@@ -97,6 +99,28 @@ Known problems, most important first:
    lint passed. It has not been fixed or run by hand since.
 2. The privacy page is a draft and needs a legal read.
 3. No LICENSE file has been chosen yet.
+4. The lost-link form (`/izgubljena-poveznica/`) allows 3 requests per hour
+   per address, so anyone can make the site send a poster up to 72 link
+   emails a day, and every request rotates the poster's owner tokens (older
+   emailed links stop working). Lowering the limit is the owner's call.
+5. Confirmed alert subscriptions are kept until their stop link is used;
+   there is no retention limit for them. The owner's call.
+6. The reminder scenarios on the short-expiry instance have a few seconds
+   of margin: the owner must confirm within 10 s of posting, and "home" must
+   be pressed within 8 s of the first reminder. They have not failed, but a
+   very slow machine could make them flaky.
+
+Hardened on 2 December 2026 after a review of that day's code (see the
+commits after `0a0c0ed`): rate-limit counters no longer vanish five minutes
+after their second hit (the database cache's `incr()` reset their lifetime,
+so a paced attacker was never limited) and their windows now open at the
+first hit instead of at the top of the clock hour or UTC midnight (the
+"limited per hour" scenario failed when it straddled the hour); the contact
+form applies the same limits to a first message, a fresh link and writing
+to your own report, so a "too many" page no longer reveals who posted a
+report or who wrote about it; the alert confirmation and the finder's first
+link are sent again when the mail server refuses them the first time; alert
+emails carry `List-Unsubscribe`; share images are cached per process.
 
 Fixed on 2 December 2026, not yet reviewed by the owner: the contact form no
 longer adds a message to an existing conversation from a browser that has

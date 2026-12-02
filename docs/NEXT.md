@@ -26,7 +26,9 @@ Lexend comes from a TTF in `reports/fonts/` (Pillow cannot read woff2). It is
 the report page's `og:image` (with width and height) and is offered as
 "Preuzmi sliku za objavu" in "Pomozi proširiti vijest" on active reports.
 Served with an ETag over everything drawn on it and `max-age=600`; nothing
-is stored. Hidden and deleted reports answer 404.
+is stored on disk, and each app process keeps recently drawn images in
+memory for an hour (keyed by the ETag), so a link going round is drawn once.
+Hidden and deleted reports answer 404.
 
 Not verified: the image has been looked at only as files from the tour and a
 local render, never posted to Facebook, Instagram or WhatsApp. Facebook and
@@ -80,8 +82,11 @@ Not verified: alerts have only been seen in the BDD mail catcher with a
 15-second interval, never in a real mailbox or with the real one-hour
 interval; nobody has checked how they look in Gmail or on a phone. The
 Croatian texts have not been read by a native speaker other than the
-author. There is no `List-Unsubscribe` header, because
-`adapters/email.py` has no clean way to add headers yet.
+author. Alert emails carry the stop link as a `List-Unsubscribe` header
+(checked in the mail catcher); whether Gmail or other apps show their own
+"unsubscribe" for it has not been seen. There is no one-click
+`List-Unsubscribe-Post` (RFC 8058), because the stop page needs a button
+press.
 
 Open questions for the owner:
 

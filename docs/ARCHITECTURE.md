@@ -8,7 +8,7 @@ maps). No accounts. Croatian UI through Django's translation system.
 
 | Path | What it holds |
 |---|---|
-| `core/` | Project package: settings (all from env), URLs, WSGI/ASGI, `env.py` helpers, `net.py` (client IP behind proxies), `ratelimit.py` (cache-based fixed window), `links.py` (full addresses from `SITE_URL`, signed action links), `forms.py` (the honeypot check). |
+| `core/` | Project package: settings (all from env), URLs, WSGI/ASGI, `env.py` helpers, `net.py` (client IP behind proxies), `ratelimit.py` (cache-based; each counter's window opens at its first hit and every counter has an explicit lifetime), `links.py` (full addresses from `SITE_URL`, signed action links), `forms.py` (the honeypot check). |
 | `adapters/` | The only code that knows about outside services: `storage.py` (filesystem or any S3 API), `email.py` (Django email backend), `maps.py` (tile URL and attribution). |
 | `jobs/` | Postgres-backed job queue: `Job` model, `queue.py` (`@task`, `@periodic`, `enqueue`), `run_worker` command. |
 | `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), the 1080x1350 share image (`share_card.py`, Lexend TTF in `fonts/`), geo helpers (`geo.py`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), background tasks (`tasks.py`), admin. |
@@ -161,9 +161,12 @@ are written on the site.
   sender who lost both the first email and the cookie gets back in by
   filling in the form again. Both outcomes show the same "check your email"
   page as a first message, so the form does not reveal whether an address
-  has written about a report. These link emails count against
-  `CONTACT_START_EMAIL_LIMIT`; over the limit nothing is sent. Writing to your own report does nothing and
-  looks like a success, so the form cannot reveal who posted a report.
+  has written about a report. Writing to your own report does nothing and
+  looks like a success, so the form cannot reveal who posted a report. A
+  first message, a fresh link and writing to your own report all go through
+  the same daily limits per connection (`CONTACT_START_IP_LIMIT`) and per
+  address (`CONTACT_START_EMAIL_LIMIT`) and get the same "too many" page
+  over them, so not even a refusal tells these cases apart.
 - **Access** (`messaging/access.py`): a participant's emailed link
   `/razgovor/<id>/<token>/`; a signed `conversations` cookie set when such a
   link is opened (it keeps working after newer emails rotate the token); for
@@ -268,9 +271,11 @@ only; no web push yet.
 - **Stopping**: every alert email has a stop link signed with
   `django.core.signing` (salt `alerts.unsubscribe.v1`, the subscription's
   public id; nothing stored, so older emails' links keep working). GET
-  shows a confirmation page, POST deletes the subscription. There is no
-  `List-Unsubscribe` header: `adapters/email.py` has no extra-headers
-  parameter yet.
+  shows a confirmation page, POST deletes the subscription. The same link
+  is sent as a `List-Unsubscribe` header (`send_templated(headers=...)`), so
+  mail apps can offer it. There is no `List-Unsubscribe-Post` (RFC 8058
+  one-click): the stop page's POST is a CSRF-protected form, which a mail
+  provider's automatic POST could not send.
 - **Privacy**: the subscriber's address and point are never shown on any
   page or in anyone else's email; the confirm and stop pages show only the
   animals and distance. `alerts.feature` checks that neither the poster's
@@ -321,7 +326,11 @@ stay manageable by the owner.
   no CDN is contacted. OpenStreetMap's public tiles suit low traffic only; for
   real traffic use a tile provider or self-hosted tiles. No geocoder is used.
 - **Rate limiting** uses Django's cache (database cache by default, no extra
-  service).
+  service). Every counter sets its own lifetime, because the database
+  cache's `incr()` would otherwise reset it to the cache's five-minute
+  default, and `MAX_ENTRIES` is raised so that a full cache does not cull
+  live counters. Rendered share images are kept in a separate small
+  per-process memory cache (`share_images`), keyed by their ETag.
 
 ## Live test environment (BDD)
 
@@ -337,7 +346,10 @@ against the running app (see README). Pieces:
   and `NUDGE_DELAYS_SECONDS=10,18,19,20` for the `@short_expiry` scenarios
   (expiry and reminders). Small limits, an 8-second notification interval
   and a 15-second alert interval are set through the normal environment
-  settings.
+  settings. The cache's default lifetime is 2 seconds
+  (`CACHE_DEFAULT_TIMEOUT`), so a limit that relied on it would visibly fail.
+  The mail catcher can turn away the next email to an address with a
+  temporary error (`POST /refuse`), to check that the worker's retry sends it.
   Photos are served by the app (`SERVE_MEDIA=1`) from a temporary
   `MEDIA_ROOT`; cookies are not marked Secure because it is plain http.
 - `bdd/features/environment.py`: one Chrome (Playwright) for the run; before
