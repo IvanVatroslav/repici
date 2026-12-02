@@ -21,25 +21,32 @@ DUE_TOLERANCE = timedelta(seconds=5)
 
 @task("alerts.send_confirmation")
 def send_confirmation(subscription_id: int) -> None:
-    """The one email an unconfirmed subscription ever gets."""
-    subscription = AlertSubscription.objects.filter(
-        pk=subscription_id, confirmed_at__isnull=True, confirm_sent_at__isnull=True
-    ).first()
-    if subscription is None:
-        return  # deleted, already confirmed, or already sent (the job ran twice)
-    token = subscription.rotate_confirm_token()
-    with translation.override(subscription.language or settings.LANGUAGE_CODE):
-        send_templated(
-            subscription.email,
-            "emails/alert_confirm_subject.txt",
-            "emails/alert_confirm.txt",
-            {
-                "confirm_url": links.confirm_url(subscription.public_id, token),
-                "radius": subscription.radius_label,
-                "species": subscription.get_species_display(),
-                "unconfirmed_days": settings.ALERT_UNCONFIRMED_DAYS,
-            },
+    """The one email an unconfirmed subscription ever gets.
+
+    The token is stored in the same transaction as the email is sent, so if
+    sending fails the "sent" mark is rolled back and the job's retry sends it.
+    """
+    with transaction.atomic():
+        subscription = (
+            AlertSubscription.objects.select_for_update()
+            .filter(pk=subscription_id, confirmed_at__isnull=True, confirm_sent_at__isnull=True)
+            .first()
         )
+        if subscription is None:
+            return  # deleted, already confirmed, or already sent (the job ran twice)
+        token = subscription.rotate_confirm_token()
+        with translation.override(subscription.language or settings.LANGUAGE_CODE):
+            send_templated(
+                subscription.email,
+                "emails/alert_confirm_subject.txt",
+                "emails/alert_confirm.txt",
+                {
+                    "confirm_url": links.confirm_url(subscription.public_id, token),
+                    "radius": subscription.radius_label,
+                    "species": subscription.get_species_display(),
+                    "unconfirmed_days": settings.ALERT_UNCONFIRMED_DAYS,
+                },
+            )
 
 
 @task("alerts.match_report")
@@ -77,6 +84,7 @@ def send_alert(subscription_id: int) -> None:
             .order_by("created_at", "id")
         ]
         if reports:
+            unsubscribe_url = links.unsubscribe_url(subscription.public_id)
             with translation.override(subscription.language or settings.LANGUAGE_CODE):
                 send_templated(
                     subscription.email,
@@ -85,8 +93,13 @@ def send_alert(subscription_id: int) -> None:
                     {
                         "reports": [{"report": r, "url": absolute(r.url)} for r in reports],
                         "radius": subscription.radius_label,
-                        "unsubscribe_url": links.unsubscribe_url(subscription.public_id),
+                        "unsubscribe_url": unsubscribe_url,
                     },
+                    # Mail apps show their own "unsubscribe" for this; it opens
+                    # the same confirmation page as the link in the text. No
+                    # List-Unsubscribe-Post: the stop page needs the button
+                    # press (a CSRF-protected form), not RFC 8058's one-click POST.
+                    headers={"List-Unsubscribe": f"<{unsubscribe_url}>"},
                 )
             subscription.last_notified_at = now
             fields.append("last_notified_at")

@@ -9,8 +9,13 @@ their inbox. Nothing is delivered anywhere.
 HTTP API (JSON):
 
     GET    /messages   every caught email, oldest first:
-                       [{"id", "received_at", "from", "to": [...], "subject", "body"}]
+                       [{"id", "received_at", "from", "to": [...], "subject", "body",
+                         "headers": {name: value}}]
     DELETE /messages   forget all caught emails
+    POST   /refuse     body {"to": address}: turn away the next email to that
+                       address with a temporary error (451), like a mail
+                       server that is briefly unavailable; DELETE /messages
+                       also forgets these
     GET    /health     "ok"
 """
 
@@ -27,6 +32,7 @@ from aiosmtpd.controller import Controller
 _lock = threading.Lock()
 _messages: list[dict] = []
 _next_id = 1
+_refuse: set[str] = set()
 
 
 def _text_body(msg) -> str:
@@ -41,6 +47,10 @@ class Handler:
         global _next_id
         msg = email.message_from_bytes(envelope.original_content, policy=email.policy.default)
         with _lock:
+            refused = _refuse.intersection(t.lower() for t in envelope.rcpt_tos)
+            if refused:
+                _refuse.difference_update(refused)
+                return "451 4.3.0 Temporarily refused (BDD mail catcher)"
             _messages.append(
                 {
                     "id": _next_id,
@@ -78,7 +88,18 @@ class Api(BaseHTTPRequestHandler):
         if self.path == "/messages":
             with _lock:
                 _messages.clear()
+                _refuse.clear()
             self._send(200, {"deleted": True})
+        else:
+            self._send(404, {"error": "not found"})
+
+    def do_POST(self):  # noqa: N802 (http.server API)
+        if self.path == "/refuse":
+            length = int(self.headers.get("Content-Length", "0"))
+            address = json.loads(self.rfile.read(length) or b"{}").get("to", "")
+            with _lock:
+                _refuse.add(address.lower())
+            self._send(200, {"refusing": address})
         else:
             self._send(404, {"error": "not found"})
 

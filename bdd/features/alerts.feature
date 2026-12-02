@@ -88,6 +88,22 @@ Feature: Alerts about reports nearby
     When Petra opens the stop link from the alert
     Then she sees "Obavijesti su zaustavljene"
 
+  Scenario: A confirmation email the mail server turned away is sent again
+    Given the mail server turns away the next email to Petra
+    When Petra signs up for alerts for cats within 500 m of Trešnjevka
+    Then Petra receives an email "Potvrdi obavijesti" once the mail server takes it
+    When Petra opens the confirmation link from her email
+    And she presses "Da, šalji mi obavijesti"
+    Then she sees "Obavijesti su uključene"
+
+  Scenario: Mail apps offer the same stop link
+    Given Petra gets alerts for cats within 500 m of Trešnjevka
+    When Ana posts a lost cat report named "Mrkva" in Trešnjevka
+    Then Petra receives an alert about "Mrkva"
+    And the alert gives mail apps its stop link
+    When Petra opens the stop link that her mail app offers
+    Then she sees "Zaustaviti obavijesti?"
+
   Scenario: Asking twice looks the same and sends one confirmation
     When Petra signs up for alerts for cats within 500 m of Trešnjevka
     And Petra remembers the page

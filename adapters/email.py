@@ -12,8 +12,20 @@ from django.template.loader import render_to_string
 
 
 def send_templated(
-    to: str, subject_template: str, body_template: str, context: dict | None = None
+    to: str,
+    subject_template: str,
+    body_template: str,
+    context: dict | None = None,
+    *,
+    headers: dict[str, str] | None = None,
 ) -> None:
+    """Render a subject and a plain-text body and send them to one address.
+
+    ``headers`` adds extra header lines (for example ``List-Unsubscribe``).
+    Django refuses a header value with a line break (BadHeaderError), so a
+    header cannot be used to inject another one.
+    """
+    extra = {"Auto-Submitted": "auto-generated", **(headers or {})}
     ctx = {"site_name": settings.SITE_NAME, "site_url": settings.SITE_URL}
     ctx.update(context or {})
     subject = " ".join(render_to_string(subject_template, ctx).split())
@@ -23,6 +35,6 @@ def send_templated(
         body=body,
         from_email=settings.DEFAULT_FROM_EMAIL,
         to=[to],
-        headers={"Auto-Submitted": "auto-generated"},
+        headers=extra,
     )
     message.send(fail_silently=False)

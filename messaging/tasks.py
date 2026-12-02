@@ -57,29 +57,35 @@ def _ask_secret_mark(participant: Participant) -> bool:
 
 @task("messaging.send_sender_link")
 def send_sender_link(participant_id: int) -> None:
-    """The one email a sender gets before they open it: their conversation link."""
-    participant = (
-        Participant.objects.select_related("conversation__report")
-        .filter(pk=participant_id, role=Role.SENDER)
-        .first()
-    )
-    if participant is None or participant.link_sent_at is not None:
-        return  # conversation deleted, or already sent (the job ran twice)
-    if BlockedEmail.is_blocked(participant.email):
-        return
-    token = participant.rotate_token()
-    first = participant.conversation.messages.order_by("id").first()
-    with translation.override(participant.language or settings.LANGUAGE_CODE):
-        send_templated(
-            participant.email,
-            "emails/sender_link_subject.txt",
-            "emails/sender_link.txt",
-            {
-                "thread_url": _thread_url(participant, token),
-                "report_label": _report_label(participant),
-                "first_message": first.body if first else "",
-            },
+    """The one email a sender gets before they open it: their conversation link.
+
+    The token is stored in the same transaction as the email is sent, so if
+    sending fails the "sent" mark is rolled back and the job's retry sends it.
+    """
+    with transaction.atomic():
+        participant = (
+            Participant.objects.select_for_update(of=("self",))
+            .select_related("conversation__report")
+            .filter(pk=participant_id, role=Role.SENDER)
+            .first()
         )
+        if participant is None or participant.link_sent_at is not None:
+            return  # conversation deleted, or already sent (the job ran twice)
+        if BlockedEmail.is_blocked(participant.email):
+            return
+        token = participant.rotate_token()
+        first = participant.conversation.messages.order_by("id").first()
+        with translation.override(participant.language or settings.LANGUAGE_CODE):
+            send_templated(
+                participant.email,
+                "emails/sender_link_subject.txt",
+                "emails/sender_link.txt",
+                {
+                    "thread_url": _thread_url(participant, token),
+                    "report_label": _report_label(participant),
+                    "first_message": first.body if first else "",
+                },
+            )
 
 
 @task("messaging.resend_sender_link")

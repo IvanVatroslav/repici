@@ -195,6 +195,18 @@ def step_public_gone(context):
 # --- Email -----------------------------------------------------------------------
 
 
+@given("the mail server turns away the next email to {who:Person}")
+def step_refuse_next(context, who):
+    context.mailbox.refuse_next(person(context, who).email)
+
+
+@then('{who:Person} receives an email "{subject:Q}" once the mail server takes it')
+def step_receives_after_retry(context, who, subject):
+    # The worker tries a failed job again after 30 seconds (jobs/queue.py).
+    someone = person(context, who)
+    context.last_email = context.mailbox.wait_for(someone.email, subject=subject, timeout=90)[-1]
+
+
 @given('{who:Person} has received the email "{subject:Q}"')
 @then('{who:Person} receives an email "{subject:Q}"')
 def step_receives(context, who, subject):

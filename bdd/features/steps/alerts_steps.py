@@ -222,6 +222,24 @@ def step_open_stop(context, who):
     someone.page.goto(alerts.stop_link(email))
 
 
+@then("the alert gives mail apps its stop link")
+def step_list_unsubscribe(context):
+    email = context.last_email
+    header = email.headers.get("list-unsubscribe", "")
+    assert header == f"<{alerts.stop_link(email)}>", (
+        f"Expected a List-Unsubscribe header with the stop link, got {header!r}"
+    )
+    # No one-click claim (RFC 8058): the stop page asks for a button press.
+    assert "list-unsubscribe-post" not in email.headers, email.headers
+
+
+@when("{who:Person} opens the stop link that her mail app offers")
+def step_open_header_stop(context, who):
+    someone = person(context, who)
+    header = _alerts_to(context, someone)[-1].headers["list-unsubscribe"]
+    someone.page.goto(header.strip("<>"))
+
+
 # --- The public point decides, not the exact pin ---------------------------------------
 
 

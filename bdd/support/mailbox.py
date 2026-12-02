@@ -4,7 +4,7 @@ import json
 import re
 import time
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 URL_RE = re.compile(r"https?://\S+")
 
@@ -16,6 +16,8 @@ class Email:
     to: list[str]
     subject: str
     body: str
+    # Header lines as the catcher saw them, by name (lower case).
+    headers: dict[str, str] = field(default_factory=dict)
 
     @property
     def links(self) -> list[str]:
@@ -46,9 +48,27 @@ class Mailbox:
     def clear(self) -> None:
         self._request("DELETE")
 
+    def refuse_next(self, address: str) -> None:
+        """Make the mail server turn away the next email to ``address`` once."""
+        req = urllib.request.Request(
+            f"{self.api_url}/refuse",
+            data=json.dumps({"to": address}).encode(),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=10):
+            pass
+
     def all(self) -> list[Email]:
         return [
-            Email(m["id"], m["received_at"], [t.lower() for t in m["to"]], m["subject"], m["body"])
+            Email(
+                m["id"],
+                m["received_at"],
+                [t.lower() for t in m["to"]],
+                m["subject"],
+                m["body"],
+                {k.lower(): v for k, v in m.get("headers", {}).items()},
+            )
             for m in self._request("GET")
         ]
 

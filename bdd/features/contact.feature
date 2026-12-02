@@ -197,6 +197,13 @@ Feature: Contact through the site
     And Ana's manage page lists 1 conversation
     And nothing Marko was shown or emailed contains Ana's email address
 
+  Scenario: A conversation link the mail server turned away is sent again
+    Given the mail server turns away the next email to Marko
+    When Marko writes "Vidio sam Mrkvu kod tržnice." to the poster
+    Then Marko receives an email "Tvoj razgovor o oglasu" once the mail server takes it
+    When Marko opens the conversation link from his email
+    Then Marko sees "Vidio sam Mrkvu kod tržnice."
+
   Scenario: The poster cannot write to her own report
     When Ana opens the report page
     Then Ana sees "Ovo je tvoj oglas. Poruke koje ti ljudi pošalju vidjet ćeš na stranici za upravljanje oglasom."
