@@ -27,7 +27,23 @@ def page(context, who: str):
 def remember_report(context, report: Report) -> Report:
     context.report = report
     context.reports[report.label] = report
+    context.reports_by_poster = getattr(context, "reports_by_poster", {})
+    context.reports_by_poster[report.poster] = report
     return report
+
+
+def own_report(context, who: str) -> Report:
+    """The scenario's report if this person posted it, else the one they posted last.
+
+    Labels can repeat when several people post reports without a name, so
+    "his report" or "her report" is resolved by who posted it.
+    """
+    name = person(context, who).name
+    current = report(context)
+    posted = getattr(context, "reports_by_poster", {})
+    if current.poster == name or name not in posted:
+        return current
+    return posted[name]
 
 
 def report(context, label: str | None = None) -> Report:

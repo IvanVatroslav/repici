@@ -71,10 +71,20 @@ Feature: Look-alikes nearby for the owner of a lost pet
     And she says Marko's report is not her animal
     Then she is told "Hvala. Taj oglas ti više nećemo prikazivati."
     And she does not see Marko's report among the look-alikes
-    When Marko adds the photo "myshinka-3.jpg" to his report
-    And Ana adds the photo "myshinka-2.jpg" to her report
-    And Ana opens the look-alikes on the manage page of her report
+    When Marko adds the photo "myshinka-3.jpg" on the edit page
+    Then he is told "Fotografije su dodane."
+    When Ana adds the photo "myshinka-2.jpg" on the edit page
+    Then she is told "Fotografije su dodane."
+    When Ana opens the look-alikes on the manage page of her report
     Then she does not see Marko's report among the look-alikes
+
+  Scenario: "Not my animal" cannot be used to test which report ids exist
+    Given Marko has posted a found cat report with the photo "myshinka-2.jpg"
+    And Ana has posted a lost cat report named "Myšinka" with the photo "myshinka-1.jpg"
+    When Ana opens the look-alikes on the manage page of her report
+    And she sends "not my animal" for the report id "nepostoji1" instead
+    Then she is told "Hvala. Taj oglas ti više nećemo prikazivati."
+    And she sees Marko's report among the look-alikes
 
   Scenario: Resolved, hidden and deleted reports drop out of the look-alikes
     Given Marko has posted a found cat report with the photo "myshinka-2.jpg"
@@ -84,6 +94,7 @@ Feature: Look-alikes nearby for the owner of a lost pet
     When Ana opens the look-alikes on the manage page of her report
     Then she sees the reports of Marko, Ivo and Petra among the look-alikes
     When Marko marks his report as resolved
+    And the moderator signs in to the administration
     And the moderator hides Ivo's report
     And Petra deletes her report
     And Ana opens the look-alikes on the manage page of her report

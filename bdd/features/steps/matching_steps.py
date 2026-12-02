@@ -2,9 +2,10 @@
 
 Photos are embedded by the worker in the background, so a step that looks
 at the look-alikes reloads the manage page until a visible condition holds:
-the "still comparing" notice is gone, or the expected card is there. Jobs
-run one at a time in the order they were queued, so once the lost report's
-own photos have been compared, every report posted before has been too.
+the "still comparing" notice is gone, or the expected card is there. The
+one worker embeds photos one at a time in the order they were queued (other
+jobs such as emails go first, but never reorder them), so once the lost
+report's own photos have been compared, every report posted before has been.
 """
 
 import re
@@ -12,8 +13,8 @@ import time
 
 from behave import given, then, when
 from playwright.sync_api import expect
+from support import admin, ui
 from support import leaks as leak_check
-from support import ui
 from support.scenario import page, person, remember_report, split_list, visitor
 
 REGION = "Slični oglasi u blizini"
@@ -42,16 +43,13 @@ def _post(context, who, kind, species, photo, **fields):
         photos=(photo,),
         **fields,
     )
-    remember_report(context, posted)
-    context.posted_by = getattr(context, "posted_by", {})
-    context.posted_by[someone.name] = posted
-    return posted
+    return remember_report(context, posted)
 
 
 def _report_of(context, who):
     # Naming the other poster must not change who "she" or "he" means.
     name = person(context, who).name if who in ("she", "he") else who
-    posted = getattr(context, "posted_by", {})
+    posted = getattr(context, "reports_by_poster", {})
     if name not in posted:
         raise AssertionError(f"{name} has not posted a report in this scenario")
     return posted[name]
@@ -194,17 +192,16 @@ def step_not_mine(context, who, other):
     ui.click_and_wait(p, item.get_by_role("button", name=NOT_MINE))
 
 
-# --- Changing the reports -------------------------------------------------------------
-
-
-@when('{who:Person} adds the photo "{name:Q}" to his report')
-@when('{who:Person} adds the photo "{name:Q}" to her report')
-def step_add_photo(context, who, name):
+@when('{who:Person} sends "not my animal" for the report id "{other_id:Q}" instead')
+def step_not_mine_forged(context, who, other_id):
+    """The form as a curious owner could change it: another id in its hidden field."""
     p = page(context, who)
-    p.goto(_report_of(context, who).manage_url + "uredi/")
-    ui.add_photos(p, context.photo_dir, [name])
-    ui.click_and_wait(p, p.get_by_role("button", name="Učitaj fotografije"))
-    expect(p.locator(".messages")).to_contain_text("Fotografije su dodane.")
+    form = p.locator(".lookalike form").first
+    form.locator('input[name="other"]').evaluate("(el, id) => { el.value = id; }", other_id)
+    ui.click_and_wait(p, form.get_by_role("button", name=NOT_MINE))
+
+
+# --- Changing the reports -------------------------------------------------------------
 
 
 @when("{who:Person} marks his report as resolved")
@@ -225,19 +222,10 @@ def step_delete(context, who):
 
 @when("the moderator hides {other:Person}'s report")
 def step_hide(context, other):
-    report = _report_of(context, other)
-    p = page(context, "the moderator")
-    if "/admin/" not in p.url:
-        p.goto(context.base_url + "/admin/")
-        p.get_by_label("Korisničko ime").fill(context.cfg.admin_user)
-        p.get_by_label("Lozinka").fill(context.cfg.admin_password)
-        ui.click_and_wait(p, p.get_by_role("button", name="Prijavi se"))
-    p.goto(context.base_url + "/admin/reports/report/")
-    row = p.locator("#result_list tbody tr").filter(has_text=report.public_id)
-    expect(row).to_have_count(1)
-    row.get_by_role("checkbox").check()
-    p.get_by_label("Akcija").select_option(label="Sakrij odabrane oglase (moderacija)")
-    ui.click_and_wait(p, p.get_by_role("button", name="Idi"))
+    # Reports here are told apart by who posted them, not by label (several
+    # found cats have none), so this names the poster; the work is shared.
+    public_id = _report_of(context, other).public_id
+    admin.hide_report(page(context, "the moderator"), context.base_url, public_id)
 
 
 # --- The switch --------------------------------------------------------------------------

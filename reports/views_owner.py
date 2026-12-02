@@ -138,11 +138,25 @@ def manage(request, report):
 @require_POST
 @owner_required
 def dismiss_lookalike(request, report):
-    """ "Not my animal": the pair is never offered again, whatever happens later."""
-    other = Report.objects.filter(public_id=request.POST.get("other", "")).first()
-    if report.report_type == ReportType.LOST and other is not None and other.pk != report.pk:
+    """ "Not my animal": the pair is never offered again, whatever happens later.
+
+    The answer is the same whatever ``other`` names (a look-alike, any other
+    report, a hidden one or none at all), so the form cannot be used to test
+    which report ids exist. Only a report that could ever be offered as a
+    look-alike (a found or spotted report of the same species) is recorded.
+    """
+    other = (
+        Report.objects.filter(
+            public_id=request.POST.get("other", ""),
+            species=report.species,
+            report_type__in=matching.counterpart_types(report.report_type),
+        ).first()
+        if report.report_type == ReportType.LOST
+        else None
+    )
+    if other is not None:
         matching.dismiss(report, other)
-        messages.success(request, _("Thank you. We will not show you that report again."))
+    messages.success(request, _("Thank you. We will not show you that report again."))
     return redirect(
         ownership.owner_url("manage", report.public_id, request.owner_token) + "#lookalikes"
     )

@@ -2,33 +2,19 @@
 
 from behave import given, then, when
 from playwright.sync_api import expect
-from support import ui, web
+from support import admin, ui, web
 from support.scenario import page, person, report, visitor
 
 
 @when("the moderator signs in to the administration")
 def step_admin_login(context):
     p = page(context, "the moderator")
-    p.goto(context.base_url + "/admin/")
-    p.get_by_label("Korisničko ime").fill(context.cfg.admin_user)
-    p.get_by_label("Lozinka").fill(context.cfg.admin_password)
-    ui.click_and_wait(p, p.get_by_role("button", name="Prijavi se"))
-    expect(p.locator("#user-tools")).to_contain_text(context.cfg.admin_user)
-
-
-def _run_action(p, row_text: str, action: str) -> None:
-    row = p.locator("#result_list tbody tr").filter(has_text=row_text)
-    expect(row).to_have_count(1)
-    row.get_by_role("checkbox").check()
-    p.get_by_label("Akcija").select_option(label=action)
-    ui.click_and_wait(p, p.get_by_role("button", name="Idi"))
+    admin.sign_in(p, context.base_url, context.cfg.admin_user, context.cfg.admin_password)
 
 
 @when('{who:Person} hides the report "{label:Q}"')
 def step_hide(context, who, label):
-    p = page(context, who)
-    p.goto(context.base_url + "/admin/reports/report/")
-    _run_action(p, report(context, label).public_id, "Sakrij odabrane oglase (moderacija)")
+    admin.hide_report(page(context, who), context.base_url, report(context, label).public_id)
 
 
 @then("the report is in no list, not even the one with resolved and expired reports")
@@ -137,4 +123,4 @@ def step_open_marko_admin(context, who):
 def step_block(context, who):
     p = page(context, who)
     p.goto(context.base_url + "/admin/messaging/conversation/")
-    _run_action(p, context.conversations["Marko"], "Blokiraj pošiljatelja i zatvori razgovor")
+    admin.run_action(p, context.conversations["Marko"], "Blokiraj pošiljatelja i zatvori razgovor")

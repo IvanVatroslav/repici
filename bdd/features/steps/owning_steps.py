@@ -4,7 +4,7 @@ photos, resolving, extending, deleting and asking for new links."""
 from behave import given, then, when
 from playwright.sync_api import expect
 from support import photos, ui, web
-from support.scenario import page, person, report, split_list, visitor
+from support.scenario import own_report, page, person, report, split_list, visitor
 
 MANAGE_TITLE = "Upravljanje oglasom"
 OWNER_ACTIONS = ("Uredi podatke", "Označi kao riješeno", "Obriši oglas i moje podatke")
@@ -150,14 +150,17 @@ def step_nobody_else(context):
 
 def _open_edit(context, who):
     p = page(context, who)
-    if "/uredi/" not in p.url:
-        step_open_manage(context, who)
+    own = own_report(context, who)
+    if f"/oglas/{own.public_id}/" not in p.url or "/uredi/" not in p.url:
+        p.goto(own.url)
+        ui.click_and_wait(p, p.get_by_role("link", name="Ovo je tvoj oglas"))
         ui.click_and_wait(p, p.get_by_role("link", name="Uredi podatke"))
     return p
 
 
 @given('{who:Person} has added the photo "{names:Q}" on the edit page')
 @given('{who:Person} has added the photos "{names:Q}" on the edit page')
+@when('{who:Person} adds the photo "{names:Q}" on the edit page')
 @when('{who:Person} adds the photos "{names:Q}" on the edit page')
 def step_add_on_edit(context, who, names):
     p = _open_edit(context, who)
