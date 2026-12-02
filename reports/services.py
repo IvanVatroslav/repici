@@ -11,10 +11,11 @@ from adapters.storage import delete_quietly, save_bytes
 from contacts.models import PosterContact
 from jobs.queue import enqueue
 
+from . import nudges
 from .forms import ReportCreateForm
 from .geo import make_point
 from .images import ProcessedPhoto
-from .models import Photo, Report, photo_upload_path
+from .models import Photo, Report, Status, photo_upload_path
 
 logger = logging.getLogger(__name__)
 
@@ -146,7 +147,35 @@ def create_report(form: ReportCreateForm) -> Report:
         # The browser cookie still gives access, and the owner can request a
         # new link, so a failed email must not lose the report.
         logger.exception("Could not queue owner email for report %s", report.public_id)
+    nudges.schedule(report)
     return report
+
+
+def can_extend(report: Report) -> bool:
+    """Only a report somebody can still be reached about can be extended."""
+    return report.effective_status in (Status.ACTIVE, Status.EXPIRED) and (
+        PosterContact.objects.filter(report=report).exists()
+    )
+
+
+def can_resolve(report: Report) -> bool:
+    return report.effective_status in (Status.ACTIVE, Status.EXPIRED)
+
+
+def extend_report(report: Report) -> bool:
+    """Keep the report active for another REPORT_EXPIRY_DAYS. False if it cannot be."""
+    if not can_extend(report):
+        return False
+    report.extend()
+    return True
+
+
+def resolve_report(report: Report) -> bool:
+    """Mark the report as resolved. False if it is not active or expired."""
+    if not can_resolve(report):
+        return False
+    report.resolve()
+    return True
 
 
 def expire_due_reports() -> int:

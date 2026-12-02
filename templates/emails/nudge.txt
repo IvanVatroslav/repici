@@ -1,0 +1,25 @@
+{% load i18n %}{% autoescape off %}{% translate "Hello," %}
+
+{% if number == 1 %}{% translate "a day has passed since you posted your report. We hope your pet is already home. If not, these are the next steps." %}{% elif number == 2 %}{% translate "three days have passed since you posted your report. If you are still looking, here is what helps now." %}{% elif number == 3 %}{% translate "a week has passed since you posted your report. Please do not give up. Here is what you can still do." %}{% else %}{% translate "a month has passed since you posted your report. If you are still looking, keep the report active so people can find it and write to you." %}{% endif %}
+
+{{ label }}: {{ public_url }}
+{% if steps %}
+{% translate "What to do now:" %}
+{% for step in steps %}
+- {{ step.text }}{% if step.link %}
+  {{ step.link }}{% endif %}{% endfor %}
+{% endif %}
+{% blocktranslate %}Still looking? Keep the report active for another {{ expiry_days }} days:{% endblocktranslate %}
+{{ extend_url }}
+
+{% translate "Your pet is home? Mark the report as resolved:" %}
+{{ resolve_url }}
+
+{% translate "Each link first opens a page where you confirm." %}
+
+{% translate "You get these reminders because you posted this report. They stop when the report is resolved, deleted or no longer active." %}
+
+{% translate "Stay safe: never pay anyone who says they found your pet before you see the animal, and never pass on codes you get by SMS." %}
+
+{{ site_name }}
+{% endautoescape %}

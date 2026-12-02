@@ -226,6 +226,20 @@ body:has(.contact-ground) .site-footer a { color: var(--sun); }
 .next-step li { margin: .35rem 0; padding-left: .2rem; }
 .next-step li::marker { font-weight: 600; color: var(--plum); }
 
+/* The search plan for a lost pet: the butter "what to do next" panel as a
+   calm checklist, one empty paper-coloured circle per step. */
+.plan { max-width: 40rem; }
+.plan h3 { margin: 1.25rem 0 .1rem; font-size: 1rem; color: var(--plum); }
+.plan-intro { margin: 0 0 .25rem; }
+.checklist { list-style: none; padding: 0; margin: .3rem 0 0; }
+.checklist li { position: relative; padding-left: 2rem; margin: .55rem 0; }
+.checklist li::before {
+  content: ""; position: absolute; left: 0; top: .2em;
+  width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--paper);
+}
+.plan > .help { margin-top: 1.25rem; }
+.plan > .button { margin-top: 1rem; }
+
 .facts { margin: 1.5rem 0 0; }
 .facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .7rem 0; }
 .facts dt { color: var(--muted); font-weight: 300; white-space: nowrap; }

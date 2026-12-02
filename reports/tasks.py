@@ -1,6 +1,7 @@
 """Background tasks for reports (registered with the Postgres job queue)."""
 
 from django.conf import settings
+from django.db import transaction
 from django.urls import reverse
 from django.utils import translation
 
@@ -8,7 +9,10 @@ from adapters.email import send_templated
 from contacts.models import PosterContact
 from jobs.queue import periodic, task
 
+from . import nudges
+from .models import ReportType, Status
 from .ownership import owner_url
+from .search_plan import nudge_steps
 from .services import expire_due_reports
 
 
@@ -63,6 +67,68 @@ def send_owner_links_for_email(email: str) -> None:
             "emails/owner_links.txt",
             {"links": links},
         )
+
+
+@task("reports.send_nudge")
+def send_nudge(report_id: int, number: int) -> None:
+    """Reminder ``number`` (1 to 4) to the poster of a lost report.
+
+    Sent only while the report is active (not resolved, expired, hidden or
+    deleted) and only to a confirmed address: like message notifications,
+    nothing but the one "report published" email goes to an address whose
+    owner has not opened their private link.
+    """
+    with transaction.atomic():
+        contact = (
+            PosterContact.objects.select_for_update(of=("self",))
+            .select_related("report")
+            .filter(report_id=report_id)
+            .first()
+        )
+        if contact is None:
+            return  # report deleted, or contact details deleted by retention
+        report = contact.report
+        if (
+            report.report_type != ReportType.LOST
+            or report.effective_status != Status.ACTIVE
+            or contact.email_confirmed_at is None
+            or contact.nudges_sent >= number
+        ):
+            return
+        public_id = report.public_id
+        steps = []
+        for step in nudge_steps(report.species, number):
+            link = ""
+            if step.link == "poster":
+                link = _absolute(reverse("reports:poster", args=[public_id]))
+            steps.append({"text": step.text, "link": link})
+        with translation.override(report.language or settings.LANGUAGE_CODE):
+            send_templated(
+                contact.email,
+                "emails/nudge_subject.txt",
+                "emails/nudge.txt",
+                {
+                    "number": number,
+                    "label": report.name or report.get_species_display(),
+                    "public_url": _absolute(reverse("reports:detail", args=[public_id])),
+                    "steps": steps,
+                    "extend_url": _absolute(
+                        reverse(
+                            "reports:reminder_extend",
+                            args=[public_id, nudges.action_token(public_id, nudges.EXTEND)],
+                        )
+                    ),
+                    "resolve_url": _absolute(
+                        reverse(
+                            "reports:reminder_resolve",
+                            args=[public_id, nudges.action_token(public_id, nudges.RESOLVE)],
+                        )
+                    ),
+                    "expiry_days": settings.REPORT_EXPIRY_DAYS,
+                },
+            )
+        contact.nudges_sent = number
+        contact.save(update_fields=["nudges_sent", "updated_at"])
 
 
 @periodic("reports.expire_due", every_seconds=3600)

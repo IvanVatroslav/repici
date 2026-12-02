@@ -72,6 +72,11 @@ a report without an account, photo upload rules including HEIC, browsing with
 filters and a map, contact through the site with scam safeguards, moderation
 in the Django admin, expiry and data retention.
 
+Also built (2 December 2026, slice 3): the cats-first search plan for lost
+cat and dog reports and reminder emails on days 1, 3, 7 and 30 with signed
+"still looking" / "home" links that need a confirmation. Reminders go only
+to confirmed addresses. Seen only in the BDD suite with delays of seconds.
+
 The redesign is in (see "Design" below). It has been checked only in headless
 Chrome at phone size, never on a real phone.
 

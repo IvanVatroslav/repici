@@ -1,0 +1,1 @@
+{% load i18n %}{% translate "How is the search going?" %} · {{ site_name }}

@@ -32,6 +32,19 @@ urlpatterns = [
         "oglas/<str:public_id>/vlasnik/<str:token>/",
         include((owner_patterns, "owner_token"), namespace="owner_token"),
     ),
+    # The "still looking" and "home" links from reminder emails (reports/nudges.py).
+    path(
+        "oglas/<str:public_id>/podsjetnik/produlji/<str:token>/",
+        views_owner.reminder_action,
+        {"action": "extend"},
+        name="reminder_extend",
+    ),
+    path(
+        "oglas/<str:public_id>/podsjetnik/rijeseno/<str:token>/",
+        views_owner.reminder_action,
+        {"action": "resolve"},
+        name="reminder_resolve",
+    ),
     path("izgubljena-poveznica/", views_owner.link_request, name="link_request"),
     path("izgubljena-poveznica/poslano/", views_owner.link_request_done, name="link_request_done"),
     path("privatnost/", views_public.privacy, name="privacy"),

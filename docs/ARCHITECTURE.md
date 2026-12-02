@@ -103,7 +103,9 @@ version, vector)` table.
    raw HTML), in the map data, and that the public pin is within the grid
    but not the exact one and the served photo and thumbnail carry no EXIF.
    `contact.feature` checks the same for both sides of a conversation, on
-   every page each person saw and in every email they got.
+   every page each person saw and in every email they got. The same
+   private-details check runs on a reminder email and on both pages its
+   links open.
 
 ## Ownership without accounts
 
@@ -195,6 +197,33 @@ are written on the site.
   conversations and records `report_gone_at`; the foreign key becomes NULL
   and the messages are kept for the retention period for abuse handling.
 
+## Search plan and reminders
+
+- **Plan** (`reports/search_plan.py`): plain data (steps grouped by day) for
+  lost cats and a shorter one for lost dogs, general advice only (no phone
+  numbers, addresses, hours or statistics). Shown by
+  `reports/_search_plan.html` as the butter "what to do next" panel: on the
+  report page to the browser that owns an active lost report (it replaces
+  the "this is your report" notice and keeps that link), and on the manage
+  page.
+- **Reminders** (`reports/nudges.py`, `reports.send_nudge` in
+  `reports/tasks.py`): posting a lost report queues four delayed jobs at
+  `NUDGE_DELAYS_SECONDS` (days 1, 3, 7, 30). When a job runs it locks the
+  contact row and sends only if the report is still active (not resolved,
+  expired, hidden or deleted), the address is confirmed
+  (`email_confirmed_at`) and this reminder was not sent before
+  (`PosterContact.nudges_sent`). With `JOBS_RUN_INLINE=1` nothing is queued,
+  since delays would be ignored.
+- **Action links**: "still looking" (`/oglas/<id>/podsjetnik/produlji/<sig>/`)
+  and "home" (`.../rijeseno/<sig>/`) are signed with `django.core.signing`
+  (salt `reports.nudge-action.v1`, the public id and the action, valid
+  `NUDGE_LINK_MAX_AGE_DAYS`). They do not use the owner token, because that
+  is stored only as a hash and rotating it would break the link in the
+  "report published" email. A GET shows a confirmation page with the report's
+  name or animal only; the POST extends or resolves through the same
+  `services.extend_report` / `resolve_report` as the manage page. The link
+  gives no other access and sets no cookie.
+
 ## Retention
 
 Daily periodic jobs in the worker:
@@ -250,7 +279,8 @@ against the running app (see README). Pieces:
   SMTP server plus a small JSON API), gunicorn with `DJANGO_DEBUG=0` and the
   real SMTP email backend pointed at the catcher, `run_worker` in queue mode,
   and a second gunicorn on the same database with `REPORT_EXPIRY_DAYS=0.0003`
-  for the `@short_expiry` scenario. Small limits and an 8-second
+  and `NUDGE_DELAYS_SECONDS=10,18,19,20` for the `@short_expiry` scenarios
+  (expiry and reminders). Small limits and an 8-second
   notification interval are set through the normal environment settings.
   Photos are served by the app (`SERVE_MEDIA=1`) from a temporary
   `MEDIA_ROOT`; cookies are not marked Secure because it is plain http.

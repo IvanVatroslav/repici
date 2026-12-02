@@ -138,8 +138,9 @@ the instance must use as its SMTP server), `BDD_MANAGE` (a command prefix
 that runs that instance's `manage.py`, with `ALLOW_DATA_RESET=1` in its
 environment; scenarios reset the data between them, so never use it on
 production), `BDD_ADMIN_USER` and `BDD_ADMIN_PASSWORD`, and optionally
-`BDD_SHORT_EXPIRY_URL` (an instance with `REPORT_EXPIRY_DAYS=0.0003`;
-without it the expiry scenario is skipped). The `@small_limits` scenarios
+`BDD_SHORT_EXPIRY_URL` (an instance with `REPORT_EXPIRY_DAYS=0.0003` and
+`NUDGE_DELAYS_SECONDS=10,18,19,20`; without it the expiry and reminder
+scenarios are skipped). The `@small_limits` scenarios
 assume the limits set in `bdd/run.py`.
 
 ## Lint and checks

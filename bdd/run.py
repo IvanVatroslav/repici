@@ -13,7 +13,9 @@ environment, runs behave against it and tears everything down again:
    waitress) with DJANGO_DEBUG=0, sending email over SMTP to the catcher,
    and the background worker in queue mode;
 5. a second gunicorn on the same database whose reports expire after about
-   26 seconds (REPORT_EXPIRY_DAYS=0.0003), for the @short_expiry scenarios;
+   26 seconds (REPORT_EXPIRY_DAYS=0.0003) and whose lost reports queue their
+   reminder emails 10, 18, 19 and 20 seconds after posting instead of days
+   (NUDGE_DELAYS_SECONDS), for the @short_expiry scenarios;
 6. behave, with the addresses of all of the above in its environment.
 
 The exit code is behave's. Logs of every process are in bdd/artifacts/logs/.
@@ -72,6 +74,9 @@ APP_SETTINGS = {
     "LOG_LEVEL": "WARNING",
 }
 SHORT_EXPIRY_DAYS = "0.0003"  # about 26 seconds
+# Reminders on the short-expiry instance: all four before the report expires,
+# and the gap after the first one long enough to act on it in a scenario.
+SHORT_NUDGE_DELAYS = "10,18,19,20"
 ADMIN_USER = "moderator"
 ADMIN_PASSWORD = "bdd-moderator-password-42"  # noqa: S105 (local throwaway instance)
 
@@ -276,7 +281,12 @@ def local(args: list[str]) -> int:
             )
         )
         procs.append(("web", start("web", web_server(web_port), app_env)))
-        short_env = {**app_env, "REPORT_EXPIRY_DAYS": SHORT_EXPIRY_DAYS, "SITE_URL": short_url}
+        short_env = {
+            **app_env,
+            "REPORT_EXPIRY_DAYS": SHORT_EXPIRY_DAYS,
+            "NUDGE_DELAYS_SECONDS": SHORT_NUDGE_DELAYS,
+            "SITE_URL": short_url,
+        }
         procs.append(
             (
                 "web-short-expiry",

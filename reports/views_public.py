@@ -11,6 +11,7 @@ from django.conf import settings
 from django.core.paginator import Paginator
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET
@@ -23,6 +24,7 @@ from . import ownership
 from .forms import RADIUS_CHOICES, ReportFilterForm
 from .models import ReportType, Status
 from .public import PublicReport, public_queryset, to_public
+from .search_plan import plan_for
 
 GEOJSON_LIMIT = 500
 
@@ -40,6 +42,8 @@ def detail(request, public_id: str):
         raise Http404
     public = to_public(report)
     share_url = _absolute(public.url)
+    is_owner = ownership.has_cookie_access(request, public_id)
+    can_poster = _can_poster(public)
     return render(
         request,
         "reports/detail.html",
@@ -48,8 +52,15 @@ def detail(request, public_id: str):
             "share_url": share_url,
             "share_text": _share_text(public),
             "share_image": _absolute(public.cover.url) if public.cover else "",
-            "can_poster": _can_poster(public),
-            "is_owner": ownership.has_cookie_access(request, public_id),
+            "can_poster": can_poster,
+            "is_owner": is_owner,
+            # The owner of an active lost cat or dog report sees the search plan.
+            "plan": (
+                plan_for(public.report_type, public.species)
+                if is_owner and public.status == Status.ACTIVE
+                else None
+            ),
+            "poster_url": reverse("reports:poster", args=[public_id]) if can_poster else "",
             "map_config": map_config(),
             "grid_meters": settings.PUBLIC_GRID_METERS,
             # A plain bool: whether the poster accepts messages through the site.

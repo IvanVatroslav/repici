@@ -1,7 +1,7 @@
 Feature: Privacy on public pages
   The poster's email and phone, the microchip number, the secret mark and the
   exact pin are never public: not on any page, not in the page source, not in
-  the map data. The public place is rounded to about 150 m, and photos are
+  the map data, not in a reminder email or on the pages its links open. The public place is rounded to about 150 m, and photos are
   re-saved without their hidden location data.
 
   Background:
@@ -52,3 +52,14 @@ Feature: Privacy on public pages
     And a visitor opens the report page
     Then the report page shows "Još uvijek je tražimo."
     And none of the private details appear on the page or in its source
+
+  @short_expiry
+  Scenario: No private detail appears in a reminder or on the pages its links open
+    # On the instance whose reminders come seconds after posting (bdd/run.py).
+    Given Ana has confirmed her email address
+    When Ana receives the first reminder
+    Then none of the private details appear in the reminder
+    When a visitor follows the "still looking" link in Ana's reminder
+    Then none of the private details appear on the page or in its source
+    When a visitor follows the "home" link in Ana's reminder
+    Then none of the private details appear on the page or in its source

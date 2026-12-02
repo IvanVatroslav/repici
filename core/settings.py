@@ -218,6 +218,14 @@ MESSAGE_RETENTION_DAYS = env_int("MESSAGE_RETENTION_DAYS", 90)
 # after the report is resolved or expired. The report stays as an archive entry.
 CONTACT_RETENTION_DAYS = env_int("CONTACT_RETENTION_DAYS", 90)
 
+# Reminder emails to the poster of a lost report (reports.tasks.send_nudge),
+# in seconds after posting: days 1, 3, 7 and 30. The BDD suite uses seconds.
+NUDGE_DELAYS_SECONDS = [
+    int(v) for v in env_list("NUDGE_DELAYS_SECONDS", ["86400", "259200", "604800", "2592000"])
+]
+# How long the "still looking" and "home" links in those emails keep working.
+NUDGE_LINK_MAX_AGE_DAYS = env_int("NUDGE_LINK_MAX_AGE_DAYS", 60)
+
 # Maps (see adapters/maps.py)
 MAP_TILE_URL = env_str("MAP_TILE_URL", "https://tile.openstreetmap.org/{z}/{x}/{y}.png")
 MAP_TILE_ATTRIBUTION = env_str(

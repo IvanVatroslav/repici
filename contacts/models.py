@@ -45,6 +45,9 @@ class PosterContact(models.Model):
     owner_token_hash = models.CharField(max_length=64, blank=True, db_index=True)
     last_link_sent_at = models.DateTimeField(null=True, blank=True)
     email_confirmed_at = models.DateTimeField(null=True, blank=True)
+    # How many reminder emails (reports.tasks.send_nudge) have gone out, so a
+    # job that runs twice does not send the same reminder twice.
+    nudges_sent = models.PositiveSmallIntegerField(default=0)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

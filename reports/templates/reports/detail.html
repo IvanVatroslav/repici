@@ -34,7 +34,9 @@
     <p class="notice notice-good">{% translate "This report is resolved." %}</p>
   {% endif %}
 
-  {% if is_owner %}
+  {% if is_owner and plan %}
+    {% include "reports/_search_plan.html" with manage_link=True %}
+  {% elif is_owner %}
     <p class="notice"><a href="{% url 'reports:owner:manage' report.public_id %}">{% translate "This is your report. Edit, resolve or delete it" %}</a></p>
   {% elif report.status == "active" and accepting %}
     <div class="next-step">

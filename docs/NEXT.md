@@ -30,14 +30,40 @@ Still to do:
 - On new report: job that finds subscriptions whose circle contains the
   report's public point and sends grouped emails. Web push later.
 
-## 3. Cats-first 7-day search plan and nudges
+## 3. Cats-first 7-day search plan and nudges (built)
 
-- Shown right after posting a lost report: search 3 to 5 houses each way, at
-  night, basements (podrumi) and garages, ask neighbours, humane traps, call
-  the Dumovec shelter and check its found animals, chip scan.
-- Separate dog plan.
-- Nudges by email on days 1, 3, 7 and 30 (queue jobs with `delay_seconds`),
-  each with "still missing? / found!" links that extend or resolve.
+Built on 2 December 2026 (`bdd/features/search_plan.feature`, plus a reminder
+scenario in `privacy.feature`):
+
+- The owner of an active LOST cat or dog report sees a search plan
+  (`reports/search_plan.py`, `reports/_search_plan.html`) on the report page
+  right after posting (for the browser that owns it) and on the manage page.
+  Cats: today, days 2 and 3, days 4 to 7, after the first week (nearby houses,
+  basements and garages, neighbours, night with a torch, familiar smells,
+  the Dumovec shelter, posters with a link to the poster page, chip scan,
+  humane trap). Dogs: a shorter plan (search wide, do not chase, shelter and
+  vets at once, posters). Found, spotted and "other animal" reports get no
+  plan.
+- Reminder emails 1, 3, 7 and 30 days after posting a lost report
+  (`reports.send_nudge`, delays from `NUDGE_DELAYS_SECONDS`), each with the
+  plan steps for that point and two signed links, "still looking" (extend)
+  and "home" (resolve), that open a confirmation page; the POST changes the
+  report. Sent only while the report is active and only to an address
+  confirmed by opening the private link.
+
+Not verified: the plan's wording has not been read by anyone who rescues
+cats or by a vet; nobody has checked that "the Dumovec shelter" is how
+Zagreb people would look it up. The reminders have only been seen in the
+BDD mail catcher with delays of seconds, never with real day-long delays or
+in a real mailbox. With `JOBS_RUN_INLINE=1` no reminders are queued at all.
+
+Open questions for the owner:
+
+- Reminders go only to confirmed addresses (the documented rule that nothing
+  but the "report published" email goes to an unconfirmed address). An owner
+  who manages the report only through the browser cookie gets none. Sending
+  them unconfirmed instead is a one-line change in `reports/tasks.py`.
+- Should the plan link to a list of 0-24 vets once slice 4 exists?
 
 ## 4. Static emergency page
 

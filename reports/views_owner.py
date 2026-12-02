@@ -6,6 +6,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST
@@ -17,10 +18,11 @@ from core.net import client_ip
 from jobs.queue import enqueue
 from messaging.services import owner_summaries
 
-from . import ownership, services
+from . import nudges, ownership, services
 from .forms import CONTACT_REQUIRED_TYPES, LinkRequestForm, PhotoAddForm, ReportDetailsForm
 from .images import ACCEPT_ATTR
 from .models import Report, Status
+from .search_plan import plan_for
 
 
 def owner_required(view):
@@ -48,6 +50,30 @@ def owner_required(view):
         return response
 
     return wrapper
+
+
+def _extended_message() -> str:
+    return _("The report is active for another %(days)d days.") % {
+        "days": settings.REPORT_EXPIRY_DAYS
+    }
+
+
+def _resolved_message() -> str:
+    return _("Marked as resolved. We are glad! Thank you for letting us know.")
+
+
+def _plan(report):
+    """The search plan for an active lost cat or dog report, else None."""
+    if report.effective_status != Status.ACTIVE:
+        return None
+    return plan_for(report.report_type, report.species)
+
+
+def _poster_url(report) -> str:
+    """The printable poster exists for active, visible lost and found reports."""
+    if report.effective_status != Status.ACTIVE or report.report_type not in ("lost", "found"):
+        return ""
+    return reverse("reports:poster", args=[report.public_id])
 
 
 def _ctx(request, report, **extra):
@@ -85,15 +111,16 @@ def manage(request, report):
             photos=list(report.photos.all()),
             # Without a contact record (deleted by retention) the report cannot
             # be reactivated: nobody could be reached about it.
-            can_extend=contact is not None
-            and report.effective_status in (Status.ACTIVE, Status.EXPIRED),
-            can_resolve=report.effective_status in (Status.ACTIVE, Status.EXPIRED),
+            can_extend=services.can_extend(report),
+            can_resolve=services.can_resolve(report),
             expiry_days=settings.REPORT_EXPIRY_DAYS,
             has_contact=contact is not None,
             email_verified=bool(contact and contact.email_confirmed_at),
             accepts_messages=bool(contact and contact.consent_contact),
             contact_required=report.report_type in CONTACT_REQUIRED_TYPES,
             conversations=owner_summaries(report, _("The person who wrote to you")),
+            plan=_plan(report),
+            poster_url=_poster_url(report),
         ),
     )
 
@@ -232,25 +259,16 @@ def photos(request, report):
 @require_POST
 @owner_required
 def resolve(request, report):
-    if report.effective_status in (Status.ACTIVE, Status.EXPIRED):
-        report.resolve()
-        messages.success(
-            request, _("Marked as resolved. We are glad! Thank you for letting us know.")
-        )
+    if services.resolve_report(report):
+        messages.success(request, _resolved_message())
     return redirect(ownership.owner_url("manage", report.public_id, request.owner_token))
 
 
 @require_POST
 @owner_required
 def extend(request, report):
-    has_contact = PosterContact.objects.filter(report=report).exists()
-    if has_contact and report.effective_status in (Status.ACTIVE, Status.EXPIRED):
-        report.extend()
-        messages.success(
-            request,
-            _("The report is active for another %(days)d days.")
-            % {"days": settings.REPORT_EXPIRY_DAYS},
-        )
+    if services.extend_report(report):
+        messages.success(request, _extended_message())
     return redirect(ownership.owner_url("manage", report.public_id, request.owner_token))
 
 
@@ -302,3 +320,43 @@ def link_request(request):
 
 def link_request_done(request):
     return render(request, "reports/link_request_done.html")
+
+
+@require_http_methods(["GET", "POST"])
+def reminder_action(request, public_id: str, action: str, token: str):
+    """A "still looking" or "home" link from a reminder email.
+
+    The signed link works without the ownership cookie. Opening it only shows
+    a confirmation page (mail scanners open links); the POST from that page
+    makes the change. The page shows nothing private: the report's name or
+    animal, and its public page.
+    """
+    report = Report.objects.filter(public_id=public_id).first()
+    if report is None or not nudges.action_token_ok(token, public_id, action):
+        return render(request, "reports/no_access.html", {"public_id": public_id}, status=403)
+    done = ""
+    if request.method == "POST":
+        if action == nudges.EXTEND:
+            done = _extended_message() if services.extend_report(report) else ""
+        else:
+            done = _resolved_message() if services.resolve_report(report) else ""
+        if not done:
+            done = _("This report is no longer active, so nothing was changed.")
+    can = services.can_extend if action == nudges.EXTEND else services.can_resolve
+    possible = can(report)
+    return render(
+        request,
+        "reports/reminder_action.html",
+        {
+            "action": action,
+            "done": done,
+            "possible": possible,
+            "label": report.name or report.get_species_display(),
+            "public_url": (
+                reverse("reports:detail", args=[public_id])
+                if report.status != Status.HIDDEN
+                else ""
+            ),
+            "expiry_days": settings.REPORT_EXPIRY_DAYS,
+        },
+    )

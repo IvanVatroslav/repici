@@ -1,0 +1,13 @@
+{% load i18n %}<section class="next-step plan" aria-labelledby="plan-title">
+  <h2 class="next-title" id="plan-title">{% translate "Your search plan" %}</h2>
+  <p class="plan-intro">{% if plan.species == "cat" %}{% translate "Take it one step at a time, starting close to home." %}{% else %}{% translate "Take it one step at a time, and start wide: dogs can travel far." %}{% endif %}</p>
+  {% for group in plan.groups %}
+  <h3>{{ group.title }}</h3>
+  <ul class="checklist">
+    {% for step in group.steps %}<li>{{ step.text }}{% if step.link == "poster" and poster_url %} <a href="{{ poster_url }}">{% translate "Print a poster" %}</a>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% endfor %}
+  <p class="help">{% translate "We also send you the next steps by email a day, three days, a week and a month after posting, if you have opened the private link from our first email." %}</p>
+  {% if manage_link %}<a class="button button-primary button-block" href="{% url 'reports:owner:manage' report.public_id %}">{% translate "This is your report. Edit, resolve or delete it" %}</a>{% endif %}
+</section>

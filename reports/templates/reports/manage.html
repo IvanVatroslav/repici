@@ -32,6 +32,8 @@
   <li><a class="button button-danger" href="{{ urls.delete }}">{% translate "Delete the report and my data" %}</a></li>
 </ul>
 
+{% if plan %}{% include "reports/_search_plan.html" %}{% endif %}
+
 <section id="messages" aria-labelledby="messages-title">
   <h2 id="messages-title">{% translate "Messages" %}</h2>
   {% if has_contact %}

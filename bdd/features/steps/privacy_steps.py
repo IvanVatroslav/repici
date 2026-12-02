@@ -2,7 +2,7 @@
 
 from behave import given, then, when
 from playwright.sync_api import expect
-from support import photos, ui, web
+from support import photos, reminders, ui, web
 from support.geo import distance_m, public_point
 from support.places import PLACES
 from support.scenario import person, remember_report, report, visitor
@@ -161,3 +161,19 @@ def step_no_exif(context):
         assert info["exif_tags"] == 0 and not info["gps"] and not info["has_exif_block"], (
             f"The served file {url} still carries metadata: {info}"
         )
+
+
+@then("none of the private details appear in the reminder")
+def step_no_leaks_in_reminder(context):
+    email = context.last_email
+    assert email is not None and email.subject.startswith(reminders.SUBJECT)
+    leaks = _leaks(context, email.text)
+    assert not leaks, f"Private details leak in the reminder email: {leaks}"
+
+
+@when('a visitor follows the "{which:Q}" link in Ana\'s reminder')
+def step_visitor_reminder_link(context, which):
+    url = reminders.link(context.last_email, which, report(context).public_id)
+    p = visitor(context).page
+    ui.goto_checked(p, url, reminders.PAGE_TITLE[which])
+    context.checked_url = url

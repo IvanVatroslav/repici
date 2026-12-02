@@ -24,6 +24,8 @@ Feature: Screenshot tour
     Then the tour saves "05-report-page"
     When a visitor opens the poster page
     Then the tour saves "05b-poster"
+    When Ana opens the report page
+    Then the tour saves Ana's page as "05c-owner-search-plan"
     When a visitor opens the list of reports
     Then the tour saves "06-list"
     When a visitor looks at the map with its places drawn
@@ -48,3 +50,14 @@ Feature: Screenshot tour
     When the moderator signs in to the administration
     And the moderator opens the list of reports in the administration
     Then the tour saves the moderator's page as "14-admin-reports"
+
+  @short_expiry
+  Scenario: Taking the screenshot of a reminder link's page
+    # On the instance whose reminders come seconds after posting (bdd/run.py).
+    Given Ana has posted a lost cat report named "Mrkva"
+    And Ana has confirmed her email address
+    When Ana receives the first reminder
+    And she opens the "home" link from the reminder
+    Then the tour saves Ana's page as "15-reminder-home"
+    When she opens the "still looking" link from the reminder
+    Then the tour saves Ana's page as "16-reminder-still-looking"

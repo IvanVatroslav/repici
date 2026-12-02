@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% if action == "extend" %}{% translate "Still looking?" %}{% else %}{% translate "Is your pet home?" %}{% endif %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="narrow">
+{% if done %}
+  <h1>{{ label }}</h1>
+  <p class="notice">{{ done }}</p>
+{% else %}
+  <h1>{% if action == "extend" %}{% translate "Still looking?" %}{% else %}{% translate "Is your pet home?" %}{% endif %}</h1>
+  <p class="lead">{{ label }}</p>
+  {% if not possible %}
+    <p class="notice">{% translate "This report is no longer active, so nothing was changed." %}</p>
+  {% else %}
+  <div class="next-step">
+    {% if action == "extend" %}
+      <p>{% blocktranslate %}Confirm and the report stays active for another {{ expiry_days }} days, so people can still find it and write to you.{% endblocktranslate %}</p>
+    {% else %}
+      <p>{% translate "We are glad! Confirm and the report is marked as resolved. The contact form closes and the reminders stop." %}</p>
+    {% endif %}
+    <form method="post">{% csrf_token %}
+      <button type="submit" class="button button-primary button-block">{% if action == "extend" %}{% translate "Yes, keep the report active" %}{% else %}{% translate "Yes, mark it as resolved" %}{% endif %}</button>
+    </form>
+  </div>
+  {% endif %}
+{% endif %}
+{% if public_url %}<p><a href="{{ public_url }}">{% translate "See the public page" %}</a></p>{% endif %}
+</div>
+{% endblock %}

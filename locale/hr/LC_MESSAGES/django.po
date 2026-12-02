@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: repici\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 10:13+0100\n"
+"POT-Creation-Date: 2026-12-02 11:24+0100\n"
 "PO-Revision-Date: 2026-11-30 20:51+0100\n"
 "Last-Translator: Repići maintainers\n"
 "Language-Team: Croatian\n"
@@ -832,6 +832,140 @@ msgstr "Odbačen"
 msgid "Confirmed"
 msgstr "Potvrđen"
 
+msgid ""
+"Call the Dumovec shelter (the city shelter for Zagreb), describe your pet "
+"and ask whether an animal like it has been brought in. Look through the "
+"found animals it publishes too."
+msgstr ""
+"Nazovi sklonište Dumovec (gradsko sklonište za životinje u Zagrebu), opiši "
+"svog ljubimca i pitaj je li kod njih završila slična životinja. Pregledaj i "
+"pronađene životinje koje objavljuju."
+
+msgid ""
+"Call the Dumovec shelter again every few days and look through its found "
+"animals. A description on the phone is easy to miss."
+msgstr ""
+"Svakih nekoliko dana ponovno nazovi sklonište Dumovec i pregledaj njihove "
+"pronađene životinje. Opis preko telefona lako se previdi."
+
+msgid ""
+"Print posters and put them up nearby: at entrances, shops, vets and bus "
+"stops."
+msgstr ""
+"Ispiši plakate i zalijepi ih u blizini: na ulaze zgrada, u trgovine, kod "
+"veterinara i na autobusne stanice."
+
+msgid ""
+"Replace posters that have been torn down or got wet, and put up new ones a "
+"bit farther."
+msgstr ""
+"Zamijeni plakate koji su strgani ili mokri i zalijepi nove malo dalje."
+
+msgid ""
+"If someone thinks they have found your pet, ask them to take it to a vet to "
+"scan its microchip."
+msgstr ""
+"Ako netko misli da je pronašao tvog ljubimca, zamoli ga da ga odnese "
+"veterinaru da mu očita čip."
+
+msgid "Today"
+msgstr "Danas"
+
+msgid ""
+"Search slowly, 3 to 5 houses in every direction from where your cat was last"
+" seen. A frightened cat usually hides close by and stays quiet."
+msgstr ""
+"Traži polako, 3 do 5 kuća u svakom smjeru od mjesta gdje je tvoja mačka "
+"zadnji put viđena. Uplašena mačka obično se skriva blizu i šuti."
+
+msgid ""
+"Look into basements, garages and sheds, and under cars and bushes. Call "
+"softly, then wait and listen."
+msgstr ""
+"Pogledaj u podrume, garaže i šupe, ispod automobila i grmlja. Zovi tiho, pa "
+"čekaj i osluškuj."
+
+msgid ""
+"Ask neighbours to check their own basements, garages and sheds: a cat can "
+"get shut in without anyone noticing."
+msgstr ""
+"Zamoli susjede da provjere svoje podrume, garaže i šupe: mačka može ostati "
+"zatvorena unutra, a da to nitko ne primijeti."
+
+msgid ""
+"Search again tonight with a torch, when the street is quiet. A cat's eyes "
+"shine back in the light."
+msgstr ""
+"Večeras traži ponovno, sa svjetiljkom, kad je ulica mirna. Mačje oči "
+"zasvijetle na svjetlu."
+
+msgid ""
+"Put something that smells familiar outside your door, for example a blanket "
+"your cat sleeps on or a shirt you have worn."
+msgstr ""
+"Ispred vrata stavi nešto što poznato miriše, na primjer dekicu na kojoj "
+"tvoja mačka spava ili majicu koju si nosio/la."
+
+msgid "Days 2 and 3"
+msgstr "2. i 3. dan"
+
+msgid ""
+"Keep searching at night and early in the morning, a little farther each "
+"time."
+msgstr "Nastavi tražiti noću i rano ujutro, svaki put malo dalje."
+
+msgid "Days 4 to 7"
+msgstr "Od 4. do 7. dana"
+
+msgid ""
+"Set a humane trap where your cat was last seen and check it often. Ask a vet"
+" or an animal welfare group where to borrow one."
+msgstr ""
+"Postavi humanu klopku na mjestu gdje je tvoja mačka zadnji put viđena i "
+"često je provjeravaj. Pitaj veterinara ili udrugu za zaštitu životinja gdje "
+"je možeš posuditi."
+
+msgid "Ask neighbours again: someone who was away may have seen something."
+msgstr ""
+"Ponovno pitaj susjede: netko tko nije bio kod kuće možda je nešto vidio."
+
+msgid "After the first week"
+msgstr "Nakon prvog tjedna"
+
+msgid ""
+"Do not give up. Keep the report active, answer messages and keep searching "
+"at night now and then."
+msgstr ""
+"Ne odustaj. Drži oglas aktivnim, odgovaraj na poruke i povremeno potraži "
+"noću."
+
+msgid ""
+"Dogs can travel far. Search a wider area quickly, on foot, by bike or by "
+"car, and ask people walking their dogs."
+msgstr ""
+"Psi mogu otići daleko. Brzo pretraži šire područje, pješice, biciklom ili "
+"autom, i pitaj ljude koji šeću pse."
+
+msgid ""
+"Do not chase your dog if you see it. Crouch down, call it calmly or sit "
+"still and let it come to you."
+msgstr ""
+"Ne trči za psom ako ga vidiš. Čučni, mirno ga zovi ili sjedni i pusti ga da "
+"dođe k tebi."
+
+msgid "Tell vets nearby at once that your dog is missing."
+msgstr "Odmah javi veterinarima u blizini da ti je pas nestao."
+
+msgid "The next days"
+msgstr "Sljedećih dana"
+
+msgid ""
+"Go back to where your dog was last seen, at the same time of day, and leave "
+"something that smells of home there."
+msgstr ""
+"Vrati se na mjesto gdje je pas zadnji put viđen, u isto doba dana, i ostavi "
+"ondje nešto što miriše na dom."
+
 #, python-format
 msgid "Photo: %(t)s – %(s)s"
 msgstr "Fotografija: %(t)s – %(s)s"
@@ -884,6 +1018,29 @@ msgstr "Koristi moju trenutačnu lokaciju"
 
 msgid "Enter coordinates by hand"
 msgstr "Upiši koordinate ručno"
+
+msgid "Your search plan"
+msgstr "Tvoj plan potrage"
+
+msgid "Take it one step at a time, starting close to home."
+msgstr "Korak po korak, počni blizu kuće."
+
+msgid "Take it one step at a time, and start wide: dogs can travel far."
+msgstr "Korak po korak, ali počni široko: psi mogu otići daleko."
+
+msgid "Print a poster"
+msgstr "Ispiši plakat"
+
+msgid ""
+"We also send you the next steps by email a day, three days, a week and a "
+"month after posting, if you have opened the private link from our first "
+"email."
+msgstr ""
+"Sljedeće korake šaljemo ti i e-poštom dan, tri dana, tjedan i mjesec dana "
+"nakon objave, ako si otvorio/la privatnu poveznicu iz našeg prvog e-maila."
+
+msgid "This is your report. Edit, resolve or delete it"
+msgstr "Ovo je tvoj oglas. Uredi ga, označi kao riješen ili obriši"
 
 msgid "Report a missing pet"
 msgstr "Prijavi nestalog ljubimca"
@@ -1009,9 +1166,6 @@ msgstr ""
 msgid "This report is resolved."
 msgstr "Ovaj oglas je riješen."
 
-msgid "This is your report. Edit, resolve or delete it"
-msgstr "Ovo je tvoj oglas. Uredi ga, označi kao riješen ili obriši"
-
 msgid "If you see this animal"
 msgstr "Ako vidiš ovu životinju"
 
@@ -1070,9 +1224,6 @@ msgstr "Pomozi proširiti vijest"
 
 msgid "The more neighbours see this, the better the chances."
 msgstr "Što više susjeda ovo vidi, to su veće šanse."
-
-msgid "Print a poster"
-msgstr "Ispiši plakat"
 
 msgid "Share on WhatsApp"
 msgstr "Podijeli na WhatsAppu"
@@ -1538,6 +1689,40 @@ msgstr ""
 "Kako bismo stranicu zaštitili od spama, s jedne veze može se objaviti samo "
 "nekoliko oglasa u %(window_minutes)s minuta. Pokušaj ponovno kasnije."
 
+msgid "Still looking?"
+msgstr "Još tražiš?"
+
+msgid "Is your pet home?"
+msgstr "Ljubimac je doma?"
+
+msgid "This report is no longer active, so nothing was changed."
+msgstr "Ovaj oglas više nije aktivan, pa ništa nije promijenjeno."
+
+#, python-format
+msgid ""
+"Confirm and the report stays active for another %(expiry_days)s days, so "
+"people can still find it and write to you."
+msgstr ""
+"Potvrdi i oglas ostaje aktivan još %(expiry_days)s dana, da ga ljudi i dalje"
+" mogu pronaći i javiti ti se."
+
+msgid ""
+"We are glad! Confirm and the report is marked as resolved. The contact form "
+"closes and the reminders stop."
+msgstr ""
+"Drago nam je! Potvrdi i oglas će biti označen kao riješen. Obrazac za "
+"kontakt se zatvara, a podsjetnici prestaju."
+
+msgid "Yes, keep the report active"
+msgstr "Da, produlji oglas"
+
+msgid "Yes, mark it as resolved"
+msgstr "Da, označi kao riješeno"
+
+#, python-format
+msgid "The report is active for another %(days)d days."
+msgstr "Oglas je aktivan još %(days)d dana."
+
 msgid ""
 "The contact form cannot be turned off for lost and found reports. If you no "
 "longer need messages, mark the report as resolved or delete it."
@@ -1577,10 +1762,6 @@ msgstr "Fotografija je uklonjena."
 
 msgid "This photo is now shown first."
 msgstr "Ova se fotografija sada prikazuje prva."
-
-#, python-format
-msgid "The report is active for another %(days)d days."
-msgstr "Oglas je aktivan još %(days)d dana."
 
 msgid "The report, its photos and your contact details are deleted."
 msgstr "Oglas, njegove fotografije i tvoji kontakt podaci su obrisani."
@@ -1659,6 +1840,66 @@ msgstr "Ne odgovaraj na ovu poruku; odgovori se pišu na stranici."
 msgid "New message about a report"
 msgstr "Nova poruka o oglasu"
 
+msgid ""
+"a day has passed since you posted your report. We hope your pet is already "
+"home. If not, these are the next steps."
+msgstr ""
+"prošao je dan otkako si objavio/la oglas. Nadamo se da je tvoj ljubimac već "
+"doma. Ako nije, ovo su sljedeći koraci."
+
+msgid ""
+"three days have passed since you posted your report. If you are still "
+"looking, here is what helps now."
+msgstr ""
+"prošla su tri dana otkako si objavio/la oglas. Ako još tražiš, evo što sada "
+"pomaže."
+
+msgid ""
+"a week has passed since you posted your report. Please do not give up. Here "
+"is what you can still do."
+msgstr ""
+"prošao je tjedan otkako si objavio/la oglas. Nemoj odustati. Evo što još "
+"možeš napraviti."
+
+msgid ""
+"a month has passed since you posted your report. If you are still looking, "
+"keep the report active so people can find it and write to you."
+msgstr ""
+"prošao je mjesec otkako si objavio/la oglas. Ako još tražiš, drži oglas "
+"aktivnim da ga ljudi mogu pronaći i javiti ti se."
+
+msgid "What to do now:"
+msgstr "Što sada napraviti:"
+
+#, python-format
+msgid ""
+"Still looking? Keep the report active for another %(expiry_days)s days:"
+msgstr "Još tražiš? Produlji oglas za još %(expiry_days)s dana:"
+
+msgid "Your pet is home? Mark the report as resolved:"
+msgstr "Ljubimac je doma? Označi oglas kao riješen:"
+
+msgid "Each link first opens a page where you confirm."
+msgstr "Svaka poveznica prvo otvara stranicu na kojoj potvrđuješ."
+
+msgid ""
+"You get these reminders because you posted this report. They stop when the "
+"report is resolved, deleted or no longer active."
+msgstr ""
+"Ove podsjetnike dobivaš jer si objavio/la ovaj oglas. Prestaju kad je oglas "
+"riješen, obrisan ili više nije aktivan."
+
+msgid ""
+"Stay safe: never pay anyone who says they found your pet before you see the "
+"animal, and never pass on codes you get by SMS."
+msgstr ""
+"Pazi se prevaranata: nikad ne plaćaj nikome tko kaže da je pronašao tvog "
+"ljubimca prije nego što vidiš životinju i nikad nikome ne prosljeđuj kodove "
+"koje dobiješ SMS-om."
+
+msgid "How is the search going?"
+msgstr "Kako ide potraga?"
+
 msgid "your report is published:"
 msgstr "tvoj oglas je objavljen:"
 
@@ -1681,14 +1922,6 @@ msgid ""
 " same link."
 msgstr ""
 "Oglas je aktivan %(expiry_days)s dana. Možeš ga produljiti istom poveznicom."
-
-msgid ""
-"Stay safe: never pay anyone who says they found your pet before you see the "
-"animal, and never pass on codes you get by SMS."
-msgstr ""
-"Pazi se prevaranata: nikad ne plaćaj nikome tko kaže da je pronašao tvog "
-"ljubimca prije nego što vidiš životinju i nikad nikome ne prosljeđuj kodove "
-"koje dobiješ SMS-om."
 
 msgid "Your report is published"
 msgstr "Tvoj oglas je objavljen"
