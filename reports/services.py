@@ -7,6 +7,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import get_language
 
+from adapters import vision
 from adapters.storage import delete_quietly, save_bytes
 from contacts.models import PosterContact
 from jobs.queue import enqueue
@@ -18,6 +19,23 @@ from .images import ProcessedPhoto
 from .models import Photo, Report, Status, photo_upload_path
 
 logger = logging.getLogger(__name__)
+
+
+def queue_matching(report: Report, photo_ids: list[int] | None = None) -> None:
+    """Queue embedding for new photos, or a rematch of the whole report.
+
+    Matching must never stop a report from being saved, so failures to queue
+    are only logged; ``manage.py embed_photos`` catches up later.
+    """
+    if not vision.matching_enabled():
+        return
+    try:
+        if photo_ids is None:
+            enqueue("reports.match_report", report_id=report.pk)
+        for photo_id in photo_ids or []:
+            enqueue("reports.embed_photo", photo_id=photo_id)
+    except Exception:
+        logger.exception("Could not queue matching for report %s", report.public_id)
 
 
 class PhotoRuleError(Exception):
@@ -77,12 +95,15 @@ def add_photos(report: Report, processed: list[ProcessedPhoto]) -> tuple[int, in
                     fresh.append(photo)
             if len(ids) + len(fresh) > settings.REPORT_MAX_PHOTOS:
                 raise PhotoRuleError("too many photos")
-            for offset, photo in enumerate(fresh):
-                _store_photo(report, photo, len(ids) + offset, saved_files)
+            new_ids = [
+                _store_photo(report, photo, len(ids) + offset, saved_files).pk
+                for offset, photo in enumerate(fresh)
+            ]
     except Exception:
         for name in saved_files:
             delete_quietly(name)
         raise
+    queue_matching(report, new_ids)
     return len(fresh), len(processed) - len(fresh)
 
 
@@ -100,6 +121,7 @@ def remove_photo(report: Report, photo_id: int) -> None:
         _renumber(report, [pk for pk in ids if pk != photo_id])
         # Files go only once the database change is committed.
         transaction.on_commit(lambda: [delete_quietly(n) for n in names])
+    queue_matching(report)
 
 
 def make_cover(report: Report, photo_id: int) -> None:
@@ -123,8 +145,10 @@ def create_report(form: ReportCreateForm) -> Report:
             form.apply_to(report)
             report.save()
 
-            for position, processed in enumerate(form.processed_photos):
-                _store_photo(report, processed, position, saved_files)
+            photo_ids = [
+                _store_photo(report, processed, position, saved_files).pk
+                for position, processed in enumerate(form.processed_photos)
+            ]
 
             now = timezone.now()
             PosterContact.objects.create(
@@ -154,6 +178,7 @@ def create_report(form: ReportCreateForm) -> Report:
         enqueue("alerts.match_report", report_id=report.pk)
     except Exception:
         logger.exception("Could not queue alerts for report %s", report.public_id)
+    queue_matching(report, photo_ids)
     return report
 
 
@@ -173,6 +198,7 @@ def extend_report(report: Report) -> bool:
     if not can_extend(report):
         return False
     report.extend()
+    queue_matching(report)
     return True
 
 

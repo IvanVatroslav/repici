@@ -34,6 +34,8 @@
 
 {% if plan %}{% include "reports/_search_plan.html" %}{% endif %}
 
+{% if lookalikes %}{% include "reports/_lookalikes.html" %}{% endif %}
+
 <section id="messages" aria-labelledby="messages-title">
   <h2 id="messages-title">{% translate "Messages" %}</h2>
   {% if has_contact %}

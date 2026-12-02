@@ -10,8 +10,8 @@ from contacts.models import PosterContact
 from core.links import absolute
 from jobs.queue import periodic, task
 
-from . import nudges
-from .models import ReportType, Status
+from . import matching, nudges
+from .models import Report, ReportType, Status
 from .ownership import owner_url
 from .search_plan import nudge_steps
 from .services import expire_due_reports
@@ -126,6 +126,20 @@ def send_nudge(report_id: int, number: int) -> None:
             )
         contact.nudges_sent = number
         contact.save(update_fields=["nudges_sent", "updated_at"])
+
+
+@task("reports.embed_photo")
+def embed_photo(photo_id: int) -> None:
+    """Detect, crop and embed one photo, then rematch its report (reports/matching.py)."""
+    matching.embed_photo(photo_id)
+
+
+@task("reports.match_report")
+def match_report(report_id: int) -> None:
+    """Recompute a report's look-alike candidates after an edit or a removed photo."""
+    report = Report.objects.filter(pk=report_id).first()
+    if report is not None:
+        matching.update_candidates(report)
 
 
 @periodic("reports.expire_due", every_seconds=3600)

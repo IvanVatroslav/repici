@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: repici\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 12:40+0100\n"
+"POT-Creation-Date: 2026-12-02 14:46+0100\n"
 "PO-Revision-Date: 2026-11-30 20:51+0100\n"
 "Last-Translator: Repići maintainers\n"
 "Language-Team: Croatian\n"
@@ -669,6 +669,27 @@ msgstr "Vraćeno oglasa: %(n)d."
 msgid "Mark selected reports as resolved"
 msgstr "Označi odabrane oglase kao riješene"
 
+msgid "Photo A"
+msgstr "Fotografija A"
+
+msgid "Photo B"
+msgstr "Fotografija B"
+
+msgid "final"
+msgstr "ukupno"
+
+msgid "photos"
+msgstr "fotografije"
+
+msgid "details"
+msgstr "podaci"
+
+msgid "distance"
+msgstr "udaljenost"
+
+msgid "time"
+msgstr "vrijeme"
+
 msgid "Don't know"
 msgstr "Ne znam"
 
@@ -1248,6 +1269,43 @@ msgstr "Koristi moju trenutačnu lokaciju"
 
 msgid "Enter coordinates by hand"
 msgstr "Upiši koordinate ručno"
+
+msgid "Similar reports nearby"
+msgstr "Slični oglasi u blizini"
+
+msgid ""
+"Found and spotted animals near you whose photos look like your pet's. These "
+"are automatic guesses from the photos and they are often wrong: open each "
+"report and look carefully before you contact anyone."
+msgstr ""
+"Pronađene i viđene životinje u tvojoj blizini čije fotografije nalikuju na "
+"tvog ljubimca. Ovo su automatske procjene na temelju fotografija i često su "
+"pogrešne: otvori svaki oglas i dobro ga pogledaj prije nego što se ikome "
+"javiš."
+
+msgid ""
+"Only you see this list. The other people do not know that their report is "
+"shown here."
+msgstr ""
+"Samo ti vidiš ovaj popis. Drugi ljudi ne znaju da je njihov oglas prikazan "
+"ovdje."
+
+msgid ""
+"We are still comparing your photos with found and spotted animals. Look "
+"again in a few minutes."
+msgstr ""
+"Još uspoređujemo tvoje fotografije s pronađenim i viđenim životinjama. "
+"Pogledaj ponovno za nekoliko minuta."
+
+msgid ""
+"No similar reports nearby so far. We compare every new found or spotted "
+"animal with yours, so look again later."
+msgstr ""
+"Zasad nema sličnih oglasa u blizini. Svaku novu pronađenu ili viđenu "
+"životinju uspoređujemo s tvojom, pa pogledaj ponovno kasnije."
+
+msgid "This is not my animal"
+msgstr "Ovo nije moja životinja"
 
 msgid "Your search plan"
 msgstr "Tvoj plan potrage"
@@ -1974,6 +2032,9 @@ msgstr "Da, označi kao riješeno"
 #, python-format
 msgid "The report is active for another %(days)d days."
 msgstr "Oglas je aktivan još %(days)d dana."
+
+msgid "Thank you. We will not show you that report again."
+msgstr "Hvala. Taj oglas ti više nećemo prikazivati."
 
 msgid ""
 "The contact form cannot be turned off for lost and found reports. If you no "

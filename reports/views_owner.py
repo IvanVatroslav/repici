@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST
 
+from adapters import vision
 from adapters.maps import map_config
 from contacts.models import PosterContact
 from core import ratelimit
@@ -18,10 +19,10 @@ from core.net import client_ip
 from jobs.queue import enqueue
 from messaging.services import owner_summaries
 
-from . import nudges, ownership, services
+from . import matching, nudges, ownership, services
 from .forms import CONTACT_REQUIRED_TYPES, LinkRequestForm, PhotoAddForm, ReportDetailsForm
 from .images import ACCEPT_ATTR
-from .models import Report, Status
+from .models import Report, ReportType, Status
 from .public import poster_url
 from .search_plan import shown_plan
 
@@ -78,11 +79,32 @@ def _ctx(request, report, **extra):
                 "resolve",
                 "extend",
                 "delete",
+                "dismiss_lookalike",
             )
         },
     }
     ctx.update(extra)
     return ctx
+
+
+def _lookalikes(report) -> dict | None:
+    """The "look-alikes nearby" section, or None when it is not shown at all.
+
+    Shown only to the owner of an active lost report, and only while
+    MATCHES_VISIBLE_TO_OWNERS is on (off until the evaluation set is good
+    enough, see docs/NEEDS_OWNER.md).
+    """
+    if not (
+        settings.MATCHES_VISIBLE_TO_OWNERS
+        and vision.matching_enabled()
+        and report.report_type == ReportType.LOST
+        and report.effective_status == Status.ACTIVE
+    ):
+        return None
+    return {
+        "pending": matching.comparison_pending(report),
+        "reports": matching.lookalikes_for(report),
+    }
 
 
 @require_http_methods(["GET"])
@@ -108,7 +130,21 @@ def manage(request, report):
             conversations=owner_summaries(report, _("The person who wrote to you")),
             plan=shown_plan(report.effective_status, report.report_type, report.species),
             poster_url=poster_url(report.public_id, report.effective_status, report.report_type),
+            lookalikes=_lookalikes(report),
         ),
+    )
+
+
+@require_POST
+@owner_required
+def dismiss_lookalike(request, report):
+    """ "Not my animal": the pair is never offered again, whatever happens later."""
+    other = Report.objects.filter(public_id=request.POST.get("other", "")).first()
+    if report.report_type == ReportType.LOST and other is not None and other.pk != report.pk:
+        matching.dismiss(report, other)
+        messages.success(request, _("Thank you. We will not show you that report again."))
+    return redirect(
+        ownership.owner_url("manage", report.public_id, request.owner_token) + "#lookalikes"
     )
 
 
@@ -154,6 +190,7 @@ def edit(request, report):
             updated = form.save(commit=False)
             form.apply_to(updated)
             updated.save()
+            services.queue_matching(updated)
             messages.success(request, _("Changes saved."))
             return redirect(ownership.owner_url("manage", report.public_id, request.owner_token))
         status = 400

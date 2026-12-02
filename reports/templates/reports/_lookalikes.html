@@ -1,0 +1,24 @@
+{% load i18n %}
+<section id="lookalikes" class="lookalikes" aria-labelledby="lookalikes-title">
+  <h2 id="lookalikes-title">{% translate "Similar reports nearby" %}</h2>
+  <p>{% translate "Found and spotted animals near you whose photos look like your pet's. These are automatic guesses from the photos and they are often wrong: open each report and look carefully before you contact anyone." %}</p>
+  <p class="help">{% translate "Only you see this list. The other people do not know that their report is shown here." %}</p>
+  {% if lookalikes.pending %}
+  <p class="lookalikes-state">{% translate "We are still comparing your photos with found and spotted animals. Look again in a few minutes." %}</p>
+  {% elif not lookalikes.reports %}
+  <p class="lookalikes-state">{% translate "No similar reports nearby so far. We compare every new found or spotted animal with yours, so look again later." %}</p>
+  {% endif %}
+  {% if lookalikes.reports %}
+  <div class="cards">
+    {% for r in lookalikes.reports %}
+    <div class="lookalike">
+      {% include "reports/_card.html" %}
+      <form method="post" action="{{ urls.dismiss_lookalike }}">{% csrf_token %}
+        <input type="hidden" name="other" value="{{ r.public_id }}">
+        <button type="submit" class="button button-secondary">{% translate "This is not my animal" %}</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>

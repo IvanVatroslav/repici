@@ -95,6 +95,67 @@ class ReportAdmin(admin.ModelAdmin):
 
 @admin.register(MatchCandidate)
 class MatchCandidateAdmin(admin.ModelAdmin):
-    list_display = ("id", "report_a", "report_b", "final_score", "status", "created_at")
-    list_filter = ("status",)
-    raw_id_fields = ("report_a", "report_b", "photo_a", "photo_b")
+    """Look-alike candidates with their scores, for the developer (staff only).
+
+    Read-only: candidates are written by the matching jobs, and dismissals
+    are made by the lost report's owner. Scores never appear anywhere else.
+    """
+
+    list_display = (
+        "id",
+        "photo_a_preview",
+        "report_a",
+        "photo_b_preview",
+        "report_b",
+        "score_final",
+        "score_visual",
+        "score_attributes",
+        "score_geo",
+        "score_time",
+        "status",
+        "scorer_version",
+        "updated_at",
+    )
+    list_filter = ("status", "scorer_version", "report_a__species")
+    search_fields = ("report_a__public_id", "report_b__public_id")
+    ordering = ("-final_score",)
+    list_select_related = ("report_a", "report_b", "photo_a", "photo_b")
+    list_per_page = 50
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    @admin.display(description=_("Photo A"))
+    def photo_a_preview(self, obj):
+        return _thumb(obj.photo_a)
+
+    @admin.display(description=_("Photo B"))
+    def photo_b_preview(self, obj):
+        return _thumb(obj.photo_b)
+
+    @staticmethod
+    def _score(value):
+        return "-" if value is None else f"{value:.3f}"
+
+    @admin.display(description=_("final"), ordering="final_score")
+    def score_final(self, obj):
+        return self._score(obj.final_score)
+
+    @admin.display(description=_("photos"), ordering="visual_score")
+    def score_visual(self, obj):
+        return self._score(obj.visual_score)
+
+    @admin.display(description=_("details"), ordering="attribute_score")
+    def score_attributes(self, obj):
+        return self._score(obj.attribute_score)
+
+    @admin.display(description=_("distance"), ordering="geo_score")
+    def score_geo(self, obj):
+        return self._score(obj.geo_score)
+
+    @admin.display(description=_("time"), ordering="time_score")
+    def score_time(self, obj):
+        return self._score(obj.time_score)
