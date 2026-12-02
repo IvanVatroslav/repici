@@ -23,8 +23,9 @@ from django.conf import settings
 from django.core.files.storage import default_storage
 from django.utils import dateformat, timezone
 from django.utils.translation import get_language
-from django.utils.translation import gettext as _
 from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+from core.links import display_address
 
 from .models import ReportType, Status
 from .public import PublicReport
@@ -122,18 +123,6 @@ def _cover_photo(report: PublicReport, size: tuple[int, int]) -> Image.Image | N
     )
 
 
-def _event_label(report: PublicReport) -> str:
-    if report.report_type == ReportType.LOST:
-        return _("Last seen")
-    if report.report_type == ReportType.FOUND:
-        return _("Found")
-    return _("Seen")
-
-
-def short_address(report: PublicReport) -> str:
-    return f"{settings.SITE_URL}{report.url}".split("://", 1)[-1]
-
-
 def etag(report: PublicReport) -> str:
     """Changes whenever anything drawn on the image changes."""
     cover = report.cover
@@ -179,7 +168,7 @@ def render(report: PublicReport) -> bytes:
         details.append(report.area_name)
     when = dateformat.format(timezone.localtime(report.event_at), "j. n. Y.")
     rows = [(_clip(" · ".join(details), detail_font, INNER), PLUM)] if details else []
-    rows.append((_clip(f"{_event_label(report)} {when}", detail_font, INNER), MUTED))
+    rows.append((_clip(f"{report.event_label} {when}", detail_font, INNER), MUTED))
     block = TYPE_STEP + len(title) * title_step + 12 + len(rows) * DETAIL_STEP
     room_bottom = PANEL_TOP - GAP
 
@@ -237,7 +226,7 @@ def render(report: PublicReport) -> bytes:
     address_font = _font(34, 400)
     draw.text(
         (address_x, centre),
-        _clip(short_address(report), address_font, int(WIDTH - MARGIN - pad - address_x)),
+        _clip(display_address(report.url), address_font, int(WIDTH - MARGIN - pad - address_x)),
         font=address_font,
         fill=PLUM,
         anchor="lm",

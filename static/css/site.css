@@ -421,6 +421,7 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 /* The poster is paper, not a screen: black on white so it survives a cheap
    printer, one sheet of A4, the photo and the code as large as they can be. */
 .poster-page { background: var(--butter-soft); }
+.poster-page main { padding: 0; min-height: 0; }
 .poster-tools { max-width: 210mm; margin: 0 auto; padding: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
 .poster-tools .help { flex-basis: 100%; margin: 0; }
 .poster { background: #fff; color: #000; box-sizing: border-box; width: 210mm; max-width: 100%; min-height: 297mm; margin: 0 auto 2rem; padding: 12mm 14mm; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3mm; }

@@ -10,9 +10,11 @@ This module must not import ``contacts``.
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 
+from django.db.models import Prefetch
 from django.urls import reverse
+from django.utils.translation import gettext as _
 
-from .models import Report, ReportType, Status
+from .models import Photo, Report, ReportType, Status
 
 # Columns a public query may load. Exact location, microchip number, secret
 # mark and moderation notes are deliberately absent.
@@ -85,6 +87,15 @@ class PublicReport:
     def is_active(self) -> bool:
         return self.status == Status.ACTIVE
 
+    @property
+    def event_label(self) -> str:
+        """What the report's date is: when the animal was last seen, found or seen."""
+        if self.report_type == ReportType.LOST:
+            return _("Last seen")
+        if self.report_type == ReportType.FOUND:
+            return _("Found")
+        return _("Seen")
+
     def as_geojson_feature(self) -> dict:
         cover = self.cover
         return {
@@ -120,9 +131,18 @@ def poster_url(public_id: str, status: str, report_type: str) -> str:
 
 
 def public_queryset(qs=None):
-    """A queryset restricted to public columns, with photos prefetched."""
+    """A queryset restricted to public columns, with photos prefetched.
+
+    The photos' private and heavy columns (the photo's own GPS, the 512-number
+    embedding) are not loaded: no public page needs them.
+    """
     qs = Report.objects.all() if qs is None else qs
-    return qs.publicly_visible().only(*PUBLIC_FIELDS).prefetch_related("photos")
+    photos = Photo.objects.defer("exif_location", "embedding")
+    return (
+        qs.publicly_visible()
+        .only(*PUBLIC_FIELDS)
+        .prefetch_related(Prefetch("photos", queryset=photos))
+    )
 
 
 def _known_label(report: Report, name: str) -> str:

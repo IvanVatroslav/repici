@@ -12,6 +12,11 @@ def absolute(path: str) -> str:
     return path if "://" in path else f"{settings.SITE_URL}{path}"
 
 
+def display_address(path: str) -> str:
+    """The full address without "https://", as printed on posters and images."""
+    return absolute(path).split("://", 1)[-1]
+
+
 def sign(data: dict, salt: str) -> str:
     """A signed token carrying ``data`` (no state is stored)."""
     return signing.dumps(data, salt=salt, compress=True)

@@ -63,7 +63,7 @@
   {% endif %}
 
   <dl class="facts">
-    <div><dt>{% if report.report_type == "lost" %}{% translate "Last seen" %}{% elif report.report_type == "found" %}{% translate "Found" %}{% else %}{% translate "Seen" %}{% endif %}</dt>
+    <div><dt>{{ report.event_label }}</dt>
       <dd><time datetime="{{ report.event_at|date:'c' }}">{{ report.event_at|date:"j. n. Y. H:i" }}</time>{% if report.area_name %}<br>{{ report.area_name }}{% endif %}</dd></div>
     {% if report.colour_labels %}<div><dt>{% translate "Colours" %}</dt><dd>{{ report.colour_labels|join:", " }}</dd></div>{% endif %}
     {% if report.coat_pattern_label %}<div><dt>{% translate "Coat pattern" %}</dt><dd>{{ report.coat_pattern_label }}</dd></div>{% endif %}

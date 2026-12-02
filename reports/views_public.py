@@ -18,7 +18,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_safe
 
 from adapters.maps import map_config
-from core.links import absolute
+from core.links import absolute, display_address
 from messaging.forms import ContactForm
 from messaging.services import accepts_messages
 
@@ -134,7 +134,7 @@ def poster(request, public_id: str):
         {
             "report": public,
             "report_url": url,
-            "report_url_short": url.split("://", 1)[-1],
+            "report_url_short": display_address(public.url),
             # Our own address rendered by segno: no user text reaches this markup.
             "qr_svg": mark_safe(qr.svg_inline(border=2, omitsize=True)),  # noqa: S308
         },

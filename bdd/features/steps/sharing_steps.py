@@ -40,6 +40,27 @@ def step_poster_address(context):
     expect(p.locator(".poster-url")).to_have_text(address)
 
 
+@then("the poster is the main content of its page")
+def step_poster_main(context):
+    p = page(context, "he")
+    main = p.get_by_role("main")
+    expect(main).to_have_count(1)
+    expect(main.get_by_role("heading", level=1)).to_have_text(report(context).name)
+
+
+@then("the poster prints on one A4 page")
+def step_poster_one_page(context):
+    # Chrome's own print to PDF, with the page's print stylesheet.
+    p = page(context, "he")
+    p.emulate_media(media="print")
+    try:
+        pdf = p.pdf(format="A4", print_background=True)
+    finally:
+        p.emulate_media(media="screen")
+    pages = len(re.findall(rb"/Type\s*/Page[^s]", pdf))
+    assert pages == 1, f"The poster prints on {pages} A4 pages"
+
+
 @then("the QR code on the poster holds the address of the report page")
 def step_poster_qr(context):
     """The page's code must be the QR code of the report's address. The suite

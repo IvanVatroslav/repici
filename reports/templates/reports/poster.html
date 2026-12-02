@@ -14,12 +14,13 @@
     <button type="button" class="button button-primary" onclick="window.print()">{% translate "Print" %}</button>
     <p class="help">{% translate "One A4 page. Put it up where the animal was last seen: entrances, shops, tram stops, the vet." %}</p>
   </div>
+  <main>
   <article class="poster poster-{{ report.report_type }}">
     <p class="poster-kind">{{ report.report_type_label }}</p>
     {% if report.cover %}<img class="poster-photo" src="{{ report.cover.url }}" alt="{% translate 'Photo of the animal' %}">{% endif %}
     <h1 class="poster-name">{% if report.name %}{{ report.name }}{% else %}{{ report.species_label }}{% endif %}</h1>
     <p class="poster-facts">{% if report.name %}{{ report.species_label }}{% endif %}{% if report.colour_labels %}{% if report.name %} · {% endif %}{{ report.colour_labels|join:", " }}{% endif %}</p>
-    <p class="poster-where">{% if report.report_type == "lost" %}{% translate "Last seen" %}{% else %}{% translate "Found" %}{% endif %}: {{ report.event_at|date:"j. n. Y." }}{% if report.area_name %}, {{ report.area_name }}{% endif %}</p>
+    <p class="poster-where">{{ report.event_label }}: {{ report.event_at|date:"j. n. Y." }}{% if report.area_name %}, {{ report.area_name }}{% endif %}</p>
     {% if report.description %}<p class="poster-description">{{ report.description|truncatechars:240 }}</p>{% endif %}
     <div class="poster-contact">
       <div class="poster-qr" role="img" aria-label="{% translate 'QR code that opens the report page' %}">{{ qr_svg }}</div>
@@ -32,5 +33,6 @@
     {% if report.report_type == "lost" %}<p class="poster-tip">{% translate "Please do not chase the animal. Note the exact place and write right away." %}</p>{% endif %}
     <p class="poster-site">{{ SITE_NAME }}</p>
   </article>
+  </main>
 </body>
 </html>

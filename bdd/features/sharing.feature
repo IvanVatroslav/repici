@@ -22,6 +22,8 @@ Feature: Posters and sharing
     And the poster shows the report's photo
     And the poster prints the address of the report page
     And the QR code on the poster holds the address of the report page
+    And the poster is the main content of its page
+    And the poster prints on one A4 page
 
   Scenario: A found report has a poster that asks for the owner
     Given Ivo has posted a found dog report
