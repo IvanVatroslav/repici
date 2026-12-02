@@ -56,6 +56,11 @@ def before_scenario(context, scenario):
     context.report = None
     context.last_email = None
     context.conversations = {}
+    if "matching" in scenario.effective_tags and cfg.models_missing:
+        raise AssertionError(
+            "The matching model files are not downloaded, so photo matching is off in the "
+            "app under test. Run `make models` and then the suite again."
+        )
 
 
 def _safe(text: str) -> str:

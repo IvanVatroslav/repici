@@ -1,4 +1,4 @@
-"""Test photos, generated on the fly (no binary fixtures in the repository).
+"""Test photos, generated on the fly, plus four real cat photos.
 
 A photo's file name says what it is:
 
@@ -7,11 +7,17 @@ A photo's file name says what it is:
 * ``tiny-...``: 300 x 200, below the app's minimum side;
 * ``...-gps-<place>.jpg``: a JPEG with the place's coordinates in its EXIF;
 * ``....heic``: a real HEIC (as an iPhone takes them), encoded by pillow-heif;
-* ``not-a-photo...``: a text file with an image extension.
+* ``not-a-photo...``: a text file with an image extension;
+* the names in ``cc0/`` (``myshinka-1.jpg`` to ``myshinka-3.jpg``, one cat
+  photographed in 2014 and 2015, and ``tuffy-1.jpg``, another cat): real
+  photos their photographers released into the public domain (CC0), for the
+  look-alike scenarios, because the real matching model cannot tell drawn
+  animals apart. Sources: THIRD_PARTY_NOTICES.md.
 """
 
 import hashlib
 import io
+import shutil
 from fractions import Fraction
 from pathlib import Path
 
@@ -37,6 +43,7 @@ COLOURS = {
     "teal": (20, 140, 140),
 }
 GPS_IFD = 0x8825
+CC0_DIR = Path(__file__).resolve().parent / "cc0"
 
 
 def colour_of(name: str) -> tuple[int, int, int]:
@@ -87,6 +94,10 @@ def make(name: str, directory: Path) -> Path:
     """Create the photo described by ``name`` in ``directory`` and return its path."""
     path = directory / name
     if path.exists():
+        return path
+    real = CC0_DIR / name
+    if real.is_file():
+        shutil.copyfile(real, path)
         return path
     lowered = name.lower()
     if lowered.startswith("not-a-photo"):

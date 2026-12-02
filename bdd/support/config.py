@@ -21,6 +21,7 @@ class Config:
     headed: bool
     slow_mo: float
     timeout_ms: int
+    models_missing: bool
 
 
 def load() -> Config:
@@ -51,4 +52,5 @@ def load() -> Config:
         headed=os.environ.get("BDD_HEADED") == "1",
         slow_mo=float(os.environ.get("BDD_SLOWMO", "0") or 0),
         timeout_ms=int(os.environ.get("BDD_TIMEOUT_MS", "10000")),
+        models_missing=os.environ.get("BDD_MODELS_MISSING") == "1",
     )

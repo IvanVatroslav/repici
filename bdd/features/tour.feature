@@ -57,6 +57,18 @@ Feature: Screenshot tour
     And the moderator opens the list of reports in the administration
     Then the tour saves the moderator's page as "14-admin-reports"
 
+  @matching
+  Scenario: Taking the screenshot of the look-alikes
+    # Real photos and the real model (matching.feature); the owner's manage
+    # page with two look-alikes found for her lost cat.
+    Given Marko has posted a found cat report with the photo "myshinka-2.jpg"
+    And Ivo has posted a spotted cat report with the photo "myshinka-3.jpg"
+    And Ana has posted a lost cat report named "Myšinka" with the photo "myshinka-1.jpg"
+    When Ana opens the look-alikes on the manage page of her report
+    Then she sees the reports of Marko and Ivo among the look-alikes
+    When Ana scrolls to the look-alikes
+    Then the tour saves Ana's page as "09b-manage-lookalikes"
+
   Scenario: Saving the share images
     # The images themselves, as served: a short name, a long name with
     # Croatian letters and a long area, and a found report without a name.

@@ -3,35 +3,14 @@
 from behave import given, then, when
 from playwright.sync_api import expect
 from support import alerts, photos, reminders, ui, web
+from support import leaks as leak_check
 from support.geo import distance_m, public_point
 from support.places import PLACES
 from support.scenario import person, remember_report, report, visitor
 
 
-def _private_strings(context) -> dict[str, str]:
-    d = context.private
-    digits = "".join(c for c in d["phone"] if c.isdigit())
-    lat, lng = d["exact"]
-    return {
-        "email": d["email"],
-        "email name": d["email"].split("@")[0],
-        "phone as typed": d["phone"],
-        "phone digits": digits,
-        "phone without area code": digits[3:],
-        "phone end": d["phone"].split(" ", 1)[1],
-        "phone international": "385" + digits[1:],
-        "microchip": d["microchip"],
-        "secret mark": d["secret mark"],
-        "part of the secret mark": "u obliku srca",
-        "exact latitude": f"{lat:.6f}",
-        "exact longitude": f"{lng:.6f}",
-        "exact latitude, 5 decimals": f"{lat:.6f}"[:-1],
-        "exact longitude, 5 decimals": f"{lng:.6f}"[:-1],
-    }
-
-
 def _leaks(context, text: str) -> list[str]:
-    return [name for name, value in _private_strings(context).items() if value in text]
+    return leak_check.leaks(context.private, text)
 
 
 @given("Ana has posted a lost cat report with these private details:")

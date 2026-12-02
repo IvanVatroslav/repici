@@ -81,6 +81,8 @@ def when_text(when: str) -> tuple[str, str]:
         moment = now - timedelta(hours=1)
     elif when == "tomorrow":
         moment = (now + timedelta(days=1)).replace(hour=10, minute=0)
+    elif re.fullmatch(r"\d+ days ago", when):
+        moment = (now - timedelta(days=int(when.split()[0]))).replace(hour=9, minute=0)
     else:
         raise ValueError(f"Unknown time {when!r}")
     return moment.strftime("%Y-%m-%d"), moment.strftime("%H:%M")

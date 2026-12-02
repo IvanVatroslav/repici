@@ -15,7 +15,9 @@ environment, runs behave against it and tears everything down again:
 5. a second gunicorn on the same database whose reports expire after about
    26 seconds (REPORT_EXPIRY_DAYS=0.0003) and whose lost reports queue their
    reminder emails 10, 18, 19 and 20 seconds after posting instead of days
-   (NUDGE_DELAYS_SECONDS), for the @short_expiry scenarios;
+   (NUDGE_DELAYS_SECONDS), for the @short_expiry scenarios. Owners do not
+   see look-alikes there (MATCHES_VISIBLE_TO_OWNERS=0, the production
+   default), which the @matching scenarios use to check the switch;
 6. behave, with the addresses of all of the above in its environment.
 
 The exit code is behave's. Logs of every process are in bdd/artifacts/logs/.
@@ -78,6 +80,10 @@ APP_SETTINGS = {
     # a counter that relied on it would visibly vanish (limits.feature).
     "CACHE_DEFAULT_TIMEOUT": "2",
     "LOG_LEVEL": "WARNING",
+    # The real models (`make models`); without them matching is off and the
+    # @matching scenarios fail, saying so (see models_present below).
+    "MATCHING_EMBEDDER": "onnx",
+    "MATCHES_VISIBLE_TO_OWNERS": "1",
 }
 SHORT_EXPIRY_DAYS = "0.0003"  # about 26 seconds
 # Reminders on the short-expiry instance: all four before the report expires,
@@ -145,6 +151,22 @@ def create_database(bdd_url: str, maintenance_url: str) -> None:
         conn.execute("CREATE EXTENSION IF NOT EXISTS postgis")
         conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
     log(f"created database {name} with postgis and vector")
+
+
+def models_present(env: dict) -> bool:
+    """Whether the matching model files are downloaded (`make models`)."""
+    result = subprocess.run(
+        [PYTHON, "manage.py", "download_models", "--check"],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        log("WARNING: " + (result.stderr.strip().splitlines() or ["model files missing"])[-1])
+        log("matching is switched off; the @matching scenarios will fail until `make models`")
+    return result.returncode == 0
 
 
 def manage(env: dict, *args: str) -> None:
@@ -252,6 +274,10 @@ def local(args: list[str]) -> int:
         }
     )
 
+    have_models = models_present(app_env)
+    if not have_models:
+        app_env["MATCHING_EMBEDDER"] = "off"
+
     log("migrate, createcachetable, collectstatic, admin user")
     manage(app_env, "migrate", "--noinput")
     manage(app_env, "createcachetable")
@@ -291,6 +317,7 @@ def local(args: list[str]) -> int:
             **app_env,
             "REPORT_EXPIRY_DAYS": SHORT_EXPIRY_DAYS,
             "NUDGE_DELAYS_SECONDS": SHORT_NUDGE_DELAYS,
+            "MATCHES_VISIBLE_TO_OWNERS": "0",
             "SITE_URL": short_url,
         }
         procs.append(
@@ -320,6 +347,7 @@ def local(args: list[str]) -> int:
             "BDD_MANAGE": shlex.join([PYTHON, str(ROOT / "manage.py")]),
             "BDD_ADMIN_USER": ADMIN_USER,
             "BDD_ADMIN_PASSWORD": ADMIN_PASSWORD,
+            "BDD_MODELS_MISSING": "" if have_models else "1",
         }
         for key in ("BDD_BROWSER_CHANNEL", "BDD_HEADED", "BDD_SLOWMO"):
             if key in os.environ:
