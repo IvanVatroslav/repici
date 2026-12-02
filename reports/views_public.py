@@ -8,6 +8,7 @@ messaging.services.accepts_messages(), which returns a plain bool.
 
 import segno
 from django.conf import settings
+from django.core.cache import caches
 from django.core.paginator import Paginator
 from django.http import Http404, HttpResponse, HttpResponseNotModified, JsonResponse
 from django.shortcuts import redirect, render
@@ -101,7 +102,14 @@ def share_image(request, public_id: str):
     if etag in [t.strip() for t in request.headers.get("If-None-Match", "").split(",")]:
         response = HttpResponseNotModified()
     else:
-        response = HttpResponse(share_card.render(public), content_type="image/jpeg")
+        # Drawing takes a noticeable share of a CPU, so a burst of requests
+        # for one image (a shared link going round) draws it once per process.
+        images = caches["share_images"]
+        image = images.get(etag)
+        if image is None:
+            image = share_card.render(public)
+            images.set(etag, image)
+        response = HttpResponse(image, content_type="image/jpeg")
     response["ETag"] = etag
     response["Cache-Control"] = f"public, max-age={SHARE_IMAGE_MAX_AGE}"
     return response
