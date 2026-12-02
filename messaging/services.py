@@ -161,6 +161,32 @@ class StartResult:
     created: bool
 
 
+def _check_start_allowance(ip: str, key: str) -> None:
+    """Refuse when this connection or address has used up today's contact-form starts.
+
+    Every answer of the contact form that is not a message from the sender's
+    own browser goes through these limits in the same way (a first message,
+    a fresh link, writing to your own report), so a refusal never reveals
+    whether an address posted a report or has written about it.
+    """
+    day = settings.CONTACT_START_WINDOW
+    if ratelimit.is_limited(
+        "contact-ip", ip, settings.CONTACT_START_IP_LIMIT, day
+    ) or ratelimit.is_limited("contact-email", key, settings.CONTACT_START_EMAIL_LIMIT, day):
+        raise RateLimited
+
+
+def _record_start(ip: str, key: str) -> None:
+    day = settings.CONTACT_START_WINDOW
+    ratelimit.record("contact-ip", ip, day)
+    ratelimit.record("contact-email", key, day)
+
+
+def _spend_start_allowance(ip: str, key: str) -> None:
+    _check_start_allowance(ip, key)
+    _record_start(ip, key)
+
+
 def start_or_continue(
     report: Report,
     *,
@@ -187,23 +213,18 @@ def start_or_continue(
     contact = PosterContact.objects.get(report_id=report.pk)
     if email_hash(contact.email) == key:
         # Writing to your own report. Do nothing, and look the same as a
-        # success so the form cannot be used to test who posted a report.
+        # first message (limits included) so the form cannot be used to test
+        # who posted a report.
+        _spend_start_allowance(ip, key)
         return StartResult(None, False)
 
     created = False
-    resend = False
     with transaction.atomic():
         conversation = (
             Conversation.objects.select_for_update().filter(report=report, sender_key=key).first()
         )
         if conversation is None:
-            day = settings.CONTACT_START_WINDOW
-            if ratelimit.is_limited(
-                "contact-ip", ip, settings.CONTACT_START_IP_LIMIT, day
-            ) or ratelimit.is_limited(
-                "contact-email", key, settings.CONTACT_START_EMAIL_LIMIT, day
-            ):
-                raise RateLimited
+            _check_start_allowance(ip, key)
             try:
                 with transaction.atomic():
                     conversation = Conversation.objects.create(report=report, sender_key=key)
@@ -228,8 +249,7 @@ def start_or_continue(
                     language=(language or settings.LANGUAGE_CODE)[:8],
                     consent_at=timezone.now(),
                 )
-                ratelimit.record("contact-ip", ip, day)
-                ratelimit.record("contact-email", key, day)
+                _record_start(ip, key)
         sender = conversation.participants.get(role=Role.SENDER)
         known = created or sender.public_id in remembered
         if known:
@@ -240,16 +260,12 @@ def start_or_continue(
         else:
             # Same address, unknown browser: this may be the sender on another
             # device, or someone else who knows the address. Store nothing.
-            day = settings.CONTACT_START_WINDOW
-            if not ratelimit.is_limited(
-                "contact-email", key, settings.CONTACT_START_EMAIL_LIMIT, day
-            ):
-                ratelimit.record("contact-email", key, day)
-                resend = True
+            # The same limits as for a first message, so the answer never
+            # tells whether this address has written about the report.
+            _spend_start_allowance(ip, key)
 
     if not known:
-        if resend:
-            enqueue("messaging.resend_sender_link", participant_id=sender.pk)
+        enqueue("messaging.resend_sender_link", participant_id=sender.pk)
         return StartResult(None, False)
     if created:
         # The first email a sender gets: the link to the thread.

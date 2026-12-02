@@ -61,6 +61,18 @@ def step_impostor_writes(context, message, who):
     assert message not in ui.visible_text(p)
 
 
+@when('someone else tries to write "{message:Q}" to the poster with {who:Person}\'s address')
+def step_impostor_tries(context, message, who):
+    """Like the step above, without expecting any outcome; "he" is then the stranger."""
+    owner = person(context, who)
+    p = person(context, "a stranger").page
+    p.goto(report(context).url)
+    p.get_by_label("Tvoja poruka").fill(message)
+    p.get_by_label("Tvoja e-mail adresa").fill(owner.email)
+    p.get_by_label("Slažem se da se moja poruka i adresa e-pošte spremaju").check()
+    ui.click_and_wait(p, p.get_by_role("button", name="Pošalji poruku"))
+
+
 @when('{who:Person} tries to write "{message:Q}" to the poster')
 def step_try_write(context, who, message):
     _fill_contact_form(context, who, message)
