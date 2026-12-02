@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: repici\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 12:27+0100\n"
+"POT-Creation-Date: 2026-12-02 12:40+0100\n"
 "PO-Revision-Date: 2026-11-30 20:51+0100\n"
 "Last-Translator: Repići maintainers\n"
 "Language-Team: Croatian\n"
@@ -1190,6 +1190,12 @@ msgstr ""
 "Vrati se na mjesto gdje je pas zadnji put viđen, u isto doba dana, i ostavi "
 "ondje nešto što miriše na dom."
 
+msgid "Last seen"
+msgstr "Zadnji put viđen"
+
+msgid "Seen"
+msgstr "Viđen"
+
 #, python-format
 msgid "Photo: %(t)s – %(s)s"
 msgstr "Fotografija: %(t)s – %(s)s"
@@ -1411,12 +1417,6 @@ msgstr "Nikad nikome ne plaćaj da ti vrati životinju."
 msgid "Write a message"
 msgstr "Napiši poruku"
 
-msgid "Last seen"
-msgstr "Zadnji put viđen"
-
-msgid "Seen"
-msgstr "Viđen"
-
 msgid "Approximate place"
 msgstr "Približno mjesto"
 
@@ -1442,6 +1442,9 @@ msgstr "Pomozi proširiti vijest"
 
 msgid "The more neighbours see this, the better the chances."
 msgstr "Što više susjeda ovo vidi, to su veće šanse."
+
+msgid "Download an image for posting"
+msgstr "Preuzmi sliku za objavu"
 
 msgid "Share on WhatsApp"
 msgstr "Podijeli na WhatsAppu"

@@ -57,6 +57,18 @@ Feature: Screenshot tour
     And the moderator opens the list of reports in the administration
     Then the tour saves the moderator's page as "14-admin-reports"
 
+  Scenario: Saving the share images
+    # The images themselves, as served: a short name, a long name with
+    # Croatian letters and a long area, and a found report without a name.
+    Given these reports were posted:
+      | poster | kind  | animal | place      | name                                                                         | area                                                                                   |
+      | Luka   | lost  | cat    | Maksimir   | Čupko Ćiro Đurđević od Šalate, Ksaverske ceste i Mlinova sa žutom ogrlicom | Gornji grad, Medveščak, kod Ilice i Frankopanske ulice, uz Zrinjevac i Strossmayerov trg |
+      | Ivo    | found | dog    | Jarun      |                                                                              | Jarun, kod jezera, uz biciklističku stazu prema Savi i Rukometnom centru u Novom Zagrebu |
+      | Ana    | lost  | cat    | Trešnjevka | Mrkva                                                                        |                                                                                        |
+    Then the tour saves the share image of "Mrkva" as "05d-share-image"
+    And the tour saves the share image of "Čupko Ćiro Đurđević od Šalate, Ksaverske ceste i Mlinova sa žutom ogrlicom" as "05e-share-image-long-name"
+    And the tour saves the share image of "Jarun, kod jezera, uz biciklističku stazu prema Savi i Rukometnom centru u Novom Zagrebu" as "05f-share-image-found"
+
   @short_expiry
   Scenario: Taking the screenshot of a reminder link's page
     # On the instance whose reminders come seconds after posting (bdd/run.py).

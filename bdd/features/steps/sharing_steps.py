@@ -4,16 +4,24 @@ import re
 from urllib.parse import parse_qs, urlparse
 
 import segno
-from behave import then
+from behave import then, when
 from playwright.sync_api import expect
-from support import web
-from support.scenario import page, report
+from support import photos, web
+from support.scenario import page, report, share_image_url
 
-META = re.compile(r'<meta\s+property="og:(\w+)"\s+content="([^"]*)"')
+META = re.compile(r'<meta\s+property="og:([\w:]+)"\s+content="([^"]*)"')
+SHARE_IMAGE_SIZE = (1080, 1350)
 
 
 def _poster_url(context) -> str:
     return f"{report(context).url}plakat/"
+
+
+def _assert_share_image(data: bytes, where: str) -> None:
+    info = photos.describe(data)
+    assert info["format"] == "JPEG" and info["size"] == SHARE_IMAGE_SIZE, (
+        f"{where} is not a 1080x1350 JPEG: {info['format']} {info['size']}"
+    )
 
 
 @then("the poster shows the report's photo")
@@ -91,11 +99,74 @@ def step_preview_url(context):
     assert _preview(context).get("url") == report(context).url
 
 
-@then("the share preview's photo can be downloaded")
-def step_preview_photo(context):
-    image = _preview(context).get("image", "")
-    assert image.startswith("http"), f"The preview photo needs a full address, got {image!r}"
+@then("the share preview's picture is the report's share image, 1080 by 1350 pixels")
+def step_preview_image(context):
+    preview = _preview(context)
+    image = preview.get("image", "")
+    assert image == share_image_url(context), f"The preview picture is {image!r}"
+    assert (preview.get("image:width"), preview.get("image:height")) == ("1080", "1350"), preview
     response = web.get(image)
-    assert response.status == 200 and response.content_type.startswith("image/"), (
+    assert response.status == 200 and response.content_type == "image/jpeg", (
         f"{image} answered {response.status} {response.content_type}"
     )
+    _assert_share_image(response.body, image)
+
+
+# --- The share image ----------------------------------------------------------------
+
+
+@when("a visitor downloads the report's share image")
+def step_download_share_image(context):
+    url = share_image_url(context)
+    response = web.get(url)
+    assert response.status == 200, f"{url} answered {response.status}"
+    assert response.content_type == "image/jpeg", response.content_type
+    context.share_image = response
+
+
+@then("it is a picture of 1080 by 1350 pixels")
+def step_share_image_size(context):
+    _assert_share_image(context.share_image.body, "The share image")
+
+
+@then("asking for it again with its ETag answers that nothing changed")
+def step_share_image_etag(context):
+    etag = context.share_image.headers.get("etag", "")
+    assert etag, f"No ETag: {context.share_image.headers}"
+    again = web.get(share_image_url(context), headers={"If-None-Match": etag})
+    assert again.status == 304, f"Expected 304 Not Modified, got {again.status}"
+
+
+@then("the share image carries no EXIF data or GPS coordinates")
+def step_share_image_no_exif(context):
+    info = photos.describe(context.share_image.body)
+    assert info["exif_tags"] == 0 and not info["gps"] and not info["has_exif_block"], (
+        f"The share image carries metadata: {info}"
+    )
+
+
+@then('the "{label:Q}" link gives {who:Person} the share image')
+def step_share_image_link(context, label, who):
+    """The link is a download link to the share image. (The suite's browsers
+    do not save downloads, so the file is fetched from the link's address.)"""
+    p = page(context, who)
+    link = p.get_by_role("link", name=label)
+    assert link.get_attribute("download") is not None, "The link is not a download link"
+    url = link.evaluate("a => a.href")
+    assert url == share_image_url(context), f"The link leads to {url}"
+    response = web.get(url)
+    assert response.status == 200, f"{url} answered {response.status}"
+    _assert_share_image(response.body, "The downloaded image")
+
+
+@then("the report's share image is still served")
+def step_share_image_served(context):
+    response = web.get(share_image_url(context))
+    assert response.status == 200, f"Expected the share image, got {response.status}"
+    _assert_share_image(response.body, "The share image")
+
+
+@then("the report's share image is no longer served")
+def step_share_image_gone(context):
+    response = web.get(share_image_url(context))
+    assert response.status == 404, f"Expected 404 for the share image, got {response.status}"

@@ -5,7 +5,7 @@ anonymous visitors."""
 import json
 import urllib.error
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -13,6 +13,8 @@ class Response:
     status: int
     content_type: str
     body: bytes
+    # Header names in lower case.
+    headers: dict[str, str] = field(default_factory=dict)
 
     @property
     def text(self) -> str:
@@ -22,10 +24,18 @@ class Response:
         return json.loads(self.body)
 
 
-def get(url: str) -> Response:
-    req = urllib.request.Request(url, headers={"Accept-Language": "hr"})
+def _headers(message) -> dict[str, str]:
+    return {name.lower(): value for name, value in message.items()}
+
+
+def get(url: str, headers: dict[str, str] | None = None) -> Response:
+    req = urllib.request.Request(url, headers={"Accept-Language": "hr", **(headers or {})})
     try:
         with urllib.request.urlopen(req, timeout=15) as r:
-            return Response(r.status, r.headers.get("Content-Type", ""), r.read())
+            return Response(
+                r.status, r.headers.get("Content-Type", ""), r.read(), _headers(r.headers)
+            )
     except urllib.error.HTTPError as exc:
-        return Response(exc.code, exc.headers.get("Content-Type", ""), exc.read())
+        return Response(
+            exc.code, exc.headers.get("Content-Type", ""), exc.read(), _headers(exc.headers)
+        )

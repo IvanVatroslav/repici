@@ -34,6 +34,16 @@ under the SIL Open Font License 1.1. Taken from the Fontsource npm package
 `@fontsource-variable/lexend` 5.3.0, latin and latin-ext subsets, unmodified.
 Full text: `static/fonts/OFL-lexend.txt`.
 
+### Font for the share image (`reports/fonts/`)
+
+Lexend (Copyright 2019 The Lexend Project Authors), variable weight axis,
+under the SIL Open Font License 1.1, for drawing the share image with Pillow
+(which cannot read woff2). `Lexend-wght.ttf` is `ofl/lexend/Lexend[wght].ttf`
+from the google/fonts GitHub repository (last changed there in commit
+beda156f5a2abc96ec52442f60bb1ab4d122e38d), unmodified, renamed only. Full
+text, as shipped with it: `reports/fonts/OFL-lexend.txt`. It is not served to
+browsers.
+
 ## Python dependencies (installed, not bundled)
 
 Django (BSD-3-Clause), psycopg (LGPL-3.0), pgvector-python (MIT),

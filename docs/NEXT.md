@@ -7,7 +7,7 @@ field, extend the privacy scenarios so the new output is checked too: no
 public or participant page, GeoJSON or email may contain the other side's
 email, phone or the secret mark.
 
-## 1. Poster and share image (partly built)
+## 1. Poster and share image (built, poster not printed yet)
 
 Built on 2 December 2026 (`bdd/features/sharing.feature`): the printable A4
 poster at `/oglas/<id>/plakat/` for active lost and found reports (HTML with
@@ -16,9 +16,36 @@ tags on the report page, WhatsApp and Facebook links with prewritten Croatian
 text. The poster has only been seen as a phone-size screenshot: nobody has
 printed it or scanned its code with a phone yet.
 
+Also built on 2 December 2026: the 1080x1350 share image at
+`/oglas/<id>/slika.jpg` (`reports/share_card.py`), drawn with Pillow on
+request from the `PublicReport` only: the cover photo cropped to fill the top
+(never stretched), the type as a coloured word (plus the status once the
+report is resolved or expired), the name or species, species and area, the
+date, and the site name with the short report address on a butter panel.
+Lexend comes from a TTF in `reports/fonts/` (Pillow cannot read woff2). It is
+the report page's `og:image` (with width and height) and is offered as
+"Preuzmi sliku za objavu" in "Pomozi proširiti vijest" on active reports.
+Served with an ETag over everything drawn on it and `max-age=600`; nothing
+is stored. Hidden and deleted reports answer 404.
+
+Not verified: the image has been looked at only as files from the tour and a
+local render, never posted to Facebook, Instagram or WhatsApp. Facebook and
+WhatsApp crop portrait preview pictures, so link previews may show only the
+middle of it. A report without a photo gets a text-only image, but the forms
+never allow such a report, so that case has only been rendered locally, not
+through the suite. Text-based privacy checks cannot read pixels: the image's
+privacy rests on `share_card.py` reading only `PublicReport`.
+
+Open questions for the owner:
+
+- The image stays available while the report page is public (also resolved
+  and expired, saying so), so earlier shares keep a picture; only active
+  reports offer the download link.
+- Should the preview use a landscape (1.91:1) image instead, keeping the
+  1080x1350 one for downloads?
+
 Still to do:
 
-- 1080x1350 share image for social posts.
 - Print the poster on paper and adjust the layout if it does not fill one A4
   page well.
 

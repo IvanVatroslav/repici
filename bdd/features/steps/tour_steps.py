@@ -4,21 +4,27 @@ import shutil
 
 from behave import then, when
 from playwright.sync_api import expect
-from support import alerts, ui
+from support import alerts, ui, web
 from support.config import ARTIFACTS
 from support.places import PLACES
-from support.scenario import page, visitor
+from support.scenario import page, share_image_url, visitor
 
 TOUR = ARTIFACTS / "tour"
 
 
-def _save(p, name: str) -> None:
-    if not getattr(_save, "cleared", False):
+def _tour_dir():
+    """The tour folder, emptied once per run."""
+    if not getattr(_tour_dir, "cleared", False):
         shutil.rmtree(TOUR, ignore_errors=True)
-        _save.cleared = True
+        _tour_dir.cleared = True
     TOUR.mkdir(parents=True, exist_ok=True)
+    return TOUR
+
+
+def _save(p, name: str) -> None:
+    folder = _tour_dir()
     p.wait_for_load_state("networkidle")
-    p.screenshot(path=str(TOUR / f"{name}.png"), full_page=True)
+    p.screenshot(path=str(folder / f"{name}.png"), full_page=True)
 
 
 # The home, report, list, contact and privacy pages are opened with the
@@ -49,6 +55,15 @@ def step_visitor_alerts(context, place, label):
 @when("the moderator opens the list of reports in the administration")
 def step_admin_reports(context):
     page(context, "the moderator").goto(context.base_url + "/admin/reports/report/")
+
+
+@then('the tour saves the share image of "{label:Q}" as "{name:Q}"')
+def step_save_share_image(context, label, name):
+    """The generated image itself, as served, for a person to look at."""
+    url = share_image_url(context, label)
+    response = web.get(url)
+    assert response.status == 200, f"{url} answered {response.status}"
+    (_tour_dir() / f"{name}.jpg").write_bytes(response.body)
 
 
 @then('the tour saves "{name:Q}"')

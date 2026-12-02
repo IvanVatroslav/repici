@@ -47,6 +47,14 @@ Feature: Privacy on public pages
     When a visitor downloads the report's photo and its thumbnail
     Then neither file contains EXIF data or GPS coordinates
 
+  Scenario: The share image carries no hidden data
+    # The share image is a picture, so the text checks above cannot read what
+    # is drawn on it: this checks only that the file has no metadata. What is
+    # drawn comes only from the public report (reports/share_card.py reads a
+    # PublicReport), and its address is checked in the report page's source.
+    When a visitor downloads the report's share image
+    Then the share image carries no EXIF data or GPS coordinates
+
   Scenario: Private details stay private after the owner edits the report
     When Ana opens the manage page of her report
     And she follows "Uredi podatke"

@@ -11,6 +11,7 @@ Feature: Moderation
     And he hides the report "Mrkva"
     Then he is told "Sakriveno oglasa: 1."
     And the report's public page no longer exists
+    And the report's share image is no longer served
     And the report is in no list, not even the one with resolved and expired reports
     And the report is not in the map data
     And Ana's manage page says "Moderator je sakrio ovaj oglas. Drugima nije vidljiv. I dalje ga možeš obrisati."

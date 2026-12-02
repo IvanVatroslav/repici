@@ -106,10 +106,14 @@ a finder who lost the first email and the cookie gets back in
 
 Added on 2 December 2026, also not yet reviewed: a printable poster with a QR
 code and sharing links on the report page (`bdd/features/sharing.feature`).
-Never printed on paper, the code never scanned with a real phone.
+Never printed on paper, the code never scanned with a real phone. Then the
+1080x1350 share image `/oglas/<id>/slika.jpg` (`reports/share_card.py`,
+Pillow, drawn from `PublicReport` only, Lexend TTF in `reports/fonts/`): the
+report page's `og:image` and a download link on active reports. Seen only as
+files saved by `make bdd-tour`, never posted to a social network.
 
-On 2 December 2026 `make lint`, `make check`, `make bdd` (110 scenarios) and
-`make bdd-tour` passed on native Windows with both changes.
+On 2 December 2026 `make lint`, `make check`, `make bdd` (142 scenarios) and
+`make bdd-tour` passed on native Windows with the share image.
 
 What comes next is in `docs/NEXT.md`.
 
@@ -119,7 +123,8 @@ What comes next is in `docs/NEXT.md`.
 mock-ups; it replaced a rejected lamp-post-notice look). A calm neighbour,
 not an alarm: warm white paper, lots of space, one butter-yellow panel per
 page that says "start here" or "what to do next", deep plum ink and pill
-buttons, Lexend for everything (SIL OFL, self-hosted in `static/fonts/`). The
+buttons, Lexend for everything (SIL OFL, self-hosted in `static/fonts/`; the
+share image uses the same font as a TTF in `reports/fonts/`). The
 animal's photo and name are the biggest things on a report; the type
 ("Nestao", "Pronađen", "Viđen") is a coloured word, never a tag on the photo.
 The contact form sits on a plum ground of its own. The owner ruled out

@@ -46,6 +46,9 @@ class PublicPhoto:
     thumb_url: str
     width: int
     height: int
+    # The storage name, the same path the URL already shows. Server code opens
+    # the file through the storage API with it (the share image).
+    name: str = ""
 
 
 @dataclass(frozen=True)
@@ -138,6 +141,7 @@ def to_public(report: Report) -> PublicReport:
             thumb_url=p.thumbnail.url,
             width=p.width,
             height=p.height,
+            name=p.image.name,
         )
         for p in report.photos.all()
     ]

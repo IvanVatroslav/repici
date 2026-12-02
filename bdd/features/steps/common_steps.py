@@ -60,6 +60,8 @@ def step_reports_table(context):
         fields = {"place": row["place"]}
         if "name" in row.headings and row["name"]:
             fields["name"] = row["name"]
+        if "area" in row.headings and row["area"]:
+            fields["area"] = row["area"]
         _post(context, row["poster"], row["kind"], row["animal"], **fields)
 
 

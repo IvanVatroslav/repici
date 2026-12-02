@@ -58,6 +58,7 @@ Feature: Owning a report without an account
     Then she is told "Oglas, njegove fotografije i tvoji kontakt podaci su obrisani."
     And the report's public page no longer exists
     And the report's photos are no longer served
+    And the report's share image is no longer served
     And the list of reports is empty
     And the private link from the email no longer opens the manage page
 

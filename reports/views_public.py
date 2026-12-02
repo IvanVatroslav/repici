@@ -9,23 +9,27 @@ messaging.services.accepts_messages(), which returns a plain bool.
 import segno
 from django.conf import settings
 from django.core.paginator import Paginator
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpResponse, HttpResponseNotModified, JsonResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_safe
 
 from adapters.maps import map_config
 from core.links import absolute
 from messaging.forms import ContactForm
 from messaging.services import accepts_messages
 
-from . import ownership
+from . import ownership, share_card
 from .forms import RADIUS_CHOICES, ReportFilterForm
 from .public import PublicReport, poster_url, public_queryset, to_public
 from .search_plan import shown_plan
 
 GEOJSON_LIMIT = 500
+# Link previews and shares fetch the image again after this; the ETag makes
+# that cheap when nothing changed.
+SHARE_IMAGE_MAX_AGE = 600
 
 
 @require_GET
@@ -50,7 +54,9 @@ def detail(request, public_id: str):
             "report": public,
             "share_url": share_url,
             "share_text": _share_text(public),
-            "share_image": absolute(public.cover.url) if public.cover else "",
+            "share_image": absolute(reverse("reports:share_image", args=[public_id])),
+            "share_image_width": share_card.WIDTH,
+            "share_image_height": share_card.HEIGHT,
             "can_poster": bool(poster),
             "is_owner": is_owner,
             # The owner of an active lost cat or dog report sees the search plan.
@@ -76,6 +82,29 @@ def _share_text(report: PublicReport) -> str:
     if report.area_name:
         text += f", {report.area_name}"
     return text + ". " + _("Have you seen this animal? Write through the site.")
+
+
+@require_safe
+def share_image(request, public_id: str):
+    """The 1080x1350 share image (reports/share_card.py), drawn on request.
+
+    Served for every publicly visible report, like its page, so link previews
+    of a resolved or expired report keep a picture; the image then names the
+    status. Hidden and deleted reports answer 404. The ETag changes whenever
+    anything drawn on the image changes.
+    """
+    report = public_queryset().filter(public_id=public_id).first()
+    if report is None:
+        raise Http404
+    public = to_public(report)
+    etag = share_card.etag(public)
+    if etag in [t.strip() for t in request.headers.get("If-None-Match", "").split(",")]:
+        response = HttpResponseNotModified()
+    else:
+        response = HttpResponse(share_card.render(public), content_type="image/jpeg")
+    response["ETag"] = etag
+    response["Cache-Control"] = f"public, max-age={SHARE_IMAGE_MAX_AGE}"
+    return response
 
 
 @require_GET

@@ -40,5 +40,10 @@ def report(context, label: str | None = None) -> Report:
     return context.reports[label]
 
 
+def share_image_url(context, label: str | None = None) -> str:
+    """The report's 1080x1350 share image."""
+    return f"{report(context, label).url}slika.jpg"
+
+
 def split_list(text: str) -> list[str]:
     return [item.strip() for item in text.replace(" and ", ",").split(",") if item.strip()]
