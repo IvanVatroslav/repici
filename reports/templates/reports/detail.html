@@ -22,6 +22,7 @@
   </div>
   {% endif %}
 
+  <div class="detail-main">
   <header class="detail-head">
     <h1>{% if report.name %}{{ report.name }}{% else %}{{ report.species_label }}{% endif %}</h1>
     <p class="badges">
@@ -98,6 +99,7 @@
     </label>
   </section>
   {% endif %}
+  </div>
 </article>
 {% endblock %}
 {% block after_content %}
