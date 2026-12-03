@@ -3,8 +3,11 @@
   <a class="card-link" href="{{ r.url }}">
     <div class="card-photo">
       {% if r.cover %}<img class="card-img" src="{{ r.cover.thumb_url }}" alt="{% blocktranslate with t=r.report_type_label s=r.species_label %}Photo: {{ t }} – {{ s }}{% endblocktranslate %}" loading="lazy">{% endif %}
+      <p class="card-chips"><span class="chip kind kind-{{ r.report_type }}">{{ r.report_type_label }}</span>{% if not r.is_active %} <span class="chip">{{ r.status_label }}</span>{% endif %}</p>
     </div>
-    <h3 class="card-title">{% if r.name %}{{ r.name }}{% else %}{{ r.species_label }}{% if r.area_name %} · {{ r.area_name }}{% endif %}{% endif %}</h3>
-    <p class="card-meta"><span class="kind kind-{{ r.report_type }}">{{ r.report_type_label }}</span>{% if r.name and r.area_name %} · {{ r.area_name }}{% endif %}{% if not r.is_active %} · {{ r.status_label }}{% endif %}<br><time datetime="{{ r.event_at|date:'c' }}">{{ r.event_at|date:"j. n. Y. H:i" }}</time></p>
+    <div class="card-body">
+      <h3 class="card-title">{% if r.name %}{{ r.name }}{% else %}{{ r.species_label }}{% if r.area_name %} · {{ r.area_name }}{% endif %}{% endif %}</h3>
+      <p class="card-meta">{% if r.name and r.area_name %}{{ r.area_name }}<br>{% endif %}<time datetime="{{ r.event_at|date:'c' }}">{{ r.event_at|date:"j. n. Y. H:i" }}</time></p>
+    </div>
   </a>
 </article>
