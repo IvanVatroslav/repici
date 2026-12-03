@@ -4,6 +4,33 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## New look after Petco Love Lost (3 December 2026): confirm or change
+
+You approved the direction from the home page and the report page. These
+were chosen for you while rolling it out to the rest:
+
+1. **Typeface: Figtree** (SIL OFL) in place of Lexend, on the site and in
+   the share image. Love Lost's own typeface is licensed and not used.
+2. **Home page photo: a tabby on grass**, "Gaspard the too big cat" by Elsa
+   Noblet, CC0 on Wikimedia Commons, mirrored so the cat sits on the right.
+   Replace `static/img/hero-cat-800.jpg` and `-1600.jpg` with your own photo
+   (a Zagreb cat would be better) whenever you have one.
+3. **Colours:** violet `#5b2aa5` for actions, indigo `#23135c` for
+   headings, lavender `#f3eefb` for tiles. Close to Love Lost's purple and
+   navy on purpose, not identical.
+4. **The home page buttons no longer carry a sentence each.** Only "Nestao
+   mi je ljubimac", "Pronašao/la sam životinju" and "Vidio/la sam
+   životinju" remain, as on Love Lost. The three sentences are still in the
+   translation file, unused.
+5. **WhatsApp and Facebook buttons use green and blue** like the networks'
+   own; the poster and image buttons are outlined.
+6. **Wide screens:** the report page shows photos beside the facts, and the
+   list shows filters beside the results. On a phone the filters still come
+   before the results, a whole screen of them; folding them away is not
+   done.
+7. **Not restyled:** the Django admin and the printed poster itself (black
+   on white for cheap printers; only its screen chrome changed).
+
 ## Photo matching (slice 5, 2 December 2026): confirm or change
 
 1. **Models: the ones the review named, no substitution.** RF-DETR Small
