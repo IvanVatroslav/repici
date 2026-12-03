@@ -220,7 +220,7 @@ are written on the site.
 - **Plan** (`reports/search_plan.py`): plain data (steps grouped by day) for
   lost cats and a shorter one for lost dogs, general advice only (no phone
   numbers, addresses, hours or statistics). Shown by
-  `reports/_search_plan.html` as the butter "what to do next" panel: on the
+  `reports/_search_plan.html` as the lavender "what to do next" tile: on the
   report page to the browser that owns an active lost report (it replaces
   the "this is your report" notice and keeps that link), and on the manage
   page.
