@@ -28,7 +28,7 @@
     if (!isFinite(metres)) return;
     if (!circle) {
       circle = L.circle(marker.getLatLng(), {
-        radius: metres, color: "#3b2550", weight: 2, fillColor: "#f2c14e", fillOpacity: 0.25, interactive: false
+        radius: metres, color: "#5b2aa5", weight: 2, fillColor: "#5b2aa5", fillOpacity: 0.15, interactive: false
       }).addTo(map);
     } else {
       circle.setLatLng(marker.getLatLng());
