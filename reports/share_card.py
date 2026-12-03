@@ -3,12 +3,12 @@
 A portrait picture for social posts and link previews: the cover photo
 (cropped to fill its box, never stretched), the report type as a coloured
 word, the animal's name or species, the area and date, and the site's name
-and the report's short address on a butter panel. It is drawn on request
+and the report's short address on a lavender panel. It is drawn on request
 from a ``PublicReport`` only, so it can show nothing that the public report
 page does not show. The photo is opened through Django's storage API, so it
 works the same with files on disk and on S3.
 
-Colours and type follow static/css/site.css ("butter and plum"). Lexend is
+Colours and type follow static/css/site.css. Figtree is
 the variable TTF from the google/fonts repository (reports/fonts/, see
 THIRD_PARTY_NOTICES.md); the web page uses the woff2 files in static/fonts/,
 which Pillow cannot read.
@@ -32,18 +32,19 @@ from .public import PublicReport
 
 WIDTH, HEIGHT = 1080, 1350
 # Bump when the drawing changes, so cached copies are replaced.
-LAYOUT_VERSION = "1"
+LAYOUT_VERSION = "2"
 
-FONT_PATH = Path(__file__).resolve().parent / "fonts" / "Lexend-wght.ttf"
+FONT_PATH = Path(__file__).resolve().parent / "fonts" / "Figtree-wght.ttf"
 
-PAPER = "#fffcf5"
-BUTTER = "#fbeec4"
-PLUM = "#3b2550"
-MUTED = "#65586d"
+PAPER = "#ffffff"
+TINT = "#f3eefb"
+HEAD = "#23135c"
+ACCENT = "#5b2aa5"
+MUTED = "#5c5a66"
 TYPE_COLOURS = {
-    ReportType.LOST: "#b3402a",
-    ReportType.FOUND: "#2b724c",
-    ReportType.SPOTTED: "#845900",
+    ReportType.LOST: "#b3321f",
+    ReportType.FOUND: "#1f6b45",
+    ReportType.SPOTTED: "#7a5200",
 }
 
 MARGIN = 56
@@ -146,7 +147,7 @@ def etag(report: PublicReport) -> str:
 def render(report: PublicReport) -> bytes:
     """The share image as JPEG bytes.
 
-    Laid out from the bottom up: the butter panel, then the text block above
+    Laid out from the bottom up: the lavender panel, then the text block above
     it, and the photo fills whatever height is left, so long names never run
     into the panel.
     """
@@ -159,7 +160,7 @@ def render(report: PublicReport) -> bytes:
     type_word = report.report_type_label.upper()
     title_sizes = range(96, 59, -4) if photo_wanted else range(150, 71, -6)
     title_font, title = _fit(
-        report.name or report.species_label, 600, title_sizes, INNER, 2 if photo_wanted else 3
+        report.name or report.species_label, 700, title_sizes, INNER, 2 if photo_wanted else 3
     )
     title_step = int(title_font.size * 1.12)
     detail_font = _font(38, 400)
@@ -167,7 +168,7 @@ def render(report: PublicReport) -> bytes:
     if report.area_name:
         details.append(report.area_name)
     when = dateformat.format(timezone.localtime(report.event_at), "j. n. Y.")
-    rows = [(_clip(" · ".join(details), detail_font, INNER), PLUM)] if details else []
+    rows = [(_clip(" · ".join(details), detail_font, INNER), HEAD)] if details else []
     rows.append((_clip(f"{report.event_label} {when}", detail_font, INNER), MUTED))
     block = TYPE_STEP + len(title) * title_step + 12 + len(rows) * DETAIL_STEP
     room_bottom = PANEL_TOP - GAP
@@ -181,7 +182,7 @@ def render(report: PublicReport) -> bytes:
         if photo is not None:
             mask = Image.new("L", size, 0)
             ImageDraw.Draw(mask).rounded_rectangle(
-                (0, 0, size[0] - 1, size[1] - 1), radius=30, fill=255
+                (0, 0, size[0] - 1, size[1] - 1), radius=16, fill=255
             )
             canvas.paste(photo, box[:2], mask)
             y = top
@@ -204,7 +205,7 @@ def render(report: PublicReport) -> bytes:
 
     # The animal's name, or its species when it has no name.
     for line in title:
-        draw.text((MARGIN, y), line, font=title_font, fill=PLUM)
+        draw.text((MARGIN, y), line, font=title_font, fill=HEAD)
         y += title_step
     y += 12
 
@@ -213,22 +214,22 @@ def render(report: PublicReport) -> bytes:
         draw.text((MARGIN, y), text, font=detail_font, fill=colour)
         y += DETAIL_STEP
 
-    # The butter panel: where to find the report.
+    # The lavender panel: where to find the report.
     draw.rounded_rectangle(
-        (MARGIN, PANEL_TOP, WIDTH - MARGIN, PANEL_TOP + PANEL_HEIGHT), radius=30, fill=BUTTER
+        (MARGIN, PANEL_TOP, WIDTH - MARGIN, PANEL_TOP + PANEL_HEIGHT), radius=16, fill=TINT
     )
     pad = 40
     centre = PANEL_TOP + PANEL_HEIGHT // 2
     site_font = _font(48, 700)
     site = _clip(settings.SITE_NAME, site_font, INNER // 2)
-    draw.text((MARGIN + pad, centre), site, font=site_font, fill=PLUM, anchor="lm")
+    draw.text((MARGIN + pad, centre), site, font=site_font, fill=ACCENT, anchor="lm")
     address_x = MARGIN + pad + _width(site, site_font) + 32
     address_font = _font(34, 400)
     draw.text(
         (address_x, centre),
         _clip(display_address(report.url), address_font, int(WIDTH - MARGIN - pad - address_x)),
         font=address_font,
-        fill=PLUM,
+        fill=HEAD,
         anchor="lm",
     )
 
