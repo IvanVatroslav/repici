@@ -4,7 +4,9 @@
 {% block content %}
 <h1>{% translate "Reports" %}</h1>
 <p class="page-links"><a class="button button-secondary" href="{% url 'reports:map' %}{% if query %}?{{ query }}{% endif %}">{% translate "Show on a map" %}</a> <a class="page-link-quiet" href="{% url 'alerts:signup' %}">{% translate "Tell me when something turns up nearby" %}</a></p>
-{% include "reports/_filters.html" %}
+<div class="list-layout">
+<div class="list-side">{% include "reports/_filters.html" %}</div>
+<div class="list-results">
 {% if reports %}
   <p class="muted">{% blocktranslate count n=page.paginator.count %}{{ n }} report{% plural %}{{ n }} reports{% endblocktranslate %}</p>
   <div class="cards">{% for r in reports %}{% include "reports/_card.html" %}{% endfor %}</div>
@@ -22,6 +24,8 @@
     <p><a class="button button-secondary" href="{% url 'reports:list' %}">{% translate "Clear the filters" %}</a></p>
   </div>
 {% endif %}
+</div>
+</div>
 {% endblock %}
 {% block scripts %}
 {{ map_config|json_script:"map-config" }}
