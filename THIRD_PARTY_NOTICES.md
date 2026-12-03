@@ -29,20 +29,27 @@ Copyright (c) 2010-2011, CloudMade. Full text: `static/vendor/leaflet/LICENSE`.
 
 ### Fonts (`static/fonts/`)
 
-Lexend (Copyright 2019 The Lexend Project Authors), variable weight axis,
+Figtree (Copyright 2022 The Figtree Project Authors), variable weight axis,
 under the SIL Open Font License 1.1. Taken from the Fontsource npm package
-`@fontsource-variable/lexend` 5.3.0, latin and latin-ext subsets, unmodified.
-Full text: `static/fonts/OFL-lexend.txt`.
+`@fontsource-variable/figtree` 5.3.0, latin and latin-ext subsets, unmodified.
+Full text: `static/fonts/OFL-figtree.txt`.
 
 ### Font for the share image (`reports/fonts/`)
 
-Lexend (Copyright 2019 The Lexend Project Authors), variable weight axis,
+Figtree (Copyright 2022 The Figtree Project Authors), variable weight axis,
 under the SIL Open Font License 1.1, for drawing the share image with Pillow
-(which cannot read woff2). `Lexend-wght.ttf` is `ofl/lexend/Lexend[wght].ttf`
-from the google/fonts GitHub repository (last changed there in commit
-beda156f5a2abc96ec52442f60bb1ab4d122e38d), unmodified, renamed only. Full
-text, as shipped with it: `reports/fonts/OFL-lexend.txt`. It is not served to
-browsers.
+(which cannot read woff2). `Figtree-wght.ttf` is `ofl/figtree/Figtree[wght].ttf`
+from the `main` branch of the google/fonts GitHub repository, downloaded on
+3 December 2026, unmodified, renamed only. Full text, as shipped with it:
+`reports/fonts/OFL-figtree.txt`. It is not served to browsers.
+
+### Home page photo (`static/img/`)
+
+`hero-cat-1600.jpg` and `hero-cat-800.jpg` are "Gaspard the too big cat" by
+Elsa Noblet (2017), from Wikimedia Commons, where the file page states
+Creative Commons Zero, Public Domain Dedication (read on 3 December 2026):
+https://commons.wikimedia.org/wiki/File:Gaspard_the_too_big_cat_(Unsplash).jpg
+Mirrored left to right, resized and re-saved as JPEG.
 
 ## Model weights (downloaded, never committed)
 
