@@ -81,8 +81,8 @@ cat and dog reports and reminder emails on days 1, 3, 7 and 30 with signed
 "still looking" / "home" links that need a confirmation. Reminders go only
 to confirmed addresses. Seen only in the BDD suite with delays of seconds.
 
-The redesign is in (see "Design" below). It has been checked only in headless
-Chrome at phone size, never on a real phone.
+The look was redone on 3 December 2026 (see "Design" below). It has never
+been seen on a real phone.
 
 The suite also runs on native Windows (README, "Run on Windows"): Postgres in
 `.pgdata`, tools in `.winenv`, the app under waitress because gunicorn cannot
@@ -149,7 +149,7 @@ Added on 2 December 2026, also not yet reviewed: a printable poster with a QR
 code and sharing links on the report page (`bdd/features/sharing.feature`).
 Never printed on paper, the code never scanned with a real phone. Then the
 1080x1350 share image `/oglas/<id>/slika.jpg` (`reports/share_card.py`,
-Pillow, drawn from `PublicReport` only, Lexend TTF in `reports/fonts/`): the
+Pillow, drawn from `PublicReport` only, Figtree TTF in `reports/fonts/`): the
 report page's `og:image` and a download link on active reports. Seen only as
 files saved by `make bdd-tour`, never posted to a social network.
 
@@ -172,19 +172,33 @@ What comes next is in `docs/NEXT.md`.
 
 ## Design
 
-"Butter and plum" (chosen by the owner on 1 December 2026 from three
-mock-ups; it replaced a rejected lamp-post-notice look). A calm neighbour,
-not an alarm: warm white paper, lots of space, one butter-yellow panel per
-page that says "start here" or "what to do next", deep plum ink and pill
-buttons, Lexend for everything (SIL OFL, self-hosted in `static/fonts/`; the
-share image uses the same font as a TTF in `reports/fonts/`). The
-animal's photo and name are the biggest things on a report; the type
-("Nestao", "Pronađen", "Viđen") is a coloured word, never a tag on the photo.
-The contact form sits on a plum ground of its own. The owner ruled out
-gradients, shadows, glassmorphism, glow, a coloured header bar, white cards on
-grey, coloured left-border callouts and thin borders on everything; only form
-fields keep a 2px outline. All styles are in `static/css/site.css`; the
-comment at its top explains the idea.
+The look follows Petco Love Lost (petcolove.org/lost), which the owner picked
+as the reference on 3 December 2026 after rejecting "butter and plum" as
+generic. Only the manner is borrowed, measured from their pages: our name,
+photos, colours and typeface are our own. Read Anthropic's `frontend-design`
+skill before changing the look; the owner asked for it.
+
+- White page. A real photograph fills the first screen of the home page and
+  fades into the page (`static/img/hero-cat-*.jpg`, CC0, see
+  `THIRD_PARTY_NOTICES.md`).
+- One violet for every action, deep indigo headings, lavender tiles for what
+  needs setting apart (the next step, when and where, the contact form's
+  band). Thin lines separate rows of facts and outline cards.
+- Round is for things you press: buttons and chips are pills, 48px tall,
+  bold. Tiles, cards, photos and fields have an 8px corner.
+- Type is Figtree (SIL OFL, self-hosted in `static/fonts/`; the share image
+  uses the TTF in `reports/fonts/`): 16/24 regular for reading, bold for
+  headings and values, 28px headings on a phone and 36px on a desk.
+- A report is its photo first. On cards the type ("Nestao", "Pronađen",
+  "Viđen") is a small chip on the photo; on the report page the photo runs
+  edge to edge on a phone and sits beside the facts on a desk.
+- The earlier bans on gradients and on a type label on the photo no longer
+  hold: the hero fade and the chips are part of the reference. Still out:
+  drop shadows, glassmorphism, glow, a coloured header bar.
+
+All styles are in `static/css/site.css`; the comment at its top explains the
+idea. Checked on 3 December 2026 in the desktop app's browser at phone and
+desk width, never on a real phone.
 
 The posting form shows only the required fields; every optional field and
 the phone are behind "Dodaj više detalja". The report page leaves out any
