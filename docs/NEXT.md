@@ -21,8 +21,8 @@ Also built on 2 December 2026: the 1080x1350 share image at
 request from the `PublicReport` only: the cover photo cropped to fill the top
 (never stretched), the type as a coloured word (plus the status once the
 report is resolved or expired), the name or species, species and area, the
-date, and the site name with the short report address on a butter panel.
-Lexend comes from a TTF in `reports/fonts/` (Pillow cannot read woff2). It is
+date, and the site name with the short report address on a lavender panel.
+Figtree comes from a TTF in `reports/fonts/` (Pillow cannot read woff2). It is
 the report page's `og:image` (with width and height) and is offered as
 "Preuzmi sliku za objavu" in "Pomozi proširiti vijest" on active reports.
 Served with an ETag over everything drawn on it and `max-age=600`; nothing
