@@ -63,7 +63,7 @@
   {% endif %}
 
   <dl class="facts">
-    <div><dt>{{ report.event_label }}</dt>
+    <div class="fact-lead"><dt>{{ report.event_label }}</dt>
       <dd><time datetime="{{ report.event_at|date:'c' }}">{{ report.event_at|date:"j. n. Y. H:i" }}</time>{% if report.area_name %}<br>{{ report.area_name }}{% endif %}</dd></div>
     {% if report.colour_labels %}<div><dt>{% translate "Colours" %}</dt><dd>{{ report.colour_labels|join:", " }}</dd></div>{% endif %}
     {% if report.coat_pattern_label %}<div><dt>{% translate "Coat pattern" %}</dt><dd>{{ report.coat_pattern_label }}</dd></div>{% endif %}
@@ -90,8 +90,8 @@
     <ul class="spread-links">
       {% if can_poster %}<li><a class="button button-secondary" href="{% url 'reports:poster' report.public_id %}">{% translate "Print a poster" %}</a></li>{% endif %}
       <li><a class="button button-secondary" href="{% url 'reports:share_image' report.public_id %}" download>{% translate "Download an image for posting" %}</a></li>
-      <li><a class="button button-secondary" href="https://wa.me/?text={{ share_text|add:' '|add:share_url|urlencode:'' }}" rel="noopener noreferrer" target="_blank">{% translate "Share on WhatsApp" %}</a></li>
-      <li><a class="button button-secondary" href="https://www.facebook.com/sharer/sharer.php?u={{ share_url|urlencode:'' }}" rel="noopener noreferrer" target="_blank">{% translate "Share on Facebook" %}</a></li>
+      <li><a class="button button-whatsapp" href="https://wa.me/?text={{ share_text|add:' '|add:share_url|urlencode:'' }}" rel="noopener noreferrer" target="_blank">{% translate "Share on WhatsApp" %}</a></li>
+      <li><a class="button button-facebook" href="https://www.facebook.com/sharer/sharer.php?u={{ share_url|urlencode:'' }}" rel="noopener noreferrer" target="_blank">{% translate "Share on Facebook" %}</a></li>
     </ul>
     <label class="spread-copy">{% translate "Link to this report" %}
       <input type="text" readonly value="{{ share_url }}" onfocus="this.select()">
