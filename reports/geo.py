@@ -10,6 +10,7 @@ ZAGREB_BOUNDS = (45.6, 15.7, 46.0, 16.3)  # rough box, used only for UI hints
 
 
 def make_point(lat: float, lng: float) -> Point:
+    """A WGS 84 point. PostGIS and GEOS take (x, y), which is (longitude, latitude)."""
     return Point(float(lng), float(lat), srid=4326)
 
 
@@ -23,6 +24,9 @@ def snap_to_grid(lat: float, lng: float, meters: int | None = None) -> tuple[flo
     """
     meters = meters or settings.PUBLIC_GRID_METERS
     lat_step = meters / METERS_PER_DEGREE_LAT
+    # floor() and the cell's centre, not round() to the nearest line: rounding
+    # would publish a pin that sits on a grid line unchanged, and int() would
+    # make the cells that touch the equator or Greenwich twice as large.
     row = math.floor(lat / lat_step)
     snapped_lat = (row + 0.5) * lat_step
     lng_step = meters / (METERS_PER_DEGREE_LAT * math.cos(math.radians(snapped_lat)))
@@ -32,5 +36,6 @@ def snap_to_grid(lat: float, lng: float, meters: int | None = None) -> tuple[flo
 
 
 def public_point_for(point: Point) -> Point:
+    """What is stored as ``Report.public_location``, the point public pages are built from."""
     lat, lng = snap_to_grid(point.y, point.x)
     return make_point(lat, lng)
