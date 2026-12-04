@@ -47,6 +47,8 @@ Feature: Screenshot tour
     Then the tour saves Marko's page as "12-message-refused"
     When a visitor opens the privacy page
     Then the tour saves "13-privacy"
+    When Marko opens a page that does not exist
+    Then the tour saves Marko's page as "20-not-found"
     When a visitor marks Trešnjevka on the alerts page and chooses "Psi"
     Then the tour saves "17-alerts-signup"
     When Petra signs up for alerts for cats within 500 m of Trešnjevka
