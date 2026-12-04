@@ -44,12 +44,16 @@ def create(request, type_slug: str):
         if form.is_valid():
             report = create_report(form)
             ratelimit.record("post", ip, settings.POST_RATE_WINDOW)
+            # Tagged "posted": the report page puts the sharing buttons and,
+            # for a found report, the finder's next steps right under it.
             messages.success(
                 request,
                 _(
-                    "Your report is published. We sent you an email with a private link "
-                    "to edit it, mark it as resolved or delete it."
+                    "Your report is published. One more important step: open the email we "
+                    "have just sent you and press the link in it. Only then can we tell you "
+                    "when someone writes to you. Can't see it? Look in your spam folder."
                 ),
+                extra_tags="posted",
             )
             response = redirect("reports:detail", public_id=report.public_id)
             ownership.remember(request, response, report.public_id)
