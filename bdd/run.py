@@ -311,6 +311,9 @@ def local(args: list[str]) -> int:
     short_url = f"http://127.0.0.1:{short_port}"
     mail_url = f"http://127.0.0.1:{mail_port}"
     media_root = tempfile.mkdtemp(prefix="pet-bdd-media-")
+    # Message photos: a folder of its own for this run, outside MEDIA_ROOT,
+    # as in production (adapters/storage.py).
+    private_media_root = tempfile.mkdtemp(prefix="pet-bdd-private-")
 
     app_env = {k: v for k, v in os.environ.items() if not k.startswith("BDD_")}
     app_env.update(APP_SETTINGS)
@@ -322,6 +325,7 @@ def local(args: list[str]) -> int:
             "SITE_URL": base_url,
             "EMAIL_PORT": str(smtp_port),
             "MEDIA_ROOT": media_root,
+            "PRIVATE_MEDIA_ROOT": private_media_root,
             "PYTHONUNBUFFERED": "1",
         }
     )

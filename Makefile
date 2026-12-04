@@ -100,6 +100,8 @@ deploy-check: export DJANGO_SSL_REDIRECT = 1
 deploy-check: export DJANGO_HSTS_SECONDS = 31536000
 deploy-check: export DJANGO_HSTS_INCLUDE_SUBDOMAINS = 1
 deploy-check: export NUM_PROXIES = 1
+# Message photos' folder, required with DJANGO_DEBUG=0 and filesystem storage.
+deploy-check: export PRIVATE_MEDIA_ROOT = $(CURDIR)/private-media
 # security.W021 (HSTS preload) is the owner's open decision, not a forgotten
 # setting (docs/NEEDS_OWNER.md); gis.W001 is about an old GDAL, not deployment.
 deploy-check: export DJANGO_SILENCED_CHECKS = security.W021,gis.W001
