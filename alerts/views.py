@@ -16,7 +16,12 @@ from messaging.models import normalise_email
 
 from . import links, services
 from .forms import AlertSignupForm
-from .models import DEFAULT_RADIUS_CATS, DEFAULT_RADIUS_DOGS, AlertSubscription
+from .models import (
+    DEFAULT_RADIUS_CATS,
+    DEFAULT_RADIUS_DOGS,
+    AlertSubscription,
+    NearbyFindsSubscription,
+)
 
 
 @require_http_methods(["GET", "POST"])
@@ -112,3 +117,19 @@ def unsubscribe(request, public_id: str, token: str):
             "species": subscription.get_species_display() if subscription else "",
         },
     )
+
+
+@require_http_methods(["GET", "POST"])
+def nearby_stop(request, public_id: str, token: str):
+    """The stop link in emails about finds near a lost report. GET asks, POST stops.
+
+    The page names no report: a forwarded email's link tells nothing more
+    than that such emails exist.
+    """
+    if not links.nearby_stop_token_ok(token, public_id):
+        return render(request, "alerts/link_invalid.html", status=404)
+    subscription = NearbyFindsSubscription.objects.filter(public_id=public_id).first()
+    if request.method == "POST" and subscription is not None:
+        subscription.delete()
+        subscription = None
+    return render(request, "alerts/nearby_stop.html", {"active": subscription is not None})

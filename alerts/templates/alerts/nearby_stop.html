@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Stop emails about reports nearby" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="narrow">
+{% if active %}
+  <h1>{% translate "Stop emails about reports nearby?" %}</h1>
+  <div class="next-step">
+    <p>{% translate "Confirm and we stop emailing you when someone nearby reports a found or spotted animal like yours. Your report stays as it is." %}</p>
+    <form method="post">{% csrf_token %}
+      <button type="submit" class="button button-primary button-block">{% translate "Yes, stop these emails" %}</button>
+    </form>
+  </div>
+{% else %}
+  <h1>{% translate "These emails are stopped" %}</h1>
+  <div class="next-step">
+    <p>{% translate "You will not get any more emails about reports near your lost pet. You can turn them on again on your report's edit page." %}</p>
+  </div>
+{% endif %}
+<p><a href="{% url 'reports:list' %}">{% translate "Back to the reports" %}</a></p>
+</div>
+{% endblock %}
