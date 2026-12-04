@@ -6,7 +6,9 @@ This is the privacy boundary of the app. Rules:
   ``report.<anything>`` can never reach an email or phone number from a
   template or serializer.
 * Public views (reports/views_public.py) and the public data builder
-  (reports/public.py) must never import this module; a test enforces it.
+  (reports/public.py) must never import this module. The one exception is
+  contacts/disclosure.py, which hands public views an opted-in phone number
+  and nothing else.
 * Only owner-facing code (reports/views_owner.py, reports/tasks.py) and the
   admin read it.
 """
@@ -31,7 +33,13 @@ class PosterContact(models.Model):
         Report, on_delete=models.CASCADE, related_name="+", primary_key=True
     )
     email = models.EmailField(max_length=254)
+    # E.164 for numbers entered since contacts/phones.py; older rows may hold
+    # free text, which is read the same way and never shown if unreadable.
     phone = models.CharField(max_length=32, blank=True)
+    # The poster's choice to show the phone on the report page and the poster
+    # (contacts/disclosure.py). Off unless they tick it.
+    phone_public = models.BooleanField(default=False)
+    phone_public_at = models.DateTimeField(null=True, blank=True)
 
     # Consent: publishing the report and photos (required to post) and being
     # contacted by other people through the site (used by a later phase).
