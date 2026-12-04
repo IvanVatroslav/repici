@@ -196,6 +196,36 @@ Still to do:
 - If a second model must coexist, move embeddings to a `PhotoEmbedding`
   table (see the data model note in `docs/ARCHITECTURE.md`).
 
+## 6. Video and fundraiser links, donation IBAN (built, fundraising switched off)
+
+Built on 4 December 2026 (`reports/links.py`, `bdd/features/links.feature`,
+plus a scenario in `privacy.feature`; details in `docs/ARCHITECTURE.md`,
+"Video and fundraiser links"): one optional video link per report
+(Instagram, TikTok, YouTube, Facebook) and, on lost and found reports
+behind `FUNDRAISING` (off by default), one optional fundraiser link and a
+Croatian IBAN with the account holder's name. Links are checked by fixed
+rules, stored without tracking codes and never fetched; the video's player
+loads only when the visitor presses the button; the IBAN must pass the
+mod-97 check and is shown grouped in fours with a copy button.
+
+Not verified: no player has been seen playing a real video on this site
+(the suite blocks every outside request). The Instagram and Facebook embed
+addresses are not in those providers' current documentation; they answered
+a live request once. Facebook reels are shown as plain links because
+nobody checked whether the video plugin plays them. The look has only been
+seen in the scenarios' headless browser, not on a phone.
+
+Open questions for the owner: see `docs/NEEDS_OWNER.md` (accepted sites,
+one link each, fundraiser hosts and switch, the warning text, the IBAN
+rules, no way for visitors to flag a report, and the legal questions about
+publishing IBANs and collecting donations).
+
+Still to do:
+
+- Open a report with each kind of video in a real browser and press play.
+- Decide how fundraiser links and IBANs are checked, and settle the legal
+  questions, before switching fundraising on.
+
 ## Follow-ups from the messaging slice
 
 Smaller items noticed while building contact through the site; none blocks
