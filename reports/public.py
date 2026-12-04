@@ -9,15 +9,16 @@ This module must not import ``contacts``.
 
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
+from functools import cached_property
 
 from django.conf import settings
 from django.db.models import Prefetch
 from django.urls import reverse
-from django.utils.translation import gettext as _
 
+from . import wording
 from .donations import Donation, donation_or_none
 from .links import FundraiserLink, VideoLink, fundraiser_or_none, video_or_none
-from .models import Photo, Report, ReportType, Status
+from .models import FUNDRAISER_TYPES, Photo, Report, ReportType, Status
 
 # Columns a public query may load. Exact location, microchip number, secret
 # mark and moderation notes are deliberately absent.
@@ -62,6 +63,16 @@ class PublicPhoto:
 
 
 @dataclass(frozen=True)
+class PublicPhone:
+    """A phone number the poster chose to show, already formatted by
+    contacts.phones: ``display`` as people write it, ``href`` a ``tel:``
+    address in E.164 form (a "+" and digits only)."""
+
+    display: str
+    href: str
+
+
+@dataclass(frozen=True)
 class PublicReport:
     public_id: str
     report_type: str
@@ -95,22 +106,48 @@ class PublicReport:
     # FUNDRAISING is on, and shown only on the report page.
     donation_iban: str = ""
     donation_holder: str = ""
+    # The animal's sex as stored ("male", "female", "unknown"): only to make
+    # the words agree with it (reports/wording.py); sex_label is what is shown.
+    sex: str = "unknown"
+    # The poster's phone number, ONLY when they ticked "show my number" and
+    # the report is active; None otherwise and by default. Filled in only for
+    # the report page and the poster (contacts/disclosure.py), so cards, the
+    # map data, the share image and emails never have it.
+    public_phone: PublicPhone | None = None
 
-    @property
+    # Parsed once per object: templates ask for these more than once.
+    @cached_property
     def video(self) -> VideoLink | None:
         return video_or_none(self.video_url)
 
-    @property
+    @cached_property
     def fundraiser(self) -> FundraiserLink | None:
         """Shown only on active reports: a collection for an old report is stale."""
         return fundraiser_or_none(self.fundraiser_url) if self.is_active else None
 
-    @property
+    @cached_property
     def donation(self) -> Donation | None:
         """Only on active reports, like the fundraiser link."""
         return (
             donation_or_none(self.donation_iban, self.donation_holder) if self.is_active else None
         )
+
+    # Words that agree with the animal (reports/wording.py).
+    @property
+    def headline(self) -> str:
+        return wording.headline(self.report_type, self.species, self.sex)
+
+    @property
+    def chip_label(self) -> str:
+        return wording.chip(self.report_type, self.species, self.sex)
+
+    @property
+    def title(self) -> str:
+        return wording.title(self.name, self.report_type, self.species, self.sex, self.area_name)
+
+    @property
+    def seen_question(self) -> str:
+        return wording.seen_question(self.species, self.sex)
 
     @property
     def cover(self) -> PublicPhoto | None:
@@ -123,11 +160,7 @@ class PublicReport:
     @property
     def event_label(self) -> str:
         """What the report's date is: when the animal was last seen, found or seen."""
-        if self.report_type == ReportType.LOST:
-            return _("Last seen")
-        if self.report_type == ReportType.FOUND:
-            return _("Found")
-        return _("Seen")
+        return wording.event_label(self.report_type, self.species, self.sex)
 
     def as_geojson_feature(self) -> dict:
         cover = self.cover
@@ -137,7 +170,8 @@ class PublicReport:
             "properties": {
                 "id": self.public_id,
                 "type": self.report_type,
-                "typeLabel": self.report_type_label,
+                "typeLabel": self.chip_label,
+                "headline": self.headline,
                 "species": self.species,
                 "speciesLabel": self.species_label,
                 "status": self.status,
@@ -185,8 +219,15 @@ def _known_label(report: Report, name: str) -> str:
     return str(getattr(report, f"get_{name}_display")())
 
 
-def to_public(report: Report) -> PublicReport:
+def to_public(report: Report, public_phone: PublicPhone | None = None) -> PublicReport:
+    """The public representation of ``report``.
+
+    ``public_phone`` is the poster's number from contacts.disclosure.public_phone(),
+    passed only by the report page and the poster; it is dropped unless the
+    report is active.
+    """
     status = report.effective_status
+    fundraising = settings.FUNDRAISING and report.report_type in FUNDRAISER_TYPES
     colour_choices = dict(Report._meta.get_field("colours").base_field.choices)
     photos = [
         PublicPhoto(
@@ -223,7 +264,9 @@ def to_public(report: Report) -> PublicReport:
         url=reverse("reports:detail", args=[report.public_id]),
         photos=photos,
         video_url=report.video_url,
-        fundraiser_url=report.fundraiser_url if settings.FUNDRAISING else "",
-        donation_iban=report.donation_iban if settings.FUNDRAISING else "",
-        donation_holder=report.donation_holder if settings.FUNDRAISING else "",
+        fundraiser_url=report.fundraiser_url if fundraising else "",
+        donation_iban=report.donation_iban if fundraising else "",
+        donation_holder=report.donation_holder if fundraising else "",
+        sex=report.sex,
+        public_phone=public_phone if status == Status.ACTIVE else None,
     )
