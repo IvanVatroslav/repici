@@ -56,6 +56,7 @@
       {% if form.consent_contact.help_text %}<p class="help" id="{{ form.consent_contact.auto_id }}_helptext">{{ form.consent_contact.help_text }}</p>{% endif %}
       {% if form.consent_contact.errors %}<div class="errors" role="alert">{{ form.consent_contact.errors }}</div>{% endif %}
     </div>
+    {% if form.fields.nearby_finds %}{% include "reports/_nearby_finds_field.html" with field=form.nearby_finds %}{% endif %}
     <div class="hp-field" aria-hidden="true">
       <label for="{{ form.website.id_for_label }}">{{ form.website.label }}</label>
       <input type="text" name="website" id="{{ form.website.id_for_label }}" tabindex="-1" autocomplete="off" value="">

@@ -69,6 +69,12 @@
     {% include "reports/_phone_fields.html" with pf=phone_form %}
   </section>
   {% endif %}
+  {% if nearby_form %}
+  <section class="form-section">
+    <h2>{% translate "Reports nearby" %}</h2>
+    {% include "reports/_nearby_finds_field.html" with field=nearby_form.nearby_finds %}
+  </section>
+  {% endif %}
   <section class="form-section">
     <h2>{% if form.donation_iban %}{% translate "Video and fundraising" %}{% else %}{% translate "Video" %}{% endif %}</h2>
     {% for field in form.link_fields %}{% include "reports/_field.html" %}{% endfor %}

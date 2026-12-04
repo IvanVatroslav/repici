@@ -426,6 +426,15 @@ ALERT_SIGNUP_EMAIL_LIMIT = env_int("ALERT_SIGNUP_EMAIL_LIMIT", 3)
 ALERT_SIGNUP_WINDOW = 24 * 3600
 # Subscriptions nobody confirmed are deleted after this many days.
 ALERT_UNCONFIRMED_DAYS = env_int("ALERT_UNCONFIRMED_DAYS", 3)
+# Emails to owners of lost reports about finds nearby (alerts/nearby.py),
+# grouped by ALERT_MIN_INTERVAL_SECONDS. 2 km between the two public points:
+# most lost cats are found within a few hundred metres, dogs go further, and
+# the 150 m grid of both points adds up to about 200 m of error.
+NEARBY_FINDS_RADIUS_M = env_int("NEARBY_FINDS_RADIUS_M", 2000)
+# At most this many such emails per lost report in 24 hours; finds that come
+# after it wait for the next window and go out together. A brake on someone
+# posting fake finds near a known lost report to fill its owner's inbox.
+NEARBY_FINDS_DAILY_LIMIT = env_int("NEARBY_FINDS_DAILY_LIMIT", 3)
 
 # Look-alike matching: adapters/vision.py, reports/matching.py, .env.example.
 MATCHING_EMBEDDER = (env_str("MATCHING_EMBEDDER", "onnx") or "onnx").lower()

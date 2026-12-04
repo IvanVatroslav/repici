@@ -4,6 +4,35 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Finds near a lost report (4 December 2026): confirm or change
+
+Built as you approved ("Tell owners of nearby finds"), email only. Seen
+only in the BDD mail catcher, with a 15-second grouping interval.
+
+### Chosen for you
+
+1. **Radius 2 km** between the two public points (`NEARBY_FINDS_RADIUS_M`),
+   one value for cats, dogs and other animals. The cat alert default is
+   500 m; 2 km also covers dogs and the ~200 m error of two snapped points.
+   Smaller means fewer, better emails for cats.
+2. **Window**: a find dated up to 7 days before the loss still counts
+   (`MATCH_DAYS_BEFORE`, shared with look-alike matching); no upper limit,
+   because the lost report must still be active.
+3. **Species**: the same species only. "Other animal" hears about "other
+   animal" (radius alerts never send those), so a lost rabbit's owner may
+   hear about a found tortoise. There is no "unknown species": the form
+   requires cat, dog or other.
+4. **Grouping and cap**: at most one email per `ALERT_MIN_INTERVAL_SECONDS`
+   (1 hour) per lost report, and at most 3 per 24 hours
+   (`NEARBY_FINDS_DAILY_LIMIT`); finds over the cap wait, none are dropped.
+   So a spammer posting fake finds next to a known lost report can make the
+   site email its owner at most 3 times a day, and is also held by the
+   posting limit (`POST_RATE_LIMIT`, 20 an hour per connection) and flags.
+   One email can still list many fake finds.
+5. **Only finds posted after the tick.** Ticking it later does not send
+   finds that were already there.
+6. **Confirmed owners only**, as with reminders.
+
 ## Security headers, admin lockout, dependency audit (4 December 2026): confirm or change
 
 Built with maintained libraries, as you asked: django-csp 4.0,
