@@ -2,7 +2,10 @@ from django.contrib import admin, messages
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
-from .models import MatchCandidate, Photo, Report, Status
+from flags import services as flag_services
+from flags.admin import ReportFlagInline
+
+from .models import NOT_PUBLIC_STATUSES, MatchCandidate, Photo, Report
 
 
 def _thumb(photo, size=80):
@@ -68,7 +71,7 @@ class ReportAdmin(admin.ModelAdmin):
         "updated_at",
         "extension_count",
     )
-    inlines = [PhotoInline]
+    inlines = [PhotoInline, ReportFlagInline]
     actions = ["hide_reports", "unhide_reports", "mark_resolved", "clear_links"]
     list_per_page = 50
 
@@ -89,12 +92,15 @@ class ReportAdmin(admin.ModelAdmin):
 
     @admin.action(description=_("Hide selected reports (moderation)"))
     def hide_reports(self, request, queryset):
-        n = queryset.update(status=Status.HIDDEN)
+        # Also marks the reports' open flags as accepted (flags/services.py).
+        n = flag_services.hide_reports(queryset)
         self.message_user(request, _("%(n)d report(s) hidden.") % {"n": n}, messages.SUCCESS)
 
-    @admin.action(description=_("Make selected hidden reports active again"))
+    @admin.action(
+        description=_("Put selected hidden or checked reports back and dismiss their flags")
+    )
     def unhide_reports(self, request, queryset):
-        n = queryset.filter(status=Status.HIDDEN).update(status=Status.ACTIVE)
+        n = flag_services.keep_reports(queryset.filter(status__in=NOT_PUBLIC_STATUSES))
         self.message_user(request, _("%(n)d report(s) restored.") % {"n": n}, messages.SUCCESS)
 
     @admin.action(description=_("Remove the video, fundraiser link and IBAN of selected reports"))
