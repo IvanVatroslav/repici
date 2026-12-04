@@ -40,6 +40,8 @@ Feature: Privacy on public pages
       | the privacy page                    |
       | the alerts page                     |
       | the page after asking for alerts    |
+      | the flag page                       |
+      | the page after flagging             |
 
   Scenario: No private detail appears in the map data
     When a visitor downloads the map data
