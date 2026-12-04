@@ -11,7 +11,7 @@ maps). No accounts. Croatian UI through Django's translation system.
 | `core/` | Project package: settings (all from env), URLs, WSGI/ASGI, `env.py` helpers, `net.py` (client IP behind proxies), `ratelimit.py` (cache-based; each counter's window opens at its first hit and every counter has an explicit lifetime), `links.py` (full addresses from `SITE_URL`, signed action links), `forms.py` (the honeypot check). |
 | `adapters/` | The only code that knows about outside services: `storage.py` (filesystem or any S3 API), `email.py` (Django email backend), `maps.py` (tile URL and attribution), `vision.py` (the matching models: download, checksums, detect-crop-embed on CPU with onnxruntime, the fake and off embedders). |
 | `jobs/` | Postgres-backed job queue: `Job` model, `queue.py` (`@task`, `@periodic`, `enqueue`), `run_worker` command. |
-| `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), the 1080x1350 share image (`share_card.py`, Figtree TTF in `fonts/`), geo helpers (`geo.py`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), look-alike matching (`matching.py`), video and fundraiser links (`links.py`), donation IBANs (`donations.py`), background tasks (`tasks.py`), admin. |
+| `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), the 1080x1350 share image (`share_card.py`, Figtree TTF in `fonts/`), geo helpers (`geo.py`), the city district of a point (`districts.py`, boundaries in `data/`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), look-alike matching (`matching.py`), video and fundraiser links (`links.py`), donation IBANs (`donations.py`), background tasks (`tasks.py`), admin. |
 | `contacts/` | `PosterContact`: email, phone, consents, owner token hash. The privacy boundary. `retention.py` deletes old contact records. |
 | `alerts/` | Radius alerts: `AlertSubscription` and `PendingAlert`, sign-up, confirm and stop pages (`views.py`), matching and grouping (`services.py`), jobs (`tasks.py`), the signed stop link (`links.py`), admin. |
 | `messaging/` | Contact through the site: conversations, participants, messages, the email blocklist. Rules and writes (`services.py`), scam rules (`safety.py`), page access (`access.py`), views, notification and retention jobs (`tasks.py`), admin. |
@@ -30,7 +30,9 @@ maps). No accounts. Croatian UI through Django's translation system.
   `microchip_number` (private), `secret_mark` (private, lost only, enforced by
   a check constraint), `event_at`, `location` (exact pin, geography point,
   private), `public_location` (snapped to a ~150 m grid on every save, GiST
-  index), `area_name`, `language`, `created_at`, `updated_at`, `expires_at`
+  index), `area_name` (only what the poster typed; the district is added
+  when the public report is built, see "Where a report is"), `language`,
+  `created_at`, `updated_at`, `expires_at`
   (created + 60 days), `resolved_at`, `extension_count`, `moderation_note`.
 - **Photo**: FK to report, `image` and `thumbnail` (storage names), `width`,
   `height`, `position`, `sha256` (of the upload), `phash` (64-bit dHash, hex),
@@ -140,6 +142,48 @@ version, vector)` table.
    report page and poster only, absent from every other public page, the map
    data, the link preview, the sharing texts and alerts; and gone again when
    the poster unticks it or the report is resolved, hidden or expired.
+
+## Where a report is
+
+"Kvart ili ulica" is optional and most posters leave it empty, so the public
+"where" is filled in from the place. `reports/districts.py` holds the
+boundaries of Zagreb's 17 gradske četvrti (`reports/data/
+zagreb_districts.geojson`, the City of Zagreb's own file under Otvorena
+dozvola; how it was converted is in `reports/data/README.md`) and answers
+"which district is this point in" in the process: no table, no migration,
+no network. The file is read once, when the module is imported, into a
+tuple nothing changes; a missing or broken file stops the app at startup.
+A lookup tests the point against the polygons with GEOS and took about
+80 microseconds on the development laptop. A point on a shared edge gets
+the district that comes first in the file; a point outside Zagreb gets none.
+
+`reports.public.to_public` is the only caller. It sets
+`PublicReport.area_name` to `public_area(typed, district)`:
+
+| Typed | District of the public point | Shown |
+|---|---|---|
+| nothing | Trnje | Trnje |
+| Kod Cvjetnog placa | Donji grad | Kod Cvjetnog placa, Donji grad |
+| Trešnjevka, kod tržnice | Trešnjevka - sjever | Trešnjevka, kod tržnice |
+| Dubrava | Gornja Dubrava | Gornja Dubrava |
+| Samobor | none (outside Zagreb) | Samobor |
+
+The comparison ignores case, diacritics and punctuation, and a compass word
+alone ("sjever") does not count as naming a district. Everything that shows
+the area reads `PublicReport.area_name`, so cards, the report page and its
+title and link preview, the map popup, the poster, the sharing texts, the
+share image and alert emails all say the same thing. Nothing is stored:
+`Report.area_name` stays what the poster typed (the edit form shows that),
+so existing reports needed no backfill and moving the pin changes the
+district on the next page view. The share image's ETag includes the area,
+so a changed district redraws it.
+
+**Privacy rule: the district comes from the snapped public point, never
+from the exact pin.** If it came from the pin while the public circle sat
+across a boundary, the mismatch would tell which side the pin is on.
+`to_public` passes `report.public_location`, and the public queryset does
+not load `location` at all. `privacy.feature` posts a pin in Donji grad
+whose public point is in Trnje and checks that only Trnje is shown.
 
 ## Ownership without accounts
 
@@ -539,7 +583,8 @@ pure logic" below). Pieces:
 in about a second. Every test is a `SimpleTestCase`, which refuses database
 queries, so no Postgres has to run (GDAL and GEOS still have to load, because
 the settings and models import GeoDjango). Covered: `reports/links.py`,
-`donations.py`, `wording.py`, `geo.py`, `sharing.py`, `search_plan.py`,
+`donations.py`, `wording.py`, `geo.py`, `districts.py` (against the shipped
+boundary file), `sharing.py`, `search_plan.py`,
 `nudges.py`, the scoring functions of `matching.py`, `PublicReport`'s map
 data and money tiles, `Report.effective_status`; `contacts/phones.py`;
 `messaging/safety.py` and `normalise_email`; `core/links.py`, `env.py`,
