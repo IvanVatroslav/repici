@@ -4,6 +4,46 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Messages: notice, second message, photos, warnings (4 December 2026)
+
+Your four decisions are built. These are the choices made inside them.
+
+1. **Private photos share the public photos' storage.** A message photo is
+   served only by a page address that checks the conversation's rights. Its
+   file, though, sits in the same bucket as report photos, under a random
+   256-bit name that is never shown. If that bucket is public (R2 with a
+   public domain), anyone who knew the name could fetch the file; nobody is
+   given it. A second, private bucket would close that. It needs a second
+   storage configuration at the host. Say if you want it before launch.
+2. **The browser that started a conversation can add messages, not read.**
+   A finder who has not opened the emailed link can write again from the
+   same browser, but cannot see the conversation, your replies or photos
+   there. Reading needs the link. The other choice (let that browser read
+   too) would show an owner's replies to whoever typed someone's address.
+3. **The one notice says nothing about the message.** Subject "Netko ti je
+   pisao o oglasu", the report's name and the link. One per report, ever:
+   if the poster ignores it, a second finder sends nothing. One per
+   conversation instead is a small change.
+4. **The warning looks at the address, not at the words.** A phone number
+   or a chat app in a message from a confirmed sender gets no warning.
+   A sender confirms by opening one emailed link, which a scammer with a
+   real mailbox can do; the label and warning then go away. The money and
+   code warnings stay for everybody.
+5. **Refused names**: veterinar, sklonište, azil, policija, udruga,
+   moderator, administrator and the site's name, anywhere in the name. A
+   real vet who writes as "Veterinarska stanica X" is refused too and must
+   use a personal name. So is any name with a word that starts with one of
+   these stems.
+6. **One photo per message, same limits as report photos.** The photo's
+   GPS is dropped, not kept.
+7. **Not seen by anybody**: the new pages and emails on a screen or a real
+   phone (only by the headless browser of the BDD suite), the photo field on
+   a real phone's camera picker, the notice in a real mailbox, and any of it
+   with S3 storage. No test shows that a photo's file is gone from storage
+   after its conversation is deleted.
+8. **The privacy page** has two new paragraphs (message photos, the one
+   notice). It is still a draft for the lawyer.
+
 ## Visual pass after the design review (4 December 2026): confirm or change
 
 Built from the designer's and the engineer's review, on branch
