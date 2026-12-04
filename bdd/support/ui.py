@@ -150,6 +150,27 @@ def choose(page: Page, label: str) -> None:
     reveal(page, page.get_by_label(label, exact=True)).check()
 
 
+FILTERS = "Filtri"
+
+
+def open_filters(page: Page) -> None:
+    """On the list or the map, unfold "Filtri" if it is folded away, as a person would."""
+    summary = page.locator("details.filters-more > summary")
+    if summary.count() and summary.is_visible():
+        if summary.evaluate("s => !s.parentElement.open"):
+            summary.click()
+
+
+def choose_filter(page: Page, label: str, option: str) -> None:
+    """Pick a filter value: a chip in a group of choices, or an option of a select."""
+    group = page.get_by_role("group", name=label, exact=True)
+    if group.count():
+        group.get_by_label(option, exact=True).check()
+        return
+    open_filters(page)
+    page.get_by_label(label, exact=True).select_option(label=option)
+
+
 def fill(page: Page, label: str, value: str) -> None:
     reveal(page, page.get_by_label(label)).fill(value)
 
