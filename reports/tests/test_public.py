@@ -65,12 +65,11 @@ class MapDataTests(SimpleTestCase):
             },
         )
 
-    def test_the_map_never_gets_the_phone_the_iban_or_the_links(self):
-        """The opted-in phone is for the report page and the poster only; money never leaves it."""
-        serialised = str(ACTIVE_LOST_CAT.as_geojson_feature())
-        for private in ("091", "+385", IBAN, "Ana Anić", "gofundme", "instagram", "Plaha"):
-            with self.subTest(private=private):
-                self.assertNotIn(private, serialised)
+    def test_the_map_feature_has_nothing_beside_its_geometry_and_properties(self):
+        """A member added next to "properties" (a phone, an IBAN) would escape the list above."""
+        self.assertEqual(
+            set(ACTIVE_LOST_CAT.as_geojson_feature()), {"type", "geometry", "properties"}
+        )
 
     def test_geojson_coordinates_are_longitude_first(self):
         """GeoJSON is (longitude, latitude); swapped, every marker leaves Croatia."""
