@@ -11,7 +11,7 @@ from contacts import phones
 from core.characters import is_ascii_digits
 from core.forms import HoneypotMixin
 
-from . import donations, links
+from . import donations, links, public_text
 from .geo import make_point
 from .images import ACCEPT_ATTR, ProcessedPhoto, process_upload
 from .models import (
@@ -127,6 +127,24 @@ REQUIRED_MESSAGES = {
     "event_time": _("Enter roughly what time it was."),
     "email": _("Enter your email address."),
 }
+
+# Why a public free-text field refused a text (reports/public_text.py), and
+# where that thing belongs instead.
+PUBLIC_TEXT_LINK = _(
+    "Links cannot be published here. A video link goes in the “Video link” field; "
+    "people can write to you through the site."
+)
+PUBLIC_TEXT_IBAN = _(
+    "Bank account numbers cannot be published here. People can write to you through the site."
+)
+PUBLIC_TEXT_IBAN_WITH_FIELD = _(
+    "Bank account numbers cannot be published here. An IBAN goes in the “IBAN for donations” "
+    "field; people can write to you through the site."
+)
+PUBLIC_TEXT_PHONE = _(
+    "Phone numbers cannot be published here. Enter yours in the “Phone” field and tick "
+    "“Show my number on the report and the poster”."
+)
 
 
 def process_uploads(files, max_count: int, required: bool = True) -> list[ProcessedPhoto]:
@@ -372,7 +390,28 @@ class ReportDetailsForm(forms.ModelForm):
         return donations.clean_iban(self.cleaned_data.get("donation_iban", ""))
 
     def clean_donation_holder(self):
-        return donations.clean_holder(self.cleaned_data.get("donation_holder", ""))
+        holder = donations.clean_holder(self.cleaned_data.get("donation_holder", ""))
+        return self._publishable(holder)
+
+    def clean_name(self):
+        return self._publishable(self.cleaned_data.get("name", ""))
+
+    def clean_description(self):
+        return self._publishable(self.cleaned_data.get("description", ""))
+
+    def clean_area_name(self):
+        return self._publishable(self.cleaned_data.get("area_name", ""))
+
+    def _publishable(self, text: str) -> str:
+        """The text of a public field, or a ValidationError saying what it may
+        not hold and where that belongs (reports/public_text.py)."""
+        reasons = public_text.refused_reasons(text)
+        if not reasons:
+            return text
+        # The IBAN field is on the form only while fundraising is on.
+        iban = PUBLIC_TEXT_IBAN_WITH_FIELD if "donation_iban" in self.fields else PUBLIC_TEXT_IBAN
+        message = {"url": PUBLIC_TEXT_LINK, "iban": iban, "phone": PUBLIC_TEXT_PHONE}[reasons[0]]
+        raise ValidationError(message, code=f"public_text_{reasons[0]}")
 
     def _clean_donation(self, cleaned):
         if "donation_iban" not in self.fields:
@@ -473,7 +512,8 @@ class PhoneFields(forms.Form):
         required=False,
         help_text=_(
             "Anyone who opens the report or sees the poster will be able to call you, "
-            "scammers included. Without the tick your number is never shown."
+            "scammers included. The number appears once you open the link in the email we "
+            "send you. Without the tick your number is never shown."
         ),
     )
 
