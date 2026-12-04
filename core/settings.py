@@ -289,7 +289,6 @@ CONTENT_SECURITY_POLICY = {
 _players = ["self", *VIDEO_PLAYER_ORIGINS]
 PERMISSIONS_POLICY = {
     "accelerometer": [],
-    "ambient-light-sensor": [],
     "autoplay": _players,  # a pressed player may start playing
     "bluetooth": [],
     "browsing-topics": [],
