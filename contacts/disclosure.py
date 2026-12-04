@@ -3,8 +3,12 @@
 A poster may tick "show my number on the report and the poster". Only then,
 only while the report is active, and only once the poster has confirmed
 their email address by opening the private link, the report page and the
-printed poster show the number. The confirmation is what stops someone from
-publishing a stranger's number under a throwaway address.
+printed poster show the number. The confirmation proves only that the
+poster can read the mailbox of the address they gave; it says nothing about
+whose number it is. A throwaway address has a working mailbox too, and the
+number can be changed after the confirmation, so someone can still publish
+a stranger's number. Checking the number itself is the owner's open
+decision (docs/NEEDS_OWNER.md).
 
 ``public_phone`` is the only way public code (reports/views_public.py)
 reaches ``PosterContact``, and it returns a ``PublicPhone`` with nothing but
