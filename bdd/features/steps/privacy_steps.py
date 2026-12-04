@@ -268,6 +268,12 @@ def step_public_no_message_photo(context):
             assert private not in source, f"{name} ({address}) mentions {private!r}"
 
 
+@then('the privacy page says "{text:Q}"')
+def step_privacy_page_says(context, text):
+    main = visitor(context).page.locator("main")
+    expect(main).to_contain_text(text)
+
+
 def _stored_message_photo_names() -> list[str]:
     """The names ("messages/<conversation>/<secret>.jpg") of the message
     photos the app under test has stored, wherever it stored them.

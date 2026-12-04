@@ -92,6 +92,15 @@ Feature: Privacy on public pages
     When Marko writes "Je li ovo tvoja mačka?" to the poster with the photo "ginger-nadjena.jpg"
     Then the stored file of that photo cannot be fetched under any media address
 
+  Scenario: The privacy page admits what is kept about visitors who post nothing
+    # Failed sign-ins to the administration and the counters behind the
+    # limits are stored too; the page says what they hold and for how long.
+    When a visitor opens the privacy page
+    Then the privacy page says "Prijave i ograničenja"
+    And the privacy page says "Uspješne prijave se ne bilježe."
+    And the privacy page says "brišu se najkasnije nakon jednog dana"
+    And the privacy page says "kad je skinut s javnih stranica"
+
   Scenario: The share image carries no hidden data
     # The share image is a picture, so the text checks above cannot read what
     # is drawn on it: this checks only that the file has no metadata. What is
