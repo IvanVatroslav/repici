@@ -105,6 +105,13 @@ def make(name: str, directory: Path) -> Path:
         return path
     size = (300, 200) if lowered.startswith("tiny") else (800, 600)
     img = _image(name, size)
+    if lowered.startswith("huge"):
+        # A real photo followed by 11 MB of padding: over the 10 MB limit,
+        # yet its first 10 MB still decode as a photo.
+        with path.open("wb") as out:
+            img.save(out, format="JPEG", quality=90)
+            out.write(b"\0" * (11 * 1024 * 1024))
+        return path
     suffix = path.suffix.lower()
     if suffix == ".heic":
         img.save(path, format="HEIF", quality=80)
