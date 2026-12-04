@@ -108,6 +108,21 @@ Feature: Posting a report
     Then the report is not published
     And the form says "Upiši broj telefona ili makni kvačicu za prikaz broja."
 
+  Scenario Outline: A phone number that <problem> is refused
+    Given Ana has filled in a complete lost report
+    When she fills in "Telefon (nije obavezno)" with "<number>"
+    And she ticks "Prikaži moj broj na oglasu i plakatu"
+    And she publishes the report
+    Then the report is not published
+    And the form says "<error>"
+
+    Examples:
+      | problem                  | number          | error                                                                                                                                             |
+      | charges the caller extra | 060 123 456     | Brojevi s posebnom tarifom (kao 060 ili 072) ovdje se ne mogu upisati. Upiši običan broj mobitela ili fiksnog telefona, na primjer 091 123 4567. |
+      | is priced by its holder  | 072 123 456     | Brojevi s posebnom tarifom (kao 060 ili 072) ovdje se ne mogu upisati.                                                                            |
+      | is written in letters    | 091 MACKA 12    | Upiši broj samo znamenkama, bez slova i bez lokala, na primjer 091 123 4567.                                                                      |
+      | has an extension         | 091 778 1234 #5 | Upiši broj samo znamenkama, bez slova i bez lokala, na primjer 091 123 4567.                                                                      |
+
   Scenario: A finder is told what to do next
     Given Ana has posted a found cat report
     Then Ana sees "Što sada?"
