@@ -67,7 +67,8 @@ LEGEND = """() => [...document.querySelectorAll('.map-legend li')].map(li => [
   getComputedStyle(li.querySelector('.legend-swatch')).backgroundColor])"""
 FILLS = """() => [...document.querySelectorAll('#reports-map path.leaflet-interactive')].map(p => {
   const probe = document.createElement('span'); probe.style.color = p.getAttribute('fill');
-  document.body.appendChild(probe); const c = getComputedStyle(probe).color; probe.remove(); return c; })"""
+  document.body.appendChild(probe); const c = getComputedStyle(probe).color;
+  probe.remove(); return c; })"""
 
 
 @then('the map\'s legend names "{names:Q}", each in the colour of its places')
