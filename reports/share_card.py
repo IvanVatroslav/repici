@@ -1,9 +1,11 @@
 """The 1080x1350 share image of a report, drawn with Pillow.
 
 A portrait picture for social posts and link previews: the cover photo
-(cropped to fill its box, never stretched), the report type as a coloured
-word, the animal's name or species, the area and date, and the site's name
-and the report's short address on a lavender panel. It is drawn on request
+(cropped to fill its box, never stretched), what happened to which animal
+("NESTALA MAČKA", reports/wording.py) in its colour, the animal's name, the
+area and date, a call to action and the site's name and the report's short
+address on a lavender panel. Without a photo (a sighting may have none) the
+words fill the card. It is drawn on request
 from a ``PublicReport`` only, so it can show nothing that the public report
 page does not show. The photo is opened through Django's storage API, so it
 works the same with files on disk and on S3.
@@ -27,12 +29,13 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from core.links import display_address
 
+from . import wording
 from .models import ReportType, Status
 from .public import PublicReport
 
 WIDTH, HEIGHT = 1080, 1350
 # Bump when the drawing changes, so cached copies are replaced.
-LAYOUT_VERSION = "2"
+LAYOUT_VERSION = "3"
 
 FONT_PATH = Path(__file__).resolve().parent / "fonts" / "Figtree-wght.ttf"
 
@@ -54,6 +57,8 @@ PANEL_HEIGHT = 132
 PANEL_TOP = HEIGHT - MARGIN - PANEL_HEIGHT
 TYPE_STEP = 80
 DETAIL_STEP = 52
+CTA_STEP = 64
+CITY = "Zagreb"
 ELLIPSIS = "…"
 
 
@@ -137,6 +142,7 @@ def etag(report: PublicReport) -> str:
         report.status,
         report.name,
         report.species,
+        report.sex,
         report.area_name,
         report.event_at.isoformat(),
         cover.name if cover else "",
@@ -157,21 +163,28 @@ def render(report: PublicReport) -> bytes:
 
     # The text, measured before anything is drawn.
     type_font = _font(56, 700)
-    type_word = report.report_type_label.upper()
+    type_word = _clip(report.headline.upper(), type_font, INNER)
     title_sizes = range(96, 59, -4) if photo_wanted else range(150, 71, -6)
+    # The name, or for an unnamed animal the place: the headline already says what it is.
     title_font, title = _fit(
-        report.name or report.species_label, 700, title_sizes, INNER, 2 if photo_wanted else 3
+        report.name or report.area_name or CITY,
+        700,
+        title_sizes,
+        INNER,
+        2 if photo_wanted else 3,
     )
     title_step = int(title_font.size * 1.12)
     detail_font = _font(38, 400)
-    details = [report.species_label] if report.name else []
-    if report.area_name:
-        details.append(report.area_name)
+    # Where, with the city unless the area already names it.
+    place = report.area_name if report.name else ""
+    if CITY.lower() not in (report.area_name or "").lower() and (report.name or report.area_name):
+        place = f"{place}, {CITY}" if place else CITY
     when = dateformat.format(timezone.localtime(report.event_at), "j. n. Y.")
-    rows = [(_clip(" · ".join(details), detail_font, INNER), HEAD)] if details else []
+    rows = [(_clip(place, detail_font, INNER), HEAD)] if place else []
     rows.append((_clip(f"{report.event_label} {when}", detail_font, INNER), MUTED))
     block = TYPE_STEP + len(title) * title_step + 12 + len(rows) * DETAIL_STEP
-    room_bottom = PANEL_TOP - GAP
+    cta_top = PANEL_TOP - CTA_STEP
+    room_bottom = cta_top - GAP // 2
 
     photo = None
     if photo_wanted:
@@ -214,7 +227,19 @@ def render(report: PublicReport) -> bytes:
         draw.text((MARGIN, y), text, font=detail_font, fill=colour)
         y += DETAIL_STEP
 
-    # The lavender panel: where to find the report.
+    # The call to action, then the lavender panel: where to find the report.
+    if report.status == Status.ACTIVE:
+        cta_font = _font(44, 700)
+        draw.text(
+            (MARGIN, cta_top),
+            _clip(
+                wording.call_to_action(report.report_type, report.species, report.sex),
+                cta_font,
+                INNER,
+            ),
+            font=cta_font,
+            fill=ACCENT,
+        )
     draw.rounded_rectangle(
         (MARGIN, PANEL_TOP, WIDTH - MARGIN, PANEL_TOP + PANEL_HEIGHT), radius=16, fill=TINT
     )
