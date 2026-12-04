@@ -5,6 +5,7 @@
 <p class="notice">{% translate "Draft text, to be reviewed before launch." %}</p>
 <h2>{% translate "What is public" %}</h2>
 <p>{% blocktranslate %}The report text, the photos, the date and time, and an approximate place rounded to about {{ grid_meters }} m. Photos are re-saved without any hidden data (such as GPS position or camera details).{% endblocktranslate %}</p>
+<p>{% translate "A report in Zagreb also names the city district of that approximate place, next to what you write under “Neighbourhood or street”. The district is never worked out from the exact place you marked." %}</p>
 <p>{% translate "A video link the poster adds is public. The video is not stored here. It loads from Instagram, TikTok, YouTube or Facebook only when a visitor presses its button; from then on that site's own privacy rules apply, and it may set cookies." %}</p>
 <p>{% translate "Your phone number, only if you tick “Show my number on the report and the poster”. It is then shown on the report page and printed on the poster while the report is active, and anyone who sees it can call you, scammers included. It is never on the list of reports, the map, the share image, in emails or in the texts for sharing. You can untick it on the edit page at any time." %}</p>
 {% if fundraisers %}<p>{% translate "A fundraiser link, an IBAN and the account holder's name that the poster adds are public. The money goes elsewhere: this site never handles money and does not check fundraisers or whose account an IBAN is." %}</p>{% endif %}
@@ -27,4 +28,8 @@
   <li>{% translate "Deleting a report deletes it, its photos and your contact details at once." %}</li>
 </ul>
 <p><a class="button button-secondary" href="{% url 'reports:link_request' %}">{% translate "Manage or delete my report" %}</a></p>
+<h2>{% translate "Data sources" %}</h2>
+<p>{% translate "City district boundaries: City of Zagreb, Register of Spatial Units (as of 3 February 2025), converted to GeoJSON and simplified. Contains public sector information under the Open Licence." %}
+  <a href="https://data.gov.hr/ckan/en/dataset/gradske-cetvrti-prostorna-jedinica-mjesne-samouprave-za-podrucje-grada-zagreba" rel="noopener noreferrer">{% translate "The dataset" %}</a> ·
+  <a href="https://data.gov.hr/otvorena-dozvola" rel="noopener noreferrer">{% translate "The Open Licence" %}</a></p>
 {% endblock %}

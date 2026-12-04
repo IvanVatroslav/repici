@@ -266,7 +266,10 @@ class ReportDetailsForm(forms.ModelForm):
                 "A detail only you know (a scar, a spot, a habit). Never shown publicly. "
                 "It will help you check that a finder really has your pet."
             ),
-            "area_name": _("For example: Trešnjevka, near the Cvjetni market."),
+            "area_name": _(
+                "For example: Trešnjevka, near the Cvjetni market. If you leave it empty, "
+                "we fill in the city district from the place on the map."
+            ),
         }
         widgets = {
             "species": forms.RadioSelect,
