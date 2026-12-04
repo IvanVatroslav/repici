@@ -4,6 +4,41 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Fixes after the design, user and engineering reviews (4 December 2026): confirm or change
+
+Seen only in headless Chrome at 375, 768 and 1280 px on the Windows laptop,
+never on a real phone.
+
+### Only you can settle
+
+- **The home photo still needs replacing**: one calm cat in the right third,
+  plain on the left and at the bottom, at least 1600x1000, with a licence
+  that allows it (CC0 or your own).
+- **The mark** (`static/img/mark.svg`, the favicon `static/img/favicon.svg`)
+  was redrawn as a tapered tail curling forward. It reads as a tail at 28
+  and 64 px; at 16 px it is a violet hook. It may need a person's hand.
+- **"Upiši koordinate ručno" is still shown** under every map. The reviewer
+  asked to hide it unless the map fails to load; the BDD suite places pins
+  to the metre through those two fields (the privacy scenarios depend on
+  it), so hiding it needs another precise way to place a pin in the tests.
+  Not done.
+
+### Chosen for you
+
+1. **The report page's left column on a desk is not sticky.** The gallery
+   and the contact form together are taller than a screen, so a sticky
+   column would hide the form's button until the right column ended.
+2. **Titles carry no place**: "Viđena mačka" or the name. The browser tab
+   and the link preview still add the area ("Viđena mačka · Jarun,
+   Trešnjevka - jug"), so a shared link says where.
+3. **Brindle is "Tigrasto (psi)"** and tabby "Tigrasto (pruge)": the
+   reviewer said a brindle dog is "tigrast", and two identical choices
+   would confuse. Patterns and ages are now neuter ("Jednobojno", "Odrasla
+   životinja").
+4. **Map letters N, P, V** inside the dots and the legend, because the three
+   type colours are about equally dark.
+5. **Obsolete catalogue entries** (the `#~` block of `django.po`) were
+   deleted: nothing used them.
 ## Finds near a lost report (4 December 2026): confirm or change
 
 Built as you approved ("Tell owners of nearby finds"), email only. Seen

@@ -10,7 +10,7 @@
   <link rel="preload" href="{% static 'fonts/figtree-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
   {# č, ć, š, ž and đ are in the latin-ext file: without it "Repići" flashes in the fallback font. #}
   <link rel="preload" href="{% static 'fonts/figtree-latin-ext-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
-  <link rel="icon" href="{% static 'img/mark.svg' %}" type="image/svg+xml">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   {% block head %}{% endblock %}
 </head>
@@ -41,7 +41,8 @@
     </div>
     {% endif %}
     {% block before_content %}{% endblock %}
-    <div class="wrap">
+    {# One centred reading column, unless a page needs the width (block wrap). #}
+    <div class="{% block wrap %}wrap wrap-reading{% endblock %}">
       {% block content %}{% endblock %}
     </div>
     {% block after_content %}{% endblock %}

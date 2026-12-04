@@ -11,7 +11,7 @@ Feature: Alerts about reports nearby
     When Petra opens the home page
     And she follows "Javi mi kad se nešto pojavi u blizini"
     And she asks for alerts for cats within 500 m of Trešnjevka
-    Then she is told "Provjeri e-poštu"
+    Then she is told "Provjeri e-mail"
     And Petra receives an email "Potvrdi obavijesti"
     When Petra opens the confirmation link from her email
     Then she sees "Mačke, do 500 m od odabranog mjesta."
@@ -118,10 +118,10 @@ Feature: Alerts about reports nearby
     # Two sign-ups per address and day on the test instance.
     Given Petra gets alerts for cats within 500 m of Trešnjevka
     When Petra signs up for alerts for dogs within 2 km of Jarun
-    Then she is told "Provjeri e-poštu"
+    Then she is told "Provjeri e-mail"
     And Petra has received exactly 2 emails "Potvrdi obavijesti"
     When Petra signs up for alerts for cats within 1 km of Maksimir
-    Then she is told "Provjeri e-poštu"
+    Then she is told "Provjeri e-mail"
     When Ivo signs up for alerts for cats within 500 m of Maksimir
     Then Ivo receives an email "Potvrdi obavijesti"
     And Petra has received exactly 2 emails "Potvrdi obavijesti"
@@ -131,7 +131,7 @@ Feature: Alerts about reports nearby
     # Five sign-ups per connection and day on the test instance.
     When Ana, Marko, Ivo, Petra and Luka each sign up for alerts for cats within 500 m of Trešnjevka
     And Ana signs up for alerts for dogs within 2 km of Jarun
-    Then she is told "Previše prijava s ove veze"
+    Then she is told "Previše prijava s ove mreže ili uređaja"
 
   Scenario: Alerts nobody confirms are deleted after a few days
     Given Petra has asked for alerts for cats within 500 m of Trešnjevka

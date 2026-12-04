@@ -32,6 +32,8 @@
       <label for="id_add_photos">{% blocktranslate count n=free_slots %}Add a photo (you can add {{ n }} more){% plural %}Add photos (you can add {{ n }} more){% endblocktranslate %}</label>
       <p class="help" id="add_photos_help">{% translate "Photos from your phone are fine. A clear photo of the whole animal helps most." %}</p>
       <input type="file" name="photos" id="id_add_photos" accept="{{ photo_accept }}" multiple aria-describedby="add_photos_help" data-max="{{ free_slots }}">
+      {# The native picker's own button speaks the browser's language and looks foreign; this label opens it (site.css hides the input only where it can). #}
+      <label class="button button-secondary photo-pick" for="id_add_photos" aria-hidden="true">{% translate "Choose photos" %}</label>
       </div>
       <p class="help" id="photo-count" aria-live="polite" data-selected="{% translate 'Photos selected: {n}' %}" data-too-many="{% translate 'Too many photos. You can add at most {n}.' %}"></p>
       <div class="previews" id="photo-previews"></div>

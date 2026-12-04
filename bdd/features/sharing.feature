@@ -22,7 +22,9 @@ Feature: Posters and sharing
     And Marko follows "Ispiši plakat"
     Then Marko sees "NESTALA MAČKA"
     And Marko sees "Mrkva"
-    And Marko sees "Vidiš li ovu mačku? Javi se."
+    And Marko sees "Jeste li vidjeli ovu mačku? Javite se."
+    And Marko sees "Molimo vas, ne lovite je. Zapamtite točno mjesto i odmah javite."
+    And the button "Ispiši" is offered
     And the poster shows the report's photo
     And the poster prints the address of the report page
     And the QR code on the poster holds the address of the report page
@@ -33,7 +35,7 @@ Feature: Posters and sharing
     Given Ivo has posted a found dog report
     When Marko opens the report page
     And Marko follows "Ispiši plakat"
-    Then Marko sees "Je li ovo tvoja životinja?"
+    Then Marko sees "Je li ovo vaša životinja?"
 
   Scenario: A spotted report offers no poster
     Given Petra has posted a spotted cat report
@@ -46,16 +48,28 @@ Feature: Posters and sharing
     And she presses "Ljubimac je doma: označi kao riješeno"
     And Marko opens the report page
     Then Marko does not see "Ispiši plakat"
-    And Marko does not see "Podijeli na WhatsAppu"
+    And Marko does not see "WhatsApp"
     And Marko does not see "Preuzmi sliku za objavu"
     And the poster address leads Marko back to the report page
     And the report's share image is still served
 
   Scenario: The report page offers ready-made sharing links
     When Marko opens the report page
-    Then Marko sees "Pomozi proširiti vijest"
+    Then Marko sees "Podijeli oglas"
     And the WhatsApp link carries the animal's name and the address of the report page
     And the Facebook link carries the address of the report page
+
+  Scenario: While copying works, the link and the text are buttons, not fields
+    When Marko opens the report page
+    Then Marko sees "Kopiraj poveznicu"
+    And the read-only link and text for Facebook groups are not shown
+
+  Scenario: A browser that cannot copy shows the link, ready to copy by hand
+    Given Marko's browser cannot copy to the clipboard
+    When Marko opens the report page
+    Then Marko does not see "Kopiraj poveznicu"
+    When Marko moves into the field "Poveznica na ovaj oglas"
+    Then the whole link in it is selected
 
   Scenario: The share preview names the animal and shows its share image
     Then the report page's share preview is titled "Nestala mačka: Mrkva"
@@ -68,14 +82,14 @@ Feature: Posters and sharing
 
   Scenario: The manage page offers the same sharing
     When Ana opens the manage page of her report
-    Then Ana sees "Pomozi proširiti vijest"
-    And Ana sees "Podijeli na WhatsAppu"
+    Then Ana sees "Podijeli oglas"
+    And Ana sees "WhatsApp"
     And Ana sees "Kopiraj tekst za Facebook grupe"
     And Ana sees "Preuzmi sliku za objavu"
 
   Scenario: A ready text for Facebook groups, from public details only
     When Ana opens the manage page of her report
-    Then the text for Facebook groups begins "NESTALA MAČKA, Trešnjevka. Mrkva, riđa. Zadnji put viđena "
+    Then the text for Facebook groups begins "NESTALA MAČKA, Trešnjevka. Mrkva, riđa / narančasta. Zadnji put viđena "
     And it ends "Ako je vidite, javite se ovdje:" and the address of the report page
     And the WhatsApp link carries the same text
     When Ana presses the button "Kopiraj tekst za Facebook grupe"

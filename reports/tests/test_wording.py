@@ -88,12 +88,30 @@ class WordingTests(SimpleTestCase):
         self.assertEqual(wording.event_label("adoption", *DOG_F), "Viđen")
 
     def test_the_poster_question_names_the_animal_in_the_right_case(self):
-        """The poster's largest line: "ovu mačku", "ovog mačka", "ovog psa", "ovu životinju"."""
+        """The poster speaks to strangers ("vi"): "ovu mačku", "ovog mačka", "ovog psa"."""
         cases = {
-            CAT_F: "Vidiš li ovu mačku? Javi se.",
-            CAT_M: "Vidiš li ovog mačka? Javi se.",
-            DOG_F: "Vidiš li ovog psa? Javi se.",
-            OTHER_M: "Vidiš li ovu životinju? Javi se.",
+            CAT_F: "Jeste li vidjeli ovu mačku? Javite se.",
+            CAT_M: "Jeste li vidjeli ovog mačka? Javite se.",
+            DOG_F: "Jeste li vidjeli ovog psa? Javite se.",
+            OTHER_M: "Jeste li vidjeli ovu životinju? Javite se.",
+        }
+        for arguments, text in cases.items():
+            with self.subTest(arguments=arguments):
+                self.assertEqual(wording.poster_question(*arguments), text)
+
+    def test_the_poster_tip_agrees_with_the_animal(self):
+        """ "Ne lovite je" for a cat, "ne lovite ga" for a tomcat or a dog."""
+        self.assertIn("ne lovite je.", wording.poster_tip(*CAT_F))
+        self.assertIn("ne lovite ga.", wording.poster_tip(*CAT_M))
+        self.assertIn("ne lovite ga.", wording.poster_tip(*DOG_F))
+
+    def test_the_report_page_question_speaks_to_one_visitor(self):
+        """The report page uses the site's "ti", in the past: has the visitor seen it."""
+        cases = {
+            CAT_F: "Jesi li vidio/la ovu mačku?",
+            CAT_M: "Jesi li vidio/la ovog mačka?",
+            DOG_F: "Jesi li vidio/la ovog psa?",
+            OTHER_M: "Jesi li vidio/la ovu životinju?",
         }
         for arguments, text in cases.items():
             with self.subTest(arguments=arguments):
@@ -102,11 +120,11 @@ class WordingTests(SimpleTestCase):
     def test_share_image_asks_the_finder_for_lost_and_the_owner_otherwise(self):
         """A lost report looks for someone who saw the animal, the others for its owner."""
         cases = {
-            ("lost", *CAT_F): "Vidiš li je? Javi se:",
-            ("lost", *DOG_F): "Vidiš li ga? Javi se:",
-            ("found", *CAT_F): "Je li tvoja? Javi se:",
-            ("found", *CAT_M): "Je li tvoj? Javi se:",
-            ("spotted", *DOG_F): "Je li tvoj? Javi se:",
+            ("lost", *CAT_F): "Jeste li je vidjeli? Javite se:",
+            ("lost", *DOG_F): "Jeste li ga vidjeli? Javite se:",
+            ("found", *CAT_F): "Je li vaša? Javite se:",
+            ("found", *CAT_M): "Je li vaš? Javite se:",
+            ("spotted", *DOG_F): "Je li vaš? Javite se:",
         }
         for arguments, text in cases.items():
             with self.subTest(arguments=arguments):
@@ -124,13 +142,11 @@ class WordingTests(SimpleTestCase):
             with self.subTest(arguments=arguments):
                 self.assertEqual(wording.group_ask(*arguments), text)
 
-    def test_title_is_the_name_or_what_happened_and_where(self):
-        """A found animal has no name, so the title says what and where instead of nothing."""
-        self.assertEqual(wording.title("Mrvica", "found", *CAT_F, "Maksimir"), "Mrvica")
-        self.assertEqual(
-            wording.title("", "found", *CAT_F, "Maksimir"), "Pronađena mačka · Maksimir"
-        )
-        self.assertEqual(wording.title("", "found", *CAT_F, ""), "Pronađena mačka")
+    def test_title_is_the_name_or_what_happened(self):
+        """A found animal has no name, so the title says what it is; never the place."""
+        self.assertEqual(wording.title("Mrvica", "found", *CAT_F), "Mrvica")
+        self.assertEqual(wording.title("", "found", *CAT_F), "Pronađena mačka")
+        self.assertEqual(wording.title("", "spotted", *DOG_F), "Viđen pas")
 
     def test_colours_follow_boja_after_a_masculine_noun(self):
         """Colour words are feminine ("siva"); "Rex, smeđa" would be wrong, "boja: smeđa" is not."""

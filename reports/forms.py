@@ -492,7 +492,7 @@ CONTACT_REQUIRED_HELP = _(
     "your email address is never shown to anyone."
 )
 CONTACT_REQUIRED_ERROR = _(
-    "Tick this to publish: the report exists so that people can get in touch with you."
+    "Without this we cannot publish the report: people need to be able to reach you."
 )
 
 
@@ -578,10 +578,7 @@ class ReportCreateForm(HoneypotMixin, ReportDetailsForm):
         error_messages={"required": _("We can only publish the report with your consent.")},
     )
     consent_contact = forms.BooleanField(
-        label=_(
-            "People may contact me through this site about this report "
-            "(your address is never shown)."
-        ),
+        label=_("People may get in touch with me through the site (my address is never shown)."),
         required=False,
     )
     # Honeypot: hidden from people, often filled by bots.
@@ -605,6 +602,14 @@ class ReportCreateForm(HoneypotMixin, ReportDetailsForm):
             field.required = True
             field.help_text = CONTACT_REQUIRED_HELP
             field.error_messages["required"] = CONTACT_REQUIRED_ERROR
+
+    @property
+    def is_extra_detail_used(self) -> bool:
+        """After a submit: a field behind "add more details" has an error or a
+        value, so the page opens that section (and only then: open, it doubles
+        the page)."""
+        folded = [*self.extra_animal_fields, self["phone"], self["show_phone"], *self.link_fields]
+        return any(f.errors or f.data not in (None, "", [], False, "unknown") for f in folded)
 
     def clean_photos(self):
         files = self.cleaned_data.get("photos") or []

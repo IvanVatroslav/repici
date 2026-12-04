@@ -1,42 +1,46 @@
 {% extends "base.html" %}{% load i18n static report_tags %}
-{% block title %}{% if report.name %}{{ report.headline }}: {{ report.name }}{% else %}{{ report.title }}{% endif %} · {{ SITE_NAME }}{% endblock %}
+{% block title %}{% if report.name %}{{ report.headline }}: {{ report.name }}{% else %}{{ report.title }}{% if report.area_name %} · {{ report.area_name }}{% endif %}{% endif %} · {{ SITE_NAME }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
   <link rel="canonical" href="{{ share_url }}">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="{{ SITE_NAME }}">
   <meta property="og:url" content="{{ share_url }}">
-  <meta property="og:title" content="{% if report.name %}{{ report.headline }}: {{ report.name }}{% else %}{{ report.title }}{% endif %}">
+  <meta property="og:title" content="{% if report.name %}{{ report.headline }}: {{ report.name }}{% else %}{{ report.title }}{% if report.area_name %} · {{ report.area_name }}{% endif %}{% endif %}">
   <meta property="og:description" content="{{ share_text }}">
   <meta property="og:image" content="{{ share_image }}">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="{{ share_image_width }}">
   <meta property="og:image:height" content="{{ share_image_height }}">
   <meta name="twitter:card" content="summary_large_image">{% endblock %}
+{% block wrap %}wrap{% if not report.photos %} wrap-reading{% endif %}{% endblock %}
 {% block content %}
 {% if just_posted and report.status == "active" %}{% include "reports/_share.html" with public_id=report.public_id first=True %}{% endif %}
-<article class="report-detail">
+{# One reading order for every width: photos, the facts, the contact, the rest. On a desk (site.css) the photos and the contact form the left column. #}
+<article class="report-detail{% if report.photos %} has-photos{% endif %}">
   {% if report.photos %}
-  <div class="gallery">
+  {# On a phone a strip of whole photos to swipe; no link opens the bare file. #}
+  <div class="gallery" tabindex="0" role="group" aria-label="{% translate 'Photos' %}">
     {% for p in report.photos %}
-      <a href="{{ p.url }}"{% if forloop.first %} class="gallery-main"{% endif %}><img src="{% if forloop.first %}{{ p.url }}{% else %}{{ p.thumb_url }}{% endif %}" width="{{ p.width }}" height="{{ p.height }}" alt="{% blocktranslate with n=forloop.counter %}Photo {{ n }}{% endblocktranslate %}"{% if not forloop.first %} loading="lazy"{% endif %}></a>
+      <figure class="gallery-slide"><img src="{{ p.url }}" srcset="{{ p.thumb_url }} 480w, {{ p.url }} {{ p.width }}w" sizes="(min-width: 60rem) 30rem, 100vw" width="{{ p.width }}" height="{{ p.height }}" alt="{% blocktranslate with n=forloop.counter %}Photo {{ n }}{% endblocktranslate %}"{% if not forloop.first %} loading="lazy"{% endif %}>{% if report.photos|length > 1 %}<figcaption class="gallery-count" aria-hidden="true">{{ forloop.counter }} / {{ report.photos|length }}</figcaption>{% endif %}</figure>
     {% endfor %}
   </div>
-  {% else %}
-  {# A sighting may have no photo: say so instead of leaving a hole. #}
-  <div class="photo-none" role="img" aria-label="{% translate 'No photo' %}"><p>{% translate "No photo with this report" %}</p></div>
   {% endif %}
 
   <div class="detail-main">
   <header class="detail-head">
     <h1>{{ report.title }}</h1>
+    {% if not report.photos %}<p class="detail-nophoto">{% translate "No photo" %}</p>{% endif %}
     {# When and where: the two things a neighbour needs first, right under the name. #}
     <p class="detail-when"><span class="detail-when-label">{{ report.event_label }}</span>
-      <time datetime="{{ report.event_at|date:'c' }}">{{ report.event_at|date:"j. n. Y. H:i" }}</time>{% if report.area_name %}<span class="detail-where">{{ report.area_name }}</span>{% endif %}</p>
+      <time datetime="{{ report.event_at|date:'c' }}">{{ report.event_at|ago }} · {{ report.event_at|date:"j. n." }} {% translate "at" context "a date at a time" %} {{ report.event_at|date:"H:i" }}</time>{% if report.area_name %}<a class="detail-where" href="#place">{{ report.area_name }}</a>{% endif %}</p>
+    {# The h1 already says what happened to which animal unless it is the name; a status only when it is not the usual one. #}
+    {% if report.name or report.status != "active" %}
     <p class="badges">
-      <span class="badge badge-type badge-{{ report.report_type }}">{{ report.chip_label }}</span>
-      <span class="badge">{{ report.species_label }}</span>
-      <span class="badge badge-status badge-status-{{ report.status }}">{{ report.status_label }}</span>
+      {% if report.name %}<span class="badge badge-type badge-{{ report.report_type }}">{{ report.chip_label }}</span>
+      <span class="badge">{{ report.species_label }}</span>{% endif %}
+      {% if report.status != "active" %}<span class="badge badge-status badge-status-{{ report.status }}">{{ report.status_label }}</span>{% endif %}
     </p>
+    {% endif %}
   </header>
 
   {% if report.status == "expired" %}
@@ -68,7 +72,10 @@
           <li>{% translate "Never pay anyone to get an animal back." %}</li>
         </ol>
       {% endif %}
-      <a class="button button-secondary button-block" href="#contact">{% translate "Write a message" %}</a>
+      <p class="next-actions">
+        <a class="button" href="#contact">{% translate "Write a message" %}</a>
+        {% if report.public_phone %}<a class="button" href="{{ report.public_phone.href }}">{% translate "Call" %}</a>{% endif %}
+      </p>
     </div>
   {% endif %}
 
@@ -85,6 +92,27 @@
     <h2>{% translate "Description" %}</h2>
     <p class="description">{{ report.description|linebreaksbr }}</p>
   {% endif %}
+
+  <h2 id="place">{% translate "Approximate place" %}</h2>
+  <p class="help">{% blocktranslate %}The circle shows the area to within about {{ grid_meters }} m. The exact place is not published.{% endblocktranslate %}</p>
+  <div class="map map-small" id="detail-map" data-lat="{{ report.lat|stringformat:'f' }}" data-lng="{{ report.lng|stringformat:'f' }}" data-radius="{{ grid_meters }}" role="img" aria-label="{% translate 'Map of the approximate place' %}"></div>
+  <p class="help">{% translate "Posted" %} {{ report.created_at|date:"j. n. Y." }}{% if report.status == "active" %} · {% translate "Active until" %} {{ report.expires_at|date:"j. n. Y." }}{% endif %}</p>
+  </div>
+
+  <div class="detail-contact">
+  {% if report.public_phone and not is_owner %}
+    {# Only when the poster ticked "show my number" and the report is active (contacts/disclosure.py). #}
+    <section class="call" aria-labelledby="call-title">
+      <h2 id="call-title">{% translate "Call the person who posted this" %}</h2>
+      <p><a class="button" href="{{ report.public_phone.href }}">{% blocktranslate with number=report.public_phone.display %}Call {{ number }}{% endblocktranslate %}</a></p>
+      <p class="help">{% translate "Never pay anyone and never pass on codes you get by SMS." %}</p>
+    </section>
+  {% endif %}
+  {% include "messaging/_contact_block.html" %}
+  </div>
+
+  <div class="detail-more">
+  {% if report.status == "active" and not just_posted %}{% include "reports/_share.html" with public_id=report.public_id %}{% endif %}
 
   {% if report.video %}{% with video=report.video %}
   {# Nothing loads from the video's site until the visitor presses the button (js/video-embed.js). #}
@@ -113,27 +141,9 @@
   </section>
   {% endif %}{% endwith %}
 
-  <h2>{% translate "Approximate place" %}</h2>
-  <p class="help">{% blocktranslate %}The circle shows the area to within about {{ grid_meters }} m. The exact place is not published.{% endblocktranslate %}</p>
-  <div class="map map-small" id="detail-map" data-lat="{{ report.lat|stringformat:'f' }}" data-lng="{{ report.lng|stringformat:'f' }}" data-radius="{{ grid_meters }}" role="img" aria-label="{% translate 'Map of the approximate place' %}"></div>
-  <p class="help">{% translate "Posted" %} {{ report.created_at|date:"j. n. Y." }}{% if report.status == "active" %} · {% translate "Active until" %} {{ report.expires_at|date:"j. n. Y." }}{% endif %}</p>
-
-  {% if report.status == "active" and not just_posted %}{% include "reports/_share.html" with public_id=report.public_id %}{% endif %}
   {% if not is_owner %}<p class="flag-link"><a href="{% url 'flags:flag' report.public_id %}">{% translate "Suspicious report? Tell us" %}</a></p>{% endif %}
   </div>
 </article>
-{% endblock %}
-{% block after_content %}
-<div class="contact-ground"><div class="wrap">
-{% if report.public_phone and not is_owner %}
-  {# Only when the poster ticked "show my number" and the report is active (contacts/disclosure.py). #}
-  <section class="call" aria-labelledby="call-title">
-    <h2 id="call-title">{% translate "Call the person who posted this" %}</h2>
-    <p><a class="button button-primary" href="{{ report.public_phone.href }}">{% blocktranslate with number=report.public_phone.display %}Call {{ number }}{% endblocktranslate %}</a></p>
-    <p class="help">{% translate "Never pay anyone and never pass on codes you get by SMS." %}</p>
-  </section>
-{% endif %}
-{% include "messaging/_contact_block.html" %}</div></div>
 {% endblock %}
 {% block scripts %}
 {{ map_config|json_script:"map-config" }}

@@ -13,7 +13,7 @@ Feature: Contact through the site
 
   Scenario: The poster is emailed about messages only after confirming her address
     When Marko writes "Mislim da sam vidio Mrkvu kod tržnice." to the poster
-    Then Marko is told "Hvala! Poslali smo ti e-poštom privatnu poveznicu na tvoj razgovor s osobom koja je objavila oglas."
+    Then Marko is told "Hvala! Poslali smo ti e-mailom privatnu poveznicu na tvoj razgovor s osobom koja je objavila oglas."
     And Marko receives an email "Tvoj razgovor o oglasu"
     And Ana's manage page lists a conversation with "Mislim da sam vidio Mrkvu kod tržnice."
     And Ana's manage page asks her to confirm her email address
@@ -49,13 +49,14 @@ Feature: Contact through the site
   Scenario: The poster cannot miss that she must open the link to hear about every message
     # The rule itself is above: but for one short notice, emails about messages
     # go only to a confirmed address. These are the three places that say so.
-    Then Ana is told "Oglas je objavljen. Još jedan važan korak: otvori e-mail koji smo ti upravo poslali i otvori poveznicu u njemu. Otad ti javljamo e-poštom svaki put kad ti netko napiše poruku. Dok to ne učiniš, dobit ćeš samo jedan kratki e-mail, kad stigne prva poruka. Ne vidiš ga? Pogledaj u neželjenu poštu."
-    And Ana receives an email "Tvoj oglas je objavljen: pritisni poveznicu u e-mailu da ti javimo poruke"
-    And the email "Tvoj oglas je objavljen" to Ana begins with "Jednom otvori privatnu poveznicu ispod. Otad ti javljamo e-poštom svaki put kad ti netko napiše poruku o oglasu. Dok to ne učiniš, dobit ćeš samo jedan kratki e-mail, kad stigne prva poruka."
+    Then Ana is told "Oglas je objavljen. Još jedan važan korak: otvori e-mail koji smo ti upravo poslali i otvori poveznicu u njemu. Otad ti javljamo e-mailom svaki put kad ti netko napiše poruku. Dok to ne učiniš, dobit ćeš samo jedan kratki e-mail, kad stigne prva poruka. Ne vidiš ga? Pogledaj u neželjenu poštu."
+    And Ana receives an email "Tvoj oglas je objavljen: otvori poveznicu u e-mailu da ti javimo poruke"
+    And the email "Tvoj oglas je objavljen" to Ana begins with "Jednom otvori privatnu poveznicu ispod. Otad ti javljamo e-mailom svaki put kad ti netko napiše poruku o oglasu. Dok to ne učiniš, dobit ćeš samo jedan kratki e-mail, kad stigne prva poruka."
     When Ana opens the manage page of her report
-    Then Ana sees "Važno: otvori e-mail koji smo ti poslali kad si objavio/la oglas i otvori poveznicu u njemu. Dok to ne učiniš, javit ćemo ti e-poštom samo jednom, kad stigne prva poruka"
+    Then Ana sees "Otvori e-mail koji smo ti poslali kad si objavio/la oglas i otvori poveznicu u njemu. Dok to ne učiniš, javit ćemo ti e-mailom samo jednom, kad stigne prva poruka"
+    And the manage page says so once, in its one lavender tile titled "Otvori poveznicu iz e-maila koji smo ti poslali"
     When Ana opens the private link from the email "Tvoj oglas je objavljen"
-    Then Ana does not see "Važno: otvori e-mail"
+    Then Ana does not see "Otvori e-mail koji smo ti poslali"
 
   Scenario: The finder gets exactly one email until he opens his link
     Given Ana has confirmed her email address
@@ -122,7 +123,7 @@ Feature: Contact through the site
     And Ana opens the conversation from her manage page
     Then Ana sees "Provjeri ima li ta osoba stvarno tvog ljubimca"
     And Ana sees "crni madež na lijevom uhu"
-    And Ana receives an email "Nova poruka o oglasu" containing "zamoli da opiše tvoj tajni znak"
+    And Ana receives an email "Nova poruka o oglasu" containing "zamoli da opiše tvoj tajni detalj"
     And that email does not contain "crni madež na lijevom uhu"
     When Marko opens the conversation link from his email
     Then Marko does not see "Provjeri ima li ta osoba stvarno tvog ljubimca"
@@ -222,16 +223,16 @@ Feature: Contact through the site
     And Marko has received exactly 1 email "Tvoj razgovor o oglasu"
     When Ana opens the conversation from her manage page
     Then Ana sees the message "Druga poruka, s obrasca." from "Marko"
-    And Ana sees "Poslano obrascem na stranici oglasa s istom adresom e-pošte"
+    And Ana sees "Poslano obrascem na stranici oglasa s istom e-mail adresom"
 
   Scenario: A second message from the same browser, before the link is opened, is passed on too
     Given Ana has confirmed her email address
     When Marko writes "Prva poruka." to the poster
-    And Marko writes "Druga poruka, prije nego što sam otvorio e-poštu." to the poster
+    And Marko writes "Druga poruka, prije nego što sam otvorio e-mail." to the poster
     Then Marko is told "Ako je ovo tvoja prva poruka o ovom oglasu ili opet pišeš iz preglednika iz kojeg si poslao/la prvu, poruku smo proslijedili."
     And Ana's manage page lists 1 conversation
     When Ana opens the conversation from her manage page
-    Then Ana sees the message "Druga poruka, prije nego što sam otvorio e-poštu." from "Marko"
+    Then Ana sees the message "Druga poruka, prije nego što sam otvorio e-mail." from "Marko"
     # No "new link" email came: the reply's email is queued after it would have been.
     When Marko opens the conversation link from his email
     And Ana replies "Hvala, obje su stigle."
@@ -256,11 +257,11 @@ Feature: Contact through the site
     And Ana opens the conversation from her manage page
     Then Ana sees the message "Imam tvog mačka! Javi mi se odmah na WhatsApp 095 000 0000." from "Marko"
     And that message is labelled "nepotvrđena adresa"
-    And Ana sees the warning "Oprezno s ovom porukom." with "U poruci je broj telefona, a ta osoba nije potvrdila svoju adresu e-pošte."
+    And Ana sees the warning "Oprezno s ovom porukom." with "U poruci je broj telefona, a ta osoba nije potvrdila svoju e-mail adresu."
     And Ana sees the warning "Oprezno s ovom porukom." with "Poziva te u drugu aplikaciju (WhatsApp, Viber, Telegram, Signal ili Messenger)"
     And Ana's manage page marks the conversation "nepotvrđena adresa"
     And Ana's manage page marks the conversation "Oprezno"
-    And Ana receives an email "Nova poruka o oglasu" containing "Oprezno: u poruci je broj telefona ili poziv u drugu aplikaciju, a pošiljatelj nije potvrdio svoju adresu e-pošte."
+    And Ana receives an email "Nova poruka o oglasu" containing "Oprezno: u poruci je broj telefona ili poziv u drugu aplikaciju, a pošiljatelj nije potvrdio svoju e-mail adresu."
 
   Scenario: Messages from a sender who confirmed his address carry no label and no such warning
     Given Ana has confirmed her email address

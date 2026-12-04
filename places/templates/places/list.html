@@ -1,6 +1,7 @@
 {% extends "base.html" %}{% load i18n static %}
 {% block title %}{% translate "Vets and shelters" %} · {{ SITE_NAME }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block wrap %}wrap{% endblock %}
 {% block content %}
 <h1>{% translate "Vets and shelters" %}</h1>
 <div class="places-layout">

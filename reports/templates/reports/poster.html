@@ -25,14 +25,14 @@
     <div class="poster-contact">
       <div class="poster-qr" role="img" aria-label="{% translate 'QR code that opens the report page' %}">{{ qr_svg }}</div>
       <div>
-        <p class="poster-ask">{% if report.report_type == "lost" %}{{ seen_question }}{% else %}{% translate "Is this your animal?" %}{% endif %}</p>
-        {% if report.public_phone %}<p class="poster-phone">{% blocktranslate with number=report.public_phone.display %}Call {{ number }}{% endblocktranslate %}</p>
+        <p class="poster-ask">{% if report.report_type == "lost" %}{{ poster_question }}{% else %}{% translate "Is this your animal?" context "poster" %}{% endif %}</p>
+        {% if report.public_phone %}<p class="poster-phone">{% blocktranslate with number=report.public_phone.display context "poster" %}Call {{ number }}{% endblocktranslate %}</p>
         <p>{% translate "Or scan the code with your phone camera and write a message through the site." %}</p>
         {% else %}<p>{% translate "Scan the code with your phone camera and write a message. It is free and your details stay hidden." %}</p>{% endif %}
         <p class="poster-url">{{ report_url_short }}</p>
       </div>
     </div>
-    {% if report.report_type == "lost" %}<p class="poster-tip">{% translate "Please do not chase the animal. Note the exact place and write right away." %}</p>{% endif %}
+    {% if report.report_type == "lost" %}<p class="poster-tip">{{ poster_tip }}</p>{% endif %}
     <p class="poster-site">{{ SITE_NAME }}</p>
   </article>
   </main>

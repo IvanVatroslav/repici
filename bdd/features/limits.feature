@@ -9,7 +9,7 @@ Feature: Limits against spam
   Scenario: Posting is limited per connection
     Given Ana has posted 5 reports
     When she tries to post another report
-    Then she is told "Previše oglasa s ove veze"
+    Then she is told "Previše oglasa s ove mreže ili uređaja"
     And the list shows 5 reports
 
   Scenario: Starting conversations is limited per email address

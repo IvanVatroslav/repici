@@ -21,19 +21,22 @@ Feature: The city district of a report
     Then the popup names the place "Trešnjevka - jug"
     When Marko opens the report page
     Then the place under the report's name is "Trešnjevka - jug"
-    And the link preview's description begins "NESTALA MAČKA, Trešnjevka - jug. Mrkva, riđa."
+    And the link preview's description begins "NESTALA MAČKA, Trešnjevka - jug. Mrkva, riđa / narančasta."
     When Marko follows "Ispiši plakat"
     Then the poster names the place "Trešnjevka - jug"
     When Ana opens the manage page of her report
-    Then the text for Facebook groups begins "NESTALA MAČKA, Trešnjevka - jug. Mrkva, riđa. Zadnji put viđena "
+    Then the text for Facebook groups begins "NESTALA MAČKA, Trešnjevka - jug. Mrkva, riđa / narančasta. Zadnji put viđena "
     And the WhatsApp link carries the same text
 
-  Scenario: A report without a name carries the district in its title
+  Scenario: A report without a name shows its district beside the title, never in it
     Given Ivo has posted a found dog report at Jarun without naming the area
     When Marko opens the list of reports
-    Then he sees only these reports: Pronađen pas · Trešnjevka - jug
+    Then he sees only these reports: Pronađen pas
+    And the card of "Pronađen pas" names the place "Trešnjevka - jug"
     When Marko opens the report page
-    Then he sees the heading "Pronađen pas · Trešnjevka - jug"
+    Then he sees the heading "Pronađen pas"
+    And the report page says how long ago first, in the colour of headings
+    And the place "Trešnjevka - jug" under the heading is a link to the map on the page
     And the browser tab is titled "Pronađen pas · Trešnjevka - jug"
 
   Scenario Outline: What the poster typed stays: "<typed>" in <place>

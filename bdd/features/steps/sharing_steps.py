@@ -4,10 +4,10 @@ import re
 from urllib.parse import parse_qs, urlparse
 
 import segno
-from behave import then, when
+from behave import given, then, when
 from playwright.sync_api import expect
 from support import photos, web
-from support.scenario import page, report, share_image_url
+from support.scenario import page, person, report, share_image_url
 
 META = re.compile(r'<meta\s+property="og:([\w:]+)"\s+content="([^"]*)"')
 SHARE_IMAGE_SIZE = (1080, 1350)
@@ -271,3 +271,35 @@ def step_group_clipboard(context, who):
     copied = reader.evaluate("navigator.clipboard.readText()")
     reader.close()
     assert copied == _group_text(context), copied
+
+
+@then("the read-only link and text for Facebook groups are not shown")
+def step_copies_hidden(context):
+    p = page(context, "he")
+    expect(p.get_by_label("Poveznica na ovaj oglas")).to_be_hidden()
+    expect(p.get_by_label("Tekst za Facebook grupe")).to_be_hidden()
+
+
+@given("{who:Person}'s browser cannot copy to the clipboard")
+def step_no_clipboard(context, who):
+    # Older browsers, and pages not served over HTTPS, have no navigator.clipboard.
+    person(context, who).browser_context.add_init_script(
+        "Object.defineProperty(Navigator.prototype, 'clipboard', { get: () => undefined });"
+    )
+
+
+@when('{who:Person} moves into the field "{label:Q}"')
+def step_focus_field(context, who, label):
+    page(context, who).get_by_label(label).focus()
+    context.focused_label = label
+
+
+@then("the whole link in it is selected")
+def step_link_selected(context):
+    field = page(context, "he").get_by_label(context.focused_label)
+    expect(field).to_be_visible()
+    selected = field.evaluate(
+        "el => el.value.length > 0"
+        " && el.selectionStart === 0 && el.selectionEnd === el.value.length"
+    )
+    assert selected, "Focusing the link field does not select the whole link"

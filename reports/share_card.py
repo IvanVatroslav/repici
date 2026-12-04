@@ -4,8 +4,9 @@ A portrait picture for social posts and link previews: the cover photo
 (cropped to fill its box, never stretched), what happened to which animal
 ("NESTALA MAČKA", reports/wording.py) in its colour, the animal's name, the
 area and date, and a solid violet band with the call to action, the site's
-name and the report's short address. Without a photo (a sighting may have none) the
-words fill the card. It is drawn on request
+name and the report's short address. Without a photo (a sighting may have none)
+the words start at the top and up to four lines of the description fill the
+photo's room. It is drawn on request
 from a ``PublicReport`` only, so it can show nothing that the public report
 page does not show. The photo is opened through Django's storage API, so it
 works the same with files on disk and on S3.
@@ -35,7 +36,7 @@ from .public import PublicReport
 
 WIDTH, HEIGHT = 1080, 1350
 # Bump when the drawing changes, so cached copies are replaced.
-LAYOUT_VERSION = "4"
+LAYOUT_VERSION = "5"
 
 FONT_PATH = Path(__file__).resolve().parent / "fonts" / "Figtree-wght.ttf"
 
@@ -58,6 +59,8 @@ PANEL_HEIGHT = 132
 TYPE_STEP = 80
 DETAIL_STEP = 52
 CTA_STEP = 64
+DESCRIPTION_LINES = 4
+DESCRIPTION_STEP = 58
 CITY = "Zagreb"
 ELLIPSIS = "…"
 
@@ -129,6 +132,17 @@ def _cover_photo(report: PublicReport, size: tuple[int, int]) -> Image.Image | N
     )
 
 
+def _description_lines(text: str, font: ImageFont.FreeTypeFont, max_lines: int) -> list[str]:
+    """The description's first ``max_lines`` lines, the last cut with "…" if more follows."""
+    if not text.strip() or max_lines < 1:
+        return []
+    lines = _wrap(" ".join(text.split()), font, INNER)
+    if len(lines) > max_lines:
+        lines = lines[:max_lines]
+        lines[-1] = _clip(lines[-1] + ELLIPSIS, font, INNER)
+    return [_clip(line, font, INNER) for line in lines]
+
+
 def etag(report: PublicReport) -> str:
     """Changes whenever anything drawn on the image changes."""
     cover = report.cover
@@ -146,6 +160,7 @@ def etag(report: PublicReport) -> str:
         report.area_name,
         report.event_at.isoformat(),
         cover.name if cover else "",
+        report.description,
     )
     return '"' + hashlib.sha256("\x1f".join(parts).encode()).hexdigest()[:32] + '"'
 
@@ -202,9 +217,15 @@ def render(report: PublicReport) -> bytes:
             )
             canvas.paste(photo, box[:2], mask)
             y = top
+    description = []
     if photo is None:
-        # A text-only card: the words sit in the middle of the space.
-        y = MARGIN + max(0, (room_bottom - MARGIN - block) // 2)
+        # A text-only card starts at the top and uses the photo's room for up
+        # to four lines of the description, so there is no empty top third.
+        y = MARGIN + GAP
+        description_font = _font(42, 400)
+        room = room_bottom - y - block - GAP
+        lines = min(DESCRIPTION_LINES, max(0, room // DESCRIPTION_STEP))
+        description = _description_lines(report.description, description_font, lines)
 
     # The type word in its colour, and the status when the report is no longer active.
     draw.text((MARGIN, y), type_word, font=type_font, fill=TYPE_COLOURS.get(report.report_type))
@@ -229,6 +250,12 @@ def render(report: PublicReport) -> bytes:
     for text, colour in rows:
         draw.text((MARGIN, y), text, font=detail_font, fill=colour)
         y += DETAIL_STEP
+
+    if description:
+        y += 24
+        for line in description:
+            draw.text((MARGIN, y), line, font=description_font, fill=HEAD)
+            y += DESCRIPTION_STEP
 
     # The violet band: the call to action, then where to find the report.
     draw.rounded_rectangle(

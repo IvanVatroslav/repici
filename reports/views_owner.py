@@ -141,7 +141,7 @@ def manage(request, report):
             can_resolve=services.can_resolve(report),
             expiry_days=settings.REPORT_EXPIRY_DAYS,
             has_contact=contact is not None,
-            email_verified=bool(contact and contact.email_confirmed_at),
+            email_step=bool(contact and not contact.email_confirmed_at),
             accepts_messages=bool(contact and contact.consent_contact),
             phone_shown=disclosure.phone_to_show(report.effective_status, contact) is not None,
             phone_waiting=disclosure.phone_waits_for_confirmation(contact),

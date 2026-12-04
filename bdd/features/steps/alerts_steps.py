@@ -79,7 +79,7 @@ def step_sign_up(context, who, animals, radius, place):
 def step_many_sign_up(context, names, animals, radius, place):
     for name in split_list(names):
         _sign_up(context, name, animals, radius, place)
-        expect(page(context, name).get_by_role("heading", level=1)).to_have_text("Provjeri e-poštu")
+        expect(page(context, name).get_by_role("heading", level=1)).to_have_text("Provjeri e-mail")
 
 
 @given("{who:Person} gets alerts for {animals} within {radius} of {place}")

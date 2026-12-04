@@ -1,5 +1,6 @@
 """Steps that check that private details never reach public pages."""
 
+import re
 from urllib.parse import unquote, urljoin
 
 from behave import given, then, when
@@ -113,7 +114,7 @@ def step_visitor_opens(context, public_page):
     p.goto(url)
     if public_page == "the map page":
         # Open the report's popup too, so its text is part of the page.
-        marker = p.locator("#reports-map path.leaflet-interactive").first
+        marker = p.locator("#reports-map .map-dot").first
         marker.click()
         expect(p.locator(".leaflet-popup-content")).to_be_visible()
     context.checked_url = url
@@ -379,6 +380,18 @@ def step_offers_call(context, number):
     digits = "385" + "".join(c for c in number if c.isdigit())[1:]
     assert href.startswith("tel:+") and set(href[5:]) <= set("0123456789-"), href
     assert href[5:].replace("-", "") == digits, href
+
+
+@then('the tile of what to do offers "{call:Q}" beside "{write:Q}"')
+def step_tile_call(context, call, write):
+    tile = visitor(context).page.locator(".next-step")
+    call_link = tile.get_by_role("link", name=call, exact=True)
+    write_link = tile.get_by_role("link", name=write, exact=True)
+    expect(call_link).to_have_attribute("href", re.compile(r"^tel:\+"))
+    call_box, write_box = call_link.bounding_box(), write_link.bounding_box()
+    assert abs(call_box["y"] - write_box["y"]) < 2 and call_box["x"] > write_box["x"], (
+        f"{call!r} should sit right of {write!r}: {call_box}, {write_box}"
+    )
 
 
 @then('the report page does not offer to call "{number:Q}"')

@@ -148,7 +148,7 @@ class PublicReport:
 
     @property
     def title(self) -> str:
-        return wording.title(self.name, self.report_type, self.species, self.sex, self.area_name)
+        return wording.title(self.name, self.report_type, self.species, self.sex)
 
     @property
     def seen_question(self) -> str:

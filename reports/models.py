@@ -260,7 +260,7 @@ class Report(models.Model):
         """The name, or "Pronađena mačka · Maksimir" for a report without one."""
         from . import wording
 
-        return wording.title(self.name, self.report_type, self.species, self.sex, self.area_name)
+        return wording.title(self.name, self.report_type, self.species, self.sex)
 
     # --- lifecycle --------------------------------------------------------
     @property

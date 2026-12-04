@@ -1,15 +1,18 @@
 {% load i18n %}{# Sharing an active report: on its page (first, right after posting) and on the manage page. Needs reports.sharing.share_context() and public_id. #}
-<section class="spread{% if first %} spread-first{% endif %}" aria-labelledby="spread-title">
-  <h2 id="spread-title">{% translate "Help spread the word" %}</h2>
+<section class="spread{% if first %} spread-first{% endif %}" aria-labelledby="spread-title" data-copy-block>
+  <h2 id="spread-title">{% translate "Share the report" %}</h2>
   <p class="help">{% translate "The more neighbours see this, the better the chances." %}</p>
-  <ul class="spread-links">
-    <li><a class="button button-whatsapp" href="{{ whatsapp_url }}" rel="noopener noreferrer" target="_blank">{% translate "Share on WhatsApp" %}</a></li>
-    <li><a class="button button-facebook" href="{{ facebook_url }}" rel="noopener noreferrer" target="_blank">{% translate "Share on Facebook" %}</a></li>
+  {# The two places most neighbours are: outlined pills, the brand only as a small mark. #}
+  <ul class="spread-main">
+    <li><a class="button spread-whatsapp" href="{{ whatsapp_url }}" aria-label="{% translate 'Share on WhatsApp' %}" rel="noopener noreferrer" target="_blank"><svg class="spread-brand" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.1 14.9l-.3-.2-2.8.7.8-2.7-.2-.3A8 8 0 0 1 12 4zm-3.2 3.8c-.2 0-.5 0-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.9 4.5 3.9 2.2.9 2.7.7 3.1.7.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3l-1.7-.8c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.3-.1-1.1-.4-2-1.3-.8-.7-1.3-1.5-1.4-1.8-.2-.3 0-.4.1-.5l.4-.5.2-.4c.1-.2 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4z"/></svg>WhatsApp</a></li>
+    <li><a class="button spread-facebook" href="{{ facebook_url }}" aria-label="{% translate 'Share on Facebook' %}" rel="noopener noreferrer" target="_blank"><svg class="spread-brand" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a10 10 0 0 0-1.6 19.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 12 2z"/></svg>Facebook</a></li>
+  </ul>
+  <ul class="spread-more">
     {# The copy buttons are shown by js/copy-text.js; without it the link and the text below are selectable. #}
-    <li hidden data-copy-item><button type="button" class="button button-secondary" data-copy="{{ share_url }}" data-copied="{% translate 'Link copied' %}" data-failed="{% translate 'Could not copy. Select the link below and copy it.' %}">{% translate "Copy the link" %}</button></li>
-    <li hidden data-copy-item><button type="button" class="button button-secondary" data-copy="{{ group_text }}" data-copied="{% translate 'Text copied' %}" data-failed="{% translate 'Could not copy. Select the text below and copy it.' %}">{% translate "Copy the text for Facebook groups" %}</button></li>
-    <li><a class="button button-secondary" href="{% url 'reports:share_image' public_id %}" download>{% translate "Download an image for posting" %}</a></li>
-    {% if can_poster %}<li><a class="button button-secondary" href="{{ poster_url }}">{% translate "Print a poster" %}</a></li>{% endif %}
+    <li hidden data-copy-item><button type="button" class="spread-link" data-copy="{{ share_url }}" data-copied="{% translate 'Link copied' %}" data-failed="{% translate 'Could not copy. Select the link below and copy it.' %}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>{% translate "Copy the link" %}</span></button></li>
+    <li hidden data-copy-item><button type="button" class="spread-link" data-copy="{{ group_text }}" data-copied="{% translate 'Text copied' %}" data-failed="{% translate 'Could not copy. Select the text below and copy it.' %}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M9 4h10v12H9zM5 8v12h10"/></svg><span>{% translate "Copy the text for Facebook groups" %}</span></button></li>
+    <li><a class="spread-link" href="{% url 'reports:share_image' public_id %}" download><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-4-4 4 4 4-4M5 20h14"/></svg><span>{% translate "Download an image for posting" %}</span></a></li>
+    {% if can_poster %}<li><a class="spread-link" href="{{ poster_url }}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M7 9V3h10v6M7 17H4v-8h16v8h-3M7 14h10v7H7z"/></svg><span>{% translate "Print a poster" %}</span></a></li>{% endif %}
   </ul>
   <label class="spread-copy">{% translate "Link to this report" %}
     <input type="text" readonly value="{{ share_url }}" data-select-on-focus>
