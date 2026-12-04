@@ -44,18 +44,20 @@ def step_fundraiser_link(context, url):
     _opens_on_that_site(p.locator(".fundraiser a"), url, "fundraiser")
 
 
+def _source_lacks(url: str, text: str) -> None:
+    response = web.get(url)
+    assert response.status == 200, f"{url} answered {response.status}"
+    assert text not in response.text, f"The source of {url} contains {text!r}"
+
+
 @then('the report page source does not contain "{text:Q}"')
 def step_source_lacks(context, text):
-    response = web.get(report(context).url)
-    assert response.status == 200, f"The report page answered {response.status}"
-    assert text not in response.text, f"The report page's source contains {text!r}"
+    _source_lacks(report(context).url, text)
 
 
 @then('the page source does not contain "{text:Q}"')
 def step_this_source_lacks(context, text):
-    p = page(context, "she")
-    response = web.get(p.url)
-    assert text not in response.text, f"The source of {p.url} contains {text!r}"
+    _source_lacks(page(context, "she").url, text)
 
 
 @then("his browser has asked nothing from another site except map tiles")
@@ -219,5 +221,4 @@ def step_open_form_off(context, who, kind):
 def step_save_off(context, who):
     p = page(context, who)
     p.goto(f"{_off_url(context)}/oglas/{report(context).public_id}/vlasnik/uredi/")
-    ui.click_and_wait(p, p.get_by_role("button", name="Spremi promjene"))
-    expect(p.locator(".messages")).to_contain_text("Promjene su spremljene.")
+    ui.save_edit(p)
