@@ -1,31 +1,36 @@
 """Public read-only views: anyone can open these.
 
 They work only with reports.public.PublicReport objects. Do not import
-``contacts`` here and do not pass Report model instances to templates.
-Whether a poster accepts messages comes from
-messaging.services.accepts_messages(), which returns a plain bool.
+``contacts`` here (except contacts.disclosure, below) and do not pass Report
+model instances to templates. Whether a poster accepts messages comes from
+messaging.services.accepts_messages(), which returns a plain bool; the phone
+number a poster chose to show comes from contacts.disclosure.public_phone(),
+which returns a PublicPhone or None, and only the report page and the poster
+ask for it.
 """
 
 import segno
 from django.conf import settings
+from django.contrib import messages
 from django.core.cache import caches
 from django.core.paginator import Paginator
 from django.http import Http404, HttpResponse, HttpResponseNotModified, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.safestring import mark_safe
-from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_safe
 
 from adapters.maps import map_config
+from contacts.disclosure import public_phone
 from core.links import absolute, display_address
 from messaging.forms import ContactForm
 from messaging.services import accepts_messages
 
-from . import ownership, share_card
+from . import ownership, share_card, wording
 from .forms import RADIUS_CHOICES, ReportFilterForm
-from .public import PublicReport, poster_url, public_queryset, to_public
+from .public import poster_url, public_queryset, to_public
 from .search_plan import shown_plan
+from .sharing import share_context
 
 GEOJSON_LIMIT = 500
 # Link previews and shares fetch the image again after this; the ETag makes
@@ -44,26 +49,28 @@ def detail(request, public_id: str):
     report = public_queryset().filter(public_id=public_id).first()
     if report is None:
         raise Http404
-    public = to_public(report)
-    share_url = absolute(public.url)
+    public = to_public(report, public_phone=public_phone(report))
     is_owner = ownership.has_cookie_access(request, public_id)
     poster = poster_url(public_id, public.status, public.report_type)
+    # Just posted (views_post.create tags its message): sharing goes first.
+    just_posted = is_owner and any("posted" in m.extra_tags for m in messages.get_messages(request))
     return render(
         request,
         "reports/detail.html",
         {
             "report": public,
-            "share_url": share_url,
-            "share_text": _share_text(public),
+            **share_context(public),
             "share_image": absolute(reverse("reports:share_image", args=[public_id])),
             "share_image_width": share_card.WIDTH,
             "share_image_height": share_card.HEIGHT,
-            "can_poster": bool(poster),
             "is_owner": is_owner,
-            # The owner of an active lost cat or dog report sees the search plan.
+            "just_posted": just_posted,
+            # The owner of an active lost cat or dog report sees the search plan,
+            # the finder of an active found report what to do now.
             "plan": (
                 shown_plan(public.status, public.report_type, public.species) if is_owner else None
             ),
+            "finder_steps": is_owner and public.is_active and public.report_type == "found",
             "poster_url": poster,
             "map_config": map_config(),
             "grid_meters": settings.PUBLIC_GRID_METERS,
@@ -72,17 +79,6 @@ def detail(request, public_id: str):
             "form": ContactForm(),
         },
     )
-
-
-def _share_text(report: PublicReport) -> str:
-    """One public line for share previews and prewritten posts."""
-    who = report.name or report.species_label
-    text = f"{report.report_type_label}: {who}"
-    if report.name:
-        text += f" ({report.species_label.lower()})"
-    if report.area_name:
-        text += f", {report.area_name}"
-    return text + ". " + _("Have you seen this animal? Write through the site.")
 
 
 @require_safe
@@ -118,12 +114,12 @@ def share_image(request, public_id: str):
 @require_GET
 def poster(request, public_id: str):
     """A printable A4 poster: photo, a few public facts and a QR code to the
-    report page. No phone number or address: the report page's contact form is
-    the way to reach the poster."""
+    report page, and the poster's phone number only if they chose to show it.
+    No address: the report page's contact form is the other way to reach them."""
     report = public_queryset().filter(public_id=public_id).first()
     if report is None:
         raise Http404
-    public = to_public(report)
+    public = to_public(report, public_phone=public_phone(report))
     if not poster_url(public_id, public.status, public.report_type):
         return redirect(public.url)
     url = absolute(public.url)
@@ -133,6 +129,8 @@ def poster(request, public_id: str):
         "reports/poster.html",
         {
             "report": public,
+            "headline": public.headline.upper(),
+            "seen_question": wording.seen_question(public.species, public.sex),
             "report_url": url,
             "report_url_short": display_address(public.url),
             # Our own address rendered by segno: no user text reaches this markup.
