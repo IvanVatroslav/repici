@@ -46,17 +46,20 @@ def create(request, type_slug: str):
             ratelimit.record("post", ip, settings.POST_RATE_WINDOW)
             # Tagged "posted": the report page puts the sharing buttons and,
             # for a found report, the finder's next steps right under it.
-            messages.success(
-                request,
-                _(
-                    "Your report is published. One more important step: open the email we "
-                    "have just sent you and open the link in it. From then on we email you "
-                    "whenever someone writes to you. Until you do, you get only one short "
-                    "email, when the first message arrives. Can't see it? Look in your "
-                    "spam folder."
-                ),
-                extra_tags="posted",
+            published = _(
+                "Your report is published. One more important step: open the email we "
+                "have just sent you and open the link in it. From then on we email you "
+                "whenever someone writes to you. Until you do, you get only one short "
+                "email, when the first message arrives. Can't see it? Look in your "
+                "spam folder."
             )
+            if form.cleaned_data["show_phone"]:
+                # contacts/disclosure.py shows the number only after that step.
+                published += " " + _(
+                    "Your phone number will appear on the report and the poster once you "
+                    "open the link."
+                )
+            messages.success(request, published, extra_tags="posted")
             response = redirect("reports:detail", public_id=report.public_id)
             ownership.remember(request, response, report.public_id)
             return response

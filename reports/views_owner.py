@@ -13,7 +13,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from adapters import vision
 from adapters.maps import map_config
-from contacts import phones
+from contacts import disclosure, phones
 from contacts.models import PosterContact
 from core import ratelimit
 from core.net import client_ip
@@ -141,7 +141,8 @@ def manage(request, report):
             has_contact=contact is not None,
             email_verified=bool(contact and contact.email_confirmed_at),
             accepts_messages=bool(contact and contact.consent_contact),
-            phone_shown=bool(contact and contact.phone_public and phones.parse(contact.phone)),
+            phone_shown=disclosure.phone_to_show(report.effective_status, contact) is not None,
+            phone_waiting=disclosure.phone_waits_for_confirmation(contact),
             contact_required=report.report_type in CONTACT_REQUIRED_TYPES,
             conversations=owner_summaries(report, _("The person who wrote to you")),
             plan=shown_plan(report.effective_status, report.report_type, report.species),

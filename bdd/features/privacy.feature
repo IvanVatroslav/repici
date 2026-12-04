@@ -9,7 +9,8 @@ Feature: Privacy on public pages
 
   The one exception is the phone number, and only if the poster ticks "show
   my number on the report and the poster" (off by default): then, while the
-  report is active, the report page offers to call it and the poster prints
+  report is active and once the poster has confirmed their email by opening
+  the private link, the report page offers to call it and the poster prints
   it. Nowhere else: not on cards, lists, the map data, the share image, the
   link preview, the sharing texts or any email. Ana has not ticked it unless
   a scenario says so.
@@ -108,6 +109,7 @@ Feature: Privacy on public pages
     And none of the private details appear in what the browser asked other sites for
 
   Scenario: A phone number the poster chose to show is on the report page and the poster, and nowhere else
+    Given Ana has confirmed her email address
     When Ana chooses to show her phone number on the report
     And a visitor opens the report page
     Then the report page offers to call "091 778 1234"
@@ -117,7 +119,25 @@ Feature: Privacy on public pages
     And nothing private but the phone number appears on the page or in its source
     And the phone number is on no other public page, not in the map data and not in the sharing texts
 
+  Scenario: A phone number the poster chose to show waits until she confirms her email
+    # Otherwise anyone could publish a stranger's number under a throwaway address.
+    When Ana chooses to show her phone number on the report
+    And a visitor opens the report page
+    Then the report page does not offer to call "091 778 1234"
+    When a visitor opens the poster page
+    Then the poster does not say "091 778 1234"
+    When Ana opens the manage page of her report
+    Then Ana sees "Tvoj broj telefona pojavit će se na oglasu i plakatu kad otvoriš poveznicu."
+    And Ana does not see "Tvoj broj telefona prikazan je na oglasu i plakatu."
+    When Ana opens the private link from the email "Tvoj oglas je objavljen"
+    Then Ana sees "Tvoj broj telefona prikazan je na oglasu i plakatu."
+    When a visitor opens the report page
+    Then the report page offers to call "091 778 1234"
+    When a visitor opens the poster page
+    Then the poster says "Nazovi 091 778 1234"
+
   Scenario: The phone number is never shown to the poster's own browser as a call button
+    Given Ana has confirmed her email address
     When Ana chooses to show her phone number on the report
     And Ana opens the report page
     Then Ana does not see "Nazovi 091 778 1234"
@@ -125,16 +145,19 @@ Feature: Privacy on public pages
     Then Ana sees "Tvoj broj telefona prikazan je na oglasu i plakatu."
 
   Scenario: Unticking hides the phone number again
+    Given Ana has confirmed her email address
     When Ana chooses to show her phone number on the report
     And Ana chooses not to show her phone number on the report
     Then the phone number is on no public page and not on the poster
 
   Scenario: A shown phone number goes away when the report is resolved
+    Given Ana has confirmed her email address
     When Ana chooses to show her phone number on the report
     And Ana marks her report as resolved
     Then the phone number is on no public page and not on the poster
 
   Scenario: A shown phone number goes away when a moderator hides the report
+    Given Ana has confirmed her email address
     When Ana chooses to show her phone number on the report
     And the moderator signs in to the administration
     And the moderator hides Ana's report
@@ -142,6 +165,7 @@ Feature: Privacy on public pages
 
   @short_expiry
   Scenario: A shown phone number goes away when the report expires
+    Given Ana has confirmed her email address
     When Ana chooses to show her phone number on the report
     And the report's active period has passed
     Then the phone number is on no public page and not on the poster
@@ -151,7 +175,8 @@ Feature: Privacy on public pages
     When Ana posts another lost cat report with the same private details, showing her phone number
     Then Petra receives an alert about "Mrkva"
     And none of the private details appear in the alert
-    When a visitor follows the link to the report in Petra's alert
+    When Ana opens the private link from the email "Tvoj oglas je objavljen"
+    And a visitor follows the link to the report in Petra's alert
     Then the report page offers to call "091 778 1234"
 
   @short_expiry

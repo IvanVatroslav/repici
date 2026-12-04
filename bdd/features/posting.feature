@@ -123,6 +123,46 @@ Feature: Posting a report
       | is written in letters    | 091 MACKA 12    | Upiši broj samo znamenkama, bez slova i bez lokala, na primjer 091 123 4567.                                                                      |
       | has an extension         | 091 778 1234 #5 | Upiši broj samo znamenkama, bez slova i bez lokala, na primjer 091 123 4567.                                                                      |
 
+  Scenario: A poster who shows her number is told it appears once she opens the emailed link
+    Given Ana has filled in a complete lost report
+    When she fills in "Telefon (nije obavezno)" with "091 778 1234"
+    And she ticks "Prikaži moj broj na oglasu i plakatu"
+    And she publishes the report
+    Then Ana sees "Tvoj broj telefona pojavit će se na oglasu i plakatu kad otvoriš poveznicu."
+    When Marko opens the report page
+    Then Marko does not see "091 778 1234"
+
+  # Public fields are published as typed. A link or an IBAN leads people off
+  # the site, and a phone number there skips the phone field's rules.
+  Scenario Outline: <what> in the <field> is refused
+    Given Ana has filled in a complete lost report
+    When she fills in "<field>" with "<text>"
+    And she publishes the report
+    Then the report is not published
+    And the field "<field>" says "<error>"
+
+    Examples:
+      | what           | field           | text                                   | error                                                                 |
+      | A link         | Opis            | Više slika na www.mackice-zg.com       | Poveznice se ovdje ne mogu objaviti.                                  |
+      | A phone number | Kvart ili ulica | Trešnjevka. NAGRADA! Zovi 095 000 0000 | Brojevi telefona ovdje se ne mogu objaviti.                           |
+      | An IBAN        | Ime životinje   | Mrkva HR12 1001 0051 8630 0016 0       | Brojevi bankovnih računa ovdje se ne mogu objaviti. IBAN ide u polje |
+
+  Scenario: Ages, weights, house numbers and dates are not mistaken for phone numbers
+    Given Ana has filled in a complete lost report
+    When she fills in "Opis" with "Ima 2 godine i 5 kg. Nestala 3.12.2026. iz Ilice 5, kat 3."
+    And she fills in "Kvart ili ulica" with "Ilica 5, 10000 Zagreb"
+    And she publishes the report
+    Then the report page shows "Ima 2 godine i 5 kg. Nestala 3.12.2026. iz Ilice 5, kat 3."
+
+  Scenario: Editing a report into a description with a link is refused
+    Given Ana has posted a lost cat report named "Mrkva"
+    When she opens the manage page of her report
+    And she follows "Uredi podatke"
+    And she fills in "Opis" with "Javi se na wa.me/385917781234"
+    And she presses "Spremi promjene"
+    Then the field "Opis" says "Poveznice se ovdje ne mogu objaviti. Poveznica na video ide u polje „Poveznica na video”"
+    And the report page source does not contain "Javi se na"
+
   Scenario: A finder is told what to do next
     Given Ana has posted a found cat report
     Then Ana sees "Što sada?"

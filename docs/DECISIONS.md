@@ -325,6 +325,15 @@ Four more decisions of 4 December 2026, after a user review:
   exchange numbers. Names that pose as an office (a vet, a shelter, the
   police, an association, the site itself) are refused, because nobody on
   the site is verified as one.
+After a review showed a fake report that published a stranger's number and
+an account number, the owner approved two more rules on 4 December 2026.
+The ticked number appears only once the poster has opened the private link
+from the posting email, so a throwaway address cannot publish anyone's
+number. And the report's own public text (name, description, area, the
+donation holder's name) refuses what messages refuse, links and IBANs,
+plus phone numbers, which would otherwise skip the tick and the
+confirmation (`reports/public_text.py`, through the message rules and
+libphonenumber's matcher). Existing reports were not rewritten.
 
 ## Words that agree with the animal
 

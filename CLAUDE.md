@@ -68,7 +68,7 @@ that database on every run.
   secret mark and the photo's own GPS are private. The one exception (the
   owner's decision of 4 December 2026): a poster may tick "show my number on
   the report and the poster" (off by default); then, only while the report
-  is active, the report page offers a `tel:` link and the poster prints the
+  is active and after the poster confirmed their email, the report page offers a `tel:` link and the poster prints the
   number, through `PublicReport.public_phone` (`contacts/disclosure.py`),
   and nowhere else. Public pages get only
   `reports.public.PublicReport` objects and a pin snapped to about 150 m.
@@ -260,6 +260,14 @@ and `make bdd-tour` (4) passed on native Windows. Seen only by the suite's
 headless browser and mail catcher: never on a screen or a phone, never with
 S3 storage, and no test shows a photo's file is gone from storage after its
 conversation is deleted. Owner items are in `docs/NEEDS_OWNER.md`.
+Added on 4 December 2026 after a fake-report review, not yet reviewed by
+the owner: the report's public text (name, description, area, donation
+holder) refuses links, IBANs and phone numbers (`reports/public_text.py`),
+and a ticked phone shows only after the poster confirmed their email
+(`contacts/disclosure.py`). `make test` (204), `make lint`, `make check`,
+`make bdd` (239 passed, 4 skipped) and `make bdd-tour` (4) passed on
+native Windows. The new manage-page and posting sentences were checked
+only by the suite, not looked at on a screen.
 
 What comes next is in `docs/NEXT.md`.
 

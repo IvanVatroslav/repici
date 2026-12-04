@@ -330,9 +330,24 @@ def step_offers_call(context, number):
     assert href[5:].replace("-", "") == digits, href
 
 
+@then('the report page does not offer to call "{number:Q}"')
+def step_no_call(context, number):
+    p = visitor(context).page
+    expect(p.locator("main")).to_be_visible()
+    expect(p.locator('a[href^="tel:"]')).to_have_count(0)
+    assert number not in web.get(p.url).text, f"{number} is in the source of {p.url}"
+
+
 @then('the poster says "{text:Q}"')
 def step_poster_says(context, text):
     expect(visitor(context).page.locator(".poster")).to_contain_text(text)
+
+
+@then('the poster does not say "{text:Q}"')
+def step_poster_does_not_say(context, text):
+    p = visitor(context).page
+    expect(p.locator(".poster")).to_be_visible()
+    assert text not in web.get(p.url).text, f"{text} is in the source of {p.url}"
 
 
 @then("nothing private but the phone number appears on the page or in its source")
