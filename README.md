@@ -265,6 +265,7 @@ translate the new entries, `make compilemessages`, and commit both `.po` and
 | `/oglas/<id>/vlasnik/[<token>/]` | Owner management (token or cookie): edit, photos, contact on/off, conversations |
 | `/oglas/<id>/kontakt/` | Contact form (also embedded in the report page) |
 | `/razgovor/<id>/[<token>/]` | Conversation page (emailed link, browser cookie, or owner cookie) |
+| `/razgovor/<id>/slika/<message>/` | A message's photo, only for the two people in the conversation and moderators |
 | `/izgubljena-poveznica/` | Get new owner links by email; delete-my-data path |
 | `/obavijesti/` | Radius alerts sign-up (confirm and stop links under `/obavijesti/potvrdi/…` and `/obavijesti/odjava/…`) |
 | `/privatnost/` | Privacy summary (draft) |
