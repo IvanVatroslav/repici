@@ -8,6 +8,8 @@
   <meta name="description" content="{% translate 'Lost, found and spotted pets in Zagreb. Free, no account needed.' %}">
   <meta name="theme-color" content="#ffffff">
   <link rel="preload" href="{% static 'fonts/figtree-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  {# č, ć, š, ž and đ are in the latin-ext file: without it "Repići" flashes in the fallback font. #}
+  <link rel="preload" href="{% static 'fonts/figtree-latin-ext-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   {% block head %}{% endblock %}
 </head>
@@ -26,13 +28,16 @@
     </div>
   </header>
   <main id="main">
+    {# Messages come first, above a full-width hero too, so they are seen. #}
+    {% if messages %}
+    <div class="wrap">
+      <div class="messages" role="status">
+        {% for message in messages %}<p class="message message-{{ message.level_tag }}{% if message.extra_tags %} message-{{ message.extra_tags }}{% endif %}">{{ message }}</p>{% endfor %}
+      </div>
+    </div>
+    {% endif %}
     {% block before_content %}{% endblock %}
     <div class="wrap">
-      {% if messages %}
-        <div class="messages" role="status">
-          {% for message in messages %}<p class="message message-{{ message.tags }}">{{ message }}</p>{% endfor %}
-        </div>
-      {% endif %}
       {% block content %}{% endblock %}
     </div>
     {% block after_content %}{% endblock %}
