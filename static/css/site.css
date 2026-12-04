@@ -266,6 +266,12 @@ body:has(.contact-ground) main { padding-bottom: 0; }
 .fundraiser h2 { margin-top: 0; }
 .fundraiser a { font-weight: 700; overflow-wrap: anywhere; }
 .fundraiser-warning { margin-bottom: 0; }
+.donation { margin: .5rem 0 0; }
+.donation > div { padding: .5rem 0; border-bottom: 1px solid var(--line); }
+.donation dt { color: var(--muted); font-size: .875rem; }
+.donation dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.iban { font-variant-numeric: tabular-nums; letter-spacing: .02em; user-select: all; }
+.donation .button { margin-top: .5rem; }
 
 /* Writing to someone: a lavender band across the whole page. */
 .contact-ground { background: var(--tint); margin-top: 3rem; padding: 2.5rem 0 3rem; }
