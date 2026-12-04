@@ -141,10 +141,13 @@ body:has(.contact-ground) main { padding-bottom: 0; }
 .button:hover { background: var(--tint); }
 .button-primary { background: var(--accent); color: var(--on-accent); }
 .button-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: var(--on-accent); }
-.button-good { background: var(--found); border-color: var(--found); color: #fff; }
-.button-good:hover { background: #174f33; border-color: #174f33; color: #fff; }
+.button-good { background: var(--page); border-color: var(--found); color: var(--found); }
+.button-good:hover { background: var(--good-soft); }
 .button-danger { background: var(--page); border-color: var(--danger); color: var(--danger); }
 .button-danger:hover { background: var(--danger-soft); }
+/* Destructive and rare: a thin grey outline until hovered. */
+.button-quiet { border-width: 1px; border-color: var(--field-line); }
+.button-quiet:hover { border-color: var(--danger); }
 .button-whatsapp { background: #1f7a4d; border-color: #1f7a4d; color: #fff; }
 .button-whatsapp:hover { background: #17603c; border-color: #17603c; }
 .button-facebook { background: #3b5fa8; border-color: #3b5fa8; color: #fff; }
@@ -473,6 +476,7 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .conversations li { border: 1px solid var(--line); border-radius: var(--r); padding: .75rem 1.15rem; }
 .conversations .button + .help { display: block; margin-top: .4rem; }
 .manage-head h1 { margin-bottom: 0; }
+.manage-delete { margin: 3rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 
 /* Sharing and the printable poster ---------------------------------------- */
 

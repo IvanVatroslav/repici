@@ -17,7 +17,7 @@
   <p class="notice">{% translate "A moderator has hidden this report. It is not visible to others. You can still delete it." %}</p>
 {% endif %}
 
-<ul class="actions">
+<ul class="actions manage-actions">
   {% if report.status != "hidden" %}
   <li><a class="button button-primary" href="{{ urls.edit }}">{% translate "Edit the details" %}</a></li>
   {% endif %}
@@ -32,7 +32,6 @@
     <p class="help">{% blocktranslate with d=report.expires_at|date:"j. n. Y." %}Currently active until {{ d }}.{% endblocktranslate %}</p>
   </form></li>
   {% endif %}
-  <li><a class="button button-danger" href="{{ urls.delete }}">{% translate "Delete the report and my data" %}</a></li>
 </ul>
 
 {% if phone_shown and report.status == "active" %}<p class="notice">{% translate "Your phone number is shown on the report and the poster. You can hide it on the edit page." %}</p>{% endif %}
@@ -84,5 +83,8 @@
   <p>{% translate "Ask them to describe your secret mark before you meet. Never pay anyone in advance and never send them codes you receive by SMS." %}</p>
 </section>
 {% endif %}
+
+{# Destructive, so last and quiet. #}
+<p class="manage-delete"><a class="button button-danger button-quiet" href="{{ urls.delete }}">{% translate "Delete the report and my data" %}</a></p>
 {% endblock %}
 {% block scripts %}{% if sharing %}<script src="{% static 'js/copy-text.js' %}"></script>{% endif %}{% endblock %}
