@@ -2883,6 +2883,15 @@ msgstr ""
 msgid "A new link to your conversation"
 msgstr "Nova poveznica na tvoj razgovor"
 
+msgid "Email alerts"
+msgstr "Obavijesti e-poštom"
+
+msgid "Filters"
+msgstr "Filtri"
+
+msgid "What the colours mean"
+msgstr "Što znače boje"
+
 #~ msgid ""
 #~ "Lost and found reports need this: being contacted is the point of the post. "
 #~ "Your email and phone number are never shown; people write to you through the"
