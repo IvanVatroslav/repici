@@ -51,6 +51,18 @@ EMBED_NOTE = {
     YOUTUBE: _("The video comes from YouTube and loads only when you press the button."),
     FACEBOOK: _("The video comes from Facebook and loads only when you press the button."),
 }
+PROVIDER_NAME = {INSTAGRAM: "Instagram", TIKTOK: "TikTok", YOUTUBE: "YouTube", FACEBOOK: "Facebook"}
+
+# The iframe's sandbox, without allow-top-navigation, so a player can never
+# move the report page elsewhere. Only for players seen loading and playing
+# with it in Chrome (4 December 2026: a YouTube video and an Instagram reel,
+# which also still reported its height). TikTok's and Facebook's players were
+# not tried with it, so they get no sandbox rather than an untested one.
+PLAYER_SANDBOX = (
+    "allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"
+)
+SANDBOXED = (INSTAGRAM, YOUTUBE)
+
 LINK_NOTE = {
     INSTAGRAM: _("The link opens the video on Instagram."),
     TIKTOK: _("The link opens the video on TikTok."),
@@ -115,6 +127,14 @@ class VideoLink:
     @property
     def watch_label(self) -> str:
         return str(WATCH_LABEL[self.provider])
+
+    @property
+    def frame_title(self) -> str:
+        return str(_("Video: %(site)s") % {"site": PROVIDER_NAME[self.provider]})
+
+    @property
+    def sandbox(self) -> str:
+        return PLAYER_SANDBOX if self.provider in SANDBOXED else ""
 
     @property
     def note(self) -> str:
