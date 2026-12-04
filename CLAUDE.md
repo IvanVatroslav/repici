@@ -210,26 +210,41 @@ photos, colours and typeface are our own. Read Anthropic's `frontend-design`
 skill before changing the look; the owner asked for it.
 
 - White page. A real photograph fills the first screen of the home page and
-  fades into the page (`static/img/hero-cat-*.jpg`, CC0, see
-  `THIRD_PARTY_NOTICES.md`).
-- One violet for every action, deep indigo headings, lavender tiles for what
-  needs setting apart (the next step, when and where, the contact form's
-  band). Thin lines separate rows of facts and outline cards.
+  fades into the page through a mask on the photo itself (`static/img/hero-cat-*.jpg`,
+  CC0, see `THIRD_PARTY_NOTICES.md`); the words sit beside it only on a desk.
+- The header has a small violet tail-curl mark (`static/img/mark.svg`, also
+  the favicon) before `SITE_NAME`, and marks the section you are in
+  (`aria-current`, violet, bold, underlined). The footer is a thin line, the
+  mark, one sentence and a few links.
+- One violet for every action: one filled button per page or form, every
+  other action outlined. Deep indigo headings. At most one lavender tile per
+  page, for what most needs setting apart (the next step or search plan, the
+  secret-mark reminder in a conversation); everything else is plain sections
+  separated by thin lines, and notices are outlined. Destructive actions come
+  last, in a quiet grey outline.
 - Round is for things you press: buttons and chips are pills, 48px tall,
   bold. Tiles, cards, photos and fields have an 8px corner.
 - Type is Figtree (SIL OFL, self-hosted in `static/fonts/`; the share image
   uses the TTF in `reports/fonts/`): 16/24 regular for reading, bold for
   headings and values, 28px headings on a phone and 36px on a desk.
 - A report is its photo first. On cards the type ("Nestao", "Pronađen",
-  "Viđen") is a small chip on the photo; on the report page the photo runs
-  edge to edge on a phone and sits beside the facts on a desk.
+  "Viđen") is a small chip on the photo, filled in its type's colour; on the
+  report page the photo runs edge to edge on a phone and sits beside the
+  facts on a desk, and when and where sit right under the name.
+- Reading text stops at about 68 characters. Map tiles are greyed so the
+  coloured places stand out, with a legend under the big map. On a phone the
+  list's type filter is a row of chips and the other filters fold under
+  "Filtri" (open on a desk).
 - The earlier bans on gradients and on a type label on the photo no longer
   hold: the hero fade and the chips are part of the reference. Still out:
   drop shadows, glassmorphism, glow, a coloured header bar.
 
 All styles are in `static/css/site.css`; the comment at its top explains the
 idea. Checked on 3 December 2026 in the desktop app's browser at phone and
-desk width, never on a real phone.
+desk width, and after the 4 December 2026 design review in headless Chrome at
+375, 768 and 1280 px; never on a real phone. Inline `style=` attributes,
+inline scripts and `on...=` handlers are kept out of the templates for the
+coming Content-Security-Policy.
 
 The posting form shows only the required fields; every optional field and
 the phone are behind "Dodaj više detalja". The report page leaves out any
