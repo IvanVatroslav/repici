@@ -272,6 +272,12 @@ MATCH_DAYS_AFTER = env_int("MATCH_DAYS_AFTER", 90)
 MATCH_MIN_VISUAL = env_float("MATCH_MIN_VISUAL", 0.4)
 MATCH_SHOWN = env_int("MATCH_SHOWN", 10)
 
+# Fundraiser links on reports (reports/links.py). Off until the owner decides
+# how such links are checked; when off the field is not offered and stored
+# links are not shown. Only fundraisers on these hosts are accepted.
+FUNDRAISER_LINKS = env_bool("FUNDRAISER_LINKS", False)
+FUNDRAISER_HOSTS = env_list("FUNDRAISER_HOSTS", ["4fund.com", "gofundme.com"])
+
 # Maps (see adapters/maps.py)
 MAP_TILE_URL = env_str("MAP_TILE_URL", "https://tile.openstreetmap.org/{z}/{x}/{y}.png")
 MAP_TILE_ATTRIBUTION = env_str(
