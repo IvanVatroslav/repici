@@ -113,8 +113,7 @@ def step_add_public_details(context):
     p.goto(report(context).manage_url + "uredi/")
     for row in context.table:
         ui.fill(p, PUBLIC_DETAIL_LABELS[row["detail"]], row["value"])
-    ui.click_and_wait(p, p.get_by_role("button", name="Spremi promjene"))
-    expect(p.locator(".messages")).to_contain_text("Promjene su spremljene.")
+    ui.save_edit(p)
 
 
 @then("none of the private details appear in what the browser asked other sites for")
