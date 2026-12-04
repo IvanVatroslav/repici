@@ -39,6 +39,7 @@ def new_subscription_id() -> str:
 
 
 def radius_label(metres: int) -> str:
+    """ "250 m", "1 km", "1,5 km": metres below a kilometre, a Croatian decimal comma above."""
     if metres >= 1000 and metres % 1000 == 0:
         return f"{metres // 1000} km"
     if metres >= 1000:
