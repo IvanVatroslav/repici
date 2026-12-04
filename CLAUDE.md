@@ -168,6 +168,20 @@ public-domain cat photos (`bdd/support/cc0/`) and the real models. Run only
 on the Windows laptop, never in the container; threshold and weights are
 guesses from 19 photos (`docs/NEEDS_OWNER.md`).
 
+Added on 4 December 2026 (slice 6, branch `report-links`), not yet
+reviewed: one optional video link per report (Instagram, TikTok, YouTube,
+Facebook; `reports/links.py`, fixed rules, tracking codes dropped, never
+fetched), whose player loads only when the visitor presses the button
+(`static/js/video-embed.js`); and, behind `FUNDRAISING` (off by default),
+a fundraiser link (4fund.com, gofundme.com) and a Croatian IBAN with the
+holder's name (`reports/donations.py`, mod-97) on lost and found reports,
+shown with a warning. `bdd/features/links.feature` plus a privacy scenario.
+`make lint`, `make check`, `make bdd` (188 passed, 4 skipped) and
+`make bdd-tour` passed on native Windows that day. No player has been seen
+playing a real video (the suite blocks every outside request), the new
+blocks have not been looked at on a screen, and the legal questions about
+publishing IBANs are open (`docs/NEEDS_OWNER.md`).
+
 What comes next is in `docs/NEXT.md`.
 
 ## Design
