@@ -119,3 +119,10 @@ Feature: Security headers and the lockout of the administration's sign-in
     Then the sign-in is locked
     When the moderator signs in to the administration
     Then he sees "Administracija stranica"
+
+  Scenario: Failed sign-ins are deleted after a while, and sign-ins are not logged
+    When a stranger tries to sign in to the administration as "netko-drugi" with a wrong password 2 times
+    And the hourly clean-up runs with sign-in attempts kept for 0 days
+    And the moderator signs in to the administration
+    Then he finds nothing in the failed sign-in attempts
+    And he finds nothing in the log of sign-ins

@@ -108,6 +108,16 @@ def step_cleanup(context, what, days):
     )
 
 
+@when("the hourly clean-up runs with sign-in attempts kept for {days:N} days")
+def step_cleanup_sign_ins(context, days):
+    manage.run(
+        context.cfg.manage,
+        "run_worker",
+        "--once",
+        env={"AXES_LOG_RETENTION_DAYS": str(days)},
+    )
+
+
 @when("the worker's periodic clean-ups run")
 def step_periodic_cleanups(context):
     # Among them the hourly removal of expired rate-limit counters.
