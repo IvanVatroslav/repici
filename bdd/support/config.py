@@ -6,7 +6,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 BDD_DIR = Path(__file__).resolve().parent.parent
-ARTIFACTS = BDD_DIR / "artifacts"
+# Screenshots, timings and the tour. bdd/run.py gives each shard its own folder.
+ARTIFACTS = Path(os.environ.get("BDD_ARTIFACTS_DIR") or BDD_DIR / "artifacts")
+# One JSON line per finished scenario: its wall time and its steps' times.
+TIMINGS = ARTIFACTS / "timings.jsonl"
 
 
 @dataclass(frozen=True)
