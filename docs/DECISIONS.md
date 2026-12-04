@@ -139,7 +139,7 @@ a fundraiser that runs elsewhere, with no spending and no AI service.
   the share image or in emails.
 - **IBAN, because that is how people in Croatia ask for donations** (the
   owner, 4 December 2026). Croatian IBANs only (`HR` and 19 digits, mod-97
-  check in a few lines of Python, no library, no network), with the account
+  check by django-localflavor's `IBANValidator`, no network), with the account
   holder's name required alongside. No payment barcode (HUB-3 / PDF417),
   which would need a new library. Rules on publicly collecting donations and
   on publishing a named person's IBAN have not been checked
