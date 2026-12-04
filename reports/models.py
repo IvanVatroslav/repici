@@ -27,6 +27,8 @@ from django.utils.translation import pgettext_lazy
 from pgvector.django import VectorField
 
 from .geo import public_point_for
+from .links import MAX_LENGTH as MAX_LINK_LENGTH
+from .links import validate_fundraiser_url, validate_video_url
 
 PUBLIC_ID_ALPHABET = "23456789abcdefghjkmnpqrstuvwxyz"
 PUBLIC_ID_LENGTH = 10
@@ -150,6 +152,21 @@ class Report(models.Model):
         _("age"), max_length=10, choices=AgeBand.choices, default=AgeBand.UNKNOWN
     )
     has_collar = models.BooleanField(_("collar"), null=True, blank=True)
+
+    # Public links (reports/links.py): checked by fixed rules, stored without
+    # tracking query strings, never fetched by the server.
+    video_url = models.CharField(
+        _("video link"),
+        max_length=MAX_LINK_LENGTH,
+        blank=True,
+        validators=[validate_video_url],
+    )
+    fundraiser_url = models.CharField(
+        _("fundraiser link"),
+        max_length=MAX_LINK_LENGTH,
+        blank=True,
+        validators=[validate_fundraiser_url],
+    )
 
     # Private fields: never rendered on public pages.
     microchip_number = models.CharField(_("microchip number"), max_length=32, blank=True)
