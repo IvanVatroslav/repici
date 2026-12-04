@@ -505,7 +505,9 @@ pure logic" below). Pieces:
 
 - `bdd/run.py` (`make bdd`): drops and creates the `pet_bdd` database with
   PostGIS and pgvector, migrates, `collectstatic`, creates a moderator, then
-  starts as separate processes on free ports: `bdd/mailcatcher.py` (aiosmtpd
+  starts as separate processes on free ports (or the ones the `BDD_*_PORT`
+  variables name; `BDD_DB_NAME` changes the database, so two checkouts can
+  run at once): `bdd/mailcatcher.py` (aiosmtpd
   SMTP server plus a small JSON API), gunicorn with `DJANGO_DEBUG=0` and the
   real SMTP email backend pointed at the catcher, `run_worker` in queue mode,
   and a second gunicorn on the same database with `REPORT_EXPIRY_DAYS=0.0003`
