@@ -291,7 +291,7 @@ body:has(.contact-ground) main { padding-bottom: 0; }
 .field > label, legend { display: block; font-weight: 500; margin-bottom: .35rem; padding: 0; }
 .req { color: var(--danger); margin-left: .2em; font-weight: 600; }
 
-input[type="text"], input[type="email"], input[type="tel"], input[type="number"],
+input[type="text"], input[type="email"], input[type="url"], input[type="tel"], input[type="number"],
 input[type="date"], input[type="time"], input:not([type]), select, textarea {
   width: 100%; min-height: var(--tap); padding: .65rem .9rem;
   font: inherit; font-weight: 400; color: var(--ink); background: #fff;
