@@ -3,14 +3,16 @@ the emails about them, and the privacy of both sides."""
 
 import os
 import re
+from urllib.parse import urljoin
 
 from behave import given, then, when
 from playwright.sync_api import expect
-from support import ui
+from support import photos, ui
 from support.scenario import page, person, report, visitor
 
 THREAD_LINK = re.compile(r"/razgovor/([A-Za-z0-9]+)/([\w-]+)/$")
 SENT_HEADING = "Provjeri e-poštu"
+PHOTO_LABEL = "Fotografija (nije obavezno)"
 BLOCKED_TEXT = "Makni poveznicu ili broj bankovnog računa iz poruke."
 
 
@@ -21,21 +23,24 @@ def notify_interval() -> int:
 # --- Writing through the report page ----------------------------------------------
 
 
-def _fill_contact_form(context, who, message):
+def _fill_contact_form(context, who, message, first_name=None, photo=None):
     someone = person(context, who)
     p = someone.page
     p.goto(report(context).url)
     p.get_by_label("Tvoja poruka").fill(message)
+    if photo:
+        p.get_by_label(PHOTO_LABEL).set_input_files(str(photos.make(photo, context.photo_dir)))
     p.get_by_label("Tvoja e-mail adresa").fill(someone.email)
-    p.get_by_label("Tvoje ime").fill(someone.first_name)
+    p.get_by_label("Tvoje ime").fill(someone.first_name if first_name is None else first_name)
     p.get_by_label("Slažem se da se moja poruka i adresa e-pošte spremaju").check()
     ui.click_and_wait(p, p.get_by_role("button", name="Pošalji poruku"))
     return p
 
 
 @when('{who:Person} writes "{message:Q}" to the poster')
-def step_write(context, who, message):
-    p = _fill_contact_form(context, who, message)
+@when('{who:Person} writes "{message:Q}" to the poster with the photo "{photo:Q}"')
+def step_write(context, who, message, photo=None):
+    p = _fill_contact_form(context, who, message, photo=photo)
     heading = p.get_by_role("heading", level=1).inner_text()
     # First message: the "check your email" page. From a browser that already
     # holds the conversation: straight to the conversation, with a notice.
@@ -74,8 +79,10 @@ def step_impostor_tries(context, message, who):
 
 
 @when('{who:Person} tries to write "{message:Q}" to the poster')
-def step_try_write(context, who, message):
-    _fill_contact_form(context, who, message)
+@when('{who:Person} tries to write "{message:Q}" to the poster under the name "{first_name:Q}"')
+@when('{who:Person} tries to write "{message:Q}" to the poster with the photo "{photo:Q}"')
+def step_try_write(context, who, message, first_name=None, photo=None):
+    _fill_contact_form(context, who, message, first_name=first_name, photo=photo)
 
 
 @then('his message is refused with "{text:Q}"')
@@ -147,23 +154,27 @@ def step_open_from_manage(context, who):
     ui.click_and_wait(p, p.get_by_role("link", name="Otvori razgovor").first)
 
 
-def _reply(context, who, text):
+def _reply(context, who, text, photo=None):
     p = page(context, who)
     expect(p.get_by_role("heading", level=1)).to_contain_text("Razgovor")
     p.get_by_label("Tvoj odgovor").fill(text)
+    if photo:
+        p.get_by_label(PHOTO_LABEL).set_input_files(str(photos.make(photo, context.photo_dir)))
     ui.click_and_wait(p, p.get_by_role("button", name="Pošalji", exact=True))
     return p
 
 
 @when('{who:Person} replies "{text:Q}"')
-def step_reply(context, who, text):
-    p = _reply(context, who, text)
+@when('{who:Person} replies "{text:Q}" with the photo "{photo:Q}"')
+def step_reply(context, who, text, photo=None):
+    p = _reply(context, who, text, photo)
     expect(p.locator(".messages")).to_contain_text("Poruka je poslana.")
 
 
 @when('{who:Person} tries to reply "{text:Q}"')
-def step_try_reply(context, who, text):
-    _reply(context, who, text)
+@when('{who:Person} tries to reply "{text:Q}" with the photo "{photo:Q}"')
+def step_try_reply(context, who, text, photo=None):
+    _reply(context, who, text, photo)
 
 
 @then('her reply is refused with "{text:Q}"')
@@ -189,6 +200,45 @@ def step_sees_message(context, who, text, author):
         shown = p.locator("article.msg").all_inner_texts()
         raise AssertionError(
             f"{who} should see the message {text!r} from {author!r}; the conversation shows {shown}"
+        )
+    context.last_message = messages.first
+
+
+@then('that message is labelled "{label:Q}"')
+def step_message_labelled(context, label):
+    expect(context.last_message.locator(".msg-meta .badge")).to_have_text(label)
+
+
+@then('{who:Person} sees a {colour:w} photo with the message "{text:Q}"')
+def step_sees_message_photo(context, who, colour, text):
+    p = page(context, who)
+    p.reload()
+    with_text = p.locator("article.msg").filter(has=p.locator(".msg-body", has_text=text))
+    image = with_text.locator(".msg-photo img")
+    expect(image).to_have_count(1)
+    # Asked for with this browser's own cookies, as the page's <img> is.
+    response = p.request.get(urljoin(p.url, image.get_attribute("src")))
+    assert response.status == 200, f"{who}'s photo answered {response.status}"
+    data = response.body()
+    info = photos.describe(data)
+    assert info["format"] == "JPEG", f"The message photo is {info['format']}, not a JPEG"
+    average = photos.average_colour(data)
+    assert photos.close_to(average, photos.COLOURS[colour]), (
+        f"The photo with {text!r} should look {colour}; its average colour is {average}"
+    )
+
+
+@then("no email carries an attachment or a link to a message's photo")
+def step_no_photo_in_email(context):
+    emails = context.mailbox.all()
+    assert emails, "No email was sent in this scenario"
+    for message in emails:
+        kind = message.headers.get("content-type", "")
+        assert kind.startswith("text/plain"), (
+            f"The email {message.subject!r} is {kind!r}, not plain text only"
+        )
+        assert "/slika/" not in message.body, (
+            f"The email {message.subject!r} links to a message's photo"
         )
 
 
@@ -269,7 +319,16 @@ def step_manage_confirm(context):
 @then('Ana\'s manage page marks the conversation "{badge:Q}"')
 def step_manage_badge(context, badge):
     p = _open_manage(context, "Ana")
-    expect(p.locator("ul.conversations > li").first.locator(".badge")).to_contain_text([badge])
+    badges = p.locator("ul.conversations > li").first.locator(".badge")
+    expect(badges.filter(has_text=badge)).to_have_count(1)
+
+
+@then('Ana\'s manage page does not mark the conversation "{badge:Q}"')
+def step_manage_no_badge(context, badge):
+    p = _open_manage(context, "Ana")
+    card = p.locator("ul.conversations > li").first
+    expect(card).to_be_visible()
+    expect(card.locator(".badge").filter(has_text=badge)).to_have_count(0)
 
 
 @then("the page offers Ana no contact form")
@@ -293,6 +352,16 @@ def step_email_not_contains(context, text):
     assert text not in context.last_email.text, (
         f"The email {context.last_email.subject!r} should not contain {text!r}"
     )
+
+
+@then("that email names neither {who:Person} nor his address")
+def step_email_names_nobody(context, who):
+    someone = person(context, who)
+    text = context.last_email.text
+    for private in (someone.email, someone.email.split("@")[0], someone.first_name):
+        assert private not in text, (
+            f"The email {context.last_email.subject!r} should not contain {private!r}"
+        )
 
 
 @then('{who:Person} then receives one email "{subject:Q}" with both "{one:Q}" and "{two:Q}"')
