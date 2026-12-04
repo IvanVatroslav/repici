@@ -34,8 +34,10 @@ from .models import MatchCandidate, MatchStatus, Photo, Report, ReportType, Size
 from .public import PublicReport, public_queryset, to_public
 
 SCORER_VERSION = "fusion-1"
-DUPLICATE_HAMMING = 4
+DUPLICATE_HAMMING = 4  # of 64 dHash bits: saving a repost as JPEG again flips a few
 SIZE_ORDER = [Size.SMALL, Size.MEDIUM, Size.LARGE]
+# The photo is the evidence; the rest only orders pairs that already look alike.
+# Weights and half-lives are guesses from 19 photos (docs/NEEDS_OWNER.md).
 WEIGHTS = {"visual": 0.70, "attributes": 0.10, "geo": 0.10, "time": 0.10}
 GEO_HALF_KM = 2.0
 TIME_HALF_DAYS = 14.0
@@ -98,6 +100,8 @@ def comparison_pending(report: Report) -> bool:
 
 
 def counterpart_types(report_type: str) -> list[str]:
+    """A lost report is compared with found and spotted ones and the reverse.
+    Two sightings, or two lost reports, are never a match for anybody."""
     if report_type == ReportType.LOST:
         return [ReportType.FOUND, ReportType.SPOTTED]
     return [ReportType.LOST]
@@ -159,7 +163,12 @@ def best_photo_pairs(report: Report, candidate_ids: list[int]) -> dict[int, _Bes
 
 
 def attribute_score(x: Report, y: Report) -> float:
-    """Average agreement over what BOTH posters said; 0.5 when nothing compares."""
+    """Average agreement over what BOTH posters said; 0.5 when nothing compares.
+
+    "Unknown" on either side leaves a part out instead of counting against
+    the pair: a finder often cannot tell the sex or the age, and silence is
+    not disagreement.
+    """
     parts = []
     if x.colours and y.colours:
         a, b = set(x.colours), set(y.colours)
