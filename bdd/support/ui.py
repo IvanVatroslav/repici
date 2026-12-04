@@ -40,6 +40,10 @@ DESCRIPTION_LABEL = {"lost": "Opis", "found": "Opis", "spotted": "Kratka napomen
 PUBLISH_CONSENT = "Slažem se da se oglas i fotografije objave na ovoj stranici."
 CONTACT_CONSENT = "Ljudi mi se smiju javiti preko ove stranice"
 REPORT_URL = re.compile(r"/oglas/([a-z0-9]+)/$")
+VIDEO_LABEL = "Poveznica na video"
+FUNDRAISER_LABEL = "Poveznica na prikupljanje novca"
+IBAN_LABEL = "IBAN za donacije"
+HOLDER_LABEL = "Ime vlasnika računa"
 
 
 @dataclass
@@ -197,6 +201,10 @@ def fill_complete_form(
     microchip: str = "",
     secret_mark: str = "",
     contact: bool = True,
+    video: str = "",
+    fundraiser: str = "",
+    iban: str = "",
+    holder: str = "",
 ) -> None:
     """Fill in every field a careful person would, on an open form."""
     if photos:
@@ -221,6 +229,14 @@ def fill_complete_form(
     fill(page, "Tvoja e-mail adresa", email)
     if phone:
         fill(page, "Telefon", phone)
+    if video:
+        fill(page, VIDEO_LABEL, video)
+    if fundraiser:
+        fill(page, FUNDRAISER_LABEL, fundraiser)
+    if iban:
+        fill(page, IBAN_LABEL, iban)
+    if holder:
+        fill(page, HOLDER_LABEL, holder)
     set_consent(page, PUBLISH_CONSENT, True)
     set_consent(page, CONTACT_CONSENT, contact)
 
