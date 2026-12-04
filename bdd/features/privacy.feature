@@ -2,7 +2,8 @@ Feature: Privacy on public pages
   The poster's email and phone, the microchip number, the secret mark and the
   exact pin are never public: not on any page, not in the page source, not in
   the map data, not in a reminder email or an alert email or on the pages
-  their links open. The public place is rounded to about 150 m, and photos
+  their links open, and not in what a visitor's browser asks a video's site
+  for. The public place is rounded to about 150 m, and photos
   are re-saved without their hidden location data.
 
   Background:
@@ -63,6 +64,25 @@ Feature: Privacy on public pages
     And a visitor opens the report page
     Then the report page shows "Još uvijek je tražimo."
     And none of the private details appear on the page or in its source
+
+  Scenario: The video, the fundraiser link and the IBAN show nothing private, before and after pressing play
+    # These are public on purpose, chosen by the poster (reports/public.py).
+    # Pressing play is the only thing that makes the browser ask the video's
+    # site for anything.
+    When Ana adds these public details to her report:
+      | detail          | value                                       |
+      | video link      | https://www.instagram.com/reel/DfUx5zDs_ND/ |
+      | fundraiser link | https://www.gofundme.com/f/pomozimo-mrkvi   |
+      | IBAN            | HR1210010051863000160                       |
+      | account holder  | Udruga Mačji kutak                          |
+    And a stranger opens the report page
+    Then the report page shows "Pogledaj video na Instagramu"
+    And the report page shows "Otvori prikupljanje novca na gofundme.com"
+    And the report page shows "HR12 1001 0051 8630 0016 0"
+    And none of the private details appear on the page or in its source
+    When a stranger presses the video button "Pogledaj video na Instagramu"
+    Then the video player on the page loads "https://www.instagram.com/reel/DfUx5zDs_ND/embed/"
+    And none of the private details appear in what the browser asked other sites for
 
   @short_expiry
   Scenario: No private detail appears in a reminder or on the pages its links open
