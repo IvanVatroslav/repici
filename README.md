@@ -206,6 +206,12 @@ practice that is a superuser role on a development server, for example
 superusers). Never point it at a server with data you care about: the
 database named `pet_bdd` is dropped on every run.
 
+Two checkouts on one machine can run the suite at the same time: give each
+its own `BDD_DB_NAME`. The ports of the app, the second app, the SMTP
+catcher and its API are free ones picked at start; `BDD_WEB_PORT`,
+`BDD_SHORT_EXPIRY_PORT`, `BDD_SMTP_PORT` and `BDD_MAIL_PORT` fix them
+(the names and defaults are in one place at the top of `bdd/run.py`).
+
 Browser: by default the installed Google Chrome (`BDD_BROWSER_CHANNEL=chrome`).
 Elsewhere use Playwright's Chromium: `.venv/bin/playwright install chromium`
 and `BDD_BROWSER_CHANNEL=chromium`. `BDD_HEADED=1` shows the browser,
