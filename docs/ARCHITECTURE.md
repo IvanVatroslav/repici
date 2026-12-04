@@ -13,7 +13,7 @@ maps). No accounts. Croatian UI through Django's translation system.
 | `jobs/` | Postgres-backed job queue: `Job` model, `queue.py` (`@task`, `@periodic`, `enqueue`), `run_worker` command. |
 | `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), the 1080x1350 share image (`share_card.py`, Figtree TTF in `fonts/`), geo helpers (`geo.py`), the city district of a point (`districts.py`, boundaries in `data/`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), look-alike matching (`matching.py`), video and fundraiser links (`links.py`), donation IBANs (`donations.py`), background tasks (`tasks.py`), admin. |
 | `contacts/` | `PosterContact`: email, phone, consents, owner token hash. The privacy boundary. `retention.py` deletes old contact records. |
-| `alerts/` | Radius alerts: `AlertSubscription` and `PendingAlert`, sign-up, confirm and stop pages (`views.py`), matching and grouping (`services.py`), jobs (`tasks.py`), the signed stop link (`links.py`), admin. |
+| `alerts/` | Radius alerts: `AlertSubscription` and `PendingAlert`, sign-up, confirm and stop pages (`views.py`), matching and grouping (`services.py`), jobs (`tasks.py`), the signed stop links (`links.py`), admin. Emails to owners of lost reports about finds nearby (`nearby.py`, `NearbyFindsSubscription`, `PendingNearbyFind`). |
 | `flags/` | "Sumnjiv oglas? Javi nam": `ReportFlag`, the form and thank-you page (`views.py`), the keyed hash of a visitor's network (`network.py`), the hide rule (`decision.py`), storing, hiding, keeping and retention (`services.py`, `tasks.py`), the moderators' list (`admin.py`). |
 | `messaging/` | Contact through the site: conversations, participants, messages, the email blocklist. Rules and writes (`services.py`), scam rules (`safety.py`), page access (`access.py`), views, notification and retention jobs (`tasks.py`), admin. |
 | `places/` | Vets and shelters that staff keep by hand: `CuratedPlace` and `CuratedHours`, whether a place is open now (`opening.py`, pure), the public data builder (`public.py`), GET filters (`filters.py`), the emergency page and the page with the map (`views.py`), admin. |
@@ -95,6 +95,12 @@ maps). No accounts. Croatian UI through Django's translation system.
   address (partial unique constraint).
 - **PendingAlert**: (subscription, report) pairs waiting for the next alert
   email; both foreign keys cascade.
+- **NearbyFindsSubscription** (`alerts`): one per lost report whose owner
+  ticked "email me about finds nearby": `public_id`, `report` (one-to-one,
+  cascades), `created_at`, `notify_due_at`, `last_notified_at`,
+  `window_started_at`, `sent_in_window`. No address, no place.
+- **PendingNearbyFind**: (subscription, report) pairs waiting for the
+  owner's next email; both foreign keys cascade.
 
 Later phases add tables next to these without changing them: clinics and
 organisations are independent tables. If several embedding models
@@ -458,6 +464,46 @@ only; no web push yet.
   animals and distance. `alerts.feature` checks that neither the poster's
   pages and emails nor public pages contain them, and that the public
   point, not the pin, decides matching.
+
+### Finds near a lost report
+
+`alerts/nearby.py`. The owner of a lost report can tick "Javi mi e-mailom
+kad netko u blizini prijavi pronađenu ili viđenu životinju iste vrste" on
+the lost form (contact section, optional, off by default) or on the edit
+page.
+
+- **Opt-in**: a `NearbyFindsSubscription` row per lost report; it exists
+  while the owner wants the emails (`created_at` is when they agreed). It
+  holds no address and no place: mail goes to the report's `PosterContact`,
+  matching uses the report's `public_location`.
+- **Matching**: the same `alerts.match_report` job, after the radius
+  alerts. For a new found or spotted report, the database keeps active
+  lost reports of the same species with the opt-in whose public point is
+  within `NEARBY_FINDS_RADIUS_M` of the new report's public point
+  (`ReportQuerySet.near`). `should_hear` (pure, unit-tested) then requires
+  both reports active, the owner's address confirmed (they opened a private
+  link), the find dated no more than `MATCH_DAYS_BEFORE` days before the
+  loss, and a poster address other than the owner's (normalised hash).
+  "Other animal" hears about "other animal", as look-alike matching does.
+  A report is matched once, when it is posted; ticking the box later does
+  not bring up older finds.
+- **Grouping and the cap**: like alerts (`alerts.services.claim_and_queue`,
+  `ALERT_MIN_INTERVAL_SECONDS`), plus at most `NEARBY_FINDS_DAILY_LIMIT`
+  emails per lost report in a 24-hour window that opens with its first
+  email (`capped_due`); finds after that wait and go out together.
+- **Sending**: `alerts.send_nearby_finds` sends nothing, and drops the
+  pending finds, unless the lost report is active and the address
+  confirmed at that moment; it lists only finds still public and active,
+  built from `PublicReport`. The email says something was reported nearby,
+  never that it is the owner's pet.
+- **Stopping**: a signed stop link (salt `alerts.nearby-finds-stop.v1`,
+  the subscription's public id, so an old link cannot stop a later opt-in)
+  and the same `List-Unsubscribe` header as alerts. GET asks, POST deletes
+  the row; the page names no report. Resolving, expiry, hiding or review
+  stop the emails without it.
+- **Privacy**: the finder's pages and emails are unchanged, so they learn
+  nothing about the owner; `privacy.feature` checks that, and that the
+  email carries nothing private of the finder.
 
 ## Places: vets and shelters
 
