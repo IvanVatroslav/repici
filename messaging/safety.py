@@ -38,6 +38,8 @@ URL_PATTERNS = [
 IBAN_PATTERN = re.compile(r"\b[a-z]{2}\d{2}(?:[ -]?[a-z0-9]){11,30}\b", re.IGNORECASE)
 
 
+# Links are blocked because scam messages lead people off the site, where no
+# warning or moderator follows them (docs/DECISIONS.md, "Contact and scams").
 def contains_url(text: str) -> bool:
     return any(p.search(text) for p in URL_PATTERNS)
 
@@ -48,6 +50,8 @@ def contains_iban(text: str) -> bool:
         # Real IBANs are mostly digits; this keeps ordinary words out.
         if sum(c.isdigit() for c in compact) >= 10:
             return True
+    # "IBAN: HR12" announces an account number even when the rest is cut off
+    # or follows in the next message.
     return bool(re.search(r"\biban\b\W*[a-z]{2}\d{2}", text, re.IGNORECASE))
 
 
@@ -121,6 +125,9 @@ _FOLD = str.maketrans({"đ": "d", "Đ": "d"})
 
 
 def normalise(text: str) -> str:
+    """The text as the warning patterns see it, so "ŠIFRA" and "sifra" are one word."""
+    # "đ" has no Unicode decomposition, so it is folded by hand; NFKD splits
+    # č, ć, š and ž into a letter and a combining mark, which is then dropped.
     folded = unicodedata.normalize("NFKD", text.translate(_FOLD))
     ascii_ish = "".join(c for c in folded if not unicodedata.combining(c))
     return " ".join(ascii_ish.lower().split())
