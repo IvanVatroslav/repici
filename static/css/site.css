@@ -193,6 +193,7 @@ body:has(.contact-ground) main { padding-bottom: 0; }
 
 .recent { margin-top: 1rem; }
 
+.error-page { max-width: 40rem; margin: 2rem auto; padding: 0 1.25rem; }
 .not-found { padding: .5rem 0 1rem; }
 .not-found .lead { margin-bottom: 1.5rem; }
 .not-found-more { margin: 1.25rem 0 0; }

@@ -1,3 +1,5 @@
-<!doctype html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Greška</title></head>
-<body style="font-family:system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1.25rem;background:#fff;color:#2b2a33;line-height:1.5">
+{% load static %}<!doctype html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Greška</title>
+{# Kept apart from base.html and without translations or context, so it renders whatever went wrong; without the stylesheet it is still plain readable text. #}
+<link rel="stylesheet" href="{% static 'css/site.css' %}"></head>
+<body class="error-page">
 <h1>Nešto je pošlo po zlu</h1><p>Pokušaj ponovno za nekoliko minuta.</p></body></html>
