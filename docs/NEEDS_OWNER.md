@@ -4,6 +4,35 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Visual pass after the design review (4 December 2026): confirm or change
+
+Built from the designer's and the engineer's review, on branch
+`review-fixes`. Seen only in headless Chrome at 375, 768 and 1280 px.
+
+1. **Home photo**: the chickens behind the cat cannot be cropped out with
+   `object-position`; they sit right behind its ears. Replace
+   `static/img/hero-cat-*.jpg` with your own photo when you can.
+2. **Brand mark**: a violet tail curl drawn by hand (`static/img/mark.svg`),
+   also the favicon. A designer may draw a better one.
+3. **One lavender tile per page**: kept for the "what to do" tile (the next
+   step for visitors, the search plan or the finder's "Što sada?" for the
+   poster) and the secret-mark reminder in a conversation. The contact form,
+   sharing, the fundraiser, notices and the "Dodaj više detalja" fold are
+   now plain or outlined, separated by thin lines.
+4. **One filled button per page or form**: "Napiši poruku" and the video
+   button are outlined; on the manage page "Uredi podatke" is the filled one
+   and "Ljubimac je doma" is outlined in green (it was filled green).
+   "Nazovi ..." stays filled. Deleting moved to the end of the manage page.
+5. **Footer**: a new "Obavijesti e-poštom" link to the alerts page, next to
+   the two links it had.
+6. **Filters on a phone**: the four type chips scroll sideways at 375 px
+   ("Viđeni" is half off screen until you swipe). On a desk the folded
+   filters are shown open with CSS (`::details-content`); a browser without
+   it (Firefox before 143, older Safari) shows "Filtri" closed there too.
+7. **The 500 page** now loads the site's stylesheet instead of its own
+   inline style (for the coming Content-Security-Policy). If the stylesheet
+   cannot be served, it is plain text, still readable.
+
 ## Review fixes (4 December 2026, branch `review-fixes`): confirm or change
 
 Built from your two decisions ("add opt-in phone on report and poster, photo
@@ -154,9 +183,8 @@ were chosen for you while rolling it out to the rest:
 5. **WhatsApp and Facebook buttons use green and blue** like the networks'
    own; the poster and image buttons are outlined.
 6. **Wide screens:** the report page shows photos beside the facts, and the
-   list shows filters beside the results. On a phone the filters still come
-   before the results, a whole screen of them; folding them away is not
-   done.
+   list shows filters beside the results. On a phone the type is a row of
+   chips and the other filters fold under "Filtri" (4 December 2026).
 7. **Not restyled:** the Django admin and the printed poster itself (black
    on white for cheap printers; only its screen chrome changed).
 
