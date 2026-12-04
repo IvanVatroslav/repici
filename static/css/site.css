@@ -453,11 +453,15 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; justify-content: center; margin: 2rem 0; }
 
 /* Photo management on the edit page */
-.photo-manage { list-style: none; padding: 0; display: grid; gap: 1rem .75rem; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
-.photo-manage li { display: grid; gap: .45rem; align-content: start; }
-.photo-manage img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-sm); }
-.photo-manage .button { width: 100%; }
-.photo-manage .badge { justify-self: start; margin: 0; }
+/* Each photo is an outlined card: the square thumbnail with its own
+   controls under it, so "Remove" is never mistaken for the next photo's. */
+.photo-manage { list-style: none; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
+.photo-manage li { display: flex; flex-direction: column; gap: .5rem; padding: .5rem; border: 1px solid var(--line); border-radius: var(--r); }
+.photo-manage img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: calc(var(--r) - 3px); }
+.photo-manage form { margin: 0; }
+.photo-manage .button { width: 100%; padding-left: .75rem; padding-right: .75rem; }
+.photo-manage .badge { align-self: flex-start; margin: 0; display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 .75rem; font-weight: 700; }
+.photo-manage li > :last-child { margin-top: auto; }
 
 /* Messaging -------------------------------------------------------------- */
 
