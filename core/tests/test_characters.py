@@ -17,8 +17,8 @@ class AsciiDigitsTests(SimpleTestCase):
 class FormatCharactersTests(SimpleTestCase):
     def test_invisible_formatting_characters_are_dropped(self):
         """A zero-width space inside "HR12" hides it from a pattern but not from a reader."""
-        self.assertEqual(without_format_characters("HR​12‍⁠﻿­"), "HR12")
-        self.assertEqual(without_format_characters("Ana ‮Anić"), "Ana Anić")
+        self.assertEqual(without_format_characters("HR\u200b12\u200d\u2060\ufeff\u00ad"), "HR12")
+        self.assertEqual(without_format_characters("Ana \u202eAnić"), "Ana Anić")
 
     def test_visible_text_and_line_breaks_are_kept(self):
         """Only category Cf goes: a line break is a control character and stays."""

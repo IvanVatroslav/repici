@@ -32,7 +32,7 @@ class IbanTests(SimpleTestCase):
             "IBAN: HR1210010051863000160",
             "iban hr12 1001 0051 8630 0016 0",
             "HR1210010051863000160.",
-            "HR12​1001​0051863000160",
+            "HR12\u200b1001\u200b0051863000160",
         ):
             with self.subTest(typed=typed):
                 self.assertEqual(donations.clean_iban(typed), IBAN)
