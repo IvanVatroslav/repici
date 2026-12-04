@@ -124,13 +124,6 @@ def step_flag_report(context, label):
     expect(row.locator(".field-report_link")).to_contain_text(report(context, label).public_id)
 
 
-@when('{who:Person} opens the report "{label:Q}" in the administration')
-def step_open_report_admin(context, who, label):
-    p = page(context, who)
-    p.goto(context.base_url + "/admin/reports/report/")
-    ui.click_and_wait(p, p.get_by_role("link", name=report(context, label).public_id))
-
-
 def _run_on_all(context, who, action: str) -> None:
     p = page(context, who)
     p.locator("#action-toggle").check()
