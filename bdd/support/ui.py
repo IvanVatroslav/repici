@@ -156,9 +156,9 @@ FILTERS = "Filtri"
 def open_filters(page: Page) -> None:
     """On the list or the map, unfold "Filtri" if it is folded away, as a person would."""
     summary = page.locator("details.filters-more > summary")
-    if summary.count() and summary.is_visible():
-        if summary.evaluate("s => !s.parentElement.open"):
-            summary.click()
+    folded = summary.count() and summary.is_visible()
+    if folded and summary.evaluate("s => !s.parentElement.open"):
+        summary.click()
 
 
 def choose_filter(page: Page, label: str, option: str) -> None:
