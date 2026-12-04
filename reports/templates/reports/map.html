@@ -1,24 +1,30 @@
 {% extends "base.html" %}{% load i18n static %}
 {% block title %}{% translate "Map" %} · {{ SITE_NAME }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block wrap %}wrap{% endblock %}
 {% block content %}
+{# On a phone the map comes right under the heading and fills most of the screen; the filters are folded under it. #}
+<div class="map-page">
 <h1>{% translate "Map of reports" %}</h1>
-<p class="page-links"><a class="button button-secondary" href="{% url 'reports:list' %}{% if query %}?{{ query }}{% endif %}">{% translate "Show as a list" %}</a></p>
-{% include "reports/_filters.html" %}
-<p class="help">{% translate "Places on the map are approximate (about 150 m)." %}</p>
-<div class="map map-large" id="reports-map" data-geojson="{% url 'reports:geojson' %}{% if query %}?{{ query }}{% endif %}" role="region" aria-label="{% translate 'Map of reports' %}"></div>
-{# The same colours as the places (js/reports-map.js) and the type chips on cards. #}
+{% translate "N" context "map letter for lost" as letter_lost %}{% translate "P" context "map letter for found" as letter_found %}{% translate "V" context "map letter for spotted" as letter_spotted %}
+<div class="map map-large" id="reports-map" data-geojson="{% url 'reports:geojson' %}{% if query %}?{{ query }}{% endif %}" data-letter-lost="{{ letter_lost }}" data-letter-found="{{ letter_found }}" data-letter-spotted="{{ letter_spotted }}" role="region" aria-label="{% translate 'Map of reports' %}"></div>
+{# The same colours and letters as the places (js/reports-map.js). #}
 <ul class="map-legend" aria-label="{% translate 'What the colours mean' %}">
-  <li><span class="legend-swatch legend-lost" aria-hidden="true"></span>{% translate "Lost" context "filter" %}</li>
-  <li><span class="legend-swatch legend-found" aria-hidden="true"></span>{% translate "Found" context "filter" %}</li>
-  <li><span class="legend-swatch legend-spotted" aria-hidden="true"></span>{% translate "Spotted" context "filter" %}</li>
+  <li><span class="legend-swatch legend-lost" aria-hidden="true">{{ letter_lost }}</span>{% translate "Lost" context "filter" %}</li>
+  <li><span class="legend-swatch legend-found" aria-hidden="true">{{ letter_found }}</span>{% translate "Found" context "filter" %}</li>
+  <li><span class="legend-swatch legend-spotted" aria-hidden="true">{{ letter_spotted }}</span>{% translate "Spotted" context "filter" %}</li>
 </ul>
+<p class="help">{% translate "Places on the map are approximate (about 150 m)." %}</p>
 <p class="empty" id="map-empty" hidden>{% translate "No reports match these filters." %}</p>
 <noscript><p>{% translate "The map needs JavaScript. The list of reports works without it." %}</p></noscript>
+{% include "reports/_filters.html" with fold_all=True %}
+<p class="page-links"><a class="button button-secondary" href="{% url 'reports:list' %}{% if query %}?{{ query }}{% endif %}">{% translate "Show as a list" %}</a></p>
+</div>
 {% endblock %}
 {% block scripts %}
 {{ map_config|json_script:"map-config" }}
 <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
 <script src="{% static 'js/near-filter.js' %}"></script>
 <script src="{% static 'js/reports-map.js' %}"></script>
+<script src="{% static 'js/filter-chips.js' %}"></script>
 {% endblock %}
