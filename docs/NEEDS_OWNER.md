@@ -4,6 +4,53 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Flagging a report and the raised limits (4 December 2026): confirm or change
+
+Built from your approval of the user review. Seen only in the BDD suite's
+headless Chrome and one phone-size screenshot of the form; nobody has
+used it on a phone or looked at the admin list on a real screen.
+
+1. **Someone must look at the flags.** Moderators hear about a flag only
+   from the admin list "Dojave o sumnjivim oglasima" (the same way as
+   about reported conversations; no email is sent). A report that three
+   networks flagged stays off the site until a moderator opens that list.
+   Decide who looks, and how often. An email to a moderators' address per
+   flag, or per hidden report, was not built: say if you want it.
+2. **Three networks hide a report** (`FLAGS_TO_HIDE=3`). Three honest
+   neighbours on one mobile address count as one; one determined person
+   with home, phone and work connections counts as three. Raise or lower
+   it, or set 0 to only list flags.
+3. **A report a moderator kept is never hidden by flags again**, however
+   many arrive later. They are still listed. If a kept report is later
+   edited into a scam, only a moderator can hide it.
+4. **The poster is not emailed** when their report goes to "Na provjeri".
+   They see it on the manage page: "Provjeravamo ovaj oglas jer ga je više
+   posjetitelja označilo kao sumnjiv. Dok ga moderator ne pogleda, drugi
+   ga ne vide. Oglas nije obrisan: tvoj oglas, fotografije i poruke su
+   sačuvani i ne moraš ništa učiniti." While it is being checked they can
+   edit or delete it but not mark it resolved or extend it, and its
+   reminder emails are skipped.
+5. **What a flag stores**: the reason, up to 500 characters of text, the
+   time, and an HMAC of the visitor's network (IPv4 address, or IPv6 /64)
+   that is emptied when a moderator decides. Kept `FLAG_RETENTION_DAYS=90`
+   days after the report is resolved or expires, as conversations are. An
+   undecided flag on a long-running report keeps its network hash that
+   long. The privacy page (still a draft) says so; it needs the legal read
+   with the rest.
+6. **Limits per connection, raised**: reports 5 to 20 an hour,
+   new conversations 10 to 60 a day, lost-link requests 5 to 20 an hour,
+   alert sign-ups 10 to 30 a day; new: 20 flags a day. The limits per
+   email address and per report are unchanged. Reasons in
+   `docs/DECISIONS.md`, "Limits per connection".
+7. **`NUM_PROXIES` must be right in production.** Behind a reverse proxy
+   with `NUM_PROXIES=0` every visitor has the proxy's address: all limits
+   then apply to everybody together and no report is ever hidden by flags.
+8. **Wording**: link "Sumnjiv oglas? Javi nam"; reasons "Prijevara ili
+   traženje novca", "Uvredljiv ili lažan sadržaj", "Nije oglas o
+   životinji"; button "Pošalji moderatorima"; thank-you "Hvala što si nam
+   javio/la"; moderators' word for a flag is "dojava". The link is not
+   shown to the browser that posted the report.
+
 ## Visual pass after the design review (4 December 2026): confirm or change
 
 Built from the designer's and the engineer's review, on branch
@@ -40,7 +87,6 @@ optional for sightings") and three reviews.
 
 ### Planned for the next round, not built
 
-- A "Prijavi oglas" (flag this report) button on every report page.
 - An "O nama" / contact page. It needs your name and a way to reach you.
 - The city shelter's phone number in the search plan and the finder's "Što
   sada?" box. Nobody has verified one, so the texts name the shelter only.
@@ -145,8 +191,7 @@ paid service; IBANs because "usually people in Croatia just give IBAN").
    comes from `SITE_NAME`). The tile is headed "Prikupljanje novca".
 6. **The line under the video button:** "Video dolazi s Instagrama i
    učitava se tek kad pritisneš gumb." (and the same for the other sites).
-7. **Visitors cannot flag a report.** The site has no such feature (only a
-   conversation can be reported to a moderator), and none was built.
+7. **Visitors can flag a report** since 4 December 2026 (top section).
    Moderators can empty any of these fields on a report's admin page,
    remove all of them from many reports with the new "Ukloni video,
    poveznicu na prikupljanje novca i IBAN ..." action, or hide the report as
@@ -247,7 +292,7 @@ were chosen for you while rolling it out to the rest:
    finder's earlier emails stops working. The finder's browser cookie keeps
    working and the new email has a working link. Bounded by the daily limits
    (`CONTACT_START_EMAIL_LIMIT`, 5 per address, across all reports, and
-   `CONTACT_START_IP_LIMIT`, 10 per connection, both per day). Each attempt also spends the
+   `CONTACT_START_IP_LIMIT`, 60 per connection, both per day). Each attempt also spends the
    finder's own daily allowance, so the stranger can stop the finder from
    starting a conversation about another report until the window ends. The
    stranger cannot read or add messages, learn the link, or learn whether the
