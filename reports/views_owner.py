@@ -20,11 +20,18 @@ from jobs.queue import enqueue
 from messaging.services import owner_summaries
 
 from . import matching, nudges, ownership, services
-from .forms import CONTACT_REQUIRED_TYPES, LinkRequestForm, PhotoAddForm, ReportDetailsForm
+from .forms import (
+    CONTACT_REQUIRED_TYPES,
+    LinkRequestForm,
+    PhoneFields,
+    PhotoAddForm,
+    ReportDetailsForm,
+)
 from .images import ACCEPT_ATTR
-from .models import Report, ReportType, Status
-from .public import poster_url
+from .models import PHOTO_REQUIRED_TYPES, Report, ReportType, Status
+from .public import poster_url, to_public
 from .search_plan import shown_plan
+from .sharing import share_context
 
 
 def owner_required(view):
@@ -111,12 +118,18 @@ def _lookalikes(report) -> dict | None:
 @owner_required
 def manage(request, report):
     contact = PosterContact.objects.filter(report=report).first()
+    active = report.effective_status == Status.ACTIVE
+    # Sharing buttons for an active report, built from its public form only.
+    sharing = share_context(to_public(report)) if active else {}
     return render(
         request,
         "reports/manage.html",
         _ctx(
             request,
             report,
+            **sharing,
+            sharing=bool(sharing),
+            finder_steps=active and report.report_type == ReportType.FOUND,
             photos=list(report.photos.all()),
             # Without a contact record (deleted by retention) the report cannot
             # be reactivated: nobody could be reached about it.
@@ -195,29 +208,48 @@ def contact_setting(request, report):
     return redirect(ownership.owner_url("manage", report.public_id, request.owner_token))
 
 
+def _phone_form(contact, data=None):
+    """The phone and "show my number" fields, or None without a contact record."""
+    if contact is None:
+        return None
+    return PhoneFields(data, initial={"phone": contact.phone, "show_phone": contact.phone_public})
+
+
 @require_http_methods(["GET", "POST"])
 @owner_required
 def edit(request, report):
+    contact = PosterContact.objects.filter(report=report).first()
     if request.method == "POST":
         form = ReportDetailsForm(request.POST, instance=report, report_type=report.report_type)
-        if form.is_valid():
+        phone_form = _phone_form(contact, request.POST)
+        phone_ok = phone_form is None or phone_form.is_valid()
+        if form.is_valid() and phone_ok:
             updated = form.save(commit=False)
             form.apply_to(updated)
             updated.save()
+            if phone_form is not None:
+                services.save_phone(
+                    contact,
+                    phone_form.cleaned_data["phone"],
+                    phone_form.cleaned_data["show_phone"],
+                )
             services.queue_matching(updated)
             messages.success(request, _("Changes saved."))
             return redirect(ownership.owner_url("manage", report.public_id, request.owner_token))
         status = 400
     else:
         form = ReportDetailsForm(instance=report, report_type=report.report_type)
+        phone_form = _phone_form(contact)
         status = 200
-    return _render_edit(request, report, form=form, status=status)
+    return _render_edit(request, report, form=form, phone_form=phone_form, status=status)
 
 
-def _render_edit(request, report, *, form=None, photo_form=None, status=200):
+def _render_edit(request, report, *, form=None, phone_form=None, photo_form=None, status=200):
     photos = list(report.photos.all())
     if form is None:
         form = ReportDetailsForm(instance=report, report_type=report.report_type)
+    if phone_form is None:
+        phone_form = _phone_form(PosterContact.objects.filter(report=report).first())
     if photo_form is None:
         photo_form = PhotoAddForm(free_slots=settings.REPORT_MAX_PHOTOS - len(photos))
     return render(
@@ -227,8 +259,10 @@ def _render_edit(request, report, *, form=None, photo_form=None, status=200):
             request,
             report,
             form=form,
+            phone_form=phone_form,
             photo_form=photo_form,
             photos=photos,
+            photos_required=report.report_type in PHOTO_REQUIRED_TYPES,
             max_photos=settings.REPORT_MAX_PHOTOS,
             free_slots=settings.REPORT_MAX_PHOTOS - len(photos),
             max_mb=settings.PHOTO_MAX_BYTES // (1024 * 1024),
@@ -389,7 +423,7 @@ def reminder_action(request, public_id: str, action: str, token: str):
             "action": action,
             "done": done,
             "possible": possible,
-            "label": report.name or report.get_species_display(),
+            "label": report.title,
             "public_url": (
                 reverse("reports:detail", args=[public_id])
                 if report.status != Status.HIDDEN
