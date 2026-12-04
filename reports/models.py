@@ -46,6 +46,16 @@ class ReportType(models.TextChoices):
     SPOTTED = "spotted", _("Spotted")
 
 
+# Report types that may carry a fundraiser link and a donation IBAN (with
+# FUNDRAISING on): the form offers the fields and reports/public.py shows them
+# only for these, so a value an admin stored on another type stays hidden.
+FUNDRAISER_TYPES = (ReportType.LOST, ReportType.FOUND)
+
+# Report types that need a photo. A sighting is often a glimpse with no
+# time for a picture, so it may be posted without one.
+PHOTO_REQUIRED_TYPES = (ReportType.LOST, ReportType.FOUND)
+
+
 class Species(models.TextChoices):
     CAT = "cat", _("Cat")
     DOG = "dog", _("Dog")
@@ -213,7 +223,7 @@ class Report(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.get_report_type_display()} {self.get_species_display()} ({self.public_id})"
+        return f"{self.title} ({self.public_id})"
 
     def save(self, *args, **kwargs):
         if self.location is not None:
@@ -230,6 +240,20 @@ class Report(models.Model):
     def clean(self):
         if self.report_type != ReportType.LOST and self.secret_mark:
             raise ValidationError({"secret_mark": _("Only lost reports have a secret mark.")})
+
+    # Words that agree with the animal (reports/wording.py).
+    @property
+    def headline(self) -> str:
+        from . import wording
+
+        return wording.headline(self.report_type, self.species, self.sex)
+
+    @property
+    def title(self) -> str:
+        """The name, or "Pronađena mačka · Maksimir" for a report without one."""
+        from . import wording
+
+        return wording.title(self.name, self.report_type, self.species, self.sex, self.area_name)
 
     # --- lifecycle --------------------------------------------------------
     @property
