@@ -1,11 +1,11 @@
 {% extends "base.html" %}{% load i18n static report_tags %}
-{% block title %}{{ report.report_type_label }}: {% if report.name %}{{ report.name }}{% else %}{{ report.species_label }}{% endif %} · {{ SITE_NAME }}{% endblock %}
+{% block title %}{% if report.name %}{{ report.headline }}: {{ report.name }}{% else %}{{ report.title }}{% endif %} · {{ SITE_NAME }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
   <link rel="canonical" href="{{ share_url }}">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="{{ SITE_NAME }}">
   <meta property="og:url" content="{{ share_url }}">
-  <meta property="og:title" content="{{ report.report_type_label }}: {% if report.name %}{{ report.name }}{% else %}{{ report.species_label }}{% endif %}">
+  <meta property="og:title" content="{% if report.name %}{{ report.headline }}: {{ report.name }}{% else %}{{ report.title }}{% endif %}">
   <meta property="og:description" content="{{ share_text }}">
   <meta property="og:image" content="{{ share_image }}">
   <meta property="og:image:type" content="image/jpeg">
@@ -13,6 +13,7 @@
   <meta property="og:image:height" content="{{ share_image_height }}">
   <meta name="twitter:card" content="summary_large_image">{% endblock %}
 {% block content %}
+{% if just_posted and report.status == "active" %}{% include "reports/_share.html" with public_id=report.public_id first=True %}{% endif %}
 <article class="report-detail">
   {% if report.photos %}
   <div class="gallery">
@@ -20,13 +21,16 @@
       <a href="{{ p.url }}"{% if forloop.first %} class="gallery-main"{% endif %}><img src="{% if forloop.first %}{{ p.url }}{% else %}{{ p.thumb_url }}{% endif %}" width="{{ p.width }}" height="{{ p.height }}" alt="{% blocktranslate with n=forloop.counter %}Photo {{ n }}{% endblocktranslate %}"{% if not forloop.first %} loading="lazy"{% endif %}></a>
     {% endfor %}
   </div>
+  {% else %}
+  {# A sighting may have no photo: say so instead of leaving a hole. #}
+  <div class="photo-none" role="img" aria-label="{% translate 'No photo' %}"><p>{% translate "No photo with this report" %}</p></div>
   {% endif %}
 
   <div class="detail-main">
   <header class="detail-head">
-    <h1>{% if report.name %}{{ report.name }}{% else %}{{ report.species_label }}{% endif %}</h1>
+    <h1>{{ report.title }}</h1>
     <p class="badges">
-      <span class="badge badge-type badge-{{ report.report_type }}">{{ report.report_type_label }}</span>
+      <span class="badge badge-type badge-{{ report.report_type }}">{{ report.chip_label }}</span>
       <span class="badge">{{ report.species_label }}</span>
       <span class="badge badge-status badge-status-{{ report.status }}">{{ report.status_label }}</span>
     </p>
@@ -40,6 +44,8 @@
 
   {% if is_owner and plan %}
     {% include "reports/_search_plan.html" with manage_link=True %}
+  {% elif finder_steps %}
+    {% include "reports/_finder_steps.html" with manage_link=True %}
   {% elif is_owner %}
     <p class="notice"><a href="{% url 'reports:owner:manage' report.public_id %}">{% translate "This is your report. Edit, resolve or delete it" %}</a></p>
   {% elif report.status == "active" and accepting %}
@@ -79,7 +85,7 @@
     <p class="description">{{ report.description|linebreaksbr }}</p>
   {% endif %}
 
-  {% with video=report.video %}{% if video %}
+  {% if report.video %}{% with video=report.video %}
   {# Nothing loads from the video's site until the visitor presses the button (js/video-embed.js). #}
   <section class="video" aria-labelledby="video-title">
     <h2 id="video-title">{% translate "Video" %}</h2>
@@ -88,7 +94,7 @@
     </div>
     <p class="help">{{ video.note }}</p>
   </section>
-  {% endif %}{% endwith %}
+  {% endwith %}{% endif %}
 
   {% with fundraiser=report.fundraiser donation=report.donation %}{% if fundraiser or donation %}
   <section class="fundraiser" aria-labelledby="fundraiser-title">
@@ -99,7 +105,7 @@
       <div><dt>{% translate "Account holder" %}</dt><dd>{{ donation.holder }}</dd></div>
       <div><dt>IBAN</dt><dd><span class="iban">{{ donation.grouped }}</span>
         {# Shown by js/copy-text.js; without JavaScript the number is selectable text. #}
-        <button type="button" class="button button-secondary" data-copy="{{ donation.iban }}" data-copied="{% translate 'Copied' %}" hidden>{% translate "Copy IBAN" %}</button></dd></div>
+        <button type="button" class="button button-secondary" data-copy="{{ donation.iban }}" data-copied="{% translate 'Copied' %}" data-failed="{% translate 'Could not copy. Select the number and copy it.' %}" hidden>{% translate "Copy IBAN" %}</button></dd></div>
     </dl>
     {% endif %}
     <p class="fundraiser-warning">{% blocktranslate %}{{ SITE_NAME }} does not run or check this fundraiser. Give only if you know the person or the organisation behind it. {{ SITE_NAME }} never asks you for money.{% endblocktranslate %}</p>
@@ -111,31 +117,26 @@
   <div class="map map-small" id="detail-map" data-lat="{{ report.lat|stringformat:'f' }}" data-lng="{{ report.lng|stringformat:'f' }}" data-radius="{{ grid_meters }}" role="img" aria-label="{% translate 'Map of the approximate place' %}"></div>
   <p class="help">{% translate "Posted" %} {{ report.created_at|date:"j. n. Y." }}{% if report.status == "active" %} · {% translate "Active until" %} {{ report.expires_at|date:"j. n. Y." }}{% endif %}</p>
 
-  {% if report.status == "active" %}
-  <section class="spread" aria-labelledby="spread-title">
-    <h2 id="spread-title">{% translate "Help spread the word" %}</h2>
-    <p class="help">{% translate "The more neighbours see this, the better the chances." %}</p>
-    <ul class="spread-links">
-      {% if can_poster %}<li><a class="button button-secondary" href="{% url 'reports:poster' report.public_id %}">{% translate "Print a poster" %}</a></li>{% endif %}
-      <li><a class="button button-secondary" href="{% url 'reports:share_image' report.public_id %}" download>{% translate "Download an image for posting" %}</a></li>
-      <li><a class="button button-whatsapp" href="https://wa.me/?text={{ share_text|add:' '|add:share_url|urlencode:'' }}" rel="noopener noreferrer" target="_blank">{% translate "Share on WhatsApp" %}</a></li>
-      <li><a class="button button-facebook" href="https://www.facebook.com/sharer/sharer.php?u={{ share_url|urlencode:'' }}" rel="noopener noreferrer" target="_blank">{% translate "Share on Facebook" %}</a></li>
-    </ul>
-    <label class="spread-copy">{% translate "Link to this report" %}
-      <input type="text" readonly value="{{ share_url }}" onfocus="this.select()">
-    </label>
-  </section>
-  {% endif %}
+  {% if report.status == "active" and not just_posted %}{% include "reports/_share.html" with public_id=report.public_id %}{% endif %}
   </div>
 </article>
 {% endblock %}
 {% block after_content %}
-<div class="contact-ground"><div class="wrap">{% include "messaging/_contact_block.html" %}</div></div>
+<div class="contact-ground"><div class="wrap">
+{% if report.public_phone %}
+  {# Only when the poster ticked "show my number" and the report is active (contacts/disclosure.py). #}
+  <section class="call" aria-labelledby="call-title">
+    <h2 id="call-title">{% translate "Call the person who posted this" %}</h2>
+    <p><a class="button button-primary" href="{{ report.public_phone.href }}">{% blocktranslate with number=report.public_phone.display %}Call {{ number }}{% endblocktranslate %}</a></p>
+    <p class="help">{% translate "Never pay anyone and never pass on codes you get by SMS." %}</p>
+  </section>
+{% endif %}
+{% include "messaging/_contact_block.html" %}</div></div>
 {% endblock %}
 {% block scripts %}
 {{ map_config|json_script:"map-config" }}
 <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
 <script src="{% static 'js/report-map.js' %}"></script>
 {% if report.video.embed_url %}<script src="{% static 'js/video-embed.js' %}"></script>{% endif %}
-{% if report.donation %}<script src="{% static 'js/copy-text.js' %}"></script>{% endif %}
+{% if report.donation or report.status == "active" %}<script src="{% static 'js/copy-text.js' %}"></script>{% endif %}
 {% endblock %}
