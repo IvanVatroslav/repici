@@ -436,11 +436,7 @@ def reminder_action(request, public_id: str, action: str, token: str):
             "done": done,
             "possible": possible,
             "label": report.title,
-            "public_url": (
-                reverse("reports:detail", args=[public_id])
-                if report.status != Status.HIDDEN
-                else ""
-            ),
+            "public_url": (reverse("reports:detail", args=[public_id]) if report.is_public else ""),
             "expiry_days": settings.REPORT_EXPIRY_DAYS,
         },
     )
