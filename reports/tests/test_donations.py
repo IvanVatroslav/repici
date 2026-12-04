@@ -24,6 +24,24 @@ class IbanTests(SimpleTestCase):
             with self.subTest(typed=typed):
                 self.assertEqual(donations.clean_iban(typed), IBAN)
 
+    def test_dashes_dots_a_label_and_a_closing_full_stop_are_not_part_of_the_iban(self):
+        """Copied from a bank statement or a sentence, a valid IBAN must not read as foreign."""
+        for typed in (
+            "HR12-1001-0051-8630-0016-0",
+            "HR12.1001.0051.8630.0016.0",
+            "IBAN: HR1210010051863000160",
+            "iban hr12 1001 0051 8630 0016 0",
+            "HR1210010051863000160.",
+            "HR12​1001​0051863000160",
+        ):
+            with self.subTest(typed=typed):
+                self.assertEqual(donations.clean_iban(typed), IBAN)
+
+    def test_only_a_leading_label_is_dropped(self):
+        """ "IBAN" is a label in front; anywhere else a letter still means a mistyped number."""
+        self.assert_refused("HR12IBAN10010051863000160", "iban_not_croatian")
+        self.assert_refused("HR121001005186300IBAN0160", "iban_not_croatian")
+
     def test_empty_stays_empty(self):
         """The IBAN is optional."""
         self.assertEqual(donations.clean_iban("   "), "")
