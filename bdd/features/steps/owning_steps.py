@@ -290,7 +290,7 @@ def step_one_email_tile(context, title):
     tiles = p.locator("main").evaluate(
         """(main, tint) => [...main.querySelectorAll('*')]
             .filter(el => getComputedStyle(el).backgroundColor === tint
-                && !getComputedStyle(el).display.startsWith('inline'))
+                && parseFloat(getComputedStyle(el).borderTopLeftRadius) < 100)
             .map(el => el.innerText)""",
         TINT,
     )
