@@ -76,6 +76,28 @@ check: ## Django system checks and missing-migration check
 	$(PY) manage.py check
 	$(PY) manage.py makemigrations --check --dry-run
 
+.PHONY: audit deploy-check
+
+audit: ## Check every pinned dependency against the PyPI advisory database (pip-audit)
+	$(PY) -m pip_audit --disable-pip --no-deps -r requirements.txt -r requirements-dev.txt -r requirements-bdd.txt
+
+# Production-like settings for Django's deployment checks: HTTPS behind one
+# proxy, one year of HSTS. The secret key is made up on the spot.
+deploy-check: export DJANGO_DEBUG = 0
+deploy-check: export DJANGO_SECRET_KEY = $(shell $(PY) -c "import secrets; print(secrets.token_urlsafe(50))")
+deploy-check: export DJANGO_ALLOWED_HOSTS = repici.example
+deploy-check: export DJANGO_SECURE_COOKIES = 1
+deploy-check: export DJANGO_BEHIND_TLS_PROXY = 1
+deploy-check: export DJANGO_SSL_REDIRECT = 1
+deploy-check: export DJANGO_HSTS_SECONDS = 31536000
+deploy-check: export DJANGO_HSTS_INCLUDE_SUBDOMAINS = 1
+deploy-check: export NUM_PROXIES = 1
+# security.W021 (HSTS preload) is the owner's open decision, not a forgotten
+# setting (docs/NEEDS_OWNER.md); gis.W001 is about an old GDAL, not deployment.
+deploy-check: export DJANGO_SILENCED_CHECKS = security.W021,gis.W001
+deploy-check: ## Django's deployment checks (check --deploy) with production-like settings
+	$(PY) manage.py check --deploy --fail-level WARNING
+
 messages: ## Extract translatable strings into locale/hr
 	$(PY) manage.py makemessages -l hr --ignore=.venv --ignore=staticfiles --ignore=bdd --no-location
 
