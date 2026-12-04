@@ -21,7 +21,8 @@ Also built on 2 December 2026: the 1080x1350 share image at
 request from the `PublicReport` only: the cover photo cropped to fill the top
 (never stretched), the type as a coloured word (plus the status once the
 report is resolved or expired), the name or species, species and area, the
-date, and the site name with the short report address on a lavender panel.
+date, and a solid violet band with the call to action, the site name and
+the short report address.
 Figtree comes from a TTF in `reports/fonts/` (Pillow cannot read woff2). It is
 the report page's `og:image` (with width and height) and is offered as
 "Preuzmi sliku za objavu" in "Pomozi proširiti vijest" on active reports.
@@ -231,8 +232,10 @@ Still to do:
 - Keep the chosen photos when the posting form comes back with an error
   (today the form says "Fotografije treba dodati ponovno"). This needs the
   uploads stored for a short time under a signed token, and cleaned up.
-- The visual pass: layout, colours, tiles, icons, header, footer and cards
-  (a separate builder).
+- Done on 4 December 2026: the visual pass after the design review (brand
+  mark, current section, footer, folded filters, map legend, one lavender
+  tile and one filled button per page; `CLAUDE.md`, "Design"). Still to
+  do: replace the home photo (chickens behind the cat, `docs/NEEDS_OWNER.md`).
 
 ## Follow-ups from the messaging slice
 
