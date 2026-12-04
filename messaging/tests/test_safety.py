@@ -54,6 +54,17 @@ class BlockedContentTests(SimpleTestCase):
         self.assert_allowed("Broj čipa je 191100000123456.")
         self.assert_allowed("Zovi 00385917781234")
 
+    def test_fullwidth_characters_do_not_hide_an_iban_or_a_link(self):
+        """ "ＨＲ１２..." reads as an IBAN to a person, so it must be blocked like one."""
+        self.assertEqual(
+            safety.blocked_reasons("uplati na HR12１００１００５１８６３００01６０"), ["iban"]
+        )
+        self.assertEqual(
+            safety.blocked_reasons("ＨＲ１２１００１００５１８６３００01６０"), ["iban"]
+        )
+        self.assertEqual(safety.blocked_reasons("upute: www．example．com"), ["url"])
+        self.assertEqual(safety.blocked_reasons("ｈｔｔｐｓ://example.com/x"), ["url"])
+
     def test_both_reasons_are_reported(self):
         """The form explains every reason at once, so the sender fixes the message in one go."""
         text = "uplati na HR1210010051863000160, upute na www.example.com"

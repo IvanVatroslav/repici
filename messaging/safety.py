@@ -53,6 +53,12 @@ def contains_iban(text: str) -> bool:
 
 def blocked_reasons(text: str) -> list[str]:
     """Return "url" and/or "iban" if the text must not be sent."""
+    # NFKC turns fullwidth and other compatibility forms of letters, digits
+    # and dots into the plain characters a reader takes them for, so
+    # "ＨＲ１２..." or "www．example．com" cannot slip past the patterns.
+    # Look-alike letters of other alphabets and zero-width characters are
+    # not covered: this is a brake, not proof against a determined sender.
+    text = unicodedata.normalize("NFKC", text)
     reasons = []
     if contains_url(text):
         reasons.append("url")
