@@ -12,11 +12,14 @@ botocore==1.44.15
     #   s3transfer
 dj-database-url==3.1.2
     # via repici (pyproject.toml)
-django==5.2.19
+django==5.2.20
     # via
     #   repici (pyproject.toml)
     #   dj-database-url
+    #   django-localflavor
     #   django-storages
+django-localflavor==5.1
+    # via repici (pyproject.toml)
 django-storages==1.14.6
     # via repici (pyproject.toml)
 flatbuffers==25.12.19
@@ -37,6 +40,8 @@ packaging==26.4
     # via onnxruntime
 pgvector==0.5.1
     # via repici (pyproject.toml)
+phonenumbers==9.0.45
+    # via repici (pyproject.toml)
 pillow==13.0.0
     # via
     #   repici (pyproject.toml)
@@ -51,6 +56,8 @@ psycopg-binary==3.3.9
     # via psycopg
 python-dateutil==2.9.0.post0
     # via botocore
+python-stdnum==2.2
+    # via django-localflavor
 s3transfer==0.19.3
     # via boto3
 segno==1.6.6
