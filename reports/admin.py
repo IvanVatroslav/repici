@@ -49,7 +49,15 @@ class ReportAdmin(admin.ModelAdmin):
     )
     list_display_links = ("cover", "public_id")
     list_filter = ("status", "report_type", "species", "created_at", "language")
-    search_fields = ("public_id", "name", "description", "area_name", "microchip_number")
+    search_fields = (
+        "public_id",
+        "name",
+        "description",
+        "area_name",
+        "microchip_number",
+        "video_url",
+        "fundraiser_url",
+    )
     date_hierarchy = "created_at"
     readonly_fields = (
         "public_id",
@@ -59,7 +67,7 @@ class ReportAdmin(admin.ModelAdmin):
         "extension_count",
     )
     inlines = [PhotoInline]
-    actions = ["hide_reports", "unhide_reports", "mark_resolved"]
+    actions = ["hide_reports", "unhide_reports", "mark_resolved", "clear_links"]
     list_per_page = 50
 
     def get_queryset(self, request):
@@ -86,6 +94,16 @@ class ReportAdmin(admin.ModelAdmin):
     def unhide_reports(self, request, queryset):
         n = queryset.filter(status=Status.HIDDEN).update(status=Status.ACTIVE)
         self.message_user(request, _("%(n)d report(s) restored.") % {"n": n}, messages.SUCCESS)
+
+    @admin.action(description=_("Remove the video and fundraiser links of selected reports"))
+    def clear_links(self, request, queryset):
+        # The links are also editable (and can be emptied) on each report's page.
+        n = queryset.exclude(video_url="", fundraiser_url="").update(
+            video_url="", fundraiser_url=""
+        )
+        self.message_user(
+            request, _("Links removed from %(n)d report(s).") % {"n": n}, messages.SUCCESS
+        )
 
     @admin.action(description=_("Mark selected reports as resolved"))
     def mark_resolved(self, request, queryset):
