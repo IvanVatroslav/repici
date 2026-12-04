@@ -28,6 +28,7 @@ from urllib.parse import parse_qs, quote, urlsplit
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.utils.text import get_text_list
 from django.utils.translation import gettext_lazy as _
 
 MAX_LENGTH = 300
@@ -71,20 +72,23 @@ _TIKTOK_HOSTS = {"tiktok.com", "www.tiktok.com", "m.tiktok.com"}
 _YOUTUBE_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com"}
 _FACEBOOK_HOSTS = {"facebook.com", "www.facebook.com", "m.facebook.com", "web.facebook.com"}
 
+# Digits are written [0-9], never \d: in Python \d also matches Arabic-Indic,
+# fullwidth and other Unicode digits, which would end up in embed addresses.
+
 # /reel/<code>/, /p/<code>/, /tv/<code>/, also /reels/<code>/ and the newer
 # /<account>/reel/<code>/ share form.
 _INSTAGRAM_PATH = re.compile(r"/(?:[A-Za-z0-9._]{1,30}/)?(reels?|p|tv)/([A-Za-z0-9_-]{5,64})/?")
-_TIKTOK_PATH = re.compile(r"/(@[A-Za-z0-9._]{1,40})/video/(\d{5,25})/?")
+_TIKTOK_PATH = re.compile(r"/(@[A-Za-z0-9._]{1,40})/video/([0-9]{5,25})/?")
 _YOUTUBE_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 _YOUTUBE_SHORTS = re.compile(r"/shorts/([A-Za-z0-9_-]{11})/?")
 _YOUTUBE_SHORT_LINK = re.compile(r"/([A-Za-z0-9_-]{11})/?")
 _FACEBOOK_VIDEOS = re.compile(
-    r"/([A-Za-z0-9.\-]{1,80})/videos/(?:[A-Za-z0-9.\-]{1,120}/)?(\d{5,25})/?"
+    r"/([A-Za-z0-9.\-]{1,80})/videos/(?:[A-Za-z0-9.\-]{1,120}/)?([0-9]{5,25})/?"
 )
-_FACEBOOK_REEL = re.compile(r"/reel/(\d{5,25})/?")
+_FACEBOOK_REEL = re.compile(r"/reel/([0-9]{5,25})/?")
 _FACEBOOK_SHARE = re.compile(r"/share/([vr])/([A-Za-z0-9]{5,40})/?")
 _FB_WATCH = re.compile(r"/([A-Za-z0-9_-]{5,40})/?")
-_DIGITS = re.compile(r"\d{5,25}")
+_DIGITS = re.compile(r"[0-9]{5,25}")
 
 # Fundraiser path shapes for the default hosts; other hosts added through
 # FUNDRAISER_HOSTS get the generic rule below.
@@ -206,6 +210,8 @@ def _facebook(path: str, query: str) -> VideoLink:
         return _facebook_embeddable(f"https://www.facebook.com/watch/?v={video_id}")
     if match := _FACEBOOK_VIDEOS.fullmatch(path):
         page, video_id = match.groups()
+        if not page.strip("."):
+            raise LinkError("a page name of dots only")  # "/../videos/1/" is not a page
         return _facebook_embeddable(f"https://www.facebook.com/{page}/videos/{video_id}/")
     if match := _FACEBOOK_REEL.fullmatch(path):
         # Whether the video player plugin shows reels was not confirmed.
@@ -226,8 +232,26 @@ def _facebook_embeddable(url: str) -> VideoLink:
     return VideoLink(FACEBOOK, url, embed)
 
 
+def _bare_host(entry: str) -> str:
+    """A FUNDRAISER_HOSTS entry as a bare host name, also when it was written
+    as an address ("https://www.4fund.com/" is "4fund.com")."""
+    entry = entry.strip().lower()
+    if "://" not in entry:
+        entry = "https://" + entry
+    try:
+        host = urlsplit(entry).hostname or ""
+    except ValueError:
+        return ""
+    return host.rstrip(".").removeprefix("www.")
+
+
 def fundraiser_hosts() -> list[str]:
-    return [h.strip().lower().removeprefix("www.") for h in settings.FUNDRAISER_HOSTS if h.strip()]
+    return [host for host in map(_bare_host, settings.FUNDRAISER_HOSTS) if host]
+
+
+def hosts_text() -> str:
+    """The accepted hosts for a sentence: "4fund.com ili gofundme.com"."""
+    return str(get_text_list(fundraiser_hosts()))  # Django's own "or", "ili" in Croatian
 
 
 def parse_fundraiser(raw: str) -> FundraiserLink:
@@ -275,9 +299,8 @@ def clean_fundraiser(raw: str) -> str:
     try:
         return parse_fundraiser(raw).url
     except LinkError as exc:
-        hosts = ", ".join(fundraiser_hosts())
         raise ValidationError(
-            FUNDRAISER_ERROR, code="fundraiser_link", params={"hosts": hosts}
+            FUNDRAISER_ERROR, code="fundraiser_link", params={"hosts": hosts_text()}
         ) from exc
 
 
