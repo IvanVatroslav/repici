@@ -439,6 +439,37 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .legend-found { background: var(--found); }
 .legend-spotted { background: var(--spotted); }
 
+/* Vets and shelters (places/) -------------------------------------------- */
+
+/* A place is a row of facts between thin lines, not a card with a photo:
+   there is nothing to look at, only a number to call. The call button is the
+   row's one filled button. */
+.places-page, .places-main { max-width: 40rem; }
+.call-first-title { font-size: 1.25rem; line-height: 1.75rem; }
+.call-first p { margin-bottom: 0; }
+.places-snapshot { margin: 1rem 0 0; color: var(--muted); font-size: .875rem; }
+.places { list-style: none; margin: .75rem 0 0; padding: 0; border-top: 1px solid var(--line); }
+.place { padding: 1.25rem 0 1.5rem; border-bottom: 1px solid var(--line); }
+.place-name { margin: 0; font-size: 1.25rem; line-height: 1.75rem; overflow-wrap: anywhere; }
+.place-chips { margin: .4rem 0 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+.chip-round { background: var(--head); color: #fff; font-weight: 700; }
+.place-state { margin: .75rem 0 0; font-weight: 700; }
+.place-open .place-state { color: var(--found); }
+.place-address, .place-note { margin: .15rem 0 0; }
+.place-note { color: var(--muted); }
+.place-actions { margin: 1rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.place-checked { margin: .75rem 0 0; color: var(--muted); font-size: .875rem; line-height: 1.375rem; }
+.place-filters { margin-top: 1.5rem; margin-bottom: 0; border-bottom: 0; }
+.place-filters + .places { margin-top: 0; }
+.places-map-block { margin: 1.5rem 0 0; }
+.map-places { height: 20rem; }
+/* Squares in the headings' indigo: filled when open now, outlined when
+   closed or not confirmed. The reports map has coloured circles. */
+.place-pin { box-sizing: border-box; border: 3px solid var(--head); border-radius: 2px; background: var(--page); outline: 2px solid #fff; cursor: pointer; }
+.place-pin-open { background: var(--head); }
+.legend-place-open, .legend-place-other { border-radius: 2px; border: 2px solid var(--head); outline: 0; background: var(--page); }
+.legend-place-open { background: var(--head); }
+
 /* Notices ---------------------------------------------------------------- */
 
 /* The hidden attribute wins over a class that sets display (copy buttons). */
@@ -596,6 +627,10 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
     .filters-more::details-content { content-visibility: visible; display: block; }
   }
   .list-results > .muted:first-child { margin-top: 0; }
+  /* The list of places on the left, their map beside it, staying in view. */
+  .places-layout { display: grid; grid-template-columns: minmax(0, 40rem) minmax(0, 1fr); gap: 3rem; align-items: start; }
+  .places-map-block { position: sticky; top: 1.5rem; margin-top: 1.5rem; }
+  .map-places { height: 70vh; min-height: 22rem; }
   .report-detail:has(.gallery) { max-width: none; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 3rem; align-items: start; }
   .report-detail:has(.gallery) .gallery { position: sticky; top: 1.5rem; }
   .report-detail:has(.gallery) .detail-head { margin-top: 0; }

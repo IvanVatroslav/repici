@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     "messaging",
     "alerts",
     "flags",
+    "places",
 ]
 
 MIDDLEWARE = [
@@ -443,6 +444,14 @@ MATCH_SHOWN = env_int("MATCH_SHOWN", 10)
 # links are not shown. Only fundraisers on these hosts are accepted.
 FUNDRAISING = env_bool("FUNDRAISING", False)
 FUNDRAISER_HOSTS = env_list("FUNDRAISER_HOSTS", ["4fund.com", "gofundme.com"])
+
+# Vets and shelters (places/): the emergency page and the page with the map.
+# Off until staff have phone-checked every place and a vet has read the
+# wording; when off the pages answer 404 and nothing links to them.
+PLACES_VISIBLE = env_bool("PLACES_VISIBLE", False)
+# A phone check counts for this many days; after that the place's hours are
+# shown as unknown, never as open (places/opening.py).
+PLACES_CHECK_VALID_DAYS = env_int("PLACES_CHECK_VALID_DAYS", 60)
 
 SILENCED_SYSTEM_CHECKS = env_list("DJANGO_SILENCED_CHECKS", [])
 

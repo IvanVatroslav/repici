@@ -16,6 +16,7 @@ maps). No accounts. Croatian UI through Django's translation system.
 | `alerts/` | Radius alerts: `AlertSubscription` and `PendingAlert`, sign-up, confirm and stop pages (`views.py`), matching and grouping (`services.py`), jobs (`tasks.py`), the signed stop link (`links.py`), admin. |
 | `flags/` | "Sumnjiv oglas? Javi nam": `ReportFlag`, the form and thank-you page (`views.py`), the keyed hash of a visitor's network (`network.py`), the hide rule (`decision.py`), storing, hiding, keeping and retention (`services.py`, `tasks.py`), the moderators' list (`admin.py`). |
 | `messaging/` | Contact through the site: conversations, participants, messages, the email blocklist. Rules and writes (`services.py`), scam rules (`safety.py`), page access (`access.py`), views, notification and retention jobs (`tasks.py`), admin. |
+| `places/` | Vets and shelters that staff keep by hand: `CuratedPlace` and `CuratedHours`, whether a place is open now (`opening.py`, pure), the public data builder (`public.py`), GET filters (`filters.py`), the emergency page and the page with the map (`views.py`), admin. |
 | `templates/`, `reports/templates/` | Base layout, emails, report pages. |
 | `static/` | `css/site.css`, small JS files, vendored Leaflet. |
 | `locale/hr/` | Croatian catalogue. Source strings (msgids) are English. |
@@ -322,6 +323,52 @@ only; no web push yet.
   animals and distance. `alerts.feature` checks that neither the poster's
   pages and emails nor public pages contain them, and that the public
   point, not the pin, decides matching.
+
+## Places: vets and shelters
+
+`places/`; why in `docs/DECISIONS.md`. Behind `PLACES_VISIBLE` (off by
+default): when off, `/hitno/`, `/veterinari/` and
+`/veterinari/karta.geojson` answer 404 and no template links to them (the
+`PLACES_VISIBLE` context variable).
+
+- **Data.** Staff enter each `CuratedPlace` in the admin: name, kind (vet or
+  shelter), address, a point (typed as latitude and longitude, inside
+  `SERVICE_AREA_BBOX`), phone (normalised by `contacts/phones.py`), optional
+  website, `is_round_the_clock`, `holiday_rule`, two public notes,
+  `last_checked` (the day of the last phone call, never in the future),
+  `checked_by` (internal) and `is_published`. `CuratedHours` rows are
+  weekday, opens, closes; a closing time before the opening time runs past
+  midnight, equal times are refused. Nothing is fetched from OpenStreetMap
+  or anywhere else.
+- **Open now.** `places/opening.py` `open_state(place, now)` is pure and
+  returns OPEN (with the closing time), CLOSED or UNKNOWN. It works in
+  Europe/Zagreb, refuses a naive `now`, counts the opening minute as open
+  and the closing minute as closed, includes the previous day's rows that
+  run past midnight, and on Croatian public holidays (the `holidays`
+  library) applies the place's rule: Sunday's rows, closed, or open all
+  day. It answers UNKNOWN when there are no rows, and whenever
+  `last_checked` is older than `PLACES_CHECK_VALID_DAYS` (60), also for a
+  round-the-clock place: old data never says "open".
+- **Public boundary.** Templates and the GeoJSON get only
+  `places.public.PublicPlace` objects, built field by field from published
+  places. `checked_by` is not among the fields. The pages show the time of
+  the snapshot, each place's last-checked date and "always call before you
+  go"; there is no medical advice.
+- **Pages.** `/hitno/` lists every published place: round-the-clock first,
+  then open now, then the rest. `/veterinari/` adds GET filters
+  (`?otvoreno=1`, `?0-24=1`, `?vrsta=veterinar|skloniste`, read by
+  `places/filters.py`) and a Leaflet map (`static/js/places-map.js`) fed by
+  the GeoJSON with the same filters. Both work without JavaScript; only the
+  map needs it. Places are squares (filled when open now, outlined
+  otherwise), reports are circles. The call button is a `tel:` link and
+  "Upute" is a plain link to Google Maps directions: nothing loads from
+  Google until it is followed.
+- **Links to `/hitno/`.** The home page, the footer, the finder's "Što
+  sada?" box and the vet and shelter steps of the search plan
+  (`Step.link == "places"`), never the top navigation.
+- **Admin.** The list is ordered by `last_checked`, oldest first, and its
+  "Provjera" column says "Istekla: nazovi ponovno" or the day the check
+  stops counting.
 
 ## Video and fundraiser links
 

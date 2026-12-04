@@ -132,6 +132,9 @@ pip-requirements-parser, packageurl-python, filelock, markdown-it-py,
 mdurl, pyparsing, charset-normalizer and pip (MIT), boolean.py and Pygments
 (BSD-2-Clause), idna (BSD-3-Clause), certifi (MPL-2.0) and defusedxml
 (PSF-2.0).
+PyPI metadata states), holidays (MIT, the dates of Croatian public
+holidays for `places/opening.py`) with its dependency python-dateutil
+(Apache-2.0 or BSD-3-Clause). Dev: ruff (MIT).
 
 BDD suite only (`requirements-bdd.txt`, never in the app image): behave
 (BSD-2-Clause), Playwright for Python (Apache-2.0), aiosmtpd (Apache-2.0),

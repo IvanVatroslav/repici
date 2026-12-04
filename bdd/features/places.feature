@@ -1,0 +1,241 @@
+Feature: Vets and shelters for emergencies
+  Staff keep a short list of vets and shelters in the administration and
+  check each one by phone. Visitors see it on the emergency page and, with
+  filters and a map, on the page of vets and shelters. The pages say only
+  what the site's data says, and data that is old never says "open".
+
+  Every place, address and phone number here is invented. Marko is a
+  visitor. The app's clock is real: a place that is "open now" has hours from
+  an hour ago to an hour ahead, entered for every day of the week.
+
+  Scenario: Staff add an emergency vet and it appears on the emergency page
+    When the moderator signs in to the administration
+    And he adds the vet "Izmišljena ambulanta Šapa", open round the clock, in the administration
+    Then the administration's list of places has "Izmišljena ambulanta Šapa"
+    When Marko opens the emergency page
+    Then he sees the heading "Hitno: veterinari i skloništa"
+    And he sees only these places: Izmišljena ambulanta Šapa
+    And the place "Izmišljena ambulanta Šapa" shows "Izmišljena ulica 1, Zagreb"
+    And the place "Izmišljena ambulanta Šapa" shows "Veterinar"
+
+  Scenario: The administration refuses a phone number that cannot be one
+    When the moderator signs in to the administration
+    And he tries to add the vet "Izmišljena ambulanta Šapa" with the phone number "12345"
+    Then he is told "Upiši ispravan broj telefona, na primjer 091 123 4567."
+    When Marko opens the emergency page
+    Then he sees "Još nema provjerenih mjesta."
+
+  Scenario: The administration refuses hours that open and close at the same time
+    When the moderator signs in to the administration
+    And he tries to add the vet "Izmišljena ambulanta Šapa" with hours from "08:00" to "08:00"
+    Then he is told "Vrijeme otvaranja i zatvaranja je isto."
+
+  Scenario: A place that is not published is not shown
+    Given the moderator has added these places:
+      | name                      | hours           | published |
+      | Izmišljena ambulanta Šapa | round the clock | yes       |
+      | Probna ambulanta Brk      | round the clock | no        |
+    When Marko opens the emergency page
+    Then he sees only these places: Izmišljena ambulanta Šapa
+    When he opens the page of vets and shelters
+    Then he sees only these places: Izmišljena ambulanta Šapa
+    And the map data of vets and shelters has only these places: Izmišljena ambulanta Šapa
+
+  Scenario: A place that is open at this moment says so, with the time it closes
+    Given the moderator has added these places:
+      | name                      | hours    |
+      | Izmišljena ambulanta Šapa | open now |
+    When Marko opens the emergency page
+    Then the place "Izmišljena ambulanta Šapa" says it is open now, until the time its hours end
+
+  Scenario: A place that is closed at this moment says so
+    Given the moderator has added these places:
+      | name                      | hours      |
+      | Izmišljena ambulanta Šapa | closed now |
+    When Marko opens the emergency page
+    Then the place "Izmišljena ambulanta Šapa" shows "Prema našim podacima: zatvoreno"
+    And no place says it is open
+
+  Scenario: A place without hours says that its hours are not confirmed
+    Given the moderator has added these places:
+      | name                      | hours |
+      | Izmišljena ambulanta Šapa | none  |
+    When Marko opens the emergency page
+    Then the place "Izmišljena ambulanta Šapa" shows "Radno vrijeme nije potvrđeno, nazovi prvo"
+    And no place says it is open
+
+  Scenario: A round-the-clock place is marked 0-24 and comes first
+    Given the moderator has added these places:
+      | name                      | hours           |
+      | Ambulanta Abeceda probna  | closed now      |
+      | Izmišljena ambulanta Šapa | open now        |
+      | Probna ambulanta Zvono    | round the clock |
+    When Marko opens the emergency page
+    Then the place "Probna ambulanta Zvono" is marked "0-24"
+    And the place "Probna ambulanta Zvono" shows "Prema našim podacima: otvoreno sada"
+    And the place "Izmišljena ambulanta Šapa" is not marked "0-24"
+    And the places are in this order: Probna ambulanta Zvono, Izmišljena ambulanta Šapa, Ambulanta Abeceda probna
+
+  Scenario: A place checked more than 60 days ago is never shown as open
+    Given the moderator has added these places:
+      | name                      | hours           | checked     |
+      | Izmišljena ambulanta Šapa | round the clock | 61 days ago |
+      | Probna ambulanta Brk      | open now        | 61 days ago |
+      | Probna ambulanta Zvono    | open now        | 60 days ago |
+    When Marko opens the emergency page
+    Then the place "Izmišljena ambulanta Šapa" shows "Podaci su stari, nazovi prije dolaska"
+    And the place "Izmišljena ambulanta Šapa" is not marked "0-24"
+    And the place "Probna ambulanta Brk" shows "Podaci su stari, nazovi prije dolaska"
+    And the place "Probna ambulanta Zvono" says it is open now, until the time its hours end
+    When he opens the page of vets and shelters
+    And he ticks "Otvoreno sada"
+    And he presses "Prikaži"
+    Then he sees only these places: Probna ambulanta Zvono
+    When he opens the page of vets and shelters
+    And he ticks "0-24"
+    And he presses "Prikaži"
+    Then he is told "Nema mjesta za odabrane filtre."
+
+  Scenario: Every place shows when it was checked, and the page says to call first
+    Given the moderator has added these places:
+      | name                      | hours    | checked    | note                           |
+      | Izmišljena ambulanta Šapa | open now | 3 days ago | Noću se naplaćuje hitni dolazak. |
+      | Probna ambulanta Brk      | none     | today      |                                |
+    When Marko opens the emergency page
+    Then he sees "Uvijek nazovi prije dolaska."
+    And the page says what time its state is from
+    And the place "Izmišljena ambulanta Šapa" says it was checked by phone 3 days ago
+    And the place "Probna ambulanta Brk" says it was checked by phone 0 days ago
+    And the place "Izmišljena ambulanta Šapa" shows "Noću se naplaćuje hitni dolazak."
+    When he opens the page of vets and shelters
+    Then he sees "Uvijek nazovi prije dolaska."
+    And the place "Izmišljena ambulanta Šapa" says it was checked by phone 3 days ago
+
+  Scenario: The call button dials the number and the directions are a plain link
+    Given the moderator has added these places:
+      | name                      | hours           |
+      | Izmišljena ambulanta Šapa | round the clock |
+    When Marko opens the emergency page
+    Then the place "Izmišljena ambulanta Šapa" has the button "Nazovi 091 555 0101" that dials "tel:+385-91-555-0101"
+    And the place "Izmišljena ambulanta Šapa" has the link "Upute" to Google's directions for its coordinates
+    And his browser has asked no other site for anything
+
+  Scenario: The "open now" filter hides closed places in the list and on the map
+    Given the moderator has added these places:
+      | name                      | hours           |
+      | Izmišljena ambulanta Šapa | open now        |
+      | Probna ambulanta Brk      | closed now      |
+      | Probna ambulanta Zvono    | round the clock |
+      | Izmišljeno sklonište Rep  | none            |
+    When Marko opens the page of vets and shelters
+    Then he sees only these places: Probna ambulanta Zvono, Izmišljena ambulanta Šapa, Izmišljeno sklonište Rep, Probna ambulanta Brk
+    And the map of places shows 4 squares
+    When he ticks "Otvoreno sada"
+    And he presses "Prikaži"
+    Then he sees only these places: Probna ambulanta Zvono, Izmišljena ambulanta Šapa
+    And the map of places shows 2 squares
+    And the map data of vets and shelters, filtered the same way, has only these places: Probna ambulanta Zvono, Izmišljena ambulanta Šapa
+
+  Scenario: The "0-24" filter leaves only round-the-clock places
+    Given the moderator has added these places:
+      | name                      | hours           |
+      | Izmišljena ambulanta Šapa | open now        |
+      | Probna ambulanta Zvono    | round the clock |
+    When Marko opens the page of vets and shelters
+    And he ticks "0-24"
+    And he presses "Prikaži"
+    Then he sees only these places: Probna ambulanta Zvono
+    And the map of places shows 1 square
+
+  Scenario: The kind filter separates vets from shelters
+    Given the moderator has added these places:
+      | name                      | kind    | hours           |
+      | Izmišljena ambulanta Šapa | vet     | round the clock |
+      | Izmišljeno sklonište Rep  | shelter | round the clock |
+    When Marko opens the page of vets and shelters
+    And he chooses "Skloništa" for "Vrsta mjesta"
+    And he presses "Prikaži"
+    Then he sees only these places: Izmišljeno sklonište Rep
+    And the place "Izmišljeno sklonište Rep" shows "Sklonište"
+    And the map of places shows 1 square
+
+  Scenario: The map shows a square for every place, with a legend, unlike the round places of reports
+    Given Ana has posted a lost cat report named "Mrkva"
+    And the moderator has added these places:
+      | name                      | hours      |
+      | Izmišljena ambulanta Šapa | open now   |
+      | Probna ambulanta Brk      | closed now |
+    When Marko opens the page of vets and shelters
+    Then the map of places shows 2 squares
+    And 1 square is filled and 1 is only outlined
+    And the legend of the map of places names "Otvoreno sada, Zatvoreno ili nepotvrđeno" with square marks like the places
+    When he taps the filled square
+    Then a popup names "Izmišljena ambulanta Šapa" with a link that dials "tel:+385-91-555-0101"
+    When he opens the map
+    Then the map shows 1 places
+    And the places of reports are round, with round marks in the legend
+
+  Scenario: The list and the filters work without JavaScript
+    Given Marko's browser has JavaScript switched off
+    And the moderator has added these places:
+      | name                      | hours           |
+      | Izmišljena ambulanta Šapa | open now        |
+      | Probna ambulanta Brk      | closed now      |
+      | Probna ambulanta Zvono    | round the clock |
+    When Marko opens the emergency page
+    Then he sees only these places: Probna ambulanta Zvono, Izmišljena ambulanta Šapa, Probna ambulanta Brk
+    And the place "Probna ambulanta Zvono" has the button "Nazovi 091 555 0103" that dials "tel:+385-91-555-0103"
+    When he opens the page of vets and shelters
+    Then he sees only these places: Probna ambulanta Zvono, Izmišljena ambulanta Šapa, Probna ambulanta Brk
+    And he sees no map, and is told "Karta treba JavaScript. Popis radi i bez njega."
+    When he ticks "Otvoreno sada"
+    And he presses "Prikaži"
+    Then he sees only these places: Probna ambulanta Zvono, Izmišljena ambulanta Šapa
+    When he ticks "0-24"
+    And he presses "Prikaži"
+    Then he sees only these places: Probna ambulanta Zvono
+
+  Scenario: Staff see which places need to be checked again
+    Given the moderator has added these places:
+      | name                      | hours           | checked     |
+      | Izmišljena ambulanta Šapa | round the clock | 61 days ago |
+      | Probna ambulanta Brk      | round the clock | today       |
+    When the moderator opens the list of places in the administration
+    Then the row of "Izmišljena ambulanta Šapa" says "Istekla: nazovi ponovno"
+    And the row of "Probna ambulanta Brk" says "Vrijedi do"
+    And the row of "Izmišljena ambulanta Šapa" comes before the row of "Probna ambulanta Brk"
+
+  Scenario: The administration refuses a check dated in the future
+    When the moderator signs in to the administration
+    And he tries to add the vet "Izmišljena ambulanta Šapa" checked tomorrow
+    Then he is told "Provjera ne može biti u budućnosti."
+
+  Scenario: The emergency page is linked from the home page, the footer, the finder's box and a lost dog's search plan
+    When Marko opens the home page
+    Then the page's main part links "Hitno: veterinari i skloništa" to the emergency page
+    And the footer links "Hitno: veterinari i skloništa" to the emergency page
+    And the header has no link to the emergency page
+    When he follows "Hitno: veterinari i skloništa"
+    Then he sees the heading "Hitno: veterinari i skloništa"
+    Given Ana has posted a found dog report
+    When Ana opens the report page
+    Then the box "Što sada?" links "Veterinari i skloništa" to the emergency page
+    Given Ivo has posted a lost dog report named "Rex"
+    When Ivo opens the report page
+    Then the box "Tvoj plan potrage" links "Veterinari i skloništa" to the emergency page
+
+  Scenario: Where the pages are switched off, they do not exist and nothing links to them
+    Given the moderator has added these places:
+      | name                      | hours           |
+      | Izmišljena ambulanta Šapa | round the clock |
+    Then the emergency page, the page of vets and shelters and their map data do not exist where they are switched off
+    When Marko opens the home page where the pages are switched off
+    Then he sees no link to the emergency page
+    Given Ana has posted a found dog report
+    When Ana opens her report page where the pages are switched off
+    Then she sees "Što sada?"
+    And she sees no link to the emergency page
+    Given Ivo has posted a lost dog report named "Rex"
+    When Ivo opens his report page where the pages are switched off
+    Then he sees "Tvoj plan potrage"
+    And he sees no link to the emergency page

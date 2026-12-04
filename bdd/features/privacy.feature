@@ -2,7 +2,8 @@ Feature: Privacy on public pages
   The poster's email and phone, the microchip number, the secret mark and the
   exact pin are never public: not on any page, not in the page source, not in
   the map data, not in a reminder email or an alert email or on the pages
-  their links open, and not in what a visitor's browser asks a video's site
+  their links open, not on the pages of vets and shelters or in their map
+  data, and not in what a visitor's browser asks a video's site
   for. The public place is rounded to about 150 m, and photos
   are re-saved without their hidden location data.
 
@@ -162,3 +163,20 @@ Feature: Privacy on public pages
     Then none of the private details appear on the page or in its source
     When a visitor follows the confirmation link in Petra's email
     Then none of the private details appear on the page or in its source
+
+  Scenario: The pages of vets and shelters show nothing internal and nothing private of a report
+    # Who phoned a place is internal, and a place that is not published is
+    # not public. Both places and the name are invented.
+    Given the moderator has added these places:
+      | name                      | hours           | published |
+      | Izmišljena ambulanta Šapa | round the clock | yes       |
+      | Probna ambulanta Brk      | round the clock | no        |
+    When a visitor opens the emergency page
+    Then none of the private details appear on the page or in its source
+    And the page and its source name "Izmišljena ambulanta Šapa" but neither who checked it nor the unpublished place
+    When a visitor opens the page of vets and shelters
+    Then none of the private details appear on the page or in its source
+    And the page and its source name "Izmišljena ambulanta Šapa" but neither who checked it nor the unpublished place
+    When a visitor downloads the map data of vets and shelters
+    Then none of the private details appear in it
+    And the map data names "Izmišljena ambulanta Šapa" but neither who checked it nor the unpublished place

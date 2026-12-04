@@ -143,6 +143,16 @@ fundraiser link on a host listed in `FUNDRAISER_HOSTS` (default
 (`reports/donations.py`). `make bdd` turns it on in the main test instance
 and leaves it off in the second one.
 
+## Vets and shelters
+
+`/hitno/` (the emergency page) and `/veterinari/` (list, filters and map)
+show vets and shelters that staff enter in the admin and check by phone
+(`places/`). Switched off: set `PLACES_VISIBLE=1` once the list is filled
+in; until then both pages answer 404 and nothing links to them.
+`PLACES_CHECK_VALID_DAYS` (default 60) is how long a phone check counts
+before a place's hours are shown as unknown. `make bdd` turns the pages on
+in the main test instance and leaves them off in the second one.
+
 ## Tests
 
 Two layers (the owner's rule, changed on 4 December 2026): behaviour through
@@ -294,6 +304,8 @@ translate the new entries, `make compilemessages`, and commit both `.po` and
 | `/izgubljena-poveznica/` | Get new owner links by email; delete-my-data path |
 | `/obavijesti/` | Radius alerts sign-up (confirm and stop links under `/obavijesti/potvrdi/…` and `/obavijesti/odjava/…`) |
 | `/oglas/<id>/sumnjiv/` | "Sumnjiv oglas? Javi nam": flag a report for the moderators (thank-you page at `/sumnjiv-oglas/hvala/`) |
+| `/hitno/` | Emergency page: vets and shelters, who is open now (only with `PLACES_VISIBLE=1`) |
+| `/veterinari/` | Vets and shelters with filters and a map (`/veterinari/karta.geojson` behind it; only with `PLACES_VISIBLE=1`) |
 | `/privatnost/` | Privacy summary (draft) |
 | `/admin/` | Moderation |
 

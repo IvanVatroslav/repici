@@ -53,6 +53,7 @@
         <p>{% translate "A free, non-commercial site for lost and found animals in Zagreb." %}</p>
       </div>
       <ul class="footer-links">
+        {% if PLACES_VISIBLE %}<li><a href="{% url 'places:emergency' %}">{% translate "Emergency: vets and shelters" %}</a></li>{% endif %}
         <li><a href="{% url 'alerts:signup' %}">{% translate "Email alerts" %}</a></li>
         <li><a href="{% url 'reports:link_request' %}">{% translate "Manage or delete my report" %}</a></li>
         <li><a href="{% url 'reports:privacy' %}">{% translate "Privacy" %}</a></li>

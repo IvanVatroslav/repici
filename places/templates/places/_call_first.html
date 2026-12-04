@@ -1,0 +1,6 @@
+{% load i18n %}{# The page's one lavender tile. One sentence about calling, no medical advice: no vet has read this page. #}
+<section class="next-step call-first" aria-labelledby="call-first-title">
+  <h2 class="next-title call-first-title" id="call-first-title">{% translate "Always call before you go." %}</h2>
+  <p>{% translate "Hours and night duties change, and on the phone you find out at once whether they can take your animal now." %}</p>
+</section>
+<p class="places-snapshot">{% blocktranslate with time=now|date:"H:i" %}State at {{ time }}{% endblocktranslate %}</p>

@@ -22,6 +22,9 @@ dependencies = [
     "django-csp>=4.0",
     "django-permissions-policy>=4.34",
     "django-axes>=9.1",
+    # Croatian public holidays for places/opening.py. Below 0.110, which needs
+    # python-dateutil 4 while botocore still needs python-dateutil below 3.
+    "holidays>=0.109,<0.110",
 ]
 
 [project.optional-dependencies]

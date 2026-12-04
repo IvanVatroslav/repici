@@ -88,6 +88,36 @@ What was checked and chosen when building it (2 December 2026):
   default; only staff see candidates (admin) until the owner's evaluation
   reaches an agreed Recall@10. No emails about matches yet.
 
+## Vets and shelters for emergencies (built 4 December 2026, switched off)
+
+The owner asked for a map of shelters and vets, "active open ones
+especially for emergencies".
+
+- **A list staff keep, not OpenStreetMap.** OSM has no tag for emergency
+  service, and its opening hours for Zagreb are sparse and old. A wrong
+  "open" at night sends someone with an injured animal to a locked door,
+  so every place is entered by hand and checked by phone. OSM pins for
+  ordinary vets are a later slice: a stored copy brings ODbL duties that
+  need a legal read first.
+- **Structured hours, not a parser.** Staff enter weekday, opens, closes.
+  The `opening_hours` syntax is large, and a parser's mistake would be
+  invisible; three fields per row cannot be misread. Past midnight is
+  "closes before it opens".
+- **Three answers, not two.** Open, closed, or unknown. A phone check
+  counts for 60 days (`PLACES_CHECK_VALID_DAYS`); after that the page says
+  the data is old, never "open", and the admin lists the place first.
+- **Holidays by rule.** Each place says what holds on a public holiday:
+  Sunday's hours (the default), closed, or open all day. The dates come
+  from the `holidays` library (MIT) rather than a table of our own, which
+  Easter and Corpus Christi would make wrong within a year.
+- **Always "call first".** The page states what our data says and when it
+  was checked. It gives no medical advice: no vet has read it.
+- **Google Maps for directions.** A plain link, so nothing loads from
+  Google before the click. Alternatives: an OpenStreetMap link, or a `geo:`
+  URI (opens the phone's own maps app, but does nothing on most desktops).
+- **Off until checked.** `PLACES_VISIBLE` stays off until the owner has
+  phoned each place and a vet has read the wording.
+
 ## Video and fundraiser links (built 4 December 2026)
 
 The owner asked for a video (an Instagram reel, for example) and a link to

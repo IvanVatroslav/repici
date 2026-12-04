@@ -52,6 +52,8 @@ flatbuffers==25.12.19
     # via onnxruntime
 gunicorn==27.0.1
     # via repici (pyproject.toml)
+holidays==0.109
+    # via repici (pyproject.toml)
 idna==3.21
     # via requests
 jmespath==1.1.0
@@ -113,7 +115,9 @@ pygments==2.21.0
 pyparsing==3.3.3
     # via pip-requirements-parser
 python-dateutil==2.9.0.post0
-    # via botocore
+    # via
+    #   botocore
+    #   holidays
 python-stdnum==2.2
     # via django-localflavor
 requests==2.34.2

@@ -38,6 +38,8 @@ flatbuffers==25.12.19
     # via onnxruntime
 gunicorn==27.0.1
     # via repici (pyproject.toml)
+holidays==0.109
+    # via repici (pyproject.toml)
 jmespath==1.1.0
     # via
     #   boto3
@@ -69,7 +71,9 @@ psycopg==3.3.9
 psycopg-binary==3.3.9
     # via psycopg
 python-dateutil==2.9.0.post0
-    # via botocore
+    # via
+    #   botocore
+    #   holidays
 python-stdnum==2.2
     # via django-localflavor
 s3transfer==0.19.3

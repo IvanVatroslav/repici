@@ -7,7 +7,8 @@ travel farther, so the dog plan is shorter and starts wider.
 Only general advice lives here. No phone numbers, addresses, opening hours or
 statistics: nobody has verified them for this site, and a wrong number on a
 page like this does real harm. The city shelter is named only as the Dumovec
-shelter.
+shelter. Phone numbers live on the page of vets and shelters (places/), which
+staff check by phone; the shelter and vet steps link to it.
 
 The plan is shown to the owner of a LOST cat or dog report (report page right
 after posting, and the manage page). The reminder emails (reports.tasks
@@ -24,7 +25,9 @@ from .models import Status
 @dataclass(frozen=True)
 class Step:
     text: str
-    # "poster": the page shows a link to the report's printable poster after it.
+    # What the page links to after the text. "poster": the report's printable
+    # poster. "places": the page of vets and shelters, only while
+    # PLACES_VISIBLE is on. Reminder emails carry only the poster link.
     link: str = ""
 
 
@@ -49,13 +52,15 @@ SHELTER = Step(
         "Call the Dumovec shelter (the city shelter for Zagreb), describe your pet "
         "and ask whether an animal like it has been brought in. Look through the "
         "found animals it publishes too."
-    )
+    ),
+    link="places",
 )
 SHELTER_AGAIN = Step(
     _(
         "Call the Dumovec shelter again every few days and look through its found "
         "animals. A description on the phone is easy to miss."
-    )
+    ),
+    link="places",
 )
 POSTERS = Step(
     _("Print posters and put them up nearby: at entrances, shops, vets and bus stops."),
@@ -179,7 +184,7 @@ DOG_PLAN = Plan(
                     )
                 ),
                 SHELTER,
-                Step(_("Tell vets nearby at once that your dog is missing.")),
+                Step(_("Tell vets nearby at once that your dog is missing."), link="places"),
                 POSTERS,
                 CHIP,
             ),

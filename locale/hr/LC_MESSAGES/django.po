@@ -3034,6 +3034,215 @@ msgstr "Svaki oglas ima poveznicu „Sumnjiv oglas? Javi nam”. Ako je za isti 
 
 msgid "When you tell us about a report, we store the reason you chose, what you wrote, the time and a scrambled form of your network address, never the address itself, so that one connection counts once. We do not ask for your name or email. Only moderators see this. The scrambled address is deleted as soon as a moderator has decided, and the rest %(flag_days)s days after the report is resolved or expires, or at once when the report is deleted."
 msgstr "Kad nam javiš za oglas, spremamo razlog koji si odabrao/la, ono što si napisao/la, vrijeme i šifrirani oblik tvoje mrežne adrese, nikad samu adresu, kako bi se jedna veza brojila jednom. Ne tražimo tvoje ime ni e-poštu. To vide samo moderatori. Šifrirani oblik adrese brišemo čim moderator odluči, a ostalo %(flag_days)s dana nakon što je oglas riješen ili istekne, odnosno odmah kad se oglas obriše."
+msgid "The place is outside the area this site covers."
+msgstr "Mjesto je izvan područja koje ova stranica pokriva."
+
+msgid "Contact"
+msgstr "Kontakt"
+
+msgid "Opening hours"
+msgstr "Radno vrijeme"
+
+msgid "Check"
+msgstr "Provjera"
+
+msgid "Expired: call again"
+msgstr "Istekla: nazovi ponovno"
+
+#, python-format
+msgid "Valid until %(date)s"
+msgstr "Vrijedi do %(date)s"
+
+msgid "Vets and shelters"
+msgstr "Veterinari i skloništa"
+
+msgid "Vets"
+msgstr "Veterinari"
+
+msgid "Shelters"
+msgstr "Skloništa"
+
+msgid "Vet"
+msgstr "Veterinar"
+
+msgid "Shelter"
+msgstr "Sklonište"
+
+msgid "Same as Sunday"
+msgstr "Kao nedjeljom"
+
+msgctxt "on public holidays"
+msgid "Closed"
+msgstr "Zatvoreno"
+
+msgid "Open round the clock"
+msgstr "Otvoreno 0-24"
+
+msgid "The check cannot be in the future."
+msgstr "Provjera ne može biti u budućnosti."
+
+msgid "name"
+msgstr "naziv"
+
+msgid "kind"
+msgstr "vrsta"
+
+msgid "address"
+msgstr "adresa"
+
+msgid "location"
+msgstr "lokacija"
+
+msgid "phone"
+msgstr "telefon"
+
+msgid "Stored in the international form; pages show it as people write it."
+msgstr "Sprema se u međunarodnom obliku; stranice ga prikazuju onako kako ga ljudi pišu."
+
+msgid "website"
+msgstr "web-stranica"
+
+msgid "open round the clock"
+msgstr "radi 0-24"
+
+msgid "Open every day, all day. The rows of hours below are then ignored."
+msgstr "Otvoreno svaki dan, cijeli dan. Redovi radnog vremena ispod tada se ne gledaju."
+
+msgid "on public holidays"
+msgstr "na blagdane i praznike"
+
+msgid "note about the hours"
+msgstr "napomena o radnom vremenu"
+
+msgid "Public. For example a surcharge at night."
+msgstr "Javno. Na primjer noćna doplata."
+
+msgid "note"
+msgstr "napomena"
+
+msgid "Public."
+msgstr "Javno."
+
+msgid "last checked by phone"
+msgstr "zadnja provjera telefonom"
+
+msgid "The day someone last phoned the place and confirmed all of this."
+msgstr "Dan kada je netko zadnji put nazvao mjesto i potvrdio sve ovo."
+
+msgid "checked by"
+msgstr "provjerio/la"
+
+msgid "Internal. Never shown on the site."
+msgstr "Interno. Nikad se ne prikazuje na stranici."
+
+msgid "published"
+msgstr "objavljeno"
+
+msgid "Only published places are shown on the site."
+msgstr "Na stranici se prikazuju samo objavljena mjesta."
+
+msgid "places"
+msgstr "mjesta"
+
+msgid "day"
+msgstr "dan"
+
+msgid "opens"
+msgstr "otvara se"
+
+msgid "closes"
+msgstr "zatvara se"
+
+msgid "Earlier than the opening time means it closes the next day."
+msgstr "Ranije od vremena otvaranja znači da se zatvara sljedeći dan."
+
+msgid "opening hours"
+msgstr "radno vrijeme"
+
+msgid "Opening and closing time are the same. For a place that never closes, tick \"open round the clock\" instead."
+msgstr "Vrijeme otvaranja i zatvaranja je isto. Za mjesto koje se nikad ne zatvara označi „otvoreno 0-24”."
+
+msgid "According to our data: open now"
+msgstr "Prema našim podacima: otvoreno sada"
+
+#, python-format
+msgid "According to our data: open now (until %(time)s)"
+msgstr "Prema našim podacima: otvoreno sada (do %(time)s)"
+
+msgid "According to our data: closed"
+msgstr "Prema našim podacima: zatvoreno"
+
+msgid "Data is old, call first"
+msgstr "Podaci su stari, nazovi prije dolaska"
+
+msgid "Hours not confirmed, call first"
+msgstr "Radno vrijeme nije potvrđeno, nazovi prvo"
+
+msgid "Always call before you go."
+msgstr "Uvijek nazovi prije dolaska."
+
+msgid "Hours and night duties change, and on the phone you find out at once whether they can take your animal now."
+msgstr "Radno vrijeme i dežurstva se mijenjaju, a telefonom odmah saznaš mogu li sada primiti tvoju životinju."
+
+#, python-format
+msgid "State at %(time)s"
+msgstr "Stanje u %(time)s"
+
+msgid "Round the clock"
+msgstr "0-24"
+
+msgid "Directions"
+msgstr "Upute"
+
+#, python-format
+msgid "Checked by phone on %(date)s"
+msgstr "Provjereno telefonom: %(date)s"
+
+msgid "Website"
+msgstr "Web-stranica"
+
+msgid "Emergency: vets and shelters"
+msgstr "Hitno: veterinari i skloništa"
+
+msgid "No place has been checked yet."
+msgstr "Još nema provjerenih mjesta."
+
+msgid "Show on a map, with filters"
+msgstr "Prikaži na karti, s filtrima"
+
+msgid "Kind of place"
+msgstr "Vrsta mjesta"
+
+msgctxt "kinds of place"
+msgid "All"
+msgstr "Sve"
+
+msgid "Show only"
+msgstr "Prikaži samo"
+
+msgid "Open now"
+msgstr "Otvoreno sada"
+
+msgid "No place matches these filters."
+msgstr "Nema mjesta za odabrane filtre."
+
+msgid "Call"
+msgstr "Nazovi"
+
+msgid "Map of vets and shelters"
+msgstr "Karta veterinara i skloništa"
+
+msgid "What the squares mean"
+msgstr "Što znače kvadrati"
+
+msgid "Closed or not confirmed"
+msgstr "Zatvoreno ili nepotvrđeno"
+
+msgid "The map needs JavaScript. The list works without it."
+msgstr "Karta treba JavaScript. Popis radi i bez njega."
+
+msgid "Who is open now, with the number to call."
+msgstr "Tko je sada otvoren, s brojem koji možeš nazvati."
 
 #~ msgid ""
 #~ "Lost and found reports need this: being contacted is the point of the post. "

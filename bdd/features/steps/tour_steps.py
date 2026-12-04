@@ -74,3 +74,15 @@ def step_save_visitor(context, name):
 @then('the tour saves {who:Person}\'s page as "{name:Q}"')
 def step_save_person(context, who, name):
     _save(page(context, who), name)
+
+
+@then('the tour saves {who:Person}\'s page as "{name:Q}" at {width:N} px wide')
+def step_save_person_wide(context, who, name, width):
+    """The same page at another width, for layouts that change with it."""
+    p = page(context, who)
+    usual = p.viewport_size
+    p.set_viewport_size({"width": width, "height": 900})
+    try:
+        _save(p, name)
+    finally:
+        p.set_viewport_size(usual)

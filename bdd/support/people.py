@@ -82,8 +82,14 @@ class Cast:
         else:
             route.abort()
 
-    def new_browser(self, person: Person, viewport: dict | None = None) -> Page:
-        """Give the person a fresh browser: no cookies, nothing remembered."""
+    def new_browser(
+        self, person: Person, viewport: dict | None = None, javascript: bool = True
+    ) -> Page:
+        """Give the person a fresh browser: no cookies, nothing remembered.
+
+        ``javascript=False`` is a browser with scripts switched off, for the
+        pages that have to work without them.
+        """
         if person.browser_context is not None:
             person.browser_context.close()
         if viewport is None:
@@ -95,6 +101,7 @@ class Cast:
             is_mobile=viewport is PHONE,
             has_touch=viewport is PHONE,
             accept_downloads=False,
+            java_script_enabled=javascript,
         )
         ctx.set_default_timeout(self.timeout_ms)
         person.outside_requests.clear()

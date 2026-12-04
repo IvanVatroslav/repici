@@ -1,0 +1,55 @@
+{% extends "base.html" %}{% load i18n static %}
+{% block title %}{% translate "Vets and shelters" %} · {{ SITE_NAME }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block content %}
+<h1>{% translate "Vets and shelters" %}</h1>
+<div class="places-layout">
+<div class="places-main">
+{% include "places/_call_first.html" %}
+{# Plain GET, so the filters work without JavaScript (places/filters.py). #}
+<form method="get" class="filters place-filters" id="place-filters">
+  <fieldset class="field">
+    <legend>{% translate "Kind of place" %}</legend>
+    <div class="choices choices-type"><div>
+      <div><label><input type="radio" name="vrsta" value=""{% if not filter.kind_slug %} checked{% endif %}> {% translate "All" context "kinds of place" %}</label></div>
+      {% for slug, label in kind_choices %}<div><label><input type="radio" name="vrsta" value="{{ slug }}"{% if filter.kind_slug == slug %} checked{% endif %}> {{ label }}</label></div>
+      {% endfor %}
+    </div></div>
+  </fieldset>
+  <fieldset class="field">
+    <legend>{% translate "Show only" %}</legend>
+    <div class="choices"><div>
+      <div><label><input type="checkbox" name="otvoreno" value="1"{% if filter.open_now %} checked{% endif %}> {% translate "Open now" %}</label></div>
+      <div><label><input type="checkbox" name="0-24" value="1"{% if filter.round_the_clock %} checked{% endif %}> {% translate "Round the clock" %}</label></div>
+    </div></div>
+  </fieldset>
+  <p class="filters-submit"><button type="submit" class="button">{% translate "Show" %}</button></p>
+</form>
+{% if places %}
+  <ul class="places">{% for p in places %}{% include "places/_place.html" %}{% endfor %}</ul>
+{% else %}
+  <div class="empty">
+    <p>{% if filter.is_set %}{% translate "No place matches these filters." %}{% else %}{% translate "No place has been checked yet." %}{% endif %}</p>
+    {% if filter.is_set %}<p><a class="button" href="{% url 'places:list' %}">{% translate "Clear the filters" %}</a></p>{% endif %}
+  </div>
+{% endif %}
+</div>
+{# Shown by js/places-map.js: without JavaScript there is no map, only the list. #}
+<div class="places-map-block" id="places-map-block" hidden>
+  <div class="map map-places" id="places-map" data-geojson="{% url 'places:geojson' %}{% if filter.is_set %}?{{ filter.query_string }}{% endif %}" data-call-label="{% translate 'Call' %}" data-directions-label="{% translate 'Directions' %}" role="region" aria-label="{% translate 'Map of vets and shelters' %}"></div>
+  {# Squares, so they are never taken for the round places of the reports map. #}
+  <ul class="map-legend" aria-label="{% translate 'What the squares mean' %}">
+    <li><span class="legend-swatch legend-place-open" aria-hidden="true"></span>{% translate "Open now" %}</li>
+    <li><span class="legend-swatch legend-place-other" aria-hidden="true"></span>{% translate "Closed or not confirmed" %}</li>
+  </ul>
+  <p class="empty" id="map-empty" hidden>{% translate "No place matches these filters." %}</p>
+</div>
+{# Not a noscript element: the script hides this, so it also shows when the script fails to load. #}
+<p class="help" id="places-map-missing">{% translate "The map needs JavaScript. The list works without it." %}</p>
+</div>
+{% endblock %}
+{% block scripts %}
+{{ map_config|json_script:"map-config" }}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/places-map.js' %}"></script>
+{% endblock %}

@@ -129,6 +129,46 @@ used it on a phone or looked at the admin list on a real screen.
    životinji"; button "Pošalji moderatorima"; thank-you "Hvala što si nam
    javio/la"; moderators' word for a flag is "dojava". The link is not
    shown to the browser that posted the report.
+## Vets and shelters for emergencies (4 December 2026): confirm or change
+
+Built on branch `worktree-agent-a0e365392c086651f`: `/hitno/` and
+`/veterinari/` (`docs/ARCHITECTURE.md`, "Places"). Switched off
+(`PLACES_VISIBLE=0`) and the list is empty: no real clinic, address or
+number is in the repository.
+
+### Only you can do, before switching it on
+
+- **Phone every place and enter it** in the admin (Veterinari i skloništa):
+  name, address, the point, the number, the hours as they tell you, what
+  holds on holidays, any night surcharge. The date of the call goes in
+  "Zadnja provjera telefonom".
+- **Have a vet read the wording** of both pages. They say only "always call
+  before you go" and one sentence why; there is no medical advice.
+- Then set `PLACES_VISIBLE=1`.
+
+### Chosen for you
+
+- **Directions open Google Maps** through a plain link (nothing loads from
+  Google before the click). Alternatives: an OpenStreetMap link, or a
+  `geo:` URI that opens the phone's own maps app but does nothing on most
+  desktops.
+- **A phone check counts for 60 days** (`PLACES_CHECK_VALID_DAYS`). After
+  that the place shows "Podaci su stari, nazovi prije dolaska", never
+  "open", and stays on the page with its number. Shorter is safer and more
+  work for you.
+- **Holidays**: each place has a rule (Sunday's hours by default, closed,
+  or open all day), applied on Croatian public holidays from the
+  `holidays` library. A place with special hours on one holiday cannot be
+  entered; use the public note.
+- **No OpenStreetMap pins yet.** Keeping a copy of OSM data brings ODbL
+  duties (attribution, share-alike for a derived database) that need a
+  legal read.
+- **No correction channel yet.** A visitor who finds a wrong number can
+  only tell you some other way.
+- **Wording**: "Prema našim podacima: otvoreno sada (do 22:00)" and the
+  other lines are yours to change in `locale/hr/LC_MESSAGES/django.po`.
+- **Order**: 0-24 first, then open now, then the rest by name. Not by
+  distance from the visitor: that needs their location.
 
 ## Visual pass after the design review (4 December 2026): confirm or change
 

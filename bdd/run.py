@@ -19,7 +19,9 @@ environment, runs behave against it and tears everything down again:
    see look-alikes there (MATCHES_VISIBLE_TO_OWNERS=0, the production
    default), which the @matching scenarios use to check the switch, and
    fundraiser links and donation IBANs are off there (FUNDRAISING=0, the
-   production default), which links.feature uses to check that switch;
+   production default), which links.feature uses to check that switch, and
+   the vets and shelters pages are off there (PLACES_VISIBLE=0, the
+   production default), which places.feature uses the same way;
 6. behave, with the addresses of all of the above in its environment.
 
 The exit code is behave's. Logs of every process are in bdd/artifacts/logs/.
@@ -66,11 +68,11 @@ APP_SETTINGS = {
     "JOBS_RUN_INLINE": "0",
     "SITE_NAME": "Repići",
     "DJANGO_SECURE_COOKIES": "0",  # plain http on 127.0.0.1
-    # Required when DJANGO_DEBUG is off; plain http and no proxy here.
+    # Required when DJANGO_DEBUG is off; plain http here. NUM_PROXIES, also
+    # required, is set further down.
     "DJANGO_SSL_REDIRECT": "0",
     "DJANGO_HSTS_SECONDS": "0",
     "DJANGO_BEHIND_TLS_PROXY": "0",
-    "NUM_PROXIES": "0",
     "SERVE_MEDIA": "1",  # no separate file server here; gunicorn serves photos
     "STORAGE_BACKEND": "filesystem",
     "EMAIL_BACKEND": "django.core.mail.backends.smtp.EmailBackend",
@@ -106,6 +108,8 @@ APP_SETTINGS = {
     "MATCHES_VISIBLE_TO_OWNERS": "1",
     # Fundraiser links and IBANs are off by default; on here, off on the second instance.
     "FUNDRAISING": "1",
+    # The vets and shelters pages are off by default too; the same pattern.
+    "PLACES_VISIBLE": "1",
 }
 SHORT_EXPIRY_DAYS = "0.0003"  # about 26 seconds
 # Reminders on the short-expiry instance: all four before the report expires,
@@ -367,6 +371,7 @@ def local(args: list[str]) -> int:
             "NUDGE_DELAYS_SECONDS": SHORT_NUDGE_DELAYS,
             "MATCHES_VISIBLE_TO_OWNERS": "0",
             "FUNDRAISING": "0",
+            "PLACES_VISIBLE": "0",
             "SITE_URL": short_url,
         }
         procs.append(
