@@ -53,9 +53,11 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+import results  # bdd/results.py, next to this file
+
 ROOT = Path(__file__).resolve().parent.parent
 BDD = ROOT / "bdd"
-ARTIFACTS = BDD / "artifacts"
+ARTIFACTS = Path(os.environ.get("BDD_ARTIFACTS_DIR") or BDD / "artifacts")
 LOGS = ARTIFACTS / "logs"
 PYTHON = sys.executable
 WINDOWS = os.name == "nt"
@@ -285,10 +287,33 @@ def stop(procs: list) -> None:
             proc.wait()
 
 
+def names_a_format(args: list[str]) -> bool:
+    return any(a in ("-f", "--format") or a.startswith(("-f", "--format=")) for a in args)
+
+
 def run_behave(env: dict, args: list[str]) -> int:
-    cmd = [PYTHON, "-m", "behave", *args]
+    """Run behave; its JSON report and the timings go to the artifacts folder."""
+    ARTIFACTS.mkdir(parents=True, exist_ok=True)
+    for old in (ARTIFACTS / results.BEHAVE_JSON, ARTIFACTS / results.TIMINGS):
+        old.unlink(missing_ok=True)
+    # behave pairs --outfile with --format in order: the JSON report goes to
+    # the file, the next format (the caller's, else pretty) to the console.
+    shown = [] if names_a_format(args) else ["--format=pretty"]
+    cmd = [
+        PYTHON,
+        "-m",
+        "behave",
+        "--format=json",
+        f"--outfile={ARTIFACTS / results.BEHAVE_JSON}",
+        *shown,
+        *args,
+    ]
     log("running: " + shlex.join(cmd))
-    return subprocess.run(cmd, cwd=BDD, env=env, check=False).returncode
+    code = subprocess.run(
+        cmd, cwd=BDD, env={**env, "BDD_ARTIFACTS_DIR": str(ARTIFACTS)}, check=False
+    ).returncode
+    log(results.slowest_report(results.read_timings([ARTIFACTS / results.TIMINGS])))
+    return code
 
 
 def external(args: list[str]) -> int:
@@ -415,8 +440,9 @@ def local(args: list[str]) -> int:
 
 def main() -> int:
     args = sys.argv[1:]
+    started = time.monotonic()
     code = external(args) if os.environ.get("BDD_BASE_URL") else local(args)
-    log(f"behave exit code: {code}")
+    log(f"behave exit code: {code}, the whole run took {time.monotonic() - started:.0f} s")
     return code
 
 
