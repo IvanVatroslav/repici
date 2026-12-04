@@ -123,7 +123,7 @@
 {% endblock %}
 {% block after_content %}
 <div class="contact-ground"><div class="wrap">
-{% if report.public_phone %}
+{% if report.public_phone and not is_owner %}
   {# Only when the poster ticked "show my number" and the report is active (contacts/disclosure.py). #}
   <section class="call" aria-labelledby="call-title">
     <h2 id="call-title">{% translate "Call the person who posted this" %}</h2>
