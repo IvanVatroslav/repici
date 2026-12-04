@@ -57,6 +57,8 @@ class ReportAdmin(admin.ModelAdmin):
         "microchip_number",
         "video_url",
         "fundraiser_url",
+        "donation_iban",
+        "donation_holder",
     )
     date_hierarchy = "created_at"
     readonly_fields = (
@@ -95,14 +97,16 @@ class ReportAdmin(admin.ModelAdmin):
         n = queryset.filter(status=Status.HIDDEN).update(status=Status.ACTIVE)
         self.message_user(request, _("%(n)d report(s) restored.") % {"n": n}, messages.SUCCESS)
 
-    @admin.action(description=_("Remove the video and fundraiser links of selected reports"))
+    @admin.action(description=_("Remove the video, fundraiser link and IBAN of selected reports"))
     def clear_links(self, request, queryset):
-        # The links are also editable (and can be emptied) on each report's page.
-        n = queryset.exclude(video_url="", fundraiser_url="").update(
-            video_url="", fundraiser_url=""
-        )
+        # All four fields are also editable (and can be emptied) on each report's page.
+        n = queryset.exclude(
+            video_url="", fundraiser_url="", donation_iban="", donation_holder=""
+        ).update(video_url="", fundraiser_url="", donation_iban="", donation_holder="")
         self.message_user(
-            request, _("Links removed from %(n)d report(s).") % {"n": n}, messages.SUCCESS
+            request,
+            _("Video, fundraiser link and IBAN removed from %(n)d report(s).") % {"n": n},
+            messages.SUCCESS,
         )
 
     @admin.action(description=_("Mark selected reports as resolved"))
