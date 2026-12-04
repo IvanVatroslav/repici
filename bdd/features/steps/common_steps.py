@@ -199,7 +199,7 @@ def step_not_in_active_list(context):
 def step_in_all_list(context):
     p = visitor(context).page
     p.goto(context.base_url + "/oglasi/")
-    p.get_by_label("Prikaži").select_option(label="I riješene i istekle")
+    ui.choose_filter(p, "Prikaži", "I riješene i istekle")
     p.get_by_role("button", name="Prikaži").click()
     links = p.locator(f'.card a[href$="/oglas/{report(context).public_id}/"]')
     assert links.count() == 1, "The report is missing from the list that includes all reports"
