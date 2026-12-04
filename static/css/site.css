@@ -463,7 +463,7 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .photo-manage img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: calc(var(--r) - 3px); }
 .photo-manage form { margin: 0; }
 .photo-manage .button { width: 100%; padding-left: .75rem; padding-right: .75rem; }
-.photo-manage .badge { align-self: flex-start; margin: 0; display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 .75rem; font-weight: 700; }
+.photo-manage .badge { align-self: stretch; margin: 0; display: flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 0; border-radius: 0; background: none; color: var(--accent); font-size: .875rem; font-weight: 700; }
 .photo-manage li > :last-child { margin-top: auto; }
 
 /* Messaging -------------------------------------------------------------- */
