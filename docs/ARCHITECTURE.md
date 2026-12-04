@@ -216,7 +216,8 @@ are written on the site.
 - **Safeguards** (`messaging/safety.py`, `services.py`): a permanent banner
   (never pay, never pass on SMS codes, ask for a fresh photo) on the form, the
   thread and every email; links and IBAN-like strings refused with a Croatian
-  explanation (phone numbers and email addresses are allowed); risky wording
+  explanation (phone numbers and email addresses are allowed; fullwidth
+  letters, digits and dots are read as the plain ones); risky wording
   (money, payment services, gift cards, codes; Croatian and English, one
   editable list `RISK_RULES`) stored and shown to the recipient with an extra
   warning; the owner of a LOST report with a secret mark sees a reminder to
@@ -484,8 +485,10 @@ stay manageable by the owner.
 
 ## Live test environment (BDD)
 
-The only tests are Gherkin scenarios in `bdd/features/`, run by behave
-against the running app (see README). Pieces:
+Behaviour through the UI is tested only by Gherkin scenarios in
+`bdd/features/`, run by behave against the running app (see README). Pure
+logic also has unit tests (`<app>/tests/`, `make test`, see "Unit tests of
+pure logic" below). Pieces:
 
 - `bdd/run.py` (`make bdd`): drops and creates the `pet_bdd` database with
   PostGIS and pgvector, migrates, `collectstatic`, creates a moderator, then
@@ -527,6 +530,24 @@ against the running app (see README). Pieces:
   environment. Absence of an email is checked after a later email from the
   same single worker has arrived (jobs run in order; photo embedding, which
   waits for every other due job, keeps its own order).
+
+## Unit tests of pure logic
+
+`make test` runs Django's own test runner over `<app>/tests/test_<module>.py`
+in about a second. Every test is a `SimpleTestCase`, which refuses database
+queries, so no Postgres has to run (GDAL and GEOS still have to load, because
+the settings and models import GeoDjango). Covered: `reports/links.py`,
+`donations.py`, `wording.py`, `geo.py`, `sharing.py`, `search_plan.py`,
+`nudges.py`, the scoring functions of `matching.py`, `PublicReport`'s map
+data and money tiles, `Report.effective_status`; `contacts/phones.py`;
+`messaging/safety.py` and `normalise_email`; `core/links.py`, `env.py`,
+`net.py`; the alert species filter, radius label and unsubscribe token; the
+job queue's retry backoff. The only stand-in is the clock.
+
+Left to the BDD suite on purpose: everything with a query or a request
+(views, forms, services, jobs, the privacy boundary as a whole), the rate
+limiter (its past bugs came from the database cache itself), photo
+processing and the share image (files and pixels), and the vision models.
 
 ## Request limits
 
