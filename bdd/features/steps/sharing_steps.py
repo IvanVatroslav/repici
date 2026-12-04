@@ -261,5 +261,13 @@ def step_press_copy(context, who, label):
 def step_group_clipboard(context, who):
     p = page(context, who)
     expect(p.get_by_role("button", name="Tekst je kopiran")).to_be_visible()
-    copied = p.evaluate("navigator.clipboard.readText()")
+    # The site's Permissions-Policy lets none of its pages read the clipboard,
+    # so it is read the way a paste elsewhere would: from a blank page that
+    # this browser is given in place of an address of the site.
+    blank = context.base_url + "/bdd-clipboard-reader"
+    p.context.route(blank, lambda route: route.fulfill(content_type="text/html", body=""))
+    reader = p.context.new_page()
+    reader.goto(blank)
+    copied = reader.evaluate("navigator.clipboard.readText()")
+    reader.close()
     assert copied == _group_text(context), copied
