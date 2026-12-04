@@ -212,10 +212,11 @@ body:has(.contact-ground) main { padding-bottom: 0; }
 .card-body { padding: .75rem .75rem 1rem; }
 .card-title { margin: 0; overflow-wrap: anywhere; }
 .card-meta { margin: .25rem 0 0; font-size: .75rem; line-height: 1.25rem; color: var(--muted); }
-.kind { font-weight: 700; }
-.kind-lost { color: var(--lost); }
-.kind-found { color: var(--found); }
-.kind-spotted { color: var(--spotted); }
+/* The type chip is filled in its own colour; white on each passes AA. */
+.kind { font-weight: 700; color: #fff; }
+.card-chips .kind-lost { background: var(--lost); }
+.card-chips .kind-found { background: var(--found); }
+.card-chips .kind-spotted { background: var(--spotted); }
 
 .cards-strip {
   display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory;
