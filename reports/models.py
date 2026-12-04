@@ -26,6 +26,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 from pgvector.django import VectorField
 
+from .donations import HOLDER_MAX_LENGTH, IBAN_LENGTH, validate_iban
 from .geo import public_point_for
 from .links import MAX_LENGTH as MAX_LINK_LENGTH
 from .links import validate_fundraiser_url, validate_video_url
@@ -166,6 +167,14 @@ class Report(models.Model):
         max_length=MAX_LINK_LENGTH,
         blank=True,
         validators=[validate_fundraiser_url],
+    )
+    # Public donation details (reports/donations.py), shown only with
+    # FUNDRAISING on: a Croatian IBAN (upper case, no spaces) and its holder.
+    donation_iban = models.CharField(
+        _("IBAN for donations"), max_length=IBAN_LENGTH, blank=True, validators=[validate_iban]
+    )
+    donation_holder = models.CharField(
+        _("account holder"), max_length=HOLDER_MAX_LENGTH, blank=True
     )
 
     # Private fields: never rendered on public pages.
