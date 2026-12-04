@@ -357,6 +357,14 @@ AXES_LOCKOUT_TEMPLATE = "lockout.html"
 AXES_ENABLE_RETRY_AFTER_HEADER = True
 # Its start-up banner would be printed by every management command.
 AXES_VERBOSE = False
+# Store only what the lockout needs: no record of every successful sign-in
+# (the access log), and the failure log stays off (axes' default). What is
+# left, one row per user name, address and browser with wrong passwords, is
+# deleted by the worker this many days after its last attempt
+# (core.purge_old_login_attempts).
+AXES_DISABLE_ACCESS_LOG = True
+AXES_ENABLE_ACCESS_FAILURE_LOG = False
+AXES_LOG_RETENTION_DAYS = env_int("AXES_LOG_RETENTION_DAYS", 30)
 
 # --- Product settings -------------------------------------------------------
 # Days a report stays active. Fractions are allowed (0.0003 is about 26 s), so
