@@ -24,6 +24,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from adapters.storage import private_storage
 from contacts.models import PosterContact, hash_token
 from reports.models import PUBLIC_ID_ALPHABET, Report
 
@@ -58,15 +59,15 @@ def email_hash(address: str) -> str:
 
 
 def message_photo_path(conversation_public_id: str) -> str:
-    """Where a message's photo is stored. Never shown to anyone.
+    """Where a message's photo is stored in the private storage. Never shown.
 
-    Message photos are private, but they live in the same storage as the
-    public report photos, which may be a bucket anyone can read by name. So
-    the name is a 256-bit secret under its own ``private/`` folder, pages
-    never contain it, and the photo is served only by the view that checks
-    the conversation's rights (messaging/views.py, ``message_photo``).
+    The private storage (adapters/storage.py) is apart from the public
+    photos, and the photo is served only by the view that checks the
+    conversation's rights (messaging/views.py, ``message_photo``). The name
+    is still a 256-bit secret, so a mistake in where the folder or bucket
+    is put does not hand anyone a list of names to try.
     """
-    return f"private/messages/{conversation_public_id}/{secrets.token_hex(32)}.jpg"
+    return f"messages/{conversation_public_id}/{secrets.token_hex(32)}.jpg"
 
 
 class Role(models.TextChoices):
@@ -246,8 +247,9 @@ class Message(models.Model):
     # conversation page). Anyone who knows the sender's address can do that.
     via_contact_form = models.BooleanField(default=False)
     # One optional photo, processed like a report photo (re-encoded, no
-    # metadata). Its file is deleted with the row (messaging/signals.py).
-    photo = models.FileField(max_length=200, blank=True)
+    # metadata), kept in the private storage. Its file is deleted with the
+    # row (messaging/signals.py).
+    photo = models.FileField(max_length=200, blank=True, storage=private_storage)
     photo_width = models.PositiveIntegerField(null=True, blank=True)
     photo_height = models.PositiveIntegerField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

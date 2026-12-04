@@ -33,7 +33,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.utils import timezone
 
-from adapters.storage import delete_quietly, save_bytes
+from adapters.storage import delete_private_quietly, save_private_bytes
 from contacts.models import PosterContact
 from core import ratelimit
 from jobs.queue import enqueue
@@ -127,7 +127,9 @@ def add_message(
         raise RateLimited
     categories = safety.risk_categories(body)
     photo_name = (
-        save_bytes(message_photo_path(conversation.public_id), photo.image_bytes) if photo else ""
+        save_private_bytes(message_photo_path(conversation.public_id), photo.image_bytes)
+        if photo
+        else ""
     )
     try:
         message = Message.objects.create(
@@ -142,7 +144,7 @@ def add_message(
             photo_height=photo.height if photo else None,
         )
     except Exception:
-        delete_quietly(photo_name)  # no row will ever point at the file
+        delete_private_quietly(photo_name)  # no row will ever point at the file
         raise
     ratelimit.record(scope, ident, settings.MESSAGE_RATE_WINDOW)
     conversation.last_message_at = message.created_at
