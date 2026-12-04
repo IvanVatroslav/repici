@@ -283,8 +283,8 @@ body:has(.contact-ground) main { padding-bottom: 0; }
 .video-frame { margin: .5rem 0 .25rem; }
 .video-frame iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--r); background: var(--tint); }
 .video-portrait iframe { aspect-ratio: 9 / 16; max-width: 22rem; }
-/* A fundraiser elsewhere: a plain link in a lavender tile, with the warning. */
-.fundraiser { background: var(--tint); border-radius: var(--r); padding: 1.25rem 1rem; margin: 2rem 0 0; }
+/* A fundraiser elsewhere: a plain link with the warning, below a thin line. */
+.fundraiser { border-top: 1px solid var(--line); margin: 2.5rem 0 0; padding-top: .25rem; }
 .fundraiser h2 { margin-top: 0; }
 .fundraiser a { font-weight: 700; overflow-wrap: anywhere; }
 .fundraiser-warning { margin-bottom: 0; }
@@ -295,10 +295,9 @@ body:has(.contact-ground) main { padding-bottom: 0; }
 .iban { font-variant-numeric: tabular-nums; letter-spacing: .02em; user-select: all; }
 .donation .button { margin-top: .5rem; }
 
-/* Writing to someone: a lavender band across the whole page. */
-.contact-ground { background: var(--tint); margin-top: 3rem; padding: 2.5rem 0 3rem; }
+/* Writing to someone: its own section across the page, below a thin line. */
+.contact-ground { border-top: 1px solid var(--line); margin-top: 3rem; padding: 2rem 0 3rem; }
 .contact-ground .contact-block { max-width: 40rem; }
-.contact-ground .safety-banner { background: var(--page); }
 .contact-block > h2 { margin: 0 0 .5rem; }
 
 /* Forms ------------------------------------------------------------------ */
@@ -372,10 +371,10 @@ input[type="file"]::file-selector-button {
 .previews { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
 .previews img { width: 5.5rem; height: 5.5rem; object-fit: cover; border-radius: var(--r-sm); }
 details summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; font-weight: 500; color: var(--accent); }
-.exif-note { background: var(--tint); border-radius: var(--r-sm); padding: .6rem .9rem; }
+.exif-note { border-left: 3px solid var(--accent); padding: .25rem .9rem; }
 
 /* "Add more details": everything optional on the posting form. */
-.more-details { background: var(--tint-soft); border-radius: var(--r); margin: 0 0 1.5rem; }
+.more-details { border: 1px solid var(--line); border-radius: var(--r); margin: 0 0 1.5rem; }
 .more-details > summary { display: grid; grid-template-columns: 2.5rem 1fr; gap: .1rem .8rem; align-items: start; padding: 1rem 1.1rem; color: var(--ink); list-style: none; }
 .more-details > summary::-webkit-details-marker { display: none; }
 .more-details > summary::before {
@@ -407,7 +406,7 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .filters-submit { margin: .75rem 0 1.25rem; }
 .page-links { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; }
 .page-link-quiet { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 .25rem; font-size: .95rem; }
-.quiet-link { margin: 2.5rem 0 0; padding: 1rem; max-width: 40rem; background: var(--tint); border-radius: var(--r); }
+.quiet-link { margin: 2.5rem 0 0; padding: 1.25rem 0 0; border-top: 1px solid var(--line); }
 
 /* Maps ------------------------------------------------------------------- */
 
@@ -431,10 +430,11 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .messages { margin: .75rem 0 1rem; }
-.message, .notice { padding: .8rem 1.15rem; border-radius: var(--r); background: var(--tint); max-width: 40rem; margin: .75rem 0; }
-.message-success, .notice-good { background: var(--good-soft); }
-.message-error, .notice-warn { background: var(--danger-soft); }
-.empty { padding: 1.75rem 1.25rem; text-align: center; background: var(--tint-soft); border-radius: var(--r); color: var(--muted); }
+/* Notices are outlined; only the green and red ones are filled. */
+.message, .notice { padding: .8rem 1.15rem; border-radius: var(--r); border: 1px solid var(--line); max-width: 40rem; margin: .75rem 0; }
+.message-success, .notice-good { background: var(--good-soft); border-color: var(--good-soft); }
+.message-error, .notice-warn { background: var(--danger-soft); border-color: var(--danger-soft); }
+.empty { padding: 1.75rem 1.25rem; text-align: center; border: 1px dashed var(--field-line); border-radius: var(--r); color: var(--muted); }
 .actions { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; gap: .65rem; max-width: 30rem; }
 .actions .button { width: 100%; }
 .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; justify-content: center; margin: 2rem 0; }
@@ -448,11 +448,12 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 
 /* Messaging -------------------------------------------------------------- */
 
-.safety-banner { background: var(--tint); border-radius: var(--r); padding: 1rem 1.2rem; margin: 1.25rem 0; max-width: 40rem; }
+.safety-banner { border: 1px solid var(--line); border-radius: var(--r); padding: 1rem 1.2rem; margin: 1.25rem 0; max-width: 40rem; }
 .safety-banner h2 { font-size: 1rem; margin: 0 0 .25rem; }
 .safety-banner ul { margin: 0; padding-left: 1.15rem; font-size: .95rem; }
 .safety-banner li { margin: .35rem 0; }
-.notice-owner { margin: 1rem 0; }
+/* The thread's one tile: the owner's secret mark reminder. */
+.notice-owner { margin: 1rem 0; background: var(--tint); border-color: var(--tint); }
 .notice-owner h2 { font-size: 1.1rem; margin: .2rem 0; }
 .thread { display: grid; gap: .65rem; margin: 1.25rem 0; max-width: 40rem; }
 .msg { background: var(--tint-soft); border-radius: var(--r) var(--r) var(--r) 6px; padding: .65rem 1.1rem; margin-right: 2.5rem; }
@@ -463,22 +464,20 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .msg-risk { background: var(--danger-soft); color: var(--ink); border-radius: var(--r-sm); padding: .5rem .85rem; margin: .25rem 0 .5rem; }
 .msg-risk p { margin: .25rem 0; }
 .conversations { list-style: none; padding: 0; display: grid; gap: .65rem; max-width: 40rem; }
-.conversations li { background: var(--tint-soft); border-radius: var(--r); padding: .75rem 1.15rem; }
+.conversations li { border: 1px solid var(--line); border-radius: var(--r); padding: .75rem 1.15rem; }
 .conversations .button + .help { display: block; margin-top: .4rem; }
 .manage-head h1 { margin-bottom: 0; }
 
 /* Sharing and the printable poster ---------------------------------------- */
 
-.spread { margin: 2.5rem -1.5rem 0; padding: 2rem 1.5rem; background: var(--tint-soft); text-align: center; }
+.spread { margin: 2.5rem 0 0; padding: 1.5rem 0 0; border-top: 1px solid var(--line); }
 .spread h2 { margin-top: 0; }
-.spread .help { margin-left: auto; margin-right: auto; }
-.spread-links { list-style: none; padding: 0; margin: 1.25rem auto; display: grid; gap: .75rem; max-width: 24rem; }
+.spread-links { list-style: none; padding: 0; margin: 1.25rem 0; display: grid; gap: .75rem; max-width: 24rem; }
 .spread-links .button { width: 100%; }
-.spread-copy { text-align: left; }
 .spread-copy { display: block; font-size: .95rem; color: var(--muted); }
 .spread-copy input, .spread-copy textarea { display: block; width: 100%; margin-top: .3rem; }
 .spread-copy + .spread-copy { margin-top: 1rem; }
-.spread-first { margin-top: 0; }
+.spread-first { margin-top: 1rem; padding-top: 0; border-top: 0; }
 
 /* The poster is paper, not a screen: black on white so it survives a cheap
    printer, one sheet of A4, the photo and the code as large as they can be. */
@@ -535,7 +534,6 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
   .cards-strip .card { flex-basis: 15rem; }
   .gallery .gallery-main { margin: 0; border-radius: var(--r); }
   .report-detail { padding-top: 1.5rem; }
-  .spread { margin-left: 0; margin-right: 0; border-radius: var(--r); }
   .entry-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 30rem; }
   .entry-choices li:first-child { grid-column: 1 / -1; }
 }
