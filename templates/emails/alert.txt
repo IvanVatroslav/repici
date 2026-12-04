@@ -2,7 +2,7 @@
 
 {% blocktranslate count n=reports|length %}a new report was posted within {{ radius }} of the place you chose:{% plural %}{{ n }} new reports were posted within {{ radius }} of the place you chose:{% endblocktranslate %}
 {% for item in reports %}{% with r=item.report %}
-{{ r.report_type_label }}: {{ r.species_label }}{% if r.name %}, {{ r.name }}{% endif %}
+{{ r.headline }}{% if r.name %}: {{ r.name }}{% endif %}
 {% if r.area_name %}{{ r.area_name }}, {% endif %}{{ r.event_at|date:"j. n. Y. H:i" }}{% if r.colour_labels %}
 {% translate "Colours" %}: {{ r.colour_labels|join:", " }}{% endif %}
 {{ item.url }}
