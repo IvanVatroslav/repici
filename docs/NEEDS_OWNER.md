@@ -4,6 +4,76 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Video, fundraiser links and donation IBANs (4 December 2026): confirm or change
+
+Built as you asked (links only, never hosted, never fetched, fixed rules, no
+paid service; IBANs because "usually people in Croatia just give IBAN").
+
+### Open, only you can settle (before switching fundraising on)
+
+- **Nobody has checked Croatian law** on publicly collecting donations (the
+  rules on humanitarian collections) or on publishing a named person's IBAN
+  on a public page. A lawyer should read this together with the privacy page.
+- **The site cannot verify that an IBAN belongs to the poster**, or that a
+  fundraiser is honest. The warning says so; nothing more is checked.
+- **A found report with an IBAN looks like the documented fake-finder scam**
+  ("pay me and I return your pet"), and the report page of a found report
+  tells visitors "never pay anyone to get an animal back". The fields are on
+  lost and found reports because rescuers who found an injured animal do
+  collect for vet bills; limiting them to lost reports is a one-line change
+  in `reports/forms.py` (`FUNDRAISER_TYPES`). The message rules in
+  `messaging/safety.py` (no links or IBANs in messages) are unchanged.
+
+### Chosen for you
+
+1. **Accepted video sites:** Instagram (reel, post, IGTV), TikTok (only
+   full `tiktok.com/@name/video/<number>` links; `vm.tiktok.com` short
+   links are refused, because only TikTok knows where they lead), YouTube
+   (`watch`, `shorts`, `youtu.be`) and Facebook (videos, `watch`, reels,
+   `/share/` links, `fb.watch`). Facebook reels, `/share/` and `fb.watch`
+   links are shown as a plain link to Facebook, without a player.
+2. **One video link, one fundraiser link and one IBAN per report**, all
+   optional, all public, editable by the owner on the edit page. The video
+   field is on every report type; the fundraiser link and IBAN only on lost
+   and found reports (a sighting has nobody collecting money for the
+   animal). A report may have a link, an IBAN, or both.
+3. **One switch for both, off:** `FUNDRAISER_LINKS` was renamed
+   `FUNDRAISING` (`FUNDRAISING=0`). Accepted fundraiser hosts when on:
+   `4fund.com` and `gofundme.com` (`FUNDRAISER_HOSTS`). Both are shown only
+   while the report is active, never on resolved or expired ones.
+4. **IBAN rules:** Croatian only (`HR` and 19 digits, 21 characters), ISO
+   13616 mod-97 check, typed with or without spaces and in any case, stored
+   upper case without spaces, shown grouped in fours ("HR12 1001 0051 8630
+   0016 0") with a "Kopiraj IBAN" button (only where the browser can copy;
+   otherwise the number is plain selectable text). The account holder's name
+   (up to 70 characters) is required with an IBAN and the other way round.
+   Errors: "Ovo nije hrvatski IBAN. Hrvatski IBAN počinje s HR i ima 21 znak
+   (HR i 19 znamenki)." and "Ovaj IBAN nije ispravan: kontrolni broj se ne
+   slaže. Provjeri jesi li točno prepisao/la sve znamenke." No payment
+   barcode (it would need a new library).
+5. **The warning next to a fundraiser or IBAN:** "Repići ne vodi i ne
+   provjerava ovo prikupljanje novca. Daj novac samo ako poznaješ osobu ili
+   udrugu koja ga vodi. Repići od tebe nikad ne traži novac." (the name
+   comes from `SITE_NAME`). The tile is headed "Prikupljanje novca".
+6. **The line under the video button:** "Video dolazi s Instagrama i
+   učitava se tek kad pritisneš gumb." (and the same for the other sites).
+7. **Visitors cannot flag a report.** The site has no such feature (only a
+   conversation can be reported to a moderator), and none was built.
+   Moderators can empty any of these fields on a report's admin page,
+   remove all of them from many reports with the new "Ukloni video,
+   poveznicu na prikupljanje novca i IBAN ..." action, or hide the report as
+   before.
+8. **The privacy page** (still a draft) now says that a video link is
+   public and that pressing play loads content from that site, which may
+   set cookies; with fundraising on, it also says the fundraiser link, IBAN
+   and holder's name are public, that the site never handles money and
+   does not check whose account an IBAN is. The IBAN field's help text says
+   it will be shown publicly.
+9. **Nothing was played for real.** The suite checks which address the
+   page asks for and that it asks nothing before the press, with every
+   outside request blocked. Please open a report with a reel, a YouTube
+   video, a TikTok and a Facebook video in your own browser and press play.
+
 ## New look after Petco Love Lost (3 December 2026): confirm or change
 
 You approved the direction from the home page and the report page. These
