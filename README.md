@@ -135,11 +135,12 @@ and @10 and the similarity of same-animal and different-animal photo pairs.
 
 A poster can add one video link (Instagram, TikTok, YouTube or Facebook) to a
 report; the server checks it by fixed rules and never opens it, and the
-player loads only when a visitor presses play (`reports/links.py`). Fundraiser
-links are switched off: set `FUNDRAISER_LINKS=1` to offer them on lost and
-found reports, for hosts listed in `FUNDRAISER_HOSTS` (default
-`4fund.com,gofundme.com`). `make bdd` turns them on in the main test instance
-and leaves them off in the second one.
+player loads only when a visitor presses play (`reports/links.py`). Fundraising
+is switched off: set `FUNDRAISING=1` to offer, on lost and found reports, a
+fundraiser link on a host listed in `FUNDRAISER_HOSTS` (default
+`4fund.com,gofundme.com`) and a Croatian IBAN with the account holder's name
+(`reports/donations.py`). `make bdd` turns it on in the main test instance
+and leaves it off in the second one.
 
 ## Tests: BDD scenarios against the live app only
 
