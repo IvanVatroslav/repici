@@ -4,6 +4,65 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Review fixes (4 December 2026, branch `review-fixes`): confirm or change
+
+Built from your two decisions ("add opt-in phone on report and poster, photo
+optional for sightings") and three reviews.
+
+### Planned for the next round, not built
+
+- A "Prijavi oglas" (flag this report) button on every report page.
+- An "O nama" / contact page. It needs your name and a way to reach you.
+- The city shelter's phone number in the search plan and the finder's "Što
+  sada?" box. Nobody has verified one, so the texts name the shelter only.
+- A "Moji oglasi" page for people who post often (rescuers, shelters).
+
+### Reviewers' advice you may want to follow
+
+- Keep `FUNDRAISING` off at launch; later allow it only for rescue groups
+  you have verified by hand.
+- One reviewer suggested fewer consent checkboxes and moving fields out of
+  "Dodaj više detalja". Both are your settled decisions, so nothing was
+  changed.
+
+### Chosen for you
+
+1. **Home page line**: "Diši. Zajedno ćemo to riješiti." read as
+   patronising to a reviewer; it is now "Objavi oglas za dvije minute.
+   Pokazat ćemo ti što dalje."
+2. **The public phone**: checkbox "Prikaži moj broj na oglasu i plakatu",
+   help "Svatko tko otvori oglas ili vidi plakat moći će te nazvati, pa i
+   prevaranti. Bez kvačice tvoj se broj nikad ne prikazuje." The report page
+   shows a "Nazovi 091 778 1234" button above the contact form (never to the
+   poster's own browser); the poster prints "Nazovi ..." in large type above
+   the QR code. Numbers are now checked and stored with libphonenumber
+   (`phonenumbers`, Apache-2.0): an unreadable number is refused with an
+   example. Older free-text numbers are read the same way and never shown if
+   unreadable.
+3. **Grammatical gender**: a cat of unknown sex is "mačka", a male one
+   "mačak"; a dog is "pas" whatever its sex; other animals "životinja". The
+   list filters say "Nestali / Pronađeni / Viđeni" (plural, for many
+   reports). Sentences in the past tense to the reader use "-o/la".
+4. **Finder's "Što sada?"**: water and safety, do not let it go, any vet can
+   read the microchip (no claim that it is free), tell the Dumovec shelter
+   within the time the law sets (wording from `docs/DECISIONS.md`), ask for
+   older photos or the health booklet before handing the animal over.
+5. **Text for Facebook groups**, from public fields only, for example
+   "NESTALA MAČKA, Trešnjevka. Mrvica, siva. Zadnji put viđena 4. 12. oko
+   9:30. Ako je vidite, javite se ovdje: <link>". WhatsApp sends the same
+   text. A dog's colours read "boja: smeđa", because the colour words are
+   feminine.
+6. **Share image**: a call to action above the address ("Vidiš li je? Javi
+   se:", "Je li tvoj? Javi se:"), and "Zagreb" under the area name unless
+   the area already names Zagreb. A sighting without a photo gets a text-only
+   image; cards and the report page show a lavender "Bez fotografije" box.
+7. **New libraries**: `phonenumbers` (phones) and `django-localflavor`
+   (Croatian IBAN check, replacing the hand-written mod-97). Both BSD or
+   Apache, maintained, no network.
+8. **Video players**: YouTube's and Instagram's players run in a sandboxed
+   frame (checked to load and play in Chrome on 4 December 2026); TikTok's
+   and Facebook's do not yet, because they were not tested with it.
+
 ## Video, fundraiser links and donation IBANs (4 December 2026): confirm or change
 
 Built as you asked (links only, never hosted, never fetched, fixed rules, no

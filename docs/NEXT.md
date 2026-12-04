@@ -226,6 +226,14 @@ Still to do:
 - Decide how fundraiser links and IBANs are checked, and settle the legal
   questions, before switching fundraising on.
 
+## Follow-ups from the 4 December 2026 reviews
+
+- Keep the chosen photos when the posting form comes back with an error
+  (today the form says "Fotografije treba dodati ponovno"). This needs the
+  uploads stored for a short time under a signed token, and cleaned up.
+- The visual pass: layout, colours, tiles, icons, header, footer and cards
+  (a separate builder).
+
 ## Follow-ups from the messaging slice
 
 Smaller items noticed while building contact through the site; none blocks

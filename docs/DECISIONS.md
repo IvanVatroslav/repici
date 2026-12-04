@@ -154,6 +154,25 @@ and bank account numbers are blocked in messages, a warning is always shown,
 risky wording gets an extra warning, and the owner can keep one identifying
 detail private (the "secret mark") to test a finder with.
 
+The owner chose on 4 December 2026 to let a poster show their phone number
+on the report page and the poster, opt-in and off by default, with a plain
+warning that anyone, scammers included, can then call. The poster exists so
+that a neighbour at a lamp post can act at once, and a number to call is the
+quickest way. It is shown nowhere else (no cards, lists, map data, share
+image, previews or emails) and disappears when the report ends.
+
+## Words that agree with the animal
+
+Croatian adjectives take the gender of the noun, so "Nestao" under a female
+cat reads wrong. Every label that names what happened ("Nestala mačka",
+"Pronađen pas", "Zadnji put viđena") comes from `reports/wording.py`
+through the translation system: a cat is "mačka" unless its sex is male
+("mačak"), a dog is "pas", anything else "životinja". Sentences that speak
+to the reader in the past tense use "-o/la" ("objavio/la"), because the
+site does not know who is reading. Photos are optional for sightings (often
+a glimpse with no time for a picture) and stay required for lost and found
+reports.
+
 ## Hosting plan (nothing is deployed yet)
 
 The app is containers plus Postgres, so it can run anywhere. The planned

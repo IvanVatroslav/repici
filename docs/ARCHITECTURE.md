@@ -36,12 +36,15 @@ maps). No accounts. Croatian UI through Django's translation system.
   `height`, `position`, `sha256` (of the upload), `phash` (64-bit dHash, hex),
   `exif_location` (private), `embedding` (pgvector, 512-d, nullable),
   `embedding_model`, `embedding_model_version`, `embedded_at`. Owners can add
-  photos up to `REPORT_MAX_PHOTOS`, remove any but the last, and choose the
+  photos up to `REPORT_MAX_PHOTOS`, remove any but the last (a sighting,
+  which may have no photo at all, can lose its last one too:
+  `PHOTO_REQUIRED_TYPES` in `reports/models.py`), and choose the
   first one (`reports/services.py`: `add_photos`, `remove_photo`,
   `make_cover`); positions stay 0..n-1 and a removed photo's files are deleted
   after the transaction commits.
 - **PosterContact** (`contacts`): one-to-one with report (primary key), `email`,
-  `phone`, `consent_publish(_at)`, `consent_contact(_at)`, `owner_token_hash`,
+  `phone` (E.164), `phone_public(_at)` (the opt-in to show it, see "Privacy
+  boundary"), `consent_publish(_at)`, `consent_contact(_at)`, `owner_token_hash`,
   `last_link_sent_at`, `email_confirmed_at`.
 - **MatchCandidate**: unordered pair stored once (`report_a.pk < report_b.pk`,
   check + unique constraints), matched photo per side, `visual_score`,
@@ -111,7 +114,17 @@ version, vector)` table.
    reach the other side's address, the poster's phone or the secret mark.
    The secret mark is shown only on the owner's conversation page and never
    in any email.
-7. **The BDD privacy scenarios check it from outside.** `bdd/features/
+7. **One opt-in exception: the phone.** `PosterContact.phone_public` is off
+   unless the poster ticks "Prikaži moj broj na oglasu i plakatu" on the
+   posting form or the edit page (ticked without a number is an error).
+   Phones are read with libphonenumber (`contacts/phones.py`, Croatia as the
+   default region) and stored in E.164. `contacts/disclosure.py` is the only
+   way public code gets the number: an active report whose poster opted in
+   gets a `PublicPhone` (display form and a `tel:` value built only from
+   `+`, digits and `-`), everything else gets `None`. Only the report page
+   and the poster view ask for it; cards, lists, the map data, the share
+   image, link previews, sharing texts and emails are built without it.
+8. **The BDD privacy scenarios check it from outside.** `bdd/features/
    privacy.feature` posts a report with a distinctive email, phone,
    microchip number, secret mark, exact pin and a photo with GPS, then
    checks that none of them appears on any public page (as shown and in the
@@ -122,7 +135,11 @@ version, vector)` table.
    private-details check runs on a reminder email and on both pages its
    links open. The share image (`reports/share_card.py`) is a picture, so
    these text checks cannot read it: it is checked for metadata only, and
-   it stays private by being drawn from a `PublicReport` alone.
+   it stays private by being drawn from a `PublicReport` alone. The opted-in
+   phone is checked both ways: absent everywhere by default; present on the
+   report page and poster only, absent from every other public page, the map
+   data, the link preview, the sharing texts and alerts; and gone again when
+   the poster unticks it or the report is resolved, hidden or expired.
 
 ## Ownership without accounts
 

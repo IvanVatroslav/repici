@@ -56,7 +56,12 @@ that database on every run.
 - Email is required on every report. Agreeing to be contacted is required for
   lost and found reports and optional for spotted ones.
 - The exact map pin, the poster's email and phone, the microchip number, the
-  secret mark and the photo's own GPS are private. Public pages get only
+  secret mark and the photo's own GPS are private. The one exception (the
+  owner's decision of 4 December 2026): a poster may tick "show my number on
+  the report and the poster" (off by default); then, only while the report
+  is active, the report page offers a `tel:` link and the poster prints the
+  number, through `PublicReport.public_phone` (`contacts/disclosure.py`),
+  and nowhere else. Public pages get only
   `reports.public.PublicReport` objects and a pin snapped to about 150 m.
   This privacy boundary is the most important property of the codebase. If
   you add a page, an email or a public field, extend `bdd/features/privacy.feature`.
@@ -181,6 +186,16 @@ shown with a warning. `bdd/features/links.feature` plus a privacy scenario.
 playing a real video (the suite blocks every outside request), the new
 blocks have not been looked at on a screen, and the legal questions about
 publishing IBANs are open (`docs/NEEDS_OWNER.md`).
+
+Fixed on 4 December 2026 (branch `review-fixes`, after three reviews), not
+yet reviewed by the owner: the opt-in public phone (report page and poster
+only), photos optional for sightings, labels that agree with the animal's
+grammatical gender (`reports/wording.py`), a clear "open the emailed link to
+hear about messages" step after posting, the finder's "Što sada?" box,
+error summaries that list every error as a link, sharing first after
+posting and on the manage page with a text for Facebook groups, prefilled
+date and time, the Instagram player's height, and Django 5.2.20. Owner
+items are in `docs/NEEDS_OWNER.md`.
 
 What comes next is in `docs/NEXT.md`.
 
