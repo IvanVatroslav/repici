@@ -1,7 +1,20 @@
 from django import template
+from django.utils.timesince import timesince
 from django.utils.translation import gettext as _
+from django.utils.translation import npgettext_lazy
 
 register = template.Library()
+
+# Units for "how long ago": Croatian "prije" takes the genitive ("prije
+# 1 sata", "prije 5 sati"), which Django's own timesince words do not have.
+AGO_UNITS = {
+    "year": npgettext_lazy("ago", "%(num)d year", "%(num)d years", "num"),
+    "month": npgettext_lazy("ago", "%(num)d month", "%(num)d months", "num"),
+    "week": npgettext_lazy("ago", "%(num)d week", "%(num)d weeks", "num"),
+    "day": npgettext_lazy("ago", "%(num)d day", "%(num)d days", "num"),
+    "hour": npgettext_lazy("ago", "%(num)d hour", "%(num)d hours", "num"),
+    "minute": npgettext_lazy("ago", "%(num)d minute", "%(num)d minutes", "num"),
+}
 
 
 @register.filter
@@ -11,3 +24,9 @@ def collar_label(value):
     if value is False:
         return _("No")
     return _("Don't know")
+
+
+@register.filter
+def ago(moment, now=None):
+    """How long ago, in its largest unit only: "prije 2 dana", "prije 3 sata"."""
+    return _("%(time)s ago") % {"time": timesince(moment, now, time_strings=AGO_UNITS, depth=1)}
