@@ -11,13 +11,21 @@ Read `README.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` and
 
 ## The owner's rules (do not bend these)
 
-1. **Tests are BDD against the live app, or nothing.** The only tests in this
-   repository are the Gherkin scenarios in `bdd/features/`, run through a real
-   browser against the really running app with `make bdd`. Never write
-   unit-style tests, never add pytest or unittest, never use Django's test
-   client, and never make the BDD steps import the app's code or read its
-   database. Every new behaviour ships with scenarios, and the whole suite
-   must pass.
+1. **Behaviour is tested by BDD against the live app; unit tests are only
+   for pure logic** (the owner's change of 4 December 2026, because the BDD
+   run takes 8 minutes). Anything a person does through the UI is tested
+   only by the Gherkin scenarios in `bdd/features/`, run through a real
+   browser against the really running app with `make bdd`. Every new
+   behaviour ships with scenarios, and the whole suite must pass. The BDD
+   steps never import the app's code or read its database. Unit tests
+   (`<app>/tests/test_<module>.py`, Django's `SimpleTestCase`, `make test`,
+   seconds) are only for functions that take values and return values with
+   no browser, no HTTP and no database: link and IBAN rules, phone numbers,
+   wording, message safety rules, scoring arithmetic, grid snapping, signed
+   tokens. Never use Django's test client for views, never add pytest, and
+   never write a unit test that needs the database. Each unit test has a
+   one-line docstring saying which intent it protects, and was seen failing
+   once against broken code before it was committed.
 2. **Ask before assuming.** If it is unclear what a task involves or which
    deliverable is wanted, ask first.
 3. **Pick tools on their merits**, not on what the owner already knows.
@@ -36,6 +44,7 @@ make bdd-install     # install the BDD suite's dependencies
 make models          # download the matching model weights (~460 MB, .models/)
 make run             # web server (needs DATABASE_URL)
 make worker          # background worker
+make test            # unit tests of the pure logic (seconds, no database)
 make bdd             # the whole BDD suite against a freshly started app
 make bdd-tour        # phone-size screenshots of the main pages
 make lint            # ruff check and format check
