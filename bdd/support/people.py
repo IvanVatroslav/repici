@@ -38,6 +38,9 @@ class Person:
     page: Page | None = None
     # (url, html) of every page this person was shown, captured after each step.
     seen: list[tuple[str, str]] = field(default_factory=list)
+    # (resource type, address) of every request this person's browser tried
+    # to make to another site; none of them is let through (Cast._route).
+    outside_requests: list[tuple[str, str]] = field(default_factory=list)
 
 
 class Cast:
@@ -47,13 +50,15 @@ class Cast:
         self.timeout_ms = timeout_ms
         self.people: dict[str, Person] = {}
 
-    def _route(self, route):
+    def _route(self, route, person: Person):
         url = route.request.url
         if any(url.startswith(origin) for origin in self.allowed_origins) or url.startswith(
             ("data:", "blob:")
         ):
             route.continue_()
-        elif route.request.resource_type == "image":
+            return
+        person.outside_requests.append((route.request.resource_type, url))
+        if route.request.resource_type == "image":
             # Map tiles: keep the scenarios independent of outside services.
             route.fulfill(status=200, content_type="image/png", body=BLANK_PNG)
         else:
@@ -74,7 +79,8 @@ class Cast:
             accept_downloads=False,
         )
         ctx.set_default_timeout(self.timeout_ms)
-        ctx.route("**/*", self._route)
+        person.outside_requests.clear()
+        ctx.route("**/*", lambda route: self._route(route, person))
         person.browser_context = ctx
         person.page = ctx.new_page()
         return person.page
