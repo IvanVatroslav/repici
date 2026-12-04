@@ -58,6 +58,19 @@ Feature: Privacy on public pages
     When a visitor downloads the report's photo and its thumbnail
     Then neither file contains EXIF data or GPS coordinates
 
+  Scenario: A photo sent with a message is only for the two people in the conversation
+    Given Ana has confirmed her email address
+    When Marko writes "Je li ovo tvoja mačka?" to the poster with the photo "ginger-nadjena-gps-Maksimir.jpg"
+    And Ana opens the conversation from her manage page
+    And Ana downloads the photo in the conversation
+    Then that file contains no EXIF data or GPS coordinates
+    And a browser without the conversation's rights cannot download that photo
+    # Marko typed the address but has not opened the emailed link: his browser
+    # may add messages, and that is all (messaging/starters.py).
+    And Marko's browser, which only started the conversation, cannot download that photo
+    And no email carries an attachment or a link to a message's photo
+    And the public pages of the report show no photo from a conversation
+
   Scenario: The share image carries no hidden data
     # The share image is a picture, so the text checks above cannot read what
     # is drawn on it: this checks only that the file has no metadata. What is

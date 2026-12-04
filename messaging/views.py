@@ -10,8 +10,9 @@ from dataclasses import dataclass, field
 from datetime import datetime
 
 from django.contrib import messages
-from django.http import Http404
+from django.http import FileResponse, Http404
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import get_language
 from django.utils.translation import gettext as _
@@ -23,9 +24,9 @@ from reports import services as report_services
 from reports.models import Report, ReportType
 from reports.public import PublicReport, public_queryset, to_public
 
-from . import access, services
+from . import access, risk, services, starters
 from .forms import BLOCKED_CONTENT_MESSAGE, ContactForm, FlagForm, ReplyForm
-from .models import ClosedBy, Conversation, Participant, Role
+from .models import ClosedBy, Conversation, Message, Participant, Role
 
 
 def _neutral_error() -> str:
@@ -42,7 +43,7 @@ def contact(request, public_id: str):
     status = 200
     form = ContactForm()
     if request.method == "POST" and accepting and not is_owner:
-        form = ContactForm(request.POST)
+        form = ContactForm(request.POST, request.FILES)
         status = 400
         if form.is_valid():
             data = form.cleaned_data
@@ -55,6 +56,8 @@ def contact(request, public_id: str):
                     ip=client_ip(request),
                     language=get_language() or "hr",
                     remembered=frozenset(access.remembered_ids(request)),
+                    started=frozenset(starters.started_ids(request)),
+                    photo=form.processed_photo,
                 )
             except services.RateLimited:
                 return render(request, "messaging/rate_limited.html", status=429)
@@ -65,11 +68,17 @@ def contact(request, public_id: str):
             except services.NotAccepting:
                 accepting = False
             else:
-                if result.conversation is not None and not result.created:
+                if result.opened_here:
                     # A browser that already holds this conversation: show it.
                     messages.success(request, _("Message sent."))
                     return redirect("messaging:thread", result.conversation.public_id)
-                return redirect("messaging:contact_sent")
+                # Every other outcome gets the same page and the same kind of
+                # cookie: the real entry if this browser started (or went on
+                # with) the conversation, else a decoy (messaging/starters.py).
+                response = redirect("messaging:contact_sent")
+                entry = result.sender_id or starters.decoy(report.public_id, data["email"])
+                starters.remember(request, response, entry)
+                return response
     return render(
         request,
         "messaging/contact.html",
@@ -100,6 +109,15 @@ class MessageView:
     risk: tuple[str, ...]
     show_risk: bool
     via_contact_form_note: bool
+    # The other person wrote it and has not confirmed their address.
+    author_unverified: bool
+    # messaging.risk signs (a phone number, a chat app), kept only for a
+    # message of such an author: between confirmed people they are ordinary.
+    leaving_site: tuple[str, ...]
+    # Address of the rights-checked photo view, "" without a photo.
+    photo_url: str
+    photo_width: int | None
+    photo_height: int | None
 
 
 @dataclass(frozen=True)
@@ -127,6 +145,12 @@ def _other_label(viewer: Participant, other: Participant | None) -> str:
     return _("The person who wrote to you")
 
 
+def _photo_url(conversation: Conversation, message: Message) -> str:
+    if not message.photo:
+        return ""
+    return reverse("messaging:message_photo", args=[conversation.public_id, message.pk])
+
+
 def build_thread_view(conversation: Conversation, viewer: Participant) -> ThreadView:
     participants = {p.role: p for p in conversation.participants.select_related("contact")}
     other = participants.get(Role.SENDER if viewer.role == Role.POSTER else Role.POSTER)
@@ -139,9 +163,12 @@ def build_thread_view(conversation: Conversation, viewer: Participant) -> Thread
     secret_mark = ""
     if is_poster and report is not None and report.report_type == ReportType.LOST:
         secret_mark = report.secret_mark
+    other_unverified = other is not None and not other.is_verified
     message_views = []
     for index, m in enumerate(conversation.messages.order_by("created_at", "id")):
         mine = m.author_role == viewer.role
+        author_unverified = other_unverified and not mine
+        leaving_site = risk.leaving_site_signs(m.body) if author_unverified else ()
         message_views.append(
             MessageView(
                 mine=mine,
@@ -149,8 +176,13 @@ def build_thread_view(conversation: Conversation, viewer: Participant) -> Thread
                 body=m.body,
                 created_at=m.created_at,
                 risk=tuple(m.risk_categories),
-                show_risk=bool(m.risk_categories) and not mine,
+                show_risk=bool(m.risk_categories or leaving_site) and not mine,
                 via_contact_form_note=m.via_contact_form and index > 0,
+                author_unverified=author_unverified,
+                leaving_site=leaving_site,
+                photo_url=_photo_url(conversation, m),
+                photo_width=m.photo_width,
+                photo_height=m.photo_height,
             )
         )
     return ThreadView(
@@ -215,16 +247,46 @@ def _thread(request, conversation_id: str, token: str | None):
     return response
 
 
+@require_GET
+def message_photo(request, conversation_id: str, message_id: int):
+    """A message's photo, only for the two people in the conversation and moderators.
+
+    The stored file's own address is never given out (it may be readable by
+    name, see ``message_photo_path``); the bytes pass through here, after the
+    same check as the conversation page. No rights and no such photo answer
+    alike, so the address cannot be used to test which conversations exist.
+    """
+    conversation = (
+        Conversation.objects.select_related("report").filter(public_id=conversation_id).first()
+    )
+    if conversation is None or not access.may_see_photos(request, conversation):
+        raise Http404
+    message = conversation.messages.filter(pk=message_id).exclude(photo="").first()
+    if message is None:
+        raise Http404
+    try:
+        stored = message.photo.open("rb")
+    except FileNotFoundError:
+        raise Http404 from None
+    response = FileResponse(stored, content_type="image/jpeg")
+    # Private: no shared cache may keep it, and the browser asks again each
+    # time, so a closed or deleted conversation stops showing its photos.
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
 def _handle_action(request, conversation: Conversation, viewer: Participant):
     """Run a POSTed action. Returns a redirect, or an invalid ReplyForm to re-render."""
     action = request.POST.get("action")
     here = redirect(request.path)
     if action == "reply":
-        form = ReplyForm(request.POST)
+        form = ReplyForm(request.POST, request.FILES)
         if not form.is_valid():
             return form
         try:
-            services.post_reply(conversation, viewer, form.cleaned_data["body"])
+            services.post_reply(
+                conversation, viewer, form.cleaned_data["body"], photo=form.processed_photo
+            )
         except services.Closed:
             messages.error(request, _("This conversation is closed. No new messages can be sent."))
         except services.RateLimited:

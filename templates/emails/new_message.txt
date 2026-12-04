@@ -4,9 +4,12 @@
 {% for m in messages %}
 --- {{ m.author }}, {{ m.created_at|date:"j. n. Y. H:i" }}
 {{ m.body }}
-{% endfor %}---
+{% if m.has_photo %}{% translate "(A photo came with this message. You can see it on the private page.)" %}
+{% endif %}{% endfor %}---
 {% if any_risky %}
 {% translate "Be careful: a message mentions money, payment, gift cards or a code. That is how lost-pet scams usually start." %}
+{% endif %}{% if any_leaving_site %}
+{% translate "Be careful: a message gives a phone number or asks you to move to another app, and its sender has not confirmed their email address. Ask for a photo taken today before you call or write there." %}
 {% endif %}
 {% translate "Read and reply on the private page (the link replaces the one in earlier emails):" %}
 {{ thread_url }}

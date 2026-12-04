@@ -131,8 +131,9 @@ in a real mailbox. With `JOBS_RUN_INLINE=1` no reminders are queued at all.
 
 Open questions for the owner:
 
-- Reminders go only to confirmed addresses (the documented rule that nothing
-  but the "report published" email goes to an unconfirmed address). An owner
+- Reminders go only to confirmed addresses (the documented rule that an
+  unconfirmed address gets the "report published" email and, since
+  4 December 2026, one notice of a first message, nothing else). An owner
   who manages the report only through the browser cookie gets none. Sending
   them unconfirmed instead is a one-line change in `reports/tasks.py`.
 - The plan's vet and shelter steps link to `/hitno/` while `PLACES_VISIBLE`

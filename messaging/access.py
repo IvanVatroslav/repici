@@ -11,6 +11,9 @@ In order of preference:
 
 A token or cookie entry belongs to one participant of one conversation, so it
 never opens another conversation.
+
+The cookie of the browser that started a conversation (messaging/starters.py)
+is not on this list on purpose: it opens nothing.
 """
 
 from django.conf import settings
@@ -66,3 +69,17 @@ def resolve_viewer(
             if participant.role == Role.POSTER:
                 return participant, False
     return None, False
+
+
+def may_see_photos(request, conversation: Conversation) -> bool:
+    """Whether this request may be served a photo of the conversation.
+
+    The two participants, by the same rights as the conversation page (a
+    photo is requested by the page, so by cookie, never with a token), and
+    signed-in staff who may read messages in the admin.
+    """
+    viewer, _via_token = resolve_viewer(request, conversation, None)
+    if viewer is not None:
+        return True
+    user = request.user
+    return user.is_active and user.is_staff and user.has_perm("messaging.view_message")

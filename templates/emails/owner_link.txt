@@ -1,4 +1,4 @@
-{% load i18n %}{% autoescape off %}{% if reason == "created" %}{% translate "Press the private link below once. Only then can we email you when someone writes to you about your report." %}
+{% load i18n %}{% autoescape off %}{% if reason == "created" %}{% translate "Open the private link below once. From then on we email you whenever someone writes to you about your report. Until you do, you get only one short email, when the first message arrives." %}
 
 {% endif %}{% translate "Hello," %}
 

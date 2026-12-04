@@ -1,0 +1,16 @@
+{% load i18n %}{% autoescape off %}{% translate "Hello," %}
+
+{% blocktranslate %}someone has written to you about your report "{{ report_label }}".{% endblocktranslate %}
+
+{% translate "Open this private link to read the message and answer it:" %}
+{{ thread_url }}
+
+{% translate "Opening the link also confirms your email address, and from then on we email you about every new message. Until you open it, this is the only email about messages you get, however many people write." %}
+
+{% translate "Do not share the link: whoever has it can read and write in the conversation." %}
+
+{% include "emails/_safety.txt" %}
+{% translate "Do not reply to this email; replies are written on the site." %}
+
+{{ site_name }}
+{% endautoescape %}

@@ -29,6 +29,14 @@ Feature: Moderation
     Then he sees "Traži novac unaprijed."
     And he sees "Vidio sam mačku."
 
+  Scenario: A moderator sees the photos of a reported conversation
+    Given Marko has written "Je li ovo tvoja mačka?" with the photo "ginger-nadjena.jpg" to the poster and reported the conversation because "Provjera fotografije."
+    When the moderator signs in to the administration
+    And he opens the conversations that were reported
+    And he opens Marko's conversation
+    Then he sees "Je li ovo tvoja mačka?"
+    And he sees a ginger photo among the messages
+
   Scenario: A moderator blocks a sender, who can then no longer write
     Given Ana has posted a lost cat report named "Crnka"
     And Marko has written "Pošalji mi kod iz SMS-a." to the poster

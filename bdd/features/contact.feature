@@ -3,9 +3,10 @@ Feature: Contact through the site
   Neither side ever sees the other's email address; the poster's phone number
   and secret mark stay private too. Each side gets a private link to the
   conversation by email, and emails about new messages go only to addresses
-  that have been confirmed.
+  that have been confirmed. The one exception: a poster who has not confirmed
+  her address is told once, without any of the message, that someone wrote.
 
-  Ana posted the report. Marko and Ivo write to her.
+  Ana posted the report. Marko, Ivo and Luka write to her.
 
   Background:
     Given Ana has posted a lost cat report named "Mrkva" with the secret mark "crni madež na lijevom uhu"
@@ -22,14 +23,37 @@ Feature: Contact through the site
     Then Ana receives an email "Nova poruka o oglasu" containing "Bio je kod tržnice oko šest."
     And Ana has received exactly 1 email "Nova poruka o oglasu"
 
-  Scenario: The poster cannot miss that she must open the link to hear about messages
-    # The rule itself is above: emails about messages go only to a confirmed
-    # address. These are the three places that tell the poster so.
-    Then Ana is told "Oglas je objavljen. Još jedan važan korak: otvori e-mail koji smo ti upravo poslali i pritisni poveznicu u njemu. Tek tada ti možemo javiti kad ti netko napiše poruku. Ne vidiš ga? Pogledaj u neželjenu poštu."
+  Scenario: A poster who has not confirmed her address is told once that someone wrote
+    When Marko writes "Mislim da sam vidio Mrkvu kod tržnice." to the poster
+    Then Ana receives an email "Netko ti je pisao o oglasu"
+    And that email does not contain "Mislim da sam vidio Mrkvu kod tržnice."
+    And that email names neither Marko nor his address
+    # Two more people write. Luka's link is queued after anything Ivo's
+    # message could have caused, so once it is here a second notice would be too.
+    When Ivo writes "I ja sam je vidio, kod škole." to the poster
+    And Luka writes "Mislim da je kod mene u dvorištu." to the poster
+    Then Luka receives an email "Tvoj razgovor o oglasu"
+    And Ana has received exactly 1 email "Netko ti je pisao o oglasu"
+    And Ana has received no email "Nova poruka o oglasu"
+
+  Scenario: The link in that one notice opens the conversation and confirms the poster's address
+    When Marko writes "Mislim da sam vidio Mrkvu kod tržnice." to the poster
+    And Ana uses a different browser
+    And Ana opens the conversation link from the email "Netko ti je pisao o oglasu"
+    Then Ana sees the message "Mislim da sam vidio Mrkvu kod tržnice." from "Marko"
+    When Marko opens the conversation link from his email
+    And Marko replies "Bio je kod tržnice oko šest."
+    Then Ana receives an email "Nova poruka o oglasu" containing "Bio je kod tržnice oko šest."
+    And Ana has received exactly 1 email "Netko ti je pisao o oglasu"
+
+  Scenario: The poster cannot miss that she must open the link to hear about every message
+    # The rule itself is above: but for one short notice, emails about messages
+    # go only to a confirmed address. These are the three places that say so.
+    Then Ana is told "Oglas je objavljen. Još jedan važan korak: otvori e-mail koji smo ti upravo poslali i otvori poveznicu u njemu. Otad ti javljamo e-poštom svaki put kad ti netko napiše poruku. Dok to ne učiniš, dobit ćeš samo jedan kratki e-mail, kad stigne prva poruka. Ne vidiš ga? Pogledaj u neželjenu poštu."
     And Ana receives an email "Tvoj oglas je objavljen: pritisni poveznicu u e-mailu da ti javimo poruke"
-    And the email "Tvoj oglas je objavljen" to Ana begins with "Jednom pritisni privatnu poveznicu ispod. Tek tada ti možemo javiti e-poštom kad ti netko napiše poruku o oglasu."
+    And the email "Tvoj oglas je objavljen" to Ana begins with "Jednom otvori privatnu poveznicu ispod. Otad ti javljamo e-poštom svaki put kad ti netko napiše poruku o oglasu. Dok to ne učiniš, dobit ćeš samo jedan kratki e-mail, kad stigne prva poruka."
     When Ana opens the manage page of her report
-    Then Ana sees "Važno: otvori e-mail koji smo ti poslali kad si objavio/la oglas i pritisni poveznicu u njemu."
+    Then Ana sees "Važno: otvori e-mail koji smo ti poslali kad si objavio/la oglas i otvori poveznicu u njemu. Dok to ne učiniš, javit ćemo ti e-poštom samo jednom, kad stigne prva poruka"
     When Ana opens the private link from the email "Tvoj oglas je objavljen"
     Then Ana does not see "Važno: otvori e-mail"
 
@@ -199,6 +223,87 @@ Feature: Contact through the site
     When Ana opens the conversation from her manage page
     Then Ana sees the message "Druga poruka, s obrasca." from "Marko"
     And Ana sees "Poslano obrascem na stranici oglasa s istom adresom e-pošte"
+
+  Scenario: A second message from the same browser, before the link is opened, is passed on too
+    Given Ana has confirmed her email address
+    When Marko writes "Prva poruka." to the poster
+    And Marko writes "Druga poruka, prije nego što sam otvorio e-poštu." to the poster
+    Then Marko is told "Ako je ovo tvoja prva poruka o ovom oglasu ili opet pišeš iz preglednika iz kojeg si poslao/la prvu, poruku smo proslijedili."
+    And Ana's manage page lists 1 conversation
+    When Ana opens the conversation from her manage page
+    Then Ana sees the message "Druga poruka, prije nego što sam otvorio e-poštu." from "Marko"
+    # No "new link" email came: the reply's email is queued after it would have been.
+    When Marko opens the conversation link from his email
+    And Ana replies "Hvala, obje su stigle."
+    Then Marko receives an email "Nova poruka o oglasu" containing "Hvala, obje su stigle."
+    And Marko has received no email "Nova poveznica na tvoj razgovor"
+
+  Scenario: The browser that started a conversation cannot read it without the emailed link
+    # Typing an address proves nothing about whose it is, so that browser may
+    # add messages through the form and nothing more.
+    When Marko writes "Vidio sam mačku." to the poster
+    And Ana opens the conversation from her manage page
+    And Ana replies "Gdje točno? Dolazim odmah."
+    And Marko opens Marko's conversation without a link
+    Then he is told "Ne možemo otvoriti ovaj razgovor"
+    And he does not see "Gdje točno? Dolazim odmah."
+    And he does not see "Vidio sam mačku."
+
+  Scenario: A message from an unconfirmed address that leads off the site is labelled and carries a warning
+    # The message a reviewer sent on 4 December 2026, which arrived with no warning.
+    Given Ana has confirmed her email address
+    When Marko writes "Imam tvog mačka! Javi mi se odmah na WhatsApp 095 000 0000. U Splitu sam, treba pokriti benzin pedeset pa ga dovezem." to the poster
+    And Ana opens the conversation from her manage page
+    Then Ana sees the message "Imam tvog mačka! Javi mi se odmah na WhatsApp 095 000 0000." from "Marko"
+    And that message is labelled "nepotvrđena adresa"
+    And Ana sees the warning "Oprezno s ovom porukom." with "U poruci je broj telefona, a ta osoba nije potvrdila svoju adresu e-pošte."
+    And Ana sees the warning "Oprezno s ovom porukom." with "Poziva te u drugu aplikaciju (WhatsApp, Viber, Telegram, Signal ili Messenger)"
+    And Ana's manage page marks the conversation "nepotvrđena adresa"
+    And Ana's manage page marks the conversation "Oprezno"
+    And Ana receives an email "Nova poruka o oglasu" containing "Oprezno: u poruci je broj telefona ili poziv u drugu aplikaciju, a pošiljatelj nije potvrdio svoju adresu e-pošte."
+
+  Scenario: Messages from a sender who confirmed his address carry no label and no such warning
+    Given Ana has confirmed her email address
+    When Marko writes "Vidio sam mačku kod škole." to the poster
+    And Marko opens the conversation link from his email
+    And Marko replies "Nazovi me na 091 234 5678 ili piši na Viber."
+    And Ana opens the conversation from her manage page
+    Then Ana sees the message "Nazovi me na 091 234 5678 ili piši na Viber." from "Marko"
+    And Ana does not see "nepotvrđena adresa"
+    And Ana does not see "Oprezno s ovom porukom."
+    And Ana's manage page does not mark the conversation "Oprezno"
+
+  Scenario Outline: The name "<name>" is refused, because it poses as an office
+    When Marko tries to write "Imam tvog mačka, javi se." to the poster under the name "<name>"
+    Then his message is refused with "Upiši svoje ime. Ime koje zvuči kao veterinar, sklonište, policija, udruga ili ljudi koji vode ovu stranicu ne prihvaćamo"
+    And Ana's manage page lists no conversations
+
+    Examples:
+      | name                 |
+      | Veterinarska stanica |
+      | Policija             |
+      | Sklonište Dumovec    |
+      | moderator            |
+      | Repići               |
+
+  Scenario: A photo sent with a message is seen by both sides, and is not sent by email
+    Given Ana has confirmed her email address
+    When Marko writes "Je li ovo Mrkva?" to the poster with the photo "ginger-u-dvoristu.jpg"
+    Then Ana receives an email "Nova poruka o oglasu" containing "(Uz ovu je poruku poslana fotografija. Vidiš je na privatnoj stranici.)"
+    When Marko opens the conversation link from his email
+    Then Marko sees a ginger photo with the message "Je li ovo Mrkva?"
+    When Ana opens the conversation from her manage page
+    Then Ana sees a ginger photo with the message "Je li ovo Mrkva?"
+    # An iPhone photo (HEIC) in a reply, from the other side.
+    When Ana replies "Je! Evo je od jutros." with the photo "black-od-jutros.heic"
+    Then Ana sees a black photo with the message "Je! Evo je od jutros."
+    And Marko receives an email "Nova poruka o oglasu" containing "(Uz ovu je poruku poslana fotografija. Vidiš je na privatnoj stranici.)"
+    And no email carries an attachment or a link to a message's photo
+
+  Scenario: A file that is not a photo is refused in a message
+    When Marko tries to write "Evo slike." to the poster with the photo "not-a-photo.jpg"
+    Then his message is refused with "not-a-photo.jpg nije fotografija koju možemo pročitati. Koristi JPEG, PNG, WebP ili HEIC."
+    And Ana's manage page lists no conversations
 
   Scenario: Knowing a finder's address is not enough to write in his name
     When Marko writes "Vidio sam Mrkvu kod tržnice." to the poster

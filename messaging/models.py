@@ -57,6 +57,18 @@ def email_hash(address: str) -> str:
     return hashlib.sha256(normalise_email(address).encode()).hexdigest()
 
 
+def message_photo_path(conversation_public_id: str) -> str:
+    """Where a message's photo is stored. Never shown to anyone.
+
+    Message photos are private, but they live in the same storage as the
+    public report photos, which may be a bucket anyone can read by name. So
+    the name is a 256-bit secret under its own ``private/`` folder, pages
+    never contain it, and the photo is served only by the view that checks
+    the conversation's rights (messaging/views.py, ``message_photo``).
+    """
+    return f"private/messages/{conversation_public_id}/{secrets.token_hex(32)}.jpg"
+
+
 class Role(models.TextChoices):
     POSTER = "poster", _("Poster")
     SENDER = "sender", _("Sender")
@@ -233,6 +245,11 @@ class Message(models.Model):
     # Sent from the report page's contact form (as opposed to the private
     # conversation page). Anyone who knows the sender's address can do that.
     via_contact_form = models.BooleanField(default=False)
+    # One optional photo, processed like a report photo (re-encoded, no
+    # metadata). Its file is deleted with the row (messaging/signals.py).
+    photo = models.FileField(max_length=200, blank=True)
+    photo_width = models.PositiveIntegerField(null=True, blank=True)
+    photo_height = models.PositiveIntegerField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -241,6 +258,23 @@ class Message(models.Model):
 
     def __str__(self):
         return f"Message {self.pk} in {self.conversation_id}"
+
+
+class FirstMessageNotice(models.Model):
+    """The one email an unconfirmed poster gets about messages, per report.
+
+    A poster who never opened their emailed link is told once that someone
+    wrote (messaging/tasks.py). The row is what makes it once: it is created
+    in the transaction that sends the email, and the report can have one.
+    """
+
+    report = models.OneToOneField(
+        Report, on_delete=models.CASCADE, related_name="+", primary_key=True
+    )
+    sent_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"First-message notice for report {self.report_id}"
 
 
 class BlockedEmail(models.Model):

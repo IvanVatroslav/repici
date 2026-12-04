@@ -514,6 +514,10 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .msg-body { margin: .3rem 0; overflow-wrap: anywhere; }
 .msg-risk { background: var(--danger-soft); color: var(--ink); border-radius: var(--r-sm); padding: .5rem .85rem; margin: .25rem 0 .5rem; }
 .msg-risk p { margin: .25rem 0; }
+/* "Unconfirmed address" on a message or a conversation card: a caution, so the soft red of warnings. */
+.badge-unverified { background: var(--danger-soft); font-weight: 700; }
+.msg-photo { display: block; margin: .4rem 0; }
+.msg-photo img { display: block; max-width: 100%; height: auto; border-radius: var(--r-sm); }
 .conversations { list-style: none; padding: 0; display: grid; gap: .65rem; max-width: 40rem; }
 .conversations li { border: 1px solid var(--line); border-radius: var(--r); padding: .75rem 1.15rem; }
 .conversations .button + .help { display: block; margin-top: .4rem; }

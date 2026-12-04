@@ -1,0 +1,1 @@
+{% load i18n %}{% translate "Someone wrote to you about your report" %} · {{ site_name }}

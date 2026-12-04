@@ -1,8 +1,10 @@
 """Steps for the moderators' administration (Django admin, at desktop size)."""
 
+from urllib.parse import urljoin
+
 from behave import given, then, when
 from playwright.sync_api import expect
-from support import admin, ui, web
+from support import admin, photos, ui, web
 from support.scenario import page, person, report, visitor
 
 
@@ -40,11 +42,15 @@ def step_ana_manage_says(context, text):
     expect(p.locator("main")).to_contain_text(text)
 
 
-def _write(context, who, message, label=None):
+def _write(context, who, message, label=None, photo=None):
     someone = person(context, who)
     p = someone.page
     p.goto(report(context, label).url)
     p.get_by_label("Tvoja poruka").fill(message)
+    if photo:
+        p.get_by_label("Fotografija (nije obavezno)").set_input_files(
+            str(photos.make(photo, context.photo_dir))
+        )
     p.get_by_label("Tvoja e-mail adresa").fill(someone.email)
     p.get_by_label("Tvoje ime").fill(someone.first_name)
     p.get_by_label("Slažem se da se moja poruka i adresa e-pošte spremaju").check()
@@ -54,8 +60,8 @@ def _write(context, who, message, label=None):
 
 @given('{who:Person} has written "{message:Q}" to the poster')
 @given('{who:Person} has written "{message:Q}" to the poster of "{label:Q}"')
-def step_has_written(context, who, message, label=None):
-    p = _write(context, who, message, label)
+def step_has_written(context, who, message, label=None, photo=None):
+    p = _write(context, who, message, label, photo)
     expect(p.get_by_role("heading", level=1)).to_have_text("Provjeri e-poštu")
     someone = person(context, who)
     email = context.mailbox.wait_for(someone.email, subject="Tvoj razgovor o oglasu")[-1]
@@ -74,8 +80,12 @@ def step_write_to(context, who, message, label):
     '{who:Person} has written "{message:Q}" to the poster and reported the conversation '
     'because "{reason:Q}"'
 )
-def step_written_and_flagged(context, who, message, reason):
-    step_has_written(context, who, message)
+@given(
+    '{who:Person} has written "{message:Q}" with the photo "{photo:Q}" to the poster and '
+    'reported the conversation because "{reason:Q}"'
+)
+def step_written_and_flagged(context, who, message, reason, photo=None):
+    step_has_written(context, who, message, photo=photo)
     someone = person(context, who)
     email = context.mailbox.to(someone.email)[-1]
     p = someone.page
@@ -117,6 +127,19 @@ def step_only_marko(context, who):
 def step_open_marko_admin(context, who):
     p = page(context, who)
     ui.click_and_wait(p, p.get_by_role("link", name=context.conversations["Marko"]))
+
+
+@then("{who:Person} sees a {colour:w} photo among the messages")
+def step_admin_sees_photo(context, who, colour):
+    p = page(context, who)
+    image = p.locator('img[src*="/razgovor/"]')
+    expect(image).to_have_count(1)
+    response = p.request.get(urljoin(p.url, image.get_attribute("src")))
+    assert response.status == 200, f"The moderator's photo link answered {response.status}"
+    average = photos.average_colour(response.body())
+    assert photos.close_to(average, photos.COLOURS[colour]), (
+        f"The photo should look {colour}; its average colour is {average}"
+    )
 
 
 @when("{who:Person} blocks the sender of Marko's conversation")

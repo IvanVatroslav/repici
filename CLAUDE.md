@@ -155,7 +155,8 @@ emails carry `List-Unsubscribe`; share images are cached per process.
 
 Fixed on 2 December 2026, not yet reviewed by the owner: the contact form no
 longer adds a message to an existing conversation from a browser that has
-not opened it. It emails the address a fresh link instead, which is also how
+neither opened nor (since 4 December 2026) started it. It emails the address
+a fresh link instead, which is also how
 a finder who lost the first email and the cookie gets back in
 (`docs/ARCHITECTURE.md`, "Starting").
 
@@ -243,6 +244,22 @@ count need `NUM_PROXIES` to be right. `make test` (193), `make lint`,
 `make bdd-tour` passed on native Windows that day. Seen only in the BDD
 suite and one phone-size screenshot of the form; the admin list has not
 been looked at on a screen. Owner items are in `docs/NEEDS_OWNER.md`.
+Added on 4 December 2026 (four owner decisions after a user review), not
+yet reviewed: an unconfirmed poster gets one email, without any of the
+message, when the first message about a report arrives
+(`FirstMessageNotice`); the browser that started a conversation can add
+messages through the contact form but cannot read it
+(`messaging/starters.py`); one optional photo per message, private, served
+only by `/razgovor/<id>/slika/<message>/` after a rights check, stored under
+a secret name in the same storage as public photos; messages from an
+unconfirmed sender are labelled "nepotvrđena adresa" and get a warning when
+they give a phone number or name a chat app, and names that pose as an
+office are refused (`messaging/risk.py`). That day `make test` (189),
+`make lint`, `make check`, `make bdd` (234 passed, 4 tour scenarios skipped)
+and `make bdd-tour` (4) passed on native Windows. Seen only by the suite's
+headless browser and mail catcher: never on a screen or a phone, never with
+S3 storage, and no test shows a photo's file is gone from storage after its
+conversation is deleted. Owner items are in `docs/NEEDS_OWNER.md`.
 
 What comes next is in `docs/NEXT.md`.
 

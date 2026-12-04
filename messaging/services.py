@@ -6,16 +6,21 @@ The verification rule (see docs/ARCHITECTURE.md):
   (PosterContact.email_confirmed_at). A sender's address is verified when
   their emailed conversation link is opened (Participant.email_verified_at).
 * Starting a conversation sends the sender exactly one email, with the link to
-  the conversation. The only other email an unverified address can get is a
+  the conversation. The only other email an unverified sender can get is a
   fresh copy of that link, when the contact form is used again with the
-  address from a browser that has not opened the conversation; those count
-  against the same daily limit as starting conversations.
+  address from a browser that neither opened nor started the conversation;
+  those count against the same daily limit as starting conversations.
 * The contact form adds a message to an existing conversation only from a
-  browser that has opened that conversation's private link. From any other
-  browser the message is dropped and the address is sent a fresh link, so
-  knowing someone's address is not enough to write in their name.
+  browser that has opened that conversation's private link, or from the
+  browser that started it (messaging/starters.py). From any other browser
+  the message is dropped and the address is sent a fresh link, so knowing
+  someone's address is not enough to write in their name.
 * New-message notifications go only to verified addresses, at most one per
   conversation and recipient per MESSAGE_NOTIFY_INTERVAL_SECONDS.
+* The one exception (the owner's decision of 4 December 2026): a poster who
+  has not confirmed their address is told once per report, ever, that someone
+  wrote, with a link to the conversation and nothing of the message
+  (``FirstMessageNotice``, messaging.send_first_message_notice).
 """
 
 import logging
@@ -28,20 +33,24 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.utils import timezone
 
+from adapters.storage import delete_quietly, save_bytes
 from contacts.models import PosterContact
 from core import ratelimit
 from jobs.queue import enqueue
+from reports.images import ProcessedPhoto
 from reports.models import Report, Status
 
-from . import safety
+from . import risk, safety
 from .models import (
     BlockedEmail,
     ClosedBy,
     Conversation,
+    FirstMessageNotice,
     Message,
     Participant,
     Role,
     email_hash,
+    message_photo_path,
 )
 
 logger = logging.getLogger(__name__)
@@ -91,9 +100,18 @@ def _other(conversation: Conversation, role: str) -> Participant:
 
 
 def add_message(
-    conversation: Conversation, author: Participant, body: str, *, via_contact_form: bool = False
+    conversation: Conversation,
+    author: Participant,
+    body: str,
+    *,
+    via_contact_form: bool = False,
+    photo: ProcessedPhoto | None = None,
 ) -> Message:
-    """Store a message after checking every rule. Does not notify."""
+    """Store a message, with its photo if it has one, after checking every rule.
+
+    Does not notify. The photo's GPS, which the upload pipeline reads for
+    report pins, is not kept anywhere.
+    """
     body = body.strip()
     if not conversation.is_open:
         raise Closed
@@ -107,14 +125,24 @@ def add_message(
     ):
         raise RateLimited
     categories = safety.risk_categories(body)
-    message = Message.objects.create(
-        conversation=conversation,
-        author_role=author.role,
-        body=body,
-        risk_categories=categories,
-        is_risky=bool(categories),
-        via_contact_form=via_contact_form,
+    photo_name = (
+        save_bytes(message_photo_path(conversation.public_id), photo.image_bytes) if photo else ""
     )
+    try:
+        message = Message.objects.create(
+            conversation=conversation,
+            author_role=author.role,
+            body=body,
+            risk_categories=categories,
+            is_risky=bool(categories),
+            via_contact_form=via_contact_form,
+            photo=photo_name,
+            photo_width=photo.width if photo else None,
+            photo_height=photo.height if photo else None,
+        )
+    except Exception:
+        delete_quietly(photo_name)  # no row will ever point at the file
+        raise
     ratelimit.record(scope, ident, settings.MESSAGE_RATE_WINDOW)
     conversation.last_message_at = message.created_at
     fields = ["last_message_at"]
@@ -132,7 +160,11 @@ def schedule_notification(recipient: Participant) -> None:
     is simply included in it. Otherwise the email is due now, or when the
     interval since the last one has passed.
     """
-    if not recipient.is_verified or not recipient.address:
+    if not recipient.address:
+        return
+    if not recipient.is_verified:
+        if recipient.role == Role.POSTER:
+            _queue_first_message_notice(recipient)
         return
     now = timezone.now()
     interval = timedelta(seconds=settings.MESSAGE_NOTIFY_INTERVAL_SECONDS)
@@ -147,18 +179,45 @@ def schedule_notification(recipient: Participant) -> None:
         enqueue("messaging.notify", participant_id=recipient.pk, delay_seconds=delay)
 
 
-def post_reply(conversation: Conversation, author: Participant, body: str) -> Message:
+def _queue_first_message_notice(poster: Participant) -> None:
+    """Tell an unconfirmed poster, once per report, that someone wrote.
+
+    Queued only while the report has had no such notice; the job checks
+    again under a lock and records the notice as it sends (messaging/tasks.py).
+    """
+    report_id = poster.conversation.report_id
+    if report_id is None or FirstMessageNotice.objects.filter(report_id=report_id).exists():
+        return
+    enqueue("messaging.send_first_message_notice", participant_id=poster.pk)
+
+
+def post_reply(
+    conversation: Conversation,
+    author: Participant,
+    body: str,
+    photo: ProcessedPhoto | None = None,
+) -> Message:
     with transaction.atomic():
         Conversation.objects.select_for_update().filter(pk=conversation.pk).first()
-        message = add_message(conversation, author, body)
+        message = add_message(conversation, author, body, photo=photo)
     schedule_notification(_other(conversation, author.role))
     return message
 
 
 @dataclass
 class StartResult:
+    """What the contact form did. ``conversation`` is None when nothing was stored.
+
+    ``opened_here``: the browser holds the conversation's private page, so it
+    may be taken there. ``sender_id``: the sender participant's public id when
+    this browser started the conversation or continued it, for the starter
+    cookie (messaging/starters.py); else None.
+    """
+
     conversation: Conversation | None
     created: bool
+    opened_here: bool = False
+    sender_id: str | None = None
 
 
 def _check_start_allowance(ip: str, key: str) -> None:
@@ -196,14 +255,18 @@ def start_or_continue(
     ip: str,
     language: str,
     remembered: frozenset[str] = frozenset(),
+    started: frozenset[str] = frozenset(),
+    photo: ProcessedPhoto | None = None,
 ) -> StartResult:
     """Handle the report page's contact form.
 
     One conversation per report and sender address. Writing again with the
-    same address adds the message to the existing conversation only when the
-    browser is known to belong to that sender (``remembered`` holds the
-    participant ids from its conversation cookie). Otherwise the message is
-    not stored and the address is sent a fresh link to the conversation.
+    same address adds the message to the existing conversation only from a
+    browser known to that conversation: one that opened its private link
+    (``remembered``, the participant ids from the conversation cookie) or
+    the one that started it (``started``, from the starter cookie).
+    Otherwise the message is not stored and the address is sent a fresh
+    link to the conversation.
     """
     if not accepts_messages(report):
         raise NotAccepting
@@ -251,12 +314,13 @@ def start_or_continue(
                 )
                 _record_start(ip, key)
         sender = conversation.participants.get(role=Role.SENDER)
-        known = created or sender.public_id in remembered
+        opened_here = sender.public_id in remembered
+        known = created or opened_here or sender.public_id in started
         if known:
             if first_name.strip() and not sender.first_name:
                 sender.first_name = first_name.strip()
                 sender.save(update_fields=["first_name"])
-            add_message(conversation, sender, body, via_contact_form=True)
+            add_message(conversation, sender, body, via_contact_form=True, photo=photo)
         else:
             # Same address, unknown browser: this may be the sender on another
             # device, or someone else who knows the address. Store nothing.
@@ -271,7 +335,7 @@ def start_or_continue(
         # The first email a sender gets: the link to the thread.
         enqueue("messaging.send_sender_link", participant_id=sender.pk)
     schedule_notification(_other(conversation, Role.SENDER))
-    return StartResult(conversation, created)
+    return StartResult(conversation, created, opened_here, sender.public_id)
 
 
 def close(conversation: Conversation, by: str) -> None:
@@ -300,6 +364,15 @@ class ConversationSummary:
     last_excerpt: str
     last_from_me: bool
     has_risky: bool
+    sender_unverified: bool
+
+
+def _leads_off_site(conversation: Conversation, sender: Participant | None) -> bool:
+    """Whether an unconfirmed sender gave a phone number or named a chat app."""
+    if sender is None or sender.is_verified:
+        return False
+    bodies = conversation.messages.filter(author_role=Role.SENDER).values_list("body", flat=True)
+    return any(risk.leaving_site_signs(body) for body in bodies)
 
 
 def owner_summaries(report: Report, other_label_default: str) -> list[ConversationSummary]:
@@ -329,7 +402,8 @@ def owner_summaries(report: Report, other_label_default: str) -> list[Conversati
                 if last
                 else "",
                 last_from_me=bool(last and last.author_role == Role.POSTER),
-                has_risky=conv.has_risky,
+                has_risky=conv.has_risky or _leads_off_site(conv, sender),
+                sender_unverified=bool(sender and not sender.is_verified),
             )
         )
     return out

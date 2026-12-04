@@ -12,8 +12,8 @@ from adapters.email import send_templated
 from core.links import absolute
 from jobs.queue import enqueue, periodic, task
 
-from . import services
-from .models import BlockedEmail, Participant, Role
+from . import risk, services
+from .models import BlockedEmail, FirstMessageNotice, Participant, Role
 
 # A delayed job may start a moment before its due time.
 DUE_TOLERANCE = timedelta(seconds=5)
@@ -54,6 +54,15 @@ def _ask_secret_mark(participant: Participant) -> bool:
     )
 
 
+def _unconfirmed_author_leads_off_site(recipient: Participant, new_messages: list) -> bool:
+    """Whether the email should carry the "phone number or chat app from an
+    unconfirmed address" warning, as the conversation page does."""
+    author = recipient.conversation.participants.exclude(pk=recipient.pk).first()
+    if author is None or author.is_verified:
+        return False
+    return any(risk.leaving_site_signs(m.body) for m in new_messages)
+
+
 @task("messaging.send_sender_link")
 def send_sender_link(participant_id: int) -> None:
     """The one email a sender gets before they open it: their conversation link.
@@ -83,6 +92,49 @@ def send_sender_link(participant_id: int) -> None:
                     "thread_url": _thread_url(participant, token),
                     "report_label": _report_label(participant),
                     "first_message": first.body if first else "",
+                    "first_has_photo": bool(first and first.photo),
+                },
+            )
+
+
+@task("messaging.send_first_message_notice")
+def send_first_message_notice(participant_id: int) -> None:
+    """The one email an unconfirmed poster gets about messages: someone wrote.
+
+    Once per report, ever (``FirstMessageNotice``), whoever wrote and however
+    many conversations follow. It carries the link to the conversation, which
+    also confirms the address, and nothing of the message or its sender: the
+    address may be mistyped and belong to somebody else. The notice row and
+    the new token are stored in the transaction that sends the email, so a
+    failed send leaves nothing behind and the job's retry sends it.
+    """
+    with transaction.atomic():
+        participant = (
+            Participant.objects.select_for_update(of=("self",))
+            .select_related("conversation__report", "contact")
+            .filter(pk=participant_id, role=Role.POSTER)
+            .first()
+        )
+        if participant is None:
+            return  # conversation deleted in the meantime
+        report = participant.conversation.report
+        address = participant.address
+        if report is None or not address or participant.is_verified:
+            return  # report or contact gone, or confirmed since: usual emails apply
+        if BlockedEmail.is_blocked(address):
+            return
+        _notice, is_first = FirstMessageNotice.objects.get_or_create(report=report)
+        if not is_first:
+            return
+        token = participant.rotate_token()
+        with translation.override(report.language or settings.LANGUAGE_CODE):
+            send_templated(
+                address,
+                "emails/first_message_notice_subject.txt",
+                "emails/first_message_notice.txt",
+                {
+                    "thread_url": _thread_url(participant, token),
+                    "report_label": _report_label(participant),
                 },
             )
 
@@ -155,10 +207,13 @@ def notify(participant_id: int) -> None:
                                 "author": _author_label(participant, m.author_role),
                                 "created_at": m.created_at,
                                 "body": m.body,
+                                # The photo itself is never sent by email.
+                                "has_photo": bool(m.photo),
                             }
                             for m in new
                         ],
                         "any_risky": any(m.is_risky for m in new),
+                        "any_leaving_site": _unconfirmed_author_leads_off_site(participant, new),
                     },
                 )
             participant.last_notified_at = now
