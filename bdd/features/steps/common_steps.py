@@ -5,7 +5,7 @@ import re
 
 from behave import given, then, when
 from playwright.sync_api import expect
-from support import ui, web
+from support import marker, ui, web
 from support.scenario import page, person, remember_report, report, split_list, visitor
 
 # --- Starting points -------------------------------------------------------------
@@ -157,6 +157,7 @@ def step_told(context, who, text):
 @then('{who:Person} does not see "{text:Q}"')
 def step_not_see(context, who, text):
     p = page(context, who)
+    ui.wait_for_page_without_error(p)
     body = ui.visible_text(p)
     assert text not in body, f"{person(context, who).name} should not see {text!r} on {p.url}"
 
@@ -306,6 +307,7 @@ def step_exactly(context, who, n):
 @then('{who:Person} has received no email "{subject:Q}"')
 def step_no_email(context, who, subject):
     someone = person(context, who)
+    marker.wait_for_worker(context)
     emails = [m for m in context.mailbox.to(someone.email) if subject in m.subject]
     assert not emails, f"{someone.name} should not have received {subject!r}, got {len(emails)}"
 

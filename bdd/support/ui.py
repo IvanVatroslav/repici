@@ -338,6 +338,26 @@ def visible_text(page: Page) -> str:
     return page.locator("body").inner_text()
 
 
+# The HTTP status of the document the page shows (Navigation Timing).
+DOCUMENT_STATUS = "performance.getEntriesByType('navigation')[0]?.responseStatus ?? 0"
+
+
+def wait_for_page_without_error(page: Page) -> None:
+    """Wait until the page has finished loading, and make sure it is a page
+    the site meant to show: not an empty tab, not a browser error page and
+    not a server error. A check that something is absent proves nothing on
+    a page that never loaded. A 4xx page passes: "no access", "too many" and
+    a refused form are pages the scenarios check for what they leave out."""
+    page.wait_for_load_state("load")
+    if not page.url.startswith(("http://", "https://")):
+        raise AssertionError(f"The browser shows no page from the site, only {page.url}")
+    status = page.evaluate(DOCUMENT_STATUS)
+    if status >= 500:
+        raise AssertionError(
+            f"{page.url} is an error page (HTTP {status}): {visible_text(page)[:400]}"
+        )
+
+
 def save_edit(page: Page) -> None:
     """Press the save button on the owner's edit page and wait for the confirmation."""
     click_and_wait(page, page.get_by_role("button", name="Spremi promjene"))
