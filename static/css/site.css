@@ -415,6 +415,14 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .map-picker { height: 20rem; }
 .map-small { height: 15rem; }
 .map-large { height: 70vh; min-height: 22rem; }
+/* Quiet grey streets, so the coloured places and circles stand out. */
+.map .leaflet-tile-pane { filter: grayscale(.9) contrast(.85) brightness(1.06); }
+.map-legend { list-style: none; margin: .75rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; font-size: .875rem; }
+.map-legend li { display: inline-flex; align-items: center; gap: .4rem; }
+.legend-swatch { width: .9rem; height: .9rem; border-radius: 50%; border: 2px solid #fff; outline: 1px solid var(--line); }
+.legend-lost { background: var(--lost); }
+.legend-found { background: var(--found); }
+.legend-spotted { background: var(--spotted); }
 
 /* Notices ---------------------------------------------------------------- */
 

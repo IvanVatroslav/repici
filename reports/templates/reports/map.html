@@ -7,6 +7,12 @@
 {% include "reports/_filters.html" %}
 <p class="help">{% translate "Places on the map are approximate (about 150 m)." %}</p>
 <div class="map map-large" id="reports-map" data-geojson="{% url 'reports:geojson' %}{% if query %}?{{ query }}{% endif %}" role="region" aria-label="{% translate 'Map of reports' %}"></div>
+{# The same colours as the places (js/reports-map.js) and the type chips on cards. #}
+<ul class="map-legend" aria-label="{% translate 'What the colours mean' %}">
+  <li><span class="legend-swatch legend-lost" aria-hidden="true"></span>{% translate "Lost" context "filter" %}</li>
+  <li><span class="legend-swatch legend-found" aria-hidden="true"></span>{% translate "Found" context "filter" %}</li>
+  <li><span class="legend-swatch legend-spotted" aria-hidden="true"></span>{% translate "Spotted" context "filter" %}</li>
+</ul>
 <p class="empty" id="map-empty" hidden>{% translate "No reports match these filters." %}</p>
 <noscript><p>{% translate "The map needs JavaScript. The list of reports works without it." %}</p></noscript>
 {% endblock %}
