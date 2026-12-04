@@ -97,8 +97,17 @@ def after_step(context, step):
 
 def after_scenario(context, scenario):
     cast = getattr(context, "cast", None)
-    if cast is not None:
-        cast.close()
+    if cast is None:
+        return
+    # Every scenario doubles as a check of the Content-Security-Policy: a
+    # page that needed something the policy refuses fails its scenario.
+    refused = {
+        person.name: person.csp_violations
+        for person in cast.people.values()
+        if person.csp_violations
+    }
+    cast.close()
+    assert not refused, f"A page broke the site's Content-Security-Policy: {refused}"
 
 
 def after_all(context):

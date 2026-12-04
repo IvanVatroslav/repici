@@ -21,6 +21,21 @@ CAST = {
 }
 PERSON_PATTERN = "|".join(re.escape(name) for name in CAST)
 
+# Runs in every page before its own scripts: tells the scenario about anything
+# the browser refused because of the page's Content-Security-Policy. Only
+# the page itself reports, not a frame from another site inside it.
+REPORT_CSP_VIOLATIONS = """
+if (window === window.top) {
+  document.addEventListener("securitypolicyviolation", function (event) {
+    window.bddCspViolation(
+      event.effectiveDirective + " refused " + (event.blockedURI || "inline") +
+      " on " + event.documentURI +
+      (event.sourceFile ? " (" + event.sourceFile + ":" + event.lineNumber + ")" : "")
+    );
+  });
+}
+"""
+
 # A 1x1 transparent PNG, served instead of map tiles from outside the site.
 BLANK_PNG = bytes.fromhex(
     "89504e470d0a1a0a0000000d4948445200000001000000010806000000"
@@ -41,6 +56,9 @@ class Person:
     # (resource type, address) of every request this person's browser tried
     # to make to another site; none of them is let through (Cast._route).
     outside_requests: list[tuple[str, str]] = field(default_factory=list)
+    # What this person's browser refused to load or run because of a page's
+    # Content-Security-Policy, in any page they opened.
+    csp_violations: list[str] = field(default_factory=list)
 
 
 class Cast:
@@ -81,6 +99,10 @@ class Cast:
         ctx.set_default_timeout(self.timeout_ms)
         person.outside_requests.clear()
         ctx.route("**/*", lambda route: self._route(route, person))
+        ctx.expose_binding(
+            "bddCspViolation", lambda _source, text: person.csp_violations.append(text)
+        )
+        ctx.add_init_script(REPORT_CSP_VIOLATIONS)
         person.browser_context = ctx
         person.page = ctx.new_page()
         return person.page
