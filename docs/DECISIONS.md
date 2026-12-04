@@ -173,6 +173,38 @@ site does not know who is reading. Photos are optional for sightings (often
 a glimpse with no time for a picture) and stay required for lost and found
 reports.
 
+## The district from the pin (built 4 December 2026)
+
+A reviewer found that most reports said only "Zagreb", because "Kvart ili
+ulica" is optional, and a share without a district is scrolled past in a
+city-wide group. The owner approved filling the area from the pin with a
+static boundary file and no outside service.
+
+- **The 17 gradske četvrti, under their official names** ("Trešnjevka -
+  sjever"), the owner's choice. Mjesni odbori are much smaller, and a small unit next to
+  the 150 m circle says more about where the pin is; neighbourhood names
+  (Jarun, Vrbani) have no official boundaries.
+- **The City of Zagreb's own file, not OpenStreetMap.** It is the official
+  source, and its licence (Otvorena dozvola) asks only for a credit, the
+  date and a link. OpenStreetMap's ODbL has a share-alike clause for
+  derived databases, which a bundled, simplified extract may trigger.
+- **From the snapped public point, never the exact pin**, so the district
+  cannot tell which side of a boundary the pin is on. A pin near a boundary
+  may therefore show the neighbouring district. That is the price of the
+  150 m rounding, and the circle on the map shows the same place.
+- **Computed, not stored.** `PublicReport.area_name` is built on every read
+  from what the poster typed and the district. No column, no migration, no
+  backfill, and a newer boundary file changes every report at once. A
+  PostGIS table with a loading command was the alternative: more moving
+  parts (a deploy step, a data migration) for 17 polygons, and nothing
+  queries by district yet. If a "filter by district" is ever wanted, store
+  it then.
+- **The poster's words come first.** What they typed is kept and the
+  district is added after it, unless they already named it; if the district
+  only completes what they typed ("Dubrava"), the district is shown alone.
+- **Simplified to 3 m** over the whole coverage at once, so neighbours
+  still share their edges (`reports/data/README.md`).
+
 ## Hosting plan (nothing is deployed yet)
 
 The app is containers plus Postgres, so it can run anywhere. The planned
