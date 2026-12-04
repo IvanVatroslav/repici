@@ -4,10 +4,37 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
-## Phone kinds, links and IBANs in messages (4 December 2026): confirm or change
+## Report text rules and the confirmed phone (4 December 2026): confirm or change
+
+The two protections approved after the fake-report review.
+
+1. **Fields checked**: the name, description, area and the donation
+   holder's name (every free text `PublicReport` shows). They refuse links
+   and IBANs (the message rules) and phone numbers (libphonenumber's
+   matcher). You asked for phones in name, area and description; I added
+   the holder's name too, since it is public and has no reason to hold a
+   number. Say if it should not.
+2. **What counts as a phone**: any number libphonenumber calls valid when
+   read as Croatian, premium-rate and foreign ones included. Not caught: a
+   number without its leading 0 ("91 778 1234"), with a letter ("O91") or
+   spelled out in words. Ages, weights, house numbers, postcodes, dates and
+   a 15-digit chip-like run pass (unit tests).
+3. **Errors** name where the thing belongs: "Poveznica na video" for links,
+   "IBAN za donacije" for an IBAN when fundraising is on (otherwise only
+   "people can write to you through the site"), "Telefon" and its tick for
+   phones. Only the first problem in a field is shown.
+4. **Not checked**: staff edits in the admin, private fields, and reports
+   saved before this change (nothing is deployed, so no command lists them;
+   one would be about 20 lines if a copy of real data ever needs checking).
+5. **Phone after confirmation**: a ticked number shows only once the poster
+   has opened a private link from an email about that report (the posting
+   email, a new-link email or a conversation link all set
+   `email_confirmed_at`). Confirmation is per report: posting a second
+   report with the same address needs its own click.
 
 Fixes after the third review. Unit-tested; the new BDD scenarios in
-`posting.feature`, `contact.feature` and `links.feature` have not been run.
+`posting.feature`, `contact.feature` and `links.feature` passed on native
+Windows later the same day, unchanged.
 
 1. **Which phone numbers are accepted** (`contacts/phones.py`,
    `CALLABLE_KINDS`): mobile, landline, VoIP and toll-free (0800: the caller
