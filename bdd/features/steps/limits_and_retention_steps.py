@@ -2,10 +2,11 @@
 
 import os
 import time
+from urllib.parse import urljoin
 
 from behave import then, when
 from playwright.sync_api import expect
-from support import manage, ui
+from support import manage, ui, web
 from support.scenario import page, person, report, visitor
 
 RETENTION_SETTINGS = {
@@ -153,3 +154,30 @@ def step_no_chip(context, who, label):
     p = page(context, who)
     p.goto(report(context, label).manage_url + "uredi/")
     expect(p.get_by_label("Broj čipa")).to_have_value("")
+
+
+@then("{who:Person} can download the photo in his conversation")
+def step_can_download_message_photo(context, who):
+    p = page(context, who)
+    image = p.locator("article.msg .msg-photo img")
+    expect(image).to_have_count(1)
+    context.message_photo_url = urljoin(p.url, image.get_attribute("src"))
+    response = p.request.get(context.message_photo_url)
+    assert response.status == 200, f"{who}'s own photo link answered {response.status}"
+
+
+@then("{who:Person} can no longer download that photo")
+def step_cannot_download_message_photo(context, who):
+    response = page(context, who).request.get(context.message_photo_url)
+    assert response.status == 404, (
+        f"{context.message_photo_url} answered {response.status} after the clean-up"
+    )
+
+
+@then('the photo files of "{label:Q}" are no longer served')
+def step_report_photos_gone(context, label):
+    urls = report(context, label).photo_urls
+    assert urls, f"No photo addresses were noted for {label}"
+    for url in urls:
+        status = web.get(url).status
+        assert status == 404, f"{url} answered {status} after the clean-up"
