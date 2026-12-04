@@ -162,8 +162,8 @@ safety rules, scoring arithmetic, grid snapping, signed tokens
 (`docs/ARCHITECTURE.md`, "Unit tests of pure logic", lists them). They live
 in `<app>/tests/test_<module>.py` and run with Django's own test runner as
 `SimpleTestCase`s, which refuse database queries, so no Postgres has to run.
-No pytest, no Django test client for views. `make test` sets a throwaway
-`DJANGO_SECRET_KEY` if none is set; on Windows it needs `.winenv` for GDAL
+No pytest, no Django test client for views. `make test` sets
+`DJANGO_DEBUG=1` if it is not set; on Windows it needs `.winenv` for GDAL
 and GEOS like every other target. Each test's docstring says which intent it
 protects, and each was seen failing once against broken code.
 
