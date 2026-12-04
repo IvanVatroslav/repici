@@ -99,6 +99,32 @@ def step_no_leaks_on_page(context):
     assert not leaks, f"Private details leak on {p.url}: {leaks}"
 
 
+PUBLIC_DETAIL_LABELS = {
+    "video link": ui.VIDEO_LABEL,
+    "fundraiser link": ui.FUNDRAISER_LABEL,
+    "IBAN": ui.IBAN_LABEL,
+    "account holder": ui.HOLDER_LABEL,
+}
+
+
+@when("Ana adds these public details to her report:")
+def step_add_public_details(context):
+    p = person(context, "Ana").page
+    p.goto(report(context).manage_url + "uredi/")
+    for row in context.table:
+        ui.fill(p, PUBLIC_DETAIL_LABELS[row["detail"]], row["value"])
+    ui.click_and_wait(p, p.get_by_role("button", name="Spremi promjene"))
+    expect(p.locator(".messages")).to_contain_text("Promjene su spremljene.")
+
+
+@then("none of the private details appear in what the browser asked other sites for")
+def step_no_leaks_outside(context):
+    asked = " ".join(url for _kind, url in visitor(context).outside_requests)
+    assert asked, "The browser asked no other site for anything, so there is nothing to check"
+    leaks = _leaks(context, asked)
+    assert not leaks, f"Private details leak in requests to other sites: {leaks}"
+
+
 @when("a visitor downloads the map data")
 def step_geojson(context):
     context.geojson = web.get(context.base_url + "/oglasi/karta.geojson?scope=all")
