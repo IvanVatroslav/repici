@@ -318,7 +318,9 @@ coalesced message notifications and grouped alerts, daily retention of
 conversations, poster contact details, flags and unconfirmed alert subscriptions,
 daily purge of finished jobs). Radius alerts are set with
 `ALERT_MIN_INTERVAL_SECONDS`, `ALERT_SIGNUP_IP_LIMIT`,
-`ALERT_SIGNUP_EMAIL_LIMIT` and `ALERT_UNCONFIRMED_DAYS`; flags on reports with
+`ALERT_SIGNUP_EMAIL_LIMIT` and `ALERT_UNCONFIRMED_DAYS`; emails to owners of
+lost reports about finds nearby with `NEARBY_FINDS_RADIUS_M` and
+`NEARBY_FINDS_DAILY_LIMIT`; flags on reports with
 `FLAGS_TO_HIDE`, `FLAG_IP_LIMIT` and `FLAG_RETENTION_DAYS` (see `.env.example`).
 Limits per connection and the flags' network count read the client address
 through `NUM_PROXIES`: set it to the number of reverse proxies in front of the app. Run one or more
