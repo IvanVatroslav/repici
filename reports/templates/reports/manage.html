@@ -11,7 +11,7 @@
 <p><a href="{% url 'reports:detail' report.public_id %}">{% translate "See the public page" %}</a></p>
 {% if has_contact and not email_verified %}
 {# The one step without which an owner never hears that someone wrote (messaging/services.py). #}
-<p class="notice notice-warn">{% translate "Important: open the email we sent you when you posted the report and press the link in it. Until you do, we cannot tell you when someone writes to you; messages only wait on this page. Can't see the email? Look in your spam folder." %} <a href="{% url 'reports:link_request' %}">{% translate "Send me a new link" %}</a></p>
+<p class="notice notice-warn">{% translate "Important: open the email we sent you when you posted the report and press the link in it. Until you do, we cannot tell you when someone writes to you; messages only wait on this page. Can't see the email? Look in your spam folder." %}{% if phone_waiting %} {% translate "Your phone number will appear on the report and the poster once you open the link." %}{% endif %} <a href="{% url 'reports:link_request' %}">{% translate "Send me a new link" %}</a></p>
 {% endif %}
 {% if report.status == "hidden" %}
   <p class="notice">{% translate "A moderator has hidden this report. It is not visible to others. You can still delete it." %}</p>
@@ -36,7 +36,7 @@
 </ul>
 {% endif %}
 
-{% if phone_shown and report.status == "active" %}<p class="notice">{% translate "Your phone number is shown on the report and the poster. You can hide it on the edit page." %}</p>{% endif %}
+{% if phone_shown %}<p class="notice">{% translate "Your phone number is shown on the report and the poster. You can hide it on the edit page." %}</p>{% endif %}
 {% if sharing %}{% include "reports/_share.html" with public_id=report.public_id first=True %}{% endif %}
 
 {% if plan %}{% include "reports/_search_plan.html" %}{% endif %}
