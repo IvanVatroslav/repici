@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Too many flags" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1>{% translate "Too many flags from this connection" %}</h1>
+<p>{% translate "Only a limited number of reports can be marked as suspicious per day from one connection. Please try again tomorrow." %}</p>
+<p><a href="{% url 'reports:list' %}">{% translate "Back to the reports" %}</a></p>
+{% endblock %}
