@@ -9,7 +9,8 @@
 
 {% translate "Your message:" %}
 {{ first_message }}
-
+{% if first_has_photo %}{% translate "(You sent a photo with it. It is on the private page; photos are never sent by email.)" %}
+{% endif %}
 {% include "emails/_safety.txt" %}
 {% translate "Do not reply to this email; replies are written on the site. If you did not write this message, ignore this email and we will not write to you again." %}
 
