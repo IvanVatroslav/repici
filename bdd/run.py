@@ -17,7 +17,9 @@ environment, runs behave against it and tears everything down again:
    reminder emails 10, 18, 19 and 20 seconds after posting instead of days
    (NUDGE_DELAYS_SECONDS), for the @short_expiry scenarios. Owners do not
    see look-alikes there (MATCHES_VISIBLE_TO_OWNERS=0, the production
-   default), which the @matching scenarios use to check the switch;
+   default), which the @matching scenarios use to check the switch, and
+   fundraiser links and donation IBANs are off there (FUNDRAISING=0, the
+   production default), which links.feature uses to check that switch;
 6. behave, with the addresses of all of the above in its environment.
 
 The exit code is behave's. Logs of every process are in bdd/artifacts/logs/.
@@ -84,6 +86,8 @@ APP_SETTINGS = {
     # @matching scenarios fail, saying so (see models_present below).
     "MATCHING_EMBEDDER": "onnx",
     "MATCHES_VISIBLE_TO_OWNERS": "1",
+    # Fundraiser links and IBANs are off by default; on here, off on the second instance.
+    "FUNDRAISING": "1",
 }
 SHORT_EXPIRY_DAYS = "0.0003"  # about 26 seconds
 # Reminders on the short-expiry instance: all four before the report expires,
@@ -318,6 +322,7 @@ def local(args: list[str]) -> int:
             "REPORT_EXPIRY_DAYS": SHORT_EXPIRY_DAYS,
             "NUDGE_DELAYS_SECONDS": SHORT_NUDGE_DELAYS,
             "MATCHES_VISIBLE_TO_OWNERS": "0",
+            "FUNDRAISING": "0",
             "SITE_URL": short_url,
         }
         procs.append(
