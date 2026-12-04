@@ -5,13 +5,19 @@ from django.core.validators import RegexValidator
 from django.utils.translation import gettext_lazy as _
 
 from core.forms import HoneypotMixin
+from reports.images import ACCEPT_ATTR, ProcessedPhoto, process_upload
 
-from . import safety
+from . import risk, safety
 
 BLOCKED_CONTENT_MESSAGE = _(
     "Please remove the link or bank account number from your message. To protect "
     "people from scams, messages cannot contain links or account numbers (IBAN). "
     "You can write a phone number if you want to arrange a meeting."
+)
+AUTHORITY_NAME_MESSAGE = _(
+    "Write your own first name. A name that sounds like a vet, a shelter, the "
+    "police, an association or the people who run this site is not accepted, "
+    "because nobody here checks who is one."
 )
 
 
@@ -32,7 +38,35 @@ def _body_field(label):
     )
 
 
-class ContactForm(HoneypotMixin, forms.Form):
+class MessagePhotoMixin(forms.Form):
+    """One optional photo with a message, through the report photo pipeline.
+
+    ``processed_photo`` holds the re-encoded photo (no metadata) of a valid
+    form, or None. Bind the form with ``request.FILES``.
+    """
+
+    photo = forms.FileField(
+        label=_("Photo (optional)"),
+        required=False,
+        help_text=_(
+            "One photo. Only the two of you can see it, and the site's moderators "
+            "when they check a conversation."
+        ),
+        widget=forms.FileInput(attrs={"accept": ACCEPT_ATTR}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.processed_photo: ProcessedPhoto | None = None
+
+    def clean_photo(self):
+        upload = self.cleaned_data.get("photo")
+        if upload:
+            self.processed_photo = process_upload(upload)
+        return upload
+
+
+class ContactForm(HoneypotMixin, MessagePhotoMixin):
     """The "Contact the poster" form on a report page. No account needed."""
 
     message = _body_field(_("Your message"))
@@ -68,8 +102,14 @@ class ContactForm(HoneypotMixin, forms.Form):
     def clean_message(self):
         return clean_body(self.cleaned_data.get("message"))
 
+    def clean_first_name(self):
+        name = (self.cleaned_data.get("first_name") or "").strip()
+        if risk.poses_as_authority(name, settings.SITE_NAME):
+            raise ValidationError(AUTHORITY_NAME_MESSAGE, code="authority_name")
+        return name
 
-class ReplyForm(forms.Form):
+
+class ReplyForm(MessagePhotoMixin):
     body = _body_field(_("Your reply"))
 
     def clean_body(self):
