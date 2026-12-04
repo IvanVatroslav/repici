@@ -15,20 +15,21 @@
       <form method="post" action="{{ urls.photos }}">{% csrf_token %}<input type="hidden" name="action" value="cover"><input type="hidden" name="photo" value="{{ photo.pk }}">
         <button type="submit" class="button button-secondary">{% translate "Show first" %}</button></form>
       {% endif %}
-      {% if photos|length > 1 %}
+      {% if photos|length > 1 or not photos_required %}
       <form method="post" action="{{ urls.photos }}">{% csrf_token %}<input type="hidden" name="action" value="remove"><input type="hidden" name="photo" value="{{ photo.pk }}">
         <button type="submit" class="button button-danger">{% translate "Remove" %}</button></form>
       {% endif %}
     </li>
     {% endfor %}
   </ul>
-  {% if photos|length == 1 %}<p class="help">{% translate "The report needs at least one photo, so the last one cannot be removed." %}</p>{% endif %}
+  {% if not photos %}<p class="help">{% translate "This sighting has no photo. You can add one." %}</p>
+  {% elif photos|length == 1 and photos_required %}<p class="help">{% translate "The report needs at least one photo, so the last one cannot be removed." %}</p>{% endif %}
   {% if free_slots > 0 %}
   <form method="post" action="{{ urls.photos }}" enctype="multipart/form-data" novalidate>{% csrf_token %}
     <input type="hidden" name="action" value="add">
     <div class="field{% if photo_form.photos.errors %} has-error{% endif %}">
       <label for="id_add_photos">{% blocktranslate count n=free_slots %}Add a photo (you can add {{ n }} more){% plural %}Add photos (you can add {{ n }} more){% endblocktranslate %}</label>
-      <p class="help" id="add_photos_help">{% blocktranslate %}JPEG, PNG, WebP or HEIC (iPhone), up to {{ max_mb }} MB each, at least {{ min_side }} pixels on each side. Clear photos of the whole animal help most. If you can, crop out people and house numbers.{% endblocktranslate %}</p>
+      <p class="help" id="add_photos_help">{% translate "Photos from your phone are fine. A clear photo of the whole animal helps most." %}</p>
       <input type="file" name="photos" id="id_add_photos" accept="{{ photo_accept }}" multiple aria-describedby="add_photos_help" data-max="{{ free_slots }}">
       <p class="help" id="photo-count" aria-live="polite" data-selected="{% translate 'Photos selected: {n}' %}" data-too-many="{% translate 'Too many photos. You can add at most {n}.' %}"></p>
       <div class="previews" id="photo-previews"></div>
@@ -41,7 +42,7 @@
   {% endif %}
 </section>
 
-{% if form.non_field_errors %}<div class="errors errors-box" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+{% include "reports/_error_summary.html" %}
 <form method="post" class="report-form" novalidate>
   {% csrf_token %}
   <section class="form-section">
@@ -60,6 +61,12 @@
     <h2>{% translate "About the animal" %}</h2>
     {% include "reports/_animal_fields.html" %}
   </section>
+  {% if phone_form %}
+  <section class="form-section">
+    <h2>{% translate "Phone" %}</h2>
+    {% include "reports/_phone_fields.html" with pf=phone_form %}
+  </section>
+  {% endif %}
   <section class="form-section">
     <h2>{% if form.donation_iban %}{% translate "Video and fundraising" %}{% else %}{% translate "Video" %}{% endif %}</h2>
     {% for field in form.link_fields %}{% include "reports/_field.html" %}{% endfor %}
@@ -72,4 +79,5 @@
 <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
 <script src="{% static 'js/location-picker.js' %}"></script>
 <script src="{% static 'js/photo-input.js' %}"></script>
+<script src="{% static 'js/error-summary.js' %}"></script>
 {% endblock %}
