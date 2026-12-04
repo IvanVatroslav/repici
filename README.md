@@ -298,7 +298,7 @@ translate the new entries, `make compilemessages`, and commit both `.po` and
 | `/oglasi/` | List with filters (type, species, active/all, near a point) |
 | `/oglasi/karta/` | Map view (`/oglasi/karta.geojson` behind it) |
 | `/oglas/<id>/` | Report page |
-| `/oglas/<id>/vlasnik/[<token>/]` | Owner management (token or cookie): edit, photos, contact on/off, conversations |
+| `/oglas/<id>/vlasnik/[<token>/]` | Owner management (token or cookie): edit, photos, contact on/off, conversations; `potvrdi/` confirms the address (only with the token) |
 | `/oglas/<id>/kontakt/` | Contact form (also embedded in the report page) |
 | `/razgovor/<id>/[<token>/]` | Conversation page (emailed link, browser cookie, or owner cookie) |
 | `/razgovor/<id>/slika/<message>/` | A message's photo, only for the two people in the conversation and moderators |

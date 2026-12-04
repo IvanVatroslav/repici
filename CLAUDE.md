@@ -311,6 +311,23 @@ scenario passed alone; the whole suite was not run again. Looked at in
 headless Chrome at 375, 768 and 1280 px, never on a real phone. Owner
 items are in `docs/NEEDS_OWNER.md`.
 
+Fixed on 5 December 2026 after a security review (branch
+`worktree-agent-a438b3a84569a2695`), not yet reviewed by the owner: an
+emailed link alone no longer confirms an address. Only the link opened in
+the browser that posted the report or wrote the first message (new
+`posted_reports` cookie; the starter cookie), or the button on the page a
+link opens ("Je li ovo tvoj oglas?", "Je li prva poruka u ovom razgovoru
+tvoja?"), confirms, all through `contacts/confirmation.py`; "Nije moj
+oglas" deletes the report. The contact form's decoy cookie entry differs
+per browser and a browser holding one meets the same limits as a starter
+writing again. Every path that hides a report closes its conversations as
+closed by a moderator; while a report is "Na provjeri" the person who wrote
+is warned on the page and in emails. Ids in addresses go through path
+converters (`core/converters.py`), so a NUL byte is a 404.
+RESULTS_PLACEHOLDER Seen only by the suite's headless browser and mail catcher: never on a
+screen or a phone, never with a real mail gateway. Owner items are in
+`docs/NEEDS_OWNER.md`.
+
 What comes next is in `docs/NEXT.md`.
 
 ## Design
