@@ -219,9 +219,12 @@ the district that comes first in the file; a point outside Zagreb gets none.
 
 The comparison ignores case, diacritics and punctuation, and a compass word
 alone ("sjever") does not count as naming a district. Everything that shows
-the area reads `PublicReport.area_name`, so cards, the report page and its
-title and link preview, the map popup, the poster, the sharing texts, the
-share image and alert emails all say the same thing. Nothing is stored:
+the area reads `PublicReport.area_name`, so cards, the report page, its
+browser title and link preview, the map popup, the poster, the sharing texts,
+the share image and alert emails all say the same thing. A report's own title
+(`reports/wording.py`, `title()`) never carries it: the area with its
+district wrapped a card's title to three lines, so the place has its own line
+under the title. Nothing is stored:
 `Report.area_name` stays what the poster typed (the edit form shows that),
 so existing reports needed no backfill and moving the pin changes the
 district on the next page view. The share image's ETag includes the area,
