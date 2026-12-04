@@ -72,7 +72,11 @@ maps). No accounts. Croatian UI through Django's translation system.
   `language`, and the notification state `notify_due_at`, `last_notified_at`,
   `last_notified_message_id`.
 - **Message**: `author_role`, `body` (max 2000), `risk_categories`,
-  `is_risky`, `via_contact_form`, `created_at`.
+  `is_risky`, `via_contact_form`, `created_at`, and one optional `photo`
+  (storage name under `private/messages/`, never shown) with `photo_width`
+  and `photo_height`.
+- **FirstMessageNotice**: one row per report (primary key) whose unconfirmed
+  poster has been sent the one "someone wrote" email, `sent_at`.
 - **BlockedEmail**: `email_hash` (SHA-256 of the normalised address), `note`.
 
 - **AlertSubscription** (`alerts`): `public_id`, `email`, `email_hash`
@@ -124,7 +128,28 @@ version, vector)` table.
    `+`, digits and `-`), everything else gets `None`. Only the report page
    and the poster view ask for it; cards, lists, the map data, the share
    image, link previews, sharing texts and emails are built without it.
-8. **The BDD privacy scenarios check it from outside.** `bdd/features/
+8. **A photo in a message is for two people.** It goes through the report
+   photo pipeline (`reports/images.py`: same checks, re-encoded, no EXIF; its
+   GPS is read by that pipeline and then dropped, not stored). The file lives
+   in the same storage as public photos, which with S3 may be a bucket anyone
+   can read by name, and the adapter has one bucket. So two things protect
+   it: its name is a 256-bit random secret under `private/messages/` that no
+   page, email or admin screen ever contains, and the only address anyone
+   gets is `/razgovor/<id>/slika/<message>/` (`messaging.views.message_photo`),
+   which streams the bytes after the same rights check as the conversation
+   page (`access.may_see_photos`: a participant's cookie, the poster's
+   ownership cookie, or staff with the permission to view messages) and
+   answers 404 to everybody else, with `Cache-Control: private, no-store`.
+   The local media route refuses `private/`. Rejected: a presigned or
+   unguessable public URL in the page (works only on S3, cannot be taken
+   back when a conversation is closed or a browser loses its rights, and
+   leaks through the Referer header and browser history). The cost: every
+   view of a photo passes through the app. A second, private bucket would
+   remove the reliance on the secret name; it is the owner's call
+   (`docs/NEEDS_OWNER.md`). Photos are never attached to or linked from an
+   email (the email says a photo is on the private page), and are deleted
+   with their message (`messaging/signals.py`).
+9. **The BDD privacy scenarios check it from outside.** `bdd/features/
    privacy.feature` posts a report with a distinctive email, phone,
    microchip number, secret mark, exact pin and a photo with GPS, then
    checks that none of them appears on any public page (as shown and in the
@@ -139,7 +164,13 @@ version, vector)` table.
    phone is checked both ways: absent everywhere by default; present on the
    report page and poster only, absent from every other public page, the map
    data, the link preview, the sharing texts and alerts; and gone again when
-   the poster unticks it or the report is resolved, hidden or expired.
+   the poster unticks it or the report is resolved, hidden or expired. A
+   message photo posted with GPS is checked too: no metadata in the served
+   file, 404 for a browser without cookies and for the browser that only
+   started the conversation, no attachment or photo link in any email, and
+   nothing of it in the source of the report's public pages. What no
+   scenario can see: that the stored file is gone after its message is
+   deleted (steps do not read storage).
 
 ## Ownership without accounts
 
@@ -173,17 +204,21 @@ are written on the site.
   so an active lost or found report is always reachable.
 - **Starting**: the form on an active report's page (shown only if the
   poster accepts messages, see above) takes a message, the sender's email,
-  an optional first name and consent, with the posting honeypot. One conversation per report and
+  an optional first name, an optional photo and consent, with the posting
+  honeypot. One conversation per report and
   normalised sender address. Writing again with the same address adds to it
-  only from a browser whose `conversations` cookie already holds that
-  conversation (the sender opened their emailed link there); the sender is
-  then taken to the conversation and the message is marked "sent from the
+  from two kinds of browser. One whose `conversations` cookie already holds
+  that conversation (the sender opened their emailed link there) is taken to
+  the conversation. The one that started the conversation
+  (`started_conversations` cookie, see below) gets the "check your email"
+  page again and no new email. Both messages are marked "sent from the
   contact form". From any other browser the message is not stored and the
   address is emailed a fresh link ("A new link to your conversation"), so
   knowing someone's address is not enough to write in their name, and a
   sender who lost both the first email and the cookie gets back in by
-  filling in the form again. Both outcomes show the same "check your email"
-  page as a first message, so the form does not reveal whether an address
+  filling in the form again. Every outcome but "taken to the conversation"
+  shows the same "check your email" page, which says what happened in each
+  case, so the form does not reveal whether an address
   has written about a report. Writing to your own report does nothing and
   looks like a success, so the form cannot reveal who posted a report. A
   first message, a fresh link and writing to your own report all go through
@@ -196,13 +231,47 @@ are written on the site.
   the poster also the report's ownership cookie, so the manage page links to
   `/razgovor/<id>/`. A token or cookie entry belongs to one participant of one
   conversation.
+- **The browser that started a conversation** (`messaging/starters.py`): the
+  contact form sets a signed `started_conversations` cookie (HttpOnly,
+  SameSite=Lax, its own salt) holding the sender participant's id. It was
+  added on 4 December 2026 because a second message written before the
+  emailed link was opened used to be dropped. The reasoning: that browser
+  proved one thing, that it typed this address into this report's form
+  first, and whoever did that could already put a message into the
+  conversation under that address. So the cookie grants exactly that again
+  (the contact form adds its later messages, within the same limits) and
+  nothing an address has to earn. It does not open `/razgovor/<id>/`: the
+  poster's replies may carry a phone number, a street or a photo meant for
+  the owner of the address, and the address may be mistyped or somebody
+  else's. It does not serve message photos, does not confirm the address,
+  and brings no notification emails. It also does not show the starter
+  their own earlier messages: the conversation page is the only place
+  messages are shown, and they are in the first email. What it costs: an
+  impostor who started a conversation in someone's name can add to it from
+  that browser, as they could write the first message; the real owner of
+  the address has the emailed link and can close or report it. Every answer
+  of the form sets the cookie, with a decoy entry (an HMAC of report and
+  address, shaped like an id) when no conversation was started or continued
+  by this browser, so neither the cookie's presence nor its length tells
+  "first message", "own report" and "fresh link" apart.
 - **Verification rule**: a poster's address is verified when their owner
-  magic link is opened (`PosterContact.email_confirmed_at`); a sender's when
+  magic link or a conversation link is opened
+  (`PosterContact.email_confirmed_at`); a sender's when
   their conversation link is opened (`Participant.email_verified_at`).
   Starting a conversation sends the sender exactly one email, with the link
-  (`messaging.send_sender_link`). Nothing else is ever sent to an unverified
-  address. An unverified poster's messages are stored and listed on the
-  manage page, which asks them to confirm their address.
+  (`messaging.send_sender_link`); an unverified sender can otherwise get only
+  a fresh copy of it. An unverified poster's messages are stored and listed
+  on the manage page, which asks them to confirm their address, and they
+  get one email about messages: when the first message about a report
+  arrives, `messaging.send_first_message_notice` tells them that someone
+  wrote, with the link to that conversation (opening it confirms the
+  address) and nothing of the message or its sender, because the address
+  may be mistyped. Once per report, ever: the `FirstMessageNotice` row is
+  created in the transaction that sends the email, so a refused send is
+  retried by the job and a second writer or a second message sends nothing.
+  It is queued by `schedule_notification` like every other message email,
+  behind the same contact-form limits. The owner's decision of 4 December
+  2026; before it an unverified poster got nothing.
 - **Notifications** (`messaging.notify`): only to verified addresses, with
   the new messages as plain text, the safety warning and a fresh link (each
   email rotates the token). At most one per conversation and recipient per
@@ -226,11 +295,28 @@ are written on the site.
   close or report a conversation; blocked addresses (hash of the normalised
   address) get a neutral error. The poster can mark the report resolved from
   the thread.
+- **Unconfirmed senders** (`messaging/risk.py`, pure checks with unit
+  tests): keyword lists lose, so the signal is the address. Every message
+  of a sender who has not opened their emailed link carries the badge
+  "nepotvrđena adresa" on the recipient's conversation page, and the
+  conversation's card on the manage page carries it too. Such a message
+  that gives a phone number (`phonenumbers.PhoneNumberMatcher`, Croatia as
+  the default region) or names WhatsApp, Viber, Telegram, Signal or
+  Messenger gets the "Oprezno" box, the card gets the "Oprezno" badge and
+  the notification email one more line. The same message from a confirmed
+  sender gets none of it. Nothing is stored: the checks run when the page
+  or email is built, so the warning goes away when the sender confirms.
+  The sender's first name is refused when it poses as an office
+  (`AUTHORITY_STEMS`: veterinar, sklonište, azil, policija, udruga,
+  moderator, administrator and `SITE_NAME`; case and diacritics ignored).
+- **Photos**: one optional photo per message, on the contact form and in
+  replies, both sides; see "Privacy boundary", point 8.
 - **Moderation**: the admin lists conversations with filters (reported,
   open/closed, risky), search (including message text and sender address),
   read-only participants and messages, and actions to close, block the
-  sender, and clear the flag. Moderators can read messages; the privacy page
-  says so.
+  sender, and clear the flag. Moderators can read messages and see their
+  photos (through the same rights-checked view, never a storage address);
+  the privacy page says so.
 - **Deleted reports**: a `pre_delete` signal closes the report's
   conversations and records `report_gone_at`; the foreign key becomes NULL
   and the messages are kept for the retention period for abuse handling.
@@ -435,7 +521,8 @@ Daily periodic jobs in the worker:
 
 - `messaging.purge_old_conversations`: deletes conversations (with their
   participants and messages) `MESSAGE_RETENTION_DAYS` (90) after their report
-  was resolved, expired or deleted.
+  was resolved, expired or deleted. A message's photo file is deleted with
+  its row, whatever deleted it (`messaging/signals.py`, after commit).
 - `contacts.purge_old_contacts`: deletes the `PosterContact`
   `CONTACT_RETENTION_DAYS` (90) after the report was resolved or expired, and
   clears the report's microchip number and secret mark. The report stays as
