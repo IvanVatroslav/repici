@@ -18,6 +18,7 @@ from django.core.files.storage import default_storage
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection, transaction
 
+from adapters.storage import private_storage
 from alerts.models import AlertSubscription
 from jobs.models import Job
 from messaging.models import BlockedEmail, Conversation
@@ -28,18 +29,18 @@ GUARD = "ALLOW_DATA_RESET"
 WAIT_SECONDS = 30
 
 
-def _delete_tree(path: str) -> int:
+def _delete_tree(storage, path: str) -> int:
     """Delete every stored file under ``path`` (works for any storage backend)."""
     try:
-        dirs, files = default_storage.listdir(path)
+        dirs, files = storage.listdir(path)
     except (FileNotFoundError, NotADirectoryError):
         return 0
     count = 0
     for name in files:
-        default_storage.delete(f"{path}/{name}")
+        storage.delete(f"{path}/{name}")
         count += 1
     for name in dirs:
-        count += _delete_tree(f"{path}/{name}")
+        count += _delete_tree(storage, f"{path}/{name}")
     return count
 
 
@@ -78,5 +79,8 @@ class Command(BaseCommand):
             time.sleep(0.1)
         cache.clear()  # rate-limit counters
         reset_login_attempts()  # admin login lockouts
-        files = _delete_tree("reports")
+        # Report photos, and message photos left behind by an interrupted
+        # deletion (the signal removes them after commit).
+        files = _delete_tree(default_storage, "reports")
+        files += _delete_tree(private_storage(), "messages")
         self.stdout.write(f"Data reset ({files} stored file(s) deleted)")
