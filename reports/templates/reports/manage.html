@@ -35,6 +35,7 @@
   <li><a class="button button-danger" href="{{ urls.delete }}">{% translate "Delete the report and my data" %}</a></li>
 </ul>
 
+{% if phone_shown and report.status == "active" %}<p class="notice">{% translate "Your phone number is shown on the report and the poster. You can hide it on the edit page." %}</p>{% endif %}
 {% if sharing %}{% include "reports/_share.html" with public_id=report.public_id first=True %}{% endif %}
 
 {% if plan %}{% include "reports/_search_plan.html" %}{% endif %}
