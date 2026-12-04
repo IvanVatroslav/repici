@@ -2455,14 +2455,14 @@ msgstr "Poveznica na prikupljanje novca (neobavezno)"
 msgid "If you collect money for the animal's care on %(hosts)s, you can link the collection. The link is public; we never handle money."
 msgstr "Ako za brigu o životinji skupljaš novac na %(hosts)s, ovdje možeš dodati poveznicu. Poveznica je javna; mi nikad ne diramo novac."
 
-msgid "Remove the video and fundraiser links of selected reports"
-msgstr "Ukloni poveznice na video i prikupljanje novca odabranih oglasa"
+msgid "Remove the video, fundraiser link and IBAN of selected reports"
+msgstr "Ukloni video, poveznicu na prikupljanje novca i IBAN odabranih oglasa"
 
-msgid "Links removed from %(n)d report(s)."
-msgstr "Poveznice uklonjene, broj oglasa: %(n)d."
+msgid "Video, fundraiser link and IBAN removed from %(n)d report(s)."
+msgstr "Video, poveznica i IBAN uklonjeni, broj oglasa: %(n)d."
 
-msgid "Links"
-msgstr "Poveznice"
+msgid "Video and fundraising"
+msgstr "Video i prikupljanje novca"
 
 msgid "Video"
 msgstr "Video"
@@ -2480,9 +2480,49 @@ msgid "A video link the poster adds is public. The video is not stored here. It 
 msgstr "Poveznica na video koju doda osoba koja objavljuje oglas je javna. Video se ne sprema ovdje. Učitava se s Instagrama, TikToka, YouTubea ili Facebooka tek kad posjetitelj pritisne gumb; od tada vrijede pravila privatnosti te stranice, koja može postaviti kolačiće."
 
 msgid ""
-"A fundraiser link the poster adds is public. The fundraiser runs on another "
-"site; this site never handles money and does not check fundraisers."
+"A fundraiser link, an IBAN and the account holder's name that the poster "
+"adds are public. The money goes elsewhere: this site never handles money and "
+"does not check fundraisers or whose account an IBAN is."
 msgstr ""
-"Poveznica na prikupljanje novca koju doda osoba koja objavljuje oglas je "
-"javna. Prikupljanje se vodi na drugoj stranici; ova stranica nikad ne dira "
-"novac i ne provjerava prikupljanja."
+"Poveznica na prikupljanje novca, IBAN i ime vlasnika računa koje doda osoba "
+"koja objavljuje oglas su javni. Novac ide drugdje: ova stranica nikad ne "
+"dira novac i ne provjerava prikupljanja ni čiji je račun s nekim IBAN-om."
+
+msgid "IBAN for donations"
+msgstr "IBAN za donacije"
+
+msgid "account holder"
+msgstr "vlasnik računa"
+
+msgid "This is not a Croatian IBAN. A Croatian IBAN starts with HR and has 21 characters (HR and 19 digits)."
+msgstr "Ovo nije hrvatski IBAN. Hrvatski IBAN počinje s HR i ima 21 znak (HR i 19 znamenki)."
+
+msgid "This IBAN is not valid: its check digits do not match. Check that you copied every digit."
+msgstr "Ovaj IBAN nije ispravan: kontrolni broj se ne slaže. Provjeri jesi li točno prepisao/la sve znamenke."
+
+msgid "IBAN for donations (optional)"
+msgstr "IBAN za donacije (neobavezno)"
+
+msgid "Only a Croatian IBAN (HR and 19 digits). This will be shown publicly, with the account holder's name."
+msgstr "Samo hrvatski IBAN (HR i 19 znamenki). Prikazat će se javno, zajedno s imenom vlasnika računa."
+
+msgid "Account holder's name"
+msgstr "Ime vlasnika računa"
+
+msgid "Needed with an IBAN. This will be shown publicly."
+msgstr "Potrebno uz IBAN. Prikazat će se javno."
+
+msgid "Add the name of the account holder."
+msgstr "Upiši ime vlasnika računa."
+
+msgid "Add the IBAN, or leave the name empty too."
+msgstr "Upiši IBAN ili ostavi prazno i ime."
+
+msgid "Account holder"
+msgstr "Vlasnik računa"
+
+msgid "Copied"
+msgstr "Kopirano"
+
+msgid "Copy IBAN"
+msgstr "Kopiraj IBAN"
