@@ -11,7 +11,7 @@
 <body class="poster-page">
   <div class="poster-tools">
     <a href="{{ report.url }}">{% translate "Back to the report" %}</a>
-    <button type="button" class="button button-primary" onclick="window.print()">{% translate "Print" %}</button>
+    <button type="button" class="button button-primary" data-print hidden>{% translate "Print" %}</button>
     <p class="help">{% translate "One A4 page. Put it up where the animal was last seen: entrances, shops, tram stops, the vet." %}</p>
   </div>
   <main>
@@ -36,5 +36,6 @@
     <p class="poster-site">{{ SITE_NAME }}</p>
   </article>
   </main>
+  <script src="{% static 'js/print-button.js' %}"></script>
 </body>
 </html>
