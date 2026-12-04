@@ -40,6 +40,26 @@ def step_posted_chip(context, who, name, chip):
     _post(context, who, "lost", "cat", name=name, microchip=chip)
 
 
+@given('{who:Person} has posted a lost cat report named "{name:Q}" with the video link "{link:Q}"')
+def step_posted_video(context, who, name, link):
+    _post(context, who, "lost", "cat", name=name, video=link)
+
+
+# The optional public extras, by the names a table in a scenario uses.
+EXTRAS = {
+    "video link": "video",
+    "fundraiser link": "fundraiser",
+    "IBAN": "iban",
+    "account holder": "holder",
+}
+
+
+@given('{who:Person} has posted a lost cat report named "{name:Q}" with:')
+def step_posted_with_extras(context, who, name):
+    fields = {EXTRAS[row["detail"]]: row["value"] for row in context.table}
+    _post(context, who, "lost", "cat", name=name, **fields)
+
+
 @given("{who:Person} has posted {n:N} reports")
 def step_posted_n(context, who, n):
     for i in range(1, n + 1):
