@@ -1,10 +1,14 @@
 """The one piece of contact data a public page may show: an opted-in phone.
 
 A poster may tick "show my number on the report and the poster". Only then,
-and only while the report is active, the report page and the printed poster
-show the number. This function is the only way public code
-(reports/views_public.py) reaches ``PosterContact``, and it returns a
-``PublicPhone`` with nothing but the formatted number, or None.
+only while the report is active, and only once the poster has confirmed
+their email address by opening the private link, the report page and the
+printed poster show the number. The confirmation is what stops someone from
+publishing a stranger's number under a throwaway address.
+
+``public_phone`` is the only way public code (reports/views_public.py)
+reaches ``PosterContact``, and it returns a ``PublicPhone`` with nothing but
+the formatted number, or None.
 """
 
 from reports.models import Report, Status
@@ -14,15 +18,33 @@ from . import phones
 from .models import PosterContact
 
 
-def public_phone(report: Report) -> PublicPhone | None:
-    if report.effective_status != Status.ACTIVE:
+def phone_to_show(status: str, contact: PosterContact | None) -> PublicPhone | None:
+    """The number to publish for a report in this status, or None."""
+    if status != Status.ACTIVE or contact is None:
         return None
-    contact = (
-        PosterContact.objects.filter(report_id=report.pk, phone_public=True)
-        .only("phone", "phone_public")
-        .first()
-    )
-    number = phones.parse(contact.phone) if contact else None
+    if not contact.phone_public or contact.email_confirmed_at is None:
+        return None
+    number = phones.parse(contact.phone)
     if number is None:
         return None
     return PublicPhone(display=phones.display(number), href=phones.tel_href(number))
+
+
+def public_phone(report: Report) -> PublicPhone | None:
+    contact = (
+        PosterContact.objects.filter(report_id=report.pk)
+        .only("phone", "phone_public", "email_confirmed_at")
+        .first()
+    )
+    return phone_to_show(report.effective_status, contact)
+
+
+def phone_waits_for_confirmation(contact: PosterContact | None) -> bool:
+    """True when the number would be shown but for the unconfirmed email:
+    the poster's own pages then say that opening the link will show it."""
+    return bool(
+        contact is not None
+        and contact.phone_public
+        and contact.email_confirmed_at is None
+        and phones.parse(contact.phone)
+    )
