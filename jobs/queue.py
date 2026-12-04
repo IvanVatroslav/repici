@@ -96,6 +96,8 @@ def enqueue(name: str, *, delay_seconds: int = 0, **payload) -> Job | None:
 
 
 def _backoff(attempts: int) -> timedelta:
+    """The wait before the next attempt: 30 s, then doubling, at most an hour.
+    A mail server's hiccup is over quickly; one that stays down is not hammered."""
     return timedelta(seconds=min(30 * (2 ** (attempts - 1)), 3600))
 
 
