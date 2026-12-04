@@ -280,6 +280,21 @@ lint`, `make check`, `make bdd` (230 passed, 4 tour scenarios skipped) and
 tour pictures (a card and a share image); owner items are in
 `docs/NEEDS_OWNER.md`.
 
+Added on 4 December 2026 (branch `nearby-finds` work, on `review-fixes`),
+not yet reviewed: owners of lost reports can tick "Javi mi e-mailom kad
+netko u blizini prijavi pronađenu ili viđenu životinju iste vrste" on the
+lost form or the edit page (optional, off by default). Once their address
+is confirmed, found and spotted reports of the same species within
+`NEARBY_FINDS_RADIUS_M` (2 km, public points on both sides) and dated at
+most `MATCH_DAYS_BEFORE` before the loss are emailed, grouped like alerts
+and capped at `NEARBY_FINDS_DAILY_LIMIT` (3) a day, with a signed stop link
+(`alerts/nearby.py`, `bdd/features/nearby_finds.feature`, a privacy
+scenario). The email never claims it is the same animal. `make test` (294),
+`make lint`, `make check`, `make bdd` (326 passed, 5 skipped) and
+`make bdd-tour` (5) passed on native Windows. Seen only in the BDD mail
+catcher with a 15-second grouping interval; the new checkbox has not been
+looked at on a screen.
+
 What comes next is in `docs/NEXT.md`.
 
 ## Design
