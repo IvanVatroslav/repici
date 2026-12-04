@@ -50,8 +50,10 @@ def create(request, type_slug: str):
                 request,
                 _(
                     "Your report is published. One more important step: open the email we "
-                    "have just sent you and press the link in it. Only then can we tell you "
-                    "when someone writes to you. Can't see it? Look in your spam folder."
+                    "have just sent you and open the link in it. From then on we email you "
+                    "whenever someone writes to you. Until you do, you get only one short "
+                    "email, when the first message arrives. Can't see it? Look in your "
+                    "spam folder."
                 ),
                 extra_tags="posted",
             )
