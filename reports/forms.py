@@ -5,7 +5,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import ngettext
+from django.utils.translation import ngettext, pgettext_lazy
 
 from contacts import phones
 from core.forms import HoneypotMixin
@@ -93,6 +93,24 @@ ANIMAL_FIELDS = [name for name in MODEL_FIELDS if name != "area_name"]
 # and the donation IBAN with its holder (reports/donations.py).
 FUNDRAISING_FIELDS = ["fundraiser_url", "donation_iban", "donation_holder"]
 LINK_FIELDS = ["video_url", *FUNDRAISING_FIELDS]
+
+# The order of the posting page (create.html), for the error summary.
+SUMMARY_ORDER = [
+    "photos",
+    "__all__",
+    "lat",
+    "lng",
+    "area_name",
+    "event_date",
+    "event_time",
+    *ANIMAL_FIELDS,
+    "email",
+    "consent_publish",
+    "consent_contact",
+    "phone",
+    "show_phone",
+    *LINK_FIELDS,
+]
 
 # Optional choice fields that fall back to "unknown" when left empty.
 UNKNOWN_DEFAULT_FIELDS = ("sex", "coat_pattern", "size", "age_band")
@@ -316,13 +334,17 @@ class ReportDetailsForm(forms.ModelForm):
 
     @property
     def error_summary(self) -> list[dict]:
-        """Every error, in the order the form shows its fields, for the box at
-        the top: the message and the id of the input it belongs to ("" for an
-        error about the whole form, such as the missing pin)."""
-        items = [{"anchor": "", "message": m} for m in self.non_field_errors()]
-        for bound in self:
-            for message in bound.errors:
-                items.append({"anchor": bound.id_for_label or bound.auto_id, "message": message})
+        """Every error, in the order the posting page shows its fields, for the
+        box at the top: the message and the id of the element it is about."""
+        items = []
+        for name in SUMMARY_ORDER + [n for n in self.fields if n not in SUMMARY_ORDER]:
+            if name == "__all__":
+                # The only errors about the whole form are about the place on the map.
+                items += [{"anchor": "picker-map", "message": m} for m in self.non_field_errors()]
+            elif name in self.fields:
+                bound = self[name]
+                anchor = bound.id_for_label or bound.auto_id
+                items += [{"anchor": anchor, "message": m} for m in bound.errors]
         return items
 
     # The posting form shows the required animal fields up front and keeps the
@@ -572,8 +594,16 @@ class LinkRequestForm(forms.Form):
 
 
 class ReportFilterForm(forms.Form):
+    # Plural: the filter picks many reports, of animals of either gender.
     type = forms.ChoiceField(
-        label=_("Type"), required=False, choices=[("", _("All types")), *ReportType.choices]
+        label=_("Type"),
+        required=False,
+        choices=[
+            ("", _("All types")),
+            (ReportType.LOST, pgettext_lazy("filter", "Lost")),
+            (ReportType.FOUND, pgettext_lazy("filter", "Found")),
+            (ReportType.SPOTTED, pgettext_lazy("filter", "Spotted")),
+        ],
     )
     species = forms.ChoiceField(
         label=_("Animal"), required=False, choices=[("", _("All animals")), *Species.choices]
