@@ -7,7 +7,7 @@
   {% elif not accepting %}
     <p>{% translate "The person who posted this report chose not to be contacted through the site. Please share the report with people in the neighbourhood." %}</p>
   {% else %}
-    <p>{% translate "Write to the person who posted this report. Neither of you sees the other's email address or phone number unless you write it in a message." %}</p>
+    <p>{% translate "Write to the person who posted this report. Neither of you sees the other's email address unless you write it in a message." %}</p>
     {% include "messaging/_safety_banner.html" %}
     <form method="post" action="{% url 'messaging:contact' report.public_id %}" class="narrow-form" novalidate>{% csrf_token %}
       {% if form.non_field_errors %}<div class="errors errors-box" role="alert">{{ form.non_field_errors }}</div>{% endif %}
