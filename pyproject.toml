@@ -19,11 +19,15 @@ dependencies = [
     "onnxruntime>=1.20",
     "django-localflavor>=5.1",
     "phonenumbers>=9.0",
+    "django-csp>=4.0",
+    "django-permissions-policy>=4.34",
+    "django-axes>=9.1",
 ]
 
 [project.optional-dependencies]
 dev = [
     "ruff>=0.8",
+    "pip-audit>=2.10",
 ]
 
 [tool.ruff]
