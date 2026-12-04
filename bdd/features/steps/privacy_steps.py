@@ -1,6 +1,6 @@
 """Steps that check that private details never reach public pages."""
 
-from urllib.parse import unquote
+from urllib.parse import unquote, urljoin
 
 from behave import given, then, when
 from playwright.sync_api import expect
@@ -186,6 +186,57 @@ def step_no_exif(context):
         assert info["exif_tags"] == 0 and not info["gps"] and not info["has_exif_block"], (
             f"The served file {url} still carries metadata: {info}"
         )
+
+
+# --- A photo sent with a message ------------------------------------------------------
+
+
+@when("Ana downloads the photo in the conversation")
+def step_download_message_photo(context):
+    p = person(context, "Ana").page
+    image = p.locator("article.msg .msg-photo img")
+    expect(image).to_have_count(1)
+    context.message_photo_url = urljoin(p.url, image.get_attribute("src"))
+    response = p.request.get(context.message_photo_url)
+    assert response.status == 200, f"Ana's own photo link answered {response.status}"
+    context.message_photo = response.body()
+
+
+@then("that file contains no EXIF data or GPS coordinates")
+def step_message_photo_no_exif(context):
+    info = photos.describe(context.message_photo)
+    assert info["exif_tags"] == 0 and not info["gps"] and not info["has_exif_block"], (
+        f"The message photo still carries metadata: {info}"
+    )
+
+
+@then("a browser without the conversation's rights cannot download that photo")
+def step_stranger_no_photo(context):
+    address = context.message_photo_url
+    plain = web.get(address)
+    assert plain.status == 404, f"Without cookies {address} answered {plain.status}"
+    in_browser = visitor(context).page.request.get(address)
+    assert in_browser.status == 404, f"A visitor's browser got {in_browser.status} for {address}"
+
+
+@then("Marko's browser, which only started the conversation, cannot download that photo")
+def step_starter_no_photo(context):
+    marko = person(context, "Marko")
+    cookies = {cookie["name"] for cookie in marko.browser_context.cookies()}
+    assert "started_conversations" in cookies, (
+        f"Marko's browser should hold the cookie of the browser that started it; it has {cookies}"
+    )
+    response = marko.page.request.get(context.message_photo_url)
+    assert response.status == 404, f"Marko's browser got {response.status} without the link"
+
+
+@then("the public pages of the report show no photo from a conversation")
+def step_public_no_message_photo(context):
+    for name in ("the report page", "the contact page", "the poster page", "the list of reports"):
+        address = _public_url(context, name)
+        source = web.get(address).text
+        for private in ("/razgovor/", "private/"):
+            assert private not in source, f"{name} ({address}) mentions {private!r}"
 
 
 @then("none of the private details appear in the reminder")
