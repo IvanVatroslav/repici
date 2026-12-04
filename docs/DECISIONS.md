@@ -379,6 +379,35 @@ static boundary file and no outside service.
 - **Simplified to 3 m** over the whole coverage at once, so neighbours
   still share their edges (`reports/data/README.md`).
 
+## Telling owners about finds nearby (built 4 December 2026)
+
+A reviewer's top idea for more reunions: the owner of a lost pet is the
+most motivated searcher, but had to sign up for alerts separately. The
+owner approved "Tell owners of nearby finds": an opt-in on the lost report.
+
+- **An opt-in, off by default, on the lost form and the edit page.** One
+  optional checkbox; no field became required.
+- **Beside the report, in `alerts/`** (`NearbyFindsSubscription`), not a
+  column on `PosterContact` or `Report`: the alerts app already owns
+  "email me about reports near a point", its grouping and its stop links,
+  and the row keeps its own grouping state and stop-link id. It stores no
+  address or place, so contact retention and edits of the pin apply
+  without a copy.
+- **Email only, and no claim of a match.** Look-alikes stay behind
+  `MATCHES_VISIBLE_TO_OWNERS`; this email says "u blizini je prijavljena"
+  and "pogledaj je li to tvoj ljubimac".
+- **No model, the same building blocks.** Public points on both sides
+  (`ReportQuerySet.near`, as the list's distance filter), the look-alike
+  window's margin (`MATCH_DAYS_BEFORE`), the alerts' grouping. One new
+  radius, `NEARBY_FINDS_RADIUS_M` (2 km): wider than the cat alert default
+  (500 m) because a lost cat's owner wants every lead, the two snapped
+  points add up to about 200 m of error, and dogs travel further.
+- **Confirmed owners only.** Like reminders: an owner who never opened the
+  private link gets nothing from this feature.
+- **A daily cap** (`NEARBY_FINDS_DAILY_LIMIT`, 3) on top of the hourly
+  grouping, against someone posting fake finds near a known lost report.
+  Finds over the cap wait for the next window; none are dropped.
+
 ## Hosting plan (nothing is deployed yet)
 
 The app is containers plus Postgres, so it can run anywhere. The planned
