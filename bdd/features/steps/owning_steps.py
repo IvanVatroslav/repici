@@ -64,7 +64,11 @@ def step_send_form_directly(context, who, action):
 def step_still_active(context):
     p = visitor(context).page
     p.goto(report(context).url)
-    expect(p.locator(".report-detail .badges")).to_contain_text("Aktivan")
+    # An active report shows no status chip ("Aktivan" is the usual case) and
+    # no notice that it has ended.
+    expect(p.get_by_role("heading", level=1)).to_be_visible()
+    expect(p.locator(".report-detail .badge-status")).to_have_count(0)
+    expect(p.locator("main")).not_to_contain_text("Ovaj oglas je")
 
 
 @then("a visitor sees the report is resolved")
@@ -275,3 +279,29 @@ def step_visitor_offered_form(context):
     p.goto(report(context).url)
     expect(p.get_by_label("Tvoja poruka")).to_be_visible()
     expect(p.get_by_role("button", name="Pošalji poruku")).to_be_visible()
+
+
+TINT = "rgb(243, 238, 251)"
+
+
+@then('the manage page says so once, in its one lavender tile titled "{title:Q}"')
+def step_one_email_tile(context, title):
+    p = page(context, "Ana")
+    tiles = p.locator("main").evaluate(
+        """(main, tint) => [...main.querySelectorAll('*')]
+            .filter(el => getComputedStyle(el).backgroundColor === tint
+                && !getComputedStyle(el).display.startsWith('inline'))
+            .map(el => el.innerText)""",
+        TINT,
+    )
+    assert len(tiles) == 1 and title in tiles[0], f"Expected one lavender tile {title!r}: {tiles}"
+    said = p.locator("main").inner_text().count("Dok to ne učiniš")
+    assert said == 1, f"The manage page tells her to open the link {said} times"
+    order = p.locator("main").evaluate(
+        """main => ['#email-step-title', '#spread-title', '.manage-actions']
+            .map(s => main.querySelector(s).getBoundingClientRect().top)"""
+    )
+    assert order == sorted(order), f"Expected the tile, sharing, then the actions: {order}"
+    edit = p.get_by_role("link", name="Uredi podatke")
+    colour = edit.evaluate("el => getComputedStyle(el).backgroundColor")
+    assert colour == "rgb(255, 255, 255)", f'"Uredi podatke" should be outlined; it is {colour}'

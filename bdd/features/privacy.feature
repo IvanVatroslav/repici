@@ -124,9 +124,10 @@ Feature: Privacy on public pages
     When Ana chooses to show her phone number on the report
     And a visitor opens the report page
     Then the report page offers to call "091 778 1234"
+    And the tile of what to do offers "Nazovi" beside "Napiši poruku"
     And nothing private but the phone number appears on the page or in its source
     When a visitor opens the poster page
-    Then the poster says "Nazovi 091 778 1234"
+    Then the poster says "Nazovite 091 778 1234"
     And nothing private but the phone number appears on the page or in its source
     And the phone number is on no other public page, not in the map data and not in the sharing texts
 
@@ -145,7 +146,7 @@ Feature: Privacy on public pages
     When a visitor opens the report page
     Then the report page offers to call "091 778 1234"
     When a visitor opens the poster page
-    Then the poster says "Nazovi 091 778 1234"
+    Then the poster says "Nazovite 091 778 1234"
 
   Scenario: The phone number is never shown to the poster's own browser as a call button
     Given Ana has confirmed her email address

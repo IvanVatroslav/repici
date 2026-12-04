@@ -296,8 +296,8 @@ def step_place_popup(context, name, href):
 @then("the places of reports are round, with round marks in the legend")
 def step_reports_round(context):
     p = page(context, "he")
-    # Reports are drawn as circles (an SVG path), never with the places' squares.
-    expect(p.locator("#reports-map path.leaflet-interactive")).not_to_have_count(0)
+    # Reports are drawn as round dots, never with the places' squares.
+    expect(p.locator("#reports-map .map-dot")).not_to_have_count(0)
     expect(p.locator(".place-pin")).to_have_count(0)
     marks = p.locator(".map-legend .legend-swatch").all()
     roundness = {mark.evaluate(ROUNDNESS) for mark in marks}

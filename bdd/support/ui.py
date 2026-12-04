@@ -30,7 +30,7 @@ SPECIES_LABEL = {"cat": "Mačka", "dog": "Pas", "other": "Druga životinja"}
 SEX_LABEL = {"male": "Mužjak", "female": "Ženka"}
 SHOW_PHONE = "Prikaži moj broj na oglasu i plakatu"
 COLOUR_LABEL = {
-    "ginger": "Riđa",
+    "ginger": "Riđa / narančasta",
     "black": "Crna",
     "white": "Bijela",
     "grey": "Siva",
@@ -39,7 +39,7 @@ COLOUR_LABEL = {
 }
 DESCRIPTION_LABEL = {"lost": "Opis", "found": "Opis", "spotted": "Kratka napomena"}
 PUBLISH_CONSENT = "Slažem se da se oglas i fotografije objave na ovoj stranici."
-CONTACT_CONSENT = "Ljudi mi se smiju javiti preko ove stranice"
+CONTACT_CONSENT = "Ljudi mi se mogu javiti preko stranice"
 REPORT_URL = re.compile(r"/oglas/([a-z0-9]+)/$")
 VIDEO_LABEL = "Poveznica na video"
 FUNDRAISER_LABEL = "Poveznica na prikupljanje novca"
@@ -134,15 +134,13 @@ def set_when(page: Page, when: str) -> None:
     page.get_by_label("Vrijeme").fill(time)
 
 
-MORE_DETAILS = "Dodaj više detalja"
-
-
 def reveal(page: Page, locator):
-    """Open "add more details" first if the field is folded away, as a person would."""
-    if not locator.is_visible():
-        more = page.locator("summary", has_text=MORE_DETAILS)
-        if more.count() and more.is_visible():
-            more.click()
+    """Open the folded section that holds the field ("Dodaj više detalja" on a
+    form, "Filtri" on the list and the map), as a person would."""
+    if not locator.first.is_visible():
+        summary = locator.first.locator("xpath=ancestor::details[not(@open)][last()]/summary")
+        if summary.count() and summary.is_visible():
+            summary.click()
     return locator
 
 
@@ -150,25 +148,21 @@ def choose(page: Page, label: str) -> None:
     reveal(page, page.get_by_label(label, exact=True)).check()
 
 
-FILTERS = "Filtri"
-
-
-def open_filters(page: Page) -> None:
-    """On the list or the map, unfold "Filtri" if it is folded away, as a person would."""
-    summary = page.locator("details.filters-more > summary")
-    folded = summary.count() and summary.is_visible()
-    if folded and summary.evaluate("s => !s.parentElement.open"):
-        summary.click()
-
-
 def choose_filter(page: Page, label: str, option: str) -> None:
-    """Pick a filter value: a chip in a group of choices, or an option of a select."""
-    group = page.get_by_role("group", name=label, exact=True)
+    """Pick a filter value: a type chip (a tap shows the result at once) or an
+    option of a select."""
+    group = reveal(page, page.get_by_role("group", name=label, exact=True, include_hidden=True))
     if group.count():
-        group.get_by_label(option, exact=True).check()
+        chip = group.get_by_label(option, exact=True)
+        if chip.is_checked():
+            return
+        if chip.evaluate("el => el.form.hasAttribute('data-submit-on-type')"):
+            with page.expect_navigation(wait_until="domcontentloaded"):
+                chip.check()
+        else:
+            chip.check()
         return
-    open_filters(page)
-    page.get_by_label(label, exact=True).select_option(label=option)
+    reveal(page, page.get_by_label(label, exact=True)).select_option(label=option)
 
 
 def fill(page: Page, label: str, value: str) -> None:
@@ -251,7 +245,7 @@ def fill_complete_form(
     if microchip:
         fill(page, "Broj čipa", microchip)
     if secret_mark:
-        fill(page, "Tajni znak", secret_mark)
+        fill(page, "Tajni detalj", secret_mark)
     fill(page, "Tvoja e-mail adresa", email)
     if phone:
         fill(page, "Telefon", phone)
@@ -307,10 +301,8 @@ def post_report(
     public_id = published_report_id(page)
     photo_urls = [
         base_url + src
-        for src in page.locator(".gallery a").evaluate_all(
-            "links => links.flatMap(a => [a.getAttribute('href'),"
-            " a.querySelector('img').getAttribute('src')])"
-        )
+        for img in page.locator(".gallery img").all()
+        for src in (img.get_attribute("src"), thumbnail_url(img))
     ]
     place = fields.get("place", "Trešnjevka")
     area = fields.get("area")
@@ -327,6 +319,11 @@ def post_report(
         photos=list(fields["photos"]),
         photo_urls=photo_urls,
     )
+
+
+def thumbnail_url(img) -> str:
+    """The small version of a photo on the report page: the first of its srcset."""
+    return img.get_attribute("srcset").split(",")[0].split()[0]
 
 
 def card_titles(page: Page) -> list[str]:

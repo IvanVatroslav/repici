@@ -40,7 +40,7 @@ def step_visitor_form(context, kind):
 def step_visitor_map(context):
     p = visitor(context).page
     p.goto(context.base_url + "/oglasi/karta/")
-    expect(p.locator("#reports-map path.leaflet-interactive").first).to_be_visible()
+    expect(p.locator("#reports-map .map-dot").first).to_be_visible()
 
 
 @when('a visitor marks {place} on the alerts page and chooses "{label:Q}"')

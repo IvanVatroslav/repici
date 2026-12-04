@@ -11,7 +11,7 @@ from support import photos, ui
 from support.scenario import page, person, report, visitor
 
 THREAD_LINK = re.compile(r"/razgovor/([A-Za-z0-9]+)/([\w-]+)/$")
-SENT_HEADING = "Provjeri e-poštu"
+SENT_HEADING = "Provjeri e-mail"
 PHOTO_LABEL = "Fotografija (nije obavezno)"
 BLOCKED_TEXT = "Makni poveznicu ili broj bankovnog računa iz poruke."
 
@@ -32,7 +32,7 @@ def _fill_contact_form(context, who, message, first_name=None, photo=None):
         p.get_by_label(PHOTO_LABEL).set_input_files(str(photos.make(photo, context.photo_dir)))
     p.get_by_label("Tvoja e-mail adresa").fill(someone.email)
     p.get_by_label("Tvoje ime").fill(someone.first_name if first_name is None else first_name)
-    p.get_by_label("Slažem se da se moja poruka i adresa e-pošte spremaju").check()
+    p.get_by_label("Slažem se da se moja poruka i e-mail adresa spremaju").check()
     ui.click_and_wait(p, p.get_by_role("button", name="Pošalji poruku"))
     return p
 
@@ -60,7 +60,7 @@ def step_impostor_writes(context, message, who):
     p.goto(report(context).url)
     p.get_by_label("Tvoja poruka").fill(message)
     p.get_by_label("Tvoja e-mail adresa").fill(owner.email)
-    p.get_by_label("Slažem se da se moja poruka i adresa e-pošte spremaju").check()
+    p.get_by_label("Slažem se da se moja poruka i e-mail adresa spremaju").check()
     ui.click_and_wait(p, p.get_by_role("button", name="Pošalji poruku"))
     expect(p.get_by_role("heading", level=1)).to_have_text(SENT_HEADING)
     assert message not in ui.visible_text(p)
@@ -74,7 +74,7 @@ def step_impostor_tries(context, message, who):
     p.goto(report(context).url)
     p.get_by_label("Tvoja poruka").fill(message)
     p.get_by_label("Tvoja e-mail adresa").fill(owner.email)
-    p.get_by_label("Slažem se da se moja poruka i adresa e-pošte spremaju").check()
+    p.get_by_label("Slažem se da se moja poruka i e-mail adresa spremaju").check()
     ui.click_and_wait(p, p.get_by_role("button", name="Pošalji poruku"))
 
 
@@ -313,7 +313,7 @@ def step_manage_none(context):
 @then("Ana's manage page asks her to confirm her email address")
 def step_manage_confirm(context):
     p = _open_manage(context, "Ana")
-    expect(p.locator("#messages .notice-warn")).to_contain_text("Potvrdi svoju adresu e-pošte")
+    expect(p.locator(".email-step")).to_contain_text("Otvori poveznicu iz e-maila")
 
 
 @then('Ana\'s manage page marks the conversation "{badge:Q}"')

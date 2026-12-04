@@ -52,7 +52,7 @@ def step_complete_rest(context, who):
     kind = context.form_kind
     ui.set_when(p, "yesterday evening")
     ui.choose(p, "Mačka")
-    ui.choose(p, "Riđa")
+    ui.choose(p, "Riđa / narančasta")
     ui.fill(p, ui.DESCRIPTION_LABEL[kind], ui.DEFAULT_DESCRIPTION[(kind, "cat")])
     ui.fill(p, "Tvoja e-mail adresa", someone.email)
     ui.set_consent(p, ui.PUBLISH_CONSENT, True)
@@ -151,8 +151,25 @@ def step_sees_public(context, who, badge):
     p = page(context, who)
     public_id = ui.published_report_id(p)
     assert context.report is not None and context.report.public_id == public_id
+    # A chip when the heading is the animal's name, otherwise the heading says it.
     badges = p.locator(".report-detail .badges .badge").all_inner_texts()
-    assert badge in badges, f"Expected the report to be marked {badge!r}; its badges: {badges}"
+    heading = p.get_by_role("heading", level=1).inner_text()
+    assert badge in badges or heading.startswith(badge + " "), (
+        f"Expected the report to be marked {badge!r}; its heading is {heading!r}, "
+        f"its badges: {badges}"
+    )
+
+
+@then('the report page starts with its title "{title:Q}" and says "{text:Q}" under it')
+def step_starts_with_title(context, title, text):
+    p = visitor(context).page
+    p.goto(report(context).url)
+    expect(p.get_by_role("heading", level=1)).to_have_text(title)
+    expect(p.locator(".detail-head")).to_contain_text(text)
+    first = p.locator(".report-detail > *").first
+    assert first.evaluate("el => el.contains(document.querySelector('h1'))"), (
+        "Something stands above the title of a report without a photo"
+    )
 
 
 @then("the report is not published")
@@ -278,12 +295,8 @@ def step_no_contact_form(context):
 def _served_photo(context, which: str) -> bytes:
     p = visitor(context).page
     p.goto(report(context).url)
-    first = p.locator(".gallery a").first
-    url = (
-        first.get_attribute("href")
-        if which == "photo"
-        else first.locator("img").get_attribute("src")
-    )
+    first = p.locator(".gallery img").first
+    url = first.get_attribute("src") if which == "photo" else ui.thumbnail_url(first)
     response = web.get(context.base_url + url if url.startswith("/") else url)
     assert response.status == 200, f"The {which} at {url} is not served ({response.status})"
     return response.body
