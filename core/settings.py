@@ -166,7 +166,14 @@ MEDIA_ROOT = Path(env_str("MEDIA_ROOT", str(BASE_DIR / "media")))
 # Serve MEDIA_ROOT from Django (development with the filesystem backend only).
 SERVE_MEDIA = env_bool("SERVE_MEDIA", DEBUG)
 
-STORAGES = build_storages(debug=DEBUG)
+# Photos sent with messages are kept apart from MEDIA_ROOT (adapters/storage.py):
+# PRIVATE_MEDIA_ROOT on the filesystem, required in production, next to the
+# media folder in development; S3_PRIVATE_BUCKET with S3.
+STORAGES = build_storages(
+    debug=DEBUG,
+    media_root=MEDIA_ROOT,
+    default_private_root=BASE_DIR / "private-media" if DEBUG else None,
+)
 
 # Uploads: photos above this size are written to a temp file, not kept in RAM.
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
