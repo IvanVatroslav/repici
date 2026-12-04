@@ -408,6 +408,36 @@ owner approved "Tell owners of nearby finds": an opt-in on the lost report.
   grouping, against someone posting fake finds near a known lost report.
   Finds over the cap wait for the next window; none are dropped.
 
+## Grouped emails, the worker and reports being checked (5 December 2026)
+
+A review of the 4 December work found these; the owner decided each fix.
+
+- **No row lock across an email send; look again after it.** The message
+  notification held its row lock while talking to the mail server, so a
+  message written during the send found the email "pending", was not
+  scheduled, and was never emailed until a third one came (alerts had the
+  same shape with two workers). Now the job moves the due time ahead while
+  it sends, clears it once the send is recorded, and then schedules
+  anything newer than what it sent. Holding the lock longer, or claiming
+  with a wait instead of `IS NULL`, would block the person posting the
+  message for as long as the mail server takes.
+- **One grouped-email implementation** (`jobs/grouped.py`) for message
+  notifications, alerts and finds nearby; the scheduling had been written
+  twice.
+- **A job whose worker died uses up an attempt.** After `max_attempts`
+  such deaths it is failed and logged as an error, so one photo that runs
+  the worker out of memory cannot rerun every 15 minutes for ever.
+- **Periodic tasks also run between jobs**, so a backlog of photos to
+  embed cannot hold up expiry, retention or the email sweeps. Their clock
+  stays per process; every periodic task was checked to be safe twice at
+  once, which is cheaper than a shared schedule table.
+- **"Home" works while a report is being checked**, from the manage page,
+  the conversation page and the reminder link: an owner whose pet came
+  home must be able to say so. The report leaves `review` as resolved.
+  "Still looking" says the report is being checked instead of "no longer
+  active". What this allows a flagged poster to do is in
+  `docs/NEEDS_OWNER.md`.
+
 ## Hosting plan (nothing is deployed yet)
 
 The app is containers plus Postgres, so it can run anywhere. The planned

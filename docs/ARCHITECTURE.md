@@ -64,8 +64,9 @@ maps). No accounts. Croatian UI through Django's translation system.
   lock time, last error. Due jobs run in the order they became due, except
   that tasks registered with `@task(..., slow=True)` (photo embedding and
   rematching, seconds of CPU each) are taken only when no other job is due,
-  so a backlog of them (`embed_photos --all`) never holds up an email. Each
-  group keeps its own order.
+  so a backlog of them (`embed_photos --all`) holds up an email or a
+  periodic task by at most the one photo being embedded. Each group keeps
+  its own order. See "Background jobs".
 
 - **Conversation** (`messaging`): `public_id` (16 random chars, in URLs),
   `report` (FK, `SET_NULL`, no reverse accessor), `sender_key` (SHA-256 of the
@@ -349,8 +350,12 @@ are written on the site.
   `MESSAGE_NOTIFY_INTERVAL_SECONDS` (600): a new message sets
   `notify_due_at` (now, or the end of the interval) unless one is pending,
   and queues a delayed job; a periodic sweep every minute picks up anything
-  due. The job locks the row and sends everything since
-  `last_notified_message_id`, so duplicates are harmless. With
+  due. The job sends everything since `last_notified_message_id`, so
+  duplicates are harmless; it holds no row lock while sending, and a
+  message that arrived during the send is scheduled once the send is
+  recorded (`jobs/grouped.py`, the scheme alerts use too). The new link
+  token is stored only after the send, so a failed send leaves the
+  previous email's link working. With
   `JOBS_RUN_INLINE=1` delays are ignored, so a coalesced email waits for the
   sweep: run the worker (or `run_worker --once` from cron).
 - **Safeguards** (`messaging/safety.py`, `services.py`): a permanent banner
@@ -410,7 +415,9 @@ are written on the site.
   `reports/tasks.py`): posting a lost report queues four delayed jobs at
   `NUDGE_DELAYS_SECONDS` (days 1, 3, 7, 30). When a job runs it locks the
   contact row and sends only if the report is still active (not resolved,
-  expired, hidden or deleted), the address is confirmed
+  expired, hidden, being checked after flags or deleted; a reminder that
+  falls due while the report is being checked is skipped for good), the
+  address is confirmed
   (`email_confirmed_at`) and this reminder was not sent before
   (`PosterContact.nudges_sent`). With `JOBS_RUN_INLINE=1` nothing is queued,
   since delays would be ignored.
@@ -422,7 +429,9 @@ are written on the site.
   "report published" email. A GET shows a confirmation page with the report's
   name or animal only; the POST extends or resolves through the same
   `services.extend_report` / `resolve_report` as the manage page. The link
-  gives no other access and sets no cookie.
+  gives no other access and sets no cookie. While the report is being
+  checked after flags (`review`), "home" works and "still looking" answers
+  "Ovaj oglas upravo provjeravamo, pa ništa nije promijenjeno."
 
 ## Radius alerts
 
@@ -451,9 +460,16 @@ only; no web push yet.
   report sets `notify_due_at` (now, or `ALERT_MIN_INTERVAL_SECONDS` after
   the last alert) unless one is pending, and queues a delayed
   `alerts.send_alert`; a periodic sweep every minute picks up anything due.
-  The job locks the row, builds `PublicReport` objects for the pending
+  The job claims the row, builds `PublicReport` objects for the pending
   reports that are still publicly visible and active, sends one email with
-  their public facts and links, and deletes the pending rows.
+  their public facts and links, and deletes the pending rows. One
+  implementation for messages, alerts and finds nearby, `jobs/grouped.py`:
+  while an email is being sent its row's `notify_due_at` is moved 15
+  minutes ahead (no row lock is held across the send), so neither another
+  job nor the sweep sends it too; after the send it is cleared, and the job
+  then schedules whatever arrived during the send, which found the row
+  claimed. A failed send gives the due time back, so the job's retry sends
+  it; a worker that dies mid-send leaves it to the sweep after 15 minutes.
 - **Stopping**: every alert email has a stop link signed with
   `django.core.signing` (salt `alerts.unsubscribe.v1`, the subscription's
   public id; nothing stored, so older emails' links keep working). GET
@@ -490,7 +506,7 @@ page.
   "Other animal" hears about "other animal", as look-alike matching does.
   A report is matched once, when it is posted; ticking the box later does
   not bring up older finds.
-- **Grouping and the cap**: like alerts (`alerts.services.claim_and_queue`,
+- **Grouping and the cap**: like alerts (`jobs/grouped.py`,
   `ALERT_MIN_INTERVAL_SECONDS`), plus at most `NEARBY_FINDS_DAILY_LIMIT`
   emails per lost report in a 24-hour window that opens with its first
   email (`capped_due`); finds after that wait and go out together.
@@ -658,7 +674,11 @@ default): when off, `/hitno/`, `/veterinari/` and
   and everything that asks for an active report (alerts, reminders,
   look-alikes, the public phone) skips it. The poster's manage page says
   that the report is being checked and is not deleted; they can still edit
-  or delete it. `FLAGS_TO_HIDE=0` turns hiding off.
+  or delete it, and mark it resolved (from the manage page, the
+  conversation page or a reminder's "home" link): it then leaves `review`
+  as `resolved`, is public again as a resolved report, and its open flags
+  stay in the moderators' list, where it can still be hidden. They cannot
+  extend it. `FLAGS_TO_HIDE=0` turns hiding off.
 - **Moderators** (admin, "Dojave o sumnjivim oglasima"): open flags newest
   first, with the report, its status, the reason, the note and how many
   open flags the report has; filters by state, reason and report status;
@@ -763,7 +783,31 @@ status. Expired reports stay viewable and are labelled; owners can extend
 (another 60 days from now). Hidden (moderated) reports and reports being checked after flags
 (`review`) return 404 publicly but stay manageable by the owner. A report
 being checked does not expire while it waits; when a moderator keeps it,
-its date decides again.
+its date decides again. Its owner can mark it resolved meanwhile.
+
+## Background jobs
+
+`jobs/queue.py` and `manage.py run_worker`.
+
+- **Order**: a worker takes the job that became due first, except that
+  slow tasks (photo embedding) wait until no other job is due.
+- **Periodic tasks** run on their own interval in every worker process,
+  checked before each round and again after every job, so a backlog of
+  slow jobs never holds up expiry, retention or the one-minute email
+  sweeps. The clock is per process: every periodic task runs when a worker
+  starts, and with several workers each runs it. That is safe, because
+  every one of them can run twice at the same moment: the sweeps only
+  queue jobs, and the email jobs claim their row first (`jobs/grouped.py`);
+  expiry is one `UPDATE`; the purges (`messaging`, `contacts`, `flags`,
+  `alerts`, `jobs`, the rate-limit cache) are `DELETE`s or `UPDATE`s whose
+  second run finds nothing left to do.
+- **A worker that died**: a job still running 15 minutes after it was taken
+  (`STALE_LOCK`) goes back to the queue while it has attempts left
+  (`max_attempts`, 5; each take counts), else it is marked failed and
+  logged as an error with its task name and id. So a job that kills its
+  worker (out of memory on one photo) stops after five tries.
+- **Failures**: a task that raises is retried after 30 s, then twice as
+  long each time, at most an hour, up to `max_attempts`.
 
 ## Swapping outside services
 
@@ -863,7 +907,10 @@ pure logic" below). Pieces:
   `--no-clear-untrusted-proxy-headers`, or it would drop that header. The cache's default lifetime is 2 seconds
   (`CACHE_DEFAULT_TIMEOUT`), so a limit that relied on it would visibly fail.
   The mail catcher can turn away the next email to an address with a
-  temporary error (`POST /refuse`), to check that the worker's retry sends it.
+  temporary error (`POST /refuse`), to check that the worker's retry sends it,
+  and keep the next email to an address waiting until a scenario lets it
+  through (`POST /hold`, `GET /held`, `POST /release`, at most 10 s), to
+  check what happens while an email is being sent.
   Photos are served by the app (`SERVE_MEDIA=1`) from a temporary
   `MEDIA_ROOT`; cookies are not marked Secure because it is plain http.
   The worker embeds photos with the real models; `run.py` checks for them
@@ -904,11 +951,12 @@ the settings and models import GeoDjango). Covered: `reports/links.py`,
 `donations.py`, `wording.py`, `geo.py`, `districts.py` (against the shipped
 boundary file), `sharing.py`, `search_plan.py`,
 `nudges.py`, the scoring functions of `matching.py`, `PublicReport`'s map
-data and money tiles, `Report.effective_status`, `public_text.py`;
+data and money tiles, `to_public` dropping the phone of a report that is
+not active, `Report.effective_status`, `public_text.py`;
 `contacts/phones.py` and the phone rule of `disclosure.py`;
 `messaging/safety.py` and `normalise_email`; `core/links.py`, `env.py`,
 `net.py`; the alert species filter, radius label and unsubscribe token; the
-job queue's retry backoff; the flag hide rule, the status a kept report
+job queue's retry backoff and what becomes of a job whose worker died; the flag hide rule, the status a kept report
 returns to, and the network key (`flags/decision.py`, `network.py`). The only stand-in is the clock.
 
 Left to the BDD suite on purpose: everything with a query or a request

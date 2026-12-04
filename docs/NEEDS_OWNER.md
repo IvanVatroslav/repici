@@ -4,6 +4,27 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Emails, the job queue and reports being checked (5 December 2026): confirm or change
+
+Seen only in the BDD suite and in scratch runs of the worker on the
+Windows laptop.
+
+1. **"Home" on a report that is being checked puts it back on the site.**
+   As decided, the owner can mark a report in "Na provjeri" as resolved.
+   A resolved report is public: its page, photos, text, video, and (with
+   `FUNDRAISING=1`) its fundraiser link and IBAN show again, without a
+   moderator having looked. A scam report that visitors flagged can be
+   put back this way by whoever posted it. Its open flags stay in
+   "Dojave o sumnjivim oglasima", so a moderator still sees it and can
+   hide it. Say if a report resolved from "Na provjeri" should stay off
+   public pages until a moderator decides, or if resolved reports should
+   stop showing fundraisers and IBANs.
+2. **A job that kills its worker five times is given up** (marked failed
+   and logged as an error), where it used to rerun every 15 minutes for
+   ever. Five is the jobs' `max_attempts`; nothing retries it later.
+   `manage.py embed_photos` catches up a photo whose embedding was given
+   up.
+
 ## Fixes after the design, user and engineering reviews (4 December 2026): confirm or change
 
 Seen only in headless Chrome at 375, 768 and 1280 px on the Windows laptop,
@@ -199,8 +220,8 @@ used it on a phone or looked at the admin list on a real screen.
    posjetitelja označilo kao sumnjiv. Dok ga moderator ne pogleda, drugi
    ga ne vide. Oglas nije obrisan: tvoj oglas, fotografije i poruke su
    sačuvani i ne moraš ništa učiniti." While it is being checked they can
-   edit or delete it but not mark it resolved or extend it, and its
-   reminder emails are skipped.
+   edit it, delete it or (since 5 December 2026) mark it resolved, but not
+   extend it, and its reminder emails are skipped.
 5. **What a flag stores**: the reason, up to 500 characters of text, the
    time, and an HMAC of the visitor's network (IPv4 address, or IPv6 /64)
    that is emptied when a moderator decides. Kept `FLAG_RETENTION_DAYS=90`
