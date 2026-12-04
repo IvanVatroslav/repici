@@ -33,7 +33,7 @@ class EffectiveStatusTests(SimpleTestCase):
 
     def test_a_resolved_or_hidden_report_keeps_its_status_after_the_date(self):
         """ "Home" must not turn into "expired", and a hidden report must stay hidden."""
-        for status in (Status.RESOLVED, Status.HIDDEN):
+        for status in (Status.RESOLVED, Status.HIDDEN, Status.REVIEW):
             with self.subTest(status=status):
                 report = Report(status=status, expires_at=NOW - timedelta(days=30))
                 self.assertEqual(report.effective_status, status)
