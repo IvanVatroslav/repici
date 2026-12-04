@@ -90,10 +90,18 @@
   </section>
   {% endif %}{% endwith %}
 
-  {% with fundraiser=report.fundraiser %}{% if fundraiser %}
+  {% with fundraiser=report.fundraiser donation=report.donation %}{% if fundraiser or donation %}
   <section class="fundraiser" aria-labelledby="fundraiser-title">
     <h2 id="fundraiser-title">{% translate "Fundraiser" %}</h2>
-    <p><a href="{{ fundraiser.url }}" rel="noopener noreferrer nofollow" target="_blank">{% blocktranslate with host=fundraiser.host %}Open the fundraiser on {{ host }}{% endblocktranslate %}</a></p>
+    {% if fundraiser %}<p><a href="{{ fundraiser.url }}" rel="noopener noreferrer nofollow" target="_blank">{% blocktranslate with host=fundraiser.host %}Open the fundraiser on {{ host }}{% endblocktranslate %}</a></p>{% endif %}
+    {% if donation %}
+    <dl class="donation">
+      <div><dt>{% translate "Account holder" %}</dt><dd>{{ donation.holder }}</dd></div>
+      <div><dt>IBAN</dt><dd><span class="iban">{{ donation.grouped }}</span>
+        {# Shown by js/copy-text.js; without JavaScript the number is selectable text. #}
+        <button type="button" class="button button-secondary" data-copy="{{ donation.iban }}" data-copied="{% translate 'Copied' %}" hidden>{% translate "Copy IBAN" %}</button></dd></div>
+    </dl>
+    {% endif %}
     <p class="fundraiser-warning">{% blocktranslate %}{{ SITE_NAME }} does not run or check this fundraiser. Give only if you know the person or the organisation behind it. {{ SITE_NAME }} never asks you for money.{% endblocktranslate %}</p>
   </section>
   {% endif %}{% endwith %}
@@ -129,4 +137,5 @@
 <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
 <script src="{% static 'js/report-map.js' %}"></script>
 {% if report.video.embed_url %}<script src="{% static 'js/video-embed.js' %}"></script>{% endif %}
+{% if report.donation %}<script src="{% static 'js/copy-text.js' %}"></script>{% endif %}
 {% endblock %}
