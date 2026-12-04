@@ -50,6 +50,40 @@ Seen only in headless Chrome on the Windows laptop.
 6. **The dev server on port 8000** needs `manage.py migrate` (axes tables)
    after this branch.
 
+## Phone kinds, links and IBANs in messages (4 December 2026): confirm or change
+
+Fixes after the third review. Unit-tested; the new BDD scenarios in
+`posting.feature`, `contact.feature` and `links.feature` have not been run.
+
+1. **Which phone numbers are accepted** (`contacts/phones.py`,
+   `CALLABLE_KINDS`): mobile, landline, VoIP and toll-free (0800: the caller
+   pays nothing, so nobody earns from it). Refused, by libphonenumber's own
+   classification: premium rate (060, 061, 064, 065, 069, foreign 900
+   numbers), shared cost, universal access (072, 062), personal numbers
+   (074, 075, British 070), pagers and voicemail. The last three kinds are
+   more than the review asked for; say if any should be allowed. A stored
+   number of a refused kind is never shown publicly, and its poster must
+   replace it the next time they save the edit form.
+2. **Letters and extensions** in a phone number are refused with one
+   message ("Upiši broj samo znamenkama, bez slova i bez lokala, na primjer
+   091 123 4567."); "lokal" is my word for an extension.
+3. **Domain endings read as sentence starts** (`messaging/safety.py`,
+   `SENTENCE_WORD_TLDS`): to, su, si, me, ba, at, de. "ga.To je" is let
+   through when one word stands before the dot, the ending has a capital
+   and small letters, and no path follows; also after the abbreviations
+   npr, tj, itd, sl, tzv, ul, br ("npr.to"). The price: a bare "example.To"
+   gets through, while "example.to", "EXAMPLE.TO" and "t.Me/x" stay
+   blocked. Still refused as links: "Javi se.Net mi ne radi", "ga.to je"
+   in small letters, and a message all in capitals ("DA.TO JE ON").
+4. **No link-detection library was added.** linkify-it-py (MIT, 2.2.0 of
+   August 2026) and urlextract (MIT, 1.10.0 of October 2026) are
+   maintained, but both match every country ending without regard to case,
+   so "doma.To" is a link for them too; the sentence rule would still be
+   ours.
+5. **Still not blocked in messages**: look-alike letters of other
+   alphabets, "example dot com", endings missing from the list, an IBAN
+   with words between its groups (listed in `blocked_reasons`).
+
 ## Visual pass after the design review (4 December 2026): confirm or change
 
 Built from the designer's and the engineer's review, on branch

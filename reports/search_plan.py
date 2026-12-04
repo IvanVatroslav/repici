@@ -226,6 +226,11 @@ NUDGE_GROUPS = {
 
 
 def nudge_steps(species: str, number: int) -> tuple[Step, ...]:
+    """The plan steps reminder ``number`` repeats; none for other animals.
+
+    A reminder beyond the last one listed repeats the last, because
+    NUDGE_DELAYS_SECONDS may hold more than four delays.
+    """
     plan = PLANS.get(species)
     if plan is None:
         return ()

@@ -258,6 +258,8 @@ class Report(models.Model):
     # --- lifecycle --------------------------------------------------------
     @property
     def effective_status(self) -> str:
+        """The stored status, except that an active report past its date is
+        already expired: the hourly expiry job must not decide what is public."""
         if self.status == Status.ACTIVE and self.expires_at <= timezone.now():
             return Status.EXPIRED
         return self.status

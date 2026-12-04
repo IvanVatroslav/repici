@@ -8,7 +8,7 @@ maps). No accounts. Croatian UI through Django's translation system.
 
 | Path | What it holds |
 |---|---|
-| `core/` | Project package: settings (all from env), URLs, WSGI/ASGI, `env.py` helpers, `net.py` (client IP behind proxies), `ratelimit.py` (cache-based; each counter's window opens at its first hit and every counter has an explicit lifetime), `links.py` (full addresses from `SITE_URL`, signed action links), `forms.py` (the honeypot check). |
+| `core/` | Project package: settings (all from env), URLs, WSGI/ASGI, `env.py` helpers, `net.py` (client IP behind proxies), `ratelimit.py` (cache-based; each counter's window opens at its first hit and every counter has an explicit lifetime), `links.py` (full addresses from `SITE_URL`, signed action links), `forms.py` (the honeypot check), `characters.py` (plain 0 to 9 digits, dropping invisible format characters; shared by reports and messaging). |
 | `adapters/` | The only code that knows about outside services: `storage.py` (filesystem or any S3 API), `email.py` (Django email backend), `maps.py` (tile URL and attribution), `vision.py` (the matching models: download, checksums, detect-crop-embed on CPU with onnxruntime, the fake and off embedders). |
 | `jobs/` | Postgres-backed job queue: `Job` model, `queue.py` (`@task`, `@periodic`, `enqueue`), `run_worker` command. |
 | `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), the 1080x1350 share image (`share_card.py`, Figtree TTF in `fonts/`), geo helpers (`geo.py`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), look-alike matching (`matching.py`), video and fundraiser links (`links.py`), donation IBANs (`donations.py`), background tasks (`tasks.py`), admin. |
@@ -118,7 +118,14 @@ version, vector)` table.
    unless the poster ticks "Prikaži moj broj na oglasu i plakatu" on the
    posting form or the edit page (ticked without a number is an error).
    Phones are read with libphonenumber (`contacts/phones.py`, Croatia as the
-   default region) and stored in E.164. `contacts/disclosure.py` is the only
+   default region) and stored in E.164. Only mobile, landline, VoIP and
+   toll-free numbers are accepted (`phones.CALLABLE_KINDS`, by
+   libphonenumber's `number_type`): premium-rate (060, 064), shared-cost,
+   universal-access (072) and personal numbers are refused, so a call
+   button never earns its holder money; a number written with letters or
+   an extension is refused too. The same rule applies when a stored number
+   is read, so an older row of a refused kind is never shown.
+   `contacts/disclosure.py` is the only
    way public code gets the number: an active report whose poster opted in
    gets a `PublicPhone` (display form and a `tel:` value built only from
    `+`, digits and `-`), everything else gets `None`. Only the report page
@@ -216,7 +223,13 @@ are written on the site.
 - **Safeguards** (`messaging/safety.py`, `services.py`): a permanent banner
   (never pay, never pass on SMS codes, ask for a fresh photo) on the form, the
   thread and every email; links and IBAN-like strings refused with a Croatian
-  explanation (phone numbers and email addresses are allowed); risky wording
+  explanation (phone numbers and email addresses are allowed; fullwidth
+  letters, digits and dots are read as the plain ones, invisible format
+  characters are dropped, an IBAN may be grouped with spaces, line breaks,
+  dots or dashes, and domain names may hold any letters; "ga.To je" is a
+  sentence with the space left out, not a link: one word, an ending in
+  `SENTENCE_WORD_TLDS` written with a capital, no path; what is still not
+  covered is listed in `blocked_reasons`); risky wording
   (money, payment services, gift cards, codes; Croatian and English, one
   editable list `RISK_RULES`) stored and shown to the recipient with an extra
   warning; the owner of a LOST report with a secret mark sees a reminder to
@@ -353,7 +366,8 @@ only; no web push yet.
   account holder's name, only when `FUNDRAISING=1` (default 0) and only on
   lost and found reports. The IBAN (`reports/donations.py`) must be
   Croatian (`HR` and 19 digits) and pass the ISO 13616 mod-97 check; it is
-  accepted with spaces and in any case and stored upper case without
+  accepted in any case, grouped with spaces, dashes or dots, with a
+  leading "IBAN:" or a closing full stop, and stored upper case without
   spaces. An IBAN needs a holder's name and a name needs an IBAN (form
   rule). When the switch is off, the three fields are not on the forms (so
   saving never touches stored values) and `to_public` leaves them out.
@@ -533,8 +547,10 @@ why these in `docs/DECISIONS.md`.
 
 ## Live test environment (BDD)
 
-The only tests are Gherkin scenarios in `bdd/features/`, run by behave
-against the running app (see README). Pieces:
+Behaviour through the UI is tested only by Gherkin scenarios in
+`bdd/features/`, run by behave against the running app (see README). Pure
+logic also has unit tests (`<app>/tests/`, `make test`, see "Unit tests of
+pure logic" below). Pieces:
 
 - `bdd/run.py` (`make bdd`): drops and creates the `pet_bdd` database with
   PostGIS and pgvector, migrates, `collectstatic`, creates a moderator, then
@@ -580,6 +596,24 @@ against the running app (see README). Pieces:
   environment. Absence of an email is checked after a later email from the
   same single worker has arrived (jobs run in order; photo embedding, which
   waits for every other due job, keeps its own order).
+
+## Unit tests of pure logic
+
+`make test` runs Django's own test runner over `<app>/tests/test_<module>.py`
+in about a second. Every test is a `SimpleTestCase`, which refuses database
+queries, so no Postgres has to run (GDAL and GEOS still have to load, because
+the settings and models import GeoDjango). Covered: `reports/links.py`,
+`donations.py`, `wording.py`, `geo.py`, `sharing.py`, `search_plan.py`,
+`nudges.py`, the scoring functions of `matching.py`, `PublicReport`'s map
+data and money tiles, `Report.effective_status`; `contacts/phones.py`;
+`messaging/safety.py` and `normalise_email`; `core/links.py`, `env.py`,
+`net.py`; the alert species filter, radius label and unsubscribe token; the
+job queue's retry backoff. The only stand-in is the clock.
+
+Left to the BDD suite on purpose: everything with a query or a request
+(views, forms, services, jobs, the privacy boundary as a whole), the rate
+limiter (its past bugs came from the database cache itself), photo
+processing and the share image (files and pixels), and the vision models.
 
 ## Request limits
 

@@ -1,6 +1,11 @@
 """Small helpers for reading configuration from environment variables.
 
 All configuration of the app comes from the environment (see .env.example).
+
+A value that cannot be read stops the start and names the variable: a switch
+such as FUNDRAISING must never be on or off by a typing mistake. An empty
+value ("NAME=", as .env.example lists them) means the default for numbers,
+false for a switch and an empty list for a list.
 """
 
 import os

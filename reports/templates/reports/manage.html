@@ -17,6 +17,7 @@
   <p class="notice">{% translate "A moderator has hidden this report. It is not visible to others. You can still delete it." %}</p>
 {% endif %}
 
+{% if report.status != "hidden" or can_resolve or can_extend %}
 <ul class="actions manage-actions">
   {% if report.status != "hidden" %}
   <li><a class="button button-primary" href="{{ urls.edit }}">{% translate "Edit the details" %}</a></li>
@@ -33,6 +34,7 @@
   </form></li>
   {% endif %}
 </ul>
+{% endif %}
 
 {% if phone_shown and report.status == "active" %}<p class="notice">{% translate "Your phone number is shown on the report and the poster. You can hide it on the edit page." %}</p>{% endif %}
 {% if sharing %}{% include "reports/_share.html" with public_id=report.public_id first=True %}{% endif %}

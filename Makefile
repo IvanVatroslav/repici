@@ -14,7 +14,7 @@ endif
 COMPOSE ?= docker compose
 
 .PHONY: help up down logs build migrate superuser shell lint fmt check \
-        messages compilemessages venv run worker bdd bdd-tour bdd-install models \
+        messages compilemessages venv run worker test bdd bdd-tour bdd-install models \
         win-db-init win-db-start win-db-stop
 
 help:
@@ -47,6 +47,13 @@ venv: ## Create .venv with dev dependencies (uses uv)
 
 models: ## Download the matching model weights (about 460 MB) into .models/, checksums verified
 	$(PY) manage.py download_models
+
+# --- Unit tests of pure logic (see README): no database, no browser ----------
+# A throwaway secret is enough here, as in the Dockerfile's build step:
+# nothing these tests sign leaves the process.
+test: export DJANGO_SECRET_KEY ?= unit-tests-only
+test: ## Unit tests of the pure logic, in seconds (no database, no browser)
+	$(PY) manage.py test $(TEST_ARGS)
 
 # --- BDD scenarios against the live app (see README) ------------------------
 bdd-install: ## Install the BDD suite's dependencies into .venv

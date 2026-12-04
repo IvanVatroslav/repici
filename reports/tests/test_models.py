@@ -1,0 +1,39 @@
+"""reports/models.py: a report's status as the clock sees it (no database involved)."""
+
+from datetime import UTC, datetime, timedelta
+from unittest import mock
+
+from django.test import SimpleTestCase
+
+from reports.models import Report, Status
+
+NOW = datetime(2026, 12, 4, 12, 0, tzinfo=UTC)
+
+
+class EffectiveStatusTests(SimpleTestCase):
+    def setUp(self):
+        self.enterContext(mock.patch("reports.models.timezone.now", return_value=NOW))
+
+    def test_an_active_report_past_its_date_counts_as_expired_at_once(self):
+        """The hourly job has not run yet, but the report must already be off public pages."""
+        report = Report(status=Status.ACTIVE, expires_at=NOW - timedelta(seconds=1))
+        self.assertEqual(report.effective_status, Status.EXPIRED)
+        self.assertTrue(report.is_expired)
+
+    def test_the_expiry_moment_itself_is_expired(self):
+        """ "Expires at noon" means noon is over the line, the same line the expiry job uses."""
+        report = Report(status=Status.ACTIVE, expires_at=NOW)
+        self.assertEqual(report.effective_status, Status.EXPIRED)
+
+    def test_an_active_report_before_its_date_is_active(self):
+        """One second early is still active."""
+        report = Report(status=Status.ACTIVE, expires_at=NOW + timedelta(seconds=1))
+        self.assertEqual(report.effective_status, Status.ACTIVE)
+        self.assertFalse(report.is_expired)
+
+    def test_a_resolved_or_hidden_report_keeps_its_status_after_the_date(self):
+        """ "Home" must not turn into "expired", and a hidden report must stay hidden."""
+        for status in (Status.RESOLVED, Status.HIDDEN):
+            with self.subTest(status=status):
+                report = Report(status=status, expires_at=NOW - timedelta(days=30))
+                self.assertEqual(report.effective_status, status)

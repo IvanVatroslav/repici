@@ -8,6 +8,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext, pgettext_lazy
 
 from contacts import phones
+from core.characters import is_ascii_digits
 from core.forms import HoneypotMixin
 
 from . import donations, links
@@ -389,7 +390,9 @@ class ReportDetailsForm(forms.ModelForm):
 
     def clean_microchip_number(self):
         value = "".join(self.cleaned_data.get("microchip_number", "").split())
-        if value and (not value.isdigit() or not 9 <= len(value) <= 15):
+        # Plain 0 to 9 only: a chip reader shows nothing else, and reports
+        # are matched on this number as text.
+        if value and (not is_ascii_digits(value) or not 9 <= len(value) <= 15):
             raise ValidationError(_("A microchip number has 9 to 15 digits."))
         return value
 

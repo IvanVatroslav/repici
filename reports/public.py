@@ -66,7 +66,7 @@ class PublicPhoto:
 class PublicPhone:
     """A phone number the poster chose to show, already formatted by
     contacts.phones: ``display`` as people write it, ``href`` a ``tel:``
-    address in E.164 form (a "+" and digits only)."""
+    address as RFC 3966 writes it (only "+", digits and "-")."""
 
     display: str
     href: str

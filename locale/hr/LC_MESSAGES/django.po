@@ -270,6 +270,19 @@ msgstr ""
 msgid "Enter a valid phone number, for example 091 123 4567."
 msgstr "Upiši ispravan broj telefona, na primjer 091 123 4567."
 
+msgid ""
+"Write the number with digits only, without letters or an extension, for "
+"example 091 123 4567."
+msgstr ""
+"Upiši broj samo znamenkama, bez slova i bez lokala, na primjer 091 123 4567."
+
+msgid ""
+"Numbers with a special tariff (such as 060 or 072) cannot be used here. "
+"Enter an ordinary mobile or landline number, for example 091 123 4567."
+msgstr ""
+"Brojevi s posebnom tarifom (kao 060 ili 072) ovdje se ne mogu upisati. Upiši "
+"običan broj mobitela ili fiksnog telefona, na primjer 091 123 4567."
+
 msgid "This form could not be sent."
 msgstr "Obrazac nije moguće poslati."
 

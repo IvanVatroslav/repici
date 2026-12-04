@@ -1,0 +1,182 @@
+"""messaging/safety.py: what a message may not contain, and what earns it a warning."""
+
+from django.test import SimpleTestCase
+
+from messaging import safety
+
+
+class BlockedContentTests(SimpleTestCase):
+    def assert_allowed(self, text: str) -> None:
+        self.assertEqual(safety.blocked_reasons(text), [], msg=text)
+
+    def test_phone_numbers_and_email_addresses_are_allowed(self):
+        """Finder and owner need them to arrange the handover; blocking them blocks reunions."""
+        self.assert_allowed("Vidio sam ga kod Konzuma, zovi 091 778 1234 ili +385 91 778 1234.")
+        self.assert_allowed("Piši mi na ana.anic@gmail.com ili ana@firma.hr")
+
+    def test_links_are_blocked_however_they_are_written(self):
+        """Scam messages lead off the site: with a scheme, with www, or as a bare short link."""
+        for text in (
+            "pogledaj https://example.com/x",
+            "pogledaj HTTP://EXAMPLE.COM",
+            "pogledaj www.example.com",
+            "javi se na bit.ly/abc",
+            "wa.me/385917781234",
+            "EXAMPLE.COM",
+            "ftp://example/x",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(safety.blocked_reasons(text), ["url"])
+
+    def test_ordinary_punctuation_is_not_a_link(self):
+        """A time, a handle, or a full stop before a word that is no domain ending is no link."""
+        self.assert_allowed("Vidio sam je u 10.30 kod škole.")
+        self.assert_allowed("Mislim da je to tvoja maca.Javi se")
+        self.assert_allowed("Instagram: @macka_zg")
+        self.assert_allowed("Udruga Šapa d.o.o. iz Zagreba")
+
+    def test_a_sentence_that_starts_with_a_word_that_is_also_a_domain_ending_is_not_a_link(self):
+        """People in a hurry skip the space after a full stop: "ga.To je" is two sentences."""
+        for text in (
+            "Imam ga.To je crni macak",
+            "Kod mene je doma.To je sigurno tvoja",
+            "Vidio sam ga.Su ga djeca hranila",
+            "Javi se sutra.Si doma?",
+            "Zove se Miki.Me",
+            "on.Ba je isti",
+            "Ilica 5.At",
+            "Imam mačku.To je ona",
+            "Javi se.De si?",
+        ):
+            with self.subTest(text=text):
+                self.assert_allowed(text)
+
+    def test_an_abbreviation_before_such_a_word_is_not_a_link(self):
+        """ "npr.to" is "for example, that" typed without a space, not a site in Tonga."""
+        self.assert_allowed("npr.to")
+        self.assert_allowed("Ima ih više, npr.to što si vidjela, tj.su dvije")
+
+    def test_real_links_with_those_endings_stay_blocked(self):
+        """The sentence rule must not open a door: small letters, capitals or a path mean a link."""
+        for text in (
+            "example.to",
+            "EXAMPLE.TO",
+            "pogledaj example.to/abc",
+            "example.To/abc",
+            "t.me/macka",
+            "T.Me/macka",
+            "moja.stranica.To",
+            "bit.ly/x",
+            "www.x.hr",
+            "www.x.To",
+            "x.com",
+            "Example.Com",
+            "nesto.hr/abc",
+            "HTTP://X.HR",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(safety.blocked_reasons(text), ["url"])
+
+    def test_a_link_hidden_with_a_space_or_an_invisible_character_is_blocked(self):
+        """ "example .com" and a zero-width space in "bit.ly" read as links to the recipient."""
+        for text in (
+            "example .com",
+            "bit\u200b.ly/x",
+            "www\u200b.example.com",
+            "exa\u00admple.com",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(safety.blocked_reasons(text), ["url"])
+
+    def test_a_domain_with_croatian_letters_is_a_link(self):
+        """ "šapa.hr" is a real address; letters outside ASCII must not hide it."""
+        for text in ("šapa.hr", "pogledaj mačke-zagreb.com", "xn--apa-qma.hr"):
+            with self.subTest(text=text):
+                self.assertEqual(safety.blocked_reasons(text), ["url"])
+
+    def test_an_iban_broken_up_to_slip_through_is_blocked(self):
+        """Dots, a line break or invisible characters between the groups hide nothing."""
+        for text in (
+            "HR12.1001.0051.8630.0016.0",
+            "uplati na HR12 1001 0051\n8630 0016 0",
+            "HR12 1001 0051\r\n8630 0016 0",
+            "HR12\u200b1001\u200b0051\u200b8630\u200b0016\u200b0",
+            "HR12 - 1001 - 0051 - 8630 - 0016 - 0",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(safety.blocked_reasons(text), ["iban"])
+
+    def test_ibans_are_blocked_however_they_are_typed(self):
+        """ "Pay the vet bill to this account" is the documented fake-finder scam."""
+        for text in (
+            "HR1210010051863000160",
+            "uplati na HR12 1001 0051 8630 0016 0 pa ti je vratim",
+            "hr12-1001-0051-8630-0016-0",
+            "DE89 3704 0044 0532 0130 00",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(safety.blocked_reasons(text), ["iban"])
+
+    def test_an_announced_iban_is_blocked_even_when_cut_short(self):
+        """ "IBAN: HR12..." split over two messages must not get its first half through."""
+        self.assertEqual(safety.blocked_reasons("moj iban: HR12"), ["iban"])
+
+    def test_long_numbers_that_are_not_ibans_are_allowed(self):
+        """A microchip number is 15 digits and is exactly what a finder should send."""
+        self.assert_allowed("Broj čipa je 191100000123456.")
+        self.assert_allowed("Zovi 00385917781234")
+
+    def test_fullwidth_characters_do_not_hide_an_iban_or_a_link(self):
+        """ "ＨＲ１２..." reads as an IBAN to a person, so it must be blocked like one."""
+        self.assertEqual(
+            safety.blocked_reasons("uplati na HR12１００１００５１８６３００01６０"), ["iban"]
+        )
+        self.assertEqual(
+            safety.blocked_reasons("ＨＲ１２１００１００５１８６３００01６０"), ["iban"]
+        )
+        self.assertEqual(safety.blocked_reasons("upute: www．example．com"), ["url"])
+        self.assertEqual(safety.blocked_reasons("ｈｔｔｐｓ://example.com/x"), ["url"])
+
+    def test_both_reasons_are_reported(self):
+        """The form explains every reason at once, so the sender fixes the message in one go."""
+        text = "uplati na HR1210010051863000160, upute na www.example.com"
+        self.assertEqual(safety.blocked_reasons(text), ["url", "iban"])
+
+
+class RiskWordingTests(SimpleTestCase):
+    def test_scam_wording_is_marked_by_category(self):
+        """The recipient sees a warning above a message that asks for money or a code."""
+        cases = {
+            "Plati mi 50 eura pa ti vratim mačku": ["money"],
+            "Tražim NAGRADU": ["money"],
+            "Pošalji mi kod iz SMS-a": ["code"],
+            "Pošalji na PayPal": ["payment"],
+            "Kupi mi poklon bon": ["giftcard"],
+            "Send me the gift card code": ["giftcard", "code"],
+        }
+        for text, categories in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(safety.risk_categories(text), categories)
+
+    def test_croatian_letters_and_case_do_not_hide_a_word(self):
+        """ "ŠIFRA" and "plaćanje" must match rules written as "sifr" and "placanj"."""
+        self.assertEqual(safety.risk_categories("Koja ti je ŠIFRA?"), ["code"])
+        self.assertEqual(safety.risk_categories("Plaćanje unaprijed"), ["money"])
+        self.assertEqual(safety.normalise("  Đurđa  ČEŠLJA\nžabu "), "durda ceslja zabu")
+
+    def test_everyday_words_that_look_risky_are_not_marked(self):
+        """A warning on "vidimo se kod mene" would teach people to ignore the warning."""
+        for text in (
+            "Vidimo se kod mene u 5",
+            "Hvala unaprijed!",
+            "Našao sam je u lovu na miševe",
+            "Dao sam joj kesicu hrane",
+            "Vidio sam mačku kod škole",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(safety.risk_categories(text), [])
+
+    def test_each_category_is_reported_once_in_a_fixed_order(self):
+        """The warning is chosen by category; duplicates or a changing order would garble it."""
+        text = "PayPal ili Revolut, uplati novac, plati odmah"
+        self.assertEqual(safety.risk_categories(text), ["money", "payment"])
