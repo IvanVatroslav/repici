@@ -32,6 +32,19 @@ Feature: Browsing reports
       | Sve vrste | Mačka         | Mrkva, Viđena mačka · Maksimir  |
       | Nestali   | Mačka         | Mrkva                           |
 
+  Scenario: On a phone the type is a row of chips and the other filters are folded away
+    When Marko opens the list of reports
+    Then the type filter is a row of choices "Sve vrste, Nestali, Pronađeni, Viđeni"
+    And the filter "Životinja" is folded away under "Filtri"
+    When he opens "Filtri"
+    Then he sees the filter "Životinja"
+
+  Scenario: On a desk the filters sit beside the results, unfolded
+    Given Marko uses a desk-sized browser window
+    When he opens the list of reports
+    Then he sees the filter "Životinja"
+    And he sees the filter "Udaljenost do"
+
   Scenario: Reports near me, then within a larger distance
     Given Marko is standing in Trešnjevka
     When he opens the list of reports
@@ -64,6 +77,11 @@ Feature: Browsing reports
     Then a popup offers a link to that report
     When he follows the link in the popup
     Then he is on a report page
+
+  Scenario: The map explains the colours of its places
+    When Marko opens the map
+    Then the map shows 4 places
+    And the map's legend names "Nestali, Pronađeni, Viđeni", each in the colour of its places
 
   Scenario: The map can be narrowed down like the list
     When Marko opens the map
