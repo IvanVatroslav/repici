@@ -25,9 +25,12 @@ RUN pip install -r ${REQUIREMENTS}
 COPY . .
 
 # Compile translations and collect static files at build time. A throwaway
-# secret is enough here; the real one comes from the environment at runtime.
-RUN DJANGO_SECRET_KEY=build-only python manage.py compilemessages -l hr --ignore=.venv \
-    && DJANGO_SECRET_KEY=build-only python manage.py collectstatic --noinput
+# secret and "no proxy, no HTTPS" are enough here (the settings refuse to
+# load without them); the real values come from the environment at runtime.
+RUN export DJANGO_SECRET_KEY=build-only DJANGO_BEHIND_TLS_PROXY=0 DJANGO_SSL_REDIRECT=0 \
+        DJANGO_HSTS_SECONDS=0 NUM_PROXIES=0 \
+    && python manage.py compilemessages -l hr --ignore=.venv \
+    && python manage.py collectstatic --noinput
 
 RUN useradd --create-home --uid 10001 app \
     && mkdir -p /app/media /app/.models && chown -R app /app/media /app/.models
