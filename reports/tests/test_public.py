@@ -1,11 +1,14 @@
 """reports/public.py: what a PublicReport gives to the map, the poster link and money tiles."""
 
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
+from django.contrib.gis.geos import Point
 from django.test import SimpleTestCase, override_settings
+from django.utils import timezone
 
-from reports.public import PublicPhone, PublicPhoto, PublicReport, poster_url
+from reports.models import Report
+from reports.public import PublicPhone, PublicPhoto, PublicReport, poster_url, to_public
 
 IBAN = "HR1210010051863000160"
 FUNDRAISER = "https://www.gofundme.com/f/pomoc-za-mrvicu"
@@ -101,6 +104,38 @@ class MoneyOnlyWhileActiveTests(SimpleTestCase):
         """A video is not a request for money; the archive entry keeps it."""
         finished = replace(ACTIVE_LOST_CAT, status="resolved")
         self.assertEqual(finished.video.url, "https://www.instagram.com/reel/DAbc123xyz_/")
+
+
+def _report(status: str) -> Report:
+    """An unsaved report whose photos are already "loaded", so no query is made."""
+    report = Report(
+        pk=1,
+        public_id="abc123",
+        report_type="lost",
+        species="cat",
+        status=status,
+        name="Mrvica",
+        event_at=datetime(2026, 12, 4, 8, 30, tzinfo=UTC),
+        public_location=Point(15.981498, 45.814544, srid=4326),
+        created_at=datetime(2026, 12, 4, 9, 0, tzinfo=UTC),
+        expires_at=timezone.now() + timedelta(days=30),
+    )
+    report._prefetched_objects_cache = {"photos": []}
+    return report
+
+
+class PublicPhoneTests(SimpleTestCase):
+    PHONE = PublicPhone(display="091 778 1234", href="tel:+385-91-778-1234")
+
+    def test_an_active_report_shows_the_number_it_was_given(self):
+        """The poster ticked "show my number"; an active report must show it."""
+        self.assertEqual(to_public(_report("active"), self.PHONE).public_phone, self.PHONE)
+
+    def test_a_report_that_is_not_active_never_shows_the_number(self):
+        """A resolved, expired, hidden or checked report must not keep publishing a number."""
+        for status in ("resolved", "expired", "hidden", "review"):
+            with self.subTest(status=status):
+                self.assertIsNone(to_public(_report(status), self.PHONE).public_phone)
 
 
 class PosterUrlTests(SimpleTestCase):
