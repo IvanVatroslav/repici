@@ -62,6 +62,11 @@ APP_SETTINGS = {
     "JOBS_RUN_INLINE": "0",
     "SITE_NAME": "Repići",
     "DJANGO_SECURE_COOKIES": "0",  # plain http on 127.0.0.1
+    # Required when DJANGO_DEBUG is off; plain http and no proxy here.
+    "DJANGO_SSL_REDIRECT": "0",
+    "DJANGO_HSTS_SECONDS": "0",
+    "DJANGO_BEHIND_TLS_PROXY": "0",
+    "NUM_PROXIES": "0",
     "SERVE_MEDIA": "1",  # no separate file server here; gunicorn serves photos
     "STORAGE_BACKEND": "filesystem",
     "EMAIL_BACKEND": "django.core.mail.backends.smtp.EmailBackend",
@@ -81,6 +86,10 @@ APP_SETTINGS = {
     # The cache's default lifetime for entries (Django's is 300 s). Short, so
     # a counter that relied on it would visibly vanish (limits.feature).
     "CACHE_DEFAULT_TIMEOUT": "2",
+    # Admin sign-in: locked after 3 wrong passwords, for 8 seconds, so a
+    # scenario can wait the lockout out (security.feature).
+    "ADMIN_LOGIN_FAILURE_LIMIT": "3",
+    "ADMIN_LOGIN_COOLOFF_SECONDS": "8",
     "LOG_LEVEL": "WARNING",
     # The real models (`make models`); without them matching is off and the
     # @matching scenarios fail, saying so (see models_present below).

@@ -1,12 +1,16 @@
 """Django settings. Every value that differs between environments comes from
 environment variables; see .env.example for the full list."""
 
+import os
+from datetime import timedelta
 from pathlib import Path
 
 import dj_database_url
+from csp.constants import NONE, SELF
 from django.core.exceptions import ImproperlyConfigured
 
-from adapters.storage import build_storages
+from adapters.maps import tile_source
+from adapters.storage import build_storages, media_source
 from core.env import env_bool, env_float, env_int, env_list, env_str
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -46,6 +50,8 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django.contrib.gis",
     "django.contrib.postgres",
+    "csp",
+    "axes",
     "core",
     "jobs",
     "reports",
@@ -56,6 +62,10 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Before WhiteNoise, so static files (an SVG opened on its own) carry
+    # the two policies too.
+    "csp.middleware.CSPMiddleware",
+    "django_permissions_policy.PermissionsPolicyMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
@@ -64,6 +74,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Last, as its documentation asks: it turns a lockout into the 429 page.
+    "axes.middleware.AxesMiddleware",
 ]
 
 ROOT_URLCONF = "core.urls"
@@ -178,7 +190,37 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 # request instead of being queued; handy for tests, not for production.
 JOBS_RUN_INLINE = env_bool("JOBS_RUN_INLINE", False)
 
+# Maps (see adapters/maps.py)
+MAP_TILE_URL = env_str("MAP_TILE_URL", "https://tile.openstreetmap.org/{z}/{x}/{y}.png")
+MAP_TILE_ATTRIBUTION = env_str(
+    "MAP_TILE_ATTRIBUTION",
+    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+)
+MAP_DEFAULT_LAT = env_float("MAP_DEFAULT_LAT", 45.8150)
+MAP_DEFAULT_LNG = env_float("MAP_DEFAULT_LNG", 15.9819)
+MAP_DEFAULT_ZOOM = env_int("MAP_DEFAULT_ZOOM", 12)
+MAP_MAX_ZOOM = env_int("MAP_MAX_ZOOM", 19)
+
 # Security
+
+
+def _production_env(name: str) -> None:
+    """Refuse to start in production without ``name``: a forgotten variable
+    must not quietly mean "no HTTPS redirect" or "no proxy"."""
+    if not DEBUG and not (os.environ.get(name) or "").strip():
+        raise ImproperlyConfigured(
+            f"{name} must be set when DJANGO_DEBUG is off (see the Security part of .env.example)"
+        )
+
+
+for _name in (
+    "DJANGO_BEHIND_TLS_PROXY",
+    "DJANGO_SSL_REDIRECT",
+    "DJANGO_HSTS_SECONDS",
+    "NUM_PROXIES",
+):
+    _production_env(_name)
+
 SECURE_PROXY_SSL_HEADER = (
     ("HTTP_X_FORWARDED_PROTO", "https") if env_bool("DJANGO_BEHIND_TLS_PROXY", False) else None
 )
@@ -187,12 +229,126 @@ SESSION_COOKIE_SECURE = _secure
 CSRF_COOKIE_SECURE = _secure
 SECURE_SSL_REDIRECT = env_bool("DJANGO_SSL_REDIRECT", False)
 SECURE_HSTS_SECONDS = env_int("DJANGO_HSTS_SECONDS", 0)
+if SECURE_HSTS_SECONDS < 0:
+    raise ImproperlyConfigured("DJANGO_HSTS_SECONDS must be 0 or more")
+# Both widen HSTS beyond this host and are hard to take back, so they are
+# the deployer's explicit choice.
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("DJANGO_HSTS_INCLUDE_SUBDOMAINS", False)
+SECURE_HSTS_PRELOAD = env_bool("DJANGO_HSTS_PRELOAD", False)
+if (SECURE_HSTS_INCLUDE_SUBDOMAINS or SECURE_HSTS_PRELOAD) and not SECURE_HSTS_SECONDS:
+    raise ImproperlyConfigured(
+        "DJANGO_HSTS_INCLUDE_SUBDOMAINS and DJANGO_HSTS_PRELOAD need DJANGO_HSTS_SECONDS above 0"
+    )
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 X_FRAME_OPTIONS = "DENY"
 # Number of trusted reverse proxies in front of the app; used to read the
-# client IP from X-Forwarded-For for rate limiting. 0 means use REMOTE_ADDR.
+# client IP from X-Forwarded-For for rate limiting and the admin login
+# lockout. 0 means use REMOTE_ADDR.
 NUM_PROXIES = env_int("NUM_PROXIES", 0)
+if NUM_PROXIES < 0:
+    raise ImproperlyConfigured("NUM_PROXIES must be 0 or more")
+
+# The players that static/js/video-embed.js may put in a report page, one
+# origin per embed address built in reports/links.py.
+VIDEO_PLAYER_ORIGINS = [
+    "https://www.youtube-nocookie.com",
+    "https://www.instagram.com",
+    "https://www.tiktok.com",
+    "https://www.facebook.com",
+]
+
+# Content-Security-Policy (django-csp). Nothing is allowed unless a line
+# below allows it; no inline script or style, no eval. The Django admin gets
+# the same policy (security.feature walks through it).
+_csp_images = [
+    SELF,  # photos, thumbnails, the share image, icons, Leaflet's marker
+    tile_source(MAP_TILE_URL),  # map tiles
+    "blob:",  # previews of photos chosen in the posting form (photo-input.js)
+    "data:",  # Leaflet swaps in an empty data: image to stop a tile's download
+]
+if media_source(MEDIA_URL):
+    _csp_images.append(media_source(MEDIA_URL))  # photos kept on another host
+CONTENT_SECURITY_POLICY = {
+    "DIRECTIVES": {
+        "default-src": [NONE],
+        "script-src": [SELF],  # static/js and vendored Leaflet
+        "style-src": [SELF],  # static/css and Leaflet's stylesheet
+        "img-src": _csp_images,
+        "font-src": [SELF],  # Figtree in static/fonts
+        "connect-src": [SELF],  # the map page fetches its GeoJSON
+        "frame-src": VIDEO_PLAYER_ORIGINS,  # click-to-load players only
+        "form-action": [SELF],  # forms post only to this site
+        "frame-ancestors": [NONE],  # nobody may frame the site
+        "base-uri": [NONE],  # no <base> can redirect relative addresses
+    }
+}
+
+# Permissions-Policy (django-permissions-policy): every feature the site
+# does not use is denied, for the page and for anything framed in it.
+_players = ["self", *VIDEO_PLAYER_ORIGINS]
+PERMISSIONS_POLICY = {
+    "accelerometer": [],
+    "ambient-light-sensor": [],
+    "autoplay": _players,  # a pressed player may start playing
+    "bluetooth": [],
+    "browsing-topics": [],
+    "camera": [],
+    "clipboard-read": [],
+    "clipboard-write": ["self"],  # the copy buttons (copy-text.js)
+    "display-capture": [],
+    "encrypted-media": _players,  # protected video in a player
+    "fullscreen": _players,  # a player's full-screen button
+    "gamepad": [],
+    "geolocation": ["self"],  # "use my location" on the forms and the filter
+    "gyroscope": [],
+    "hid": [],
+    "identity-credentials-get": [],
+    "idle-detection": [],
+    "local-fonts": [],
+    "magnetometer": [],
+    "microphone": [],
+    "midi": [],
+    "otp-credentials": [],
+    "payment": [],
+    "picture-in-picture": _players,  # a player's small floating window
+    "publickey-credentials-create": [],
+    "publickey-credentials-get": [],
+    "screen-wake-lock": [],
+    "serial": [],
+    "storage-access": [],
+    "usb": [],
+    "web-share": [],
+    "window-management": [],
+    "xr-spatial-tracking": [],
+}
+
+# Admin login lockout (django-axes, attempts kept in the database). After
+# this many wrong passwords for one user name from one address, that pair
+# is refused for the cool-off time, the right password included.
+ADMIN_LOGIN_FAILURE_LIMIT = env_int("ADMIN_LOGIN_FAILURE_LIMIT", 5)
+ADMIN_LOGIN_COOLOFF_SECONDS = env_int("ADMIN_LOGIN_COOLOFF_SECONDS", 900)
+if ADMIN_LOGIN_FAILURE_LIMIT < 1 or ADMIN_LOGIN_COOLOFF_SECONDS < 1:
+    raise ImproperlyConfigured(
+        "ADMIN_LOGIN_FAILURE_LIMIT and ADMIN_LOGIN_COOLOFF_SECONDS must be 1 or more"
+    )
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+AXES_HANDLER = "axes.handlers.database.AxesDatabaseHandler"
+AXES_FAILURE_LIMIT = ADMIN_LOGIN_FAILURE_LIMIT
+AXES_COOLOFF_TIME = timedelta(seconds=ADMIN_LOGIN_COOLOFF_SECONDS)
+# The pair, not the address alone (moderators behind one router would lock
+# each other out) and not the name alone (anyone could lock a moderator out).
+AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+# The same address the rate limiter sees (NUM_PROXIES), so the two agree.
+AXES_CLIENT_IP_CALLABLE = "core.net.client_ip"
+AXES_RESET_ON_SUCCESS = True
+AXES_LOCKOUT_TEMPLATE = "lockout.html"
+AXES_ENABLE_RETRY_AFTER_HEADER = True
+# Its start-up banner would be printed by every management command.
+AXES_VERBOSE = False
 
 # --- Product settings -------------------------------------------------------
 # Days a report stays active. Fractions are allowed (0.0003 is about 26 s), so
@@ -277,17 +433,6 @@ MATCH_SHOWN = env_int("MATCH_SHOWN", 10)
 # links are not shown. Only fundraisers on these hosts are accepted.
 FUNDRAISING = env_bool("FUNDRAISING", False)
 FUNDRAISER_HOSTS = env_list("FUNDRAISER_HOSTS", ["4fund.com", "gofundme.com"])
-
-# Maps (see adapters/maps.py)
-MAP_TILE_URL = env_str("MAP_TILE_URL", "https://tile.openstreetmap.org/{z}/{x}/{y}.png")
-MAP_TILE_ATTRIBUTION = env_str(
-    "MAP_TILE_ATTRIBUTION",
-    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-)
-MAP_DEFAULT_LAT = env_float("MAP_DEFAULT_LAT", 45.8150)
-MAP_DEFAULT_LNG = env_float("MAP_DEFAULT_LNG", 15.9819)
-MAP_DEFAULT_ZOOM = env_int("MAP_DEFAULT_ZOOM", 12)
-MAP_MAX_ZOOM = env_int("MAP_MAX_ZOOM", 19)
 
 SILENCED_SYSTEM_CHECKS = env_list("DJANGO_SILENCED_CHECKS", [])
 
