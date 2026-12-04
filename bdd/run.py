@@ -22,12 +22,21 @@ environment, runs behave against it and tears everything down again:
    production default), which links.feature uses to check that switch, and
    the vets and shelters pages are off there (PLACES_VISIBLE=0, the
    production default), which places.feature uses the same way;
-6. behave, with the addresses of all of the above in its environment.
+6. the reset helper (`manage.py reset_data --listen`), which empties the
+   site whenever behave asks before a scenario;
+7. behave, with the addresses of all of the above in its environment.
 
-The exit code is behave's. Logs of every process are in bdd/artifacts/logs/.
+The exit code is behave's. Logs of every process are in bdd/artifacts/logs/,
+behave's JSON report and the timings in bdd/artifacts/ (bdd/results.py).
+
+Shards: unless the arguments name feature files or scenarios, the suite runs
+in BDD_SHARDS (default 4) such environments at once, each this script run
+again with a share of the feature files, database BDD_DB_NAME_<n> and the
+folder bdd/artifacts/shard-<n>/ (bdd/shards.py). BDD_SHARDS=1 is one
+environment, as above.
 
 Several checkouts can run the suite at once on one machine: give each its own
-BDD_DB_NAME. The four ports are free ones picked at start, unless the
+BDD_DB_NAME. The five ports are free ones picked at start, unless the
 variables in PORT_VARIABLES below name them.
 
 External mode: set BDD_BASE_URL (and BDD_MAIL_URL, the HTTP API of a mail
@@ -40,8 +49,10 @@ environment of this process); without it they are skipped. Scenarios tagged
 """
 
 import os
+import re
 import secrets
 import shlex
+import shutil
 import signal
 import socket
 import subprocess
@@ -53,7 +64,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-import results  # bdd/results.py, next to this file
+import results  # bdd/results.py and bdd/shards.py, next to this file
+import shards
 
 ROOT = Path(__file__).resolve().parent.parent
 BDD = ROOT / "bdd"
@@ -68,7 +80,7 @@ WINDOWS = os.name == "nt"
 APP_SETTINGS = {
     "DJANGO_DEBUG": "0",
     "JOBS_RUN_INLINE": "0",
-    "SITE_NAME": "Repići",
+    "SITE_NAME": "RepiÃ„â€¡i",
     "DJANGO_SECURE_COOKIES": "0",  # plain http on 127.0.0.1
     # Required when DJANGO_DEBUG is off; plain http here. NUM_PROXIES, also
     # required, is set further down.
@@ -130,6 +142,14 @@ PORT_VARIABLES = {
     "mail_api": "BDD_MAIL_PORT",
     "reset": "BDD_RESET_PORT",
 }
+SHARDS_VARIABLE = "BDD_SHARDS"  # environments at once, bdd/shards.py
+DEFAULT_SHARDS = 4
+SHARD_PORT_STEP = 10  # shard n's fixed ports are shard 1's plus 10 * (n - 1)
+# Set for the shards of a sharded run only.
+STATIC_COLLECTED_VARIABLE = "BDD_STATIC_COLLECTED"
+WITHOUT_MODELS_VARIABLE = "BDD_SHARD_WITHOUT_MODELS"
+DURATIONS_FILE = "scenario-seconds.json"  # kept across runs, to split evenly
+CONNECTIONS_PER_SHARD = 20  # the most one shard held, measured (README)
 ADMIN_USER = "moderator"
 ADMIN_PASSWORD = "bdd-moderator-password-42"  # noqa: S105 (local throwaway instance)
 
@@ -342,7 +362,10 @@ def run_behave(env: dict, args: list[str]) -> int:
     code = subprocess.run(
         cmd, cwd=BDD, env={**env, "BDD_ARTIFACTS_DIR": str(ARTIFACTS)}, check=False
     ).returncode
-    log(results.slowest_report(results.read_timings([ARTIFACTS / results.TIMINGS])))
+    records = results.read_timings([ARTIFACTS / results.TIMINGS])
+    log(results.slowest_report(records))
+    durations = ARTIFACTS / DURATIONS_FILE
+    shards.save_durations(durations, shards.read_durations(durations), records)
     return code
 
 
@@ -379,14 +402,19 @@ def local(args: list[str]) -> int:
         }
     )
 
-    have_models = models_present(app_env)
+    if os.environ.get(WITHOUT_MODELS_VARIABLE) == "1":
+        log("no @matching scenario runs in this shard, so matching is off here")
+        have_models = False
+    else:
+        have_models = models_present(app_env)
     if not have_models:
         app_env["MATCHING_EMBEDDER"] = "off"
 
     log("migrate, createcachetable, collectstatic, admin user")
     manage(app_env, "migrate", "--noinput")
     manage(app_env, "createcachetable")
-    manage(app_env, "collectstatic", "--noinput")
+    if os.environ.get(STATIC_COLLECTED_VARIABLE) != "1":
+        manage(app_env, "collectstatic", "--noinput")
     manage(
         {
             **app_env,
@@ -480,10 +508,127 @@ def local(args: list[str]) -> int:
     return code
 
 
+def shard_count() -> int:
+    wanted = os.environ.get(SHARDS_VARIABLE, "").strip() or str(DEFAULT_SHARDS)
+    if not wanted.isdigit() or int(wanted) < 1:
+        raise SystemExit(f"{SHARDS_VARIABLE} must be a whole number of 1 or more, got {wanted!r}")
+    return int(wanted)
+
+
+def names_paths(args: list[str]) -> bool:
+    """Whether the arguments name feature files or scenarios (then one environment runs them)."""
+    return any(
+        not arg.startswith("-") and (BDD / re.sub(r":\d+$", "", arg)).exists() for arg in args
+    )
+
+
+def shard_environment(shard: shards.Shard) -> dict:
+    """The environment of one shard's bdd/run.py: a database, ports and folders of its own."""
+    env = {
+        **os.environ,
+        SHARDS_VARIABLE: "1",
+        DB_NAME_VARIABLE: f"{os.environ.get(DB_NAME_VARIABLE, DEFAULT_DB_NAME)}_{shard.number}",
+        "BDD_ARTIFACTS_DIR": str(shard.folder),
+        STATIC_COLLECTED_VARIABLE: "1",
+        # A connection per request, not one kept per server thread: four shards
+        # of two servers with 8 threads each would otherwise hold over 70.
+        "DATABASE_CONN_MAX_AGE": "0",
+    }
+    if os.environ.get("BDD_DATABASE_URL"):
+        parts = urllib.parse.urlsplit(os.environ["BDD_DATABASE_URL"])
+        env["BDD_DATABASE_URL"] = urllib.parse.urlunsplit(
+            parts._replace(path=f"{parts.path}_{shard.number}")
+        )
+    for variable in PORT_VARIABLES.values():
+        wanted = os.environ.get(variable, "").strip()
+        if wanted not in ("", "0"):
+            if not wanted.isdigit():
+                raise SystemExit(f"{variable} must be a port number, got {wanted!r}")
+            env[variable] = str(int(wanted) + SHARD_PORT_STEP * (shard.number - 1))
+    if not shard.uses_models:
+        env[WITHOUT_MODELS_VARIABLE] = "1"
+    return env
+
+
+def check_connections(count: int) -> None:
+    """Refuse to start shards the database server has no room for, rather
+    than fail half way with "too many clients"."""
+    import psycopg  # the app's own driver, already installed
+
+    _bdd_url, maintenance_url = database_urls()
+    with psycopg.connect(maintenance_url, autocommit=True) as conn:
+        limit = int(conn.execute("SHOW max_connections").fetchone()[0])
+        reserved = int(conn.execute("SHOW superuser_reserved_connections").fetchone()[0])
+        in_use = conn.execute("SELECT count(*) FROM pg_stat_activity").fetchone()[0]
+    needed = count * CONNECTIONS_PER_SHARD
+    if needed > limit - reserved:
+        fits = max(1, (limit - reserved) // CONNECTIONS_PER_SHARD)
+        raise SystemExit(
+            f"{count} shards need up to {needed} database connections, but the server allows "
+            f"{limit - reserved} (max_connections {limit}). Raise max_connections (README, "
+            f"'BDD scenarios') or set {SHARDS_VARIABLE} to {fits}."
+        )
+    if needed > limit - reserved - in_use:
+        raise SystemExit(
+            f"{count} shards need up to {needed} database connections, but only "
+            f"{limit - reserved - in_use} of the server's {limit} are free now ({in_use} in use). "
+            f"Wait for other runs to end or set {SHARDS_VARIABLE} lower."
+        )
+    log(f"database connections: up to {needed} needed, {limit - reserved - in_use} free")
+
+
+def sharded(args: list[str], count: int) -> int:
+    """Run the selected scenarios in up to ``count`` separate environments at once."""
+    started = time.monotonic()
+    ARTIFACTS.mkdir(parents=True, exist_ok=True)
+    for old in ARTIFACTS.glob("shard-*"):
+        shutil.rmtree(old)
+    by_file, left_out = shards.plan_scenarios(PYTHON, BDD, args, ARTIFACTS / "plan.json")
+    if not by_file:
+        raise SystemExit(f"behave selects no scenario with the arguments {args}")
+    known = shards.read_durations(ARTIFACTS / DURATIONS_FILE)
+    plan = [
+        shards.Shard(
+            number=number,
+            features=group["features"],
+            planned_seconds=group["seconds"],
+            scenarios=group["scenarios"],
+            uses_models=group["uses_models"],
+            folder=ARTIFACTS / f"shard-{number}",
+        )
+        for number, group in enumerate(shards.deal(by_file, known, count), start=1)
+    ]
+    check_connections(len(plan))
+    LOGS.mkdir(parents=True, exist_ok=True)
+    log("collectstatic, once for every shard")
+    manage(app_environment(), "collectstatic", "--noinput")
+    for shard in plan:
+        models = ", the model files loaded" if shard.uses_models else ""
+        log(
+            f"shard {shard.number}: {shard.scenarios} scenarios, about "
+            f"{shard.planned_seconds:.0f} s{models}: {' '.join(shard.features)}"
+        )
+    commands = {s.number: [PYTHON, str(BDD / "run.py"), *args, *s.features] for s in plan}
+    envs = {s.number: shard_environment(s) for s in plan}
+    crashed = shards.run_all(plan, commands, envs, ROOT, log)
+    records = results.read_timings([s.folder / results.TIMINGS for s in plan])
+    log(results.slowest_report(records))
+    shards.save_durations(ARTIFACTS / DURATIONS_FILE, known, records)
+    text, passed = shards.summary(plan, crashed, left_out, started)
+    log(text)
+    return 0 if passed else 1
+
+
 def main() -> int:
     args = sys.argv[1:]
     started = time.monotonic()
-    code = external(args) if os.environ.get("BDD_BASE_URL") else local(args)
+    shards.install_sigterm_exit()
+    if os.environ.get("BDD_BASE_URL"):
+        code = external(args)
+    elif shard_count() > 1 and not names_paths(args):
+        return sharded(args, shard_count())
+    else:
+        code = local(args)
     log(f"behave exit code: {code}, the whole run took {time.monotonic() - started:.0f} s")
     return code
 
