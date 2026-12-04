@@ -161,6 +161,36 @@ that a neighbour at a lamp post can act at once, and a number to call is the
 quickest way. It is shown nowhere else (no cards, lists, map data, share
 image, previews or emails) and disappears when the report ends.
 
+Four more decisions of 4 December 2026, after a user review:
+
+- **One notice to an unconfirmed poster.** A poster who never opened the
+  first email used to hear about no message at all. Now the first message
+  about a report sends that address one short email: someone wrote, here is
+  the link. It carries nothing of the message and nothing about the sender,
+  because the address may be mistyped, and it is sent once per report, ever.
+  Everything else still waits until the address is confirmed. This replaces
+  the earlier rule that an unconfirmed address gets only the first email.
+- **The browser that started a conversation may add to it.** A second
+  message written before the emailed link was opened used to be dropped,
+  with a wrong explanation. That browser now holds a signed cookie that lets
+  the contact form add its messages, and nothing else: reading the
+  conversation, the poster's replies and photos still needs the emailed
+  link, because typing an address does not prove it is yours
+  (`docs/ARCHITECTURE.md`, "Contact through the site").
+- **One photo per message.** The site tells finders to take a photo and
+  owners to ask for one taken today; without a place for it people left for
+  WhatsApp in the first message. One, not several, to keep a conversation
+  light and moderation possible. Private to the two people and moderators,
+  served only through a view that checks rights, never by email.
+- **The address is the signal, not the words.** A list of scam words loses
+  to the next wording. What a scammer cannot easily fake is a confirmed
+  address, so every message from an unconfirmed sender is labelled, and one
+  that gives a phone number or asks to move to a chat app gets a warning.
+  The same words from a confirmed sender get none: owners and finders do
+  exchange numbers. Names that pose as an office (a vet, a shelter, the
+  police, an association, the site itself) are refused, because nobody on
+  the site is verified as one.
+
 ## Words that agree with the animal
 
 Croatian adjectives take the gender of the noun, so "Nestao" under a female
