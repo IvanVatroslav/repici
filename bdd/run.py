@@ -24,6 +24,10 @@ environment, runs behave against it and tears everything down again:
 
 The exit code is behave's. Logs of every process are in bdd/artifacts/logs/.
 
+Several checkouts can run the suite at once on one machine: give each its own
+BDD_DB_NAME. The four ports are free ones picked at start, unless the
+variables in PORT_VARIABLES below name them.
+
 External mode: set BDD_BASE_URL (and BDD_MAIL_URL, the HTTP API of a mail
 catcher that the target instance sends to) to run the suite against an
 instance that is already running, for example a staging site. Nothing is
@@ -93,6 +97,18 @@ SHORT_EXPIRY_DAYS = "0.0003"  # about 26 seconds
 # Reminders on the short-expiry instance: all four before the report expires,
 # and the gap after the first one long enough to act on it in a scenario.
 SHORT_NUDGE_DELAYS = "10,18,19,20"
+# The one place for the database name and the ports. Each can be set in the
+# environment, so that two checkouts never share a database or a port.
+DB_NAME_VARIABLE = "BDD_DB_NAME"
+DEFAULT_DB_NAME = "pet_bdd"
+# What listens -> the variable that fixes its port. Unset, empty or 0 (the
+# default) means any free port, picked when the suite starts.
+PORT_VARIABLES = {
+    "web": "BDD_WEB_PORT",
+    "short_expiry_web": "BDD_SHORT_EXPIRY_PORT",
+    "smtp": "BDD_SMTP_PORT",
+    "mail_api": "BDD_MAIL_PORT",
+}
 ADMIN_USER = "moderator"
 ADMIN_PASSWORD = "bdd-moderator-password-42"  # noqa: S105 (local throwaway instance)
 
@@ -105,6 +121,17 @@ def free_port() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         return s.getsockname()[1]
+
+
+def port_for(listener: str) -> int:
+    """The port named in the environment for this listener, else a free one."""
+    variable = PORT_VARIABLES[listener]
+    wanted = os.environ.get(variable, "").strip()
+    if wanted in ("", "0"):
+        return free_port()
+    if not wanted.isdigit() or not 0 < int(wanted) < 65536:
+        raise SystemExit(f"{variable} must be a port number, got {wanted!r}")
+    return int(wanted)
 
 
 def wait_http(url: str, timeout: float, procs: list) -> None:
@@ -132,9 +159,9 @@ def database_urls() -> tuple[str, str]:
         "DATABASE_URL", "postgis://pet:pet@localhost:5432/pet"
     )
     parts = urllib.parse.urlsplit(base)
-    name = os.environ.get("BDD_DB_NAME", "pet_bdd")
+    name = os.environ.get(DB_NAME_VARIABLE, DEFAULT_DB_NAME)
     if not name.replace("_", "").isalnum():
-        raise SystemExit(f"BDD_DB_NAME must be a plain identifier, got {name!r}")
+        raise SystemExit(f"{DB_NAME_VARIABLE} must be a plain identifier, got {name!r}")
     if os.environ.get("BDD_DATABASE_URL") is None:
         parts = parts._replace(path=f"/{name}")
     bdd_url = urllib.parse.urlunsplit(parts)
@@ -258,7 +285,7 @@ def local(args: list[str]) -> int:
     bdd_url, maintenance_url = database_urls()
     create_database(bdd_url, maintenance_url)
 
-    web_port, short_port, smtp_port, mail_port = (free_port() for _ in range(4))
+    web_port, short_port, smtp_port, mail_port = (port_for(name) for name in PORT_VARIABLES)
     base_url = f"http://127.0.0.1:{web_port}"
     short_url = f"http://127.0.0.1:{short_port}"
     mail_url = f"http://127.0.0.1:{mail_port}"
