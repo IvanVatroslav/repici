@@ -22,14 +22,63 @@ def step_open_map(context, who):
 
 @when('{who:Person} chooses "{option:Q}" for "{label:Q}"')
 def step_select(context, who, option, label):
-    page(context, who).get_by_label(label).select_option(label=option)
+    ui.choose_filter(page(context, who), label, option)
 
 
 @when('{who:Person} chooses "{opt1:Q}" for "{lbl1:Q}" and "{opt2:Q}" for "{lbl2:Q}"')
 def step_select_two(context, who, opt1, lbl1, opt2, lbl2):
     p = page(context, who)
-    p.get_by_label(lbl1).select_option(label=opt1)
-    p.get_by_label(lbl2).select_option(label=opt2)
+    ui.choose_filter(p, lbl1, opt1)
+    ui.choose_filter(p, lbl2, opt2)
+
+
+@then('the type filter is a row of choices "{choices:Q}"')
+def step_type_chips(context, choices):
+    group = page(context, "he").get_by_role("group", name="Vrsta oglasa", exact=True)
+    expect(group).to_be_visible()
+    labels = [t.strip() for t in group.locator("label").all_inner_texts()]
+    assert labels == split_list(choices), f"The type filter offers {labels}"
+    radios = group.get_by_role("radio")
+    expect(radios).to_have_count(len(labels))
+    tops = {round(box["y"]) for box in (r.bounding_box() for r in radios.all())}
+    assert len(tops) == 1, "The type choices do not sit in one row"
+
+
+@then('the filter "{label:Q}" is folded away under "{summary:Q}"')
+def step_filter_folded(context, label, summary):
+    p = page(context, "he")
+    expect(p.get_by_label(label, exact=True)).to_be_hidden()
+    expect(p.locator("summary", has_text=summary)).to_be_visible()
+
+
+@then('{who:Person} sees the filter "{label:Q}"')
+def step_sees_filter(context, who, label):
+    expect(page(context, who).get_by_label(label, exact=True)).to_be_visible()
+
+
+@given("{who:Person} uses a desk-sized browser window")
+def step_desk_window(context, who):
+    page(context, who).set_viewport_size({"width": 1280, "height": 800})
+
+
+# The swatches' colours as the browser computes them, and the places' fills.
+LEGEND = """() => [...document.querySelectorAll('.map-legend li')].map(li => [
+  li.textContent.trim(),
+  getComputedStyle(li.querySelector('.legend-swatch')).backgroundColor])"""
+FILLS = """() => [...document.querySelectorAll('#reports-map path.leaflet-interactive')].map(p => {
+  const probe = document.createElement('span'); probe.style.color = p.getAttribute('fill');
+  document.body.appendChild(probe); const c = getComputedStyle(probe).color; probe.remove(); return c; })"""
+
+
+@then('the map\'s legend names "{names:Q}", each in the colour of its places')
+def step_legend(context, names):
+    p = page(context, "he")
+    legend = p.evaluate(LEGEND)
+    assert [name for name, _ in legend] == split_list(names), f"The legend says {legend}"
+    colours = [colour for _, colour in legend]
+    assert len(set(colours)) == len(colours), f"Two legend entries share a colour: {legend}"
+    fills = set(p.evaluate(FILLS))
+    assert fills and fills <= set(colours), f"Places in {fills}, the legend shows {colours}"
 
 
 def _shown(p) -> list[str]:
@@ -66,6 +115,7 @@ def step_near_me(context, who, text):
     someone = person(context, who)
     someone.browser_context.grant_permissions(["geolocation"], origin=context.base_url)
     p = someone.page
+    ui.open_filters(p)
     # The button asks for the location, then sends the filter form.
     ui.click_and_wait(p, p.get_by_role("button", name=text))
 
@@ -73,6 +123,7 @@ def step_near_me(context, who, text):
 @when('{who:Person} opens "{summary:Q}" and taps the middle of the small map, the centre of Zagreb')
 def step_tap_small_map(context, who, summary):
     p = page(context, who)
+    ui.open_filters(p)
     p.get_by_text(summary).click()
     small_map = p.locator("#near-map")
     expect(small_map).to_be_visible()
