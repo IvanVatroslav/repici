@@ -293,13 +293,15 @@ skill before changing the look; the owner asked for it.
 - White page. A real photograph fills the first screen of the home page and
   fades into the page through a mask on the photo itself (`static/img/hero-cat-*.jpg`,
   CC0, see `THIRD_PARTY_NOTICES.md`); the words sit beside it only on a desk.
-- The header has a small violet tail-curl mark (`static/img/mark.svg`, also
-  the favicon) before `SITE_NAME`, and marks the section you are in
-  (`aria-current`, violet, bold, underlined). The footer is a thin line, the
+- The header has a small violet mark, a tapered tail curling forward
+  (`static/img/mark.svg`; the favicon `static/img/favicon.svg` is the same
+  tail in white on a violet rounded square) before `SITE_NAME`, and marks
+  the section you are in (`aria-current`, violet, bold, underlined). The footer is a thin line, the
   mark, one sentence and a few links.
 - One violet for every action: one filled button per page or form, every
   other action outlined. Deep indigo headings. At most one lavender tile per
   page, for what most needs setting apart (the next step or search plan, the
+  "open the emailed link" step on the manage page while it is open, the
   secret-mark reminder in a conversation); everything else is plain sections
   separated by thin lines, and notices are outlined. Destructive actions come
   last, in a quiet grey outline.
@@ -309,13 +311,30 @@ skill before changing the look; the owner asked for it.
   uses the TTF in `reports/fonts/`): 16/24 regular for reading, bold for
   headings and values, 28px headings on a phone and 36px on a desk.
 - A report is its photo first. On cards the type ("Nestao", "Pronađen",
-  "Viđen") is a small chip on the photo, filled in its type's colour; on the
-  report page the photo runs edge to edge on a phone and sits beside the
-  facts on a desk, and when and where sit right under the name.
+  "Viđen") is a small chip on the photo, filled in its type's colour; without
+  a photo the card shows the place large on white. On the report page the
+  photos are a swipeable strip of whole photos on a phone ("1 / 3"); on a
+  desk the photos and, under them, the contact form are the left column.
+  Titles say what happened to which animal, or its name, never the place;
+  when (how long ago first) and where (a link to the map) sit right under
+  the title, in the heading colour. The type chip shows only when the title
+  is a name, the status only when it is not "Aktivan".
+- Selected chips and radio pills are tinted (lavender, a 2px violet border,
+  bold), never filled: the one filled thing on a page is its main button.
+  Rules that need `:has()` sit inside `@supports selector(:has(*))`.
+- Pages without a photo (forms, manage, alerts) are one centred reading
+  column on a desk (`block wrap` in `templates/base.html`).
 - Reading text stops at about 68 characters. Map tiles are greyed so the
-  coloured places stand out, with a legend under the big map. On a phone the
-  list's type filter is a row of chips and the other filters fold under
+  coloured places stand out. Places on the reports map are 30px dots with a
+  white ring and the type's letter (N, P, V), because the three colours are
+  about equally dark; the legend repeats them. Leaflet's popup and zoom
+  buttons are redrawn in the site's manner. On a phone the map comes right
+  under the heading and its filters fold under it; the list's type chips
+  fit one row and a tap shows the result; the other filters fold under
   "Filtri" (open on a desk).
+- The place picker's pin is our own violet pin (`static/img/pin.svg`). The
+  first tap at city zoom zooms in to the street and says "Pomakni oznaku ako
+  nije točno."; a missing place is said above the map, outlined in red.
 - The earlier bans on gradients and on a type label on the photo no longer
   hold: the hero fade and the chips are part of the reference. Still out:
   drop shadows, glassmorphism, glow, a coloured header bar.
@@ -331,6 +350,7 @@ The posting form shows only the required fields; every optional field and
 the phone are behind "Dodaj više detalja". The report page leaves out any
 field the poster did not know.
 
-Known small things: the native file picker and date field show the browser's
-own language (English in the headless test browser, Croatian on a Croatian
-phone).
+Known small things: the native date field shows the browser's own language
+(English in the headless test browser, Croatian on a Croatian phone). The
+file picker's own button is hidden behind "Odaberi fotografije" where the
+browser has `:has()`; older browsers show the native one.
