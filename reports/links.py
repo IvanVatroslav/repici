@@ -159,6 +159,8 @@ def _split(raw: str):
         raise LinkError("unparsable") from exc
     if parts.scheme.lower() != "https":
         raise LinkError("not https")
+    # "https://www.instagram.com@evil.example/" shows a known name but leads
+    # to evil.example, and another port is another service on the same name.
     if parts.username is not None or parts.password is not None:
         raise LinkError("user info in the address")
     if port not in (None, 443):
