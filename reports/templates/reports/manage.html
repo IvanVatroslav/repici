@@ -1,15 +1,18 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n static %}
 {% block title %}{% translate "Manage your report" %} · {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <header class="manage-head">
 <h1>{% translate "Manage your report" %}</h1>
 <p class="badges">
-  <span class="badge badge-type badge-{{ report.report_type }}">{{ report.get_report_type_display }}</span>
-  <span class="badge">{{ report.get_species_display }}</span>
+  <span class="badge badge-type badge-{{ report.report_type }}">{{ report.headline }}</span>
   <span class="badge badge-status">{% if report.is_expired %}{% translate "Expired" %}{% else %}{{ report.get_status_display }}{% endif %}</span>
 </p>
 </header>
 <p><a href="{% url 'reports:detail' report.public_id %}">{% translate "See the public page" %}</a></p>
+{% if has_contact and not email_verified %}
+{# The one step without which an owner never hears that someone wrote (messaging/services.py). #}
+<p class="notice notice-warn">{% translate "Important: open the email we sent you when you posted the report and press the link in it. Until you do, we cannot tell you when someone writes to you; messages only wait on this page. Can't see the email? Look in your spam folder." %} <a href="{% url 'reports:link_request' %}">{% translate "Send me a new link" %}</a></p>
+{% endif %}
 {% if report.status == "hidden" %}
   <p class="notice">{% translate "A moderator has hidden this report. It is not visible to others. You can still delete it." %}</p>
 {% endif %}
@@ -32,7 +35,10 @@
   <li><a class="button button-danger" href="{{ urls.delete }}">{% translate "Delete the report and my data" %}</a></li>
 </ul>
 
+{% if sharing %}{% include "reports/_share.html" with public_id=report.public_id first=True %}{% endif %}
+
 {% if plan %}{% include "reports/_search_plan.html" %}{% endif %}
+{% if finder_steps %}{% include "reports/_finder_steps.html" %}{% endif %}
 
 {% if lookalikes %}{% include "reports/_lookalikes.html" %}{% endif %}
 
@@ -78,3 +84,4 @@
 </section>
 {% endif %}
 {% endblock %}
+{% block scripts %}{% if sharing %}<script src="{% static 'js/copy-text.js' %}"></script>{% endif %}{% endblock %}
