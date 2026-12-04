@@ -79,6 +79,25 @@
     <p class="description">{{ report.description|linebreaksbr }}</p>
   {% endif %}
 
+  {% with video=report.video %}{% if video %}
+  {# Nothing loads from the video's site until the visitor presses the button (js/video-embed.js). #}
+  <section class="video" aria-labelledby="video-title">
+    <h2 id="video-title">{% translate "Video" %}</h2>
+    <div class="video-frame{% if video.portrait %} video-portrait{% endif %}">
+      <a class="button button-primary" href="{{ video.url }}" rel="noopener noreferrer nofollow" target="_blank"{% if video.embed_url %} data-video-embed="{{ video.embed_url }}"{% endif %}>{{ video.watch_label }}</a>
+    </div>
+    <p class="help">{{ video.note }}</p>
+  </section>
+  {% endif %}{% endwith %}
+
+  {% with fundraiser=report.fundraiser %}{% if fundraiser %}
+  <section class="fundraiser" aria-labelledby="fundraiser-title">
+    <h2 id="fundraiser-title">{% translate "Fundraiser" %}</h2>
+    <p><a href="{{ fundraiser.url }}" rel="noopener noreferrer nofollow" target="_blank">{% blocktranslate with host=fundraiser.host %}Open the fundraiser on {{ host }}{% endblocktranslate %}</a></p>
+    <p class="fundraiser-warning">{% blocktranslate %}{{ SITE_NAME }} does not run or check this fundraiser. Give only if you know the person or the organisation behind it. {{ SITE_NAME }} never asks you for money.{% endblocktranslate %}</p>
+  </section>
+  {% endif %}{% endwith %}
+
   <h2>{% translate "Approximate place" %}</h2>
   <p class="help">{% blocktranslate %}The circle shows the area to within about {{ grid_meters }} m. The exact place is not published.{% endblocktranslate %}</p>
   <div class="map map-small" id="detail-map" data-lat="{{ report.lat|stringformat:'f' }}" data-lng="{{ report.lng|stringformat:'f' }}" data-radius="{{ grid_meters }}" role="img" aria-label="{% translate 'Map of the approximate place' %}"></div>
@@ -109,4 +128,5 @@
 {{ map_config|json_script:"map-config" }}
 <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
 <script src="{% static 'js/report-map.js' %}"></script>
+{% if report.video.embed_url %}<script src="{% static 'js/video-embed.js' %}"></script>{% endif %}
 {% endblock %}
