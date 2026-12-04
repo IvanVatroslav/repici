@@ -1,0 +1,18 @@
+{% load i18n %}{% autoescape off %}{% translate "Hello," %}
+
+{% if finds|length == 1 %}{% blocktranslate %}near the place in your report "{{ lost_title }}", a found or spotted animal of the same kind was reported. See whether it is your pet:{% endblocktranslate %}{% else %}{% blocktranslate with n=finds|length %}near the place in your report "{{ lost_title }}", found or spotted animals of the same kind were reported ({{ n }} of them). See whether one of them is your pet:{% endblocktranslate %}{% endif %}
+{% for item in finds %}{% with r=item.report %}
+{{ r.headline }}{% if r.name %}: {{ r.name }}{% endif %}
+{% if r.area_name %}{{ r.area_name }}, {% endif %}{{ r.event_at|date:"j. n. Y. H:i" }}{% if r.colour_labels %}
+{% translate "Colours" %}: {{ r.colour_labels|join:", " }}{% endif %}
+{{ item.url }}
+{% endwith %}{% endfor %}
+{% translate "We only know that it was reported nearby, not whether it is the same animal. Compare the photos and the description." %}
+{% translate "If you recognise an animal, open its page and write to the person who posted it." %}
+
+{% include "emails/_safety.txt" %}
+{% translate "You get this email because you asked for it on your report. It stops by itself when the report is resolved or expires. To stop it now, open this link:" %}
+{{ stop_url }}
+
+{{ site_name }}
+{% endautoescape %}
