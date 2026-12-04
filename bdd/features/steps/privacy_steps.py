@@ -306,11 +306,16 @@ def step_no_media_address(context):
             f"x/..%2fprivate/{name}",
             f"Private/{name}",  # a folder's name is not case-sensitive on Windows
             name,
-            f"..%2f{private_folder}/{name}",
         ):
             address = f"{context.base_url}/media/{path}"
             status = web.get(address).status
             assert status == 404, f"{address} answered {status}"
+    # Climbing out of the media folder into the private one: Django's file
+    # server refuses a path that leaves its folder (400), which is no photo.
+    for name in names:
+        address = f"{context.base_url}/media/..%2f{private_folder}/{name}"
+        status = web.get(address).status
+        assert status in (400, 404), f"{address} answered {status}"
 
 
 @then("none of the private details appear in the reminder")
