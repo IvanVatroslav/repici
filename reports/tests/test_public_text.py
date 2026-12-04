@@ -67,3 +67,71 @@ class ContainsPhoneTests(SimpleTestCase):
         ):
             with self.subTest(text=text):
                 self.assertFalse(contains_phone(text))
+
+
+class BypassTests(SimpleTestCase):
+    """The ways round the rules that a review published as typed (5 December 2026)."""
+
+    def test_an_email_address_is_refused(self):
+        """An address in the description lets anyone write off the site, past every warning."""
+        self.assertEqual(refused_reasons("Javi se na pero.peric@gmail.com"), ["email"])
+
+    def test_a_user_name_on_another_app_is_refused(self):
+        """A user name such as @pero sends people to an app where no warning follows."""
+        for text in ("Telegram @pero_trazi_macku", "Instagram: @pero.peric", "Revolut @peroperic"):
+            with self.subTest(text=text):
+                self.assertEqual(refused_reasons(text), ["handle"])
+
+    def test_numbers_split_by_unusual_separators_are_refused(self):
+        """Commas, stars and underscores between the groups hid a number from libphonenumber."""
+        for text in ("Zovi 091,778,1234", "Zovi 091*778*1234", "WhatsApp/Viber 091_778_1234"):
+            with self.subTest(text=text):
+                self.assertEqual(refused_reasons(text), ["phone"])
+
+    def test_a_number_glued_to_a_word_is_refused(self):
+        """The letters in mob0917781234 hid the number behind them."""
+        self.assertEqual(refused_reasons("mob0917781234"), ["phone"])
+
+    def test_keycap_and_other_script_digits_are_refused(self):
+        """Emoji keycaps and Arabic-Indic digits read as a number to a person."""
+        for text in (
+            "Zovi 0⃣9⃣1⃣7⃣7⃣8⃣1⃣2⃣3⃣4⃣",
+            "Zovi 0️⃣9️⃣1️⃣7️⃣7️⃣8️⃣1️⃣2️⃣3️⃣4️⃣",
+            "Zovi ٠٩١ ٧٧٨ ١٢٣٤",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(refused_reasons(text), ["phone"])
+
+    def test_a_dressed_up_dot_is_a_link(self):
+        """A dot written as (.), [.] or {.} is read as a link by every person who sees it."""
+        for text in ("bit(.)ly/abc", "pogledaj example[.]com", "stranica{.}hr"):
+            with self.subTest(text=text):
+                self.assertEqual(refused_reasons(text), ["url"])
+
+    def test_a_spelled_out_dot_before_a_common_ending_is_a_link(self):
+        """A name, the word for dot and a common ending lead off the site like a link."""
+        for text in ("example dot com", "mackice točka hr", "bit dot ly"):
+            with self.subTest(text=text):
+                self.assertEqual(refused_reasons(text), ["url"])
+
+
+class HonestTextTests(SimpleTestCase):
+    """What a poster honestly writes, which the stricter rules must still publish."""
+
+    def test_a_date_with_a_time_is_published(self):
+        """libphonenumber read a date with a time as a phone number and refused the report."""
+        for text in (
+            "Nestao 05.12.2026 18:30 kod Konzuma",
+            "Nestala 02.11.2026 19:15 u dvoristu",
+            "Rođen 01.05.2019. 3 kg",
+            "Viđen 01.12.2026. 9:30 ujutro kod parka",
+            "Nestao 05.12.2026. 7 sati ujutro",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(refused_reasons(text), [])
+
+    def test_the_word_for_dot_is_not_a_dot(self):
+        """The word točka is a spot on the fur; only a name, dot and an ending count as a link."""
+        for text in ("bijela točka na nosu", "Ima crnu točku iznad oka", "a white dot on the nose"):
+            with self.subTest(text=text):
+                self.assertEqual(refused_reasons(text), [])
