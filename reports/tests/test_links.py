@@ -165,12 +165,12 @@ class VideoLinkTests(SimpleTestCase):
         self.assert_refused(f"{YOUTUBE_WATCH}&x={padding}")
 
     def test_sandbox_only_for_the_players_seen_working_with_it(self):
-        """An untested sandbox may break a player, so TikTok and Facebook get none."""
+        """An untested sandbox may break a player, so TikTok (never seen playing) gets none."""
         sandboxed = {
             REEL: links.PLAYER_SANDBOX,
             YOUTUBE_WATCH: links.PLAYER_SANDBOX,
+            "https://www.facebook.com/watch/?v=1234567890": links.PLAYER_SANDBOX,
             "https://www.tiktok.com/@macka.zg/video/7301234567890123456": "",
-            "https://www.facebook.com/watch/?v=1234567890": "",
         }
         for pasted, sandbox in sandboxed.items():
             with self.subTest(pasted=pasted):
