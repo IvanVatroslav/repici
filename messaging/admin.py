@@ -3,6 +3,8 @@ page says so) and see both participants' addresses, for abuse handling."""
 
 from django import forms
 from django.contrib import admin, messages
+from django.urls import reverse
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
 from . import services
@@ -28,11 +30,34 @@ class ParticipantInline(admin.TabularInline):
         return False
 
 
+@admin.display(description=_("Photo"))
+def photo_preview(message):
+    """A message's photo, through the view that checks rights (staff included).
+
+    The stored file has no address of its own to link to: it is private.
+    """
+    if not message.pk or not message.photo:
+        return "-"
+    address = reverse("messaging:message_photo", args=[message.conversation.public_id, message.pk])
+    return format_html(
+        '<a href="{0}" target="_blank" rel="noopener"><img src="{0}" alt="{1}" width="240"></a>',
+        address,
+        _("Photo sent with the message"),
+    )
+
+
 class MessageInline(admin.TabularInline):
     model = Message
     extra = 0
     can_delete = False
-    fields = ("created_at", "author_role", "body", "risk_categories", "via_contact_form")
+    fields = (
+        "created_at",
+        "author_role",
+        "body",
+        photo_preview,
+        "risk_categories",
+        "via_contact_form",
+    )
     readonly_fields = fields
 
     def has_add_permission(self, request, obj=None):
@@ -112,10 +137,12 @@ class MessageAdmin(admin.ModelAdmin):
     list_display = ("id", "conversation", "author_role", "short_body", "is_risky", "created_at")
     list_filter = ("is_risky", "author_role", "via_contact_form", "created_at")
     search_fields = ("body", "conversation__public_id")
-    readonly_fields = [
+    # The raw "photo" field (the stored name) is left out: only the preview.
+    fields = readonly_fields = [
         "conversation",
         "author_role",
         "body",
+        photo_preview,
         "risk_categories",
         "is_risky",
         "via_contact_form",
