@@ -14,7 +14,7 @@ endif
 COMPOSE ?= docker compose
 
 .PHONY: help up down logs build migrate superuser shell lint fmt check \
-        messages compilemessages venv run worker test bdd bdd-tour bdd-install models \
+        messages compilemessages venv run worker test bdd bdd-quick bdd-tour bdd-install models \
         win-db-init win-db-start win-db-stop
 
 help:
@@ -62,6 +62,12 @@ bdd-install: ## Install the BDD suite's dependencies into .venv
 
 bdd: ## Run every BDD scenario, in BDD_SHARDS (4) separate app environments at once
 	$(PY) bdd/run.py $(BDD_ARGS)
+
+# The inner loop while building; `make bdd` stays the gate. Left out: the
+# look-alike matching (real models), the short-expiry instance's waits and
+# the small limits' waits (README, "BDD scenarios").
+bdd-quick: ## Every BDD scenario except @matching, @short_expiry and @small_limits
+	$(PY) bdd/run.py "--tags=not @tour and not @matching and not @short_expiry and not @small_limits" $(BDD_ARGS)
 
 # One environment: the pictures go to bdd/artifacts/tour/, not a shard's folder.
 bdd-tour: export BDD_SHARDS = 1
