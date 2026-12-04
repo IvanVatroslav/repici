@@ -19,7 +19,7 @@ class Reason(models.TextChoices):
 
 
 class FlagStatus(models.TextChoices):
-    OPEN = "open", _("Open")
+    OPEN = "open", _("Waiting for a decision")
     DISMISSED = "dismissed", _("Dismissed, report kept")
     UPHELD = "upheld", _("Accepted, report hidden")
 
