@@ -81,6 +81,17 @@ Feature: Contact through the site
     And Ana opens the conversation from her manage page
     Then Ana sees the message "Nazovi me na 091 234 5678, mačka je kod mene." from "Marko"
 
+  Scenario Outline: A message with no space after a full stop gets through: <case>
+    When Marko writes "<message>" to the poster
+    And Ana opens the conversation from her manage page
+    Then Ana sees the message "<message>" from "Marko"
+
+    Examples:
+      | case              | message                                      |
+      | To                | Imam ga.To je crni mačak, kod mene je doma   |
+      | Si                | Javi se sutra.Si doma oko podneva?           |
+      | an abbreviation   | Ima ih više, npr.to što si vidjela kod škole |
+
   Scenario: Only the poster is reminded to ask about the secret mark
     Given Ana has confirmed her email address
     When Marko writes "Mislim da je Mrkva kod mene." to the poster
@@ -106,6 +117,9 @@ Feature: Contact through the site
       | a bare domain   | Javi se na mrkva-nadjena.com                   |
       | an IBAN         | Moj račun je HR1210010051863000160             |
       | a spaced IBAN   | Račun: HR12 1001 0051 8630 0016 0              |
+      | a dotted IBAN   | Račun: HR12.1001.0051.8630.0016.0              |
+      | a Croatian name | Slike su na šapa.hr                            |
+      | a short link    | Pogledaj example.to                            |
 
   Scenario: A reply with a link is refused too
     When Marko writes "Mislim da sam ga vidio." to the poster
