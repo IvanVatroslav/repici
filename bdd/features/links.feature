@@ -7,6 +7,8 @@ Feature: Video links, fundraiser links and donation IBANs on a report
   holder's name can be added too, but only where fundraising is switched on
   (the main test instance; it is off by default and on the second instance),
   and they are shown with a warning; a fundraiser is never embedded.
+  The players of Instagram, YouTube and Facebook run in a sandboxed frame
+  that cannot move the report page elsewhere; TikTok's does not yet.
   No request in these scenarios reaches the internet: the browsers record
   requests to other sites and answer none of them.
 
@@ -45,13 +47,15 @@ Feature: Video links, fundraiser links and donation IBANs on a report
     When he presses the video button "<button>"
     Then the video player on the page loads "<player>"
     And his browser has asked for "<player>"
+    And the video player <sandbox> move the page it is in elsewhere
+    And his browser was never stopped by the Content-Security-Policy
 
     Examples:
-      | site      | link                                                        | button                       | player                                                                                                                         |
-      | Instagram | https://www.instagram.com/reel/DfUx5zDs_ND/?igsh=MWQ1ZGUxMzBkMA== | Pogledaj video na Instagramu | https://www.instagram.com/reel/DfUx5zDs_ND/embed/                                                                              |
-      | YouTube   | https://youtu.be/dQw4w9WgXcQ?si=Hx2c9kq0aBcD                 | Pogledaj video na YouTubeu   | https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ                                                                             |
-      | TikTok    | https://www.tiktok.com/@udruga.macke/video/7106594312292453675?is_from_webapp=1 | Pogledaj video na TikToku    | https://www.tiktok.com/player/v1/7106594312292453675                                                       |
-      | Facebook  | https://www.facebook.com/udruga.macke/videos/1234567890123/?mibextid=abc | Pogledaj video na Facebooku  | https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Fudruga.macke%2Fvideos%2F1234567890123%2F&show_text=false |
+      | site      | link                                                        | button                       | player                                                                                                                         | sandbox |
+      | Instagram | https://www.instagram.com/reel/DfUx5zDs_ND/?igsh=MWQ1ZGUxMzBkMA== | Pogledaj video na Instagramu | https://www.instagram.com/reel/DfUx5zDs_ND/embed/                                                                              | cannot  |
+      | YouTube   | https://youtu.be/dQw4w9WgXcQ?si=Hx2c9kq0aBcD                 | Pogledaj video na YouTubeu   | https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ                                                                             | cannot  |
+      | TikTok    | https://www.tiktok.com/@udruga.macke/video/7106594312292453675?is_from_webapp=1 | Pogledaj video na TikToku    | https://www.tiktok.com/player/v1/7106594312292453675                                                       | can     |
+      | Facebook  | https://www.facebook.com/udruga.macke/videos/1234567890123/?mibextid=abc | Pogledaj video na Facebooku  | https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Fudruga.macke%2Fvideos%2F1234567890123%2F&show_text=false | cannot  |
 
   Scenario: The Instagram player takes the height Instagram's page asks for, and nobody else can set it
     # Instagram's embed page posts {"type":"MEASURE","details":{"height":628}}

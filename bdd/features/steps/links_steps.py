@@ -108,6 +108,18 @@ def step_player_loads(context, url):
     )
 
 
+@then("the video player {can} move the page it is in elsewhere")
+def step_player_sandbox(context, can):
+    sandbox = page(context, "she").locator(".video iframe").get_attribute("sandbox")
+    if can == "can":
+        assert sandbox is None, f"The player is sandboxed after all: {sandbox!r}"
+        return
+    allowed = (sandbox or "").split()
+    assert "allow-scripts" in allowed, f"The player's frame is not sandboxed: {sandbox!r}"
+    moving = [word for word in allowed if word.startswith("allow-top-navigation")]
+    assert not moving, f"The sandbox lets the player move the page: {moving}"
+
+
 @then('his browser has asked for "{url:Q}"')
 @then('her browser has asked for "{url:Q}"')
 def step_asked_for(context, url):
