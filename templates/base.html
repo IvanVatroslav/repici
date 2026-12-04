@@ -10,6 +10,7 @@
   <link rel="preload" href="{% static 'fonts/figtree-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
   {# č, ć, š, ž and đ are in the latin-ext file: without it "Repići" flashes in the fallback font. #}
   <link rel="preload" href="{% static 'fonts/figtree-latin-ext-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="{% static 'img/mark.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   {% block head %}{% endblock %}
 </head>
@@ -17,14 +18,17 @@
   <a class="skip-link" href="#main">{% translate "Skip to content" %}</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="{% url 'reports:home' %}">{{ SITE_NAME }}</a>
+      <a class="brand" href="{% url 'reports:home' %}"><img class="brand-mark" src="{% static 'img/mark.svg' %}" alt="" width="28" height="28">{{ SITE_NAME }}</a>
+      {# The section you are in: "page" on the section's own page, "true" on a page inside it. #}
+      {% with here=request.resolver_match.view_name %}
       <nav aria-label="{% translate 'Main navigation' %}">
         <ul class="nav">
-          <li><a href="{% url 'reports:home' %}">{% translate "Post a report" %}</a></li>
-          <li><a href="{% url 'reports:list' %}">{% translate "Reports" %}</a></li>
-          <li><a href="{% url 'reports:map' %}">{% translate "Map" %}</a></li>
+          <li><a href="{% url 'reports:home' %}"{% if here == "reports:home" %} aria-current="page"{% elif here == "reports:create" %} aria-current="true"{% endif %}>{% translate "Post a report" %}</a></li>
+          <li><a href="{% url 'reports:list' %}"{% if here == "reports:list" %} aria-current="page"{% elif here == "reports:detail" %} aria-current="true"{% endif %}>{% translate "Reports" %}</a></li>
+          <li><a href="{% url 'reports:map' %}"{% if here == "reports:map" %} aria-current="page"{% endif %}>{% translate "Map" %}</a></li>
         </ul>
       </nav>
+      {% endwith %}
     </div>
   </header>
   <main id="main">
@@ -43,9 +47,13 @@
     {% block after_content %}{% endblock %}
   </main>
   <footer class="site-footer">
-    <div class="wrap">
-      <p>{% translate "A free, non-commercial site for lost and found animals in Zagreb." %}</p>
+    <div class="wrap footer-inner">
+      <div class="footer-about">
+        <p class="footer-brand"><img class="brand-mark" src="{% static 'img/mark.svg' %}" alt="" width="24" height="24">{{ SITE_NAME }}</p>
+        <p>{% translate "A free, non-commercial site for lost and found animals in Zagreb." %}</p>
+      </div>
       <ul class="footer-links">
+        <li><a href="{% url 'alerts:signup' %}">{% translate "Email alerts" %}</a></li>
         <li><a href="{% url 'reports:link_request' %}">{% translate "Manage or delete my report" %}</a></li>
         <li><a href="{% url 'reports:privacy' %}">{% translate "Privacy" %}</a></li>
       </ul>
