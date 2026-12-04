@@ -63,6 +63,18 @@ Feature: Telling the moderators about a suspicious report
     And Ana's manage page says "Provjeravamo ovaj oglas jer ga je više posjetitelja označilo kao sumnjiv."
     And Ana's manage page says "Oglas nije obrisan: tvoj oglas, fotografije i poruke su sačuvani i ne moraš ništa učiniti."
 
+  Scenario: A report that is being checked is also off the poster, the contact form and the flag form
+    Given Marko, Ivo and Petra each flag the report from a connection of their own
+    Then the report's poster page no longer exists
+    And the report's contact form no longer exists
+    And the report's flag form no longer exists
+
+  Scenario: An owner whose pet came home can say so while the report is being checked
+    Given Marko, Ivo and Petra each flag the report from a connection of their own
+    When Ana marks "Mrkva" as resolved
+    Then Ana's manage page says "Riješen"
+    And a visitor sees the report is resolved
+
   Scenario: A report the moderator kept stays up when it is flagged again
     Given Marko, Ivo and Petra each flag the report from a connection of their own
     When the moderator signs in to the administration

@@ -73,6 +73,16 @@ Feature: Alerts about reports nearby
     And the alert does not contain "Mrkva"
     And it arrived no sooner than the alert interval after the first one
 
+  Scenario: A report that is being checked is left out of the next alert
+    Given Petra gets alerts for cats within 2 km of Trešnjevka
+    When Ana posts a lost cat report named "Mrkva" in Trešnjevka
+    Then Petra receives an alert about "Mrkva"
+    When Ana posts a lost cat report named "Crnka" in Trešnjevka
+    And Marko, Ivo and Luka each flag the report from a connection of their own
+    And Ivo posts a lost cat report named "Bubi" in Trešnjevka
+    Then Petra receives an alert about "Bubi"
+    And the alert does not contain "Crnka"
+
   Scenario: The stop link asks first, then no more alerts arrive
     Given Petra gets alerts for cats within 5 km of Trešnjevka
     And Ivo gets alerts for cats within 500 m of Jarun
