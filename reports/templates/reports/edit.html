@@ -28,6 +28,7 @@
   <form method="post" action="{{ urls.photos }}" enctype="multipart/form-data" novalidate>{% csrf_token %}
     <input type="hidden" name="action" value="add">
     <div class="field{% if photo_form.photos.errors %} has-error{% endif %}">
+      <div class="photo-drop">
       <label for="id_add_photos">{% blocktranslate count n=free_slots %}Add a photo (you can add {{ n }} more){% plural %}Add photos (you can add {{ n }} more){% endblocktranslate %}</label>
       <p class="help" id="add_photos_help">{% translate "Photos from your phone are fine. A clear photo of the whole animal helps most." %}</p>
       <input type="file" name="photos" id="id_add_photos" accept="{{ photo_accept }}" multiple aria-describedby="add_photos_help" data-max="{{ free_slots }}">
