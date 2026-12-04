@@ -10,6 +10,7 @@ from django.utils.translation import ngettext
 
 from core.forms import HoneypotMixin
 
+from . import links
 from .geo import make_point
 from .images import ACCEPT_ATTR, ProcessedPhoto, process_upload
 from .models import (
@@ -84,6 +85,11 @@ MODEL_FIELDS = [
 
 # Fields describing the animal, in the order the form shows them.
 ANIMAL_FIELDS = [name for name in MODEL_FIELDS if name != "area_name"]
+
+# Optional public links (reports/links.py). The fundraiser link exists only
+# while FUNDRAISER_LINKS is on, and only on lost and found reports.
+LINK_FIELDS = ["video_url", "fundraiser_url"]
+FUNDRAISER_TYPES = (ReportType.LOST, ReportType.FOUND)
 
 # Optional choice fields that fall back to "unknown" when left empty.
 UNKNOWN_DEFAULT_FIELDS = ("sex", "coat_pattern", "size", "age_band")
@@ -170,9 +176,26 @@ class ReportDetailsForm(forms.ModelForm):
         widget=forms.NumberInput(attrs={"step": "any", "inputmode": "decimal"}),
     )
 
+    video_url = forms.CharField(
+        label=_("Video link (optional)"),
+        required=False,
+        max_length=links.MAX_LENGTH,
+        help_text=_(
+            "A link to a video of the animal on Instagram, TikTok, YouTube or Facebook. "
+            "We do not store the video, only the link, and the link is public."
+        ),
+        widget=forms.URLInput(attrs={"inputmode": "url", "autocomplete": "off"}),
+    )
+    fundraiser_url = forms.CharField(
+        label=_("Fundraiser link (optional)"),
+        required=False,
+        max_length=links.MAX_LENGTH,
+        widget=forms.URLInput(attrs={"inputmode": "url", "autocomplete": "off"}),
+    )
+
     class Meta:
         model = Report
-        fields = MODEL_FIELDS
+        fields = MODEL_FIELDS + LINK_FIELDS
         labels = {
             "species": _("Animal"),
             "name": _("Name of the animal"),
@@ -221,6 +244,14 @@ class ReportDetailsForm(forms.ModelForm):
             self.fields["coat_pattern"].choices = CoatPattern.choices
         if "age_band" in self.fields:
             self.fields["age_band"].choices = AgeBand.choices
+        if not (settings.FUNDRAISER_LINKS and report_type in FUNDRAISER_TYPES):
+            # Not on the form, so saving never touches a stored value either.
+            del self.fields["fundraiser_url"]
+        else:
+            self.fields["fundraiser_url"].help_text = _(
+                "If you collect money for the animal's care on %(hosts)s, you can link the "
+                "collection. The link is public; we never handle money."
+            ) % {"hosts": ", ".join(links.fundraiser_hosts())}
         if "description" in self.fields and report_type == ReportType.SPOTTED:
             self.fields["description"].label = _("Short note (optional)")
         if report_type == ReportType.LOST:
@@ -254,6 +285,16 @@ class ReportDetailsForm(forms.ModelForm):
     @property
     def extra_animal_fields(self):
         return [self[n] for n in ANIMAL_FIELDS if n in self.fields and not self.fields[n].required]
+
+    @property
+    def link_fields(self):
+        return [self[n] for n in LINK_FIELDS if n in self.fields]
+
+    def clean_video_url(self):
+        return links.clean_video(self.cleaned_data.get("video_url", ""))
+
+    def clean_fundraiser_url(self):
+        return links.clean_fundraiser(self.cleaned_data.get("fundraiser_url", ""))
 
     def clean_has_collar(self):
         return {"yes": True, "no": False}.get(self.cleaned_data.get("has_collar"))
