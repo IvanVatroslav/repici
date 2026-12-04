@@ -2391,17 +2391,18 @@ msgstr ""
 msgid "Too many reports"
 msgstr "Previše oglasa"
 
-msgid "Too many reports from this connection"
-msgstr "Previše oglasa s ove mreže ili uređaja"
+msgid "Too many reports from this connection or email address"
+msgstr "Previše oglasa s ove mreže ili e-mail adrese"
 
+#, python-format
 msgid ""
 "To protect the site from spam, only a few reports can be posted from one "
-"connection in %(window_minutes)s minutes. Try again in about "
-"%(window_minutes)s minutes."
+"connection in %(window_minutes)s minutes, and only a few a day with one "
+"email address. Try again later."
 msgstr ""
 "Kako bismo stranicu zaštitili od spama, s jedne mreže ili uređaja može se "
-"objaviti samo nekoliko oglasa u %(window_minutes)s minuta. Pokušaj ponovno "
-"za otprilike %(window_minutes)s minuta."
+"objaviti samo nekoliko oglasa u %(window_minutes)s minuta, a s jednom e-mail "
+"adresom samo nekoliko na dan. Pokušaj ponovno kasnije."
 
 msgid "Still looking?"
 msgstr "Još tražiš?"
@@ -3639,3 +3640,38 @@ msgstr "Ili objavi oglas:"
 
 msgid "just now"
 msgstr "upravo sada"
+
+msgid "Too many photos"
+msgstr "Previše fotografija"
+
+msgid "Too many photos from this connection"
+msgstr "Previše fotografija s ove mreže ili uređaja"
+
+#, python-format
+msgid ""
+"To protect the site, only a limited number of forms with photos can be sent "
+"from one connection in %(window_minutes)s minutes. Try again in about "
+"%(window_minutes)s minutes."
+msgstr ""
+"Kako bismo zaštitili stranicu, s jedne mreže ili uređaja u %(window_minutes)s "
+"minuta može se poslati samo ograničen broj obrazaca s fotografijama. Pokušaj "
+"ponovno za otprilike %(window_minutes)s minuta."
+
+msgid ""
+"A connection is the same Wi-Fi or mobile network: photos sent by others on "
+"it count too."
+msgstr ""
+"Računa se sve što je poslano s iste mreže (isti Wi-Fi ili mobilna mreža), "
+"pa se broje i fotografije koje su poslali drugi."
+
+msgid "The address the site sees you at"
+msgstr "Adresa s koje te stranica vidi"
+
+msgid ""
+"Compare it with your real public address. If it is a private address "
+"(10.…, 172.16.…, 192.168.…, 127.0.0.1) or the server's own, NUM_PROXIES is "
+"too low; see the README."
+msgstr ""
+"Usporedi je sa svojom stvarnom javnom adresom. Ako je to privatna adresa "
+"(10.…, 172.16.…, 192.168.…, 127.0.0.1) ili adresa samog poslužitelja, "
+"NUM_PROXIES je premalen; vidi README."
