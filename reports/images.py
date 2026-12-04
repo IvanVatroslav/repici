@@ -109,7 +109,8 @@ def _to_rgb(img: Image.Image) -> Image.Image:
 
 def _encode_jpeg(img: Image.Image, quality: int) -> bytes:
     out = io.BytesIO()
-    # No exif=, no icc_profile=: the output carries no metadata at all.
+    # No exif=, no icc_profile=, and process_upload empties img.info: the
+    # output carries no metadata of the upload.
     img.save(out, format="JPEG", quality=quality, optimize=True, progressive=True)
     return out.getvalue()
 
@@ -159,6 +160,11 @@ def process_upload(uploaded) -> ProcessedPhoto:
 
         try:
             img = Image.open(io.BytesIO(raw))
+            if fmt == "JPEG":
+                # Decode at 1/2, 1/4 or 1/8 scale where the result is still
+                # at least the stored size: a huge JPEG costs far less CPU.
+                max_side = settings.PHOTO_STORED_MAX_SIDE
+                img.draft(None, (max_side, max_side))
             img.load()
         except Exception:
             raise not_image from None
@@ -166,6 +172,8 @@ def process_upload(uploaded) -> ProcessedPhoto:
     gps = extract_gps(img)
     img = ImageOps.exif_transpose(img)
     img = _to_rgb(img)
+    # Pillow writes some of these back on save (a JPEG's comment, for one).
+    img.info = {}
     max_side = settings.PHOTO_STORED_MAX_SIDE
     img.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
     image_bytes = _encode_jpeg(img, quality=85)
