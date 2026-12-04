@@ -1,8 +1,9 @@
 @tour
 Feature: Screenshot tour
   Saves screenshots of the main pages, at phone size (the moderators' pages
-  at desktop size), to bdd/artifacts/tour/ for a person to review. It is not
-  part of the normal run; start it with `make bdd-tour`. Map tiles from
+  at desktop size, the vets and shelters at three sizes), to
+  bdd/artifacts/tour/ for a person to review. It is not part of the normal
+  run; start it with `make bdd-tour`. Map tiles from
   outside the site are replaced with blank images, so maps show no streets.
 
   Scenario: Taking the screenshots
@@ -82,6 +83,28 @@ Feature: Screenshot tour
     Then the tour saves the share image of "Mrkva" as "05d-share-image"
     And the tour saves the share image of "Čupko Ćiro Đurđević od Šalate, Ksaverske ceste i Mlinova sa žutom ogrlicom" as "05e-share-image-long-name"
     And the tour saves the share image of "Jarun, kod jezera, uz biciklističku stazu prema Savi i Rukometnom centru u Novom Zagrebu" as "05f-share-image-found"
+
+  Scenario: Taking the screenshots of the vets and shelters
+    # Invented places (places.feature), at phone size and at two wider sizes.
+    Given the moderator has added these places:
+      | name                      | kind    | hours           | checked     | note                             |
+      | Probna ambulanta Zvono    | vet     | round the clock | today       | Noću se naplaćuje hitni dolazak. |
+      | Izmišljena ambulanta Šapa | vet     | open now        | 3 days ago  |                                  |
+      | Probna ambulanta Brk      | vet     | closed now      | 10 days ago |                                  |
+      | Izmišljeno sklonište Rep  | shelter | none            | 61 days ago |                                  |
+    When Marko opens the emergency page
+    Then the tour saves Marko's page as "21-emergency"
+    And the tour saves Marko's page as "21b-emergency-768" at 768 px wide
+    And the tour saves Marko's page as "21c-emergency-1280" at 1280 px wide
+    When Marko opens the page of vets and shelters
+    Then the map of places shows 4 squares
+    And the tour saves Marko's page as "22-vets"
+    And the tour saves Marko's page as "22b-vets-768" at 768 px wide
+    And the tour saves Marko's page as "22c-vets-1280" at 1280 px wide
+    When Marko opens the home page
+    Then the tour saves Marko's page as "01b-home-with-emergency-link"
+    When the moderator opens the list of places in the administration
+    Then the tour saves the moderator's page as "23-admin-places"
 
   @short_expiry
   Scenario: Taking the screenshot of a reminder link's page

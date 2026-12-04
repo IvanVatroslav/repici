@@ -4,7 +4,7 @@ from urllib.parse import unquote
 
 from behave import given, then, when
 from playwright.sync_api import expect
-from support import alerts, photos, reminders, ui, web
+from support import alerts, curated, photos, reminders, ui, web
 from support import leaks as leak_check
 from support.geo import distance_m, public_point
 from support.places import PLACES
@@ -77,6 +77,8 @@ def _public_url(context, name: str) -> str:
         "the privacy page": f"{base}/privatnost/",
         "the alerts page": f"{base}{alerts.PATH}",
         "the page after asking for alerts": f"{base}{alerts.PATH}provjeri-email/",
+        "the emergency page": f"{base}{curated.EMERGENCY_PATH}",
+        "the page of vets and shelters": f"{base}{curated.LIST_PATH}",
     }[name]
 
 
@@ -340,3 +342,44 @@ def step_phone_nowhere(context):
     found["the map data"] = _phone_leaks(geojson, context.private)
     found = {where: what for where, what in found.items() if what}
     assert not found, f"The phone number is still shown: {found}"
+
+
+# --- Vets and shelters ------------------------------------------------------------
+
+
+def _internal_of_places(context, shown: str) -> list[str]:
+    """What of the places' internal data is in a text: who checked them, and
+    anything of a place that is not published."""
+    internal = []
+    for place in context.places.values():
+        internal.append(place.checked_by)
+        if not place.is_published:
+            internal += [place.name, place.address, place.phone]
+    return sorted({value for value in internal if value in shown})
+
+
+@when("a visitor downloads the map data of vets and shelters")
+def step_places_geojson(context):
+    context.geojson = web.get(context.base_url + curated.GEOJSON_PATH)
+    assert context.geojson.status == 200, f"The map data answered {context.geojson.status}"
+
+
+@then(
+    'the page and its source name "{name:Q}" but neither who checked it nor the unpublished place'
+)
+def step_places_page_internal(context, name):
+    p = visitor(context).page
+    shown = "\n".join([p.content(), ui.visible_text(p), web.get(p.url).text])
+    assert name in shown, f"{p.url} does not name {name!r}, so the check proves nothing"
+    found = _internal_of_places(context, shown)
+    assert not found, f"Internal data of places is on {p.url}: {found}"
+
+
+@then('the map data names "{name:Q}" but neither who checked it nor the unpublished place')
+def step_places_data_internal(context, name):
+    shown = context.geojson.text
+    # The map data is JSON, where letters such as "š" may be written as escapes.
+    decoded = str(context.geojson.json())
+    assert name in decoded, f"The map data does not name {name!r}"
+    found = _internal_of_places(context, shown + decoded)
+    assert not found, f"Internal data of places is in the map data: {found}"
