@@ -295,6 +295,22 @@ scenario). The email never claims it is the same animal. `make test` (294),
 catcher with a 15-second grouping interval; the new checkbox has not been
 looked at on a screen.
 
+Fixed on 4 December 2026 after a design, a user and an engineering review
+(branch of `review-fixes`), not yet reviewed by the owner: our own pin on
+the place picker, a zoom to the street on the first tap, errors at the map;
+the report page's order, photo strip and desk columns; titles without the
+place (`reports/wording.py`); tinted chips that submit on a tap; lettered
+map dots; no-photo cards and share images; one reading column; the manage
+page's single email tile; the 404 and "too many" pages; a redrawn mark and
+favicon; and a native speaker's Croatian corrections ("e-mail" everywhere,
+neuter choices, "vi" on the poster). After merging the nearby-finds emails,
+`make test` (301), `make lint`, `make check` and `make bdd-tour` (5) passed
+on native Windows; `make bdd` had 333 passed, 1 failed, 5 skipped, and the
+one failure (a test step counting a pill as a tile) was fixed and that
+scenario passed alone; the whole suite was not run again. Looked at in
+headless Chrome at 375, 768 and 1280 px, never on a real phone. Owner
+items are in `docs/NEEDS_OWNER.md`.
+
 What comes next is in `docs/NEXT.md`.
 
 ## Design
