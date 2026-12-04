@@ -41,7 +41,8 @@
     </div>
     {% endif %}
     {% block before_content %}{% endblock %}
-    <div class="wrap">
+    {# One centred reading column, unless a page needs the width (block wrap). #}
+    <div class="{% block wrap %}wrap wrap-reading{% endblock %}">
       {% block content %}{% endblock %}
     </div>
     {% block after_content %}{% endblock %}
