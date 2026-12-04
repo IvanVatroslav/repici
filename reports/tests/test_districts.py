@@ -120,9 +120,7 @@ class PublicAreaTests(SimpleTestCase):
     def test_either_place_in_a_double_name_counts(self):
         """Someone in Žitnjak writes "Žitnjak", not "Peščenica - Žitnjak"."""
         self.assertEqual(districts.public_area("zitnjak", "Peščenica - Žitnjak"), "zitnjak")
-        self.assertEqual(
-            districts.public_area("Medveščak", "Gornji grad - Medveščak"), "Medveščak"
-        )
+        self.assertEqual(districts.public_area("Medveščak", "Gornji grad - Medveščak"), "Medveščak")
 
     def test_a_compass_word_alone_does_not_name_the_district(self):
         """ "Sjever" in a description of the place is not "Trešnjevka - sjever"."""
