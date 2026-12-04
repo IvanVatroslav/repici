@@ -1,0 +1,140 @@
+"""Words about one animal that must agree with it in Croatian.
+
+Croatian adjectives and past participles take the grammatical gender of the
+noun: "Nestala mačka", "Nestao mačak", "Nestao pas", "Nestala životinja".
+Every label that names what happened to a report's animal comes from here,
+so cards, the report page, the poster, the share image, share texts, emails
+and the admin say it the same way. The English source strings carry a
+context (``pgettext``) per noun, because English uses one word for all.
+
+A cat is "mačka" (feminine) unless its sex is male ("mačak"); a dog is
+"pas" (masculine) whatever its sex; any other animal is "životinja"
+(feminine).
+"""
+
+from django.utils.translation import pgettext
+
+# The noun an animal is called by: decides the grammatical gender.
+CAT_F, CAT_M, DOG, OTHER = "cat", "tomcat", "dog", "animal"
+FEMININE_NOUNS = (CAT_F, OTHER)
+
+
+def noun(species: str, sex: str = "") -> str:
+    if species == "cat":
+        return CAT_M if sex == "male" else CAT_F
+    if species == "dog":
+        return DOG
+    return OTHER
+
+
+def _gender(species: str, sex: str) -> str:
+    return "feminine" if noun(species, sex) in FEMININE_NOUNS else "masculine"
+
+
+def headline(report_type: str, species: str, sex: str = "") -> str:
+    """What happened to which animal: "Nestala mačka", "Pronađen pas"."""
+    n = noun(species, sex)
+    table = {
+        ("lost", CAT_F): pgettext("headline, female or unknown cat", "Lost cat"),
+        ("lost", CAT_M): pgettext("headline, male cat", "Lost cat"),
+        ("lost", DOG): pgettext("headline", "Lost dog"),
+        ("lost", OTHER): pgettext("headline", "Lost animal"),
+        ("found", CAT_F): pgettext("headline, female or unknown cat", "Found cat"),
+        ("found", CAT_M): pgettext("headline, male cat", "Found cat"),
+        ("found", DOG): pgettext("headline", "Found dog"),
+        ("found", OTHER): pgettext("headline", "Found animal"),
+        ("spotted", CAT_F): pgettext("headline, female or unknown cat", "Spotted cat"),
+        ("spotted", CAT_M): pgettext("headline, male cat", "Spotted cat"),
+        ("spotted", DOG): pgettext("headline", "Spotted dog"),
+        ("spotted", OTHER): pgettext("headline", "Spotted animal"),
+    }
+    return table.get((report_type, n), table[("spotted", n)])
+
+
+def chip(report_type: str, species: str, sex: str = "") -> str:
+    """The one-word type on a card's photo: "Nestala", "Nestao"."""
+    if _gender(species, sex) == "feminine":
+        table = {
+            "lost": pgettext("type chip, feminine", "Lost"),
+            "found": pgettext("type chip, feminine", "Found"),
+            "spotted": pgettext("type chip, feminine", "Spotted"),
+        }
+    else:
+        table = {
+            "lost": pgettext("type chip, masculine", "Lost"),
+            "found": pgettext("type chip, masculine", "Found"),
+            "spotted": pgettext("type chip, masculine", "Spotted"),
+        }
+    return table.get(report_type, table["spotted"])
+
+
+def event_label(report_type: str, species: str, sex: str = "") -> str:
+    """What the report's date is: "Zadnji put viđena", "Pronađen", "Viđena"."""
+    if _gender(species, sex) == "feminine":
+        table = {
+            "lost": pgettext("event, feminine", "Last seen"),
+            "found": pgettext("event, feminine", "Found"),
+            "spotted": pgettext("event, feminine", "Seen"),
+        }
+    else:
+        table = {
+            "lost": pgettext("event, masculine", "Last seen"),
+            "found": pgettext("event, masculine", "Found"),
+            "spotted": pgettext("event, masculine", "Seen"),
+        }
+    return table.get(report_type, table["spotted"])
+
+
+def seen_question(species: str, sex: str = "") -> str:
+    """The poster's question for a lost animal: "Vidiš li ovu mačku? Javi se."."""
+    n = noun(species, sex)
+    return {
+        CAT_F: pgettext("female or unknown cat", "Have you seen this cat? Get in touch."),
+        CAT_M: pgettext("male cat", "Have you seen this cat? Get in touch."),
+        DOG: pgettext("dog", "Have you seen this dog? Get in touch."),
+        OTHER: pgettext("animal", "Have you seen this animal? Get in touch."),
+    }[n]
+
+
+def call_to_action(report_type: str, species: str, sex: str = "") -> str:
+    """The short line above the address on the share image."""
+    feminine = _gender(species, sex) == "feminine"
+    if report_type == "lost":
+        if feminine:
+            return pgettext("share image, feminine", "Seen her? Get in touch:")
+        return pgettext("share image, masculine", "Seen him? Get in touch:")
+    if feminine:
+        return pgettext("share image, feminine", "Is she yours? Get in touch:")
+    return pgettext("share image, masculine", "Is he yours? Get in touch:")
+
+
+def title(name: str, report_type: str, species: str, sex: str = "", area: str = "") -> str:
+    """A report's title: its name, or "Pronađena mačka · Maksimir" without one."""
+    if name:
+        return name
+    text = headline(report_type, species, sex)
+    return f"{text} · {area}" if area else text
+
+
+def group_ask(report_type: str, species: str, sex: str = "") -> str:
+    """The end of a post for a group of people (plural "you"), before the link."""
+    feminine = _gender(species, sex) == "feminine"
+    if report_type == "lost":
+        if feminine:
+            return pgettext("group post, feminine", "If you see her, get in touch here:")
+        return pgettext("group post, masculine", "If you see him, get in touch here:")
+    if feminine:
+        return pgettext("group post, feminine", "If she is yours, get in touch here:")
+    return pgettext("group post, masculine", "If he is yours, get in touch here:")
+
+
+def looks(name: str, colour_labels: list[str], species: str, sex: str = "") -> str:
+    """The name and colours for a short post: "Mrvica, siva i bijela".
+
+    The colour words are written for "boja" (feminine), so after a masculine
+    noun they follow "boja:" instead of agreeing with the animal.
+    """
+    colours = ", ".join(str(c).lower() for c in colour_labels)
+    if colours and _gender(species, sex) == "masculine":
+        colours = pgettext("colour list", "colour: %(colours)s") % {"colours": colours}
+    return ", ".join(part for part in (name, colours) if part)
