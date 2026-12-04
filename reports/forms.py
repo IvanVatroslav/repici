@@ -3,17 +3,19 @@ from datetime import datetime, timedelta
 from django import forms
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.validators import RegexValidator
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
+from contacts import phones
 from core.forms import HoneypotMixin
 
 from . import donations, links
 from .geo import make_point
 from .images import ACCEPT_ATTR, ProcessedPhoto, process_upload
 from .models import (
+    FUNDRAISER_TYPES,
+    PHOTO_REQUIRED_TYPES,
     AgeBand,
     CoatPattern,
     Colour,
@@ -91,14 +93,27 @@ ANIMAL_FIELDS = [name for name in MODEL_FIELDS if name != "area_name"]
 # and the donation IBAN with its holder (reports/donations.py).
 FUNDRAISING_FIELDS = ["fundraiser_url", "donation_iban", "donation_holder"]
 LINK_FIELDS = ["video_url", *FUNDRAISING_FIELDS]
-FUNDRAISER_TYPES = (ReportType.LOST, ReportType.FOUND)
 
 # Optional choice fields that fall back to "unknown" when left empty.
 UNKNOWN_DEFAULT_FIELDS = ("sex", "coat_pattern", "size", "age_band")
 
 
-def process_uploads(files, max_count: int) -> list[ProcessedPhoto]:
+# Specific messages for a missing value, in place of Django's generic
+# "This field is required.", so the summary at the top of the form says what
+# to do (reports/templates/reports/_error_summary.html).
+REQUIRED_MESSAGES = {
+    "species": _("Choose: cat, dog or other animal."),
+    "colours": _("Choose at least one colour."),
+    "event_date": _("Enter the date."),
+    "event_time": _("Enter roughly what time it was."),
+    "email": _("Enter your email address."),
+}
+
+
+def process_uploads(files, max_count: int, required: bool = True) -> list[ProcessedPhoto]:
     """Validate and process uploaded photos; duplicates in one upload are dropped."""
+    if not files and not required:
+        return []
     if not files:
         raise ValidationError(_("Add at least one photo."))
     if len(files) > max_count:
@@ -254,6 +269,9 @@ class ReportDetailsForm(forms.ModelForm):
                 del self.fields[name]
         for name in config["show"]:
             self.fields[name].required = name in config["required"]
+        for name, message in REQUIRED_MESSAGES.items():
+            if name in self.fields:
+                self.fields[name].error_messages["required"] = message
         self.fields["species"].choices = Species.choices
         if "sex" in self.fields:
             self.fields["sex"].choices = Sex.choices
@@ -271,7 +289,7 @@ class ReportDetailsForm(forms.ModelForm):
             self.fields["fundraiser_url"].help_text = _(
                 "If you collect money for the animal's care on %(hosts)s, you can link the "
                 "collection. The link is public; we never handle money."
-            ) % {"hosts": ", ".join(links.fundraiser_hosts())}
+            ) % {"hosts": links.hosts_text()}
         if "description" in self.fields and report_type == ReportType.SPOTTED:
             self.fields["description"].label = _("Short note (optional)")
         if report_type == ReportType.LOST:
@@ -295,6 +313,17 @@ class ReportDetailsForm(forms.ModelForm):
             self.initial["has_collar"] = {True: "yes", False: "no"}.get(
                 instance.has_collar, "unknown"
             )
+
+    @property
+    def error_summary(self) -> list[dict]:
+        """Every error, in the order the form shows its fields, for the box at
+        the top: the message and the id of the input it belongs to ("" for an
+        error about the whole form, such as the missing pin)."""
+        items = [{"anchor": "", "message": m} for m in self.non_field_errors()]
+        for bound in self:
+            for message in bound.errors:
+                items.append({"anchor": bound.id_for_label or bound.auto_id, "message": message})
+        return items
 
     # The posting form shows the required animal fields up front and keeps the
     # optional ones behind "add more details", so a short report is quick.
@@ -320,11 +349,13 @@ class ReportDetailsForm(forms.ModelForm):
         return donations.clean_iban(self.cleaned_data.get("donation_iban", ""))
 
     def clean_donation_holder(self):
-        return " ".join(self.cleaned_data.get("donation_holder", "").split())
+        return donations.clean_holder(self.cleaned_data.get("donation_holder", ""))
 
     def _clean_donation(self, cleaned):
-        if "donation_iban" not in self.fields or self.has_error("donation_iban"):
+        if "donation_iban" not in self.fields:
             return
+        if self.has_error("donation_iban") or self.has_error("donation_holder"):
+            return  # one message per problem: the field's own error says it
         iban, holder = cleaned.get("donation_iban"), cleaned.get("donation_holder")
         if iban and not holder:
             self.add_error("donation_holder", _("Add the name of the account holder."))
@@ -390,15 +421,57 @@ class ReportDetailsForm(forms.ModelForm):
 CONTACT_REQUIRED_TYPES = (ReportType.LOST, ReportType.FOUND)
 CONTACT_REQUIRED_HELP = _(
     "Required for lost and found reports. People write to you through the site; "
-    "your email and phone number are never shown to anyone."
+    "your email address is never shown to anyone."
 )
 CONTACT_REQUIRED_ERROR = _(
-    "Lost and found reports need this: being contacted is the point of the post. "
-    "Your email and phone number are never shown; people write to you through the site."
+    "Tick this to publish: the report exists so that people can get in touch with you."
 )
+
+
+class PhoneFields(forms.Form):
+    """The poster's phone and the choice to show it publicly.
+
+    Used on the posting form and, for the owner, on the edit page. The number
+    is read with libphonenumber (contacts/phones.py) and stored in E.164
+    form. Showing it is off unless ticked, and needs a number.
+    """
+
+    phone = forms.CharField(
+        label=_("Phone (optional)"),
+        required=False,
+        max_length=phones.MAX_INPUT_LENGTH,
+        help_text=_("Hidden unless you tick the box below."),
+        widget=forms.TextInput(attrs={"autocomplete": "tel", "inputmode": "tel"}),
+    )
+    show_phone = forms.BooleanField(
+        label=_("Show my number on the report and the poster"),
+        required=False,
+        help_text=_(
+            "Anyone who opens the report or sees the poster will be able to call you, "
+            "scammers included. Without the tick your number is never shown."
+        ),
+    )
+
+    def clean_phone(self):
+        return phones.clean(self.cleaned_data.get("phone", ""))
+
+    def clean(self):
+        cleaned = super().clean()
+        check_show_phone(self, cleaned)
+        return cleaned
+
+
+def check_show_phone(form, cleaned) -> None:
+    """Showing the number needs a number (an unreadable one has its own error)."""
+    if cleaned.get("show_phone") and not cleaned.get("phone") and not form.has_error("phone"):
+        form.add_error("show_phone", _("Enter your phone number, or untick showing it."))
 
 
 class ReportCreateForm(HoneypotMixin, ReportDetailsForm):
+    # The phone and "show my number" (PhoneFields), declared here too so the
+    # form keeps one field order and one error list.
+    phone = PhoneFields.base_fields["phone"]
+    show_phone = PhoneFields.base_fields["show_phone"]
     photos = MultipleFileField(
         label=_("Photos"),
         required=False,
@@ -411,14 +484,7 @@ class ReportCreateForm(HoneypotMixin, ReportDetailsForm):
             "Never shown publicly."
         ),
         widget=forms.EmailInput(attrs={"autocomplete": "email"}),
-    )
-    phone = forms.CharField(
-        label=_("Phone (optional)"),
-        required=False,
-        max_length=32,
-        validators=[RegexValidator(r"^\+?[0-9 ()/-]{6,30}$", _("Enter a valid phone number."))],
-        help_text=_("Never shown publicly."),
-        widget=forms.TextInput(attrs={"autocomplete": "tel", "inputmode": "tel"}),
+        error_messages={"invalid": _("Enter a whole email address, such as ime@primjer.hr.")},
     )
     consent_publish = forms.BooleanField(
         label=_("I agree that the report and photos are published on this site."),
@@ -437,6 +503,13 @@ class ReportCreateForm(HoneypotMixin, ReportDetailsForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.processed_photos: list[ProcessedPhoto] = []
+        self.photos_required = self.report_type in PHOTO_REQUIRED_TYPES
+        if not self.is_bound:
+            # A fresh form starts at now, Zagreb time: most reports are posted
+            # soon after, and changing a prefilled value is quicker than typing.
+            now = timezone.localtime()
+            self.initial.setdefault("event_date", now.date())
+            self.initial.setdefault("event_time", now.time().replace(second=0, microsecond=0))
         if self.report_type in CONTACT_REQUIRED_TYPES:
             # A lost or found report nobody can answer helps nobody.
             field = self.fields["consent_contact"]
@@ -446,8 +519,17 @@ class ReportCreateForm(HoneypotMixin, ReportDetailsForm):
 
     def clean_photos(self):
         files = self.cleaned_data.get("photos") or []
-        self.processed_photos = process_uploads(files, settings.REPORT_MAX_PHOTOS)
+        self.processed_photos = process_uploads(
+            files, settings.REPORT_MAX_PHOTOS, required=self.photos_required
+        )
         return files
+
+    clean_phone = PhoneFields.clean_phone
+
+    def clean(self):
+        cleaned = super().clean()
+        check_show_phone(self, cleaned)
+        return cleaned
 
     def _fallback_location(self):
         # No pin (for example JavaScript is off): use the first photo's GPS.
