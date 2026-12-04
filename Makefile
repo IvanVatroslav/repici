@@ -60,9 +60,11 @@ test: ## Unit tests of the pure logic, in seconds (no database, no browser)
 bdd-install: ## Install the BDD suite's dependencies into .venv
 	uv pip install --python .venv -r requirements-bdd.txt
 
-bdd: ## Run every BDD scenario against a freshly started app (DB pet_bdd)
+bdd: ## Run every BDD scenario, in BDD_SHARDS (4) separate app environments at once
 	$(PY) bdd/run.py $(BDD_ARGS)
 
+# One environment: the pictures go to bdd/artifacts/tour/, not a shard's folder.
+bdd-tour: export BDD_SHARDS = 1
 bdd-tour: ## Save phone-size screenshots of the main pages to bdd/artifacts/tour/
 	$(PY) bdd/run.py --tags=@tour $(BDD_ARGS)
 
