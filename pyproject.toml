@@ -19,6 +19,9 @@ dependencies = [
     "onnxruntime>=1.20",
     "django-localflavor>=5.1",
     "phonenumbers>=9.0",
+    # Croatian public holidays for places/opening.py. Below 0.110, which needs
+    # python-dateutil 4 while botocore still needs python-dateutil below 3.
+    "holidays>=0.109,<0.110",
 ]
 
 [project.optional-dependencies]
