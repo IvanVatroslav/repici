@@ -81,6 +81,7 @@ make win-db-init          # once: cluster in .pgdata, user "pet", trust on local
 make win-db-start         # each session; make win-db-stop to stop it
 .winenv/pgsql/bin/createdb -U pet -h localhost pet   # once: the dev database
 export DJANGO_DEBUG=1     # or set DJANGO_SECRET_KEY; needed by `make check` and `make run`
+make test                 # unit tests of the pure logic; needs no database
 make lint check bdd       # DATABASE_URL defaults to the local server
 ```
 
@@ -142,12 +143,35 @@ fundraiser link on a host listed in `FUNDRAISER_HOSTS` (default
 (`reports/donations.py`). `make bdd` turns it on in the main test instance
 and leaves it off in the second one.
 
-## Tests: BDD scenarios against the live app only
+## Tests
 
-The owner's rule for this project: the only tests are behaviour-driven
+Two layers (the owner's rule, changed on 4 December 2026): behaviour through
+the UI is tested only by BDD scenarios against the live app, and pure logic
+also has fast unit tests.
+
+### Unit tests of pure logic
+
+```sh
+make test                                          # all of them, about a second
+make test TEST_ARGS="reports.tests.test_links"     # one module
+```
+
+Only for functions that take values and return values, with no browser, no
+HTTP and no database: link and IBAN rules, phone numbers, wording, message
+safety rules, scoring arithmetic, grid snapping, signed tokens
+(`docs/ARCHITECTURE.md`, "Unit tests of pure logic", lists them). They live
+in `<app>/tests/test_<module>.py` and run with Django's own test runner as
+`SimpleTestCase`s, which refuse database queries, so no Postgres has to run.
+No pytest, no Django test client for views. `make test` sets a throwaway
+`DJANGO_SECRET_KEY` if none is set; on Windows it needs `.winenv` for GDAL
+and GEOS like every other target. Each test's docstring says which intent it
+protects, and each was seen failing once against broken code.
+
+### BDD scenarios against the live app
+
+Everything a person does on the site is tested by behaviour-driven
 scenarios, written in plain-language Gherkin (`bdd/features/*.feature`), that
-run against the real, running application through a real browser. Never
-unit tests: no pytest, no Django test client, no test that imports the app.
+run against the real, running application through a real browser.
 The step definitions are a black-box client: they drive the browser, make
 plain HTTP requests (map data, served photos), read the emails the app sent
 over SMTP, and run the app's own management commands as subprocesses for
@@ -214,7 +238,7 @@ user-supplied spatial reference systems).
 
 `make help` lists them: `up`, `down`, `logs`, `migrate`, `superuser`, `run`,
 `worker`, `lint`, `fmt`, `check`, `messages`, `compilemessages`, `models`,
-`bdd-install`, `bdd`, `bdd-tour`.
+`test`, `bdd-install`, `bdd`, `bdd-tour`.
 
 ## Translations
 
