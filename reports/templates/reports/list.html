@@ -1,14 +1,14 @@
 {% extends "base.html" %}{% load i18n static %}
 {% block title %}{% translate "Reports" %} · {{ SITE_NAME }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block wrap %}wrap{% endblock %}
 {% block content %}
 <h1>{% translate "Reports" %}</h1>
 <p class="page-links"><a class="button button-secondary" href="{% url 'reports:map' %}{% if query %}?{{ query }}{% endif %}">{% translate "Show on a map" %}</a> <a class="page-link-quiet" href="{% url 'alerts:signup' %}">{% translate "Tell me when something turns up nearby" %}</a></p>
 <div class="list-layout">
-<div class="list-side">{% include "reports/_filters.html" %}</div>
+<div class="list-side">{% include "reports/_filters.html" with result_count=page.paginator.count %}</div>
 <div class="list-results">
 {% if reports %}
-  <p class="muted">{% blocktranslate count n=page.paginator.count %}{{ n }} report{% plural %}{{ n }} reports{% endblocktranslate %}</p>
   <div class="cards">{% for r in reports %}{% include "reports/_card.html" %}{% endfor %}</div>
   {% if page.has_other_pages %}
   <nav class="pagination" aria-label="{% translate 'Pages' %}">
@@ -31,4 +31,5 @@
 {{ map_config|json_script:"map-config" }}
 <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
 <script src="{% static 'js/near-filter.js' %}"></script>
+<script src="{% static 'js/filter-chips.js' %}"></script>
 {% endblock %}
