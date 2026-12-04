@@ -30,8 +30,7 @@ def _report_label(participant: Participant) -> str:
     report = participant.conversation.report
     if report is None:
         return ""
-    label = f"{report.get_report_type_display()}: {report.get_species_display()}"
-    return f"{label} ({report.name})" if report.name else label
+    return f"{report.headline} ({report.name})" if report.name else report.headline
 
 
 def _author_label(participant: Participant, author_role: str) -> str:
