@@ -125,9 +125,10 @@ a fundraiser that runs elsewhere, with no spending and no AI service.
     version, not this iframe address; a live request answered with the
     player page (for that test video, "video not available"). Whether it
     plays reels was not confirmed, so reels are shown as plain links.
-  None of the four players has been seen playing a video on this site:
-  the BDD suite blocks every outside request and checks only that the
-  right address is requested after the press and nothing before it.
+  The BDD suite blocks every outside request and checks only that the
+  right address is requested after the press and nothing before it. What
+  was seen playing by hand is under "Security headers and lockout from
+  libraries" below; TikTok's player has never been seen playing here.
 - **Fundraising off by default.** `FUNDRAISING=0` until the owner decides
   how fundraiser links and IBANs are checked: a host list cannot tell an
   honest collection from a scam on the same platform, and nothing can tell
@@ -144,6 +145,48 @@ a fundraiser that runs elsewhere, with no spending and no AI service.
   which would need a new library. Rules on publicly collecting donations and
   on publishing a named person's IBAN have not been checked
   (`docs/NEEDS_OWNER.md`).
+
+## Security headers and lockout from libraries (built 4 December 2026)
+
+The owner asked for maintained, well-known libraries in place of custom
+code wherever one exists. Versions, licences and release dates were read on
+pypi.org on 4 December 2026.
+
+- **django-csp 4.0** (Mozilla, BSD-3-Clause, released April 2025) for the
+  Content-Security-Policy. It is the usual choice on Django 5.2; Django 6.0
+  has a policy header built in, so this dependency goes away with the move
+  to the next LTS. One policy for the whole site, the admin included: after
+  the exact pin became a text field there, Django 5.2's admin needed
+  nothing wider (walked through in `security.feature`). The alternative,
+  letting the admin load OpenLayers from a CDN and run inline scripts, would
+  have weakened the most privileged pages.
+- **`data:` and `blob:` images are allowed.** Leaflet stops a tile's
+  download by swapping in an empty `data:` image, and the photo preview is
+  a `blob:`. Both are images only; scripts and styles stay `'self'`.
+- **django-permissions-policy 4.34.0** (Adam Johnson, MIT, September 2026).
+  A feature given to a player by the iframe's `allow` attribute must also
+  be allowed for that origin in the header, so the four player origins are
+  listed for autoplay, encrypted media, full screen and picture-in-picture.
+- **django-axes 9.1.0** (Django Commons, MIT, November 2026), database
+  handler. Locked by user name and address together: by address alone,
+  moderators behind one router lock each other out; by name alone, anyone
+  can lock a moderator out. The cost: an attacker with many addresses gets
+  five tries from each. The address comes from the rate limiter's
+  `client_ip`, so both read `NUM_PROXIES` the same way.
+- **The security variables are required in production**, like the secret
+  key: a deployment that forgot `DJANGO_SSL_REDIRECT` used to start without
+  the redirect. HSTS for subdomains and preload stay off unless set, since
+  both reach beyond this host and are hard to undo.
+- **pip-audit 2.10.1** (PyPA, Apache-2.0) as `make audit`, a dev tool only.
+- **Facebook's player is sandboxed, TikTok's is not.** In headless Chrome
+  on 4 December 2026, on a report page with the headers above, a YouTube
+  video and a Facebook video played inside the sandboxed frame. TikTok's
+  player answered "rate limited" (HTTP 429) on every try, sandboxed or not,
+  so nothing was learned and it stays without a sandbox.
+- **Kept as they are**: the Postgres-backed rate limiter (django-ratelimit
+  does not support the database cache and would bring back the fixed
+  `incr()` bug), signing, image handling, the honeypot, environment
+  parsing and the job queue (moving to procrastinate is a later task).
 
 ## Contact and scams
 
