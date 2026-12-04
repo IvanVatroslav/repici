@@ -196,6 +196,6 @@ def privacy(request):
             "message_days": settings.MESSAGE_RETENTION_DAYS,
             "contact_days": settings.CONTACT_RETENTION_DAYS,
             "alert_unconfirmed_days": settings.ALERT_UNCONFIRMED_DAYS,
-            "fundraisers": settings.FUNDRAISER_LINKS,
+            "fundraisers": settings.FUNDRAISING,
         },
     )
