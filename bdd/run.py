@@ -82,6 +82,11 @@ APP_SETTINGS = {
     "ALERT_MIN_INTERVAL_SECONDS": "15",
     "ALERT_SIGNUP_IP_LIMIT": "5",
     "ALERT_SIGNUP_EMAIL_LIMIT": "2",
+    "FLAG_IP_LIMIT": "3",
+    # One trusted proxy, as in production, so a scenario can put a person on a
+    # connection of their own with X-Forwarded-For (flags.feature). Without
+    # that header everybody shares 127.0.0.1, as before.
+    "NUM_PROXIES": "1",
     # The cache's default lifetime for entries (Django's is 300 s). Short, so
     # a counter that relied on it would visibly vanish (limits.feature).
     "CACHE_DEFAULT_TIMEOUT": "2",
@@ -233,6 +238,9 @@ def web_server(port: int) -> list[str]:
             "waitress",
             f"--listen={bind}",
             "--threads=8",
+            # waitress drops X-Forwarded-For unless told not to; gunicorn passes
+            # it on. The scenarios need it (NUM_PROXIES above).
+            "--no-clear-untrusted-proxy-headers",
             "core.wsgi:application",
         ]
     return [PYTHON, "-m", "gunicorn", "core.wsgi:application", "--workers", "2", "--bind", bind]
