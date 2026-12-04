@@ -140,3 +140,18 @@ image.
 
 Map tiles: © OpenStreetMap contributors, ODbL. Attribution is shown on every
 map (`MAP_TILE_ATTRIBUTION`).
+
+### City district boundaries (`reports/data/zagreb_districts.geojson`)
+
+Granice gradskih četvrti: Grad Zagreb, Registar prostornih jedinica (stanje
+3. 2. 2025.), pretvoreno u GeoJSON i pojednostavljeno. Sadrži informacije
+tijela javne vlasti u skladu s Otvorenom dozvolom.
+
+- Dataset: https://data.gov.hr/ckan/en/dataset/gradske-cetvrti-prostorna-jedinica-mjesne-samouprave-za-podrucje-grada-zagreba
+- Licence (Otvorena dozvola): https://data.gov.hr/otvorena-dozvola
+
+Bundled and changed: reprojected from HTRS96/TM to WGS 84, simplified with a
+3 m tolerance, attributes reduced to code and name. The steps are in
+`reports/data/README.md`. The same credit is shown on the privacy page.
+The licence was read on 4 December 2026; the portal's record of the dataset
+was last changed on 15 April 2026, the data itself is dated 3 February 2025.
