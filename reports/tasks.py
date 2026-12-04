@@ -76,9 +76,9 @@ def send_nudge(report_id: int, number: int) -> None:
     """Reminder ``number`` (1 to 4) to the poster of a lost report.
 
     Sent only while the report is active (not resolved, expired, hidden or
-    deleted) and only to a confirmed address: like message notifications,
-    nothing but the one "report published" email goes to an address whose
-    owner has not opened their private link.
+    deleted) and only to a confirmed address: an address whose owner has not
+    opened a private link gets the "report published" email and one notice
+    of a first message (messaging.send_first_message_notice), nothing else.
     """
     with transaction.atomic():
         contact = (
