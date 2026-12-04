@@ -619,9 +619,27 @@ def sharded(args: list[str], count: int) -> int:
     return 0 if passed else 1
 
 
+def describe_checkout() -> str:
+    """Which tree this run tests, so a log always says what was tested."""
+
+    def git(*args: str) -> str:
+        done = subprocess.run(
+            ["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=False
+        )
+        return done.stdout.strip() if done.returncode == 0 else ""
+
+    commit = git("rev-parse", "--short", "HEAD")
+    if not commit:
+        return f"testing {ROOT} (not a git checkout)"
+    changed = git("status", "--porcelain", "--untracked-files=no").splitlines()
+    state = f"{len(changed)} tracked file(s) modified" if changed else "no tracked file modified"
+    return f"testing {ROOT} at {commit} ({git('branch', '--show-current') or 'detached'}), {state}"
+
+
 def main() -> int:
     args = sys.argv[1:]
     started = time.monotonic()
+    log(describe_checkout())
     shards.install_sigterm_exit()
     if os.environ.get("BDD_BASE_URL"):
         code = external(args)
