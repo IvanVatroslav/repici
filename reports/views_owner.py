@@ -13,6 +13,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from adapters import vision
 from adapters.maps import map_config
+from contacts import phones
 from contacts.models import PosterContact
 from core import ratelimit
 from core.net import client_ip
@@ -121,6 +122,7 @@ def manage(request, report):
     active = report.effective_status == Status.ACTIVE
     # Sharing buttons for an active report, built from its public form only.
     sharing = share_context(to_public(report)) if active else {}
+    sharing.pop("poster_url", None)  # the manage page has its own, also for the plan
     return render(
         request,
         "reports/manage.html",
@@ -139,6 +141,7 @@ def manage(request, report):
             has_contact=contact is not None,
             email_verified=bool(contact and contact.email_confirmed_at),
             accepts_messages=bool(contact and contact.consent_contact),
+            phone_shown=bool(contact and contact.phone_public and phones.parse(contact.phone)),
             contact_required=report.report_type in CONTACT_REQUIRED_TYPES,
             conversations=owner_summaries(report, _("The person who wrote to you")),
             plan=shown_plan(report.effective_status, report.report_type, report.species),
@@ -212,7 +215,10 @@ def _phone_form(contact, data=None):
     """The phone and "show my number" fields, or None without a contact record."""
     if contact is None:
         return None
-    return PhoneFields(data, initial={"phone": contact.phone, "show_phone": contact.phone_public})
+    number = phones.parse(contact.phone)
+    # Shown as people write it; a stored number that cannot be read is shown as it is.
+    shown = phones.display(number) if number else contact.phone
+    return PhoneFields(data, initial={"phone": shown, "show_phone": contact.phone_public})
 
 
 @require_http_methods(["GET", "POST"])
