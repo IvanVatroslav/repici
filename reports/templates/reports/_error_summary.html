@@ -1,0 +1,11 @@
+{% load i18n %}{# Every error of a form at the top, each a link to its field; js/error-summary.js moves focus here. #}
+{% if form.errors or extra_errors %}
+<div class="errors errors-box" role="alert" tabindex="-1" data-error-summary>
+  <p><strong>{% translate "Please fix these and send the form again:" %}</strong></p>
+  <ul>
+    {% for item in form.error_summary %}<li><a href="#{{ item.anchor }}">{{ item.message }}</a></li>
+    {% endfor %}{% for item in extra_errors %}<li><a href="#{{ item.anchor }}">{{ item.message }}</a></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
