@@ -1,7 +1,8 @@
 Feature: Privacy on public pages
   The poster's email and phone, the microchip number, the secret mark and the
   exact pin are never public: not on any page, not in the page source, not in
-  the map data, not in a reminder email or an alert email or on the pages
+  the map data, not in a reminder email, an alert email or an email to the
+  owner of a lost pet about a find nearby, or on the pages
   their links open, not on the pages of vets and shelters or in their map
   data, and not in what a visitor's browser asks a video's site
   for. The public place is rounded to about 150 m, the city district a
@@ -213,6 +214,16 @@ Feature: Privacy on public pages
     Then none of the private details appear on the page or in its source
     When a visitor follows the confirmation link in Petra's email
     Then none of the private details appear on the page or in its source
+
+  Scenario: An email about a find nearby shows nothing private of the finder, and the finder learns nothing of the owner
+    Given Petra has posted a lost cat report named "Luna" in Zrinjevac, asking to hear about finds nearby
+    And Petra has opened the private link to "Luna"
+    When Ana posts a found cat report with the same private details
+    Then Petra receives an email "Netko je u blizini prijavio mačku"
+    And none of the private details appear in the email about finds nearby
+    When a visitor follows the stop link in Petra's email about finds nearby
+    Then none of the private details appear on the page or in its source
+    And nothing Ana was shown or emailed contains Petra's address or the place of her report
 
   Scenario: The pages of vets and shelters show nothing internal and nothing private of a report
     # Who phoned a place is internal, and a place that is not published is

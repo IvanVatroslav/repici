@@ -13,6 +13,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from adapters import vision
 from adapters.maps import map_config
+from alerts import nearby
 from contacts import disclosure, phones
 from contacts.models import PosterContact
 from core import ratelimit
@@ -24,6 +25,7 @@ from . import matching, nudges, ownership, services
 from .forms import (
     CONTACT_REQUIRED_TYPES,
     LinkRequestForm,
+    NearbyFindsFields,
     PhoneFields,
     PhotoAddForm,
     ReportDetailsForm,
@@ -222,6 +224,22 @@ def _phone_form(contact, data=None):
     return PhoneFields(data, initial={"phone": shown, "show_phone": contact.phone_public})
 
 
+def _nearby_form(report, data=None):
+    """ "Email me about finds nearby", only for a lost report (alerts/nearby.py)."""
+    if report.report_type != ReportType.LOST:
+        return None
+    return NearbyFindsFields(data, initial={"nearby_finds": nearby.is_on(report)})
+
+
+def _save_nearby(report, nearby_form) -> None:
+    if nearby_form is None:
+        return
+    if nearby_form.cleaned_data["nearby_finds"]:
+        nearby.turn_on(report)
+    else:
+        nearby.turn_off(report)
+
+
 @require_http_methods(["GET", "POST"])
 @owner_required
 def edit(request, report):
@@ -230,7 +248,9 @@ def edit(request, report):
         form = ReportDetailsForm(request.POST, instance=report, report_type=report.report_type)
         phone_form = _phone_form(contact, request.POST)
         phone_ok = phone_form is None or phone_form.is_valid()
-        if form.is_valid() and phone_ok:
+        nearby_form = _nearby_form(report, request.POST)
+        nearby_ok = nearby_form is None or nearby_form.is_valid()
+        if form.is_valid() and phone_ok and nearby_ok:
             updated = form.save(commit=False)
             form.apply_to(updated)
             updated.save()
@@ -240,6 +260,7 @@ def edit(request, report):
                     phone_form.cleaned_data["phone"],
                     phone_form.cleaned_data["show_phone"],
                 )
+            _save_nearby(updated, nearby_form)
             services.queue_matching(updated)
             messages.success(request, _("Changes saved."))
             return redirect(ownership.owner_url("manage", report.public_id, request.owner_token))
@@ -247,16 +268,23 @@ def edit(request, report):
     else:
         form = ReportDetailsForm(instance=report, report_type=report.report_type)
         phone_form = _phone_form(contact)
+        nearby_form = _nearby_form(report)
         status = 200
-    return _render_edit(request, report, form=form, phone_form=phone_form, status=status)
+    return _render_edit(
+        request, report, form=form, phone_form=phone_form, nearby_form=nearby_form, status=status
+    )
 
 
-def _render_edit(request, report, *, form=None, phone_form=None, photo_form=None, status=200):
+def _render_edit(
+    request, report, *, form=None, phone_form=None, nearby_form=None, photo_form=None, status=200
+):
     photos = list(report.photos.all())
     if form is None:
         form = ReportDetailsForm(instance=report, report_type=report.report_type)
     if phone_form is None:
         phone_form = _phone_form(PosterContact.objects.filter(report=report).first())
+    if nearby_form is None:
+        nearby_form = _nearby_form(report)
     if photo_form is None:
         photo_form = PhotoAddForm(free_slots=settings.REPORT_MAX_PHOTOS - len(photos))
     return render(
@@ -267,6 +295,7 @@ def _render_edit(request, report, *, form=None, phone_form=None, photo_form=None
             report,
             form=form,
             phone_form=phone_form,
+            nearby_form=nearby_form,
             # The phone's errors join the summary at the top of the edit page.
             extra_errors=[
                 {"anchor": phone_form[name].id_for_label, "message": message}

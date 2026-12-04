@@ -108,6 +108,7 @@ SUMMARY_ORDER = [
     "email",
     "consent_publish",
     "consent_contact",
+    "nearby_finds",
     "phone",
     "show_phone",
     *LINK_FIELDS,
@@ -535,11 +536,29 @@ def check_show_phone(form, cleaned) -> None:
         form.add_error("show_phone", _("Enter your phone number, or untick showing it."))
 
 
+class NearbyFindsFields(forms.Form):
+    """The owner of a lost report asks to hear about finds nearby (alerts/nearby.py).
+
+    On the posting form and the edit page; optional and off unless ticked.
+    """
+
+    nearby_finds = forms.BooleanField(
+        label=_("Email me when someone nearby reports a found or spotted animal of the same kind"),
+        required=False,
+        help_text=_(
+            "Only while the report is active, and once you have opened the link in the "
+            "email we send you. Reports close together come in one email, and every "
+            "email has a link that stops them."
+        ),
+    )
+
+
 class ReportCreateForm(HoneypotMixin, ReportDetailsForm):
     # The phone and "show my number" (PhoneFields), declared here too so the
     # form keeps one field order and one error list.
     phone = PhoneFields.base_fields["phone"]
     show_phone = PhoneFields.base_fields["show_phone"]
+    nearby_finds = NearbyFindsFields.base_fields["nearby_finds"]
     photos = MultipleFileField(
         label=_("Photos"),
         required=False,
@@ -575,6 +594,8 @@ class ReportCreateForm(HoneypotMixin, ReportDetailsForm):
             now = timezone.localtime()
             self.initial.setdefault("event_date", now.date())
             self.initial.setdefault("event_time", now.time().replace(second=0, microsecond=0))
+        if self.report_type != ReportType.LOST:
+            del self.fields["nearby_finds"]
         if self.report_type in CONTACT_REQUIRED_TYPES:
             # A lost or found report nobody can answer helps nobody.
             field = self.fields["consent_contact"]

@@ -5,7 +5,7 @@ from urllib.parse import unquote, urljoin
 
 from behave import given, then, when
 from playwright.sync_api import expect
-from support import alerts, curated, photos, reminders, ui, web
+from support import alerts, curated, nearby_finds, photos, reminders, ui, web
 from support import leaks as leak_check
 from support.geo import distance_m, public_point
 from support.places import PLACES
@@ -55,6 +55,28 @@ def _post_private(context, show_phone=False):
         microchip=details["microchip"],
         secret_mark=details["secret mark"],
         exact=(lat, lng),
+        area="Donji grad",
+        photos=(details["photo"],),
+    )
+    remember_report(context, posted)
+
+
+@when("Ana posts a found cat report with the same private details")
+def step_post_private_found(context):
+    # A found report has no secret mark; everything else private is the same.
+    details = context.private
+    ana = person(context, "Ana")
+    posted = ui.post_report(
+        ana.page,
+        context.photo_dir,
+        context.base_url,
+        kind="found",
+        species="cat",
+        poster="Ana",
+        email=details["email"],
+        phone=details["phone"],
+        microchip=details["microchip"],
+        exact=details["exact"],
         area="Donji grad",
         photos=(details["photo"],),
     )
@@ -293,6 +315,35 @@ def step_visitor_alert_confirm(context):
     url = alerts.confirm_link(_petra_email(context, alerts.CONFIRM_SUBJECT))
     ui.goto_checked(visitor(context).page, url, alerts.CONFIRMED)
     context.checked_url = url
+
+
+# --- The email to the owner of a lost pet about a find nearby ------------------
+
+
+@then("none of the private details appear in the email about finds nearby")
+def step_no_leaks_in_nearby_email(context):
+    email = context.last_email
+    assert email is not None and nearby_finds.SUBJECT in email.subject
+    leaks = _leaks(context, email.text)
+    assert not leaks, f"Private details leak in the email about finds nearby: {leaks}"
+
+
+@when("a visitor follows the stop link in Petra's email about finds nearby")
+def step_visitor_nearby_stop(context):
+    url = nearby_finds.stop_link(_petra_email(context, nearby_finds.SUBJECT))
+    ui.goto_checked(visitor(context).page, url, nearby_finds.STOP_QUESTION)
+    context.checked_url = url
+
+
+@then("nothing Ana was shown or emailed contains Petra's address or the place of her report")
+def step_ana_learns_nothing_of_petra(context):
+    petra, ana = person(context, "Petra"), person(context, "Ana")
+    lat, lng = report(context, "Luna").exact
+    values = [petra.email, petra.email.split("@")[0], f"{lat:.6f}", f"{lng:.6f}"]
+    values += [f"{lat:.6f}"[:-1], f"{lng:.6f}"[:-1]]
+    seen = [*ana.seen, *((f"email {m.subject!r}", m.text) for m in context.mailbox.to(ana.email))]
+    leaks = [(where, v) for where, text in seen for v in values if v in text]
+    assert not leaks, f"Ana was shown Petra's details: {leaks[:5]}"
 
 
 # --- The phone number a poster chose to show ---------------------------------

@@ -40,6 +40,7 @@ COLOUR_LABEL = {
 DESCRIPTION_LABEL = {"lost": "Opis", "found": "Opis", "spotted": "Kratka napomena"}
 PUBLISH_CONSENT = "Slažem se da se oglas i fotografije objave na ovoj stranici."
 CONTACT_CONSENT = "Ljudi mi se mogu javiti preko stranice"
+NEARBY_FINDS = "Javi mi e-mailom kad netko u blizini prijavi pronađenu ili viđenu životinju"
 REPORT_URL = re.compile(r"/oglas/([a-z0-9]+)/$")
 VIDEO_LABEL = "Poveznica na video"
 FUNDRAISER_LABEL = "Poveznica na prikupljanje novca"
@@ -219,6 +220,7 @@ def fill_complete_form(
     microchip: str = "",
     secret_mark: str = "",
     contact: bool = True,
+    nearby_finds: bool = False,
     video: str = "",
     fundraiser: str = "",
     iban: str = "",
@@ -261,6 +263,8 @@ def fill_complete_form(
         fill(page, HOLDER_LABEL, holder)
     set_consent(page, PUBLISH_CONSENT, True)
     set_consent(page, CONTACT_CONSENT, contact)
+    if nearby_finds:
+        set_consent(page, NEARBY_FINDS, True)
 
 
 def published_report_id(page: Page) -> str:

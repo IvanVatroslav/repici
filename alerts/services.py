@@ -99,17 +99,32 @@ def schedule(subscription: AlertSubscription) -> None:
     Otherwise it is due now, or when ALERT_MIN_INTERVAL_SECONDS since the
     last alert email have passed.
     """
-    now = timezone.now()
+    due = due_after_interval(subscription.last_notified_at, timezone.now())
+    claim_and_queue(subscription, due, "alerts.send_alert")
+
+
+def due_after_interval(last_notified_at, now):
+    """Now, or ALERT_MIN_INTERVAL_SECONDS after the last grouped email if that is later."""
     interval = timedelta(seconds=settings.ALERT_MIN_INTERVAL_SECONDS)
-    due = now
-    if subscription.last_notified_at and subscription.last_notified_at + interval > now:
-        due = subscription.last_notified_at + interval
-    claimed = AlertSubscription.objects.filter(
-        pk=subscription.pk, notify_due_at__isnull=True
-    ).update(notify_due_at=due)
+    if last_notified_at and last_notified_at + interval > now:
+        return last_notified_at + interval
+    return now
+
+
+def claim_and_queue(subscription, due, task_name: str) -> None:
+    """Mark the grouped email as due and queue its job, unless one is already pending.
+
+    ``subscription`` is an ``AlertSubscription`` or a ``NearbyFindsSubscription``;
+    both have ``notify_due_at`` and a task that takes ``subscription_id``.
+    """
+    claimed = (
+        type(subscription)
+        .objects.filter(pk=subscription.pk, notify_due_at__isnull=True)
+        .update(notify_due_at=due)
+    )
     if claimed:
-        delay = math.ceil((due - now).total_seconds())
-        enqueue("alerts.send_alert", subscription_id=subscription.pk, delay_seconds=delay)
+        delay = max(0, math.ceil((due - timezone.now()).total_seconds()))
+        enqueue(task_name, subscription_id=subscription.pk, delay_seconds=delay)
 
 
 def purge_unconfirmed() -> int:

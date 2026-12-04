@@ -1,5 +1,8 @@
 """Radius alerts: email me when a report is posted near a place I chose.
 
+Also the opt-in of a lost report's owner to hear about finds nearby
+(``NearbyFindsSubscription``, alerts/nearby.py).
+
 Privacy rules this module relies on (see docs/ARCHITECTURE.md):
 
 * A subscriber's address and chosen point are private. They are never shown
@@ -138,6 +141,60 @@ class PendingAlert(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["subscription", "report"], name="pending_alert_unique"),
+        ]
+
+    def __str__(self):
+        return f"Report {self.report_id} for {self.subscription_id}"
+
+
+class NearbyFindsSubscription(models.Model):
+    """The owner of a lost report asked to hear about finds nearby (alerts/nearby.py).
+
+    The row is the opt-in: it exists while the owner wants these emails, and
+    ``created_at`` is when they agreed. It holds no address and no place:
+    mail goes to the report's ``PosterContact`` and matching uses the
+    report's public point, so contact retention and edits of the report
+    apply here without a copy to keep in step. The stop link names
+    ``public_id``, not the report, so a link from before a stop cannot stop
+    a later opt-in.
+    """
+
+    public_id = models.CharField(
+        max_length=SUBSCRIPTION_ID_LENGTH, unique=True, default=new_subscription_id, editable=False
+    )
+    report = models.OneToOneField(Report, on_delete=models.CASCADE, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    # Grouped like alerts: at most one email per ALERT_MIN_INTERVAL_SECONDS.
+    notify_due_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    last_notified_at = models.DateTimeField(null=True, blank=True)
+    # And at most NEARBY_FINDS_DAILY_LIMIT in a 24-hour window that opens
+    # with its first email.
+    window_started_at = models.DateTimeField(null=True, blank=True)
+    sent_in_window = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        verbose_name = _("nearby finds subscription")
+        verbose_name_plural = _("nearby finds subscriptions")
+
+    def __str__(self):
+        return f"Nearby finds for report {self.report_id}"
+
+
+class PendingNearbyFind(models.Model):
+    """A found or spotted report waiting to go out in an owner's next email."""
+
+    subscription = models.ForeignKey(
+        NearbyFindsSubscription, on_delete=models.CASCADE, related_name="pending"
+    )
+    report = models.ForeignKey(Report, on_delete=models.CASCADE, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["subscription", "report"], name="pending_nearby_find_unique"
+            ),
         ]
 
     def __str__(self):

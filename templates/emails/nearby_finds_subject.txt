@@ -1,0 +1,1 @@
+{% load i18n %}{% if species == "cat" %}{% translate "Someone nearby reported a cat" %}{% elif species == "dog" %}{% translate "Someone nearby reported a dog" %}{% else %}{% translate "Someone nearby reported an animal" %}{% endif %} · {{ site_name }}

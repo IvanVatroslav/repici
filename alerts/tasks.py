@@ -12,8 +12,8 @@ from jobs.queue import enqueue, periodic, task
 from reports.models import Report
 from reports.public import public_queryset, to_public
 
-from . import links, services
-from .models import AlertSubscription
+from . import links, nearby, services
+from .models import AlertSubscription, NearbyFindsSubscription
 
 # A delayed job may start a moment before its due time.
 DUE_TOLERANCE = timedelta(seconds=5)
@@ -51,9 +51,11 @@ def send_confirmation(subscription_id: int) -> None:
 
 @task("alerts.match_report")
 def match_report(report_id: int) -> None:
+    """Radius alerts for a new report, and emails to owners of lost reports nearby."""
     report = Report.objects.filter(pk=report_id).first()
     if report is not None:
         services.queue_report(report)
+        nearby.queue_find(report)
 
 
 @task("alerts.send_alert")
@@ -115,6 +117,69 @@ def send_due_alerts() -> None:
     )
     for pk in due[:500]:
         enqueue("alerts.send_alert", subscription_id=pk)
+
+
+@task("alerts.send_nearby_finds")
+def send_nearby_finds(subscription_id: int) -> None:
+    """One email to a lost report's owner with every pending find still public and active.
+
+    Nothing is sent, and the pending finds are dropped, once the lost report
+    is no longer active or its owner's address is not confirmed.
+    """
+    now = timezone.now()
+    with transaction.atomic():
+        subscription = (
+            NearbyFindsSubscription.objects.select_for_update(skip_locked=True, of=("self",))
+            .select_related("report")
+            .filter(pk=subscription_id, notify_due_at__lte=now + DUE_TOLERANCE)
+            .first()
+        )
+        if subscription is None:
+            return  # not due yet (the periodic sweep sends it later), taken or gone
+        subscription.notify_due_at = None
+        fields = ["notify_due_at"]
+        pending = list(subscription.pending.values_list("pk", "report_id"))
+        contact = nearby.owner_still_listening(subscription)
+        finds = []
+        if contact is not None:
+            finds = [
+                to_public(r)
+                for r in public_queryset(
+                    Report.objects.filter(pk__in=[report_id for _pk, report_id in pending])
+                )
+                .currently_active()
+                .order_by("created_at", "id")
+            ]
+        if finds:
+            lost = to_public(subscription.report)
+            stop_url = links.nearby_stop_url(subscription.public_id)
+            with translation.override(subscription.report.language or settings.LANGUAGE_CODE):
+                send_templated(
+                    contact.email,
+                    "emails/nearby_finds_subject.txt",
+                    "emails/nearby_finds.txt",
+                    {
+                        "finds": [{"report": r, "url": absolute(r.url)} for r in finds],
+                        "species": lost.species,
+                        "lost_title": lost.title,
+                        "stop_url": stop_url,
+                    },
+                    # The same stop page as the link in the text (see send_alert).
+                    headers={"List-Unsubscribe": f"<{stop_url}>"},
+                )
+            fields += nearby.count_sent(subscription, now)
+        subscription.pending.filter(pk__in=[pk for pk, _report_id in pending]).delete()
+        subscription.save(update_fields=fields)
+
+
+@periodic("alerts.send_due_nearby_finds", every_seconds=60)
+def send_due_nearby_finds() -> None:
+    """Pick up grouped emails about nearby finds whose time has come."""
+    due = NearbyFindsSubscription.objects.filter(notify_due_at__lte=timezone.now()).values_list(
+        "pk", flat=True
+    )
+    for pk in due[:500]:
+        enqueue("alerts.send_nearby_finds", subscription_id=pk)
 
 
 @periodic("alerts.purge_unconfirmed", every_seconds=24 * 3600)
