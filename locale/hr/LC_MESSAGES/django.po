@@ -880,8 +880,12 @@ msgstr ""
 "javno. Pomoći će ti provjeriti ima li osoba koja se javi stvarno tvog "
 "ljubimca."
 
-msgid "For example: Trešnjevka, near the Cvjetni market."
-msgstr "Na primjer: Trešnjevka, kod Cvjetnog placa."
+msgid ""
+"For example: Trešnjevka, near the Cvjetni market. If you leave it empty, we "
+"fill in the city district from the place on the map."
+msgstr ""
+"Na primjer: Trešnjevka, kod Cvjetnog placa. Ako ostaviš prazno, upisat ćemo "
+"gradsku četvrt prema mjestu na karti."
 
 #, python-format
 msgid ""
@@ -2209,6 +2213,33 @@ msgstr ""
 "Tekst oglasa, fotografije, datum i vrijeme te približno mjesto zaokruženo na"
 " oko %(grid_meters)s m. Fotografije spremamo iznova, bez skrivenih podataka "
 "(poput GPS lokacije ili podataka o kameri)."
+
+msgid ""
+"A report in Zagreb also names the city district of that approximate place, "
+"next to what you write under “Neighbourhood or street”. The district is "
+"never worked out from the exact place you marked."
+msgstr ""
+"Oglas u Zagrebu navodi i gradsku četvrt tog približnog mjesta, uz ono što "
+"upišeš pod „Kvart ili ulica”. Četvrt se nikad ne određuje prema točnom "
+"mjestu koje si označio/la."
+
+msgid "Data sources"
+msgstr "Izvori podataka"
+
+msgid ""
+"City district boundaries: City of Zagreb, Register of Spatial Units (as of 3"
+" February 2025), converted to GeoJSON and simplified. Contains public sector"
+" information under the Open Licence."
+msgstr ""
+"Granice gradskih četvrti: Grad Zagreb, Registar prostornih jedinica (stanje "
+"3. 2. 2025.), pretvoreno u GeoJSON i pojednostavljeno. Sadrži informacije "
+"tijela javne vlasti u skladu s Otvorenom dozvolom."
+
+msgid "The dataset"
+msgstr "Skup podataka"
+
+msgid "The Open Licence"
+msgstr "Otvorena dozvola"
 
 msgid ""
 "A video link the poster adds is public. The video is not stored here. It "

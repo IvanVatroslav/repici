@@ -1,5 +1,7 @@
 """Small helpers that steps share: who is acting, which report is meant."""
 
+import csv
+
 from .people import Person
 from .ui import Report
 
@@ -62,4 +64,7 @@ def share_image_url(context, label: str | None = None) -> str:
 
 
 def split_list(text: str) -> list[str]:
-    return [item.strip() for item in text.replace(" and ", ",").split(",") if item.strip()]
+    """Items separated by commas or " and ". An item with a comma of its own
+    is written in double quotes: Mrkva, "Pronađen pas · Jarun, Trešnjevka - jug"."""
+    row = next(csv.reader([text.replace(" and ", ",")], skipinitialspace=True))
+    return [item.strip() for item in row if item.strip()]

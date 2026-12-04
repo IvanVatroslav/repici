@@ -236,6 +236,43 @@ Your four decisions are built. These are the choices made inside them.
    after its conversation is deleted.
 8. **The privacy page** has two new paragraphs (message photos, the one
    notice). It is still a draft for the lawyer.
+## The district from the pin (4 December 2026): confirm or change
+
+Built from your decision (the 17 gradske četvrti, official names, the
+City's own file). Details: `docs/ARCHITECTURE.md`, "Where a report is".
+
+1. **How the typed text and the district are joined.** Nothing typed: the
+   district. Typed text that does not name it: both, "Kod Cvjetnog placa,
+   Donji grad". Typed text that names the district or a place in its name
+   ("Trešnjevka", "Žitnjak", any case, with or without diacritics): only
+   what was typed, so "Trešnjevka" stays less exact than "Trešnjevka -
+   sjever". Typed text the district only completes ("Dubrava"): the district
+   alone, "Gornja Dubrava". The match is by letters, so "Maksimirska cesta"
+   counts as naming Maksimir.
+2. **A pin near a boundary can show the neighbouring district**, because
+   the district is that of the 150 m public place (the privacy rule). A
+   poster who minds can type the area.
+3. **Computed on every page view, not stored.** No migration and no
+   backfill; old reports show a district at once. The cost: the list cannot
+   be filtered by district until it is stored.
+4. **The date in the credit.** The file's data is dated 3 February 2025
+   (shown as "stanje 3. 2. 2025."); the portal's record was last changed on
+   15 April 2026. The licence asks for "the date of the last change"; say
+   if you read that as the portal's date.
+5. **Where the credit is shown.** A new "Izvori podataka" section at the
+   end of the privacy page, and `THIRD_PARTY_NOTICES.md`. Not in the footer.
+6. **Two emails to the poster still name only what was typed**: the label
+   of a report without a name in the reminder emails (`reports/tasks.py`)
+   and in the list of links from "izgubljena poveznica"
+   (`reports/views_owner.py`). They use `Report.title`, not the public
+   report. Say if they should name the district too.
+7. **Not seen by a person.** The district on cards, the report page, the
+   poster and the share image was checked by the BDD suite as text; nobody
+   has looked at how a long line ("Kod Cvjetnog placa, Gornji grad -
+   Medveščak") wraps on a phone, on the poster or on the share image.
+8. **Known places were checked against the City's file and common
+   knowledge** (Zrinjevac in Donji grad, lake Jarun in Trešnjevka - jug),
+   not against the City's map viewer.
 
 ## Visual pass after the design review (4 December 2026): confirm or change
 

@@ -268,6 +268,17 @@ and a ticked phone shows only after the poster confirmed their email
 `make bdd` (239 passed, 4 skipped) and `make bdd-tour` (4) passed on
 native Windows. The new manage-page and posting sentences were checked
 only by the suite, not looked at on a screen.
+Added on 4 December 2026, not yet reviewed: the city district from the pin.
+A report in Zagreb names the gradska četvrt of its public point wherever
+its area is shown, after what the poster typed (`reports/districts.py`,
+boundaries in `reports/data/`, the City of Zagreb's file under Otvorena
+dozvola; computed in `to_public`, nothing stored, no migration). The
+district never comes from the exact pin (`docs/ARCHITECTURE.md`, "Where a
+report is"; a scenario in `privacy.feature`). `make test` (187), `make
+lint`, `make check`, `make bdd` (230 passed, 4 tour scenarios skipped) and
+`make bdd-tour` (4) passed on native Windows that day. Seen only in two
+tour pictures (a card and a share image); owner items are in
+`docs/NEEDS_OWNER.md`.
 
 What comes next is in `docs/NEXT.md`.
 
