@@ -307,3 +307,9 @@ def card_titles(page: Page) -> list[str]:
 
 def visible_text(page: Page) -> str:
     return page.locator("body").inner_text()
+
+
+def save_edit(page: Page) -> None:
+    """Press the save button on the owner's edit page and wait for the confirmation."""
+    click_and_wait(page, page.get_by_role("button", name="Spremi promjene"))
+    expect(page.locator(".messages")).to_contain_text("Promjene su spremljene.")
