@@ -68,7 +68,7 @@ Feature: Owning a report without an account
     And she follows "Uredi ili obriši moj oglas"
     And she fills in "Tvoja e-mail adresa" with her email address
     And she presses "Pošalji poveznice"
-    Then she is told "Provjeri e-poštu"
+    Then she is told "Provjeri e-mail"
     And she receives an email "Poveznice za upravljanje tvojim oglasima" containing "Mrkva"
     When she opens the link for "Mrkva" from that email
     Then she sees the manage page of her report
@@ -76,7 +76,7 @@ Feature: Owning a report without an account
 
   Scenario: Asking for links with an unknown address looks the same and sends nothing
     When a stranger asks for new links for "nitko.nepoznat@example.test"
-    Then he is told "Provjeri e-poštu"
+    Then he is told "Provjeri e-mail"
     When Ana asks for new links for her own address
     Then she receives an email "Poveznice za upravljanje tvojim oglasima"
     And nobody else has been sent links

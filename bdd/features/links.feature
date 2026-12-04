@@ -146,7 +146,7 @@ Feature: Video links, fundraiser links and donation IBANs on a report
     Given Ana has filled in a complete lost report
     When she fills in "Poveznica na prikupljanje novca" with "https://www.gofundme.com/f/pomozimo-mrkvi?utm_source=whatsapp&attribution_id=sl:123"
     And she publishes the report
-    Then the report page shows "Repići ne vodi i ne provjerava ovo prikupljanje novca. Daj novac samo ako poznaješ osobu ili udrugu koja ga vodi. Repići od tebe nikad ne traži novac."
+    Then the report page shows "Repići ne vodi i ne provjerava ovo prikupljanje novca. Doniraj samo ako poznaješ osobu ili udrugu koja ga vodi. Repići od tebe nikad ne traži novac."
     And the fundraiser link on the report page opens "https://www.gofundme.com/f/pomozimo-mrkvi" on that site
     And the report page source does not contain "utm_source"
     And the report page has no video section
@@ -171,7 +171,7 @@ Feature: Video links, fundraiser links and donation IBANs on a report
     And she publishes the report
     Then the report page shows "Udruga Mačji kutak"
     And the IBAN on the report page reads "HR12 1001 0051 8630 0016 0" with a copy button
-    And the report page shows "Repići ne vodi i ne provjerava ovo prikupljanje novca. Daj novac samo ako poznaješ osobu ili udrugu koja ga vodi. Repići od tebe nikad ne traži novac."
+    And the report page shows "Repići ne vodi i ne provjerava ovo prikupljanje novca. Doniraj samo ako poznaješ osobu ili udrugu koja ga vodi. Repići od tebe nikad ne traži novac."
     When Ana opens the manage page of her report
     And she follows "Uredi podatke"
     Then the field "IBAN za donacije" holds "HR1210010051863000160"

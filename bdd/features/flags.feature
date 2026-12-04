@@ -96,7 +96,7 @@ Feature: Telling the moderators about a suspicious report
     And Marko flags the report "Crnka" as "Nije oglas o životinji"
     And Marko flags the report "Pahulja" as "Nije oglas o životinji"
     And Marko flags the report "Tigar" as "Nije oglas o životinji"
-    Then Marko is told "Previše dojava s ove veze"
+    Then Marko is told "Previše dojava s ove mreže ili uređaja"
     And Marko does not see "Tigar"
     When the moderator signs in to the administration
     And he opens the flags waiting for a decision
