@@ -80,7 +80,7 @@ WINDOWS = os.name == "nt"
 APP_SETTINGS = {
     "DJANGO_DEBUG": "0",
     "JOBS_RUN_INLINE": "0",
-    "SITE_NAME": "RepiÃ„â€¡i",
+    "SITE_NAME": "Repići",
     "DJANGO_SECURE_COOKIES": "0",  # plain http on 127.0.0.1
     # Required when DJANGO_DEBUG is off; plain http here. NUM_PROXIES, also
     # required, is set further down.
