@@ -1,27 +1,32 @@
-{% load i18n %}
+{% load i18n %}{# The type is a row of chips; the rest is folded under "Filtri" on a phone (open when one of them is set) and always shown on a desk (site.css). #}
 <form method="get" class="filters" id="filters">
-  <div class="row">
-    {% include "reports/_field.html" with field=form.type %}
-    {% include "reports/_field.html" with field=form.species %}
-    {% include "reports/_field.html" with field=form.scope %}
-  </div>
-  <fieldset class="field near-field">
-    <legend>{% translate "Near a place" %}</legend>
-    {{ form.lat }}{{ form.lng }}
-    <div class="row">
-      <div class="field">
-        <label for="{{ form.km.id_for_label }}">{{ form.km.label }}</label>
-        {{ form.km }}
+  {% include "reports/_field.html" with field=form.type %}
+  <details class="filters-more"{% if form.species.value or form.scope.value == "all" or form.near_point %} open{% endif %}>
+    <summary>{% translate "Filters" %}</summary>
+    <div class="filters-body">
+      <div class="row">
+        {% include "reports/_field.html" with field=form.species %}
+        {% include "reports/_field.html" with field=form.scope %}
       </div>
-      <div class="field">
-        <button type="button" class="button button-secondary" id="near-me">{% translate "Near me" %}</button>
-      </div>
+      <fieldset class="field near-field">
+        <legend>{% translate "Near a place" %}</legend>
+        {{ form.lat }}{{ form.lng }}
+        <div class="row">
+          <div class="field">
+            <label for="{{ form.km.id_for_label }}">{{ form.km.label }}</label>
+            {{ form.km }}
+          </div>
+          <div class="field">
+            <button type="button" class="button button-secondary" id="near-me">{% translate "Near me" %}</button>
+          </div>
+        </div>
+        <p class="help" id="near-status" aria-live="polite" data-error-text="{% translate 'We could not get your location. Tap the small map instead.' %}">{% if form.near_point %}{% translate "Showing reports near the chosen place." %} <a href="?">{% translate "Clear" %}</a>{% else %}{% translate "Use your location, or tap the small map to choose a place." %}{% endif %}</p>
+        <details{% if form.near_point %} open{% endif %}>
+          <summary>{% translate "Choose a place on the map" %}</summary>
+          <div class="map map-small" id="near-map" role="application" aria-label="{% translate 'Map for choosing a place to search near' %}"></div>
+        </details>
+      </fieldset>
     </div>
-    <p class="help" id="near-status" aria-live="polite" data-error-text="{% translate 'We could not get your location. Tap the small map instead.' %}">{% if form.near_point %}{% translate "Showing reports near the chosen place." %} <a href="?">{% translate "Clear" %}</a>{% else %}{% translate "Use your location, or tap the small map to choose a place." %}{% endif %}</p>
-    <details{% if form.near_point %} open{% endif %}>
-      <summary>{% translate "Choose a place on the map" %}</summary>
-      <div class="map map-small" id="near-map" role="application" aria-label="{% translate 'Map for choosing a place to search near' %}"></div>
-    </details>
-  </fieldset>
-  <p><button type="submit" class="button button-primary">{% translate "Show" %}</button></p>
+  </details>
+  <p class="filters-submit"><button type="submit" class="button button-primary">{% translate "Show" %}</button></p>
 </form>
