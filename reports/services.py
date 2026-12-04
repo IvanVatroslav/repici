@@ -208,7 +208,9 @@ def can_extend(report: Report) -> bool:
 
 
 def can_resolve(report: Report) -> bool:
-    return report.effective_status in (Status.ACTIVE, Status.EXPIRED)
+    """An owner whose pet came home can say so while the report is being
+    checked too; it then leaves the moderators' "being checked" state."""
+    return report.effective_status in (Status.ACTIVE, Status.EXPIRED, Status.REVIEW)
 
 
 def extend_report(report: Report) -> bool:
@@ -221,7 +223,7 @@ def extend_report(report: Report) -> bool:
 
 
 def resolve_report(report: Report) -> bool:
-    """Mark the report as resolved. False if it is not active or expired."""
+    """Mark the report as resolved. False if it is not active, expired or being checked."""
     if not can_resolve(report):
         return False
     report.resolve()
