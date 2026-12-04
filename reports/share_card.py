@@ -3,8 +3,8 @@
 A portrait picture for social posts and link previews: the cover photo
 (cropped to fill its box, never stretched), what happened to which animal
 ("NESTALA MAČKA", reports/wording.py) in its colour, the animal's name, the
-area and date, a call to action and the site's name and the report's short
-address on a lavender panel. Without a photo (a sighting may have none) the
+area and date, and a solid violet band with the call to action, the site's
+name and the report's short address. Without a photo (a sighting may have none) the
 words fill the card. It is drawn on request
 from a ``PublicReport`` only, so it can show nothing that the public report
 page does not show. The photo is opened through Django's storage API, so it
@@ -35,14 +35,15 @@ from .public import PublicReport
 
 WIDTH, HEIGHT = 1080, 1350
 # Bump when the drawing changes, so cached copies are replaced.
-LAYOUT_VERSION = "3"
+LAYOUT_VERSION = "4"
 
 FONT_PATH = Path(__file__).resolve().parent / "fonts" / "Figtree-wght.ttf"
 
 PAPER = "#ffffff"
-TINT = "#f3eefb"
 HEAD = "#23135c"
 ACCENT = "#5b2aa5"
+ON_ACCENT = "#ffffff"
+ON_ACCENT_MUTED = "#e2d6f5"
 MUTED = "#5c5a66"
 TYPE_COLOURS = {
     ReportType.LOST: "#b3321f",
@@ -54,7 +55,6 @@ MARGIN = 56
 INNER = WIDTH - 2 * MARGIN
 GAP = 40
 PANEL_HEIGHT = 132
-PANEL_TOP = HEIGHT - MARGIN - PANEL_HEIGHT
 TYPE_STEP = 80
 DETAIL_STEP = 52
 CTA_STEP = 64
@@ -153,7 +153,7 @@ def etag(report: PublicReport) -> str:
 def render(report: PublicReport) -> bytes:
     """The share image as JPEG bytes.
 
-    Laid out from the bottom up: the lavender panel, then the text block above
+    Laid out from the bottom up: the violet band, then the text block above
     it, and the photo fills whatever height is left, so long names never run
     into the panel.
     """
@@ -183,8 +183,11 @@ def render(report: PublicReport) -> bytes:
     rows = [(_clip(place, detail_font, INNER), HEAD)] if place else []
     rows.append((_clip(f"{report.event_label} {when}", detail_font, INNER), MUTED))
     block = TYPE_STEP + len(title) * title_step + 12 + len(rows) * DETAIL_STEP
-    cta_top = PANEL_TOP - CTA_STEP
-    room_bottom = cta_top - GAP // 2
+    active = report.status == Status.ACTIVE
+    # The band grows by a line for the call to action, which only an active report has.
+    band_height = PANEL_HEIGHT + CTA_STEP if active else PANEL_HEIGHT
+    band_top = HEIGHT - MARGIN - band_height
+    room_bottom = band_top - GAP // 2
 
     photo = None
     if photo_wanted:
@@ -227,34 +230,34 @@ def render(report: PublicReport) -> bytes:
         draw.text((MARGIN, y), text, font=detail_font, fill=colour)
         y += DETAIL_STEP
 
-    # The call to action, then the lavender panel: where to find the report.
-    if report.status == Status.ACTIVE:
+    # The violet band: the call to action, then where to find the report.
+    draw.rounded_rectangle(
+        (MARGIN, band_top, WIDTH - MARGIN, band_top + band_height), radius=16, fill=ACCENT
+    )
+    pad = 40
+    if active:
         cta_font = _font(44, 700)
         draw.text(
-            (MARGIN, cta_top),
+            (MARGIN + pad, band_top + 30),
             _clip(
                 wording.call_to_action(report.report_type, report.species, report.sex),
                 cta_font,
-                INNER,
+                INNER - 2 * pad,
             ),
             font=cta_font,
-            fill=ACCENT,
+            fill=ON_ACCENT,
         )
-    draw.rounded_rectangle(
-        (MARGIN, PANEL_TOP, WIDTH - MARGIN, PANEL_TOP + PANEL_HEIGHT), radius=16, fill=TINT
-    )
-    pad = 40
-    centre = PANEL_TOP + PANEL_HEIGHT // 2
+    centre = band_top + band_height - PANEL_HEIGHT // 2
     site_font = _font(48, 700)
     site = _clip(settings.SITE_NAME, site_font, INNER // 2)
-    draw.text((MARGIN + pad, centre), site, font=site_font, fill=ACCENT, anchor="lm")
+    draw.text((MARGIN + pad, centre), site, font=site_font, fill=ON_ACCENT, anchor="lm")
     address_x = MARGIN + pad + _width(site, site_font) + 32
     address_font = _font(34, 400)
     draw.text(
         (address_x, centre),
         _clip(display_address(report.url), address_font, int(WIDTH - MARGIN - pad - address_x)),
         font=address_font,
-        fill=HEAD,
+        fill=ON_ACCENT_MUTED,
         anchor="lm",
     )
 
