@@ -4,7 +4,7 @@
   <img class="hero-photo" src="{% static 'img/hero-cat-800.jpg' %}" srcset="{% static 'img/hero-cat-800.jpg' %} 800w, {% static 'img/hero-cat-1600.jpg' %} 1600w" sizes="(min-width: 48rem) 62vw, 100vw" alt="" width="1600" height="1067" fetchpriority="high">
   <div class="wrap hero-body">
     <h1>{% translate "What happened?" %}</h1>
-    <p class="hero-lead">{% translate "Breathe. We will sort this out together." %}</p>
+    <p class="hero-lead">{% translate "Post a report in two minutes. We will show you what to do next." %}</p>
     <ul class="entry-choices">
       <li><a class="button button-primary" href="{% url 'reports:create' 'nestao' %}">{% translate "My pet is missing" %}</a></li>
       <li><a class="button button-secondary" href="{% url 'reports:create' 'pronaden' %}">{% translate "I found an animal" %}</a></li>
