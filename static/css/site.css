@@ -256,6 +256,17 @@ body:has(.contact-ground) main { padding-bottom: 0; }
 .facts .fact-lead dd { text-align: left; font-size: 1.25rem; line-height: 1.75rem; color: var(--accent); }
 .description { margin: .5rem 0 0; overflow-wrap: anywhere; }
 
+/* A video from another site: a pill that becomes the player when pressed
+   (js/video-embed.js), upright for reels, shorts and TikToks. */
+.video-frame { margin: .5rem 0 .25rem; }
+.video-frame iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--r); background: var(--tint); }
+.video-portrait iframe { aspect-ratio: 9 / 16; max-width: 22rem; }
+/* A fundraiser elsewhere: a plain link in a lavender tile, with the warning. */
+.fundraiser { background: var(--tint); border-radius: var(--r); padding: 1.25rem 1rem; margin: 2rem 0 0; }
+.fundraiser h2 { margin-top: 0; }
+.fundraiser a { font-weight: 700; overflow-wrap: anywhere; }
+.fundraiser-warning { margin-bottom: 0; }
+
 /* Writing to someone: a lavender band across the whole page. */
 .contact-ground { background: var(--tint); margin-top: 3rem; padding: 2.5rem 0 3rem; }
 .contact-ground .contact-block { max-width: 40rem; }
