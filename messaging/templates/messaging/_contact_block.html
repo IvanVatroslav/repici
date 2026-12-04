@@ -9,9 +9,10 @@
   {% else %}
     <p>{% translate "Write to the person who posted this report. Neither of you sees the other's email address unless you write it in a message." %}</p>
     {% include "messaging/_safety_banner.html" %}
-    <form method="post" action="{% url 'messaging:contact' report.public_id %}" class="narrow-form" novalidate>{% csrf_token %}
+    <form method="post" action="{% url 'messaging:contact' report.public_id %}" enctype="multipart/form-data" class="narrow-form" novalidate>{% csrf_token %}
       {% if form.non_field_errors %}<div class="errors errors-box" role="alert">{{ form.non_field_errors }}</div>{% endif %}
       {% include "reports/_field.html" with field=form.message %}
+      {% include "reports/_field.html" with field=form.photo %}
       {% include "reports/_field.html" with field=form.email %}
       {% include "reports/_field.html" with field=form.first_name %}
       <div class="field checkbox-field{% if form.consent.errors %} has-error{% endif %}">
