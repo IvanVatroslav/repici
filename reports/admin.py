@@ -7,7 +7,7 @@ from .models import MatchCandidate, Photo, Report, Status
 
 def _thumb(photo, size=80):
     if not photo or not photo.thumbnail:
-        return "-"
+        return _("no photo")
     return format_html(
         '<img src="{}" alt="" style="width:{}px;height:{}px;object-fit:cover;border-radius:4px">',
         photo.thumbnail.url,
@@ -160,7 +160,7 @@ class MatchCandidateAdmin(admin.ModelAdmin):
 
     @staticmethod
     def _score(value):
-        return "-" if value is None else f"{value:.3f}"
+        return _("no photo") if value is None else f"{value:.3f}"
 
     @admin.display(description=_("final"), ordering="final_score")
     def score_final(self, obj):
