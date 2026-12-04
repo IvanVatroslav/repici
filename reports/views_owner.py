@@ -260,6 +260,12 @@ def _render_edit(request, report, *, form=None, phone_form=None, photo_form=None
             report,
             form=form,
             phone_form=phone_form,
+            # The phone's errors join the summary at the top of the edit page.
+            extra_errors=[
+                {"anchor": phone_form[name].id_for_label, "message": message}
+                for name in ("phone", "show_phone")
+                for message in (phone_form[name].errors if phone_form else [])
+            ],
             photo_form=photo_form,
             photos=photos,
             photos_required=report.report_type in PHOTO_REQUIRED_TYPES,
