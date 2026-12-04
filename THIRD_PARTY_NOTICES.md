@@ -114,7 +114,24 @@ the printable poster), onnxruntime (MIT, runs the matching models on the
 CPU) with its dependencies flatbuffers (Apache-2.0), protobuf
 (BSD-3-Clause), packaging (Apache-2.0 or BSD-2-Clause) and numpy
 (BSD-3-Clause, with bundled parts under 0BSD, MIT, Zlib and CC0-1.0, as its
-PyPI metadata states). Dev: ruff (MIT).
+PyPI metadata states), phonenumbers (Apache-2.0), django-localflavor
+(BSD-3-Clause) with python-stdnum (LGPL-2.1-or-later).
+
+Security headers and the admin login lockout (added 4 December 2026;
+versions, licences and release dates read that day on pypi.org and in the
+installed packages' licence files): django-csp 4.0 (BSD-3-Clause, Mozilla,
+the Content-Security-Policy header), django-permissions-policy 4.34.0 (MIT,
+Adam Johnson, the Permissions-Policy header), django-axes 9.1.0 (MIT,
+Django Commons, the lockout).
+
+Dev: ruff (MIT); pip-audit 2.10.1 (Apache-2.0, PyPA, `make audit`) with its
+dependencies CacheControl, cyclonedx-python-lib, license-expression,
+msgpack, py-serializable, requests, sortedcontainers and pip-api
+(Apache-2.0), packaging (above), rich, platformdirs, tomli, tomli-w,
+pip-requirements-parser, packageurl-python, filelock, markdown-it-py,
+mdurl, pyparsing, charset-normalizer and pip (MIT), boolean.py and Pygments
+(BSD-2-Clause), idna (BSD-3-Clause), certifi (MPL-2.0) and defusedxml
+(PSF-2.0).
 
 BDD suite only (`requirements-bdd.txt`, never in the app image): behave
 (BSD-2-Clause), Playwright for Python (Apache-2.0), aiosmtpd (Apache-2.0),
