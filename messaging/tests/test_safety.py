@@ -79,7 +79,12 @@ class BlockedContentTests(SimpleTestCase):
 
     def test_a_link_hidden_with_a_space_or_an_invisible_character_is_blocked(self):
         """ "example .com" and a zero-width space in "bit.ly" read as links to the recipient."""
-        for text in ("example .com", "bit\u200b.ly/x", "www\u200b.example.com", "exa\u00admple.com"):
+        for text in (
+            "example .com",
+            "bit\u200b.ly/x",
+            "www\u200b.example.com",
+            "exa\u00admple.com",
+        ):
             with self.subTest(text=text):
                 self.assertEqual(safety.blocked_reasons(text), ["url"])
 
