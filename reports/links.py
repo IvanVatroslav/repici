@@ -54,14 +54,14 @@ EMBED_NOTE = {
 PROVIDER_NAME = {INSTAGRAM: "Instagram", TIKTOK: "TikTok", YOUTUBE: "YouTube", FACEBOOK: "Facebook"}
 
 # The iframe's sandbox, without allow-top-navigation, so a player can never
-# move the report page elsewhere. Only for players seen loading and playing
-# with it in Chrome (4 December 2026: a YouTube video and an Instagram reel,
-# which also still reported its height). TikTok's and Facebook's players were
-# not tried with it, so they get no sandbox rather than an untested one.
+# move the report page elsewhere. Only for players seen playing with it in
+# Chrome (4 December 2026: YouTube, an Instagram reel, a Facebook video).
+# TikTok answered every try with "rate limited", sandboxed or not, so its
+# player gets no sandbox rather than an unproven one.
 PLAYER_SANDBOX = (
     "allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"
 )
-SANDBOXED = (INSTAGRAM, YOUTUBE)
+SANDBOXED = (INSTAGRAM, YOUTUBE, FACEBOOK)
 
 LINK_NOTE = {
     INSTAGRAM: _("The link opens the video on Instagram."),
