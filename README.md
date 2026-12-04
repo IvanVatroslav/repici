@@ -80,7 +80,7 @@ make venv bdd-install models
 make win-db-init          # once: cluster in .pgdata, user "pet", trust on localhost
 make win-db-start         # each session; make win-db-stop to stop it
 .winenv/pgsql/bin/createdb -U pet -h localhost pet   # once: the dev database
-export DJANGO_DEBUG=1     # or set DJANGO_SECRET_KEY; needed by `make check` and `make run`
+export DJANGO_DEBUG=1     # for `make check` and `make run`; without it see "Security settings"
 make lint check bdd       # DATABASE_URL defaults to the local server
 ```
 
@@ -204,7 +204,33 @@ assume the limits set in `bdd/run.py`.
 ```sh
 make lint         # ruff check + ruff format --check
 make check        # Django checks + missing migrations
+make audit        # pip-audit: every pinned dependency against known advisories
+make deploy-check # Django's check --deploy with production-like settings
 ```
+
+`make audit` asks pypi.org about the versions in the three requirements
+files, so it needs the internet. `make deploy-check` sets HTTPS behind one
+proxy and a year of HSTS for the check only; the HSTS preload warning
+(`security.W021`) is silenced there until the owner decides on it.
+
+## Security settings
+
+Every response carries a Content-Security-Policy (django-csp) and a
+Permissions-Policy (django-permissions-policy), and the admin sign-in locks
+after repeated wrong passwords (django-axes); see `docs/ARCHITECTURE.md`,
+"Security headers and lockout". Variables (`.env.example`, "Security"):
+
+- With `DJANGO_DEBUG=0` the app refuses to start unless
+  `DJANGO_BEHIND_TLS_PROXY`, `DJANGO_SSL_REDIRECT`, `DJANGO_HSTS_SECONDS`
+  and `NUM_PROXIES` are set. Behind one HTTPS proxy: `1`, `1`, a number of
+  seconds (start with `3600`, later `31536000`) and `1`.
+- `DJANGO_HSTS_INCLUDE_SUBDOMAINS` and `DJANGO_HSTS_PRELOAD` (both off).
+- `ADMIN_LOGIN_FAILURE_LIMIT` (5) and `ADMIN_LOGIN_COOLOFF_SECONDS` (900).
+  `manage.py axes_reset` lifts every lockout.
+- The policy's image sources follow `MAP_TILE_URL` and, with
+  `STORAGE_BACKEND=s3`, `S3_PUBLIC_DOMAIN` (or `S3_ENDPOINT_URL`).
+
+After pulling this, run `manage.py migrate` (django-axes has tables).
 
 If your GDAL is older than 3.9, Django prints warning `gis.W001`; set
 `DJANGO_SILENCED_CHECKS=gis.W001` to hide it (the app never parses
@@ -213,7 +239,8 @@ user-supplied spatial reference systems).
 ## Common commands
 
 `make help` lists them: `up`, `down`, `logs`, `migrate`, `superuser`, `run`,
-`worker`, `lint`, `fmt`, `check`, `messages`, `compilemessages`, `models`,
+`worker`, `lint`, `fmt`, `check`, `audit`, `deploy-check`, `messages`,
+`compilemessages`, `models`,
 `bdd-install`, `bdd`, `bdd-tour`.
 
 ## Translations
