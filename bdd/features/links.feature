@@ -172,6 +172,19 @@ Feature: Video links, fundraiser links and donation IBANs on a report
     And she follows "Uredi podatke"
     Then the field "IBAN za donacije" holds "HR1210010051863000160"
 
+  Scenario Outline: A Croatian IBAN typed <how> is accepted
+    Given Ana has filled in a complete lost report
+    When she fills in "IBAN za donacije" with "<typed>"
+    And she fills in "Ime vlasnika računa" with "Udruga Mačji kutak"
+    And she publishes the report
+    Then the IBAN on the report page reads "HR12 1001 0051 8630 0016 0" with a copy button
+
+    Examples:
+      | how                               | typed                       |
+      | with dashes                       | HR12-1001-0051-8630-0016-0  |
+      | with dots                         | HR12.1001.0051.8630.0016.0  |
+      | with a label and a full stop      | IBAN: HR1210010051863000160. |
+
   Scenario Outline: An IBAN that is not a valid Croatian one is refused: <case>
     Given Ana has filled in a complete lost report
     When she fills in "IBAN za donacije" with "<iban>"
