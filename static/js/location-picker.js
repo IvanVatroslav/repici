@@ -12,11 +12,15 @@
   var note = document.getElementById("exif-note");
   var map = L.map(el, { scrollWheelZoom: false }).setView(cfg.center, cfg.zoom);
   L.tileLayer(cfg.tileUrl, { maxZoom: cfg.maxZoom, attribution: cfg.attribution }).addTo(map);
-  // Leaflet guesses its marker image path from its stylesheet, which fails
-  // with hashed static file names, so the template passes the real addresses.
-  var pinIcon = el.dataset.icon ? new L.Icon.Default({
-    iconUrl: el.dataset.icon, iconRetinaUrl: el.dataset.icon2x, shadowUrl: el.dataset.shadow, imagePath: ""
-  }) : new L.Icon.Default();
+  // Our own pin (static/img/pin.svg through the .picker-pin class), its tip
+  // on the place. Leaflet's default icon guesses its image path from its
+  // stylesheet, which fails with hashed static file names.
+  var pinIcon = L.divIcon({ className: "picker-pin", iconSize: [32, 40], iconAnchor: [16, 40] });
+  // A tap at city zoom lands somewhere within a few hundred metres, while the
+  // site promises about 150 m: the first tap zooms in to street level so the
+  // person can check the pin and move it.
+  var STREET_ZOOM = 16;
+  var hint = document.getElementById("picker-hint");
   var marker = null;
   var pinnedByHand = false;
   var radiusInput = el.dataset.radiusInput ? document.getElementById(el.dataset.radiusInput) : null;
@@ -44,7 +48,7 @@
     latInput.value = lat;
     lngInput.value = lng;
     if (!marker) {
-      marker = L.marker([lat, lng], { draggable: true, keyboard: true, icon: pinIcon }).addTo(map);
+      marker = L.marker([lat, lng], { draggable: true, keyboard: true, icon: pinIcon, title: el.dataset.pinLabel || "" }).addTo(map);
       marker.on("dragend", function () {
         var p = marker.getLatLng();
         pinnedByHand = true;
@@ -63,7 +67,11 @@
     pinnedByHand = true;
   }
 
-  map.on("click", function (e) { pinnedByHand = true; setPin(e.latlng.lat, e.latlng.lng); });
+  map.on("click", function (e) {
+    pinnedByHand = true;
+    setPin(e.latlng.lat, e.latlng.lng, map.getZoom() < STREET_ZOOM ? STREET_ZOOM + 1 : null);
+    if (hint) hint.hidden = false;
+  });
 
   function fromInputs() {
     var lat = parseFloat(latInput.value), lng = parseFloat(lngInput.value);

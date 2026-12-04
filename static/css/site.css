@@ -428,6 +428,11 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 
 .map { width: 100%; border-radius: var(--r); background: var(--tint); overflow: hidden; }
 .map-picker { height: 20rem; }
+/* The place picker's pin: the action violet, its tip on the place, no shadow. */
+.picker-pin { background: url("../img/pin.svg") no-repeat center / contain; cursor: grab; }
+.picker-hint { font-weight: 700; color: var(--head); }
+.location-picker.has-error .map-picker { outline: 2px solid var(--danger); outline-offset: 2px; }
+.location-picker > .errors { margin: .25rem 0 .5rem; }
 .map-small { height: 15rem; }
 .map-large { height: 70vh; min-height: 22rem; }
 /* Quiet grey streets, so the coloured places and circles stand out. */

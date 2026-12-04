@@ -1,7 +1,10 @@
-{% load i18n static %}
-<div class="location-picker">
+{% load i18n static %}{# The place: errors right above the map (the summary at the top links to #picker-map), the pin from js/location-picker.js. #}
+{% with place_errors=form.non_field_errors %}
+<div class="location-picker{% if place_errors or form.lat.errors or form.lng.errors %} has-error{% endif %}">
   <p class="help">{% if picker_help %}{{ picker_help }}{% else %}{% translate "Tap the map to drop a pin where it happened. You can drag the pin. Only an approximate area (about 150 m) is shown publicly." %}{% endif %}</p>
-  <div class="map map-picker" id="picker-map" role="application" aria-label="{% translate 'Map for choosing the place' %}"{% if picker_radius_input %} data-radius-input="{{ picker_radius_input }}"{% endif %} data-icon="{% static 'vendor/leaflet/images/marker-icon.png' %}" data-icon-2x="{% static 'vendor/leaflet/images/marker-icon-2x.png' %}" data-shadow="{% static 'vendor/leaflet/images/marker-shadow.png' %}"></div>
+  {% if place_errors %}<div class="errors" role="alert" id="picker-errors">{{ place_errors }}</div>{% endif %}
+  <div class="map map-picker" id="picker-map" role="application" aria-label="{% translate 'Map for choosing the place' %}"{% if place_errors %} aria-describedby="picker-errors"{% endif %}{% if picker_radius_input %} data-radius-input="{{ picker_radius_input }}"{% endif %} data-pin-label="{% translate 'The pin: drag it to the exact place' %}"></div>
+  <p class="picker-hint" id="picker-hint" aria-live="polite" hidden>{% translate "Move the pin if it is not exact." %}</p>
   <p class="exif-note" id="exif-note" aria-live="polite" data-text="{% translate 'The pin was placed from the photo location. Check it and move it if needed.' %}" hidden></p>
   <p><button type="button" class="button button-secondary" id="use-my-location" data-error-text="{% translate 'We could not get your location. Tap the map instead.' %}">{% translate "Use my current location" %}</button></p>
   <details class="coords"{% if form.lat.errors or form.lng.errors %} open{% endif %}>
@@ -12,3 +15,4 @@
     </div>
   </details>
 </div>
+{% endwith %}
