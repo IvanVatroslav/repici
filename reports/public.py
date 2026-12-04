@@ -10,10 +10,12 @@ This module must not import ``contacts``.
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 
+from django.conf import settings
 from django.db.models import Prefetch
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
+from .links import FundraiserLink, VideoLink, fundraiser_or_none, video_or_none
 from .models import Photo, Report, ReportType, Status
 
 # Columns a public query may load. Exact location, microchip number, secret
@@ -39,6 +41,9 @@ PUBLIC_FIELDS = (
     "updated_at",
     "expires_at",
     "resolved_at",
+    # Public on purpose: links the poster chose to show (reports/links.py).
+    "video_url",
+    "fundraiser_url",
 )
 
 
@@ -78,6 +83,20 @@ class PublicReport:
     expires_at: datetime
     url: str
     photos: list[PublicPhoto] = field(default_factory=list)
+    # The poster's video link, and the fundraiser link only while
+    # FUNDRAISER_LINKS is on (otherwise always ""). Never on cards, the
+    # poster, the share image, the map data or in emails.
+    video_url: str = ""
+    fundraiser_url: str = ""
+
+    @property
+    def video(self) -> VideoLink | None:
+        return video_or_none(self.video_url)
+
+    @property
+    def fundraiser(self) -> FundraiserLink | None:
+        """Shown only on active reports: a collection for an old report is stale."""
+        return fundraiser_or_none(self.fundraiser_url) if self.is_active else None
 
     @property
     def cover(self) -> PublicPhoto | None:
@@ -189,4 +208,6 @@ def to_public(report: Report) -> PublicReport:
         expires_at=report.expires_at,
         url=reverse("reports:detail", args=[report.public_id]),
         photos=photos,
+        video_url=report.video_url,
+        fundraiser_url=report.fundraiser_url if settings.FUNDRAISER_LINKS else "",
     )
