@@ -24,7 +24,6 @@ The verification rule (see docs/ARCHITECTURE.md):
 """
 
 import logging
-import math
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
@@ -36,6 +35,7 @@ from django.utils import timezone
 from adapters.storage import delete_quietly, save_bytes
 from contacts.models import PosterContact
 from core import ratelimit
+from jobs import grouped
 from jobs.queue import enqueue
 from reports.images import ProcessedPhoto
 from reports.models import Report, Status
@@ -158,7 +158,7 @@ def schedule_notification(recipient: Participant) -> None:
 
     If a notification is already pending for this recipient, the new message
     is simply included in it. Otherwise the email is due now, or when the
-    interval since the last one has passed.
+    interval since the last one has passed (jobs/grouped.py).
     """
     if not recipient.address:
         return
@@ -166,17 +166,9 @@ def schedule_notification(recipient: Participant) -> None:
         if recipient.role == Role.POSTER:
             _queue_first_message_notice(recipient)
         return
-    now = timezone.now()
     interval = timedelta(seconds=settings.MESSAGE_NOTIFY_INTERVAL_SECONDS)
-    due = now
-    if recipient.last_notified_at and recipient.last_notified_at + interval > now:
-        due = recipient.last_notified_at + interval
-    claimed = Participant.objects.filter(pk=recipient.pk, notify_due_at__isnull=True).update(
-        notify_due_at=due
-    )
-    if claimed:
-        delay = math.ceil((due - now).total_seconds())
-        enqueue("messaging.notify", participant_id=recipient.pk, delay_seconds=delay)
+    due = grouped.due_after_interval(recipient.last_notified_at, timezone.now(), interval)
+    grouped.schedule(recipient, due, "messaging.notify", participant_id=recipient.pk)
 
 
 def _queue_first_message_notice(poster: Participant) -> None:

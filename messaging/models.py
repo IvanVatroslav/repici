@@ -220,10 +220,16 @@ class Participant(models.Model):
             self.email_verified_at = now
             self.save(update_fields=["email_verified_at"])
 
-    def rotate_token(self) -> str:
+    def new_token(self) -> str:
+        """A fresh link token, set on this object but not saved: the caller
+        saves ``token_hash`` and ``link_sent_at`` once its email is sent."""
         raw = secrets.token_urlsafe(32)
         self.token_hash = hash_token(raw)
         self.link_sent_at = timezone.now()
+        return raw
+
+    def rotate_token(self) -> str:
+        raw = self.new_token()
         self.save(update_fields=["token_hash", "link_sent_at"])
         return raw
 

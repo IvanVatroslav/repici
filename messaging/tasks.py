@@ -1,7 +1,5 @@
 """Background tasks for messaging (registered with the Postgres job queue)."""
 
-from datetime import timedelta
-
 from django.conf import settings
 from django.db import transaction
 from django.urls import reverse
@@ -10,13 +8,11 @@ from django.utils.translation import gettext as _
 
 from adapters.email import send_templated
 from core.links import absolute
+from jobs import grouped
 from jobs.queue import enqueue, periodic, task
 
 from . import risk, services
 from .models import BlockedEmail, FirstMessageNotice, Participant, Role
-
-# A delayed job may start a moment before its due time.
-DUE_TOLERANCE = timedelta(seconds=5)
 
 
 def _thread_url(participant: Participant, token: str) -> str:
@@ -167,59 +163,75 @@ def resend_sender_link(participant_id: int) -> None:
         )
 
 
+def _messages_to(participant: Participant, after_id: int):
+    """Messages for ``participant`` (written by the other side) newer than ``after_id``."""
+    return (
+        participant.conversation.messages.filter(pk__gt=after_id)
+        .exclude(author_role=participant.role)
+        .order_by("id")
+    )
+
+
+def _email_messages(participant: Participant, new: list, now) -> list[str]:
+    """Email ``new`` to the participant if they may get it; returns the fields changed."""
+    address = participant.address
+    if not (new and address and participant.is_verified) or BlockedEmail.is_blocked(address):
+        return []
+    # Stored only after the send (grouped.send_and_finish), so a failed send
+    # leaves the link in the previous email working.
+    token = participant.new_token()
+    language = participant.language or settings.LANGUAGE_CODE
+    if participant.role == Role.POSTER and participant.conversation.report:
+        language = participant.conversation.report.language or language
+    with translation.override(language):
+        send_templated(
+            address,
+            "emails/new_message_subject.txt",
+            "emails/new_message.txt",
+            {
+                "thread_url": _thread_url(participant, token),
+                "report_label": _report_label(participant),
+                "ask_secret_mark": _ask_secret_mark(participant),
+                "messages": [
+                    {
+                        "author": _author_label(participant, m.author_role),
+                        "created_at": m.created_at,
+                        "body": m.body,
+                        # The photo itself is never sent by email.
+                        "has_photo": bool(m.photo),
+                    }
+                    for m in new
+                ],
+                "any_risky": any(m.is_risky for m in new),
+                "any_leaving_site": _unconfirmed_author_leads_off_site(participant, new),
+            },
+        )
+    participant.last_notified_at = now
+    participant.last_notified_message_id = new[-1].pk
+    return ["token_hash", "link_sent_at", "last_notified_at", "last_notified_message_id"]
+
+
 @task("messaging.notify")
 def notify(participant_id: int) -> None:
-    """Send one email with every message the recipient has not been told about."""
+    """Send one email with every message the recipient has not been told about.
+
+    Grouped like alerts (jobs/grouped.py): no row lock is held while sending,
+    and a message that arrived meanwhile is scheduled afterwards.
+    """
     now = timezone.now()
-    with transaction.atomic():
-        participant = (
-            Participant.objects.select_for_update(skip_locked=True, of=("self",))
-            .select_related("conversation__report", "contact")
-            .filter(pk=participant_id, notify_due_at__lte=now + DUE_TOLERANCE)
-            .first()
-        )
-        if participant is None:
-            return  # not due yet (the periodic sweep sends it later) or taken
-        participant.notify_due_at = None
-        fields = ["notify_due_at"]
-        address = participant.address
-        new = list(
-            participant.conversation.messages.filter(pk__gt=participant.last_notified_message_id)
-            .exclude(author_role=participant.role)
-            .order_by("id")
-        )
-        if new and address and participant.is_verified and not BlockedEmail.is_blocked(address):
-            token = participant.rotate_token()
-            language = participant.language or settings.LANGUAGE_CODE
-            if participant.role == Role.POSTER and participant.conversation.report:
-                language = participant.conversation.report.language or language
-            with translation.override(language):
-                send_templated(
-                    address,
-                    "emails/new_message_subject.txt",
-                    "emails/new_message.txt",
-                    {
-                        "thread_url": _thread_url(participant, token),
-                        "report_label": _report_label(participant),
-                        "ask_secret_mark": _ask_secret_mark(participant),
-                        "messages": [
-                            {
-                                "author": _author_label(participant, m.author_role),
-                                "created_at": m.created_at,
-                                "body": m.body,
-                                # The photo itself is never sent by email.
-                                "has_photo": bool(m.photo),
-                            }
-                            for m in new
-                        ],
-                        "any_risky": any(m.is_risky for m in new),
-                        "any_leaving_site": _unconfirmed_author_leads_off_site(participant, new),
-                    },
-                )
-            participant.last_notified_at = now
-            participant.last_notified_message_id = new[-1].pk
-            fields += ["last_notified_at", "last_notified_message_id"]
-        participant.save(update_fields=fields)
+    participant = grouped.take(
+        Participant.objects.select_related("conversation__report", "contact").filter(
+            pk=participant_id
+        ),
+        now,
+    )
+    if participant is None:
+        return  # not due yet (the periodic sweep sends it later), being sent, or gone
+    new = list(_messages_to(participant, participant.last_notified_message_id))
+    grouped.send_and_finish(participant, lambda: _email_messages(participant, new, now))
+    seen = new[-1].pk if new else participant.last_notified_message_id
+    if _messages_to(participant, seen).exists():
+        services.schedule_notification(participant)
 
 
 @periodic("messaging.send_due_notifications", every_seconds=60)
