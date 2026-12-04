@@ -1,0 +1,40 @@
+Feature: Finding your way around
+  The header says which section of the site you are in, a page that does
+  not exist offers the main ways on, and the keyboard focus is always
+  visible.
+
+  Marko is a visitor in these scenarios.
+
+  Scenario Outline: The header marks the section you are in
+    When Marko opens <page>
+    Then the header marks "<section>" as the section he is in
+    And the header marks no other section
+
+    Examples:
+      | page                 | section      |
+      | the home page        | Objavi oglas |
+      | the list of reports  | Oglasi       |
+      | the map              | Karta        |
+
+  Scenario: A report's page belongs to the reports section
+    Given Ana has posted a lost cat report named "Mrkva"
+    When Marko opens the report page of "Mrkva"
+    Then the header marks "Oglasi" as the section he is in
+    And the header marks no other section
+
+  Scenario: A page that does not exist offers the main ways on
+    When Marko opens a page that does not exist
+    Then he sees the heading "Stranica nije pronađena"
+    And he sees the choices "Nestao mi je ljubimac, Pronašao/la sam životinju, Vidio/la sam životinju, Pogledaj sve oglase"
+
+  Scenario: The keyboard focus on a report card is not cut off
+    Given Ana has posted a lost cat report named "Mrkva"
+    When Marko opens the home page
+    And he moves the keyboard focus to the report "Mrkva"
+    Then the focus ring is fully visible
+
+  Scenario: The keyboard focus on a chosen chip shows
+    When Marko opens the form for a lost report
+    And he chooses "Mačka"
+    And he moves the keyboard focus to the choice "Mačka"
+    Then the focus ring is fully visible
