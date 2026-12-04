@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>{% translate "Printable poster" %}: {{ report.report_type_label }}, {% if report.name %}{{ report.name }}{% else %}{{ report.species_label }}{% endif %} · {{ SITE_NAME }}</title>
+  <title>{% translate "Printable poster" %}: {{ report.headline }}{% if report.name %}, {{ report.name }}{% endif %} · {{ SITE_NAME }}</title>
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
 </head>
 <body class="poster-page">
@@ -16,17 +16,19 @@
   </div>
   <main>
   <article class="poster poster-{{ report.report_type }}">
-    <p class="poster-kind">{{ report.report_type_label }}</p>
+    <h1 class="poster-kind">{{ headline }}</h1>
     {% if report.cover %}<img class="poster-photo" src="{{ report.cover.url }}" alt="{% translate 'Photo of the animal' %}">{% endif %}
-    <h1 class="poster-name">{% if report.name %}{{ report.name }}{% else %}{{ report.species_label }}{% endif %}</h1>
-    <p class="poster-facts">{% if report.name %}{{ report.species_label }}{% endif %}{% if report.colour_labels %}{% if report.name %} · {% endif %}{{ report.colour_labels|join:", " }}{% endif %}</p>
+    {% if report.name %}<p class="poster-name">{{ report.name }}</p>{% endif %}
+    {% if report.colour_labels %}<p class="poster-facts">{{ report.colour_labels|join:", " }}</p>{% endif %}
     <p class="poster-where">{{ report.event_label }}: {{ report.event_at|date:"j. n. Y." }}{% if report.area_name %}, {{ report.area_name }}{% endif %}</p>
     {% if report.description %}<p class="poster-description">{{ report.description|truncatechars:240 }}</p>{% endif %}
     <div class="poster-contact">
       <div class="poster-qr" role="img" aria-label="{% translate 'QR code that opens the report page' %}">{{ qr_svg }}</div>
       <div>
-        <p class="poster-ask">{% if report.report_type == "lost" %}{% translate "Have you seen this animal?" %}{% else %}{% translate "Is this your animal?" %}{% endif %}</p>
-        <p>{% translate "Scan the code with your phone camera and write a message. It is free and your details stay hidden." %}</p>
+        <p class="poster-ask">{% if report.report_type == "lost" %}{{ seen_question }}{% else %}{% translate "Is this your animal?" %}{% endif %}</p>
+        {% if report.public_phone %}<p class="poster-phone">{% blocktranslate with number=report.public_phone.display %}Call {{ number }}{% endblocktranslate %}</p>
+        <p>{% translate "Or scan the code with your phone camera and write a message through the site." %}</p>
+        {% else %}<p>{% translate "Scan the code with your phone camera and write a message. It is free and your details stay hidden." %}</p>{% endif %}
         <p class="poster-url">{{ report_url_short }}</p>
       </div>
     </div>
