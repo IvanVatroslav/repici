@@ -14,6 +14,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.core.cache import caches
 from django.core.paginator import Paginator
+from django.db.models import Exists, OuterRef
 from django.http import Http404, HttpResponse, HttpResponseNotModified, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -28,6 +29,7 @@ from messaging.services import accepts_messages
 
 from . import ownership, share_card, wording
 from .forms import RADIUS_CHOICES, ReportFilterForm
+from .models import Photo
 from .public import poster_url, public_queryset, to_public
 from .search_plan import shown_plan
 from .sharing import share_context
@@ -40,7 +42,10 @@ SHARE_IMAGE_MAX_AGE = 600
 
 @require_GET
 def home(request):
-    recent = [to_public(r) for r in public_queryset().currently_active()[:6]]
+    # Reports with a photo first: the strip is the home page's picture of the site.
+    with_photo = Exists(Photo.objects.filter(report=OuterRef("pk")))
+    latest = public_queryset().currently_active().order_by(with_photo.desc(), "-event_at", "-id")
+    recent = [to_public(r) for r in latest[:6]]
     return render(request, "reports/home.html", {"recent": recent})
 
 
@@ -130,7 +135,8 @@ def poster(request, public_id: str):
         {
             "report": public,
             "headline": public.headline.upper(),
-            "seen_question": wording.seen_question(public.species, public.sex),
+            "poster_question": wording.poster_question(public.species, public.sex),
+            "poster_tip": wording.poster_tip(public.species, public.sex),
             "report_url": url,
             "report_url_short": display_address(public.url),
             # Our own address rendered by segno: no user text reaches this markup.
