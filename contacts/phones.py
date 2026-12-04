@@ -36,8 +36,7 @@ CALLABLE_KINDS = frozenset(
 
 INVALID = _("Enter a valid phone number, for example 091 123 4567.")
 DIGITS_ONLY = _(
-    "Write the number with digits only, without letters or an extension, "
-    "for example 091 123 4567."
+    "Write the number with digits only, without letters or an extension, for example 091 123 4567."
 )
 WRONG_KIND = _(
     "Numbers with a special tariff (such as 060 or 072) cannot be used here. "
