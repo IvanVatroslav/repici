@@ -137,4 +137,5 @@ def looks(name: str, colour_labels: list[str], species: str, sex: str = "") -> s
     colours = ", ".join(str(c).lower() for c in colour_labels)
     if colours and _gender(species, sex) == "masculine":
         colours = pgettext("colour list", "colour: %(colours)s") % {"colours": colours}
-    return ", ".join(part for part in (name, colours) if part)
+    text = ", ".join(part for part in (name, colours) if part)
+    return text[:1].upper() + text[1:]
