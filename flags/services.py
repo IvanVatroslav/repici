@@ -7,11 +7,13 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Value
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from core import ratelimit
 from reports.models import NOT_PUBLIC_STATUSES, Report, Status
+from reports.retention import ended_before
 
 from .decision import restored_status, should_hide
 from .models import FlagStatus, ReportFlag
@@ -94,8 +96,12 @@ def hide_reports(reports) -> int:
     with transaction.atomic():
         ids = _ids(reports)
         _decide(ids, [FlagStatus.OPEN], FlagStatus.UPHELD)
+        now = timezone.now()
         return Report.objects.filter(pk__in=ids).update(
-            status=Status.HIDDEN, updated_at=timezone.now()
+            status=Status.HIDDEN,
+            updated_at=now,
+            # A report already being checked keeps the day it went off public pages.
+            taken_down_at=Coalesce("taken_down_at", Value(now)),
         )
 
 
@@ -104,13 +110,18 @@ def _ids(reports) -> list[int]:
 
 
 def purge_old_flags(now=None) -> int:
-    """Delete flags FLAG_RETENTION_DAYS after their report ended.
+    """Delete flags FLAG_RETENTION_DAYS after their report ended
+    (reports/retention.py), whatever its status. Deleting a report deletes
+    its flags at once (the foreign key).
 
-    By the report's dates and not its status, so the flags of a hidden report
-    go too. Deleting a report deletes its flags at once (the foreign key).
+    A report still being checked then becomes hidden: the moderators' list
+    is a list of flags, so without them nobody would ever find it again, and
+    nobody decided that it may go back on public pages.
     """
     now = now or timezone.now()
     cutoff = now - timedelta(days=settings.FLAG_RETENTION_DAYS)
-    ended = Q(report__resolved_at__lte=cutoff) | Q(report__expires_at__lte=cutoff)
-    deleted, _ = ReportFlag.objects.filter(ended).delete()
+    ended = Report.objects.filter(ended_before(cutoff))
+    with transaction.atomic():
+        ended.filter(status=Status.REVIEW).update(status=Status.HIDDEN, updated_at=now)
+        deleted, _ = ReportFlag.objects.filter(report__in=ended.values("pk")).delete()
     return deleted
