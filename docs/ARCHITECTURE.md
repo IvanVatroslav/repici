@@ -11,7 +11,7 @@ maps). No accounts. Croatian UI through Django's translation system.
 | `core/` | Project package: settings (all from env), URLs, WSGI/ASGI, `env.py` helpers, `net.py` (client IP behind proxies), `ratelimit.py` (cache-based; each counter's window opens at its first hit and every counter has an explicit lifetime), `links.py` (full addresses from `SITE_URL`, signed action links), `forms.py` (the honeypot check). |
 | `adapters/` | The only code that knows about outside services: `storage.py` (filesystem or any S3 API), `email.py` (Django email backend), `maps.py` (tile URL and attribution), `vision.py` (the matching models: download, checksums, detect-crop-embed on CPU with onnxruntime, the fake and off embedders). |
 | `jobs/` | Postgres-backed job queue: `Job` model, `queue.py` (`@task`, `@periodic`, `enqueue`), `run_worker` command. |
-| `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), the 1080x1350 share image (`share_card.py`, Lexend TTF in `fonts/`), geo helpers (`geo.py`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), look-alike matching (`matching.py`), background tasks (`tasks.py`), admin. |
+| `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), the 1080x1350 share image (`share_card.py`, Lexend TTF in `fonts/`), geo helpers (`geo.py`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), look-alike matching (`matching.py`), video and fundraiser links (`links.py`), donation IBANs (`donations.py`), background tasks (`tasks.py`), admin. |
 | `contacts/` | `PosterContact`: email, phone, consents, owner token hash. The privacy boundary. `retention.py` deletes old contact records. |
 | `alerts/` | Radius alerts: `AlertSubscription` and `PendingAlert`, sign-up, confirm and stop pages (`views.py`), matching and grouping (`services.py`), jobs (`tasks.py`), the signed stop link (`links.py`), admin. |
 | `messaging/` | Contact through the site: conversations, participants, messages, the email blocklist. Rules and writes (`services.py`), scam rules (`safety.py`), page access (`access.py`), views, notification and retention jobs (`tasks.py`), admin. |
@@ -25,6 +25,8 @@ maps). No accounts. Croatian UI through Django's translation system.
   (lost / found / spotted), `species` (cat / dog / other), `status` (active /
   resolved / expired / hidden), `name`, `description`, `sex`, `colours`
   (array), `coat_pattern`, `size`, `age_band`, `has_collar` (nullable),
+  `video_url`, `fundraiser_url`, `donation_iban` and `donation_holder`
+  (public, optional, see "Video and fundraiser links"),
   `microchip_number` (private), `secret_mark` (private, lost only, enforced by
   a check constraint), `event_at`, `location` (exact pin, geography point,
   private), `public_location` (snapped to a ~150 m grid on every save, GiST
@@ -286,6 +288,69 @@ only; no web push yet.
   pages and emails nor public pages contain them, and that the public
   point, not the pin, decides matching.
 
+## Video and fundraiser links
+
+`reports/links.py`; why in `docs/DECISIONS.md`.
+
+- **Checking**: one video link and one fundraiser link per report, both
+  optional. The address is parsed with `urllib.parse.urlsplit` and checked
+  by fixed rules: https only, no user name or odd port, the host on a fixed
+  list, the path in a known shape. Videos: Instagram (`/reel/`, `/reels/`,
+  `/p/`, `/tv/`, also behind an account name), TikTok (full
+  `/@user/video/<digits>` links only; `vm.tiktok.com` short links are
+  refused), YouTube (`watch?v=`, `/shorts/`, `youtu.be`), Facebook
+  (`/watch/?v=`, `/<page>/videos/<id>/`, `/reel/<id>/`, `/share/v|r/`,
+  `fb.watch`). Fundraisers: hosts from `FUNDRAISER_HOSTS` (default
+  `4fund.com, gofundme.com`, `www.` allowed), with known path shapes for
+  those two and a generic one for others. The stored address is rebuilt
+  from the identifying parts only, so tracking query strings are dropped.
+  The model fields carry the same checks as validators, so the admin can
+  only store accepted links too. **The server never requests these
+  addresses**, so checking costs nothing and cannot be turned into requests
+  from the server.
+- **Embed addresses**: YouTube `https://www.youtube-nocookie.com/embed/<id>`,
+  Instagram `https://www.instagram.com/<reel|p|tv>/<code>/embed/`, TikTok
+  `https://www.tiktok.com/player/v1/<id>`, Facebook videos
+  `https://www.facebook.com/plugins/video.php?href=<address>&show_text=false`.
+  Facebook reels, `/share/` links and `fb.watch` short links get no embed
+  and are shown as a plain link to Facebook. How each was confirmed is in
+  `docs/DECISIONS.md`.
+- **Click to load**: the report page shows a "Video" section with a pill
+  that is an ordinary link to the video on its site (`rel="noopener
+  noreferrer nofollow"`, new tab) and one line saying where the video comes
+  from and that it loads only when pressed. `static/js/video-embed.js`
+  replaces the pill with the provider's iframe only when it is pressed, so
+  nothing is requested from the provider before that (these players set
+  trackers). The iframe gets `referrerpolicy="strict-origin-when-cross-origin"`:
+  the site's own `Referrer-Policy: same-origin` would send no referrer, and
+  YouTube's player refuses to play without one (error 153); the provider
+  sees only the site's origin, not the report address. There is no
+  Content-Security-Policy or Permissions-Policy header to adjust;
+  `X_FRAME_OPTIONS = "DENY"` is about others framing this site and stays.
+- **Fundraising**: a fundraiser link and/or a donation IBAN with the
+  account holder's name, only when `FUNDRAISING=1` (default 0) and only on
+  lost and found reports. The IBAN (`reports/donations.py`) must be
+  Croatian (`HR` and 19 digits) and pass the ISO 13616 mod-97 check; it is
+  accepted with spaces and in any case and stored upper case without
+  spaces. An IBAN needs a holder's name and a name needs an IBAN (form
+  rule). When the switch is off, the three fields are not on the forms (so
+  saving never touches stored values) and `to_public` leaves them out.
+  Shown only on active reports, in one lavender tile with a warning that the
+  site neither runs nor checks it and never asks for money: the link as a
+  plain link (never embedded), the holder's name, and the IBAN grouped in
+  fours with a "copy" button (`static/js/copy-text.js`, hidden without
+  JavaScript or a clipboard; the number is then plain selectable text). No
+  payment barcode. The message scam rules in `messaging/safety.py` (links
+  and IBAN-like strings refused in messages) are unchanged: they cover
+  messages between people, not the report page.
+- **Where they appear**: all of these are on `PublicReport` on purpose, and
+  only the report page shows them: not cards, the map data, the poster, the
+  share image or any email. Hidden reports answer 404 as before. Staff can
+  edit or empty the fields on the admin page of a report, or clear them
+  for many reports with the "remove video, fundraiser link and IBAN"
+  action. Visitors cannot flag a report (only conversations can be
+  reported).
+
 ## Look-alike matching
 
 `reports/matching.py` and `adapters/vision.py`; why these models in
@@ -424,16 +489,18 @@ against the running app (see README). Pieces:
   first (`download_models --check`) and, if they are missing, runs with
   matching off and makes every `@matching` scenario fail with a message
   saying to run `make models`. The main instance shows look-alikes to
-  owners (`MATCHES_VISIBLE_TO_OWNERS=1`); the short-expiry instance keeps
-  the production default (off), which `matching.feature` uses to check the
-  switch.
+  owners (`MATCHES_VISIBLE_TO_OWNERS=1`) and accepts fundraiser links and
+  IBANs (`FUNDRAISING=1`); the short-expiry instance keeps the production
+  defaults (both off), which `matching.feature` and `links.feature` use to
+  check the switches.
 - `bdd/features/environment.py`: one Chrome (Playwright) for the run; before
   each scenario `manage.py reset_data` (refuses unless `ALLOW_DATA_RESET=1`;
   waits for a running job, locks the queue, deletes reports, conversations,
   jobs, sessions, rate-limit counters and stored photos, keeps admin users)
   and an empty mailbox; each person gets their own browser context (phone
   viewport, Europe/Zagreb, hr-HR); requests to other hosts (map tiles) are
-  answered with a blank image or refused.
+  answered with a blank image or refused, and recorded per person, so
+  scenarios can check what a page asked other sites for (`links.feature`).
 - `bdd/support/`: the black-box helpers (browser actions by visible Croatian
   labels, mailbox, generated photos and four public-domain cat photos for
   matching (`cc0/`), the private-details leak check (`leaks.py`), plain HTTP, management commands). Time
