@@ -15,6 +15,7 @@ from django.db.models import Prefetch
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
+from .donations import Donation, donation_or_none
 from .links import FundraiserLink, VideoLink, fundraiser_or_none, video_or_none
 from .models import Photo, Report, ReportType, Status
 
@@ -44,6 +45,8 @@ PUBLIC_FIELDS = (
     # Public on purpose: links the poster chose to show (reports/links.py).
     "video_url",
     "fundraiser_url",
+    "donation_iban",
+    "donation_holder",
 )
 
 
@@ -84,10 +87,14 @@ class PublicReport:
     url: str
     photos: list[PublicPhoto] = field(default_factory=list)
     # The poster's video link, and the fundraiser link only while
-    # FUNDRAISER_LINKS is on (otherwise always ""). Never on cards, the
+    # FUNDRAISING is on (otherwise always ""). Never on cards, the
     # poster, the share image, the map data or in emails.
     video_url: str = ""
     fundraiser_url: str = ""
+    # The donation IBAN and its holder: like the fundraiser link, "" unless
+    # FUNDRAISING is on, and shown only on the report page.
+    donation_iban: str = ""
+    donation_holder: str = ""
 
     @property
     def video(self) -> VideoLink | None:
@@ -97,6 +104,13 @@ class PublicReport:
     def fundraiser(self) -> FundraiserLink | None:
         """Shown only on active reports: a collection for an old report is stale."""
         return fundraiser_or_none(self.fundraiser_url) if self.is_active else None
+
+    @property
+    def donation(self) -> Donation | None:
+        """Only on active reports, like the fundraiser link."""
+        return (
+            donation_or_none(self.donation_iban, self.donation_holder) if self.is_active else None
+        )
 
     @property
     def cover(self) -> PublicPhoto | None:
@@ -209,5 +223,7 @@ def to_public(report: Report) -> PublicReport:
         url=reverse("reports:detail", args=[report.public_id]),
         photos=photos,
         video_url=report.video_url,
-        fundraiser_url=report.fundraiser_url if settings.FUNDRAISER_LINKS else "",
+        fundraiser_url=report.fundraiser_url if settings.FUNDRAISING else "",
+        donation_iban=report.donation_iban if settings.FUNDRAISING else "",
+        donation_holder=report.donation_holder if settings.FUNDRAISING else "",
     )
