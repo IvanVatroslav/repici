@@ -341,8 +341,13 @@ only; no web push yet.
   trackers). The iframe gets `referrerpolicy="strict-origin-when-cross-origin"`:
   the site's own `Referrer-Policy: same-origin` would send no referrer, and
   YouTube's player refuses to play without one (error 153); the provider
-  sees only the site's origin, not the report address. There is no
-  Content-Security-Policy or Permissions-Policy header to adjust;
+  sees only the site's origin, not the report address. The four players'
+  origins are `VIDEO_PLAYER_ORIGINS` in the settings: the only frames the
+  Content-Security-Policy allows and the only other sites the
+  Permissions-Policy lets play, go full screen or float ("Security headers
+  and lockout"). YouTube's, Instagram's and Facebook's players get a
+  `sandbox` without `allow-top-navigation`; TikTok's gets none
+  (`SANDBOXED` in `reports/links.py`, why in `docs/DECISIONS.md`).
   `X_FRAME_OPTIONS = "DENY"` is about others framing this site and stays.
 - **Fundraising**: a fundraiser link and/or a donation IBAN with the
   account holder's name, only when `FUNDRAISING=1` (default 0) and only on
@@ -482,6 +487,50 @@ stay manageable by the owner.
   (`core.purge_expired_cache`, `ratelimit.purge_expired`). Rendered share images are kept in a separate small
   per-process memory cache (`share_images`), keyed by their ETag.
 
+## Security headers and lockout
+
+Three maintained libraries, configured in `core/settings.py` ("Security");
+why these in `docs/DECISIONS.md`.
+
+- **Content-Security-Policy** (django-csp, on every response, the admin
+  included): `default-src 'none'`; scripts, styles, fonts and `connect-src`
+  only from the site itself, with no inline script, no inline style and no
+  eval; images from the site, the tile server (`adapters.maps.tile_source`,
+  from `MAP_TILE_URL`), the photo host when photos are in object storage
+  (`adapters.storage.media_source`), `blob:` (photo previews) and `data:`
+  (Leaflet's empty image); frames only from `VIDEO_PLAYER_ORIGINS`;
+  `form-action 'self'`, `frame-ancestors 'none'`, `base-uri 'none'`.
+  Templates carry no inline script, handler or style; JSON for scripts goes
+  through `json_script`, which browsers do not run. The admin's map widget
+  for the exact pin needed a CDN and an inline script, so the pin is a text
+  field there (`reports/admin.py`).
+- **Permissions-Policy** (django-permissions-policy): `geolocation` and
+  `clipboard-write` for the site itself ("use my location", the copy
+  buttons); `autoplay`, `encrypted-media`, `fullscreen` and
+  `picture-in-picture` for the site and the four players; every other
+  listed feature (camera, microphone, payment, USB and so on) for nobody.
+- **Admin login lockout** (django-axes, database handler, its own tables):
+  `ADMIN_LOGIN_FAILURE_LIMIT` (5) wrong passwords for one user name from
+  one address lock that pair for `ADMIN_LOGIN_COOLOFF_SECONDS` (900), the
+  right password included; an attempt during the lockout starts the wait
+  again; signing in clears the count. The answer is `templates/lockout.html`
+  with status 429 and `Retry-After`. The address is `core.net.client_ip`,
+  the one the rate limiter uses (`NUM_PROXIES`). Staff can see and delete
+  attempts in the admin under "Axes"; `manage.py axes_reset` clears them
+  all. axes also records every admin sign-in (address, browser, time) in
+  its access log, which nothing deletes on its own
+  (`manage.py axes_reset_logs --age <days>` does, by hand).
+- **Required in production**: with `DJANGO_DEBUG=0` the settings refuse to
+  load unless `DJANGO_BEHIND_TLS_PROXY`, `DJANGO_SSL_REDIRECT`,
+  `DJANGO_HSTS_SECONDS` and `NUM_PROXIES` are set, so a forgotten variable
+  cannot quietly mean "no HTTPS" or "no proxy". `make deploy-check` runs
+  `manage.py check --deploy` with production-like values; `make audit`
+  runs pip-audit over the three pinned requirements files.
+- **Checked by** `bdd/features/security.feature` (the two headers on public
+  pages, maps, previews, the poster and the admin working under the policy,
+  the lockout) and by every other scenario: `bdd/features/environment.py`
+  fails a scenario in which any page was stopped by the policy.
+
 ## Live test environment (BDD)
 
 The only tests are Gherkin scenarios in `bdd/features/`, run by behave
@@ -496,7 +545,8 @@ against the running app (see README). Pieces:
   and `NUDGE_DELAYS_SECONDS=10,18,19,20` for the `@short_expiry` scenarios
   (expiry and reminders). Small limits, an 8-second notification interval
   and a 15-second alert interval are set through the normal environment
-  settings. The cache's default lifetime is 2 seconds
+  settings; the admin sign-in locks after 3 wrong passwords for 8 seconds.
+  The cache's default lifetime is 2 seconds
   (`CACHE_DEFAULT_TIMEOUT`), so a limit that relied on it would visibly fail.
   The mail catcher can turn away the next email to an address with a
   temporary error (`POST /refuse`), to check that the worker's retry sends it.
@@ -513,11 +563,14 @@ against the running app (see README). Pieces:
 - `bdd/features/environment.py`: one Chrome (Playwright) for the run; before
   each scenario `manage.py reset_data` (refuses unless `ALLOW_DATA_RESET=1`;
   waits for a running job, locks the queue, deletes reports, conversations,
-  jobs, sessions, rate-limit counters and stored photos, keeps admin users)
+  jobs, sessions, rate-limit counters, admin login lockouts and stored
+  photos, keeps admin users)
   and an empty mailbox; each person gets their own browser context (phone
   viewport, Europe/Zagreb, hr-HR); requests to other hosts (map tiles) are
   answered with a blank image or refused, and recorded per person, so
-  scenarios can check what a page asked other sites for (`links.feature`).
+  scenarios can check what a page asked other sites for (`links.feature`);
+  each browser also records what a page's Content-Security-Policy stopped
+  (`securitypolicyviolation` events), and a scenario with any fails.
 - `bdd/support/`: the black-box helpers (browser actions by visible Croatian
   labels, mailbox, generated photos and four public-domain cat photos for
   matching (`cc0/`), the private-details leak check (`leaks.py`), plain HTTP, management commands). Time
