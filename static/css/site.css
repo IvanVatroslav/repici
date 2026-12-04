@@ -92,6 +92,9 @@ h2 { font-size: 1.5rem; line-height: 2rem; margin: 2.5rem 0 .5rem; }
 h3 { font-size: 1rem; line-height: 1.5rem; margin: .25rem 0; }
 
 .wrap { max-width: 70rem; margin: 0 auto; padding: 0 1.5rem; }
+/* Reading text stops at about 68 characters on a wide screen. No
+   specificity, so any narrower rule wins. */
+:where(.wrap) :where(p, li, dd) { max-width: 68ch; }
 .skip-link { position: absolute; left: -999px; top: 0; background: var(--tint); padding: .5rem 1rem; z-index: 1000; }
 .skip-link:focus { left: 1rem; }
 
