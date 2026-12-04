@@ -30,3 +30,7 @@ class AgoTests(SimpleTestCase):
         for delta, text in cases.items():
             with self.subTest(delta=delta):
                 self.assertEqual(ago(NOW - delta, NOW), text)
+
+    def test_under_a_minute_is_just_now(self):
+        """Never "prije 0 minuta" right after posting."""
+        self.assertEqual(ago(NOW - timedelta(seconds=20), NOW), "upravo sada")

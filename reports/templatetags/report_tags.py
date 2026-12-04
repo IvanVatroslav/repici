@@ -1,4 +1,7 @@
+from datetime import timedelta
+
 from django import template
+from django.utils import timezone
 from django.utils.timesince import timesince
 from django.utils.translation import gettext as _
 from django.utils.translation import npgettext_lazy
@@ -29,4 +32,7 @@ def collar_label(value):
 @register.filter
 def ago(moment, now=None):
     """How long ago, in its largest unit only: "prije 2 dana", "prije 3 sata"."""
+    # timesince says "0 minutes" for anything under a minute.
+    if (now or timezone.now()) - moment < timedelta(minutes=1):
+        return _("just now")
     return _("%(time)s ago") % {"time": timesince(moment, now, time_strings=AGO_UNITS, depth=1)}
