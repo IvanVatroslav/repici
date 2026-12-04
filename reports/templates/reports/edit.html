@@ -61,7 +61,7 @@
     {% include "reports/_animal_fields.html" %}
   </section>
   <section class="form-section">
-    <h2>{% translate "Links" %}</h2>
+    <h2>{% if form.donation_iban %}{% translate "Video and fundraising" %}{% else %}{% translate "Video" %}{% endif %}</h2>
     {% for field in form.link_fields %}{% include "reports/_field.html" %}{% endfor %}
   </section>
   <p><button type="submit" class="button button-primary button-large">{% translate "Save changes" %}</button></p>
