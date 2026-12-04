@@ -3,7 +3,7 @@
    filters, which are often set together. */
 (function () {
   "use strict";
-  var form = document.getElementById("filters");
+  var form = document.querySelector("form[data-submit-on-type]");
   if (!form || !form.requestSubmit) return;
   form.addEventListener("change", function (event) {
     if (event.target.name === "type") form.requestSubmit();

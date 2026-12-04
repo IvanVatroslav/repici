@@ -1,5 +1,5 @@
 {% load i18n %}{# The type is a row of chips (a tap shows the result, js/filter-chips.js); the rest is folded under "Filtri" on a phone (open when one of them is set) and always shown on a desk (site.css). With fold_all (the map page) the chips are folded too. #}
-<form method="get" class="filters{% if fold_all %} filters-folded{% endif %}" id="filters">
+<form method="get" class="filters{% if fold_all %} filters-folded{% endif %}" id="filters" data-submit-on-type>
   {% if not fold_all %}{% include "reports/_field.html" with field=form.type %}{% endif %}
   <div class="filters-bar">
   <details class="filters-more"{% if form.species.value or form.scope.value == "all" or form.near_point or fold_all and form.type.value %} open{% endif %}>
