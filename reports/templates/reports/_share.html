@@ -1,0 +1,20 @@
+{% load i18n %}{# Sharing an active report: on its page (first, right after posting) and on the manage page. Needs reports.sharing.share_context() and public_id. #}
+<section class="spread{% if first %} spread-first{% endif %}" aria-labelledby="spread-title">
+  <h2 id="spread-title">{% translate "Help spread the word" %}</h2>
+  <p class="help">{% translate "The more neighbours see this, the better the chances." %}</p>
+  <ul class="spread-links">
+    <li><a class="button button-whatsapp" href="{{ whatsapp_url }}" rel="noopener noreferrer" target="_blank">{% translate "Share on WhatsApp" %}</a></li>
+    <li><a class="button button-facebook" href="{{ facebook_url }}" rel="noopener noreferrer" target="_blank">{% translate "Share on Facebook" %}</a></li>
+    {# The copy buttons are shown by js/copy-text.js; without it the link and the text below are selectable. #}
+    <li hidden data-copy-item><button type="button" class="button button-secondary" data-copy="{{ share_url }}" data-copied="{% translate 'Link copied' %}" data-failed="{% translate 'Could not copy. Select the link below and copy it.' %}">{% translate "Copy the link" %}</button></li>
+    <li hidden data-copy-item><button type="button" class="button button-secondary" data-copy="{{ group_text }}" data-copied="{% translate 'Text copied' %}" data-failed="{% translate 'Could not copy. Select the text below and copy it.' %}">{% translate "Copy the text for Facebook groups" %}</button></li>
+    <li><a class="button button-secondary" href="{% url 'reports:share_image' public_id %}" download>{% translate "Download an image for posting" %}</a></li>
+    {% if can_poster %}<li><a class="button button-secondary" href="{{ poster_url }}">{% translate "Print a poster" %}</a></li>{% endif %}
+  </ul>
+  <label class="spread-copy">{% translate "Link to this report" %}
+    <input type="text" readonly value="{{ share_url }}" onfocus="this.select()">
+  </label>
+  <label class="spread-copy">{% translate "Text for Facebook groups" %}
+    <textarea readonly rows="4" onfocus="this.select()">{{ group_text }}</textarea>
+  </label>
+</section>
