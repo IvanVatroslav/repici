@@ -60,6 +60,10 @@
     <h2>{% translate "About the animal" %}</h2>
     {% include "reports/_animal_fields.html" %}
   </section>
+  <section class="form-section">
+    <h2>{% translate "Links" %}</h2>
+    {% for field in form.link_fields %}{% include "reports/_field.html" %}{% endfor %}
+  </section>
   <p><button type="submit" class="button button-primary button-large">{% translate "Save changes" %}</button></p>
 </form>
 {% endblock %}
