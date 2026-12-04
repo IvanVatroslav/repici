@@ -1,0 +1,148 @@
+"""Steps for "Sumnjiv oglas? Javi nam": flagging a report and what the
+moderators do with flags (Django admin, at desktop size)."""
+
+from behave import given, then, when
+from playwright.sync_api import expect
+from support import ui
+from support.scenario import page, person, report, split_list
+
+FLAG_LINK = "Sumnjiv oglas? Javi nam"
+SEND = "Pošalji moderatorima"
+NOTE_LABEL = "Želiš li nešto dodati?"
+THANKS = "Hvala što si nam javio/la"
+FLAGS_ADMIN = "/admin/flags/reportflag/"
+KEEP_REPORTS = "Odbaci dojave i zadrži oglase"
+HIDE_REPORTS = "Sakrij oglase iz odabranih dojava"
+
+
+def _own_connection(context, who) -> None:
+    """Put this person behind an address nobody else in the scenario has.
+
+    The test instance trusts one proxy (NUM_PROXIES=1 in bdd/run.py), so the
+    address in X-Forwarded-For is the visitor's, as it is behind the real
+    reverse proxy. Addresses come from 203.0.113.0/24, reserved for examples.
+    """
+    context.connections = getattr(context, "connections", 0) + 1
+    address = f"203.0.113.{context.connections}"
+    person(context, who).browser_context.set_extra_http_headers({"X-Forwarded-For": address})
+
+
+def _open_flag_form(context, who, label=None):
+    p = page(context, who)
+    p.goto(report(context, label).url)
+    ui.click_and_wait(p, p.get_by_role("link", name=FLAG_LINK))
+    expect(p.get_by_role("heading", level=1)).to_have_text(FLAG_LINK)
+    return p
+
+
+def _flag(context, who, reason, note="", label=None) -> None:
+    p = _open_flag_form(context, who, label)
+    p.get_by_label(reason, exact=True).check()
+    if note:
+        p.get_by_label(NOTE_LABEL).fill(note)
+    ui.click_and_wait(p, p.get_by_role("button", name=SEND))
+
+
+@given('{who:Person} flags the report as "{reason:Q}"')
+@when('{who:Person} flags the report as "{reason:Q}"')
+def step_flag(context, who, reason):
+    _flag(context, who, reason)
+
+
+@given('{who:Person} flags the report as "{reason:Q}" and adds "{note:Q}"')
+@when('{who:Person} flags the report as "{reason:Q}" and adds "{note:Q}"')
+def step_flag_with_note(context, who, reason, note):
+    _flag(context, who, reason, note)
+
+
+@given('{who:Person} flags the report "{label:Q}" as "{reason:Q}"')
+@when('{who:Person} flags the report "{label:Q}" as "{reason:Q}"')
+def step_flag_named(context, who, label, reason):
+    _flag(context, who, reason, label=label)
+
+
+@given("{names} each flag the report from a connection of their own")
+@when("{names} each flag the report from a connection of their own")
+def step_flag_from_own_connections(context, names):
+    for who in split_list(names):
+        _own_connection(context, who)
+        _flag(context, who, "Prijevara ili traženje novca")
+        expect(page(context, who).get_by_role("heading", level=1)).to_have_text(THANKS)
+
+
+@when("{who:Person} sends the flag form without choosing a reason")
+def step_flag_without_reason(context, who):
+    p = _open_flag_form(context, who)
+    ui.click_and_wait(p, p.get_by_role("button", name=SEND))
+
+
+@then("{who:Person} is thanked for the flag")
+def step_thanked(context, who):
+    p = page(context, who)
+    expect(p.get_by_role("heading", level=1)).to_have_text(THANKS)
+    # The same address whatever was flagged: it names no report.
+    assert p.url == context.base_url + "/sumnjiv-oglas/hvala/", p.url
+
+
+# --- The moderators' list ----------------------------------------------------------------
+
+
+def _rows(context, who):
+    return page(context, who).locator("#result_list tbody tr")
+
+
+@when("{who:Person} opens the flags waiting for a decision")
+def step_open_flags(context, who):
+    page(context, who).goto(context.base_url + FLAGS_ADMIN)
+
+
+@when("{who:Person} opens the flags in every state")
+def step_open_all_flags(context, who):
+    p = page(context, who)
+    p.goto(context.base_url + FLAGS_ADMIN)
+    state = p.locator('#changelist-filter details[data-filter-title="stanje"]')
+    ui.click_and_wait(p, state.get_by_role("link", name="Sve", exact=True))
+
+
+@then("{who:Person} sees {n:N} flag in the list")
+@then("{who:Person} sees {n:N} flags in the list")
+def step_flag_count(context, who, n):
+    expect(page(context, who).locator("#content h1")).to_have_count(1)
+    expect(_rows(context, who)).to_have_count(n)
+
+
+@then('the flag gives the reason "{reason:Q}" and the text "{note:Q}"')
+def step_flag_row(context, reason, note):
+    row = _rows(context, "the moderator").first
+    expect(row.locator(".field-reason")).to_have_text(reason)
+    expect(row.locator(".field-note")).to_have_text(note or "-")
+
+
+@then('the flag is about the report "{label:Q}"')
+def step_flag_report(context, label):
+    row = _rows(context, "the moderator").first
+    expect(row.locator(".field-report_link")).to_contain_text(report(context, label).public_id)
+
+
+@when('{who:Person} opens the report "{label:Q}" in the administration')
+def step_open_report_admin(context, who, label):
+    p = page(context, who)
+    p.goto(context.base_url + "/admin/reports/report/")
+    ui.click_and_wait(p, p.get_by_role("link", name=report(context, label).public_id))
+
+
+def _run_on_all(context, who, action: str) -> None:
+    p = page(context, who)
+    p.locator("#action-toggle").check()
+    p.get_by_label("Akcija").select_option(label=action)
+    ui.click_and_wait(p, p.get_by_role("button", name="Idi"))
+
+
+@when("{who:Person} keeps the reports of all the listed flags")
+def step_keep(context, who):
+    _run_on_all(context, who, KEEP_REPORTS)
+
+
+@when("{who:Person} hides the reports of all the listed flags")
+def step_hide(context, who):
+    _run_on_all(context, who, HIDE_REPORTS)
