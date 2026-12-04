@@ -7,6 +7,8 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 
+from .connections import SHARED_ADDRESS, header
+
 
 @dataclass(frozen=True)
 class Response:
@@ -29,7 +31,9 @@ def _headers(message) -> dict[str, str]:
 
 
 def get(url: str, headers: dict[str, str] | None = None) -> Response:
-    req = urllib.request.Request(url, headers={"Accept-Language": "hr", **(headers or {})})
+    req = urllib.request.Request(
+        url, headers={"Accept-Language": "hr", **header(SHARED_ADDRESS), **(headers or {})}
+    )
     try:
         with urllib.request.urlopen(req, timeout=15) as r:
             return Response(
