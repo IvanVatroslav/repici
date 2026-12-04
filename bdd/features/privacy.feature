@@ -84,6 +84,14 @@ Feature: Privacy on public pages
     And no email carries an attachment or a link to a message's photo
     And the public pages of the report show no photo from a conversation
 
+  Scenario: A photo sent with a message is not under the public media addresses
+    # Message photos used to sit under the media folder, behind a guard on
+    # the address that double slashes and encoded dots got round. They are
+    # now kept apart, so no media address reaches them however it is written.
+    Given Ana has confirmed her email address
+    When Marko writes "Je li ovo tvoja mačka?" to the poster with the photo "ginger-nadjena.jpg"
+    Then the stored file of that photo cannot be fetched under any media address
+
   Scenario: The share image carries no hidden data
     # The share image is a picture, so the text checks above cannot read what
     # is drawn on it: this checks only that the file has no metadata. What is
