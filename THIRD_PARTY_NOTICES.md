@@ -114,7 +114,9 @@ the printable poster), onnxruntime (MIT, runs the matching models on the
 CPU) with its dependencies flatbuffers (Apache-2.0), protobuf
 (BSD-3-Clause), packaging (Apache-2.0 or BSD-2-Clause) and numpy
 (BSD-3-Clause, with bundled parts under 0BSD, MIT, Zlib and CC0-1.0, as its
-PyPI metadata states). Dev: ruff (MIT).
+PyPI metadata states), holidays (MIT, the dates of Croatian public
+holidays for `places/opening.py`) with its dependency python-dateutil
+(Apache-2.0 or BSD-3-Clause). Dev: ruff (MIT).
 
 BDD suite only (`requirements-bdd.txt`, never in the app image): behave
 (BSD-2-Clause), Playwright for Python (Apache-2.0), aiosmtpd (Apache-2.0),

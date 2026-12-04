@@ -135,13 +135,27 @@ Open questions for the owner:
   but the "report published" email goes to an unconfirmed address). An owner
   who manages the report only through the browser cookie gets none. Sending
   them unconfirmed instead is a one-line change in `reports/tasks.py`.
-- Should the plan link to a list of 0-24 vets once slice 4 exists?
+- The plan's vet and shelter steps link to `/hitno/` while `PLACES_VISIBLE`
+  is on. The reminder emails do not carry that link yet.
 
-## 4. Static emergency page
+## 4. Emergency page and vets map (built, switched off)
 
-- "Hitno": verified 0-24 vet numbers with click-to-call (phone-verify each
-  one), "call before you go", red-flag checklist, poison do/don't, night
-  surcharge note. No AI. Plain template, reviewed by a vet before launch.
+Built on 4 December 2026 (`places/`, `docs/ARCHITECTURE.md` "Places"):
+`/hitno/` and `/veterinari/` from a list staff keep in the admin, with
+"open now" from structured hours, click-to-call, directions and "call
+before you go". Off until `PLACES_VISIBLE=1`.
+
+Left for later:
+
+- The list is empty. The owner phones each place and enters it
+  (`docs/NEEDS_OWNER.md`).
+- A red-flag checklist and poison do/don't: only after a vet writes or
+  reviews them.
+- Slice C: OpenStreetMap pins for ordinary vets, after a legal read of the
+  ODbL duties for a stored copy.
+- A way for visitors to report a wrong number or wrong hours.
+- A reminder to staff when a check is about to expire (today the admin
+  list only shows it).
 
 ## 5. Detect-crop-embed worker and look-alike matching (built, switched off for owners)
 
