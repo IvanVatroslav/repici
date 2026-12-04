@@ -1,4 +1,6 @@
-{% load i18n %}{% autoescape off %}{% translate "Hello," %}
+{% load i18n %}{% autoescape off %}{% if reason == "created" %}{% translate "Press the private link below once. Only then can we email you when someone writes to you about your report." %}
+
+{% endif %}{% translate "Hello," %}
 
 {% if reason == "created" %}{% translate "your report is published:" %}{% else %}{% translate "here is the public page of your report:" %}{% endif %}
 {{ public_url }}
