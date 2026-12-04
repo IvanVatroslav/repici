@@ -127,10 +127,13 @@ version, vector)` table.
    is read, so an older row of a refused kind is never shown.
    `contacts/disclosure.py` is the only
    way public code gets the number: an active report whose poster opted in
-   gets a `PublicPhone` (display form and a `tel:` value built only from
+   and confirmed their email (`PosterContact.email_confirmed_at`, set when
+   they open the private link) gets a `PublicPhone` (display form and a `tel:` value built only from
    `+`, digits and `-`), everything else gets `None`. Only the report page
    and the poster view ask for it; cards, lists, the map data, the share
    image, link previews, sharing texts and emails are built without it.
+   Until the email is confirmed, the page after posting and the manage page
+   say that the number appears once the poster opens the link.
 8. **The BDD privacy scenarios check it from outside.** `bdd/features/
    privacy.feature` posts a report with a distinctive email, phone,
    microchip number, secret mark, exact pin and a photo with GPS, then
@@ -143,7 +146,8 @@ version, vector)` table.
    links open. The share image (`reports/share_card.py`) is a picture, so
    these text checks cannot read it: it is checked for metadata only, and
    it stays private by being drawn from a `PublicReport` alone. The opted-in
-   phone is checked both ways: absent everywhere by default; present on the
+   phone is checked both ways: absent everywhere by default and before the
+   poster confirms their email; present on the
    report page and poster only, absent from every other public page, the map
    data, the link preview, the sharing texts and alerts; and gone again when
    the poster unticks it or the report is resolved, hidden or expired.
@@ -371,9 +375,18 @@ only; no web push yet.
   plain link (never embedded), the holder's name, and the IBAN grouped in
   fours with a "copy" button (`static/js/copy-text.js`, hidden without
   JavaScript or a clipboard; the number is then plain selectable text). No
-  payment barcode. The message scam rules in `messaging/safety.py` (links
-  and IBAN-like strings refused in messages) are unchanged: they cover
-  messages between people, not the report page.
+  payment barcode. These three fields are the only place for a link or an
+  IBAN: the report's free text refuses them (next item).
+- **Report text**: the public free-text fields (name, description, area,
+  the donation holder's name) refuse what `messaging.safety.blocked_reasons`
+  refuses in messages (links, IBAN-like strings) and also phone numbers,
+  found with libphonenumber's `PhoneNumberMatcher` (Croatia, VALID
+  leniency, so ages, weights, house numbers, postcodes and dates pass).
+  `reports/public_text.py` holds the rule; `ReportDetailsForm` applies it
+  on posting and editing, with an error on the field that says where the
+  thing belongs (the video field, the IBAN field when fundraising is on,
+  the phone field and its tick). Private fields are not checked; existing
+  reports are not rewritten, and staff edits in the admin are not checked.
 - **Where they appear**: all of these are on `PublicReport` on purpose, and
   only the report page shows them: not cards, the map data, the poster, the
   share image or any email. Hidden reports answer 404 as before. Staff can
@@ -554,7 +567,8 @@ queries, so no Postgres has to run (GDAL and GEOS still have to load, because
 the settings and models import GeoDjango). Covered: `reports/links.py`,
 `donations.py`, `wording.py`, `geo.py`, `sharing.py`, `search_plan.py`,
 `nudges.py`, the scoring functions of `matching.py`, `PublicReport`'s map
-data and money tiles, `Report.effective_status`; `contacts/phones.py`;
+data and money tiles, `Report.effective_status`, `public_text.py`;
+`contacts/phones.py` and the phone rule of `disclosure.py`;
 `messaging/safety.py` and `normalise_email`; `core/links.py`, `env.py`,
 `net.py`; the alert species filter, radius label and unsubscribe token; the
 job queue's retry backoff. The only stand-in is the clock.
