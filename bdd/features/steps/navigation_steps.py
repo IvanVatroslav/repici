@@ -79,13 +79,16 @@ RING_CHECK = """() => {
   const focused = document.activeElement;
   const hasRing = el => { const s = getComputedStyle(el);
     return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2; };
-  const el = hasRing(focused) ? focused
-    : (focused.closest('label') && hasRing(focused.closest('label')) ? focused.closest('label') : null);
+  const label = focused.closest('label');
+  const el = hasRing(focused) ? focused : (label && hasRing(label) ? label : null);
   if (!el) return 'no focus ring on ' + focused.outerHTML.slice(0, 120);
   const s = getComputedStyle(el);
   const offset = parseFloat(s.outlineOffset);
   let surface = offset >= 0 ? el.parentElement : el;
-  while (surface && getComputedStyle(surface).backgroundColor === 'rgba(0, 0, 0, 0)') surface = surface.parentElement;
+  const clear = 'rgba(0, 0, 0, 0)';
+  while (surface && getComputedStyle(surface).backgroundColor === clear) {
+    surface = surface.parentElement;
+  }
   const behind = surface ? getComputedStyle(surface).backgroundColor : 'rgb(255, 255, 255)';
   if (behind === s.outlineColor) return 'the ring has the colour of what is behind it: ' + behind;
   const grow = parseFloat(s.outlineWidth) + Math.max(0, offset);
