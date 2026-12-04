@@ -585,6 +585,14 @@ class ReportCreateForm(HoneypotMixin, ReportDetailsForm):
             field.help_text = CONTACT_REQUIRED_HELP
             field.error_messages["required"] = CONTACT_REQUIRED_ERROR
 
+    @property
+    def is_extra_detail_used(self) -> bool:
+        """After a submit: a field behind "add more details" has an error or a
+        value, so the page opens that section (and only then: open, it doubles
+        the page)."""
+        folded = [*self.extra_animal_fields, self["phone"], self["show_phone"], *self.link_fields]
+        return any(f.errors or f.data not in (None, "", [], False, "unknown") for f in folded)
+
     def clean_photos(self):
         files = self.cleaned_data.get("photos") or []
         self.processed_photos = process_uploads(

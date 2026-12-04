@@ -62,7 +62,7 @@
     </div>
   </section>
 
-  <details class="more-details"{% if form.is_bound %} open{% endif %}>
+  <details class="more-details"{% if form.is_bound and form.is_extra_detail_used %} open{% endif %}>
     <summary>
       <span class="more-title">{% translate "Add more details" %}</span>
       <span class="more-hint">{% if report_type == "lost" %}{% translate "Name, description, sex, size, collar, microchip, secret mark, phone, a video link. Optional, but they help people recognise your pet." %}{% elif report_type == "found" %}{% translate "Description, sex, size, collar, microchip, phone, a video link. Optional, but they help the owner recognise the animal." %}{% else %}{% translate "Colours, collar, a short note, phone, a video link. Optional." %}{% endif %}</span>
