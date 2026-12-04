@@ -9,21 +9,26 @@
 </p>
 </header>
 {% if report.is_public %}<p><a href="{% url 'reports:detail' report.public_id %}">{% translate "See the public page" %}</a></p>{% endif %}
-{% if has_contact and not email_verified %}
-{# Without this step an owner hears about the first message only (messaging/services.py). #}
-<p class="notice notice-warn">{% translate "Important: open the email we sent you when you posted the report and open the link in it. Until you do, we email you only once, when the first message arrives; later messages only wait on this page. Can't see the email? Look in your spam folder." %}{% if phone_waiting %} {% translate "Your phone number will appear on the report and the poster once you open the link." %}{% endif %} <a href="{% url 'reports:link_request' %}">{% translate "Send me a new link" %}</a></p>
-{% endif %}
 {% if report.status == "hidden" %}
   <p class="notice">{% translate "A moderator has hidden this report. It is not visible to others. You can still delete it." %}</p>
 {% elif report.status == "review" %}
   {# Flagged by several visitors (flags/): say plainly that nothing is lost. #}
   <p class="notice">{% translate "We are checking this report because several visitors marked it as suspicious. Until a moderator has looked at it, others cannot see it. It has not been deleted: your report, photos and messages are kept, and you do not need to do anything." %}</p>
 {% endif %}
+{% if email_step %}
+{# The page's one lavender tile. Without this step an owner hears about the first message only (messaging/services.py). #}
+<section class="next-step email-step" aria-labelledby="email-step-title">
+  <h2 class="next-title" id="email-step-title">{% translate "Open the link in the email we sent you" %}</h2>
+  <p>{% translate "Open the email we sent you when you posted the report and open the link in it. Until you do, we email you only once, when the first message arrives; later messages only wait on this page. Can't see the email? Look in your spam folder." %}{% if phone_waiting %} {% translate "Your phone number will appear on the report and the poster once you open the link." %}{% endif %}</p>
+  <p><a href="{% url 'reports:link_request' %}">{% translate "Send me a new link" %}</a></p>
+</section>
+{% endif %}
+{% if sharing %}{% include "reports/_share.html" with public_id=report.public_id first=True %}{% endif %}
 
 {% if report.status != "hidden" or can_resolve or can_extend %}
 <ul class="actions manage-actions">
   {% if report.status != "hidden" %}
-  <li><a class="button button-primary" href="{{ urls.edit }}">{% translate "Edit the details" %}</a></li>
+  <li><a class="button" href="{{ urls.edit }}">{% translate "Edit the details" %}</a></li>
   {% endif %}
   {% if can_resolve %}
   <li><form method="post" action="{{ urls.resolve }}">{% csrf_token %}
@@ -40,19 +45,16 @@
 {% endif %}
 
 {% if phone_shown %}<p class="notice">{% translate "Your phone number is shown on the report and the poster. You can hide it on the edit page." %}</p>{% endif %}
-{% if sharing %}{% include "reports/_share.html" with public_id=report.public_id first=True %}{% endif %}
 
-{% if plan %}{% include "reports/_search_plan.html" %}{% endif %}
-{% if finder_steps %}{% include "reports/_finder_steps.html" %}{% endif %}
+{# At most one lavender tile per page: while the email step is open, it has it. #}
+{% if plan %}{% include "reports/_search_plan.html" with tile_taken=email_step %}{% endif %}
+{% if finder_steps %}{% include "reports/_finder_steps.html" with tile_taken=email_step %}{% endif %}
 
 {% if lookalikes %}{% include "reports/_lookalikes.html" %}{% endif %}
 
 <section id="messages" aria-labelledby="messages-title">
   <h2 id="messages-title">{% translate "Messages" %}</h2>
   {% if has_contact %}
-    {% if not email_verified %}
-    <p class="notice notice-warn">{% translate "Confirm your email address to get an email whenever someone writes to you: open the private link from an email we sent you. Until then we email you only once, about the first message; the others are kept here and you can read them on this page." %} <a href="{% url 'reports:link_request' %}">{% translate "Send me a new link" %}</a></p>
-    {% endif %}
     <form method="post" action="{{ urls.contact_setting }}" class="inline-form">{% csrf_token %}
       {% if accepts_messages and contact_required %}
         <p>{% translate "People can write to you through the form on the report page. They never see your email address." %}</p>

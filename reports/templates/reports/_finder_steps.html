@@ -1,5 +1,5 @@
 {% load i18n %}{# For the person who posted a found report: on the report page in their browser and on the manage page. General advice only: no phone numbers, no medical advice. #}
-<section class="next-step finder-steps" aria-labelledby="finder-title">
+<section class="{% if not tile_taken %}next-step {% endif %}finder-steps" aria-labelledby="finder-title">
   <h2 class="next-title" id="finder-title">{% translate "What now?" %}</h2>
   <ul class="checklist">
     <li>{% translate "Keep the animal somewhere safe and give it water. Do not let it go again." %}</li>
