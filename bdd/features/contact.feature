@@ -36,11 +36,12 @@ Feature: Contact through the site
     And Ana has received exactly 1 email "Netko ti je pisao o oglasu"
     And Ana has received no email "Nova poruka o oglasu"
 
-  Scenario: The link in that one notice opens the conversation and confirms the poster's address
+  Scenario: The link in that one notice opens the conversation, where the poster confirms her address
     When Marko writes "Mislim da sam vidio Mrkvu kod tržnice." to the poster
     And Ana uses a different browser
     And Ana opens the conversation link from the email "Netko ti je pisao o oglasu"
     Then Ana sees the message "Mislim da sam vidio Mrkvu kod tržnice." from "Marko"
+    When Ana presses "Da, ovo je moj oglas"
     When Marko opens the conversation link from his email
     And Marko replies "Bio je kod tržnice oko šest."
     Then Ana receives an email "Nova poruka o oglasu" containing "Bio je kod tržnice oko šest."
@@ -51,7 +52,7 @@ Feature: Contact through the site
     # go only to a confirmed address. These are the three places that say so.
     Then Ana is told "Oglas je objavljen. Još jedan važan korak: otvori e-mail koji smo ti upravo poslali i otvori poveznicu u njemu. Otad ti javljamo e-mailom svaki put kad ti netko napiše poruku. Dok to ne učiniš, dobit ćeš samo jedan kratki e-mail, kad stigne prva poruka. Ne vidiš ga? Pogledaj u neželjenu poštu."
     And Ana receives an email "Tvoj oglas je objavljen: otvori poveznicu u e-mailu da ti javimo poruke"
-    And the email "Tvoj oglas je objavljen" to Ana begins with "Jednom otvori privatnu poveznicu ispod. Otad ti javljamo e-mailom svaki put kad ti netko napiše poruku o oglasu. Dok to ne učiniš, dobit ćeš samo jedan kratki e-mail, kad stigne prva poruka."
+    And the email "Tvoj oglas je objavljen" to Ana begins with "Jednom otvori privatnu poveznicu ispod i potvrdi da je oglas tvoj (u pregledniku u kojem si ga objavio/la dovoljno je otvoriti poveznicu). Otad ti javljamo e-mailom svaki put kad ti netko napiše poruku o oglasu. Dok to ne učiniš, dobit ćeš samo jedan kratki e-mail, kad stigne prva poruka."
     When Ana opens the manage page of her report
     Then Ana sees "Otvori e-mail koji smo ti poslali kad si objavio/la oglas i otvori poveznicu u njemu. Dok to ne učiniš, javit ćemo ti e-mailom samo jednom, kad stigne prva poruka"
     And the manage page says so once, in its one lavender tile titled "Otvori poveznicu iz e-maila koji smo ti poslali"

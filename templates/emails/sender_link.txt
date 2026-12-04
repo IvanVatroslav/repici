@@ -5,7 +5,7 @@
 {% translate "Their replies appear on this private page, where you can also answer:" %}
 {{ thread_url }}
 
-{% translate "Opening the link confirms your email address. Only then can we email you when a reply arrives. Do not share the link: whoever has it can read and write in the conversation." %}
+{% translate "On that page, confirm that the message is yours (in the browser you wrote it from, opening the link is enough). Only then can we email you when a reply arrives. Do not share the link: whoever has it can read and write in the conversation." %}
 
 {% translate "Your message:" %}
 {{ first_message }}

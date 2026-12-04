@@ -17,6 +17,7 @@ owner_patterns = [
     path("produlji/", views_owner.extend, name="extend"),
     path("obrisi/", views_owner.delete, name="delete"),
     path("slicni/odbaci/", views_owner.dismiss_lookalike, name="dismiss_lookalike"),
+    path("potvrdi/", views_owner.confirm_address, name="confirm_address"),
 ]
 
 urlpatterns = [

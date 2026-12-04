@@ -149,6 +149,16 @@ Feature: Privacy on public pages
     When a visitor opens the poster page
     Then the poster says "Nazovite 091 778 1234"
 
+  Scenario: A mail gateway that opens the emailed link does not make the phone number public
+    # An address counts as confirmed only in the browser that posted the
+    # report, or with the button on the page the link opens (confirming.feature).
+    When Ana chooses to show her phone number on the report
+    And a link scanner opens the private link from the email "Tvoj oglas je objavljen" to Ana
+    And a visitor opens the report page
+    Then the report page does not offer to call "091 778 1234"
+    When a visitor opens the poster page
+    Then the poster does not say "091 778 1234"
+
   Scenario: The phone number is never shown to the poster's own browser as a call button
     Given Ana has confirmed her email address
     When Ana chooses to show her phone number on the report

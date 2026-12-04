@@ -103,3 +103,43 @@ Feature: Limits against spam
     And Ana tries to reply "Odgovor koji ne prolazi"
     Then Ana is told "Previše poruka u kratkom vremenu."
     And Ana does not see "Odgovor koji ne prolazi"
+
+  # The contact form must not tell whether an address posted the report,
+  # has already written about it, or is new: not by the page, the status,
+  # the cookie or the limits (docs/ARCHITECTURE.md, "Starting").
+  # A finder's address that has written is left out here: the test
+  # instance allows an address 2 uses of the form a day, and his own first
+  # message is one of them (docs/NEEDS_OWNER.md). The unit tests of
+  # messaging/starters.py check that the decoy differs per browser.
+  Scenario Outline: Two browsers writing with <whose> address are given different cookie entries
+    Given Ana has posted a lost cat report named "Mrkva"
+    When Ivo writes "Je li još nestala?" to the poster with <owner>'s address
+    And Luka writes "Je li još nestala?" to the poster with <owner>'s address
+    Then Ivo's and Luka's browsers were given different entries
+
+    Examples:
+      | whose                           | owner |
+      | the poster's                    | Ana   |
+      | an address that has not written | Petra |
+
+  Scenario Outline: One browser writing again and again with <whose> address meets the same limit
+    Given Ana has posted a lost cat report named "Mrkva"
+    And Marko has written "Vidio sam je kod tržnice." to the poster
+    When Ivo writes "Je li još nestala?" to the poster 4 times with <owner>'s address
+    And Ivo writes "Je li još nestala?" to the poster 4 times with <owner>'s address
+    And Ivo tries to write "Još jednom." to the poster with <owner>'s address
+    Then Ivo is told "Previše poruka"
+
+    Examples:
+      | whose                           | owner |
+      | the poster's                    | Ana   |
+      | a finder's who has written      | Marko |
+      | an address that has not written | Petra |
+
+  Scenario: Writing again with a finder's address from another browser sends him one new link, not one per try
+    Given Ana has posted a lost cat report named "Mrkva"
+    And Marko has written "Vidio sam je kod tržnice." to the poster
+    When Ivo writes "Ja sam Marko." to the poster 3 times with Marko's address
+    And Luka writes "Vidio sam je i ja." to the poster
+    Then Luka receives an email "Tvoj razgovor o oglasu"
+    And Marko has received exactly 1 email "Nova poveznica na tvoj razgovor"

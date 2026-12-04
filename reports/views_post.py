@@ -62,6 +62,7 @@ def create(request, type_slug: str):
             messages.success(request, published, extra_tags="posted")
             response = redirect("reports:detail", public_id=report.public_id)
             ownership.remember(request, response, report.public_id)
+            ownership.remember_posted(request, response, report.public_id)
             return response
         status = 400
     else:

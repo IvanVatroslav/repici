@@ -9,6 +9,7 @@ phone number or the secret mark.
 from dataclasses import dataclass, field
 from datetime import datetime
 
+from django.conf import settings
 from django.contrib import messages
 from django.http import FileResponse, Http404
 from django.shortcuts import redirect, render
@@ -18,10 +19,11 @@ from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods
 
+from contacts import confirmation
 from core.net import client_ip
 from reports import ownership
 from reports import services as report_services
-from reports.models import Report, ReportType
+from reports.models import Report, ReportType, Status
 from reports.public import PublicReport, public_queryset, to_public
 
 from . import access, risk, services, starters
@@ -47,6 +49,7 @@ def contact(request, public_id: str):
         status = 400
         if form.is_valid():
             data = form.cleaned_data
+            decoy = starters.decoy(starters.browser_key(request), report.public_id, data["email"])
             try:
                 result = services.start_or_continue(
                     report,
@@ -55,6 +58,7 @@ def contact(request, public_id: str):
                     body=data["message"],
                     ip=client_ip(request),
                     language=get_language() or "hr",
+                    decoy=decoy,
                     remembered=frozenset(access.remembered_ids(request)),
                     started=frozenset(starters.started_ids(request)),
                     photo=form.processed_photo,
@@ -74,10 +78,10 @@ def contact(request, public_id: str):
                     return redirect("messaging:thread", result.conversation.public_id)
                 # Every other outcome gets the same page and the same kind of
                 # cookie: the real entry if this browser started (or went on
-                # with) the conversation, else a decoy (messaging/starters.py).
+                # with) the conversation, else this browser's decoy
+                # (messaging/starters.py).
                 response = redirect("messaging:contact_sent")
-                entry = result.sender_id or starters.decoy(report.public_id, data["email"])
-                starters.remember(request, response, entry)
+                starters.remember(request, response, result.sender_id or decoy)
                 return response
     return render(
         request,
@@ -131,9 +135,17 @@ class ThreadView:
     me_verified: bool
     report: PublicReport | None
     report_gone: bool
+    # The other side of a report that visitors flagged and a moderator has
+    # not looked at yet (flags/): the page warns them (docs/ARCHITECTURE.md).
+    report_in_review: bool
     secret_mark: str
     can_resolve: bool
     is_flagged: bool
+    # Opened through the emailed link and the viewer's address is not
+    # confirmed: the page asks them to (contacts/confirmation.py).
+    ask_confirm: bool
+    # The poster's side may answer "not my report" (deletes the report).
+    can_disown: bool
     messages: list[MessageView] = field(default_factory=list)
 
 
@@ -151,7 +163,9 @@ def _photo_url(conversation: Conversation, message: Message) -> str:
     return reverse("messaging:message_photo", args=[conversation.public_id, message.pk])
 
 
-def build_thread_view(conversation: Conversation, viewer: Participant) -> ThreadView:
+def build_thread_view(
+    conversation: Conversation, viewer: Participant, via_token: bool
+) -> ThreadView:
     participants = {p.role: p for p in conversation.participants.select_related("contact")}
     other = participants.get(Role.SENDER if viewer.role == Role.POSTER else Role.POSTER)
     other_label = _other_label(viewer, other)
@@ -195,9 +209,14 @@ def build_thread_view(conversation: Conversation, viewer: Participant) -> Thread
         me_verified=viewer.is_verified,
         report=public,
         report_gone=report is None,
+        report_in_review=bool(
+            not is_poster and report is not None and report.status == Status.REVIEW
+        ),
         secret_mark=secret_mark,
         can_resolve=bool(is_poster and report is not None and report_services.can_resolve(report)),
         is_flagged=conversation.is_flagged and conversation.flagged_by == viewer.role,
+        ask_confirm=via_token and not viewer.is_verified,
+        can_disown=via_token and is_poster and not viewer.is_verified and report is not None,
         messages=message_views,
     )
 
@@ -212,6 +231,15 @@ def thread_token(request, conversation_id: str, token: str):
     return _thread(request, conversation_id, token)
 
 
+def _first_browser(request, conversation: Conversation, viewer: Participant) -> bool:
+    """Whether this browser posted the report (poster) or started the conversation
+    (sender): then opening the emailed link here confirms the address."""
+    if viewer.role == Role.SENDER:
+        return viewer.public_id in starters.started_ids(request)
+    report = conversation.report
+    return report is not None and ownership.posted_here(request, report.public_id)
+
+
 def _thread(request, conversation_id: str, token: str | None):
     conversation = (
         Conversation.objects.select_related("report").filter(public_id=conversation_id).first()
@@ -221,12 +249,16 @@ def _thread(request, conversation_id: str, token: str | None):
         viewer, via_token = access.resolve_viewer(request, conversation, token)
     if viewer is None:
         return render(request, "messaging/no_access.html", status=403)
-    if via_token:
-        viewer.mark_verified()
+    if confirmation.link_confirms(
+        link_ok=via_token,
+        from_first_browser=_first_browser(request, conversation, viewer),
+        pressed_button=False,
+    ):
+        confirmation.confirm_participant(viewer)
 
     reply_form, flag_form, status = ReplyForm(), FlagForm(), 200
     if request.method == "POST":
-        response = _handle_action(request, conversation, viewer)
+        response = _handle_action(request, conversation, viewer, via_token)
         if isinstance(response, ReplyForm):
             reply_form, status = response, 400
         else:
@@ -234,7 +266,7 @@ def _thread(request, conversation_id: str, token: str | None):
                 access.remember(request, response, viewer)
             return response
 
-    view = build_thread_view(conversation, viewer)
+    view = build_thread_view(conversation, viewer, via_token)
     Participant.objects.filter(pk=viewer.pk).update(last_seen_at=timezone.now())
     response = render(
         request,
@@ -275,10 +307,21 @@ def message_photo(request, conversation_id: str, message_id: int):
     return response
 
 
-def _handle_action(request, conversation: Conversation, viewer: Participant):
-    """Run a POSTed action. Returns a redirect, or an invalid ReplyForm to re-render."""
+def _handle_action(request, conversation: Conversation, viewer: Participant, via_token: bool):
+    """Run a POSTed action. Returns a response, or an invalid ReplyForm to re-render."""
     action = request.POST.get("action")
     here = redirect(request.path)
+    if action == "confirm_address":
+        # The button on the page the emailed link opens; without the link it
+        # confirms nothing (contacts/confirmation.py).
+        if confirmation.link_confirms(
+            link_ok=via_token, from_first_browser=False, pressed_button=True
+        ):
+            confirmation.confirm_participant(viewer)
+            messages.success(request, _("Thank you. Your email address is confirmed."))
+        return here
+    if action in ("not_mine", "not_mine_delete"):
+        return _not_mine(request, conversation, viewer, via_token, action == "not_mine_delete")
     if action == "reply":
         form = ReplyForm(request.POST, request.FILES)
         if not form.is_valid():
@@ -321,3 +364,22 @@ def _handle_action(request, conversation: Conversation, viewer: Participant):
             )
         return here
     return here
+
+
+def _not_mine(request, conversation, viewer, via_token: bool, confirmed: bool):
+    """ "Not my report", for the poster's side opened through the emailed link
+    while the address is unconfirmed: a confirmation page, then the report is
+    deleted, so no more mail goes out for it."""
+    report = conversation.report
+    if not (via_token and viewer.role == Role.POSTER and not viewer.is_verified and report):
+        return redirect(request.path)
+    if not confirmed:
+        return render(
+            request, "messaging/not_mine.html", {"message_days": settings.MESSAGE_RETENTION_DAYS}
+        )
+    public_id = report.public_id
+    report.delete_with_files()
+    messages.success(request, _("The report is deleted. We will not write to you about it again."))
+    response = redirect("reports:home")
+    ownership.forget(request, response, public_id)
+    return response
