@@ -5,6 +5,10 @@
    is said in the button and, for screen readers, in one polite live region. */
 (function () {
   "use strict";
+  // The link and the text select themselves when focused, ready to copy by hand.
+  Array.prototype.forEach.call(document.querySelectorAll("[data-select-on-focus]"), function (field) {
+    field.addEventListener("focus", function () { field.select(); });
+  });
   if (!navigator.clipboard || !navigator.clipboard.writeText) return;
   var live = document.createElement("p");
   live.className = "visually-hidden";

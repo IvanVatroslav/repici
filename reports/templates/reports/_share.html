@@ -12,9 +12,9 @@
     {% if can_poster %}<li><a class="button button-secondary" href="{{ poster_url }}">{% translate "Print a poster" %}</a></li>{% endif %}
   </ul>
   <label class="spread-copy">{% translate "Link to this report" %}
-    <input type="text" readonly value="{{ share_url }}" onfocus="this.select()">
+    <input type="text" readonly value="{{ share_url }}" data-select-on-focus>
   </label>
   <label class="spread-copy">{% translate "Text for Facebook groups" %}
-    <textarea readonly rows="4" onfocus="this.select()">{{ group_text }}</textarea>
+    <textarea readonly rows="4" data-select-on-focus>{{ group_text }}</textarea>
   </label>
 </section>
