@@ -13,6 +13,7 @@ change.
 """
 
 import contextlib
+from urllib.parse import urlsplit
 
 from django.core.exceptions import ImproperlyConfigured
 from django.core.files.base import ContentFile
@@ -62,6 +63,30 @@ def build_storages(*, debug: bool) -> dict:
             "staticfiles": static,
         }
     raise ImproperlyConfigured(f"Unknown STORAGE_BACKEND {backend!r}")
+
+
+def media_source(media_url: str) -> str | None:
+    """The host that serves photos, as a Content-Security-Policy source, or
+    None when the site serves them itself. Read from the same variables as
+    ``build_storages``; the settings module calls both while loading."""
+    backend = (env_str("STORAGE_BACKEND", "filesystem") or "filesystem").lower()
+    if backend == "s3":
+        protocol = (env_str("S3_URL_PROTOCOL", "https:") or "https:").rstrip(":")
+        domain = env_str("S3_PUBLIC_DOMAIN")
+        if domain:
+            return f"{protocol}://{domain.split('/', 1)[0]}"
+        endpoint = urlsplit(env_str("S3_ENDPOINT_URL") or "")
+        if not endpoint.netloc:
+            raise ImproperlyConfigured(
+                "STORAGE_BACKEND=s3 needs S3_PUBLIC_DOMAIN or S3_ENDPOINT_URL: the "
+                "Content-Security-Policy must name the host that serves photos"
+            )
+        host = endpoint.netloc
+        if env_str("S3_ADDRESSING_STYLE", "path") == "virtual":
+            host = f"{env_str('S3_BUCKET')}.{host}"
+        return f"{endpoint.scheme}://{host}"
+    parts = urlsplit(media_url)
+    return f"{parts.scheme}://{parts.netloc}" if parts.netloc else None
 
 
 def save_bytes(path: str, data: bytes) -> str:
