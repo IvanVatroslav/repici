@@ -20,6 +20,7 @@ FEMININE_NOUNS = (CAT_F, OTHER)
 
 
 def noun(species: str, sex: str = "") -> str:
+    """The noun, which sets the gender: sex matters only for a cat ("mačak")."""
     if species == "cat":
         return CAT_M if sex == "male" else CAT_F
     if species == "dog":
@@ -48,6 +49,7 @@ def headline(report_type: str, species: str, sex: str = "") -> str:
         ("spotted", DOG): pgettext("headline", "Spotted dog"),
         ("spotted", OTHER): pgettext("headline", "Spotted animal"),
     }
+    # An unknown type reads as a sighting: "seen" claims the least.
     return table.get((report_type, n), table[("spotted", n)])
 
 
