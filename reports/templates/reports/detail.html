@@ -29,6 +29,9 @@
   <div class="detail-main">
   <header class="detail-head">
     <h1>{{ report.title }}</h1>
+    {# When and where: the two things a neighbour needs first, right under the name. #}
+    <p class="detail-when"><span class="detail-when-label">{{ report.event_label }}</span>
+      <time datetime="{{ report.event_at|date:'c' }}">{{ report.event_at|date:"j. n. Y. H:i" }}</time>{% if report.area_name %}<span class="detail-where">{{ report.area_name }}</span>{% endif %}</p>
     <p class="badges">
       <span class="badge badge-type badge-{{ report.report_type }}">{{ report.chip_label }}</span>
       <span class="badge">{{ report.species_label }}</span>
@@ -65,13 +68,11 @@
           <li>{% translate "Never pay anyone to get an animal back." %}</li>
         </ol>
       {% endif %}
-      <a class="button button-primary button-block" href="#contact">{% translate "Write a message" %}</a>
+      <a class="button button-secondary button-block" href="#contact">{% translate "Write a message" %}</a>
     </div>
   {% endif %}
 
   <dl class="facts">
-    <div class="fact-lead"><dt>{{ report.event_label }}</dt>
-      <dd><time datetime="{{ report.event_at|date:'c' }}">{{ report.event_at|date:"j. n. Y. H:i" }}</time>{% if report.area_name %}<br>{{ report.area_name }}{% endif %}</dd></div>
     {% if report.colour_labels %}<div><dt>{% translate "Colours" %}</dt><dd>{{ report.colour_labels|join:", " }}</dd></div>{% endif %}
     {% if report.coat_pattern_label %}<div><dt>{% translate "Coat pattern" %}</dt><dd>{{ report.coat_pattern_label }}</dd></div>{% endif %}
     {% if report.sex_label %}<div><dt>{% translate "Sex" %}</dt><dd>{{ report.sex_label }}</dd></div>{% endif %}
@@ -90,7 +91,7 @@
   <section class="video" aria-labelledby="video-title">
     <h2 id="video-title">{% translate "Video" %}</h2>
     <div class="video-frame{% if video.portrait %} video-portrait{% endif %}">
-      <a class="button button-primary" href="{{ video.url }}" rel="noopener noreferrer nofollow" target="_blank"{% if video.embed_url %} data-video-embed="{{ video.embed_url }}" data-video-title="{{ video.frame_title }}"{% if video.sandbox %} data-video-sandbox="{{ video.sandbox }}"{% endif %}{% endif %}>{{ video.watch_label }}</a>
+      <a class="button button-secondary" href="{{ video.url }}" rel="noopener noreferrer nofollow" target="_blank"{% if video.embed_url %} data-video-embed="{{ video.embed_url }}" data-video-title="{{ video.frame_title }}"{% if video.sandbox %} data-video-sandbox="{{ video.sandbox }}"{% endif %}{% endif %}>{{ video.watch_label }}</a>
     </div>
     <p class="help">{{ video.note }}</p>
   </section>

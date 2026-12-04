@@ -272,10 +272,10 @@ body:has(.contact-ground) main { padding-bottom: 0; }
 .facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--line); }
 .facts dt { color: var(--muted); font-weight: 400; font-size: .875rem; white-space: nowrap; }
 .facts dd { margin: 0; font-weight: 700; text-align: right; }
-/* When and where: the two things a neighbour needs first, as a tile. */
-.facts .fact-lead { display: block; background: var(--tint); border: 0; border-radius: var(--r); padding: .75rem 1rem; margin-bottom: .5rem; }
-.facts .fact-lead dt { font-size: .75rem; line-height: 1.25rem; }
-.facts .fact-lead dd { text-align: left; font-size: 1.25rem; line-height: 1.75rem; color: var(--accent); }
+/* When and where, right under the name: the two things a neighbour needs first. */
+.detail-when { margin: .5rem 0 0; font-size: 1.125rem; line-height: 1.625rem; font-weight: 700; color: var(--accent); }
+.detail-when-label { display: block; font-size: .875rem; line-height: 1.375rem; font-weight: 400; color: var(--muted); }
+.detail-where { display: block; }
 .description { margin: .5rem 0 0; overflow-wrap: anywhere; }
 
 /* A video from another site: a pill that becomes the player when pressed
@@ -299,6 +299,8 @@ body:has(.contact-ground) main { padding-bottom: 0; }
 .contact-ground { border-top: 1px solid var(--line); margin-top: 3rem; padding: 2rem 0 3rem; }
 .contact-ground .contact-block { max-width: 40rem; }
 .contact-block > h2 { margin: 0 0 .5rem; }
+.call h2 { margin-top: 0; }
+.call + .contact-block { margin-top: 2.5rem; }
 
 /* Forms ------------------------------------------------------------------ */
 
