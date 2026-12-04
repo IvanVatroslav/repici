@@ -1,0 +1,7 @@
+{% load i18n %}{# The phone and the choice to show it (forms.PhoneFields); "pf" is the form that has them. #}
+{% include "reports/_field.html" with field=pf.phone %}
+<div class="field checkbox-field{% if pf.show_phone.errors %} has-error{% endif %}">
+  {{ pf.show_phone }} <label for="{{ pf.show_phone.id_for_label }}">{{ pf.show_phone.label }}</label>
+  <p class="help" id="{{ pf.show_phone.auto_id }}_helptext">{{ pf.show_phone.help_text }}</p>
+  {% if pf.show_phone.errors %}<div class="errors" role="alert">{{ pf.show_phone.errors }}</div>{% endif %}
+</div>
