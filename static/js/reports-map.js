@@ -27,7 +27,7 @@
           var p = f.properties;
           var html = '<a href="' + esc(p.url) + '">';
           if (p.thumb) html += '<img src="' + esc(p.thumb) + '" alt="" width="160">';
-          html += "<br><strong>" + esc(p.typeLabel) + " · " + esc(p.speciesLabel) + "</strong>";
+          html += "<br><strong>" + esc(p.headline) + "</strong>";
           if (p.name) html += "<br>" + esc(p.name);
           if (p.area) html += "<br>" + esc(p.area);
           html += "</a>";
