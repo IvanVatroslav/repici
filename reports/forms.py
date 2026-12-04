@@ -604,6 +604,10 @@ class ReportFilterForm(forms.Form):
             (ReportType.FOUND, pgettext_lazy("filter", "Found")),
             (ReportType.SPOTTED, pgettext_lazy("filter", "Spotted")),
         ],
+        # A row of chips above the folded filters (reports/_filters.html);
+        # "All types" is the chosen chip before anything is picked.
+        widget=forms.RadioSelect,
+        initial="",
     )
     species = forms.ChoiceField(
         label=_("Animal"), required=False, choices=[("", _("All animals")), *Species.choices]
