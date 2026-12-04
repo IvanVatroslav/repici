@@ -275,7 +275,7 @@ MATCH_SHOWN = env_int("MATCH_SHOWN", 10)
 # Fundraiser links on reports (reports/links.py). Off until the owner decides
 # how such links are checked; when off the field is not offered and stored
 # links are not shown. Only fundraisers on these hosts are accepted.
-FUNDRAISER_LINKS = env_bool("FUNDRAISER_LINKS", False)
+FUNDRAISING = env_bool("FUNDRAISING", False)
 FUNDRAISER_HOSTS = env_list("FUNDRAISER_HOSTS", ["4fund.com", "gofundme.com"])
 
 # Maps (see adapters/maps.py)
