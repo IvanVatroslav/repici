@@ -7,7 +7,10 @@ or commercial EU tile server can be configured later). No geocoding service
 is used yet.
 """
 
+from urllib.parse import urlsplit
+
 from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
 
 
 def map_config() -> dict:
@@ -18,3 +21,18 @@ def map_config() -> dict:
         "zoom": settings.MAP_DEFAULT_ZOOM,
         "maxZoom": settings.MAP_MAX_ZOOM,
     }
+
+
+def tile_source(tile_url: str) -> str:
+    """The tile server as a Content-Security-Policy source ("https://host").
+
+    A Leaflet "{s}" subdomain placeholder becomes a wildcard. Takes the
+    address as an argument because the settings module calls it while loading.
+    """
+    parts = urlsplit(tile_url)
+    host = parts.netloc.replace("{s}", "*")
+    if parts.scheme not in ("https", "http") or not host or "{" in host:
+        raise ImproperlyConfigured(
+            f"MAP_TILE_URL must be an http(s) address with a host, got {tile_url!r}"
+        )
+    return f"{parts.scheme}://{host}"
