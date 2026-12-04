@@ -5,24 +5,20 @@
 <h1>{% if report_type == "lost" %}{% translate "Report a missing pet" %}{% elif report_type == "found" %}{% translate "Report a found animal" %}{% else %}{% translate "Report a sighting" %}{% endif %}</h1>
 <p class="lead">{% translate "Fields marked with * are required. Everything else is under “Add more details” at the end." %}</p>
 
-{% if form.non_field_errors %}
-  <div class="errors errors-box" role="alert">{{ form.non_field_errors }}</div>
-{% elif form.errors %}
-  <div class="errors errors-box" role="alert"><p>{% translate "Please check the fields marked below." %}</p></div>
-{% endif %}
+{% include "reports/_error_summary.html" %}
 
 <form method="post" enctype="multipart/form-data" class="report-form" novalidate>
   {% csrf_token %}
   <section class="form-section">
     <h2>{% translate "Photos" %}</h2>
     <div class="field{% if form.photos.errors %} has-error{% endif %}">
-      <label for="{{ form.photos.id_for_label }}">{% blocktranslate %}Add 1 to {{ max_photos }} photos{% endblocktranslate %}<span class="req" aria-hidden="true">*</span></label>
-      <p class="help" id="photos_help">{% blocktranslate %}JPEG, PNG, WebP or HEIC (iPhone), up to {{ max_mb }} MB each, at least {{ min_side }} pixels on each side. Clear photos of the whole animal help most. If you can, crop out people and house numbers.{% endblocktranslate %}</p>
-      <input type="file" name="photos" id="{{ form.photos.id_for_label }}" accept="{{ photo_accept }}" multiple required aria-describedby="photos_help" data-max="{{ max_photos }}">
+      <label for="{{ form.photos.id_for_label }}">{% if form.photos_required %}{% blocktranslate %}Add 1 to {{ max_photos }} photos{% endblocktranslate %}<span class="req" aria-hidden="true">*</span>{% else %}{% blocktranslate %}Add up to {{ max_photos }} photos (optional){% endblocktranslate %}{% endif %}</label>
+      <p class="help" id="photos_help">{% translate "Photos from your phone are fine. A clear photo of the whole animal helps most." %}{% if not form.photos_required %} {% translate "No photo? You can post the sighting without one." %}{% endif %}</p>
+      <input type="file" name="photos" id="{{ form.photos.id_for_label }}" accept="{{ photo_accept }}" multiple{% if form.photos_required %} required{% endif %} aria-describedby="photos_help" data-max="{{ max_photos }}">
       <p class="help" id="photo-count" aria-live="polite" data-selected="{% translate 'Photos selected: {n}' %}" data-too-many="{% translate 'Too many photos. You can add at most {n}.' %}"></p>
       <div class="previews" id="photo-previews"></div>
       {% if form.photos.errors %}<div class="errors" role="alert">{{ form.photos.errors }}</div>{% endif %}
-      {% if form.is_bound %}<p class="help">{% translate "For your safety, photos are not kept when the form has errors. Please add them again." %}</p>{% endif %}
+      {% if form.is_bound %}<p class="help">{% translate "Photos need to be added again: the form does not keep them when something is missing." %}</p>{% endif %}
     </div>
   </section>
 
@@ -71,7 +67,7 @@
     </summary>
     <div class="more-body">
       {% for field in form.extra_animal_fields %}{% include "reports/_field.html" %}{% endfor %}
-      {% include "reports/_field.html" with field=form.phone %}
+      {% include "reports/_phone_fields.html" with pf=form %}
       {% for field in form.link_fields %}{% include "reports/_field.html" %}{% endfor %}
     </div>
   </details>
@@ -85,4 +81,5 @@
 <script src="{% static 'js/exif-gps.js' %}"></script>
 <script src="{% static 'js/location-picker.js' %}"></script>
 <script src="{% static 'js/photo-input.js' %}"></script>
+<script src="{% static 'js/error-summary.js' %}"></script>
 {% endblock %}
