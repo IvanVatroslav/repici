@@ -23,6 +23,7 @@ def run_action(p, row_text: str, action: str) -> None:
 
 
 HIDE_REPORTS = "Sakrij odabrane oglase (moderacija)"
+CLEAR_LINKS = "Ukloni video, poveznicu na prikupljanje novca i IBAN odabranih oglasa"
 
 
 def hide_report(p, base_url: str, public_id: str) -> None:
