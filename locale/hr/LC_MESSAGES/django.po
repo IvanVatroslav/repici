@@ -3532,3 +3532,6 @@ msgstr ""
 
 msgid "Or post a report:"
 msgstr "Ili objavi oglas:"
+
+msgid "just now"
+msgstr "upravo sada"
