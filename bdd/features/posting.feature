@@ -296,6 +296,28 @@ Feature: Posting a report
     Then she sees the public page of her report marked "Nestala"
     And the map data places the report within 200 m of where she moved the pin
 
+  Scenario: A tap on the map drops a pin you can see and zooms in to the street
+    Given Ana opens the form for a lost report
+    When she taps the middle of the map
+    Then a pin she can see stands with its tip where she tapped
+    And the form explains "Pomakni oznaku ako nije točno."
+    When she taps the map 100 px to the right of the pin
+    Then the pin has moved less than 150 m
+
+  Scenario: A form sent without a place says so at the map
+    Given Ana opens the form for a lost report
+    When she publishes the report
+    Then right above the map it says "Označi mjesto na karti."
+    And the map is outlined in the colour of errors
+
+  Scenario: After a failed submit the extra details open only when they need attention
+    Given Ana opens the form for a lost report
+    When she publishes the report
+    Then "Dodaj više detalja" is folded
+    When she fills in "Opis" with "Riđi mačak s bijelim šapama."
+    And she publishes the report
+    Then "Dodaj više detalja" is open
+
   Scenario: A place outside Croatia is refused
     Given Ana has filled in a complete lost report
     When she enters the coordinates of Vienna

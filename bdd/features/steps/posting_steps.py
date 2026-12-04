@@ -348,6 +348,102 @@ def step_near_moved(context, meters):
     assert d <= meters, f"The public point is {d:.0f} m from the moved pin (limit {meters} m)"
 
 
+PIN = "#picker-map .leaflet-marker-icon"
+
+
+@when("{who:Person} taps the middle of the map")
+def step_tap_middle(context, who):
+    p = page(context, who)
+    box = p.locator("#picker-map").bounding_box()
+    p.locator("#picker-map").click(position={"x": box["width"] / 2, "y": box["height"] / 2})
+    context.tapped_at = (box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+
+
+@then("a pin she can see stands with its tip where she tapped")
+def step_pin_visible(context):
+    p = page(context, "she")
+    pin = p.locator(PIN)
+    expect(pin).to_be_visible()
+    # The pin's picture must load: a broken image keeps its box but shows nothing.
+    picture = pin.evaluate(
+        "el => el.src || getComputedStyle(el).backgroundImage.replace(/^url\\(\"?|\"?\\)$/g, '')"
+    )
+    assert picture.startswith("http"), f"The pin has no picture (it shows {picture!r})"
+    response = p.request.get(picture)
+    assert response.ok and response.headers["content-type"].startswith("image/"), (
+        f"The pin's picture {picture} answers {response.status} "
+        f"{response.headers.get('content-type')}"
+    )
+    # The map may still be zooming in around the tap; the tip ends on it.
+    x, y = context.tapped_at
+
+    def tip_off() -> float:
+        b = pin.bounding_box()
+        return max(abs(b["x"] + b["width"] / 2 - x), abs(b["y"] + b["height"] - y))
+
+    for _ in range(20):
+        if tip_off() <= 3:
+            break
+        p.wait_for_timeout(100)
+    assert tip_off() <= 3, f"The pin's tip is {tip_off():.0f} px from where she tapped"
+    context.pin_after_tap = ui.coordinates(p)
+
+
+@when("{who:Person} taps the map {pixels:N} px to the right of the pin")
+def step_tap_right(context, who, pixels):
+    p = page(context, who)
+    pin = p.locator(PIN).bounding_box()
+    box = p.locator("#picker-map").bounding_box()
+    x = pin["x"] + pin["width"] / 2 - box["x"] + pixels
+    y = pin["y"] + pin["height"] - box["y"]
+    p.locator("#picker-map").click(position={"x": x, "y": y})
+
+
+@then("the pin has moved less than {meters:N} m")
+def step_pin_moved_less(context, meters):
+    p = page(context, "she")
+    before = context.pin_after_tap
+    expect(p.get_by_label("Geografska dužina")).not_to_have_value(str(before[1]))
+    d = geo.distance_m(before, ui.coordinates(p))
+    assert 0 < d < meters, (
+        f"After zooming in, a tap 100 px away should move the pin less than {meters} m; "
+        f"it moved {d:.0f} m (the map did not zoom in to the street)"
+    )
+
+
+@then('right above the map it says "{text:Q}"')
+def step_error_above_map(context, text):
+    p = page(context, "she")
+    above = p.locator("#picker-map").evaluate("el => el.previousElementSibling.innerText")
+    assert text in above, f"Right above the map it says {above!r}, not {text!r}"
+
+
+@then("the map is outlined in the colour of errors")
+def step_map_outlined(context):
+    p = page(context, "she")
+    outline, colour = p.locator("#picker-map").evaluate(
+        "el => [getComputedStyle(el).outlineStyle, getComputedStyle(el).outlineColor]"
+    )
+    assert outline == "solid" and colour == "rgb(168, 40, 28)", (
+        f"The map's outline is {outline} {colour}, not solid in the error red"
+    )
+
+
+def _is_open(context, summary: str) -> bool:
+    p = page(context, "she")
+    return p.locator("details", has=p.locator("summary", has_text=summary)).evaluate("d => d.open")
+
+
+@then('"{summary:Q}" is folded')
+def step_details_folded(context, summary):
+    assert not _is_open(context, summary), f'"{summary}" should be folded'
+
+
+@then('"{summary:Q}" is open')
+def step_details_open(context, summary):
+    assert _is_open(context, summary), f'"{summary}" should be open'
+
+
 # --- The form's own help: prefilled values, the list of errors ---------------
 
 
