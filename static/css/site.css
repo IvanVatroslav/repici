@@ -64,7 +64,6 @@
   --tap: 48px;
   --r-sm: 8px;
   --r: 8px;
-  --r-lg: 12px;
 }
 
 /* Base ------------------------------------------------------------------- */
@@ -113,7 +112,7 @@ h3 { font-size: 1rem; line-height: 1.5rem; margin: .25rem 0; }
 .nav a:hover { color: var(--accent); text-decoration: underline; }
 
 main { padding-bottom: 4rem; min-height: 60vh; }
-main > .narrow, .report-form, .narrow-form, .page-text { max-width: 40rem; }
+main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 
 .site-footer { color: var(--ink); font-size: .75rem; line-height: 1.25rem; display: flow-root; padding-bottom: 2rem; }
 .site-footer > .wrap::before { content: ""; display: block; border-top: 4px solid var(--accent); margin-bottom: 1.25rem; }
@@ -325,7 +324,7 @@ input[type="file"]::file-selector-button {
 .choices input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: #fff; }
 
 /* Colour chips carry a swatch, so "Riđa" is never a guess. */
-.choices-colours label::after { content: ""; width: 1rem; height: 1rem; border-radius: 50%; outline: 1px solid rgba(47, 31, 59, .35); order: 2; }
+.choices-colours label::after { content: ""; width: 1rem; height: 1rem; border-radius: 50%; outline: 1px solid var(--field-line); order: 2; }
 .choices-colours label:has(input[value="black"])::after { background: #1b1b1b; }
 .choices-colours label:has(input[value="white"])::after { background: #ffffff; }
 .choices-colours label:has(input[value="grey"])::after { background: #8b9197; }
@@ -409,7 +408,7 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .safety-banner h2 { font-size: 1rem; margin: 0 0 .25rem; }
 .safety-banner ul { margin: 0; padding-left: 1.15rem; font-size: .95rem; }
 .safety-banner li { margin: .35rem 0; }
-.notice-owner { background: #efe7f4; margin: 1rem 0; }
+.notice-owner { margin: 1rem 0; }
 .notice-owner h2 { font-size: 1.1rem; margin: .2rem 0; }
 .thread { display: grid; gap: .65rem; margin: 1.25rem 0; max-width: 40rem; }
 .msg { background: var(--tint-soft); border-radius: var(--r) var(--r) var(--r) 6px; padding: .65rem 1.1rem; margin-right: 2.5rem; }
