@@ -1,5 +1,5 @@
 {% load i18n %}<section class="contact-block" id="contact" aria-labelledby="contact-title">
-  <h2 id="contact-title">{% if report.report_type == "lost" %}{% translate "Have you seen this animal?" %}{% else %}{% translate "Is this your animal, or do you know something?" %}{% endif %}</h2>
+  <h2 id="contact-title">{% if report.report_type == "lost" %}{{ report.seen_question }}{% else %}{% translate "Is this your animal, or do you know something?" %}{% endif %}</h2>
   {% if is_owner %}
     <p>{% translate "This is your report. Messages people send you appear on your report's management page." %}</p>
   {% elif report.status != "active" %}
