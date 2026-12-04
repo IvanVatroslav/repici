@@ -2,7 +2,8 @@
 
 Each slice ships with BDD scenarios (`bdd/features/`, Gherkin, run against
 the live app with `make bdd`) for the behaviour it adds, and the whole suite
-must pass. Never unit tests. If a slice adds a page, an email or a public
+must pass. Pure logic (values in, values out, no database) also gets unit
+tests, run with `make test`. If a slice adds a page, an email or a public
 field, extend the privacy scenarios so the new output is checked too: no
 public or participant page, GeoJSON or email may contain the other side's
 email, phone or the secret mark.
