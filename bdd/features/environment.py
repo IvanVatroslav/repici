@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from support import config as bdd_config  # noqa: E402
 from support import (
     manage,  # noqa: E402
+    reset,  # noqa: E402
     step_types,  # noqa: E402, F401 (registers the step parameter types)
 )
 from support.mailbox import Mailbox  # noqa: E402
@@ -45,13 +46,26 @@ def before_feature(context, feature):
         feature.skip("BDD_SHORT_EXPIRY_URL is not set (an instance with a short expiry)")
 
 
+def reset_site(context) -> None:
+    """Empty the site; if that fails, stop the whole run (never go on with old data)."""
+    cfg = context.cfg
+    if cfg.reset_address is None:
+        manage.run(cfg.manage, "reset_data")
+        return
+    try:
+        reset.reset(cfg.reset_address)
+    except reset.ResetFailed as exc:
+        context.abort(reason=str(exc))
+        raise
+
+
 def before_scenario(context, scenario):
     context.scenario_started = time.monotonic()
     cfg = context.cfg
     context.base_url = cfg.base_url
     if "short_expiry" in scenario.effective_tags:
         context.base_url = cfg.short_expiry_url
-    manage.run(cfg.manage, "reset_data")
+    reset_site(context)
     context.reset_seconds = time.monotonic() - context.scenario_started
     context.mailbox.clear()
     origins = [cfg.base_url] + ([cfg.short_expiry_url] if cfg.short_expiry_url else [])

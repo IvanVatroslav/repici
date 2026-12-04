@@ -128,6 +128,7 @@ PORT_VARIABLES = {
     "short_expiry_web": "BDD_SHORT_EXPIRY_PORT",
     "smtp": "BDD_SMTP_PORT",
     "mail_api": "BDD_MAIL_PORT",
+    "reset": "BDD_RESET_PORT",
 }
 ADMIN_USER = "moderator"
 ADMIN_PASSWORD = "bdd-moderator-password-42"  # noqa: S105 (local throwaway instance)
@@ -173,6 +174,21 @@ def wait_http(url: str, timeout: float, procs: list) -> None:
     raise RuntimeError(f"{url} did not answer within {timeout:.0f} s")
 
 
+def wait_port(port: int, timeout: float, procs: list) -> None:
+    """Wait until something accepts connections on 127.0.0.1:port."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        for name, proc in procs:
+            if proc.poll() is not None:
+                raise RuntimeError(f"{name} exited early; see {LOGS}/{name}.log")
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=2):
+                return
+        except OSError:
+            time.sleep(0.2)
+    raise RuntimeError(f"Nothing listened on port {port} within {timeout:.0f} s")
+
+
 def database_urls() -> tuple[str, str]:
     """(URL of the BDD database, URL of the server's maintenance database)."""
     base = os.environ.get("BDD_DATABASE_URL") or os.environ.get(
@@ -202,6 +218,20 @@ def create_database(bdd_url: str, maintenance_url: str) -> None:
         conn.execute("CREATE EXTENSION IF NOT EXISTS postgis")
         conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
     log(f"created database {name} with postgis and vector")
+
+
+def app_environment() -> dict:
+    """The app's environment without the parts that differ per run."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("BDD_")}
+    env.update(APP_SETTINGS)
+    env.update(
+        {
+            "DJANGO_SECRET_KEY": secrets.token_urlsafe(50),
+            "DJANGO_ALLOWED_HOSTS": "127.0.0.1,localhost",
+            "PYTHONUNBUFFERED": "1",
+        }
+    )
+    return env
 
 
 def models_present(env: dict) -> bool:
@@ -331,23 +361,21 @@ def local(args: list[str]) -> int:
     bdd_url, maintenance_url = database_urls()
     create_database(bdd_url, maintenance_url)
 
-    web_port, short_port, smtp_port, mail_port = (port_for(name) for name in PORT_VARIABLES)
+    web_port, short_port, smtp_port, mail_port, reset_port = (
+        port_for(name) for name in PORT_VARIABLES
+    )
     base_url = f"http://127.0.0.1:{web_port}"
     short_url = f"http://127.0.0.1:{short_port}"
     mail_url = f"http://127.0.0.1:{mail_port}"
     media_root = tempfile.mkdtemp(prefix="pet-bdd-media-")
 
-    app_env = {k: v for k, v in os.environ.items() if not k.startswith("BDD_")}
-    app_env.update(APP_SETTINGS)
+    app_env = app_environment()
     app_env.update(
         {
             "DATABASE_URL": bdd_url,
-            "DJANGO_SECRET_KEY": secrets.token_urlsafe(50),
-            "DJANGO_ALLOWED_HOSTS": "127.0.0.1,localhost",
             "SITE_URL": base_url,
             "EMAIL_PORT": str(smtp_port),
             "MEDIA_ROOT": media_root,
-            "PYTHONUNBUFFERED": "1",
         }
     )
 
@@ -411,15 +439,26 @@ def local(args: list[str]) -> int:
                 start("worker", [PYTHON, "manage.py", "run_worker", "--poll", "0.3"], app_env),
             )
         )
+        # Resets the data before each scenario when behave asks; one process for
+        # the run instead of a new one per scenario. Both app instances share
+        # the database, so one reset empties both.
+        reset_helper = start(
+            "reset-helper",
+            [PYTHON, "manage.py", "reset_data", "--listen", str(reset_port)],
+            {**app_env, "ALLOW_DATA_RESET": "1"},
+        )
+        procs.append(("reset-helper", reset_helper))
         wait_http(f"{mail_url}/health", 30, procs)
         wait_http(f"{base_url}/", 60, procs)
         wait_http(f"{short_url}/", 60, procs)
+        wait_port(reset_port, 60, procs)
         log(f"app {base_url}, short-expiry app {short_url}, mail API {mail_url}")
 
         behave_env = {
             **app_env,
-            # Only for the reset_data command the scenarios run between them.
+            # For the management commands some steps run (run_worker --once).
             "ALLOW_DATA_RESET": "1",
+            "BDD_RESET_ADDRESS": f"127.0.0.1:{reset_port}",
             "BDD_BASE_URL": base_url,
             "BDD_SHORT_EXPIRY_URL": short_url,
             "BDD_MAIL_URL": mail_url,
@@ -432,6 +471,9 @@ def local(args: list[str]) -> int:
             if key in os.environ:
                 behave_env[key] = os.environ[key]
         code = run_behave(behave_env, args)
+        if reset_helper.poll() is not None:
+            log(f"FAILED: the reset helper stopped during the run; see {LOGS}/reset-helper.log")
+            code = code or 1
     finally:
         log("stopping web, worker and mail catcher")
         stop(procs)
