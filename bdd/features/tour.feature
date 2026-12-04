@@ -26,6 +26,8 @@ Feature: Screenshot tour
     Then the tour saves "05b-poster"
     When Ana opens the report page
     Then the tour saves Ana's page as "05c-owner-search-plan"
+    When a visitor opens the flag page
+    Then the tour saves "05d-flag-form"
     When a visitor opens the list of reports
     Then the tour saves "06-list"
     When a visitor looks at the map with its places drawn
