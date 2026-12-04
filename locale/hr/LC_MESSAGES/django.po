@@ -1384,21 +1384,21 @@ msgid "Add more details"
 msgstr "Dodaj više detalja"
 
 msgid ""
-"Name, description, sex, size, collar, microchip, secret mark, phone. "
-"Optional, but they help people recognise your pet."
+"Name, description, sex, size, collar, microchip, secret mark, phone, a video "
+"link. Optional, but they help people recognise your pet."
 msgstr ""
-"Ime, opis, spol, veličina, ogrlica, čip, tajni znak, telefon. Nije obavezno,"
-" ali ljudima pomaže prepoznati tvog ljubimca."
+"Ime, opis, spol, veličina, ogrlica, čip, tajni znak, telefon, poveznica na "
+"video. Nije obavezno, ali ljudima pomaže prepoznati tvog ljubimca."
 
 msgid ""
-"Description, sex, size, collar, microchip, phone. Optional, but they help "
-"the owner recognise the animal."
+"Description, sex, size, collar, microchip, phone, a video link. Optional, but "
+"they help the owner recognise the animal."
 msgstr ""
-"Opis, spol, veličina, ogrlica, čip, telefon. Nije obavezno, ali vlasniku "
-"pomaže prepoznati životinju."
+"Opis, spol, veličina, ogrlica, čip, telefon, poveznica na video. Nije "
+"obavezno, ali vlasniku pomaže prepoznati životinju."
 
-msgid "Colours, collar, a short note, phone. Optional."
-msgstr "Boje, ogrlica, kratka napomena, telefon. Nije obavezno."
+msgid "Colours, collar, a short note, phone, a video link. Optional."
+msgstr "Boje, ogrlica, kratka napomena, telefon, poveznica na video. Nije obavezno."
 
 msgid "Publish the report"
 msgstr "Objavi oglas"
@@ -2394,3 +2394,95 @@ msgstr ""
 
 msgid "A new link to your conversation"
 msgstr "Nova poveznica na tvoj razgovor"
+
+msgid "video link"
+msgstr "poveznica na video"
+
+msgid "fundraiser link"
+msgstr "poveznica na prikupljanje novca"
+
+msgid "Watch the video on Instagram"
+msgstr "Pogledaj video na Instagramu"
+
+msgid "Watch the video on TikTok"
+msgstr "Pogledaj video na TikToku"
+
+msgid "Watch the video on YouTube"
+msgstr "Pogledaj video na YouTubeu"
+
+msgid "Watch the video on Facebook"
+msgstr "Pogledaj video na Facebooku"
+
+msgid "The video comes from Instagram and loads only when you press the button."
+msgstr "Video dolazi s Instagrama i učitava se tek kad pritisneš gumb."
+
+msgid "The video comes from TikTok and loads only when you press the button."
+msgstr "Video dolazi s TikToka i učitava se tek kad pritisneš gumb."
+
+msgid "The video comes from YouTube and loads only when you press the button."
+msgstr "Video dolazi s YouTubea i učitava se tek kad pritisneš gumb."
+
+msgid "The video comes from Facebook and loads only when you press the button."
+msgstr "Video dolazi s Facebooka i učitava se tek kad pritisneš gumb."
+
+msgid "The link opens the video on Instagram."
+msgstr "Poveznica otvara video na Instagramu."
+
+msgid "The link opens the video on TikTok."
+msgstr "Poveznica otvara video na TikToku."
+
+msgid "The link opens the video on YouTube."
+msgstr "Poveznica otvara video na YouTubeu."
+
+msgid "The link opens the video on Facebook."
+msgstr "Poveznica otvara video na Facebooku."
+
+msgid "This is not a video link we can accept. Paste the whole link, starting with https://, to a video on Instagram (reel or post), TikTok, YouTube or Facebook."
+msgstr "Ovu poveznicu na video ne možemo prihvatiti. Zalijepi cijelu poveznicu, koja počinje s https://, na video na Instagramu (reel ili objava), TikToku, YouTubeu ili Facebooku."
+
+msgid "This is not a fundraiser link we can accept. Paste the whole link, starting with https://, to a fundraiser on %(hosts)s."
+msgstr "Ovu poveznicu na prikupljanje novca ne možemo prihvatiti. Zalijepi cijelu poveznicu, koja počinje s https://, na prikupljanje novca na %(hosts)s."
+
+msgid "Video link (optional)"
+msgstr "Poveznica na video (neobavezno)"
+
+msgid "A link to a video of the animal on Instagram, TikTok, YouTube or Facebook. We do not store the video, only the link, and the link is public."
+msgstr "Poveznica na video životinje na Instagramu, TikToku, YouTubeu ili Facebooku. Ne spremamo video, samo poveznicu, a poveznica je javna."
+
+msgid "Fundraiser link (optional)"
+msgstr "Poveznica na prikupljanje novca (neobavezno)"
+
+msgid "If you collect money for the animal's care on %(hosts)s, you can link the collection. The link is public; we never handle money."
+msgstr "Ako za brigu o životinji skupljaš novac na %(hosts)s, ovdje možeš dodati poveznicu. Poveznica je javna; mi nikad ne diramo novac."
+
+msgid "Remove the video and fundraiser links of selected reports"
+msgstr "Ukloni poveznice na video i prikupljanje novca odabranih oglasa"
+
+msgid "Links removed from %(n)d report(s)."
+msgstr "Poveznice uklonjene, broj oglasa: %(n)d."
+
+msgid "Links"
+msgstr "Poveznice"
+
+msgid "Video"
+msgstr "Video"
+
+msgid "Fundraiser"
+msgstr "Prikupljanje novca"
+
+msgid "Open the fundraiser on %(host)s"
+msgstr "Otvori prikupljanje novca na %(host)s"
+
+msgid "%(SITE_NAME)s does not run or check this fundraiser. Give only if you know the person or the organisation behind it. %(SITE_NAME)s never asks you for money."
+msgstr "%(SITE_NAME)s ne vodi i ne provjerava ovo prikupljanje novca. Daj novac samo ako poznaješ osobu ili udrugu koja ga vodi. %(SITE_NAME)s od tebe nikad ne traži novac."
+
+msgid "A video link the poster adds is public. The video is not stored here. It loads from Instagram, TikTok, YouTube or Facebook only when a visitor presses its button; from then on that site's own privacy rules apply, and it may set cookies."
+msgstr "Poveznica na video koju doda osoba koja objavljuje oglas je javna. Video se ne sprema ovdje. Učitava se s Instagrama, TikToka, YouTubea ili Facebooka tek kad posjetitelj pritisne gumb; od tada vrijede pravila privatnosti te stranice, koja može postaviti kolačiće."
+
+msgid ""
+"A fundraiser link the poster adds is public. The fundraiser runs on another "
+"site; this site never handles money and does not check fundraisers."
+msgstr ""
+"Poveznica na prikupljanje novca koju doda osoba koja objavljuje oglas je "
+"javna. Prikupljanje se vodi na drugoj stranici; ova stranica nikad ne dira "
+"novac i ne provjerava prikupljanja."
