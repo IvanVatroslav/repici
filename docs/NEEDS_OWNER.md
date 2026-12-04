@@ -4,6 +4,52 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Security headers, admin lockout, dependency audit (4 December 2026): confirm or change
+
+Built with maintained libraries, as you asked: django-csp 4.0,
+django-permissions-policy 4.34.0, django-axes 9.1.0, pip-audit 2.10.1
+(licences in `THIRD_PARTY_NOTICES.md`, reasons in `docs/DECISIONS.md`).
+Seen only in headless Chrome on the Windows laptop.
+
+### Only you can settle
+
+- **HSTS preload** (`DJANGO_HSTS_PRELOAD`, off): `make deploy-check` passes
+  with Django's warning about it silenced. Joining the browsers' preload
+  list covers every subdomain of the domain and takes months to undo.
+- **How long admin sign-ins are kept.** django-axes records every admin
+  sign-in and failed attempt (address, browser, time, user name) in the
+  database. Nothing deletes them yet; `manage.py axes_reset_logs --age 90`
+  would. The privacy page does not mention it (staff data only).
+- **CI will fail at "Django checks"** until its jobs set the four variables
+  below (for example all to 0). I may not edit `.github/`.
+
+### Chosen for you
+
+1. **The app no longer starts in production without four variables**:
+   `DJANGO_BEHIND_TLS_PROXY`, `DJANGO_SSL_REDIRECT`, `DJANGO_HSTS_SECONDS`
+   and `NUM_PROXIES` (with `DJANGO_DEBUG=0`; `.env.example` has them all).
+   Before, a forgotten one meant no HTTPS redirect, silently.
+2. **Lockout**: 5 wrong passwords for one user name from one address lock
+   that pair for 15 minutes, the right password included; each try during
+   the lockout starts the 15 minutes again. Page text: "Prijava je
+   zaključana. Previše pogrešnih lozinki za ovo korisničko ime. Prijava je
+   neko vrijeme zaključana, i s ispravnom lozinkom. Pričekaj pa pokušaj
+   ponovno. Svaki pokušaj prije isteka čekanja pokreće ga iznova." An
+   attacker with many addresses still gets 5 tries from each; locking by
+   user name alone would let anyone lock you out.
+3. **The exact pin is a text field in the admin** ("SRID=4326;POINT (15.98
+   45.81)", longitude first), not a map. Django's map widget loads
+   OpenLayers from a CDN and runs an inline script, which the policy
+   refuses. Admin thumbnails lost their square crop for the same reason.
+   The admin shows three new English lists under "Axes".
+4. **Facebook's player now runs sandboxed** (seen playing). **TikTok's does
+   not**: TikTok answered "rate limited" on every try from this machine,
+   sandboxed or not. Please open a report with a TikTok in your own browser.
+5. **Images from `data:` and `blob:` addresses are allowed** by the policy
+   (Leaflet and the photo preview need them). Scripts and styles are not.
+6. **The dev server on port 8000** needs `manage.py migrate` (axes tables)
+   after this branch.
+
 ## Visual pass after the design review (4 December 2026): confirm or change
 
 Built from the designer's and the engineer's review, on branch
@@ -89,8 +135,8 @@ optional for sightings") and three reviews.
    (Croatian IBAN check, replacing the hand-written mod-97). Both BSD or
    Apache, maintained, no network.
 8. **Video players**: YouTube's and Instagram's players run in a sandboxed
-   frame (checked to load and play in Chrome on 4 December 2026); TikTok's
-   and Facebook's do not yet, because they were not tested with it.
+   frame (checked to load and play in Chrome on 4 December 2026). Facebook's
+   and TikTok's: see the section at the top.
 
 ## Video, fundraiser links and donation IBANs (4 December 2026): confirm or change
 
