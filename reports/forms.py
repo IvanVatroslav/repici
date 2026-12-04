@@ -10,7 +10,7 @@ from django.utils.translation import ngettext
 
 from core.forms import HoneypotMixin
 
-from . import links
+from . import donations, links
 from .geo import make_point
 from .images import ACCEPT_ATTR, ProcessedPhoto, process_upload
 from .models import (
@@ -86,9 +86,11 @@ MODEL_FIELDS = [
 # Fields describing the animal, in the order the form shows them.
 ANIMAL_FIELDS = [name for name in MODEL_FIELDS if name != "area_name"]
 
-# Optional public links (reports/links.py). The fundraiser link exists only
-# while FUNDRAISER_LINKS is on, and only on lost and found reports.
-LINK_FIELDS = ["video_url", "fundraiser_url"]
+# Optional public extras: the video link (reports/links.py) and, only while
+# FUNDRAISING is on and only on lost and found reports, the fundraiser link
+# and the donation IBAN with its holder (reports/donations.py).
+FUNDRAISING_FIELDS = ["fundraiser_url", "donation_iban", "donation_holder"]
+LINK_FIELDS = ["video_url", *FUNDRAISING_FIELDS]
 FUNDRAISER_TYPES = (ReportType.LOST, ReportType.FOUND)
 
 # Optional choice fields that fall back to "unknown" when left empty.
@@ -192,6 +194,23 @@ class ReportDetailsForm(forms.ModelForm):
         max_length=links.MAX_LENGTH,
         widget=forms.URLInput(attrs={"inputmode": "url", "autocomplete": "off"}),
     )
+    donation_iban = forms.CharField(
+        label=_("IBAN for donations (optional)"),
+        required=False,
+        # Room for the spaces people type; stored without them.
+        max_length=40,
+        help_text=_(
+            "Only a Croatian IBAN (HR and 19 digits). This will be shown publicly, "
+            "with the account holder's name."
+        ),
+        widget=forms.TextInput(attrs={"autocomplete": "off", "spellcheck": "false"}),
+    )
+    donation_holder = forms.CharField(
+        label=_("Account holder's name"),
+        required=False,
+        max_length=donations.HOLDER_MAX_LENGTH,
+        help_text=_("Needed with an IBAN. This will be shown publicly."),
+    )
 
     class Meta:
         model = Report
@@ -244,9 +263,10 @@ class ReportDetailsForm(forms.ModelForm):
             self.fields["coat_pattern"].choices = CoatPattern.choices
         if "age_band" in self.fields:
             self.fields["age_band"].choices = AgeBand.choices
-        if not (settings.FUNDRAISER_LINKS and report_type in FUNDRAISER_TYPES):
+        if not (settings.FUNDRAISING and report_type in FUNDRAISER_TYPES):
             # Not on the form, so saving never touches a stored value either.
-            del self.fields["fundraiser_url"]
+            for name in FUNDRAISING_FIELDS:
+                del self.fields[name]
         else:
             self.fields["fundraiser_url"].help_text = _(
                 "If you collect money for the animal's care on %(hosts)s, you can link the "
@@ -296,6 +316,21 @@ class ReportDetailsForm(forms.ModelForm):
     def clean_fundraiser_url(self):
         return links.clean_fundraiser(self.cleaned_data.get("fundraiser_url", ""))
 
+    def clean_donation_iban(self):
+        return donations.clean_iban(self.cleaned_data.get("donation_iban", ""))
+
+    def clean_donation_holder(self):
+        return " ".join(self.cleaned_data.get("donation_holder", "").split())
+
+    def _clean_donation(self, cleaned):
+        if "donation_iban" not in self.fields or self.has_error("donation_iban"):
+            return
+        iban, holder = cleaned.get("donation_iban"), cleaned.get("donation_holder")
+        if iban and not holder:
+            self.add_error("donation_holder", _("Add the name of the account holder."))
+        elif holder and not iban:
+            self.add_error("donation_iban", _("Add the IBAN, or leave the name empty too."))
+
     def clean_has_collar(self):
         return {"yes": True, "no": False}.get(self.cleaned_data.get("has_collar"))
 
@@ -321,6 +356,7 @@ class ReportDetailsForm(forms.ModelForm):
                 self.add_error("event_date", _("The date cannot be more than a year ago."))
             cleaned["event_at"] = event_at
         self._clean_location(cleaned)
+        self._clean_donation(cleaned)
         return cleaned
 
     def _fallback_location(self):
