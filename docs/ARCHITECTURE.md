@@ -9,9 +9,9 @@ maps). No accounts. Croatian UI through Django's translation system.
 | Path | What it holds |
 |---|---|
 | `core/` | Project package: settings (all from env), URLs, WSGI/ASGI, `env.py` helpers, `net.py` (client IP behind proxies), `ratelimit.py` (cache-based; each counter's window opens at its first hit and every counter has an explicit lifetime), `links.py` (full addresses from `SITE_URL`, signed action links), `forms.py` (the honeypot check), `characters.py` (plain 0 to 9 digits, dropping invisible format characters; shared by reports and messaging). |
-| `adapters/` | The only code that knows about outside services: `storage.py` (filesystem or any S3 API), `email.py` (Django email backend), `maps.py` (tile URL and attribution), `vision.py` (the matching models: download, checksums, detect-crop-embed on CPU with onnxruntime, the fake and off embedders). |
+| `adapters/` | The only code that knows about outside services: `storage.py` (filesystem or any S3 API; a public store for report photos and a private one for message photos), `email.py` (Django email backend), `maps.py` (tile URL and attribution), `vision.py` (the matching models: download, checksums, detect-crop-embed on CPU with onnxruntime, the fake and off embedders). |
 | `jobs/` | Postgres-backed job queue: `Job` model, `queue.py` (`@task`, `@periodic`, `enqueue`), `run_worker` command. |
-| `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), the 1080x1350 share image (`share_card.py`, Figtree TTF in `fonts/`), geo helpers (`geo.py`), the city district of a point (`districts.py`, boundaries in `data/`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), look-alike matching (`matching.py`), video and fundraiser links (`links.py`), donation IBANs (`donations.py`), background tasks (`tasks.py`), admin. |
+| `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), the 1080x1350 share image (`share_card.py`, Figtree TTF in `fonts/`), geo helpers (`geo.py`), the city district of a point (`districts.py`, boundaries in `data/`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), when a report ended for every retention clean-up (`retention.py`), look-alike matching (`matching.py`), video and fundraiser links (`links.py`), donation IBANs (`donations.py`), background tasks (`tasks.py`), admin. |
 | `contacts/` | `PosterContact`: email, phone, consents, owner token hash. The privacy boundary. `retention.py` deletes old contact records. |
 | `alerts/` | Radius alerts: `AlertSubscription` and `PendingAlert`, sign-up, confirm and stop pages (`views.py`), matching and grouping (`services.py`), jobs (`tasks.py`), the signed stop links (`links.py`), admin. Emails to owners of lost reports about finds nearby (`nearby.py`, `NearbyFindsSubscription`, `PendingNearbyFind`). |
 | `flags/` | "Sumnjiv oglas? Javi nam": `ReportFlag`, the form and thank-you page (`views.py`), the keyed hash of a visitor's network (`network.py`), the hide rule (`decision.py`), storing, hiding, keeping and retention (`services.py`, `tasks.py`), the moderators' list (`admin.py`). |
@@ -35,7 +35,10 @@ maps). No accounts. Croatian UI through Django's translation system.
   index), `area_name` (only what the poster typed; the district is added
   when the public report is built, see "Where a report is"), `language`,
   `created_at`, `updated_at`, `expires_at`
-  (created + 60 days), `resolved_at`, `extension_count`, `moderation_note`.
+  (created + 60 days), `resolved_at`, `taken_down_at` (when it went off
+  public pages, hidden or being checked; empty while public; kept in step
+  with the status by `save()` and `flags.services.hide_reports`),
+  `extension_count`, `moderation_note`.
 - **Photo**: FK to report, `image` and `thumbnail` (storage names), `width`,
   `height`, `position`, `sha256` (of the upload), `phash` (64-bit dHash, hex),
   `exif_location` (private), `embedding` (pgvector, 512-d, nullable),
@@ -81,8 +84,8 @@ maps). No accounts. Croatian UI through Django's translation system.
   `last_notified_message_id`.
 - **Message**: `author_role`, `body` (max 2000), `risk_categories`,
   `is_risky`, `via_contact_form`, `created_at`, and one optional `photo`
-  (storage name under `private/messages/`, never shown) with `photo_width`
-  and `photo_height`.
+  (a name in the private storage, `messages/<conversation>/<secret>.jpg`,
+  never shown) with `photo_width` and `photo_height`.
 - **FirstMessageNotice**: one row per report (primary key) whose unconfirmed
   poster has been sent the one "someone wrote" email, `sent_at`.
 - **BlockedEmail**: `email_hash` (SHA-256 of the normalised address), `note`.
@@ -150,31 +153,38 @@ version, vector)` table.
    `+`, digits and `-`), everything else gets `None`. Only the report page
    and the poster view ask for it; cards, lists, the map data, the share
    image, link previews, sharing texts and emails are built without it.
+   Until the email is confirmed, the page after posting and the manage page
+   say that the number appears once the poster opens the link. The
+   confirmation proves a working mailbox, not whose number it is: a
+   throwaway address can still publish a stranger's number, and the number
+   can be changed after confirming (`docs/NEEDS_OWNER.md`).
 8. **A photo in a message is for two people.** It goes through the report
    photo pipeline (`reports/images.py`: same checks, re-encoded, no EXIF; its
-   GPS is read by that pipeline and then dropped, not stored). The file lives
-   in the same storage as public photos, which with S3 may be a bucket anyone
-   can read by name, and the adapter has one bucket. So two things protect
-   it: its name is a 256-bit random secret under `private/messages/` that no
-   page, email or admin screen ever contains, and the only address anyone
-   gets is `/razgovor/<id>/slika/<message>/` (`messaging.views.message_photo`),
+   GPS is read by that pipeline and then dropped, not stored). The file is
+   kept in the private storage (`STORAGES["private"]`, `adapters/storage.py`),
+   never with the public photos: on the filesystem a folder outside
+   `MEDIA_ROOT` (`PRIVATE_MEDIA_ROOT`; the settings refuse to start when it
+   is `MEDIA_ROOT` or inside it, and with `DJANGO_DEBUG=0` when it is not
+   set), on S3 a bucket of its own (`S3_PRIVATE_BUCKET`, required, objects
+   sent with `Cache-Control: private, no-store` and no public domain).
+   Nothing that serves `MEDIA_ROOT` or the public bucket can reach it,
+   however the address is written; the media route's old guard against
+   `private/` was beaten by `//`, encoded dots and, on Windows, a capital
+   letter, and is gone. Its name is still a 256-bit random secret that no
+   page, email or admin screen contains. The only address anyone gets is
+   `/razgovor/<id>/slika/<message>/` (`messaging.views.message_photo`),
    which streams the bytes after the same rights check as the conversation
    page (`access.may_see_photos`: a participant's cookie, the poster's
    ownership cookie, or staff with the permission to view messages) and
    answers 404 to everybody else, with `Cache-Control: private, no-store`.
-   The local media route refuses `private/`. Rejected: a presigned or
-   unguessable public URL in the page (works only on S3, cannot be taken
-   back when a conversation is closed or a browser loses its rights, and
-   leaks through the Referer header and browser history). The cost: every
-   view of a photo passes through the app. A second, private bucket would
-   remove the reliance on the secret name; it is the owner's call
-   (`docs/NEEDS_OWNER.md`). Photos are never attached to or linked from an
-   email (the email says a photo is on the private page), and are deleted
-   with their message (`messaging/signals.py`).
+   Rejected: a presigned or unguessable public URL in the page (works only
+   on S3, cannot be taken back when a conversation is closed or a browser
+   loses its rights, and leaks through the Referer header and browser
+   history). The cost: every view of a photo passes through the app.
+   Photos are never attached to or linked from an email (the email says a
+   photo is on the private page), and are deleted with their message
+   (`messaging/signals.py`).
 9. **The BDD privacy scenarios check it from outside.** `bdd/features/
-   Until the email is confirmed, the page after posting and the manage page
-   say that the number appears once the poster opens the link.
-8. **The BDD privacy scenarios check it from outside.** `bdd/features/
    privacy.feature` posts a report with a distinctive email, phone,
    microchip number, secret mark, exact pin and a photo with GPS, then
    checks that none of them appears on any public page (as shown and in the
@@ -194,9 +204,12 @@ version, vector)` table.
    message photo posted with GPS is checked too: no metadata in the served
    file, 404 for a browser without cookies and for the browser that only
    started the conversation, no attachment or photo link in any email, and
-   nothing of it in the source of the report's public pages. What no
-   scenario can see: that the stored file is gone after its message is
-   deleted (steps do not read storage).
+   nothing of it in the source of the report's public pages. One step reads
+   the names of the stored message photos from the suite's own folders (the
+   only place a step looks at the app's files) and asks for each under the
+   media address, plainly and with the tricks above: every answer is 404.
+   After the retention clean-up the photo's address answers 404 too. What
+   no scenario sees: that the stored file itself is gone.
 
 ## Where a report is
 
@@ -615,14 +628,24 @@ default): when off, `/hitno/`, `/veterinari/` and
   payment barcode. These three fields are the only place for a link or an
   IBAN: the report's free text refuses them (next item).
 - **Report text**: the public free-text fields (name, description, area,
-  the donation holder's name) refuse what `messaging.safety.blocked_reasons`
-  refuses in messages (links, IBAN-like strings) and also phone numbers,
-  found with libphonenumber's `PhoneNumberMatcher` (Croatia, VALID
-  leniency, so ages, weights, house numbers, postcodes and dates pass).
+  the donation holder's name) are read as a person reads them (NFKC,
+  invisible characters dropped, a dot written "(.)", "[.]" or "{.}" read as
+  a dot) and refuse what `messaging.safety.blocked_reasons` refuses in
+  messages (links, IBAN-like strings), "name dot com" before com, hr, net,
+  org, ly or me (not the words "dot" or "točka" elsewhere: "bijela točka
+  na nosu" passes), email addresses, "@name" user names, and phone
+  numbers. Phones are found by `contacts.phones.text_contains_number`
+  (libphonenumber's `PhoneNumberMatcher`, Croatia, VALID leniency, so ages,
+  weights, house numbers, postcodes and chip numbers pass, the same finder
+  `messaging/risk.py` uses) after dates with or without a time are blanked
+  out, keycap and other Unicode digits become plain digits, ",", "*" and
+  "_" count as spaces and a letter glued to a number is set apart. Still
+  not caught: a number without its leading 0, a letter for a digit, digits
+  in words. Messages between two people keep their own, looser rules.
   `reports/public_text.py` holds the rule; `ReportDetailsForm` applies it
-  on posting and editing, with an error on the field that says where the
-  thing belongs (the video field, the IBAN field when fundraising is on,
-  the phone field and its tick). Private fields are not checked; existing
+  on posting and editing, with an error on the field that says what to
+  remove and where the thing belongs (the video field, the IBAN field when
+  fundraising is on, the phone field and its tick). Private fields are not checked; existing
   reports are not rewritten, and staff edits in the admin are not checked.
 - **Where they appear**: all of these are on `PublicReport` on purpose, and
   only the report page shows them: not cards, the map data, the poster, the
@@ -735,24 +758,39 @@ default): when off, `/hitno/`, `/veterinari/` and
 
 ## Retention
 
+One rule says when a report ended (`reports/retention.py`, `ended_before`):
+the earliest of the day it was resolved (`resolved_at`), the day its date
+passed (`expires_at`) and the day it went off public pages
+(`taken_down_at`: hidden by a moderator, or being checked after flags).
+The status never stops the clock, so a hidden report, or one waiting for a
+moderator, is cleaned up like any other. Every clean-up below counts its
+own days from that moment.
+
 Daily periodic jobs in the worker:
 
 - `messaging.purge_old_conversations`: deletes conversations (with their
   participants and messages) `MESSAGE_RETENTION_DAYS` (90) after their report
-  was resolved, expired or deleted. A message's photo file is deleted with
-  its row, whatever deleted it (`messaging/signals.py`, after commit).
+  ended or was deleted. A message's photo file is deleted with its row,
+  whatever deleted it (`messaging/signals.py`, after commit, from the
+  private storage).
 - `contacts.purge_old_contacts`: deletes the `PosterContact`
-  `CONTACT_RETENTION_DAYS` (90) after the report was resolved or expired, and
-  clears the report's microchip number and secret mark. The report stays as
-  an anonymous archive entry; without a contact record it can no longer be
-  extended.
+  `CONTACT_RETENTION_DAYS` (90) after the report ended, and clears the
+  report's microchip number and secret mark. A public report stays as an
+  anonymous archive entry; without a contact record it can no longer be
+  extended. A report that is not public (hidden or being checked) has no
+  archive entry to keep, so its photos (rows and files) are deleted too.
 - `flags.purge_old_flags`: deletes flags `FLAG_RETENTION_DAYS` (90) after
-  their report was resolved or its date passed. Deleting a report deletes
-  its flags at once.
+  their report ended. Deleting a report deletes its flags at once. A
+  report still being checked then becomes hidden: the moderators' list is a
+  list of flags, so it would otherwise wait for a decision nobody could
+  find.
 - `alerts.purge_unconfirmed`: deletes alert subscriptions nobody confirmed
   within `ALERT_UNCONFIRMED_DAYS` (3).
 - `jobs.purge_finished`: removes finished job rows after 14 days.
 - `core.purge_expired_cache` (hourly): deletes expired rate-limit counters.
+- `core.purge_old_login_attempts` (hourly): deletes django-axes records of
+  admin sign-ins older than `AXES_LOG_RETENTION_DAYS` (30), see "Security
+  headers and lockout".
 
 ## Lifecycle
 
@@ -761,16 +799,21 @@ expired as soon as `expires_at` passes (`effective_status`); the worker's
 hourly periodic task (or `manage.py expire_reports`) also flips the stored
 status. Expired reports stay viewable and are labelled; owners can extend
 (another 60 days from now). Hidden (moderated) reports and reports being checked after flags
-(`review`) return 404 publicly but stay manageable by the owner. A report
-being checked does not expire while it waits; when a moderator keeps it,
-its date decides again.
+(`review`) return 404 publicly but stay manageable by the owner. Their
+status stays hidden or being checked when their date passes (an expired
+report is public), but the date counts for retention as for any other
+report; when a moderator keeps a report, it goes back to active (shown as
+expired if its date has passed) or resolved.
 
 ## Swapping outside services
 
 - **File storage**: set `STORAGE_BACKEND=s3` and the `S3_*` variables. Works
   with Cloudflare R2 (use an EU-jurisdiction bucket and a custom public
-  domain), MinIO, Scaleway, Hetzner or AWS. Code only uses Django's
-  `default_storage` and `adapters.storage.save_bytes/delete_quietly`. To add a
+  domain), MinIO, Scaleway, Hetzner or AWS. Message photos need a second
+  bucket without public access (`S3_PRIVATE_BUCKET`); on the filesystem
+  they go to `PRIVATE_MEDIA_ROOT`. Code only uses Django's
+  `default_storage`, `adapters.storage.private_storage` and the adapter's
+  `save_bytes/delete_quietly` and `save_private_bytes/delete_private_quietly`. To add a
   different vendor, add a branch in `adapters/storage.build_storages()`.
 - **Email**: any SMTP provider via `EMAIL_BACKEND`/`EMAIL_HOST`/…, or any
   Django email backend package. Sending goes through
@@ -823,9 +866,13 @@ why these in `docs/DECISIONS.md`.
   with status 429 and `Retry-After`. The address is `core.net.client_ip`,
   the one the rate limiter uses (`NUM_PROXIES`). Staff can see and delete
   attempts in the admin under "Axes"; `manage.py axes_reset` clears them
-  all. axes also records every admin sign-in (address, browser, time) in
-  its access log, which nothing deletes on its own
-  (`manage.py axes_reset_logs --age <days>` does, by hand).
+  all. axes stores only what the lockout needs: one row per user name,
+  address and browser name that gave a wrong password, with the time of
+  the latest (`AXES_DISABLE_ACCESS_LOG`, so successful sign-ins are not
+  logged; its failure log stays off). The worker deletes rows older than
+  `AXES_LOG_RETENTION_DAYS` (30) every hour (`core.purge_old_login_attempts`,
+  through axes' own `reset_logs` and `reset_failure_logs` and a delete of
+  `AccessAttempt` by age). The privacy page says so.
 - **Required in production**: with `DJANGO_DEBUG=0` the settings refuse to
   load unless `DJANGO_BEHIND_TLS_PROXY`, `DJANGO_SSL_REDIRECT`,
   `DJANGO_HSTS_SECONDS` and `NUM_PROXIES` are set, so a forgotten variable
@@ -865,7 +912,8 @@ pure logic" below). Pieces:
   The mail catcher can turn away the next email to an address with a
   temporary error (`POST /refuse`), to check that the worker's retry sends it.
   Photos are served by the app (`SERVE_MEDIA=1`) from a temporary
-  `MEDIA_ROOT`; cookies are not marked Secure because it is plain http.
+  `MEDIA_ROOT`, and message photos go to a temporary `PRIVATE_MEDIA_ROOT`
+  of the run's own; cookies are not marked Secure because it is plain http.
   The worker embeds photos with the real models; `run.py` checks for them
   first (`download_models --check`) and, if they are missing, runs with
   matching off and makes every `@matching` scenario fail with a message
@@ -878,7 +926,7 @@ pure logic" below). Pieces:
   each scenario `manage.py reset_data` (refuses unless `ALLOW_DATA_RESET=1`;
   waits for a running job, locks the queue, deletes reports, conversations,
   jobs, sessions, rate-limit counters, admin login lockouts and stored
-  photos, keeps admin users)
+  photos, public and private, keeps admin users)
   and an empty mailbox; each person gets their own browser context (phone
   viewport, Europe/Zagreb, hr-HR); requests to other hosts (map tiles) are
   answered with a blank image or refused, and recorded per person, so
@@ -890,7 +938,8 @@ pure logic" below). Pieces:
   matching (`cc0/`), the private-details leak check (`leaks.py`), plain HTTP, management commands). Time
   is never faked: expiry uses the short-expiry instance, grouped emails the
   short interval, and retention runs `run_worker --once` with
-  `MESSAGE_RETENTION_DAYS=0` or `CONTACT_RETENTION_DAYS=0` in its
+  `MESSAGE_RETENTION_DAYS=0`, `CONTACT_RETENTION_DAYS=0`, `FLAG_RETENTION_DAYS=0` or
+  `AXES_LOG_RETENTION_DAYS=0` in its
   environment. Absence of an email is checked after a later email from the
   same single worker has arrived (jobs run in order; photo embedding, which
   waits for every other due job, keeps its own order).
@@ -906,7 +955,9 @@ boundary file), `sharing.py`, `search_plan.py`,
 `nudges.py`, the scoring functions of `matching.py`, `PublicReport`'s map
 data and money tiles, `Report.effective_status`, `public_text.py`;
 `contacts/phones.py` and the phone rule of `disclosure.py`;
-`messaging/safety.py` and `normalise_email`; `core/links.py`, `env.py`,
+`messaging/safety.py` and `normalise_email`; `adapters/storage.py` (the
+private folder and bucket refused where they would be public);
+`core/links.py`, `env.py`,
 `net.py`; the alert species filter, radius label and unsubscribe token; the
 job queue's retry backoff; the flag hide rule, the status a kept report
 returns to, and the network key (`flags/decision.py`, `network.py`). The only stand-in is the clock.
