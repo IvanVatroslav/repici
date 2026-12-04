@@ -90,7 +90,7 @@
   <section class="video" aria-labelledby="video-title">
     <h2 id="video-title">{% translate "Video" %}</h2>
     <div class="video-frame{% if video.portrait %} video-portrait{% endif %}">
-      <a class="button button-primary" href="{{ video.url }}" rel="noopener noreferrer nofollow" target="_blank"{% if video.embed_url %} data-video-embed="{{ video.embed_url }}"{% endif %}>{{ video.watch_label }}</a>
+      <a class="button button-primary" href="{{ video.url }}" rel="noopener noreferrer nofollow" target="_blank"{% if video.embed_url %} data-video-embed="{{ video.embed_url }}" data-video-title="{{ video.frame_title }}"{% if video.sandbox %} data-video-sandbox="{{ video.sandbox }}"{% endif %}{% endif %}>{{ video.watch_label }}</a>
     </div>
     <p class="help">{{ video.note }}</p>
   </section>
