@@ -109,8 +109,9 @@ class PublicReport:
     # The animal's sex as stored ("male", "female", "unknown"): only to make
     # the words agree with it (reports/wording.py); sex_label is what is shown.
     sex: str = "unknown"
-    # The poster's phone number, ONLY when they ticked "show my number" and
-    # the report is active; None otherwise and by default. Filled in only for
+    # The poster's phone number, ONLY when they ticked "show my number", the
+    # report is active and they confirmed their email; None otherwise and by
+    # default. Filled in only for
     # the report page and the poster (contacts/disclosure.py), so cards, the
     # map data, the share image and emails never have it.
     public_phone: PublicPhone | None = None
