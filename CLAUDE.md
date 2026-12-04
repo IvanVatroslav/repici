@@ -199,6 +199,28 @@ items are in `docs/NEEDS_OWNER.md`. After these, `make lint`, `make check` and `
 (209 scenarios, 4 tour scenarios skipped) passed on native Windows;
 `make bdd-tour` was not run.
 
+Added on 4 December 2026 (same branch), not yet reviewed by the owner:
+security headers and an admin login lockout from maintained libraries
+(`docs/ARCHITECTURE.md`, "Security headers and lockout"). django-csp sends a
+strict Content-Security-Policy on every page, the admin included (no inline
+script or style, no eval); django-permissions-policy denies every browser
+feature the site does not use; django-axes locks the admin sign-in after 5
+wrong passwords for 15 minutes. With `DJANGO_DEBUG=0` the settings refuse
+to load without `DJANGO_BEHIND_TLS_PROXY`, `DJANGO_SSL_REDIRECT`,
+`DJANGO_HSTS_SECONDS` and `NUM_PROXIES`. New `make audit` (pip-audit) and
+`make deploy-check` (`check --deploy`). Facebook's player is sandboxed
+now. Never add an inline script, handler or style to a template: every
+scenario fails when a page breaks the policy (`bdd/features/environment.py`).
+That day, on native Windows: `make lint`, `make check`, `make bdd` (234
+passed, 4 skipped), `make bdd-tour` (4), `make audit` (no known
+vulnerabilities) and `make deploy-check` (clean, with the HSTS preload
+warning silenced) passed. Seen by hand in headless Chrome: a YouTube and a
+Facebook video playing in the sandboxed frame under the headers. Never
+seen: TikTok's player playing (TikTok answered "rate limited"), the headers
+behind a real proxy or HTTPS, the S3 photo host in the policy, any browser
+but Chrome, the Dockerfile's changed build step. The CI workflow's "Django
+checks" step does not set the four variables and will fail until it does.
+
 What comes next is in `docs/NEXT.md`.
 
 ## Design
