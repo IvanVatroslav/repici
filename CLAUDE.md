@@ -229,6 +229,20 @@ seen: TikTok's player playing (TikTok answered "rate limited"), the headers
 behind a real proxy or HTTPS, the S3 photo host in the policy, any browser
 but Chrome, the Dockerfile's changed build step. The CI workflow's "Django
 checks" step does not set the four variables and will fail until it does.
+Added on 4 December 2026 (after a user review), not yet reviewed by the
+owner: visitors can flag a report ("Sumnjiv oglas? Javi nam", `flags/`).
+Open flags from `FLAGS_TO_HIDE` (3) different networks give the report the
+new status `review` ("Na provjeri"): off every public page until a
+moderator hides it or keeps it in the admin list "Dojave o sumnjivim
+oglasima"; a kept report is never hidden by flags again. A flag stores a
+keyed hash of the visitor's network, never an address. Moderators hear of
+flags only from that list. Limits per connection were raised (reports 20 an
+hour, new conversations 60 a day, `docs/DECISIONS.md`); they and the flag
+count need `NUM_PROXIES` to be right. `make test` (193), `make lint`,
+`make check`, `make bdd` (231 passed, 4 tour scenarios skipped) and
+`make bdd-tour` passed on native Windows that day. Seen only in the BDD
+suite and one phone-size screenshot of the form; the admin list has not
+been looked at on a screen. Owner items are in `docs/NEEDS_OWNER.md`.
 
 What comes next is in `docs/NEXT.md`.
 

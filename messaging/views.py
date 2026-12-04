@@ -20,7 +20,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from core.net import client_ip
 from reports import ownership
 from reports import services as report_services
-from reports.models import Report, ReportType, Status
+from reports.models import Report, ReportType
 from reports.public import PublicReport, public_queryset, to_public
 
 from . import access, services
@@ -133,7 +133,7 @@ def build_thread_view(conversation: Conversation, viewer: Participant) -> Thread
     other_label = _other_label(viewer, other)
     report = conversation.report
     public = None
-    if report is not None and report.status != Status.HIDDEN:
+    if report is not None and report.is_public:
         public = to_public(public_queryset().get(pk=report.pk))
     is_poster = viewer.role == Role.POSTER
     secret_mark = ""

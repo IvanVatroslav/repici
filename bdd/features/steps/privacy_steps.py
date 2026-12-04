@@ -77,6 +77,8 @@ def _public_url(context, name: str) -> str:
         "the privacy page": f"{base}/privatnost/",
         "the alerts page": f"{base}{alerts.PATH}",
         "the page after asking for alerts": f"{base}{alerts.PATH}provjeri-email/",
+        "the flag page": f"{report(context).url}sumnjiv/",
+        "the page after flagging": f"{base}/sumnjiv-oglas/hvala/",
     }[name]
 
 

@@ -206,6 +206,12 @@ practice that is a superuser role on a development server, for example
 superusers). Never point it at a server with data you care about: the
 database named `pet_bdd` is dropped on every run.
 
+Two checkouts on one machine can run the suite at the same time: give each
+its own `BDD_DB_NAME`. The ports of the app, the second app, the SMTP
+catcher and its API are free ones picked at start; `BDD_WEB_PORT`,
+`BDD_SHORT_EXPIRY_PORT`, `BDD_SMTP_PORT` and `BDD_MAIL_PORT` fix them
+(the names and defaults are in one place at the top of `bdd/run.py`).
+
 Browser: by default the installed Google Chrome (`BDD_BROWSER_CHANNEL=chrome`).
 Elsewhere use Playwright's Chromium: `.venv/bin/playwright install chromium`
 and `BDD_BROWSER_CHANNEL=chromium`. `BDD_HEADED=1` shows the browser,
@@ -287,6 +293,7 @@ translate the new entries, `make compilemessages`, and commit both `.po` and
 | `/razgovor/<id>/[<token>/]` | Conversation page (emailed link, browser cookie, or owner cookie) |
 | `/izgubljena-poveznica/` | Get new owner links by email; delete-my-data path |
 | `/obavijesti/` | Radius alerts sign-up (confirm and stop links under `/obavijesti/potvrdi/…` and `/obavijesti/odjava/…`) |
+| `/oglas/<id>/sumnjiv/` | "Sumnjiv oglas? Javi nam": flag a report for the moderators (thank-you page at `/sumnjiv-oglas/hvala/`) |
 | `/privatnost/` | Privacy summary (draft) |
 | `/admin/` | Moderation |
 
@@ -295,9 +302,12 @@ translate the new entries, `make compilemessages`, and commit both `.po` and
 `python manage.py run_worker` processes queued jobs (owner and conversation
 emails, photo embedding and look-alike matching) and runs periodic tasks (hourly expiry, one-minute sweeps for
 coalesced message notifications and grouped alerts, daily retention of
-conversations, poster contact details and unconfirmed alert subscriptions,
+conversations, poster contact details, flags and unconfirmed alert subscriptions,
 daily purge of finished jobs). Radius alerts are set with
 `ALERT_MIN_INTERVAL_SECONDS`, `ALERT_SIGNUP_IP_LIMIT`,
-`ALERT_SIGNUP_EMAIL_LIMIT` and `ALERT_UNCONFIRMED_DAYS` (see `.env.example`). Run one or more
+`ALERT_SIGNUP_EMAIL_LIMIT` and `ALERT_UNCONFIRMED_DAYS`; flags on reports with
+`FLAGS_TO_HIDE`, `FLAG_IP_LIMIT` and `FLAG_RETENTION_DAYS` (see `.env.example`).
+Limits per connection and the flags' network count read the client address
+through `NUM_PROXIES`: set it to the number of reverse proxies in front of the app. Run one or more
 anywhere that can reach the database. `--once` drains due jobs and exits
 (usable from cron).

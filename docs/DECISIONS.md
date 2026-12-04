@@ -204,6 +204,69 @@ that a neighbour at a lamp post can act at once, and a number to call is the
 quickest way. It is shown nowhere else (no cards, lists, map data, share
 image, previews or emails) and disappears when the report ends.
 
+## Flagging a report (built 4 December 2026)
+
+A reviewer posted a fake "found" report (someone else's photo, a stranger's
+phone, scam text). It went to the top of the home page and no visitor could
+tell a moderator. The owner approved a flag link and automatic hiding.
+
+- **"Sumnjiv oglas? Javi nam", not "Prijavi oglas".** "Prijava" already
+  means posting a report and signing up for alerts on this site.
+- **No account, no email.** A reason (three choices), an optional note of
+  at most 500 characters, the honeypot. Asking who is flagging would stop
+  most people.
+- **Who flagged is a keyed hash of their network** (`flags/network.py`):
+  HMAC-SHA256 with the site's secret over the IPv4 address, or the /64 of
+  an IPv6 address (one phone can use any address in its /64). No raw
+  address is stored anywhere in the project, and a plain hash of an IPv4
+  address can be undone by trying all of them. The hash is emptied when a
+  moderator decides the flag.
+- **Three networks hide a report** (`FLAGS_TO_HIDE`, `flags/decision.py`).
+  A scam must leave the home page at night too, when no moderator is
+  looking. The report gets the status "being checked" (`review`): off every
+  public page like a hidden one, but its poster is told plainly that it is
+  being checked and not deleted. A separate status, and not "hidden" with a
+  reason, because every rule that asks "is it active" (alerts, reminders,
+  look-alikes, the phone number) then leaves it out without a change, and
+  a moderator's decision stays a different thing from visitors' suspicion.
+- **The flag is itself a weapon**: three people can take down an honest
+  report. What limits that: the same network counts once; one network can
+  flag one report once a day and `FLAG_IP_LIMIT` reports a day; the report
+  is not deleted and its poster sees why; a moderator restores it with one
+  action ("Odbaci dojave i zadrži oglase"), which marks its flags as
+  dismissed; **a report a moderator has kept is never hidden by flags
+  again**, later flags only appear in the moderators' list. A group that
+  wants a report gone gets one try and a moderator's attention.
+- **Known weakness**: three networks are cheap for someone determined
+  (home, phone, work), and people behind one mobile address count as one.
+  The number is a setting; a moderator who looks at the list regularly is
+  the real protection in both directions.
+- **Moderators hear about flags from the admin list only**, the same way
+  as about reported conversations. No email is sent.
+- **Retention** follows the other records: flags go `FLAG_RETENTION_DAYS`
+  (90) after the report is resolved or expires, and with the report when
+  it is deleted.
+
+## Limits per connection (raised 4 December 2026)
+
+Croatian mobile operators put many customers behind one address, and a
+shelter office or a school shares one, so the old ceilings (5 reports an
+hour, 10 new conversations a day) would have blocked honest people. The
+owner approved raising them and leaning on the limits per email address
+and per report, which stay as they were.
+
+| Setting | Was | Now | Why this number |
+|---|---|---|---|
+| `POST_RATE_LIMIT` (reports per hour) | 5 | 20 | A shelter may enter a litter or a day's intake at once; a flood is still stopped, and every report needs photos. |
+| `CONTACT_START_IP_LIMIT` (new conversations per day) | 10 | 60 | Many phones share an address; each sender address is still held to 5 a day. |
+| `LINK_REQUEST_RATE_LIMIT` (lost-link requests per hour) | 5 | 20 | Each address is still held to 3 an hour, which is what protects an inbox. |
+| `ALERT_SIGNUP_IP_LIMIT` (alert sign-ups per day) | 10 | 30 | Each address is still held to 3 a day and must confirm by email. |
+| `FLAG_IP_LIMIT` (flags per day, new) | | 20 | Enough for someone who reads the whole list; one report can be flagged once a day per network anyway. |
+
+All of them depend on `NUM_PROXIES` being right. Behind a reverse proxy
+with `NUM_PROXIES=0` every visitor has the proxy's address: the limits then
+apply to everybody together, and flags never come from three networks.
+
 ## Words that agree with the animal
 
 Croatian adjectives take the gender of the noun, so "Nestao" under a female

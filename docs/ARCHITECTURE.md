@@ -14,6 +14,7 @@ maps). No accounts. Croatian UI through Django's translation system.
 | `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), the 1080x1350 share image (`share_card.py`, Figtree TTF in `fonts/`), geo helpers (`geo.py`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), look-alike matching (`matching.py`), video and fundraiser links (`links.py`), donation IBANs (`donations.py`), background tasks (`tasks.py`), admin. |
 | `contacts/` | `PosterContact`: email, phone, consents, owner token hash. The privacy boundary. `retention.py` deletes old contact records. |
 | `alerts/` | Radius alerts: `AlertSubscription` and `PendingAlert`, sign-up, confirm and stop pages (`views.py`), matching and grouping (`services.py`), jobs (`tasks.py`), the signed stop link (`links.py`), admin. |
+| `flags/` | "Sumnjiv oglas? Javi nam": `ReportFlag`, the form and thank-you page (`views.py`), the keyed hash of a visitor's network (`network.py`), the hide rule (`decision.py`), storing, hiding, keeping and retention (`services.py`, `tasks.py`), the moderators' list (`admin.py`). |
 | `messaging/` | Contact through the site: conversations, participants, messages, the email blocklist. Rules and writes (`services.py`), scam rules (`safety.py`), page access (`access.py`), views, notification and retention jobs (`tasks.py`), admin. |
 | `templates/`, `reports/templates/` | Base layout, emails, report pages. |
 | `static/` | `css/site.css`, small JS files, vendored Leaflet. |
@@ -23,7 +24,7 @@ maps). No accounts. Croatian UI through Django's translation system.
 
 - **Report**: `public_id` (random 10 chars, used in URLs), `report_type`
   (lost / found / spotted), `species` (cat / dog / other), `status` (active /
-  resolved / expired / hidden), `name`, `description`, `sex`, `colours`
+  resolved / expired / hidden / review, see "Flagging a report"), `name`, `description`, `sex`, `colours`
   (array), `coat_pattern`, `size`, `age_band`, `has_collar` (nullable),
   `video_url`, `fundraiser_url`, `donation_iban` and `donation_holder`
   (public, optional, see "Video and fundraiser links"),
@@ -52,6 +53,10 @@ maps). No accounts. Croatian UI through Django's translation system.
   `scorer_version`, `status` (pending / notified / dismissed / confirmed),
   timestamps. `MatchCandidate.record()` never reopens a dismissal, `save()`
   refuses it, and a database trigger (`reports/0002`) blocks it for raw SQL.
+- **ReportFlag** (`flags`): FK to report (cascade), `reason` (scam /
+  offensive / not_animal), `note` (at most 500 characters), `network_key`
+  (HMAC-SHA256 of the visitor's network, emptied once decided), `status`
+  (open / dismissed / upheld), `created_at`, `decided_at`.
 - **Job** (`jobs`): task name, JSON payload, status, attempts, `run_after`,
   lock time, last error. Due jobs run in the order they became due, except
   that tasks registered with `@task(..., slow=True)` (photo embedding and
@@ -384,8 +389,49 @@ only; no web push yet.
   share image or any email. Hidden reports answer 404 as before. Staff can
   edit or empty the fields on the admin page of a report, or clear them
   for many reports with the "remove video, fundraiser link and IBAN"
-  action. Visitors cannot flag a report (only conversations can be
-  reported).
+  action. Visitors can flag the report ("Flagging a report" below).
+
+## Flagging a report
+
+`flags/`; why these rules in `docs/DECISIONS.md`.
+
+- **The link**: every public report page ends with a small "Sumnjiv oglas?
+  Javi nam" link (not shown to the poster's own browser) to
+  `/oglas/<id>/sumnjiv/`: three reasons as radio chips, an optional note
+  (plain text, 500 characters, read only by moderators), the honeypot. No
+  account, no email. Works without JavaScript. The answer is always
+  `/sumnjiv-oglas/hvala/`, a page that names no report.
+- **Who flagged**: `flags/network.py` turns the client address
+  (`core/net.py`, so `NUM_PROXIES` must be right) into a network (an IPv4
+  address, or the /64 of an IPv6 one) and stores only its HMAC-SHA256 with
+  the site's secret. No raw address is stored.
+- **Limits** (`core/ratelimit.py`): one flag per report per network per
+  day; a second one does nothing and gets the same thank-you page.
+  `FLAG_IP_LIMIT` flags per network per day over all reports; over it a
+  "too many" page (429) that names no report. An open flag from the same
+  network on the same report is never stored twice.
+- **Hiding** (`flags/decision.py`, `services.submit`): with the report row
+  locked, open flags from `FLAGS_TO_HIDE` (3) different networks set the
+  report's status to `review`. `Report.objects.publicly_visible()` leaves
+  out `hidden` and `review`, so the page, the list, the map data, the
+  poster, the share image and the contact form answer 404 or leave it out,
+  and everything that asks for an active report (alerts, reminders,
+  look-alikes, the public phone) skips it. The poster's manage page says
+  that the report is being checked and is not deleted; they can still edit
+  or delete it. `FLAGS_TO_HIDE=0` turns hiding off.
+- **Moderators** (admin, "Dojave o sumnjivim oglasima"): open flags newest
+  first, with the report, its status, the reason, the note and how many
+  open flags the report has; filters by state, reason and report status;
+  search by report id. "Sakrij oglase iz odabranih dojava" hides the
+  reports and marks their open flags accepted. "Odbaci dojave i zadrži
+  oglase" dismisses every flag of the reports and puts a hidden or checked
+  report back (resolved if its owner had resolved it, else active). A
+  report with a dismissed flag has been cleared: later flags are stored
+  and listed but never hide it again. The report's own admin page lists
+  its flags, and its hide and restore actions do the same to the flags.
+  Moderators learn of flags from this list only; no email is sent.
+- **Privacy**: the form shows the report's public title and nothing else
+  of it; `privacy.feature` checks the form and the thank-you page.
 
 ## Look-alike matching
 
@@ -459,6 +505,9 @@ Daily periodic jobs in the worker:
   clears the report's microchip number and secret mark. The report stays as
   an anonymous archive entry; without a contact record it can no longer be
   extended.
+- `flags.purge_old_flags`: deletes flags `FLAG_RETENTION_DAYS` (90) after
+  their report was resolved or its date passed. Deleting a report deletes
+  its flags at once.
 - `alerts.purge_unconfirmed`: deletes alert subscriptions nobody confirmed
   within `ALERT_UNCONFIRMED_DAYS` (3).
 - `jobs.purge_finished`: removes finished job rows after 14 days.
@@ -470,8 +519,10 @@ Reports expire `REPORT_EXPIRY_DAYS` (60) after posting. Pages treat a report as
 expired as soon as `expires_at` passes (`effective_status`); the worker's
 hourly periodic task (or `manage.py expire_reports`) also flips the stored
 status. Expired reports stay viewable and are labelled; owners can extend
-(another 60 days from now). Hidden (moderated) reports return 404 publicly but
-stay manageable by the owner.
+(another 60 days from now). Hidden (moderated) reports and reports being checked after flags
+(`review`) return 404 publicly but stay manageable by the owner. A report
+being checked does not expire while it waits; when a moderator keeps it,
+its date decides again.
 
 ## Swapping outside services
 
@@ -554,7 +605,9 @@ pure logic" below). Pieces:
 
 - `bdd/run.py` (`make bdd`): drops and creates the `pet_bdd` database with
   PostGIS and pgvector, migrates, `collectstatic`, creates a moderator, then
-  starts as separate processes on free ports: `bdd/mailcatcher.py` (aiosmtpd
+  starts as separate processes on free ports (or the ones the `BDD_*_PORT`
+  variables name; `BDD_DB_NAME` changes the database, so two checkouts can
+  run at once): `bdd/mailcatcher.py` (aiosmtpd
   SMTP server plus a small JSON API), gunicorn with `DJANGO_DEBUG=0` and the
   real SMTP email backend pointed at the catcher, `run_worker` in queue mode,
   and a second gunicorn on the same database with `REPORT_EXPIRY_DAYS=0.0003`
@@ -563,6 +616,10 @@ pure logic" below). Pieces:
   and a 15-second alert interval are set through the normal environment
   settings; the admin sign-in locks after 3 wrong passwords for 8 seconds.
   The cache's default lifetime is 2 seconds
+  settings. `NUM_PROXIES=1`, so a scenario can put a person on a connection
+  of their own by sending `X-Forwarded-For` (`flags.feature`); everybody
+  else shares 127.0.0.1. On Windows waitress is started with
+  `--no-clear-untrusted-proxy-headers`, or it would drop that header. The cache's default lifetime is 2 seconds
   (`CACHE_DEFAULT_TIMEOUT`), so a limit that relied on it would visibly fail.
   The mail catcher can turn away the next email to an address with a
   temporary error (`POST /refuse`), to check that the worker's retry sends it.
@@ -608,7 +665,8 @@ the settings and models import GeoDjango). Covered: `reports/links.py`,
 data and money tiles, `Report.effective_status`; `contacts/phones.py`;
 `messaging/safety.py` and `normalise_email`; `core/links.py`, `env.py`,
 `net.py`; the alert species filter, radius label and unsubscribe token; the
-job queue's retry backoff. The only stand-in is the clock.
+job queue's retry backoff; the flag hide rule, the status a kept report
+returns to, and the network key (`flags/decision.py`, `network.py`). The only stand-in is the clock.
 
 Left to the BDD suite on purpose: everything with a query or a request
 (views, forms, services, jobs, the privacy boundary as a whole), the rate

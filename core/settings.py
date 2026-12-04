@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     "contacts",
     "messaging",
     "alerts",
+    "flags",
 ]
 
 MIDDLEWARE = [
@@ -366,10 +367,11 @@ PUBLIC_GRID_METERS = env_int("PUBLIC_GRID_METERS", 150)
 SERVICE_AREA_BBOX = tuple(
     float(v) for v in env_list("SERVICE_AREA_BBOX", ["42.3", "13.4", "46.6", "19.5"])
 )
-# Posting rate limit per client IP: N reports per window (seconds).
-POST_RATE_LIMIT = env_int("POST_RATE_LIMIT", 5)
+# Per client IP, set high on purpose: mobile operators and offices put many
+# people behind one address. Why: docs/DECISIONS.md, "Limits per connection".
+POST_RATE_LIMIT = env_int("POST_RATE_LIMIT", 20)
 POST_RATE_WINDOW = env_int("POST_RATE_WINDOW", 3600)
-LINK_REQUEST_RATE_LIMIT = env_int("LINK_REQUEST_RATE_LIMIT", 5)
+LINK_REQUEST_RATE_LIMIT = env_int("LINK_REQUEST_RATE_LIMIT", 20)
 LINK_REQUEST_RATE_WINDOW = env_int("LINK_REQUEST_RATE_WINDOW", 3600)
 OWNER_COOKIE_NAME = "owned_reports"
 OWNER_COOKIE_MAX_AGE = env_int("OWNER_COOKIE_MAX_AGE_DAYS", 365) * 24 * 3600
@@ -380,7 +382,7 @@ MESSAGE_MAX_LENGTH = 2000
 # At most one new-message email per conversation and recipient in this window.
 MESSAGE_NOTIFY_INTERVAL_SECONDS = env_int("MESSAGE_NOTIFY_INTERVAL_SECONDS", 600)
 # Starting conversations from the report page, per day (fixed 24 h window).
-CONTACT_START_IP_LIMIT = env_int("CONTACT_START_IP_LIMIT", 10)
+CONTACT_START_IP_LIMIT = env_int("CONTACT_START_IP_LIMIT", 60)
 CONTACT_START_EMAIL_LIMIT = env_int("CONTACT_START_EMAIL_LIMIT", 5)
 CONTACT_START_WINDOW = 24 * 3600
 # Messages per conversation (both sides together) per hour.
@@ -397,6 +399,15 @@ MESSAGE_RETENTION_DAYS = env_int("MESSAGE_RETENTION_DAYS", 90)
 # after the report is resolved or expired. The report stays as an archive entry.
 CONTACT_RETENTION_DAYS = env_int("CONTACT_RETENTION_DAYS", 90)
 
+# "Sumnjiv oglas? Javi nam" (flags/): open flags from this many networks take
+# a report off public pages until a moderator decides. 0 turns that off.
+FLAGS_TO_HIDE = env_int("FLAGS_TO_HIDE", 3)
+# Per network and day, over all reports (one report: once a day, always).
+FLAG_IP_LIMIT = env_int("FLAG_IP_LIMIT", 20)
+FLAG_WINDOW = 24 * 3600
+FLAG_NOTE_MAX_LENGTH = 500
+FLAG_RETENTION_DAYS = env_int("FLAG_RETENTION_DAYS", 90)
+
 # Reminder emails to the poster of a lost report (reports.tasks.send_nudge),
 # in seconds after posting: days 1, 3, 7 and 30. The BDD suite uses seconds.
 NUDGE_DELAYS_SECONDS = [
@@ -409,7 +420,7 @@ NUDGE_LINK_MAX_AGE_DAYS = env_int("NUDGE_LINK_MAX_AGE_DAYS", 60)
 # this interval; reports that arrive meanwhile go out together in the next.
 ALERT_MIN_INTERVAL_SECONDS = env_int("ALERT_MIN_INTERVAL_SECONDS", 3600)
 # Sign-ups per client IP and per (normalised) address, per day.
-ALERT_SIGNUP_IP_LIMIT = env_int("ALERT_SIGNUP_IP_LIMIT", 10)
+ALERT_SIGNUP_IP_LIMIT = env_int("ALERT_SIGNUP_IP_LIMIT", 30)
 ALERT_SIGNUP_EMAIL_LIMIT = env_int("ALERT_SIGNUP_EMAIL_LIMIT", 3)
 ALERT_SIGNUP_WINDOW = 24 * 3600
 # Subscriptions nobody confirmed are deleted after this many days.

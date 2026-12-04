@@ -119,6 +119,7 @@
   <p class="help">{% translate "Posted" %} {{ report.created_at|date:"j. n. Y." }}{% if report.status == "active" %} · {% translate "Active until" %} {{ report.expires_at|date:"j. n. Y." }}{% endif %}</p>
 
   {% if report.status == "active" and not just_posted %}{% include "reports/_share.html" with public_id=report.public_id %}{% endif %}
+  {% if not is_owner %}<p class="flag-link"><a href="{% url 'flags:flag' report.public_id %}">{% translate "Suspicious report? Tell us" %}</a></p>{% endif %}
   </div>
 </article>
 {% endblock %}

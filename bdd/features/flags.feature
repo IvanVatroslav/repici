@@ -1,0 +1,114 @@
+Feature: Telling the moderators about a suspicious report
+  Every report page has a quiet link "Sumnjiv oglas? Javi nam". A visitor
+  picks a reason and may add a few words; nobody asks who they are. When
+  visitors on three different connections flag one report, it goes off the
+  public pages until a moderator has decided. A moderator can hide it for
+  good, or keep it; a report a moderator kept is not taken down by flags
+  again. The test instance allows 3 flags per connection and day
+  (bdd/run.py). People in these scenarios share one connection unless a step
+  says they are on connections of their own.
+
+  Background:
+    Given Ana has posted a lost cat report named "Mrkva"
+
+  Scenario: A visitor flags a report and the moderator sees why
+    When Marko flags the report as "Prijevara ili traženje novca" and adds "Traži 50 eura za povrat."
+    Then Marko is thanked for the flag
+    And a visitor sees the report is still active
+    When the moderator signs in to the administration
+    And he opens the flags waiting for a decision
+    Then he sees 1 flag in the list
+    And the flag gives the reason "Prijevara ili traženje novca" and the text "Traži 50 eura za povrat."
+    When he opens the report "Mrkva" in the administration
+    Then he sees "Traži 50 eura za povrat."
+
+  Scenario: A flag needs a reason
+    When Marko sends the flag form without choosing a reason
+    Then Marko is told "Odaberi što nije u redu s oglasom."
+    When the moderator signs in to the administration
+    And he opens the flags waiting for a decision
+    Then he sees 0 flags in the list
+
+  Scenario: The poster is not offered to flag their own report
+    When Ana opens the report page
+    Then Ana does not see "Sumnjiv oglas? Javi nam"
+
+  Scenario: A second flag from the same connection changes nothing and says nothing
+    When Marko flags the report as "Prijevara ili traženje novca"
+    And Marko flags the report as "Uvredljiv ili lažan sadržaj"
+    Then Marko is thanked for the flag
+    When Ivo flags the report as "Nije oglas o životinji"
+    Then Ivo is thanked for the flag
+    When the moderator signs in to the administration
+    And he opens the flags waiting for a decision
+    Then he sees 1 flag in the list
+    And the flag gives the reason "Prijevara ili traženje novca" and the text ""
+
+  Scenario: Two connections are not enough to take a report down
+    When Marko and Ivo each flag the report from a connection of their own
+    Then a visitor sees the report is still active
+    And the report is in the list that includes resolved and expired reports
+
+  Scenario: Flags from three connections take the report off the public pages until a moderator decides
+    # The image is drawn (and kept in the app's memory) before the flags.
+    When a visitor downloads the report's share image
+    Then it is a picture of 1080 by 1350 pixels
+    When Marko, Ivo and Petra each flag the report from a connection of their own
+    Then Petra is thanked for the flag
+    And the report's public page no longer exists
+    And the report's share image is no longer served
+    And the report is in no list, not even the one with resolved and expired reports
+    And the report is not in the map data
+    And Ana's manage page says "Na provjeri"
+    And Ana's manage page says "Provjeravamo ovaj oglas jer ga je više posjetitelja označilo kao sumnjiv."
+    And Ana's manage page says "Oglas nije obrisan: tvoj oglas, fotografije i poruke su sačuvani i ne moraš ništa učiniti."
+
+  Scenario: A report the moderator kept stays up when it is flagged again
+    Given Marko, Ivo and Petra each flag the report from a connection of their own
+    When the moderator signs in to the administration
+    And he opens the flags waiting for a decision
+    And he keeps the reports of all the listed flags
+    Then he is told "Dojave su odbačene. Vraćeno oglasa na stranicu: 1."
+    And a visitor sees the report is still active
+    And the report is in the list that includes resolved and expired reports
+    When Marko, Ivo and Petra each flag the report from a connection of their own
+    Then a visitor sees the report is still active
+    When the moderator opens the flags waiting for a decision
+    Then he sees 3 flags in the list
+
+  Scenario: The moderator hides a flagged report for good
+    Given Marko flags the report as "Prijevara ili traženje novca" and adds "Slika je ukradena s drugog oglasa."
+    When the moderator signs in to the administration
+    And he opens the flags waiting for a decision
+    And he hides the reports of all the listed flags
+    Then he is told "Sakriveno oglasa: 1."
+    And the report's public page no longer exists
+    And Ana's manage page says "Moderator je sakrio ovaj oglas. Drugima nije vidljiv. I dalje ga možeš obrisati."
+    When the moderator opens the flags waiting for a decision
+    Then he sees 0 flags in the list
+
+  @small_limits
+  Scenario: One connection can flag only a few reports a day, and the refusal names no report
+    Given Ana has posted a lost cat report named "Crnka"
+    And Ana has posted a lost cat report named "Pahulja"
+    And Ana has posted a lost cat report named "Tigar"
+    When Marko flags the report "Mrkva" as "Nije oglas o životinji"
+    And Marko flags the report "Crnka" as "Nije oglas o životinji"
+    And Marko flags the report "Pahulja" as "Nije oglas o životinji"
+    And Marko flags the report "Tigar" as "Nije oglas o životinji"
+    Then Marko is told "Previše dojava s ove veze"
+    And Marko does not see "Tigar"
+    When the moderator signs in to the administration
+    And he opens the flags waiting for a decision
+    Then he sees 3 flags in the list
+
+  Scenario: Flags are deleted once their report has ended
+    Given Ana has posted a lost cat report named "Crnka"
+    And Marko flags the report "Mrkva" as "Uvredljiv ili lažan sadržaj"
+    And Marko flags the report "Crnka" as "Uvredljiv ili lažan sadržaj"
+    When Ana marks "Mrkva" as resolved
+    And the daily clean-up runs with flags kept for 0 days after a report ends
+    And the moderator signs in to the administration
+    And he opens the flags in every state
+    Then he sees 1 flag in the list
+    And the flag is about the report "Crnka"

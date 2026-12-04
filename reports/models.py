@@ -67,6 +67,12 @@ class Status(models.TextChoices):
     RESOLVED = "resolved", _("Resolved")
     EXPIRED = "expired", _("Expired")
     HIDDEN = "hidden", _("Hidden")
+    # Flagged by visitors from several networks (flags/): off public pages
+    # until a moderator hides it for good or restores it.
+    REVIEW = "review", _("Being checked")
+
+
+NOT_PUBLIC_STATUSES = (Status.HIDDEN, Status.REVIEW)
 
 
 class Sex(models.TextChoices):
@@ -118,8 +124,9 @@ class AgeBand(models.TextChoices):
 
 class ReportQuerySet(models.QuerySet):
     def publicly_visible(self):
-        """Everything except moderator-hidden reports (expired/resolved stay visible)."""
-        return self.exclude(status=Status.HIDDEN)
+        """Everything except reports a moderator hid or is still checking
+        (expired/resolved stay visible)."""
+        return self.exclude(status__in=NOT_PUBLIC_STATUSES)
 
     def currently_active(self, now=None):
         now = now or timezone.now()
@@ -263,6 +270,10 @@ class Report(models.Model):
         if self.status == Status.ACTIVE and self.expires_at <= timezone.now():
             return Status.EXPIRED
         return self.status
+
+    @property
+    def is_public(self) -> bool:
+        return self.status not in NOT_PUBLIC_STATUSES
 
     @property
     def is_expired(self) -> bool:

@@ -11,6 +11,7 @@ from support.scenario import page, person, report, visitor
 RETENTION_SETTINGS = {
     "conversations": "MESSAGE_RETENTION_DAYS",
     "contact details": "CONTACT_RETENTION_DAYS",
+    "flags": "FLAG_RETENTION_DAYS",
 }
 
 
