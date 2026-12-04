@@ -16,7 +16,7 @@ from . import nudges
 from .forms import ReportCreateForm
 from .geo import make_point
 from .images import ProcessedPhoto
-from .models import Photo, Report, Status, photo_upload_path
+from .models import PHOTO_REQUIRED_TYPES, Photo, Report, Status, photo_upload_path
 
 logger = logging.getLogger(__name__)
 
@@ -108,12 +108,15 @@ def add_photos(report: Report, processed: list[ProcessedPhoto]) -> tuple[int, in
 
 
 def remove_photo(report: Report, photo_id: int) -> None:
-    """Delete one photo and its files. The last remaining photo cannot be removed."""
+    """Delete one photo and its files.
+
+    The last photo of a lost or found report cannot be removed; a sighting
+    may have none."""
     with transaction.atomic():
         ids = _locked_photo_ids(report)
         if photo_id not in ids:
             raise PhotoRuleError("not a photo of this report")
-        if len(ids) <= 1:
+        if len(ids) <= 1 and report.report_type in PHOTO_REQUIRED_TYPES:
             raise PhotoRuleError("last photo")
         photo = Photo.objects.get(pk=photo_id)
         names = [photo.image.name, photo.thumbnail.name]
@@ -154,7 +157,9 @@ def create_report(form: ReportCreateForm) -> Report:
             PosterContact.objects.create(
                 report=report,
                 email=data["email"].strip(),
-                phone=data.get("phone", "").strip(),
+                phone=data.get("phone", ""),
+                phone_public=bool(data.get("show_phone") and data.get("phone")),
+                phone_public_at=now if data.get("show_phone") and data.get("phone") else None,
                 consent_publish=True,
                 consent_publish_at=now,
                 consent_contact=bool(data.get("consent_contact")),
@@ -180,6 +185,16 @@ def create_report(form: ReportCreateForm) -> Report:
         logger.exception("Could not queue alerts for report %s", report.public_id)
     queue_matching(report, photo_ids)
     return report
+
+
+def save_phone(contact: PosterContact, phone: str, show: bool) -> None:
+    """The owner's phone and whether it is shown (the edit page)."""
+    show = bool(show and phone)
+    if contact.phone_public != show:
+        contact.phone_public_at = timezone.now() if show else None
+    contact.phone = phone
+    contact.phone_public = show
+    contact.save(update_fields=["phone", "phone_public", "phone_public_at", "updated_at"])
 
 
 def can_extend(report: Report) -> bool:
