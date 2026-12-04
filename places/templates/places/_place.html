@@ -1,0 +1,15 @@
+{% load i18n %}{# One vet or shelter. "p" is a places.public.PublicPlace; the call button is the card's one filled button. #}
+<li class="place place-{{ p.state }}">
+  <h2 class="place-name">{{ p.name }}</h2>
+  <p class="place-chips"><span class="chip">{{ p.kind_label }}</span>{% if p.is_round_the_clock %} <span class="chip chip-round">{% translate "Round the clock" %}</span>{% endif %}</p>
+  <p class="place-state">{{ p.state_line }}</p>
+  <p class="place-address">{{ p.address }}</p>
+  {% if p.hours_note %}<p class="place-note">{{ p.hours_note }}</p>{% endif %}
+  {% if p.note %}<p class="place-note">{{ p.note }}</p>{% endif %}
+  <p class="place-actions">
+    {% if p.phone %}<a class="button button-primary" href="{{ p.phone.href }}">{% blocktranslate with number=p.phone.display %}Call {{ number }}{% endblocktranslate %}</a>{% endif %}
+    {# A plain link: nothing loads from Google until it is followed. #}
+    <a class="button" href="{{ p.directions_url }}" rel="noopener">{% translate "Directions" %}</a>
+  </p>
+  <p class="place-checked">{% blocktranslate with date=p.last_checked|date:"j. n. Y." %}Checked by phone on {{ date }}{% endblocktranslate %}{% if p.website %} · <a href="{{ p.website }}" rel="noopener nofollow">{% translate "Website" %}</a>{% endif %}</p>
+</li>

@@ -23,7 +23,7 @@ No opening-hours text is parsed anywhere: staff enter weekday, opens, closes.
 
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
-from functools import lru_cache
+from functools import cache
 from zoneinfo import ZoneInfo
 
 import holidays
@@ -84,7 +84,7 @@ class OpenState:
         return self.state == OPEN
 
 
-@lru_cache(maxsize=None)
+@cache
 def _public_holidays(year: int) -> frozenset[date]:
     # Kept per year for the life of the process: the list of a year's
     # holidays does not change while the app runs.

@@ -3,7 +3,7 @@
   <h2 class="next-title" id="finder-title">{% translate "What now?" %}</h2>
   <ul class="checklist">
     <li>{% translate "Keep the animal somewhere safe and give it water. Do not let it go again." %}</li>
-    <li>{% translate "Ask any vet to read its microchip. A chip can lead to the owner." %}</li>
+    <li>{% translate "Ask any vet to read its microchip. A chip can lead to the owner." %}{% if PLACES_VISIBLE %} <a href="{% url 'places:emergency' %}">{% translate "Vets and shelters" %}</a>{% endif %}</li>
     <li>{% translate "Tell the Dumovec shelter (the city shelter for Zagreb) that the animal is with you: whoever finds an animal has to report it to the shelter within a few days." %}</li>
     <li>{% translate "Before you hand the animal over, ask the person for older photos of it or for its health booklet." %}</li>
   </ul>

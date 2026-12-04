@@ -8,6 +8,7 @@ urlpatterns = [
     path("", include("reports.urls")),
     path("", include("messaging.urls")),
     path("", include("alerts.urls")),
+    path("", include("places.urls")),
 ]
 
 if settings.SERVE_MEDIA:

@@ -4,7 +4,7 @@
   {% for group in plan.groups %}
   <h3>{{ group.title }}</h3>
   <ul class="checklist">
-    {% for step in group.steps %}<li>{{ step.text }}{% if step.link == "poster" and poster_url %} <a href="{{ poster_url }}">{% translate "Print a poster" %}</a>{% endif %}</li>
+    {% for step in group.steps %}<li>{{ step.text }}{% if step.link == "poster" and poster_url %} <a href="{{ poster_url }}">{% translate "Print a poster" %}</a>{% endif %}{% if step.link == "places" and PLACES_VISIBLE %} <a href="{% url 'places:emergency' %}">{% translate "Vets and shelters" %}</a>{% endif %}</li>
     {% endfor %}
   </ul>
   {% endfor %}

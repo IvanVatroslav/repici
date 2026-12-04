@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "contacts",
     "messaging",
     "alerts",
+    "places",
 ]
 
 MIDDLEWARE = [
@@ -277,6 +278,14 @@ MATCH_SHOWN = env_int("MATCH_SHOWN", 10)
 # links are not shown. Only fundraisers on these hosts are accepted.
 FUNDRAISING = env_bool("FUNDRAISING", False)
 FUNDRAISER_HOSTS = env_list("FUNDRAISER_HOSTS", ["4fund.com", "gofundme.com"])
+
+# Vets and shelters (places/): the emergency page and the page with the map.
+# Off until staff have phone-checked every place and a vet has read the
+# wording; when off the pages answer 404 and nothing links to them.
+PLACES_VISIBLE = env_bool("PLACES_VISIBLE", False)
+# A phone check counts for this many days; after that the place's hours are
+# shown as unknown, never as open (places/opening.py).
+PLACES_CHECK_VALID_DAYS = env_int("PLACES_CHECK_VALID_DAYS", 60)
 
 # Maps (see adapters/maps.py)
 MAP_TILE_URL = env_str("MAP_TILE_URL", "https://tile.openstreetmap.org/{z}/{x}/{y}.png")
