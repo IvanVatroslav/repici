@@ -172,6 +172,14 @@ def step_form_says(context, text):
     )
 
 
+@then('the field "{label:Q}" says "{text:Q}"')
+def step_field_says(context, label, text):
+    """The error sits on the field it is about, not only in the summary at the top."""
+    p = page(context, "she")
+    field = p.locator(".field", has=p.get_by_label(label, exact=True))
+    expect(field.locator(".errors")).to_contain_text(text)
+
+
 @then('the form explains "{text:Q}"')
 def step_form_explains(context, text):
     p = page(context, "she")
