@@ -3426,6 +3426,12 @@ msgstr ""
 "razgovoru i moderatori stranice. Nikad nije javna, nikad je ne šaljemo "
 "e-poštom i brišemo je zajedno s razgovorom."
 
+msgid "The pin: drag it to the exact place"
+msgstr "Oznaka: povuci je na točno mjesto"
+
+msgid "Move the pin if it is not exact."
+msgstr "Pomakni oznaku ako nije točno."
+
 #~ msgid ""
 #~ "Lost and found reports need this: being contacted is the point of the post. "
 #~ "Your email and phone number are never shown; people write to you through the"
