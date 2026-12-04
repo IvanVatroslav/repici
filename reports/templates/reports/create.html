@@ -16,6 +16,8 @@
       <label for="{{ form.photos.id_for_label }}">{% if form.photos_required %}{% blocktranslate %}Add 1 to {{ max_photos }} photos{% endblocktranslate %}<span class="req" aria-hidden="true">*</span>{% else %}{% blocktranslate %}Add up to {{ max_photos }} photos (optional){% endblocktranslate %}{% endif %}</label>
       <p class="help" id="photos_help">{% translate "Photos from your phone are fine. A clear photo of the whole animal helps most." %}{% if not form.photos_required %} {% translate "No photo? You can post the sighting without one." %}{% endif %}</p>
       <input type="file" name="photos" id="{{ form.photos.id_for_label }}" accept="{{ photo_accept }}" multiple{% if form.photos_required %} required{% endif %} aria-describedby="photos_help" data-max="{{ max_photos }}">
+      {# The native picker's own button speaks the browser's language and looks foreign; this label opens it (site.css hides the input only where it can). #}
+      <label class="button button-secondary photo-pick" for="{{ form.photos.id_for_label }}" aria-hidden="true">{% translate "Choose photos" %}</label>
       </div>
       <p class="help" id="photo-count" aria-live="polite" data-selected="{% translate 'Photos selected: {n}' %}" data-too-many="{% translate 'Too many photos. You can add at most {n}.' %}"></p>
       <div class="previews" id="photo-previews"></div>
