@@ -49,9 +49,10 @@ models: ## Download the matching model weights (about 460 MB) into .models/, che
 	$(PY) manage.py download_models
 
 # --- Unit tests of pure logic (see README): no database, no browser ----------
-# A throwaway secret is enough here, as in the Dockerfile's build step:
-# nothing these tests sign leaves the process.
-test: export DJANGO_SECRET_KEY ?= unit-tests-only
+# Development settings are enough here: nothing these tests sign leaves the
+# process, and without DJANGO_DEBUG the settings demand the production
+# security variables. Django's test runner turns DEBUG off again itself.
+test: export DJANGO_DEBUG ?= 1
 test: ## Unit tests of the pure logic, in seconds (no database, no browser)
 	$(PY) manage.py test $(TEST_ARGS)
 
