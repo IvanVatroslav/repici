@@ -9,6 +9,7 @@ kept; their sessions are not.
 import os
 import time
 
+from axes.utils import reset as reset_login_attempts
 from django.contrib.admin.models import LogEntry
 from django.contrib.sessions.models import Session
 from django.core.cache import cache
@@ -42,8 +43,9 @@ def _delete_tree(path: str) -> int:
 
 class Command(BaseCommand):
     help = (
-        "Delete all reports, conversations, alert subscriptions, jobs, rate-limit counters "
-        f"and photos. Refuses to run unless {GUARD}=1. For development and the BDD suite only."
+        "Delete all reports, conversations, alert subscriptions, jobs, rate-limit counters, "
+        f"admin login lockouts and photos. Refuses to run unless {GUARD}=1. "
+        "For development and the BDD suite only."
     )
 
     def handle(self, *args, **options):
@@ -72,5 +74,6 @@ class Command(BaseCommand):
                 raise CommandError("A background job is still running; try again.")
             time.sleep(0.1)
         cache.clear()  # rate-limit counters
+        reset_login_attempts()  # admin login lockouts
         files = _delete_tree("reports")
         self.stdout.write(f"Data reset ({files} stored file(s) deleted)")
