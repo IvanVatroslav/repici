@@ -46,6 +46,8 @@ def clean_iban(raw: str) -> str:
     iban = normalise(raw)
     if not iban:
         return ""
+    # Checked here first so a foreign or cut-off IBAN gets the message that
+    # says what a Croatian one looks like, not "check digits do not match".
     if len(iban) != IBAN_LENGTH or not iban.startswith("HR") or not _ascii_digits(iban[2:]):
         raise ValidationError(NOT_CROATIAN, code="iban_not_croatian")
     try:
