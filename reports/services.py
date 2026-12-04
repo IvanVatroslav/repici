@@ -9,6 +9,7 @@ from django.utils.translation import get_language
 
 from adapters import vision
 from adapters.storage import delete_quietly, save_bytes
+from alerts import nearby
 from contacts.models import PosterContact
 from jobs.queue import enqueue
 
@@ -165,6 +166,8 @@ def create_report(form: ReportCreateForm) -> Report:
                 consent_contact=bool(data.get("consent_contact")),
                 consent_contact_at=now if data.get("consent_contact") else None,
             )
+            if data.get("nearby_finds"):
+                nearby.turn_on(report)
     except Exception:
         for name in saved_files:
             delete_quietly(name)
