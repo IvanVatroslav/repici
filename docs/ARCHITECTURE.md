@@ -11,7 +11,7 @@ maps). No accounts. Croatian UI through Django's translation system.
 | `core/` | Project package: settings (all from env), URLs, WSGI/ASGI, `env.py` helpers, `net.py` (client IP behind proxies), `ratelimit.py` (cache-based; each counter's window opens at its first hit and every counter has an explicit lifetime), `links.py` (full addresses from `SITE_URL`, signed action links), `forms.py` (the honeypot check). |
 | `adapters/` | The only code that knows about outside services: `storage.py` (filesystem or any S3 API), `email.py` (Django email backend), `maps.py` (tile URL and attribution), `vision.py` (the matching models: download, checksums, detect-crop-embed on CPU with onnxruntime, the fake and off embedders). |
 | `jobs/` | Postgres-backed job queue: `Job` model, `queue.py` (`@task`, `@periodic`, `enqueue`), `run_worker` command. |
-| `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), the 1080x1350 share image (`share_card.py`, Lexend TTF in `fonts/`), geo helpers (`geo.py`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), look-alike matching (`matching.py`), video and fundraiser links (`links.py`), donation IBANs (`donations.py`), background tasks (`tasks.py`), admin. |
+| `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), the 1080x1350 share image (`share_card.py`, Figtree TTF in `fonts/`), geo helpers (`geo.py`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), look-alike matching (`matching.py`), video and fundraiser links (`links.py`), donation IBANs (`donations.py`), background tasks (`tasks.py`), admin. |
 | `contacts/` | `PosterContact`: email, phone, consents, owner token hash. The privacy boundary. `retention.py` deletes old contact records. |
 | `alerts/` | Radius alerts: `AlertSubscription` and `PendingAlert`, sign-up, confirm and stop pages (`views.py`), matching and grouping (`services.py`), jobs (`tasks.py`), the signed stop link (`links.py`), admin. |
 | `messaging/` | Contact through the site: conversations, participants, messages, the email blocklist. Rules and writes (`services.py`), scam rules (`safety.py`), page access (`access.py`), views, notification and retention jobs (`tasks.py`), admin. |
@@ -352,7 +352,7 @@ only; no web push yet.
   spaces. An IBAN needs a holder's name and a name needs an IBAN (form
   rule). When the switch is off, the three fields are not on the forms (so
   saving never touches stored values) and `to_public` leaves them out.
-  Shown only on active reports, in one lavender tile with a warning that the
+  Shown only on active reports, in its own section with a warning that the
   site neither runs nor checks it and never asks for money: the link as a
   plain link (never embedded), the holder's name, and the IBAN grouped in
   fours with a "copy" button (`static/js/copy-text.js`, hidden without
