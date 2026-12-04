@@ -280,8 +280,8 @@ lint`, `make check`, `make bdd` (230 passed, 4 tour scenarios skipped) and
 tour pictures (a card and a share image); owner items are in
 `docs/NEEDS_OWNER.md`.
 
-Added on 4 December 2026 (branch `nearby-finds` work, on `review-fixes`),
-not yet reviewed: owners of lost reports can tick "Javi mi e-mailom kad
+Added on 4 December 2026 (branch `worktree-agent-a97fce8276a6598eb`, on
+`review-fixes`), not yet reviewed: owners of lost reports can tick "Javi mi e-mailom kad
 netko u blizini prijavi pronađenu ili viđenu životinju iste vrste" on the
 lost form or the edit page (optional, off by default). Once their address
 is confirmed, found and spotted reports of the same species within
