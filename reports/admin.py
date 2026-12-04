@@ -1,4 +1,6 @@
+from django import forms
 from django.contrib import admin, messages
+from django.contrib.gis.db import models as gis_models
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
@@ -8,12 +10,8 @@ from .models import MatchCandidate, Photo, Report, Status
 def _thumb(photo, size=80):
     if not photo or not photo.thumbnail:
         return _("no photo")
-    return format_html(
-        '<img src="{}" alt="" style="width:{}px;height:{}px;object-fit:cover;border-radius:4px">',
-        photo.thumbnail.url,
-        size,
-        size,
-    )
+    # No style attribute: the Content-Security-Policy refuses inline styles.
+    return format_html('<img src="{}" alt="" width="{}">', photo.thumbnail.url, size)
 
 
 class PhotoInline(admin.TabularInline):
@@ -68,6 +66,10 @@ class ReportAdmin(admin.ModelAdmin):
         "updated_at",
         "extension_count",
     )
+    # The pin as text: Django's map widget needs a CDN and an inline script.
+    formfield_overrides = {
+        gis_models.PointField: {"widget": forms.Textarea(attrs={"rows": 2, "cols": 60})}
+    }
     inlines = [PhotoInline]
     actions = ["hide_reports", "unhide_reports", "mark_resolved", "clear_links"]
     list_per_page = 50
