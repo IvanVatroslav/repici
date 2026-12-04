@@ -29,10 +29,77 @@ class BlockedContentTests(SimpleTestCase):
                 self.assertEqual(safety.blocked_reasons(text), ["url"])
 
     def test_ordinary_punctuation_is_not_a_link(self):
-        """A time, a price or a missing space after a full stop must not refuse a message."""
+        """A time, a handle, or a full stop before a word that is no domain ending is no link."""
         self.assert_allowed("Vidio sam je u 10.30 kod škole.")
         self.assert_allowed("Mislim da je to tvoja maca.Javi se")
         self.assert_allowed("Instagram: @macka_zg")
+        self.assert_allowed("Udruga Šapa d.o.o. iz Zagreba")
+
+    def test_a_sentence_that_starts_with_a_word_that_is_also_a_domain_ending_is_not_a_link(self):
+        """People in a hurry skip the space after a full stop: "ga.To je" is two sentences."""
+        for text in (
+            "Imam ga.To je crni macak",
+            "Kod mene je doma.To je sigurno tvoja",
+            "Vidio sam ga.Su ga djeca hranila",
+            "Javi se sutra.Si doma?",
+            "Zove se Miki.Me",
+            "on.Ba je isti",
+            "Ilica 5.At",
+            "Imam mačku.To je ona",
+            "Javi se.De si?",
+        ):
+            with self.subTest(text=text):
+                self.assert_allowed(text)
+
+    def test_an_abbreviation_before_such_a_word_is_not_a_link(self):
+        """ "npr.to" is "for example, that" typed without a space, not a site in Tonga."""
+        self.assert_allowed("npr.to")
+        self.assert_allowed("Ima ih više, npr.to što si vidjela, tj.su dvije")
+
+    def test_real_links_with_those_endings_stay_blocked(self):
+        """The sentence rule must not open a door: small letters, capitals or a path mean a link."""
+        for text in (
+            "example.to",
+            "EXAMPLE.TO",
+            "pogledaj example.to/abc",
+            "example.To/abc",
+            "t.me/macka",
+            "T.Me/macka",
+            "moja.stranica.To",
+            "bit.ly/x",
+            "www.x.hr",
+            "www.x.To",
+            "x.com",
+            "Example.Com",
+            "nesto.hr/abc",
+            "HTTP://X.HR",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(safety.blocked_reasons(text), ["url"])
+
+    def test_a_link_hidden_with_a_space_or_an_invisible_character_is_blocked(self):
+        """ "example .com" and a zero-width space in "bit.ly" read as links to the recipient."""
+        for text in ("example .com", "bit\u200b.ly/x", "www\u200b.example.com", "exa\u00admple.com"):
+            with self.subTest(text=text):
+                self.assertEqual(safety.blocked_reasons(text), ["url"])
+
+    def test_a_domain_with_croatian_letters_is_a_link(self):
+        """ "šapa.hr" is a real address; letters outside ASCII must not hide it."""
+        for text in ("šapa.hr", "pogledaj mačke-zagreb.com", "xn--apa-qma.hr"):
+            with self.subTest(text=text):
+                self.assertEqual(safety.blocked_reasons(text), ["url"])
+
+    def test_an_iban_broken_up_to_slip_through_is_blocked(self):
+        """Dots, a line break or invisible characters between the groups hide nothing."""
+        for text in (
+            "HR12.1001.0051.8630.0016.0",
+            "uplati na HR12 1001 0051\n8630 0016 0",
+            "HR12 1001 0051\r\n8630 0016 0",
+            "HR12\u200b1001\u200b0051\u200b8630\u200b0016\u200b0",
+            "HR12 - 1001 - 0051 - 8630 - 0016 - 0",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(safety.blocked_reasons(text), ["iban"])
 
     def test_ibans_are_blocked_however_they_are_typed(self):
         """ "Pay the vet bill to this account" is the documented fake-finder scam."""
