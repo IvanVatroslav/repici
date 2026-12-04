@@ -45,7 +45,9 @@ def step_poster_main(context):
     p = page(context, "he")
     main = p.get_by_role("main")
     expect(main).to_have_count(1)
-    expect(main.get_by_role("heading", level=1)).to_have_text(report(context).name)
+    # The heading says what happened ("Nestala mačka"); the name is under it.
+    expect(main.get_by_role("heading", level=1)).to_have_count(1)
+    expect(main).to_contain_text(report(context).name)
 
 
 @then("the poster prints on one A4 page")
@@ -195,3 +197,69 @@ def step_share_image_served(context):
 def step_share_image_gone(context):
     response = web.get(share_image_url(context))
     assert response.status == 404, f"Expected 404 for the share image, got {response.status}"
+
+
+@then("the sharing links come right after the notice that {who:Person}'s report is published")
+def step_sharing_first(context, who):
+    p = page(context, who)
+    notice = p.locator(".messages")
+    expect(notice).to_contain_text("Oglas je objavljen.")
+    # Nothing but the sharing section stands between the notice and the report.
+    order = p.evaluate(
+        """() => {
+            const notice = document.querySelector('.messages');
+            const spread = document.querySelector('section.spread');
+            const photo = document.querySelector('.gallery, .photo-none, .report-detail');
+            const after = (a, b) =>
+                !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+            return {
+                spreadAfterNotice: after(notice, spread),
+                spreadBeforeReport: after(spread, photo),
+            };
+        }"""
+    )
+    assert order == {"spreadAfterNotice": True, "spreadBeforeReport": True}, order
+    box = p.locator("section.spread").bounding_box()
+    assert box["y"] < p.viewport_size["height"], f"The sharing starts below the first screen: {box}"
+
+
+def _group_text(context) -> str:
+    p = page(context, "she")
+    return p.get_by_label("Tekst za Facebook grupe").input_value()
+
+
+@then('the text for Facebook groups begins "{text:Q}"')
+def step_group_begins(context, text):
+    shown = _group_text(context)
+    assert shown.startswith(text), f"The text for Facebook groups is {shown!r}"
+
+
+@then('it ends "{text:Q}" and the address of the report page')
+def step_group_ends(context, text):
+    shown = _group_text(context)
+    assert shown.endswith(f"{text} {report(context).url}"), (
+        f"The text for Facebook groups is {shown!r}"
+    )
+
+
+@then("the WhatsApp link carries the same text")
+def step_whatsapp_same(context):
+    carried = _link_query(context, "she", "Podijeli na WhatsAppu")["text"][0]
+    assert carried == _group_text(context), carried
+
+
+@when('{who:Person} presses the button "{label:Q}"')
+def step_press_copy(context, who, label):
+    """A button that stays on the page, such as a copy button."""
+    p = page(context, who)
+    # A person's browser lets a page they pressed a button on use the clipboard.
+    p.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=context.base_url)
+    p.get_by_role("button", name=label).click()
+
+
+@then("the text for Facebook groups is on {who:Person}'s clipboard")
+def step_group_clipboard(context, who):
+    p = page(context, who)
+    expect(p.get_by_role("button", name="Tekst je kopiran")).to_be_visible()
+    copied = p.evaluate("navigator.clipboard.readText()")
+    assert copied == _group_text(context), copied

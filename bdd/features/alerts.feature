@@ -30,7 +30,7 @@ Feature: Alerts about reports nearby
     Given Petra gets alerts for cats within 500 m of Trešnjevka
     When Ana posts a lost cat report named "Mrkva" in Trešnjevka
     Then Petra receives an alert about "Mrkva"
-    And the alert says "Nestao: Mačka, Mrkva"
+    And the alert says "Nestala mačka: Mrkva"
     And the alert's link opens the report page of "Mrkva"
 
   Scenario: Nothing is sent before the alerts are confirmed
@@ -52,7 +52,7 @@ Feature: Alerts about reports nearby
     Given Petra gets alerts for cats within 2 km of Trešnjevka
     And Ivo gets alerts for cats and dogs within 2 km of Trešnjevka
     When Ana posts a found dog report in Trešnjevka
-    Then Ivo receives an alert containing "Pronađen: Pas"
+    Then Ivo receives an alert containing "Pronađen pas"
     And Petra has received no alert
 
   Scenario: Nobody is alerted about their own report

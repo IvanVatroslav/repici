@@ -195,7 +195,9 @@ hear about messages" step after posting, the finder's "Što sada?" box,
 error summaries that list every error as a link, sharing first after
 posting and on the manage page with a text for Facebook groups, prefilled
 date and time, the Instagram player's height, and Django 5.2.20. Owner
-items are in `docs/NEEDS_OWNER.md`.
+items are in `docs/NEEDS_OWNER.md`. After these, `make lint`, `make check` and `make bdd`
+(209 scenarios, 4 tour scenarios skipped) passed on native Windows;
+`make bdd-tour` was not run.
 
 What comes next is in `docs/NEXT.md`.
 

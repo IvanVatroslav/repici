@@ -26,8 +26,9 @@ FORM_TITLE = {
     "found": "Prijavi pronađenu životinju",
     "spotted": "Prijavi viđenu životinju",
 }
-TYPE_BADGE = {"lost": "Nestao", "found": "Pronađen", "spotted": "Viđen"}
 SPECIES_LABEL = {"cat": "Mačka", "dog": "Pas", "other": "Druga životinja"}
+SEX_LABEL = {"male": "Mužjak", "female": "Ženka"}
+SHOW_PHONE = "Prikaži moj broj na oglasu i plakatu"
 COLOUR_LABEL = {
     "ginger": "Riđa",
     "black": "Crna",
@@ -99,7 +100,7 @@ def open_form(page: Page, base_url: str, kind: str) -> None:
 
 
 def photo_input(page: Page):
-    return page.get_by_label(re.compile(r"^Dodaj (od 1 do|fotografij)"))
+    return page.get_by_label(re.compile(r"^Dodaj (od 1 do|do \d|fotografij)"))
 
 
 def add_photos(page: Page, photo_dir, names: list[str]) -> None:
@@ -189,6 +190,7 @@ def fill_complete_form(
     kind: str,
     species: str = "cat",
     name: str = "",
+    sex: str = "",
     colours: tuple[str, ...] = ("ginger",),
     description: str = "",
     place: str = "Trešnjevka",
@@ -198,6 +200,7 @@ def fill_complete_form(
     photos: tuple[str, ...] = ("ginger-cat.jpg",),
     email: str,
     phone: str = "",
+    show_phone: bool = False,
     microchip: str = "",
     secret_mark: str = "",
     contact: bool = True,
@@ -220,6 +223,8 @@ def fill_complete_form(
         fill(page, "Ime životinje", name)
     for colour in colours:
         choose(page, COLOUR_LABEL[colour])
+    if sex:
+        choose(page, SEX_LABEL[sex])
     if description:
         fill(page, DESCRIPTION_LABEL[kind], description)
     if microchip:
@@ -229,6 +234,8 @@ def fill_complete_form(
     fill(page, "Tvoja e-mail adresa", email)
     if phone:
         fill(page, "Telefon", phone)
+    if show_phone:
+        reveal(page, page.get_by_label(SHOW_PHONE)).check()
     if video:
         fill(page, VIDEO_LABEL, video)
     if fundraiser:

@@ -1,5 +1,7 @@
 """Steps that check that private details never reach public pages."""
 
+from urllib.parse import unquote
+
 from behave import given, then, when
 from playwright.sync_api import expect
 from support import alerts, photos, reminders, ui, web
@@ -27,7 +29,12 @@ def step_post_private_again(context):
     _post_private(context)
 
 
-def _post_private(context):
+@when("Ana posts another lost cat report with the same private details, showing her phone number")
+def step_post_private_shown(context):
+    _post_private(context, show_phone=True)
+
+
+def _post_private(context, show_phone=False):
     details = context.private
     lat, lng = details["exact"]
     ana = person(context, "Ana")
@@ -43,6 +50,7 @@ def _post_private(context):
         name="Mrkva",
         email=details["email"],
         phone=details["phone"],
+        show_phone=show_phone,
         microchip=details["microchip"],
         secret_mark=details["secret mark"],
         exact=(lat, lng),
@@ -229,3 +237,106 @@ def step_visitor_alert_confirm(context):
     url = alerts.confirm_link(_petra_email(context, alerts.CONFIRM_SUBJECT))
     ui.goto_checked(visitor(context).page, url, alerts.CONFIRMED)
     context.checked_url = url
+
+
+# --- The phone number a poster chose to show ---------------------------------
+
+
+def _phone_leaks(text: str, details: dict) -> list[str]:
+    return [name for name in leak_check.leaks(details, text) if name.startswith("phone")]
+
+
+def _set_show_phone(context, shown: bool):
+    p = person(context, "Ana").page
+    p.goto(report(context).manage_url + "uredi/")
+    box = p.get_by_label(ui.SHOW_PHONE)
+    box.check() if shown else box.uncheck()
+    ui.save_edit(p)
+
+
+@when("Ana chooses to show her phone number on the report")
+def step_show_phone(context):
+    _set_show_phone(context, True)
+
+
+@when("Ana chooses not to show her phone number on the report")
+def step_hide_phone(context):
+    _set_show_phone(context, False)
+
+
+@then('the report page offers to call "{number:Q}"')
+def step_offers_call(context, number):
+    p = visitor(context).page
+    call = p.get_by_role("link", name=f"Nazovi {number}")
+    expect(call).to_have_count(1)
+    href = call.get_attribute("href")
+    digits = "385" + "".join(c for c in number if c.isdigit())[1:]
+    assert href.startswith("tel:+") and set(href[5:]) <= set("0123456789-"), href
+    assert href[5:].replace("-", "") == digits, href
+
+
+@then('the poster says "{text:Q}"')
+def step_poster_says(context, text):
+    expect(visitor(context).page.locator(".poster")).to_contain_text(text)
+
+
+@then("nothing private but the phone number appears on the page or in its source")
+def step_no_leaks_but_phone(context):
+    p = visitor(context).page
+    source = web.get(p.url)
+    assert source.status == 200, f"{p.url} answered {source.status}"
+    text = " ".join([p.content(), ui.visible_text(p), source.text])
+    leaks = [name for name in _leaks(context, text) if not name.startswith("phone")]
+    assert not leaks, f"Private details leak on {p.url}: {leaks}"
+
+
+OTHER_PUBLIC_PAGES = [
+    "the home page",
+    "the list of reports",
+    "the list of reports near Maksimir",
+    "the list including resolved reports",
+    "the map page",
+    "the contact page",
+    "the privacy page",
+    "the alerts page",
+]
+
+
+@then(
+    "the phone number is on no other public page, not in the map data and not in the sharing texts"
+)
+def step_phone_nowhere_else(context):
+    found = {}
+    for name in OTHER_PUBLIC_PAGES:
+        url = _public_url(context, name)
+        found[name] = _phone_leaks(web.get(url).text, context.private)
+    geojson = web.get(context.base_url + "/oglasi/karta.geojson?scope=all").text
+    found["the map data"] = _phone_leaks(geojson, context.private)
+    # On the report page itself: the link preview and everything shared from it.
+    p = visitor(context).page
+    p.goto(report(context).url)
+    shared = {
+        "the link preview": " ".join(
+            p.locator("meta").evaluate_all("ms => ms.map(m => m.content || '')")
+        ),
+        "the page title": p.title(),
+        "the WhatsApp link": unquote(
+            p.get_by_role("link", name="Podijeli na WhatsAppu").get_attribute("href")
+        ),
+        "the text for Facebook groups": p.get_by_label("Tekst za Facebook grupe").input_value(),
+    }
+    for name, text in shared.items():
+        found[name] = _phone_leaks(text, context.private)
+    found = {where: what for where, what in found.items() if what}
+    assert not found, f"The phone number shows up where it should not: {found}"
+
+
+@then("the phone number is on no public page and not on the poster")
+def step_phone_nowhere(context):
+    found = {}
+    for name in [*OTHER_PUBLIC_PAGES, "the report page", "the poster page"]:
+        found[name] = _phone_leaks(web.get(_public_url(context, name)).text, context.private)
+    geojson = web.get(context.base_url + "/oglasi/karta.geojson?scope=all").text
+    found["the map data"] = _phone_leaks(geojson, context.private)
+    found = {where: what for where, what in found.items() if what}
+    assert not found, f"The phone number is still shown: {found}"

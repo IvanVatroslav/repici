@@ -22,6 +22,17 @@ Feature: Contact through the site
     Then Ana receives an email "Nova poruka o oglasu" containing "Bio je kod tržnice oko šest."
     And Ana has received exactly 1 email "Nova poruka o oglasu"
 
+  Scenario: The poster cannot miss that she must open the link to hear about messages
+    # The rule itself is above: emails about messages go only to a confirmed
+    # address. These are the three places that tell the poster so.
+    Then Ana is told "Oglas je objavljen. Još jedan važan korak: otvori e-mail koji smo ti upravo poslali i pritisni poveznicu u njemu. Tek tada ti možemo javiti kad ti netko napiše poruku. Ne vidiš ga? Pogledaj u neželjenu poštu."
+    And Ana receives an email "Tvoj oglas je objavljen: pritisni poveznicu u e-mailu da ti javimo poruke"
+    And the email "Tvoj oglas je objavljen" to Ana begins with "Jednom pritisni privatnu poveznicu ispod. Tek tada ti možemo javiti e-poštom kad ti netko napiše poruku o oglasu."
+    When Ana opens the manage page of her report
+    Then Ana sees "Važno: otvori e-mail koji smo ti poslali kad si objavio/la oglas i pritisni poveznicu u njemu."
+    When Ana opens the private link from the email "Tvoj oglas je objavljen"
+    Then Ana does not see "Važno: otvori e-mail"
+
   Scenario: The finder gets exactly one email until he opens his link
     Given Ana has confirmed her email address
     When Marko writes "Vidio sam riđeg mačka." to the poster
@@ -137,7 +148,7 @@ Feature: Contact through the site
     And Marko opens the conversation link from his email
     And Marko reports the conversation because "Traži mi broj mobitela i čudno piše."
     Then Marko is told "Hvala. Moderator će pregledati ovaj razgovor."
-    And Marko sees "Prijavio si ovaj razgovor. Moderator će ga pregledati."
+    And Marko sees "Prijavio/la si ovaj razgovor. Moderator će ga pregledati."
 
   Scenario: Closing a conversation
     When Marko writes "Vidio sam mačku." to the poster

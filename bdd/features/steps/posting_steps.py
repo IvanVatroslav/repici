@@ -1,6 +1,7 @@
 """Steps for filling in and publishing the posting form."""
 
 import re
+from datetime import datetime
 
 from behave import given, then, when
 from playwright.sync_api import expect
@@ -27,6 +28,19 @@ def step_filled_complete(context, who, kind):
         kind=kind,
         description=ui.DEFAULT_DESCRIPTION[(kind, "cat")],
         name="Mrkva",
+        email=someone.email,
+    )
+
+
+@when("{who:Person} fills in a complete spotted report without a photo")
+def step_filled_no_photo(context, who):
+    someone = person(context, who)
+    ui.fill_complete_form(
+        someone.page,
+        context.photo_dir,
+        kind="spotted",
+        description=ui.DEFAULT_DESCRIPTION[("spotted", "cat")],
+        photos=(),
         email=someone.email,
     )
 
@@ -324,3 +338,66 @@ def step_near_moved(context, meters):
     point = geo.public_point(context.base_url, report(context).public_id)
     d = geo.distance_m(point, context.moved_pin)
     assert d <= meters, f"The public point is {d:.0f} m from the moved pin (limit {meters} m)"
+
+
+# --- The form's own help: prefilled values, the list of errors ---------------
+
+
+@then("the date and time on the form are now, in Zagreb")
+def step_form_now(context):
+    p = page(context, "she")
+    now = datetime.now(ui.ZAGREB)
+    date = ui.reveal(p, p.get_by_label("Datum", exact=False).first).input_value()
+    time = p.get_by_label("Vrijeme", exact=False).first.input_value()
+    shown = datetime.fromisoformat(f"{date}T{time}").replace(tzinfo=ui.ZAGREB)
+    # The form was drawn moments ago; allow for a slow machine and a minute edge.
+    assert abs((now - shown).total_seconds()) < 5 * 60, (
+        f"The form says {date} {time}; it is {now:%Y-%m-%d %H:%M} in Zagreb"
+    )
+
+
+@when("{who:Person} clears the time")
+def step_clear_time(context, who):
+    p = page(context, who)
+    p.get_by_label("Vrijeme", exact=False).first.fill("")
+
+
+def _error_list(p):
+    return p.locator("[data-error-summary]")
+
+
+@then("the list of errors at the top has the focus")
+def step_errors_focused(context):
+    p = page(context, "she")
+    summary = _error_list(p)
+    expect(summary).to_be_focused()
+    box = summary.bounding_box()
+    assert box is not None and box["y"] < p.viewport_size["height"], (
+        f"The list of errors is not on the first screen: {box}"
+    )
+
+
+@then("the list of errors at the top reads:")
+def step_errors_read(context):
+    p = page(context, "she")
+    shown = [t.strip() for t in _error_list(p).locator("li").all_inner_texts()]
+    expected = [row["error"] for row in context.table]
+    assert shown == expected, f"The list of errors reads {shown}"
+
+
+@when('{who:Person} follows the error "{text:Q}"')
+def step_follow_error(context, who, text):
+    p = page(context, who)
+    _error_list(p).get_by_role("link", name=text).click()
+
+
+@then('the field "{label:Q}" has the focus')
+def step_field_focused(context, label):
+    p = page(context, "she")
+    expect(p.get_by_label(label, exact=False).first).to_be_focused()
+
+
+@when('{who:Person} ticks "{label:Q}"')
+def step_tick(context, who, label):
+    p = page(context, who)
+    ui.reveal(p, p.get_by_label(label)).check()

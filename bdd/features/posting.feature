@@ -2,7 +2,7 @@ Feature: Posting a report
   Anyone can post a lost, found or spotted report, without an account: photos,
   a pin on the map, the date and time, a few details about the animal and an
   email address for the private link. Lost and found reports must accept
-  messages through the site; spotted reports may not.
+  messages through the site and need a photo; spotted reports need neither.
 
   Ana is the person posting in these scenarios.
 
@@ -27,15 +27,14 @@ Feature: Posting a report
 
     Examples:
       | kind    | badge    | description field |
-      | lost    | Nestao   | Opis              |
-      | found   | Pronađen | Opis              |
-      | spotted | Viđen    | Kratka napomena   |
+      | lost    | Nestala   | Opis              |
+      | found   | Pronađena | Opis              |
+      | spotted | Viđena    | Kratka napomena   |
 
   Scenario Outline: What a <kind> report cannot be posted without
     Given Ana opens the form for a <kind> report
     When she publishes the report
     Then the report is not published
-    And the form says "Dodaj barem jednu fotografiju."
     And the form says "Označi mjesto na karti."
     And the form says "Oglas možemo objaviti samo uz tvoj pristanak."
     And the form marks these fields as missing: <missing>
@@ -43,9 +42,87 @@ Feature: Posting a report
 
     Examples:
       | kind    | missing                                                                  | optional                                                      |
-      | lost    | Životinja, Boje, Datum, Vrijeme, Tvoja e-mail adresa, Ljudi mi se smiju javiti       | Opis, Ime životinje, Broj čipa, Tajni znak, Telefon, Kvart ili ulica |
-      | found   | Životinja, Boje, Datum, Vrijeme, Tvoja e-mail adresa, Ljudi mi se smiju javiti       | Opis, Broj čipa, Telefon, Kvart ili ulica                     |
-      | spotted | Životinja, Datum, Vrijeme, Tvoja e-mail adresa                                       | Boje, Kratka napomena, Telefon, Ljudi mi se smiju javiti      |
+      | lost    | Životinja, Boje, Tvoja e-mail adresa, Ljudi mi se smiju javiti       | Opis, Ime životinje, Broj čipa, Tajni znak, Telefon, Kvart ili ulica |
+      | found   | Životinja, Boje, Tvoja e-mail adresa, Ljudi mi se smiju javiti       | Opis, Broj čipa, Telefon, Kvart ili ulica                     |
+      | spotted | Životinja, Tvoja e-mail adresa                                       | Boje, Kratka napomena, Telefon, Ljudi mi se smiju javiti      |
+
+  Scenario Outline: A <kind> report needs a photo
+    Given Ana opens the form for a <kind> report
+    When she publishes the report
+    Then the report is not published
+    And the form says "Dodaj barem jednu fotografiju."
+
+    Examples:
+      | kind  |
+      | lost  |
+      | found |
+
+  Scenario: A sighting can be posted without a photo
+    Given Ana opens the form for a spotted report
+    Then the form explains "Nemaš fotografiju? Viđenu životinju možeš prijaviti i bez nje."
+    When she fills in a complete spotted report without a photo
+    And she publishes the report
+    Then she sees the public page of her report marked "Viđena"
+    And the report page shows 0 photos
+    And the report page shows "Uz ovaj oglas nema fotografije"
+    When Marko opens the list of reports
+    Then he sees only these reports: Viđena mačka · Trešnjevka
+    And the card of "Viđena mačka · Trešnjevka" says "Bez fotografije" instead of a photo
+    When Marko opens the map
+    Then the map shows 1 places
+    When he taps a place on the map
+    Then a popup offers a link to that report
+    When he follows the link in the popup
+    Then he is on a report page
+    And the report's share image is still served
+
+  Scenario: A fresh form starts at the current date and time
+    When Ana opens the form for a lost report
+    Then the date and time on the form are now, in Zagreb
+
+  Scenario: Every error is listed at the top, as a link to its field
+    Given Ana opens the form for a lost report
+    When she clears the time
+    And she publishes the report
+    Then the report is not published
+    And the list of errors at the top has the focus
+    And the list of errors at the top reads:
+      | error                                                                                                |
+      | Dodaj barem jednu fotografiju.                                                                       |
+      | Označi mjesto na karti.                                                                              |
+      | Upiši otprilike u koliko je sati.                                                                    |
+      | Odaberi: mačka, pas ili druga životinja.                                                             |
+      | Odaberi barem jednu boju.                                                                            |
+      | Upiši svoju e-mail adresu.                                                                           |
+      | Oglas možemo objaviti samo uz tvoj pristanak.                                                        |
+      | Označi ovo da bismo mogli objaviti oglas: oglas postoji upravo zato da ti se ljudi mogu javiti.      |
+    And she does not see "Unos za ovo polje je obavezan."
+    And the form explains "Fotografije treba dodati ponovno: obrazac ih ne pamti kad nešto nedostaje."
+    When she follows the error "Upiši otprilike u koliko je sati."
+    Then the field "Vrijeme" has the focus
+
+  Scenario: Showing the phone number needs a phone number
+    Given Ana has filled in a complete lost report
+    When she ticks "Prikaži moj broj na oglasu i plakatu"
+    And she publishes the report
+    Then the report is not published
+    And the form says "Upiši broj telefona ili makni kvačicu za prikaz broja."
+
+  Scenario: A finder is told what to do next
+    Given Ana has posted a found cat report
+    Then Ana sees "Što sada?"
+    And Ana sees "Nemoj je ponovno pustiti."
+    And Ana sees "Zamoli bilo kojeg veterinara da očita mikročip."
+    And Ana sees "Javi skloništu Dumovec"
+    And Ana sees "zamoli osobu za njezine starije fotografije ili zdravstvenu knjižicu"
+    When she opens the manage page of her report
+    Then Ana sees "Što sada?"
+    When Marko opens the report page
+    Then Marko does not see "Što sada?"
+
+  Scenario: An owner of a lost report gets the search plan, not the finder's steps
+    Given Ana has posted a lost cat report named "Mrkva"
+    Then Ana does not see "Što sada?"
 
   Scenario Outline: A <kind> report needs the poster to accept messages through the site
     Given Ana has filled in a complete <kind> report
@@ -53,7 +130,7 @@ Feature: Posting a report
     When she publishes the report
     Then the report is not published
     And the form explains "oglas postoji upravo zato da ti se ljudi mogu javiti"
-    And the form explains "Tvoja adresa e-pošte i broj telefona nikad se ne prikazuju"
+    And the form explains "tvoja adresa e-pošte nikad se nikome ne prikazuje"
     When she agrees to be contacted through the site
     And she adds the photo "ginger-cat.jpg" again
     And she publishes the report
@@ -61,21 +138,21 @@ Feature: Posting a report
 
     Examples:
       | kind  | badge    |
-      | lost  | Nestao   |
-      | found | Pronađen |
+      | lost  | Nestala   |
+      | found | Pronađena |
 
   Scenario: A spotted report can be posted without accepting messages
     Given Ana has filled in a complete spotted report
     But she does not agree to be contacted through the site
     When she publishes the report
-    Then she sees the public page of her report marked "Viđen"
+    Then she sees the public page of her report marked "Viđena"
     And a visitor of the report page is told "ne želi da joj se piše preko stranice"
     And the report page offers no contact form
 
   Scenario: The posting form says why being contacted is required
     When Ana opens the form for a lost report
     Then the form explains "Obavezno za oglase o nestalim i pronađenim životinjama"
-    And the form explains "tvoja adresa e-pošte i broj telefona nikad se nikome ne prikazuju"
+    And the form explains "tvoja adresa e-pošte nikad se nikome ne prikazuje"
 
   Scenario Outline: The <kind> form asks for the essentials first and folds away the rest
     When Ana opens the form for a <kind> report
@@ -107,7 +184,7 @@ Feature: Posting a report
     And she agrees that the report is published
     And she agrees to be contacted through the site
     And she publishes the report
-    Then she sees the public page of her report marked "Nestao"
+    Then she sees the public page of her report marked "Nestala"
     And the report page shows "Riđa"
     And she does not see "Ne znam"
     And she does not see "Spol"
@@ -126,7 +203,7 @@ Feature: Posting a report
     Given Ana has filled in a complete lost report
     When she adds the photos "red-1.jpg, green-2.jpg, blue-3.jpg, yellow-4.jpg, purple-5.jpg, white-6.jpg"
     And she publishes the report
-    Then she sees the public page of her report marked "Nestao"
+    Then she sees the public page of her report marked "Nestala"
     And the report page shows 6 photos
 
   Scenario: A photo that is too small is refused
@@ -147,7 +224,7 @@ Feature: Posting a report
     Given Ana has filled in a complete lost report
     When she adds the photo "grey-iphone-cat.heic"
     And she publishes the report
-    Then she sees the public page of her report marked "Nestao"
+    Then she sees the public page of her report marked "Nestala"
     And the report page shows 1 photo
     And the photo a visitor downloads is a JPEG that looks grey
     And its thumbnail is a JPEG that looks grey
@@ -161,7 +238,7 @@ Feature: Posting a report
     Then the pin has moved away from the photo's location
     When she completes the rest of the form
     And she publishes the report
-    Then she sees the public page of her report marked "Nestao"
+    Then she sees the public page of her report marked "Nestala"
     And the map data places the report within 200 m of where she moved the pin
 
   Scenario: A place outside Croatia is refused

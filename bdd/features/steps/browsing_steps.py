@@ -153,3 +153,12 @@ def step_choices(context, who, choices):
     p = page(context, who)
     for choice in split_list(choices):
         expect(p.get_by_role("link", name=choice)).to_be_visible()
+
+
+@then('the card of "{title:Q}" says "{text:Q}" instead of a photo')
+def step_card_no_photo(context, title, text):
+    p = page(context, "he")
+    card = p.locator("article.card").filter(has=p.locator(".card-title", has_text=title))
+    expect(card).to_have_count(1)
+    expect(card.locator(".card-photo")).to_contain_text(text)
+    expect(card.locator(".card-photo img")).to_have_count(0)

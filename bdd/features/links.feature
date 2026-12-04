@@ -53,6 +53,18 @@ Feature: Video links, fundraiser links and donation IBANs on a report
       | TikTok    | https://www.tiktok.com/@udruga.macke/video/7106594312292453675?is_from_webapp=1 | Pogledaj video na TikToku    | https://www.tiktok.com/player/v1/7106594312292453675                                                       |
       | Facebook  | https://www.facebook.com/udruga.macke/videos/1234567890123/?mibextid=abc | Pogledaj video na Facebooku  | https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Fudruga.macke%2Fvideos%2F1234567890123%2F&show_text=false |
 
+  Scenario: The Instagram player takes the height Instagram's page asks for, and nobody else can set it
+    # Instagram's embed page posts {"type":"MEASURE","details":{"height":628}}
+    # to the page around it. Here a stand-in answers for www.instagram.com, so
+    # the scenario needs no internet.
+    Given Ana has posted a lost cat report named "Mrkva" with the video link "https://www.instagram.com/reel/DfUx5zDs_ND/"
+    And Instagram's player says it is 628 pixels tall
+    When a stranger opens the report page
+    And he presses the video button "Pogledaj video na Instagramu"
+    Then the video player is 628 pixels tall
+    When the report page itself claims the player is 3000 pixels tall
+    Then the video player is still 628 pixels tall
+
   Scenario: A short Facebook link is only a link to Facebook
     Given Ana has posted a lost cat report named "Mrkva" with the video link "https://fb.watch/aBcD123xyz/"
     When a stranger opens the report page
@@ -139,7 +151,7 @@ Feature: Video links, fundraiser links and donation IBANs on a report
     Given Ana has filled in a complete lost report
     When she fills in "Poveznica na prikupljanje novca" with "https://www.paypal.com/pools/c/8abcdEFG"
     And she publishes the report
-    Then she is told "Ovu poveznicu na prikupljanje novca ne možemo prihvatiti. Zalijepi cijelu poveznicu, koja počinje s https://, na prikupljanje novca na 4fund.com, gofundme.com."
+    Then she is told "Ovu poveznicu na prikupljanje novca ne možemo prihvatiti. Zalijepi cijelu poveznicu, koja počinje s https://, na prikupljanje novca na 4fund.com ili gofundme.com."
     And the list of reports is empty
 
   Scenario: A spotted report has no fundraiser or IBAN field

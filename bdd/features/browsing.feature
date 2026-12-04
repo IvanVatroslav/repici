@@ -14,7 +14,7 @@ Feature: Browsing reports
 
   Scenario: The list shows every active report
     When Marko opens the list of reports
-    Then he sees 4 reports: Mrkva, Pas · Jarun, Mačka · Maksimir, Rex
+    Then he sees 4 reports: Mrkva, Pronađen pas · Jarun, Viđena mačka · Maksimir, Rex
     And he is told "4 oglasa"
 
   Scenario Outline: Narrowing the list by type and animal
@@ -25,12 +25,12 @@ Feature: Browsing reports
 
     Examples:
       | type      | animal        | reports                         |
-      | Nestao    | Sve životinje | Mrkva, Rex                      |
-      | Pronađen  | Sve životinje | Pas · Jarun                     |
-      | Viđen     | Sve životinje | Mačka · Maksimir                |
-      | Sve vrste | Pas           | Pas · Jarun, Rex                |
-      | Sve vrste | Mačka         | Mrkva, Mačka · Maksimir         |
-      | Nestao    | Mačka         | Mrkva                           |
+      | Nestali   | Sve životinje | Mrkva, Rex                      |
+      | Pronađeni | Sve životinje | Pronađen pas · Jarun            |
+      | Viđeni    | Sve životinje | Viđena mačka · Maksimir         |
+      | Sve vrste | Pas           | Pronađen pas · Jarun, Rex       |
+      | Sve vrste | Mačka         | Mrkva, Viđena mačka · Maksimir  |
+      | Nestali   | Mačka         | Mrkva                           |
 
   Scenario: Reports near me, then within a larger distance
     Given Marko is standing in Trešnjevka
@@ -40,10 +40,10 @@ Feature: Browsing reports
     And he is told "Prikazani su oglasi u blizini odabranog mjesta."
     When he chooses "5 km" for "Udaljenost do"
     And he presses "Prikaži"
-    Then he sees only these reports: Mrkva, Pas · Jarun
+    Then he sees only these reports: Mrkva, Pronađen pas · Jarun
     When he chooses "25 km" for "Udaljenost do"
     And he presses "Prikaži"
-    Then he sees only these reports: Mrkva, Pas · Jarun, Mačka · Maksimir, Rex
+    Then he sees only these reports: Mrkva, Pronađen pas · Jarun, Viđena mačka · Maksimir, Rex
 
   Scenario: Choosing the place on the small map
     When Marko opens the list of reports
@@ -55,7 +55,7 @@ Feature: Browsing reports
     And he is told "Pokušaj s većom udaljenošću"
     When he chooses "5 km" for "Udaljenost do"
     And he presses "Prikaži"
-    Then he sees only these reports: Mrkva, Mačka · Maksimir
+    Then he sees only these reports: Mrkva, Viđena mačka · Maksimir
 
   Scenario: The map shows every active report and leads to its page
     When Marko opens the map
@@ -67,13 +67,13 @@ Feature: Browsing reports
 
   Scenario: The map can be narrowed down like the list
     When Marko opens the map
-    And he chooses "Nestao" for "Vrsta oglasa" and "Sve životinje" for "Životinja"
+    And he chooses "Nestali" for "Vrsta oglasa" and "Sve životinje" for "Životinja"
     And he presses "Prikaži"
     Then the map shows 2 places
 
   Scenario: A report's page
     When Marko opens the report page of "Mrkva"
-    Then he sees the badges "Nestao, Mačka, Aktivan"
+    Then he sees the badges "Nestala, Mačka, Aktivan"
     And he sees the heading "Mrkva"
     And he sees "Trešnjevka"
     And he sees "Riđa"
@@ -86,4 +86,6 @@ Feature: Browsing reports
   Scenario: The home page shows the latest reports
     When Marko opens the home page
     Then he sees the choices "Nestao mi je ljubimac, Pronašao/la sam životinju, Vidio/la sam životinju"
-    And he sees 4 reports: Mrkva, Pas · Jarun, Mačka · Maksimir, Rex
+    And he sees 4 reports: Mrkva, Pronađen pas · Jarun, Viđena mačka · Maksimir, Rex
+    And he sees "Objavi oglas za dvije minute. Pokazat ćemo ti što dalje."
+    And he does not see "Diši."

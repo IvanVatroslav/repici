@@ -8,7 +8,7 @@ Instagram, TikTok, YouTube or Facebook answering.
 
 import re
 
-from behave import then, when
+from behave import given, then, when
 from playwright.sync_api import expect
 from support import admin, ui, web
 from support.scenario import page, person, report, split_list, visitor
@@ -95,6 +95,7 @@ def step_no_player(context):
 @when('{who:Person} presses the video button "{label:Q}"')
 def step_press_video(context, who, label):
     p = page(context, who)
+    _serve_fake_instagram(context, p)
     p.locator(".video").get_by_role("link", name=label).click()
 
 
@@ -237,3 +238,56 @@ def step_save_off(context, who):
     p = page(context, who)
     p.goto(f"{_off_url(context)}/oglas/{report(context).public_id}/vlasnik/uredi/")
     ui.save_edit(p)
+
+
+# A stand-in for Instagram's embed page: it tells the page around it how tall
+# it is, the way Instagram's own embed page does (seen 4 December 2026).
+FAKE_INSTAGRAM = """<!doctype html><html><body style="margin:0">
+<p>Instagram</p>
+<script>
+parent.postMessage(JSON.stringify({type: "MEASURE", details: {height: %d}}), "*");
+</script></body></html>"""
+
+
+@given("Instagram's player says it is {height:N} pixels tall")
+def step_fake_instagram(context, height):
+    context.fake_instagram_height = height
+
+
+def _serve_fake_instagram(context, p):
+    height = getattr(context, "fake_instagram_height", None)
+    if height is None:
+        return
+    # A page-level route is asked before the browser's own refuse-everything router.
+    p.route(
+        "https://www.instagram.com/**",
+        lambda route: route.fulfill(
+            status=200, content_type="text/html", body=FAKE_INSTAGRAM % height
+        ),
+    )
+
+
+def _player_height(p) -> float:
+    return p.locator(".video iframe").evaluate("f => f.getBoundingClientRect().height")
+
+
+@then("the video player is {height:N} pixels tall")
+@then("the video player is still {height:N} pixels tall")
+def step_player_height(context, height):
+    p = page(context, "he")
+    for _ in range(50):
+        if round(_player_height(p)) == height:
+            return
+        p.wait_for_timeout(100)
+    raise AssertionError(f"The video player is {_player_height(p)} pixels tall, not {height}")
+
+
+@when("the report page itself claims the player is {height:N} pixels tall")
+def step_page_claims(context, height):
+    p = page(context, "he")
+    # The same message, but from the report page, not from Instagram's frame.
+    p.evaluate(
+        "h => window.postMessage(JSON.stringify({type: 'MEASURE', details: {height: h}}), '*')",
+        height,
+    )
+    p.wait_for_timeout(500)

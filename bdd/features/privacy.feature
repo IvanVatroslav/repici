@@ -6,6 +6,13 @@ Feature: Privacy on public pages
   for. The public place is rounded to about 150 m, and photos
   are re-saved without their hidden location data.
 
+  The one exception is the phone number, and only if the poster ticks "show
+  my number on the report and the poster" (off by default): then, while the
+  report is active, the report page offers to call it and the poster prints
+  it. Nowhere else: not on cards, lists, the map data, the share image, the
+  link preview, the sharing texts or any email. Ana has not ticked it unless
+  a scenario says so.
+
   Background:
     Given Ana has posted a lost cat report with these private details:
       | detail      | value                                   |
@@ -83,6 +90,53 @@ Feature: Privacy on public pages
     When a stranger presses the video button "Pogledaj video na Instagramu"
     Then the video player on the page loads "https://www.instagram.com/reel/DfUx5zDs_ND/embed/"
     And none of the private details appear in what the browser asked other sites for
+
+  Scenario: A phone number the poster chose to show is on the report page and the poster, and nowhere else
+    When Ana chooses to show her phone number on the report
+    And a visitor opens the report page
+    Then the report page offers to call "091 778 1234"
+    And nothing private but the phone number appears on the page or in its source
+    When a visitor opens the poster page
+    Then the poster says "Nazovi 091 778 1234"
+    And nothing private but the phone number appears on the page or in its source
+    And the phone number is on no other public page, not in the map data and not in the sharing texts
+
+  Scenario: The phone number is never shown to the poster's own browser as a call button
+    When Ana chooses to show her phone number on the report
+    And Ana opens the report page
+    Then Ana does not see "Nazovi 091 778 1234"
+    When Ana opens the manage page of her report
+    Then Ana sees "Tvoj broj telefona prikazan je na oglasu i plakatu."
+
+  Scenario: Unticking hides the phone number again
+    When Ana chooses to show her phone number on the report
+    And Ana chooses not to show her phone number on the report
+    Then the phone number is on no public page and not on the poster
+
+  Scenario: A shown phone number goes away when the report is resolved
+    When Ana chooses to show her phone number on the report
+    And Ana marks her report as resolved
+    Then the phone number is on no public page and not on the poster
+
+  Scenario: A shown phone number goes away when a moderator hides the report
+    When Ana chooses to show her phone number on the report
+    And the moderator signs in to the administration
+    And the moderator hides Ana's report
+    Then the phone number is on no public page and not on the poster
+
+  @short_expiry
+  Scenario: A shown phone number goes away when the report expires
+    When Ana chooses to show her phone number on the report
+    And the report's active period has passed
+    Then the phone number is on no public page and not on the poster
+
+  Scenario: A shown phone number is not in an alert
+    Given Petra gets alerts for cats within 5 km of Trešnjevka
+    When Ana posts another lost cat report with the same private details, showing her phone number
+    Then Petra receives an alert about "Mrkva"
+    And none of the private details appear in the alert
+    When a visitor follows the link to the report in Petra's alert
+    Then the report page offers to call "091 778 1234"
 
   @short_expiry
   Scenario: No private detail appears in a reminder or on the pages its links open

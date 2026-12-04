@@ -82,6 +82,8 @@ def step_reports_table(context):
             fields["name"] = row["name"]
         if "area" in row.headings and row["area"]:
             fields["area"] = row["area"]
+        if "sex" in row.headings and row["sex"]:
+            fields["sex"] = row["sex"]
         _post(context, row["poster"], row["kind"], row["animal"], **fields)
 
 
@@ -323,3 +325,10 @@ def step_exactly_subject(context, who, n, subject):
 
 def items(text: str) -> list[str]:
     return split_list(text)
+
+
+@then('the email "{subject:Q}" to {who:Person} begins with "{text:Q}"')
+def step_email_begins(context, subject, who, text):
+    emails = context.mailbox.wait_for(person(context, who).email, subject=subject)
+    first = emails[-1].body.lstrip()
+    assert first.startswith(text), f"The email begins:\n{first[:300]}"

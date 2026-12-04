@@ -1,15 +1,18 @@
 Feature: Posters and sharing
   A report page helps people spread the word: a printable A4 poster with a QR
   code that leads back to the report page, a 1080 by 1350 image for social
-  posts, and a preview and ready-made links for sharing. The poster and the
-  image carry no phone number or address: the report page's contact form is
-  the way to reach the person who posted.
+  posts, and a preview and ready-made links for sharing. The image never
+  carries a phone number or address; the poster carries the poster's phone
+  number only if they chose to show it (privacy.feature). Otherwise the
+  report page's contact form is the way to reach the person who posted.
 
   The image stays available as long as the report page is public, also after
   the report is resolved or has expired (the image then says so), so links
   shared earlier keep their picture. Only active reports offer it for
-  download. Every report has at least one photo (the form requires one), so
-  the text-only image for a report without a photo cannot be reached here.
+  download. A sighting may have no photo; its image is then text only
+  (posting.feature).
+
+  Right after posting, and on the manage page, the sharing comes first.
 
   Background:
     Given Ana has posted a lost cat report named "Mrkva"
@@ -17,8 +20,9 @@ Feature: Posters and sharing
   Scenario: The poster shows the animal and a code that leads to the report page
     When Marko opens the report page
     And Marko follows "Ispiši plakat"
-    Then Marko sees "Mrkva"
-    And Marko sees "Jesi li vidio ovu životinju?"
+    Then Marko sees "NESTALA MAČKA"
+    And Marko sees "Mrkva"
+    And Marko sees "Vidiš li ovu mačku? Javi se."
     And the poster shows the report's photo
     And the poster prints the address of the report page
     And the QR code on the poster holds the address of the report page
@@ -54,9 +58,28 @@ Feature: Posters and sharing
     And the Facebook link carries the address of the report page
 
   Scenario: The share preview names the animal and shows its share image
-    Then the report page's share preview is titled "Nestao: Mrkva"
+    Then the report page's share preview is titled "Nestala mačka: Mrkva"
     And the share preview points to the report page
     And the share preview's picture is the report's share image, 1080 by 1350 pixels
+
+  Scenario: Right after posting, sharing comes first
+    Then the sharing links come right after the notice that Ana's report is published
+    And Ana sees "Kopiraj tekst za Facebook grupe"
+
+  Scenario: The manage page offers the same sharing
+    When Ana opens the manage page of her report
+    Then Ana sees "Pomozi proširiti vijest"
+    And Ana sees "Podijeli na WhatsAppu"
+    And Ana sees "Kopiraj tekst za Facebook grupe"
+    And Ana sees "Preuzmi sliku za objavu"
+
+  Scenario: A ready text for Facebook groups, from public details only
+    When Ana opens the manage page of her report
+    Then the text for Facebook groups begins "NESTALA MAČKA, Trešnjevka. Mrkva, riđa. Zadnji put viđena "
+    And it ends "Ako je vidite, javite se ovdje:" and the address of the report page
+    And the WhatsApp link carries the same text
+    When Ana presses the button "Kopiraj tekst za Facebook grupe"
+    Then the text for Facebook groups is on Ana's clipboard
 
   Scenario: The share image is a 1080 by 1350 picture
     When a visitor downloads the report's share image
