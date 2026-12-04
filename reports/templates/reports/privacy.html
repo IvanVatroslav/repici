@@ -5,6 +5,8 @@
 <p class="notice">{% translate "Draft text, to be reviewed before launch." %}</p>
 <h2>{% translate "What is public" %}</h2>
 <p>{% blocktranslate %}The report text, the photos, the date and time, and an approximate place rounded to about {{ grid_meters }} m. Photos are re-saved without any hidden data (such as GPS position or camera details).{% endblocktranslate %}</p>
+<p>{% translate "A video link the poster adds is public. The video is not stored here. It loads from Instagram, TikTok, YouTube or Facebook only when a visitor presses its button; from then on that site's own privacy rules apply, and it may set cookies." %}</p>
+{% if fundraisers %}<p>{% translate "A fundraiser link the poster adds is public. The fundraiser runs on another site; this site never handles money and does not check fundraisers." %}</p>{% endif %}
 <h2>{% translate "What is never public" %}</h2>
 <p>{% translate "Your email and phone number, the exact place you marked, the microchip number and the secret mark. They are used only to run the site: to send you your private link, to pass on messages and, later, to match reports." %}</p>
 <h2>{% translate "Messages through the site" %}</h2>
