@@ -1,7 +1,7 @@
 """Video and fundraiser links on a report: checked by fixed rules, never fetched.
 
 A poster may add one video link (Instagram, TikTok, YouTube or Facebook) and,
-when ``FUNDRAISER_LINKS`` is on, one link to a fundraiser on a site listed in
+when ``FUNDRAISING`` is on, one link to a fundraiser on a site listed in
 ``FUNDRAISER_HOSTS``. The site never hosts a video and never handles money.
 
 Everything here works on the text of the address alone: the scheme must be
