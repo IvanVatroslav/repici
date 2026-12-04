@@ -662,9 +662,6 @@ msgstr "Sakrij odabrane oglase (moderacija)"
 msgid "%(n)d report(s) hidden."
 msgstr "Sakriveno oglasa: %(n)d."
 
-msgid "Make selected hidden reports active again"
-msgstr "Ponovno aktiviraj odabrane sakrivene oglase"
-
 #, python-format
 msgid "%(n)d report(s) restored."
 msgstr "Vraćeno oglasa: %(n)d."
@@ -2891,6 +2888,123 @@ msgstr "Filtri"
 
 msgid "What the colours mean"
 msgstr "Što znače boje"
+
+msgid "A scam or asking for money"
+msgstr "Prijevara ili traženje novca"
+
+msgid "Offensive or false content"
+msgstr "Uvredljiv ili lažan sadržaj"
+
+msgid "Not a report about an animal"
+msgstr "Nije oglas o životinji"
+
+msgid "Waiting for a decision"
+msgstr "Čeka odluku"
+
+msgid "Dismissed, report kept"
+msgstr "Odbačena, oglas ostaje"
+
+msgid "Accepted, report hidden"
+msgstr "Prihvaćena, oglas sakriven"
+
+msgid "report"
+msgstr "oglas"
+
+msgid "reason"
+msgstr "razlog"
+
+msgid "what the visitor wrote"
+msgstr "što je posjetitelj napisao"
+
+msgid "state"
+msgstr "stanje"
+
+msgid "sent"
+msgstr "poslano"
+
+msgid "decided"
+msgstr "odlučeno"
+
+msgid "flag on a report"
+msgstr "dojava o sumnjivom oglasu"
+
+msgid "flags on reports"
+msgstr "dojave o sumnjivim oglasima"
+
+msgid "Suspicious reports"
+msgstr "Sumnjivi oglasi"
+
+msgid "Being checked"
+msgstr "Na provjeri"
+
+msgid "What is wrong with this report?"
+msgstr "Što nije u redu s ovim oglasom?"
+
+msgid "Choose what is wrong with the report."
+msgstr "Odaberi što nije u redu s oglasom."
+
+msgid "Anything to add? (optional)"
+msgstr "Želiš li nešto dodati? (neobavezno)"
+
+msgid "Only our moderators read this. Do not write your name, address or phone number."
+msgstr "Ovo čitaju samo naši moderatori. Ne upisuj svoje ime, adresu ni broj telefona."
+
+msgid "All"
+msgstr "Sve"
+
+msgid "report status"
+msgstr "status oglasa"
+
+msgid "open flags on the report"
+msgstr "otvorenih dojava o oglasu"
+
+msgid "Hide the reports of the selected flags"
+msgstr "Sakrij oglase iz odabranih dojava"
+
+msgid "Dismiss the flags and keep the reports"
+msgstr "Odbaci dojave i zadrži oglase"
+
+msgid "Flags dismissed. %(n)d report(s) are public again."
+msgstr "Dojave su odbačene. Vraćeno oglasa na stranicu: %(n)d."
+
+msgid "Put selected hidden or checked reports back and dismiss their flags"
+msgstr "Vrati odabrane sakrivene oglase i oglase na provjeri te odbaci njihove dojave"
+
+msgid "Suspicious report? Tell us"
+msgstr "Sumnjiv oglas? Javi nam"
+
+msgid "You are telling our moderators about the report “%(title)s”. We do not ask who you are, and the person who posted it is not told."
+msgstr "Javljaš našim moderatorima za oglas „%(title)s”. Ne pitamo tko si, a osoba koja je objavila oglas neće biti obaviještena."
+
+msgid "Send to the moderators"
+msgstr "Pošalji moderatorima"
+
+msgid "Thank you for telling us"
+msgstr "Hvala što si nam javio/la"
+
+msgid "A moderator will look at the report. If several people tell us about the same report, it is taken off the site until we have checked it."
+msgstr "Moderator će pogledati oglas. Ako nam više ljudi javi za isti oglas, sklanjamo ga sa stranice dok ga ne provjerimo."
+
+msgid "Never pay anyone to get an animal back and never pass on codes you get by SMS."
+msgstr "Nikad nikome ne plaćaj da bi dobio/la životinju natrag i nikad ne prosljeđuj kodove koji ti stignu SMS-om."
+
+msgid "Too many flags"
+msgstr "Previše dojava"
+
+msgid "Too many flags from this connection"
+msgstr "Previše dojava s ove veze"
+
+msgid "Only a limited number of reports can be marked as suspicious per day from one connection. Please try again tomorrow."
+msgstr "S jedne veze dnevno se može označiti samo ograničen broj sumnjivih oglasa. Pokušaj ponovno sutra."
+
+msgid "We are checking this report because several visitors marked it as suspicious. Until a moderator has looked at it, others cannot see it. It has not been deleted: your report, photos and messages are kept, and you do not need to do anything."
+msgstr "Provjeravamo ovaj oglas jer ga je više posjetitelja označilo kao sumnjiv. Dok ga moderator ne pogleda, drugi ga ne vide. Oglas nije obrisan: tvoj oglas, fotografije i poruke su sačuvani i ne moraš ništa učiniti."
+
+msgid "Every report has a link “Suspicious report? Tell us”. If several visitors use it for the same report, the report is taken off public pages until a moderator has checked it; the person who posted it sees that on their “Manage your report” page."
+msgstr "Svaki oglas ima poveznicu „Sumnjiv oglas? Javi nam”. Ako je za isti oglas upotrijebi više posjetitelja, oglas se sklanja s javnih stranica dok ga moderator ne provjeri; osoba koja ga je objavila to vidi na stranici „Upravljanje oglasom”."
+
+msgid "When you tell us about a report, we store the reason you chose, what you wrote, the time and a scrambled form of your network address, never the address itself, so that one connection counts once. We do not ask for your name or email. Only moderators see this. The scrambled address is deleted as soon as a moderator has decided, and the rest %(flag_days)s days after the report is resolved or expires, or at once when the report is deleted."
+msgstr "Kad nam javiš za oglas, spremamo razlog koji si odabrao/la, ono što si napisao/la, vrijeme i šifrirani oblik tvoje mrežne adrese, nikad samu adresu, kako bi se jedna veza brojila jednom. Ne tražimo tvoje ime ni e-poštu. To vide samo moderatori. Šifrirani oblik adrese brišemo čim moderator odluči, a ostalo %(flag_days)s dana nakon što je oglas riješen ili istekne, odnosno odmah kad se oglas obriše."
 
 #~ msgid ""
 #~ "Lost and found reports need this: being contacted is the point of the post. "
