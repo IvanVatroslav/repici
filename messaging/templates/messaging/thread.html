@@ -2,7 +2,7 @@
 {% block title %}{% translate "Conversation" %} · {{ SITE_NAME }}{% endblock %}
 {% block head %}<meta name="robots" content="noindex">{% endblock %}
 {% block content %}
-<h1>{% translate "Conversation" %}{% if thread.report %}: {{ thread.report.report_type_label }}, {% if thread.report.name %}{{ thread.report.name }}{% else %}{{ thread.report.species_label }}{% endif %}{% endif %}</h1>
+<h1>{% translate "Conversation" %}{% if thread.report %}: {{ thread.report.headline }}{% if thread.report.name %}, {{ thread.report.name }}{% endif %}{% endif %}</h1>
 {% if thread.report %}
   <p><a href="{{ thread.report.url }}">{% translate "See the report" %}</a>{% if thread.report.status != "active" %} · {{ thread.report.status_label }}{% endif %}</p>
 {% elif thread.report_gone %}
