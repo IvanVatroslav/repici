@@ -6,6 +6,8 @@ everything else is refused, so nothing here needs the internet or depends on
 Instagram, TikTok, YouTube or Facebook answering.
 """
 
+import re
+
 from behave import then, when
 from playwright.sync_api import expect
 from support import admin, ui, web
@@ -65,9 +67,22 @@ def step_this_source_lacks(context, text):
 def step_nothing_outside(context):
     someone = person(context, "she")
     someone.page.wait_for_load_state("networkidle")
-    # Map tiles are the only pictures from another site a report page shows.
-    asked = [url for kind, url in someone.outside_requests if kind != "image"]
+    # Map tiles are the only thing from another site a report page may show.
+    # Which addresses they have is read from the page's own map settings
+    # (the "map-config" JSON the map script uses), not from the app's code.
+    tiles = _tile_pattern(someone.page)
+    asked = [url for _kind, url in someone.outside_requests if not tiles.fullmatch(url)]
     assert not asked, f"{someone.name}'s browser asked other sites for {asked}"
+
+
+def _tile_pattern(p) -> re.Pattern:
+    """The page's tile address template ("https://{s}.tile.../{z}/{x}/{y}.png") as a pattern."""
+    template = p.evaluate("JSON.parse(document.getElementById('map-config').textContent).tileUrl")
+    pattern = re.escape(template)
+    parts = {"s": "[a-z]", "z": "[0-9]+", "x": "[0-9]+", "y": "[0-9]+", "r": "(@2x)?"}
+    for name, part in parts.items():
+        pattern = pattern.replace(re.escape("{" + name + "}"), part)
+    return re.compile(pattern)
 
 
 @then("the report page has no video player")
