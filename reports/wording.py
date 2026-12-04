@@ -88,7 +88,19 @@ def event_label(report_type: str, species: str, sex: str = "") -> str:
 
 
 def seen_question(species: str, sex: str = "") -> str:
-    """The poster's question for a lost animal: "Vidiš li ovu mačku? Javi se."."""
+    """The report page's question for a lost animal: "Jesi li vidio/la ovu mačku?"."""
+    n = noun(species, sex)
+    return {
+        CAT_F: pgettext("report page, female or unknown cat", "Have you seen this cat?"),
+        CAT_M: pgettext("report page, male cat", "Have you seen this cat?"),
+        DOG: pgettext("report page, dog", "Have you seen this dog?"),
+        OTHER: pgettext("report page, animal", "Have you seen this animal?"),
+    }[n]
+
+
+def poster_question(species: str, sex: str = "") -> str:
+    """The poster's question for a lost animal, to strangers ("vi"):
+    "Jeste li vidjeli ovu mačku? Javite se."."""
     n = noun(species, sex)
     return {
         CAT_F: pgettext("female or unknown cat", "Have you seen this cat? Get in touch."),
@@ -96,6 +108,17 @@ def seen_question(species: str, sex: str = "") -> str:
         DOG: pgettext("dog", "Have you seen this dog? Get in touch."),
         OTHER: pgettext("animal", "Have you seen this animal? Get in touch."),
     }[n]
+
+
+def poster_tip(species: str, sex: str = "") -> str:
+    """The poster's last line for a lost animal: do not chase it ("je", "ga")."""
+    if _gender(species, sex) == "feminine":
+        return pgettext(
+            "poster, feminine", "Please do not chase her. Note the exact place and get in touch."
+        )
+    return pgettext(
+        "poster, masculine", "Please do not chase him. Note the exact place and get in touch."
+    )
 
 
 def call_to_action(report_type: str, species: str, sex: str = "") -> str:
@@ -110,12 +133,13 @@ def call_to_action(report_type: str, species: str, sex: str = "") -> str:
     return pgettext("share image, masculine", "Is he yours? Get in touch:")
 
 
-def title(name: str, report_type: str, species: str, sex: str = "", area: str = "") -> str:
-    """A report's title: its name, or "Pronađena mačka · Maksimir" without one."""
-    if name:
-        return name
-    text = headline(report_type, species, sex)
-    return f"{text} · {area}" if area else text
+def title(name: str, report_type: str, species: str, sex: str = "") -> str:
+    """A report's title: its name, or "Pronađena mačka" without one.
+
+    Never the place: the area with its district ("Jarun, Trešnjevka - jug")
+    would wrap a card's title to three lines, and the place has its own line.
+    """
+    return name or headline(report_type, species, sex)
 
 
 def group_ask(report_type: str, species: str, sex: str = "") -> str:
