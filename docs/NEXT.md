@@ -219,7 +219,7 @@ seen in the scenarios' headless browser, not on a phone.
 
 Open questions for the owner: see `docs/NEEDS_OWNER.md` (accepted sites,
 one link each, fundraiser hosts and switch, the warning text, the IBAN
-rules, no way for visitors to flag a report, and the legal questions about
+rules, and the legal questions about
 publishing IBANs and collecting donations).
 
 Still to do:
@@ -227,6 +227,20 @@ Still to do:
 - Open a report with each kind of video in a real browser and press play.
 - Decide how fundraiser links and IBANs are checked, and settle the legal
   questions, before switching fundraising on.
+
+## 7. Flagging a report (built)
+
+Built on 4 December 2026 (`flags/`, `bdd/features/flags.feature`): the
+"Sumnjiv oglas? Javi nam" link on every report page, a form with three
+reasons and an optional note, automatic "being checked" after open flags
+from `FLAGS_TO_HIDE` (3) networks, the moderators' list with "hide" and
+"keep" actions, retention, and higher limits per connection. Rules and
+reasons: `docs/ARCHITECTURE.md` and `docs/DECISIONS.md`, "Flagging a
+report".
+
+Not built: an email to moderators about flags, an email to the poster
+when their report is being checked, flagging from a card or the list.
+Owner items: `docs/NEEDS_OWNER.md`.
 
 ## Follow-ups from the 4 December 2026 reviews
 
