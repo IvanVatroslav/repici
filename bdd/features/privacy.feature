@@ -3,7 +3,8 @@ Feature: Privacy on public pages
   exact pin are never public: not on any page, not in the page source, not in
   the map data, not in a reminder email or an alert email or on the pages
   their links open, and not in what a visitor's browser asks a video's site
-  for. The public place is rounded to about 150 m, and photos
+  for. The public place is rounded to about 150 m, the city district a
+  report names is that of the public place, and photos
   are re-saved without their hidden location data.
 
   The one exception is the phone number, and only if the poster ticks "show
@@ -50,6 +51,16 @@ Feature: Privacy on public pages
     Then the report's public place is within 150 m of the exact pin
     But it is not the exact pin
     And the circle on the report page is drawn around the same public place
+
+  Scenario: The district shown is that of the public place, not of the exact pin
+    # A report names its city district (districts.feature). This pin is by
+    # the Botanical Garden, north of the railway, in Donji grad; the middle
+    # of its map square is south of the railway, in Trnje
+    # (bdd/support/places.py). Naming Donji grad next to a circle drawn in
+    # Trnje would tell which side of the railway the pin is on.
+    When Ana posts a lost cat report named "Zvrk" with its pin north of the railway and no typed area
+    Then the place under the report's name is "Trnje"
+    And the district of the exact pin appears nowhere on that report: not on its page, card, poster or contact page, not in the map data and not in the sharing texts
 
   Scenario: Stored photos carry no location data
     When a visitor downloads the report's photo and its thumbnail

@@ -14,7 +14,7 @@ Feature: Browsing reports
 
   Scenario: The list shows every active report
     When Marko opens the list of reports
-    Then he sees 4 reports: Mrkva, Pronađen pas · Jarun, Viđena mačka · Maksimir, Rex
+    Then he sees 4 reports: Mrkva, "Pronađen pas · Jarun, Trešnjevka - jug", Viđena mačka · Maksimir, Rex
     And he is told "4 oglasa"
 
   Scenario Outline: Narrowing the list by type and animal
@@ -24,13 +24,13 @@ Feature: Browsing reports
     Then he sees only these reports: <reports>
 
     Examples:
-      | type      | animal        | reports                         |
-      | Nestali   | Sve životinje | Mrkva, Rex                      |
-      | Pronađeni | Sve životinje | Pronađen pas · Jarun            |
-      | Viđeni    | Sve životinje | Viđena mačka · Maksimir         |
-      | Sve vrste | Pas           | Pronađen pas · Jarun, Rex       |
-      | Sve vrste | Mačka         | Mrkva, Viđena mačka · Maksimir  |
-      | Nestali   | Mačka         | Mrkva                           |
+      | type      | animal        | reports                                       |
+      | Nestali   | Sve životinje | Mrkva, Rex                                    |
+      | Pronađeni | Sve životinje | "Pronađen pas · Jarun, Trešnjevka - jug"      |
+      | Viđeni    | Sve životinje | Viđena mačka · Maksimir                       |
+      | Sve vrste | Pas           | "Pronađen pas · Jarun, Trešnjevka - jug", Rex |
+      | Sve vrste | Mačka         | Mrkva, Viđena mačka · Maksimir                |
+      | Nestali   | Mačka         | Mrkva                                         |
 
   Scenario: On a phone the type is a row of chips and the other filters are folded away
     When Marko opens the list of reports
@@ -53,10 +53,10 @@ Feature: Browsing reports
     And he is told "Prikazani su oglasi u blizini odabranog mjesta."
     When he chooses "5 km" for "Udaljenost do"
     And he presses "Prikaži"
-    Then he sees only these reports: Mrkva, Pronađen pas · Jarun
+    Then he sees only these reports: Mrkva, "Pronađen pas · Jarun, Trešnjevka - jug"
     When he chooses "25 km" for "Udaljenost do"
     And he presses "Prikaži"
-    Then he sees only these reports: Mrkva, Pronađen pas · Jarun, Viđena mačka · Maksimir, Rex
+    Then he sees only these reports: Mrkva, "Pronađen pas · Jarun, Trešnjevka - jug", Viđena mačka · Maksimir, Rex
 
   Scenario: Choosing the place on the small map
     When Marko opens the list of reports
@@ -104,6 +104,6 @@ Feature: Browsing reports
   Scenario: The home page shows the latest reports
     When Marko opens the home page
     Then he sees the choices "Nestao mi je ljubimac, Pronašao/la sam životinju, Vidio/la sam životinju"
-    And he sees 4 reports: Mrkva, Pronađen pas · Jarun, Viđena mačka · Maksimir, Rex
+    And he sees 4 reports: Mrkva, "Pronađen pas · Jarun, Trešnjevka - jug", Viđena mačka · Maksimir, Rex
     And he sees "Objavi oglas za dvije minute. Pokazat ćemo ti što dalje."
     And he does not see "Diši."

@@ -16,6 +16,7 @@ from django.db.models import Prefetch
 from django.urls import reverse
 
 from . import wording
+from .districts import district_name, public_area
 from .donations import Donation, donation_or_none
 from .links import FundraiserLink, VideoLink, fundraiser_or_none, video_or_none
 from .models import FUNDRAISER_TYPES, Photo, Report, ReportType, Status
@@ -92,6 +93,9 @@ class PublicReport:
     event_at: datetime
     lat: float
     lng: float
+    # The public "where": what the poster typed, the city district of the
+    # public point (lat and lng above, never the exact pin), or both
+    # (reports/districts.py).
     area_name: str
     created_at: datetime
     expires_at: datetime
@@ -258,7 +262,7 @@ def to_public(report: Report, public_phone: PublicPhone | None = None) -> Public
         event_at=report.event_at,
         lat=round(report.public_location.y, 6),
         lng=round(report.public_location.x, 6),
-        area_name=report.area_name,
+        area_name=public_area(report.area_name, district_name(report.public_location)),
         created_at=report.created_at,
         expires_at=report.expires_at,
         url=reverse("reports:detail", args=[report.public_id]),
