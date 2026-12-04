@@ -88,6 +88,63 @@ What was checked and chosen when building it (2 December 2026):
   default; only staff see candidates (admin) until the owner's evaluation
   reaches an agreed Recall@10. No emails about matches yet.
 
+## Video and fundraiser links (built 4 December 2026)
+
+The owner asked for a video (an Instagram reel, for example) and a link to
+a fundraiser that runs elsewhere, with no spending and no AI service.
+
+- **Links only.** The site never hosts a video and never handles money.
+- **Never fetched.** Checking is by fixed rules on the text of the address
+  (`reports/links.py`): https, a fixed list of hosts, known path shapes.
+  The server never requests a link: no cost, no way to make the server call
+  another machine, no oEmbed API (Instagram's needs an access token).
+- **A fixed list.** Instagram, TikTok, YouTube and Facebook for videos.
+  Anything else is refused with a message naming the accepted sites. Short
+  links that only the provider can resolve are refused (TikTok `vm.`) or
+  shown as a plain link (Facebook `fb.watch` and `/share/`), never resolved.
+- **Tracking codes dropped.** The stored address is rebuilt from the parts
+  that identify the video (`?igsh=`, `?si=`, `utm_...` go).
+- **Click to load.** The provider's player is put in the page only when the
+  visitor presses the button, because these players set trackers (EU
+  consent). Without JavaScript the button is a link to the provider.
+- **Embed addresses and how they were confirmed** (4 December 2026):
+  - YouTube `https://www.youtube-nocookie.com/embed/<id>`: YouTube Help,
+    "Turn on privacy-enhanced mode" (support.google.com/youtube/answer/171780),
+    which also says embedders must send an HTTP Referer (error 153 without);
+    the Required Minimum Functionality page recommends
+    `strict-origin-when-cross-origin`, which the iframe sets.
+  - TikTok `https://www.tiktok.com/player/v1/<id>`: TikTok's "Embed Player"
+    documentation (developers.tiktok.com/doc/embed-player). Not the
+    `embed/v2` address, which is undocumented.
+  - Instagram `https://www.instagram.com/<reel|p|tv>/<code>/embed/`: not in
+    Meta's documentation (which offers oEmbed with a token, or embed.js); a
+    live request for the owner's example reel returned an embed page with
+    the reel. It may change without notice.
+  - Facebook `https://www.facebook.com/plugins/video.php?href=...&show_text=false`:
+    the current Embedded Video Player page documents the JavaScript SDK
+    version, not this iframe address; a live request answered with the
+    player page (for that test video, "video not available"). Whether it
+    plays reels was not confirmed, so reels are shown as plain links.
+  None of the four players has been seen playing a video on this site:
+  the BDD suite blocks every outside request and checks only that the
+  right address is requested after the press and nothing before it.
+- **Fundraising off by default.** `FUNDRAISING=0` until the owner decides
+  how fundraiser links and IBANs are checked: a host list cannot tell an
+  honest collection from a scam on the same platform, and nothing can tell
+  whose account an IBAN is. When on, only lost and found reports get the
+  fields, only hosts in `FUNDRAISER_HOSTS` (default 4fund.com and
+  gofundme.com, which both carry Croatian animal fundraisers) are accepted,
+  and everything is shown only on active reports with a warning. A
+  fundraiser is never embedded, and nothing of it is on cards, the poster,
+  the share image or in emails.
+- **IBAN, because that is how people in Croatia ask for donations** (the
+  owner, 4 December 2026). Croatian IBANs only (`HR` and 19 digits, mod-97
+  check in a few lines of Python, no library, no network), with the account
+  holder's name required alongside. No payment barcode (HUB-3 / PDF417),
+  which would need a new library. Rules on publicly collecting donations and
+  on publishing a named person's IBAN have not been checked
+  (`docs/NEEDS_OWNER.md`).
+
 ## Contact and scams
 
 Documented scams against owners of lost pets include fake finders asking for
