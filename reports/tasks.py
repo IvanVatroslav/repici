@@ -111,7 +111,7 @@ def send_nudge(report_id: int, number: int) -> None:
                 "emails/nudge.txt",
                 {
                     "number": number,
-                    "label": report.name or report.get_species_display(),
+                    "label": report.title,
                     "public_url": absolute(reverse("reports:detail", args=[public_id])),
                     "steps": steps,
                     "extend_url": absolute(
