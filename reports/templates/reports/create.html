@@ -67,11 +67,12 @@
   <details class="more-details"{% if form.is_bound %} open{% endif %}>
     <summary>
       <span class="more-title">{% translate "Add more details" %}</span>
-      <span class="more-hint">{% if report_type == "lost" %}{% translate "Name, description, sex, size, collar, microchip, secret mark, phone. Optional, but they help people recognise your pet." %}{% elif report_type == "found" %}{% translate "Description, sex, size, collar, microchip, phone. Optional, but they help the owner recognise the animal." %}{% else %}{% translate "Colours, collar, a short note, phone. Optional." %}{% endif %}</span>
+      <span class="more-hint">{% if report_type == "lost" %}{% translate "Name, description, sex, size, collar, microchip, secret mark, phone, a video link. Optional, but they help people recognise your pet." %}{% elif report_type == "found" %}{% translate "Description, sex, size, collar, microchip, phone, a video link. Optional, but they help the owner recognise the animal." %}{% else %}{% translate "Colours, collar, a short note, phone, a video link. Optional." %}{% endif %}</span>
     </summary>
     <div class="more-body">
       {% for field in form.extra_animal_fields %}{% include "reports/_field.html" %}{% endfor %}
       {% include "reports/_field.html" with field=form.phone %}
+      {% for field in form.link_fields %}{% include "reports/_field.html" %}{% endfor %}
     </div>
   </details>
 
