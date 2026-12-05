@@ -914,6 +914,8 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
    stays for actions, and a focus ring shows on the bubble. */
 .msg-mine { background: var(--tint); border-left: 4px solid var(--accent); margin-right: 0; margin-left: 2.5rem; }
 .msg-meta { color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
+/* A date outside a card (templates/_when.html): neither part breaks inside itself. */
+.when > span { white-space: nowrap; }
 .msg-body { margin: .3rem 0; overflow-wrap: anywhere; }
 .msg-risk { background: var(--danger-soft); color: var(--ink); border-radius: var(--r-sm); padding: .5rem .85rem; margin: .25rem 0 .5rem; }
 .msg-risk p { margin: .25rem 0; }

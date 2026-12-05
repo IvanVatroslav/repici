@@ -23,7 +23,7 @@
       <p><strong>{{ c.other_label }}</strong>{% if c.unread_count %} · <span class="badge badge-lost">{% blocktranslate count n=c.unread_count %}{{ n }} new{% plural %}{{ n }} new{% endblocktranslate %}</span>{% endif %}{% if not c.is_open %} · <span class="badge">{% translate "Closed" %}</span>{% endif %}{% if c.has_risky %} · <span class="badge badge-status">{% translate "Be careful" %}</span>{% endif %}</p>
       {% if c.last_excerpt %}<p class="help">{% if c.last_from_me %}{% translate "You:" %} {% endif %}{{ c.last_excerpt }}</p>{% endif %}
       <p><a class="button button-secondary" href="{% url 'messaging:thread' c.public_id %}#latest">{% translate "Open the conversation" %}</a>
-        <span class="help">{% blocktranslate count n=c.message_count %}{{ n }} message{% plural %}{{ n }} messages{% endblocktranslate %}{% if c.last_message_at %}, {{ c.last_message_at|ago }} · {{ c.last_message_at|day_at_time }}{% endif %}</span></p>
+        <span class="help">{% blocktranslate count n=c.message_count %}{{ n }} message{% plural %}{{ n }} messages{% endblocktranslate %}{% if c.last_message_at %}, {% include "_when.html" with moment=c.last_message_at %}{% endif %}</span></p>
     </li>
     {% endfor %}
   </ul>

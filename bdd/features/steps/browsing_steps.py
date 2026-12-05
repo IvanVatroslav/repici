@@ -311,7 +311,7 @@ def step_no_badges(context, who):
 @then("the report page says how long ago first, in the colour of headings")
 def step_when_relative(context):
     when = page(context, "he").locator(".detail-when time")
-    expect(when).to_have_text(re.compile(r"^prije \d+\s\w+ · \d+\. \d+\. u \d\d:\d\d\s*$"))
+    expect(when).to_have_text(re.compile(r"^prije \d+\s\w+\s·\s\d+\. \d+\. u \d\d:\d\d\s*$"))
     colour = when.evaluate("el => getComputedStyle(el).color")
     assert colour == HEADING_COLOUR, f"When it happened is in {colour}, not the heading colour"
 

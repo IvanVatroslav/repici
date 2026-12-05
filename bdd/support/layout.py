@@ -724,7 +724,43 @@ SPACING = """async () => {
   return wrong;
 }"""
 
+# Every date outside a card ("prije 3 dana · 5. 12. u 21:57") breaks only
+# after a dot between its parts, never inside a part, and no line of its
+# block starts with a dot.
+DATE_BREAKS = """async () => {
+  await document.fonts.ready;
+  const wrong = [];
+  const times = [...document.querySelectorAll('main time')]
+    .filter(t => t.checkVisibility() && !t.closest('.card'));
+  if (!times.length) return ['no date shown'];
+  for (const time of times) {
+    const block = time.closest('p, header, li, div');
+    const chars = [];
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      for (let i = 0; i < node.length; i++) {
+        if (!node.data[i].trim()) continue;
+        const range = document.createRange();
+        range.setStart(node, i);
+        range.setEnd(node, i + 1);
+        const box = range.getBoundingClientRect();
+        if (box.width) chars.push({c: node.data[i], top: box.top, inTime: time.contains(node)});
+      }
+    }
+    const shown = time.innerText.trim();
+    for (let i = 1; i < chars.length; i++) {
+      if (chars[i].top - chars[i - 1].top < 2) continue;
+      if (chars[i].c === '·') wrong.push(`a line starts with a dot in "${shown}"`);
+      else if (chars[i].inTime && chars[i - 1].inTime && chars[i - 1].c !== '·') {
+        wrong.push(`"${shown}" breaks after "${chars[i - 1].c}"`);
+      }
+    }
+  }
+  return wrong;
+}"""
+
 CHECKS = {
+    "no date breaks inside itself": (DATE_BREAKS, None),
     "the link under the title is an action on its own line": (LINK_UNDER_TITLE, None),
     "the language switch is reached 21 px from its middle": (
         TAP_TARGETS,
