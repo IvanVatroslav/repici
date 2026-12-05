@@ -158,6 +158,14 @@ def sort_key(place: PublicPlace) -> tuple:
     )
 
 
+def places_shown() -> bool:
+    """Whether the vets and shelters pages exist, and so whether anything
+    links to them: PLACES_VISIBLE is on and at least one place is published.
+    No page is an empty shell: with nothing to show they answer 404 as if
+    switched off (docs/DECISIONS.md, "No empty shell")."""
+    return settings.PLACES_VISIBLE and CuratedPlace.objects.filter(is_published=True).exists()
+
+
 def public_places(now: datetime) -> list[PublicPlace]:
     """Every published place as it stands at ``now``, most useful first."""
     hours = CuratedHours.objects.only("place_id", "weekday", "opens", "closes")

@@ -243,8 +243,7 @@ Feature: Posters and sharing
       | the list of reports                        | 200    |
       | the map                                    | 200    |
       | the privacy page                           | 200    |
-      | the emergency page                         | 200    |
-      | the page of vets and shelters              | 200    |
+      | the emergency page                         | 404    |
       | the report page                            | 200    |
       | the poster                                 | 200    |
       | the image page                             | 200    |
@@ -254,6 +253,18 @@ Feature: Posters and sharing
       | the preview image                          | 200    |
       | the report's short address                 | 200    |
       | a short address that matches no report     | 404    |
+
+  Scenario Outline: A link checker that asks the pages of vets and shelters with HEAD gets the same status as a browser
+    # A place is published, so the pages exist (places.feature).
+    Given the moderator has added these places:
+      | name                      | hours           |
+      | Izmišljena ambulanta Šapa | round the clock |
+    Then asking for <page> with HEAD gives the same status as with GET, which is <status>
+
+    Examples:
+      | page                          | status |
+      | the emergency page            | 200    |
+      | the page of vets and shelters | 200    |
 
   # --- The link preview -------------------------------------------------------------
 

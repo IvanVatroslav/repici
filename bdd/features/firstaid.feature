@@ -21,6 +21,9 @@ Feature: First aid and poisons
 
   Scenario: The list and every link to it, with a vet to call first
     Given a vet has read and published the first-aid entries "cokolada" and "udario-ga-auto"
+    And the moderator has added these places:
+      | name                      | hours           |
+      | Izmišljena ambulanta Šapa | round the clock |
     When Marko opens the home page
     Then the footer links "Prva pomoć i otrovi" to the first-aid list
     And the home page's line about injured animals links "Prva pomoć" to the first-aid list

@@ -22,8 +22,7 @@ Feature: Vets and shelters for emergencies
     When the moderator signs in to the administration
     And he tries to add the vet "Izmišljena ambulanta Šapa" with the phone number "12345"
     Then he is told "Upiši ispravan broj telefona, na primjer 091 123 4567."
-    When Marko opens the emergency page
-    Then he sees "Još nema provjerenih mjesta."
+    And the emergency page, the page of vets and shelters and their map data do not exist
 
   Scenario: The administration refuses hours that open and close at the same time
     When the moderator signs in to the administration
@@ -210,7 +209,35 @@ Feature: Vets and shelters for emergencies
     And he tries to add the vet "Izmišljena ambulanta Šapa" checked tomorrow
     Then he is told "Provjera ne može biti u budućnosti."
 
+  Scenario: With no place to show, the pages do not exist and nothing links to them
+    # No page is an empty shell: switched on but with nothing published,
+    # the pages answer as if switched off, and every link goes with them.
+    Given the moderator has added these places:
+      | name                 | hours           | published |
+      | Probna ambulanta Brk | round the clock | no        |
+    Then the emergency page, the page of vets and shelters and their map data do not exist
+    When Marko opens the home page
+    Then he sees no link to the emergency page
+    Given Ana has posted a found dog report
+    When Ana opens the report page
+    Then she sees "Što sada?"
+    And she sees no link to the emergency page
+    Given Ivo has posted a lost dog report named "Rex"
+    When Ivo opens the report page
+    Then he sees "Tvoj plan potrage"
+    And he sees no link to the emergency page
+    Given the moderator has added these places:
+      | name                      | hours           |
+      | Izmišljena ambulanta Šapa | round the clock |
+    When Marko opens the home page
+    Then the footer links "Hitno: veterinari i skloništa" to the emergency page
+    When he follows "Hitno: veterinari i skloništa"
+    Then he sees only these places: Izmišljena ambulanta Šapa
+
   Scenario: The emergency page is linked from the home page, the footer, the finder's box and a lost dog's search plan
+    Given the moderator has added these places:
+      | name                      | hours           |
+      | Izmišljena ambulanta Šapa | round the clock |
     When Marko opens the home page
     Then the page's main part links "Hitno: veterinari i skloništa" to the emergency page
     And the line right under the three buttons says "Ozlijeđena životinja?" and links "Dežurni veterinari" to the emergency page

@@ -12,6 +12,8 @@ from django.conf import settings
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
+from places.public import places_shown
+
 from .public import public_queryset
 from .views_post import TYPE_SLUGS
 
@@ -44,7 +46,7 @@ def static_page_names() -> list[tuple[str, tuple]]:
     ]
     if settings.SUPPORT_PAGE_VISIBLE:
         names.append(("reports:support", ()))
-    if settings.PLACES_VISIBLE:
+    if places_shown():
         names += [("places:emergency", ()), ("places:list", ())]
     return names
 

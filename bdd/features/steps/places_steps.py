@@ -379,6 +379,15 @@ def step_box_links(context, title, text):
     expect(p.get_by_role("heading", level=1)).to_have_text(curated.EMERGENCY_TITLE)
 
 
+@then("the emergency page, the page of vets and shelters and their map data do not exist")
+def step_pages_missing(context):
+    for path in (curated.EMERGENCY_PATH, curated.LIST_PATH, curated.GEOJSON_PATH):
+        response = web.get(context.base_url + path)
+        assert response.status == 404, f"{path} answered {response.status}, not 404"
+    sitemap = web.get(context.base_url + "/sitemap.xml").text
+    assert curated.EMERGENCY_PATH not in sitemap, "The sitemap still lists the emergency page"
+
+
 # --- The instance where the pages are switched off (bdd/run.py) -------------------
 
 

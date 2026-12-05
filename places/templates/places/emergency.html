@@ -4,11 +4,8 @@
 <div class="places-page">
 <h1>{% translate "Emergency: vets and shelters" %}</h1>
 {% include "places/_call_first.html" %}
-{% if places %}
-  <ul class="places">{% for p in places %}{% include "places/_place.html" %}{% endfor %}</ul>
-{% else %}
-  <p class="empty">{% translate "No place has been checked yet." %}</p>
-{% endif %}
-<p class="page-links"><a class="page-link-quiet" href="{% url 'places:list' %}">{% translate "Show on a map, with filters" %}</a></p>
+{# Never empty: without a published place the page does not exist (places.public.places_shown). #}
+<ul class="places">{% for p in places %}{% include "places/_place.html" %}{% endfor %}</ul>
+<p><a class="link-action" href="{% url 'places:list' %}">{% translate "Show on a map, with filters" %}</a></p>
 </div>
 {% endblock %}
