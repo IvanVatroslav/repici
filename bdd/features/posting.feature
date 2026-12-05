@@ -159,6 +159,10 @@ Feature: Posting a report
       | A user name                  | Opis            | Telegram @pero_trazi_macku             | Korisnička imena poput @ime ovdje se ne mogu objaviti. Ukloni ime    |
       | A number with commas         | Opis            | Zovi 091,778,1234                      | Brojevi telefona ovdje se ne mogu objaviti.                          |
       | A link with a dressed-up dot | Opis            | Slike na bit(.)ly/mrkva                | Poveznice se ovdje ne mogu objaviti.                                 |
+      | A spaced link                | Opis            | Više slika: mace-zg . com              | Poveznice se ovdje ne mogu objaviti.                                 |
+      | A name on a chat app         | Opis            | Telegram: nasaomacu                    | Korisnička imena poput @ime ovdje se ne mogu objaviti. Ukloni ime    |
+      | An old account number        | Opis            | žiro račun 2360000-1101234565          | Brojevi bankovnih računa ovdje se ne mogu objaviti.                  |
+      | A number with stars          | Kvart ili ulica | Trešnjevka. Zovi 091*555*0101          | Brojevi telefona ovdje se ne mogu objaviti.                          |
 
   Scenario: A date with a time is not mistaken for a phone number
     Given Ana has filled in a complete lost report
