@@ -135,8 +135,9 @@ Known problems, most important first:
 Reviewed again on 2 December 2026 (the commits after `1dc6a87`): expired
 rate-limit rows are now deleted hourly by the worker (the database cache
 never deleted them, and every cache write counts the table); photo
-embedding waits until no other job is due, so a backlog never delays an
-email; without the model files an embedding job ends at once with one log
+embedding waits until no other job is due, and (since 5 December 2026)
+periodic tasks also run between jobs, so a backlog delays an email or a
+periodic task by at most the one photo being embedded; without the model files an embedding job ends at once with one log
 line per process instead of five failing attempts per photo; "not my
 animal" gives the same answer for any report id; the poster page has a
 `<main>` landmark and is checked to print on one A4 page.
