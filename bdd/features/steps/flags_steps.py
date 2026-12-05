@@ -13,7 +13,7 @@ THANKS = "Hvala što si nam javio/la"
 FLAGS_ADMIN = "/admin/flags/reportflag/"
 KEEP_REPORTS = "Odbaci dojave i zadrži oglase"
 HIDE_REPORTS = "Sakrij oglase iz odabranih dojava"
-RESOLVE_BUTTON = "Ljubimac je doma: označi kao riješeno"
+RESOLVE_BUTTON = "Ljubimac je doma"
 
 
 def _own_connection(context, who) -> None:
