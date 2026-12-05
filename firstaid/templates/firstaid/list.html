@@ -27,8 +27,8 @@
 {% if not found %}
   {% if has_entries %}
   <nav class="aid-kinds" aria-label="{% translate 'Kinds' %}">
-    {# Plain links that jump, not chips that filter: one line that wraps. A dot stays with the link before it, so no line starts with one. #}
-    {% for group in groups %}<span class="aid-kind-item"><a class="aid-kind" href="#{{ group.kind }}">{{ group.label }}</a>{% if not forloop.last %}<span class="aid-kind-gap" aria-hidden="true">·</span>{% endif %}</span>{% endfor %}
+    {# Plain links that jump, not chips that filter: one row that wraps, kept apart by a gap only. #}
+    {% for group in groups %}<a class="aid-kind" href="#{{ group.kind }}">{{ group.label }}</a>{% endfor %}
   </nav>
   {% for group in groups %}
   <section class="aid-group" id="{{ group.kind }}" aria-labelledby="{{ group.kind }}-title">
