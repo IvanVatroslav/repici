@@ -15,6 +15,8 @@ def site(request):
         "SITE_NAME": settings.SITE_NAME,
         # Whether templates may link to the emergency page (places/).
         "PLACES_VISIBLE": settings.PLACES_VISIBLE,
+        # Whether templates may link to the first-aid section (firstaid/).
+        "FIRST_AID_VISIBLE": settings.FIRST_AID_VISIBLE,
         # Whether templates may link to the support page (/podrzi/).
         "SUPPORT_PAGE_VISIBLE": settings.SUPPORT_PAGE_VISIBLE,
         # The address people write to about the site (footer, privacy, manage page).

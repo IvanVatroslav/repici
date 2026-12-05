@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     "flags",
     "places",
     "operations",
+    "firstaid",
 ]
 
 MIDDLEWARE = [
@@ -554,6 +555,11 @@ PLACES_VISIBLE = env_bool("PLACES_VISIBLE", False)
 # A phone check counts for this many days; after that the place's hours are
 # shown as unknown, never as open (places/opening.py).
 PLACES_CHECK_VALID_DAYS = env_int("PLACES_CHECK_VALID_DAYS", 60)
+
+# First aid and poisons (firstaid/, /prva-pomoc/). Off until a vet has read
+# and published entries in the admin; when off the pages answer 404 and
+# nothing links to them.
+FIRST_AID_VISIBLE = env_bool("FIRST_AID_VISIBLE", False)
 
 # Donations to the person who runs the site (/podrzi/, core/site_donation.py),
 # not the per-report FUNDRAISING above. A payment page, an account, or both;
