@@ -19,7 +19,7 @@ the BDD suite on the Windows laptop: never with S3, never on a server.
   `reports/tests/test_public_text.py` only. Still not caught: words for
   digits, a letter for a digit, a Cyrillic look-alike letter, "at" for
   "@", an app name without a colon. The flag link is the backstop.
-- **A shown phone number is not checked.** Opening the emailed link proves
+- **A shown phone number is not checked.** Confirming the address proves
   that the poster reads that mailbox, not that the number is theirs: a
   throwaway address has a working mailbox, and the number can be changed
   after confirming. So someone can still put a stranger's number on a
