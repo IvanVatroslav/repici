@@ -4,7 +4,38 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
-## Design and accessibility fixes, first batch (5 December 2026): confirm or change
+## Wording pass (5 December 2026): confirm or change
+
+One pass over pages, emails and the catalogue; nothing a person does
+changed. The Croatian was written by the builder, not a native speaker.
+
+1. **Email subjects, for you to reword.** Each now says what happened or
+   what to do, and the four reminders differ:
+   - alert confirmation: "Potvrdi obavijesti" became "Potvrdi obavijesti o
+     novim oglasima u blizini";
+   - alerts: "Novo u tvojoj blizini" became "<title of the report> u
+     blizini mjesta koje pratiš" (for example "Nestala mačka u blizini
+     mjesta koje pratiš"), or "3 nova oglasa u blizini mjesta koje pratiš";
+   - reminders, all four "Kako ide potraga?": "Dan nakon objave: sljedeći
+     koraci potrage", "Tri dana potrage: što sada pomaže", "Tjedan dana
+     potrage: ne odustaj", "Mjesec dana potrage: produlji oglas ako još
+     tražiš";
+   - a message from an unknown browser: "Nova poveznica na tvoj razgovor"
+     became "Poruka s tvojom e-mail adresom nije poslana";
+   - "Tvoj razgovor o oglasu" had already become "Otvori da dobiješ
+     odgovor o oglasu „…”" before this pass.
+2. **"Kod kuće", not "doma".** The review asked to keep "doma", but sharing
+   part 2 had put "kod kuće" in fifteen places (the endings, the band, the
+   images), so the last "Ljubimac je doma" sentences became "kod kuće" too.
+   A resolved report's chip now says "Kod kuće" or "Zatvoren" instead of
+   "Riješen"; the manage page's badge too. "Riješen" stays only in the
+   admin and the filters.
+3. **The finder's "Što sada?" box** was looked at on a 375 px screen for
+   the first time: plain bullets, as meant.
+4. **A design question.** On a 375 by 812 phone, on a report with a
+   portrait photo, the "Napiši poruku" row starts just below the first
+   screen (at about 811 px), so a visitor sees no way to write without
+   scrolling. Shorter photo, a button over the photo, or leave it?
 
 A reviewer measured the site at 320, 375, 768 and 1280 px; your coordinator
 decided each item. Looked at in headless Chrome at 375, 768 and 1280 px,
