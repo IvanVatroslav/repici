@@ -1,0 +1,1 @@
+{% load i18n %}{% blocktranslate %}To write to the people who run the site: {{ contact_email }}{% endblocktranslate %}

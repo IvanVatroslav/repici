@@ -8,6 +8,7 @@ from flags import services as flag_services
 from flags.admin import ReportFlagInline
 from messaging.services import close_for_hidden_reports
 
+from . import services
 from .models import NOT_PUBLIC_STATUSES, MatchCandidate, Photo, Report, Status
 
 
@@ -86,6 +87,7 @@ class ReportAdmin(admin.ModelAdmin):
         if "status" in form.changed_data and obj.status == Status.HIDDEN:
             # Hidden by hand on the report's page: the same as the hide action.
             close_for_hidden_reports([obj.pk])
+            services.tell_owner(obj.pk, services.HIDDEN)
 
     def delete_model(self, request, obj):
         obj.delete_with_files()

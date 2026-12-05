@@ -13,6 +13,7 @@ from django.utils import timezone
 
 from core import ratelimit
 from messaging.services import close_for_hidden_reports
+from reports import services as report_services
 from reports.models import NOT_PUBLIC_STATUSES, Report, Status
 from reports.retention import ended_before
 
@@ -60,8 +61,7 @@ def _hide_if_due(report: Report) -> None:
     open_keys = flags.filter(status=FlagStatus.OPEN).values_list("network_key", flat=True)
     cleared = flags.filter(status=FlagStatus.DISMISSED).exists()
     if should_hide(open_keys, cleared, settings.FLAGS_TO_HIDE):
-        report.status = Status.REVIEW
-        report.save(update_fields=["status", "updated_at"])
+        report_services.put_in_review(report)
 
 
 def _decide(report_ids: list[int], from_statuses: list[str], to_status: str) -> None:
@@ -74,7 +74,7 @@ def _decide(report_ids: list[int], from_statuses: list[str], to_status: str) -> 
 def keep_reports(reports) -> int:
     """A moderator's "nothing wrong here": dismiss every flag on these
     reports and put the ones that were off public pages back. Returns how
-    many reports were put back.
+    many reports were put back; their owners are told.
 
     The dismissed flags stay as the mark that a moderator has cleared the
     report, so later flags no longer hide it by themselves.
@@ -87,6 +87,7 @@ def keep_reports(reports) -> int:
             if report.status in NOT_PUBLIC_STATUSES:
                 report.status = restored_status(report.resolved_at)
                 report.save(update_fields=["status", "updated_at"])
+                report_services.tell_owner(report.pk, report_services.KEPT)
                 restored += 1
     return restored
 
@@ -94,9 +95,15 @@ def keep_reports(reports) -> int:
 def hide_reports(reports) -> int:
     """A moderator's "this must go": hide these reports, mark their open
     flags as accepted and close their conversations as closed by a
-    moderator. Returns how many reports were hidden."""
+    moderator. Returns how many reports were hidden. The owners of reports
+    that were not hidden before are told."""
     with transaction.atomic():
         ids = _ids(reports)
+        newly_hidden = list(
+            Report.objects.filter(pk__in=ids)
+            .exclude(status=Status.HIDDEN)
+            .values_list("pk", flat=True)
+        )
         _decide(ids, [FlagStatus.OPEN], FlagStatus.UPHELD)
         now = timezone.now()
         hidden = Report.objects.filter(pk__in=ids).update(
@@ -106,6 +113,8 @@ def hide_reports(reports) -> int:
             taken_down_at=Coalesce("taken_down_at", Value(now)),
         )
         close_for_hidden_reports(ids)
+        for report_id in newly_hidden:
+            report_services.tell_owner(report_id, report_services.HIDDEN)
         return hidden
 
 

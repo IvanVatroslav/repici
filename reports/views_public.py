@@ -24,12 +24,14 @@ from django.views.decorators.http import require_GET, require_safe
 from adapters.maps import map_config
 from contacts.disclosure import public_phone
 from core.links import absolute, display_address
+from messaging import advice
 from messaging.forms import ContactForm
+from messaging.models import Role
 from messaging.services import accepts_messages
 
 from . import ownership, share_card, wording
 from .forms import RADIUS_CHOICES, ReportFilterForm
-from .models import Photo
+from .models import Photo, Report, Status
 from .public import poster_url, public_queryset, to_public
 from .search_plan import shown_plan
 from .sharing import share_context
@@ -53,6 +55,10 @@ def home(request):
 def detail(request, public_id: str):
     report = public_queryset().filter(public_id=public_id).first()
     if report is None:
+        if Report.objects.filter(public_id=public_id, status=Status.REVIEW).exists():
+            # Being checked after flags: say so (people scanning a poster must
+            # not think the animal is home), with nothing of the report.
+            return render(request, "reports/being_checked.html", status=404)
         raise Http404
     public = to_public(report, public_phone=public_phone(report))
     is_owner = ownership.has_cookie_access(request, public_id)
@@ -82,6 +88,8 @@ def detail(request, public_id: str):
             # A plain bool: whether the poster accepts messages through the site.
             "accepting": accepts_messages(report),
             "form": ContactForm(),
+            # The writer is on the other side of the report (messaging/advice.py).
+            "contact_safety": advice.safety_lines(Role.SENDER, report.report_type),
         },
     )
 

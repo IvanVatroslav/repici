@@ -7,7 +7,8 @@ from pathlib import Path
 
 import dj_database_url
 from csp.constants import NONE, SELF
-from django.core.exceptions import ImproperlyConfigured
+from django.core.exceptions import ImproperlyConfigured, ValidationError
+from django.core.validators import validate_email
 
 from adapters.maps import tile_source
 from adapters.storage import build_storages, media_source
@@ -201,6 +202,23 @@ EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 EMAIL_TIMEOUT = env_int("EMAIL_TIMEOUT", 15)
 DEFAULT_FROM_EMAIL = env_str("DEFAULT_FROM_EMAIL", "noreply@localhost")
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
+
+# The address people write to about the site: the footer, the privacy page,
+# the manage page and every email that says "do not reply" show it. Required
+# in production; the address itself is the owner's to choose
+# (docs/NEEDS_OWNER.md).
+CONTACT_EMAIL = (env_str("CONTACT_EMAIL") or "").strip()
+if not CONTACT_EMAIL:
+    if DEBUG:
+        CONTACT_EMAIL = "kontakt@localhost"
+    else:
+        raise ImproperlyConfigured("CONTACT_EMAIL must be set when DJANGO_DEBUG is off")
+try:
+    validate_email(CONTACT_EMAIL)
+except ValidationError as error:
+    raise ImproperlyConfigured(f"CONTACT_EMAIL is not an email address: {CONTACT_EMAIL!r}") from (
+        error
+    )
 
 # Background jobs (see jobs/). When JOBS_RUN_INLINE is on, jobs run in the
 # request instead of being queued; handy for tests, not for production.

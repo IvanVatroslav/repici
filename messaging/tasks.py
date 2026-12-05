@@ -12,7 +12,7 @@ from jobs import grouped
 from jobs.queue import enqueue, periodic, task
 from reports.models import Status
 
-from . import risk, services
+from . import advice, risk, services
 from .models import BlockedEmail, FirstMessageNotice, Participant, Role
 
 
@@ -49,6 +49,12 @@ def _ask_secret_mark(participant: Participant) -> bool:
         and report.report_type == "lost"
         and report.secret_mark
     )
+
+
+def _safety(participant: Participant) -> tuple:
+    """The safety advice for this participant's side of the report (messaging/advice.py)."""
+    report = participant.conversation.report
+    return advice.safety_lines(participant.role, report.report_type if report else None)
 
 
 def _report_in_review(participant: Participant) -> bool:
@@ -102,6 +108,7 @@ def send_sender_link(participant_id: int) -> None:
                     "report_label": _report_label(participant),
                     "first_message": first.body if first else "",
                     "first_has_photo": bool(first and first.photo),
+                    "safety": _safety(participant),
                 },
             )
 
@@ -145,6 +152,7 @@ def send_first_message_notice(participant_id: int) -> None:
                 {
                     "thread_url": _thread_url(participant, token),
                     "report_label": _report_label(participant),
+                    "safety": _safety(participant),
                 },
             )
 
@@ -173,6 +181,7 @@ def resend_sender_link(participant_id: int) -> None:
             {
                 "thread_url": _thread_url(participant, token),
                 "report_label": _report_label(participant),
+                "safety": _safety(participant),
             },
         )
 
@@ -207,6 +216,7 @@ def _email_messages(participant: Participant, new: list, now) -> list[str]:
                 "report_label": _report_label(participant),
                 "ask_secret_mark": _ask_secret_mark(participant),
                 "report_in_review": _report_in_review(participant),
+                "safety": _safety(participant),
                 "messages": [
                     {
                         "author": _author_label(participant, m.author_role),

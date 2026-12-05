@@ -95,6 +95,8 @@ APP_SETTINGS = {
     "EMAIL_HOST_USER": "",
     "EMAIL_HOST_PASSWORD": "",
     "DEFAULT_FROM_EMAIL": "noreply@bdd.example.test",
+    # Required when DJANGO_DEBUG is off; plainly not a real mailbox.
+    "CONTACT_EMAIL": "kontakt@bdd.example.test",
     "MESSAGE_NOTIFY_INTERVAL_SECONDS": "8",
     "CONTACT_START_IP_LIMIT": "3",
     "CONTACT_START_EMAIL_LIMIT": "2",

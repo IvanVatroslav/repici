@@ -245,3 +245,30 @@ def resolved_message(report: Report) -> str:
 
 def expire_due_reports() -> int:
     return Report.objects.due_to_expire().update(status="expired", updated_at=timezone.now())
+
+
+# What a moderation notice to the owner says (reports.send_moderation_notice).
+IN_REVIEW = "review"
+HIDDEN = "hidden"
+KEPT = "kept"
+MODERATION_NOTICES = (IN_REVIEW, HIDDEN, KEPT)
+
+
+def tell_owner(report_id: int, notice: str) -> None:
+    """Queue the email that tells a report's owner what moderation did to it.
+
+    Sent only to a confirmed address (the job checks), never naming who
+    flagged the report or how many did.
+    """
+    if notice not in MODERATION_NOTICES:
+        raise ValueError(f"Unknown moderation notice {notice!r} for report {report_id}")
+    enqueue("reports.send_moderation_notice", report_id=report_id, notice=notice)
+
+
+def put_in_review(report: Report) -> None:
+    """Take a public report off public pages until a moderator decides, and
+    tell its owner. The one place a report becomes "being checked", whatever
+    the cause, so every cause sends the same email."""
+    report.status = Status.REVIEW
+    report.save(update_fields=["status", "updated_at"])
+    tell_owner(report.pk, IN_REVIEW)
