@@ -1070,6 +1070,61 @@ below were decided by the orchestrator and wait for the owner
   admin save and the poster's confirmation. Shown from
   `HOME_COUNT_SHOWN_FROM` (5), so the first days do not say "1".
 
+## Croatian and English (5 December 2026)
+
+The owner decided on 5 December 2026: the whole site in Croatian and
+English, with a language switch. The rules below are the orchestrator's
+and wait for the owner (`docs/NEEDS_OWNER.md`). Built so far: the
+addresses, the switch, the suggestion line, alternates, dates and the
+catalogues (`docs/ARCHITECTURE.md`, "Languages").
+
+- **Addresses (D1).** Croatian stays at today's addresses, so every link,
+  QR code and short code keeps working. English lives under `/en/`. The
+  admin, the media route and the addresses for machines (health, sitemap,
+  robots) stay outside the prefix. Path words are not translated.
+- **The address is the language (D2).** No language cookie, no redirect,
+  no `set_language` view. Every page has a switch to the same page in the
+  other language, `hreflang` alternates, a canonical for its own language
+  and a language-aware `og:locale`.
+- **Suggestion line (D3).** On a Croatian page, when Accept-Language ranks
+  English above Croatian or does not list Croatian, one line in English
+  links to the `/en/` twin; on an English page, when Croatian ranks above
+  English, the same in Croatian. From the header only, on the server: no
+  cookie, no script. One outlined line, never a tile. Every answer sends
+  `Vary: Accept-Language`. A missing or unreadable header shows no line,
+  so crawlers and scripts do not get one.
+- **One printed address (D4).** QR codes and the typed short address never
+  carry a prefix and open the Croatian page, which shows the suggestion
+  line to an English reader. `/en/<code>` opens the English page.
+- **Not translated (D7).** What people write, district names, place names,
+  the places' staff notes.
+- **English copy (D8).** Fixes go in a sparse
+  `locale/en/LC_MESSAGES/django.po`, never by changing msgids. British
+  English. English that takes its gender from Croatian grammar gets
+  neutral wording.
+- **Dates (D9).** One helper (`core/dates.py`) whose format strings are
+  translated msgids: Croatian exactly as before, English with the month's
+  name ("4 Dec 2026", "4 Dec at 19:11"), never a bare "4. 12.", which
+  reads either way. 24-hour times in both. The share image's
+  `LAYOUT_VERSION` was bumped.
+- **Catalogues (D12).** Builders commit `.po` files, never a `.mo` file;
+  the person who merges compiles and commits them. `make messages` writes
+  Croatian only and already ran with `--no-location`, so line numbers never
+  churned and no `--add-location=file` was needed. `make compilemessages`
+  compiles both languages and runs before `make run`, `make test` and
+  every BDD target; the Dockerfile compiles both.
+- **Tests (D13).** One `english.feature` journey and one crawl over the
+  `/en/` pages and English emails (later slices), `languages.feature` for
+  the addresses, switch and line, one unit test over the catalogues, and
+  `/en/` twins in the privacy address list. The Croatian suite stays as it
+  is.
+- **Admin (D14)** stays Croatian whatever the browser asks for, and so do
+  the emails to the person who runs the site.
+- **Where the switch is (D15).** A link in the footer of every page
+  ("English" on Croatian pages, "Hrvatski" on English ones, with `lang` and
+  `hreflang`), and in the header from 48rem up. At 375 px the header is
+  full; the suggestion line covers the reader who needs it.
+
 ## Hosting plan (nothing is deployed yet)
 
 The app is containers plus Postgres, so it can run anywhere. The planned

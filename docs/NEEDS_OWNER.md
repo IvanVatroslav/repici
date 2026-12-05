@@ -4,6 +4,27 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Croatian and English (5 December 2026): confirm
+
+The foundation is built (`docs/DECISIONS.md`, "Croatian and English");
+emails, sharing and the English copy follow. Please confirm or change:
+
+1. **English under `/en/`**, Croatian at today's addresses; path words stay
+   Croatian (`/en/oglas/...`). Printed addresses and QR codes open the
+   Croatian page.
+2. **No remembered choice**: no cookie and no redirect. A browser that
+   prefers English sees one line on a Croatian page offering the English
+   one, and the reverse. A browser that lists neither language (German,
+   say) is offered English on Croatian pages. Bosnian or Serbian browsers
+   count as "not Croatian" too and are offered English: say if they should
+   not be.
+3. **The switch** in the footer of every page and in the header from a
+   tablet up, named "English" and "Hrvatski".
+4. **English dates** with the month's name ("4 Dec 2026", "4 Dec at
+   19:11"), British English for the copy.
+5. **The admin and the emails to you stay Croatian.**
+6. **`.mo` files** are compiled and committed only at merges.
+
 ## Emails to the person who runs the site (5 December 2026): confirm
 
 Built from your approval of item 1 in `docs/NEXT.md`; backups wait for the

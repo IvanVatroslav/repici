@@ -1,6 +1,13 @@
 from django.conf import settings
 
 from .in_app import is_in_app_browser
+from .languages import language_links
+
+
+def languages(request):
+    # base.html: the switch, hreflang alternates, canonical, og:locale and
+    # the suggestion line (core/languages.py).
+    return {"LANGUAGE_LINKS": language_links(request)}
 
 
 def site(request):

@@ -1,4 +1,4 @@
-{% load i18n report_tags %}
+{% load i18n report_tags dates %}
 <article class="card card-{{ r.report_type }}">
   <a class="card-link" href="{{ r.url }}">
     {# Without a photo the place, large, stands where the photo would be. #}
@@ -8,7 +8,7 @@
     </div>
     <div class="card-body">
       <h3 class="card-title">{{ r.title }}</h3>
-      <p class="card-meta">{% if r.cover and r.area_name %}{{ r.area_name }}<br>{% endif %}{# The same words as the report page: how long ago first, then the day and time. #}<time datetime="{{ r.event_at|date:'c' }}">{{ r.event_at|ago }} · {{ r.event_at|date:"j. n." }} {% translate "at" context "a date at a time" %} {{ r.event_at|date:"H:i" }}</time></p>
+      <p class="card-meta">{% if r.cover and r.area_name %}{{ r.area_name }}<br>{% endif %}{# The same words as the report page: how long ago first, then the day and time. #}<time datetime="{{ r.event_at|date:'c' }}">{{ r.event_at|ago }} · {{ r.event_at|day_at_time }}</time></p>
     </div>
   </a>
 </article>

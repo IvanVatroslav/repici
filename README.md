@@ -5,7 +5,7 @@ included. People post **lost**, **found** or **spotted** reports with photos (JP
 WebP or HEIC), a map pin and a date. No accounts: owners manage their report
 through an emailed private link or the browser that posted it. Anyone can
 write to the poster through the site; neither side sees the other's address.
-The UI is Croatian.
+The UI is Croatian at the plain addresses and English under `/en/`.
 
 The product name is Repići ("little tails"). It is set only by the
 `SITE_NAME` environment variable, so it can change without touching code.
@@ -404,9 +404,14 @@ user-supplied spatial reference systems).
 ## Translations
 
 Source strings are English msgids; Croatian lives in
-`locale/hr/LC_MESSAGES/django.po`. After changing strings: `make messages`,
-translate the new entries, `make compilemessages`, and commit both `.po` and
-`.mo`.
+`locale/hr/LC_MESSAGES/django.po`. English needs no catalogue except where
+its words differ from the msgid: `locale/en/LC_MESSAGES/django.po` is kept by
+hand and holds only those entries (never run `makemessages -l en`). After
+changing strings: `make messages` (Croatian only), translate the new
+entries, and commit the `.po` files. `.mo` files are compiled by `make
+compilemessages`, which `make run`, `make test` and every `make bdd` target
+run first, and by the Dockerfile; builders leave `.mo` changes out of their
+commits and the person who merges compiles and commits them.
 
 ## Main URLs
 

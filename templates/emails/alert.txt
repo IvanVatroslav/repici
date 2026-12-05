@@ -1,9 +1,9 @@
-{% load i18n %}{% autoescape off %}{% translate "Hello," %}
+{% load i18n dates %}{% autoescape off %}{% translate "Hello," %}
 
 {% blocktranslate count n=reports|length %}a new report was posted within {{ radius }} of the place you chose:{% plural %}{{ n }} new reports were posted within {{ radius }} of the place you chose:{% endblocktranslate %}
 {% for item in reports %}{% with r=item.report %}
 {{ r.headline }}{% if r.name %}: {{ r.name }}{% endif %}
-{% if r.area_name %}{{ r.area_name }}, {% endif %}{{ r.event_at|date:"j. n. Y. H:i" }}{% if r.colour_labels %}
+{% if r.area_name %}{{ r.area_name }}, {% endif %}{{ r.event_at|date_and_time }}{% if r.colour_labels %}
 {% translate "Colours" %}: {{ r.colour_labels|join:", " }}{% endif %}
 {{ item.url }}
 {% endwith %}{% endfor %}

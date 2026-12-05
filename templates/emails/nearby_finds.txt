@@ -1,9 +1,9 @@
-{% load i18n %}{% autoescape off %}{% translate "Hello," %}
+{% load i18n dates %}{% autoescape off %}{% translate "Hello," %}
 
 {% if finds|length == 1 %}{% blocktranslate %}near the place in your report "{{ lost_title }}", a found or spotted animal of the same kind was reported. See whether it is your pet:{% endblocktranslate %}{% else %}{% blocktranslate with n=finds|length %}near the place in your report "{{ lost_title }}", found or spotted animals of the same kind were reported ({{ n }} of them). See whether one of them is your pet:{% endblocktranslate %}{% endif %}
 {% for item in finds %}{% with r=item.report %}
 {{ r.headline }}{% if r.name %}: {{ r.name }}{% endif %}
-{% if r.area_name %}{{ r.area_name }}, {% endif %}{{ r.event_at|date:"j. n. Y. H:i" }}{% if r.colour_labels %}
+{% if r.area_name %}{{ r.area_name }}, {% endif %}{{ r.event_at|date_and_time }}{% if r.colour_labels %}
 {% translate "Colours" %}: {{ r.colour_labels|join:", " }}{% endif %}
 {{ item.url }}
 {% endwith %}{% endfor %}

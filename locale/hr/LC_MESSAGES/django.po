@@ -5377,3 +5377,25 @@ msgstr "ljubimci kod kuće u mjesecu"
 
 msgid "pets home by month"
 msgstr "ljubimci kod kuće po mjesecima"
+
+msgctxt "date format: day and month"
+msgid "j M"
+msgstr "j. n."
+
+msgctxt "date format: whole date"
+msgid "j M Y"
+msgstr "j. n. Y."
+
+msgctxt "date format: whole date before a full stop"
+msgid "j M Y"
+msgstr "j. n. Y"
+
+msgctxt "date format: whole date and time"
+msgid "j M Y, H:i"
+msgstr "j. n. Y. H:i"
+
+msgid "Read this page in English"
+msgstr "Pročitaj ovu stranicu na engleskom"
+
+msgid "Read this page in Croatian"
+msgstr "Pročitaj ovu stranicu na hrvatskom"

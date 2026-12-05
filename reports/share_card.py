@@ -32,9 +32,10 @@ from pathlib import Path
 
 from django.conf import settings
 from django.core.files.storage import default_storage
-from django.utils import dateformat, timezone
 from django.utils.translation import get_language, pgettext
 from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+from core import dates
 
 from . import codes, wording
 from .models import ReportType
@@ -47,7 +48,7 @@ SIZES = {POST: (1080, 1350), STORY: (1080, 1920), PREVIEW: (1200, 630)}
 FILE_SUFFIXES = {STORY: "prica", PREVIEW: "pregled"}
 WIDTH, HEIGHT = SIZES[POST]
 # Bump when the drawing changes, so cached copies are replaced.
-LAYOUT_VERSION = "6"
+LAYOUT_VERSION = "7"
 MAX_BYTES = 300 * 1024
 JPEG_QUALITIES = (86, 80, 74, 68, 60)
 
@@ -299,7 +300,7 @@ def _text_block(report: PublicReport, title_sizes: range, max_title_lines: int, 
     else:
         # The red "NESTALA MAČKA" would contradict the green band: a grey line instead.
         since_font = _font(40, 500)
-        day = dateformat.format(timezone.localtime(report.event_at), "j. n.")
+        day = dates.day(report.event_at)
         since = f"{report.chip_label.lower()} {day}"
         rows.append((_clip(since, since_font, width), since_font, MUTED, 60))
     title_font, title = _fit(
@@ -310,7 +311,7 @@ def _text_block(report: PublicReport, title_sizes: range, max_title_lines: int, 
     rows[-1] = (*rows[-1][:3], rows[-1][3] + 12)
     detail_font = _font(38, 400)
     place = _place(report)
-    when = dateformat.format(timezone.localtime(report.event_at), "j. n. Y.")
+    when = dates.full_date(report.event_at)
     if place:
         rows.append((_clip(place, detail_font, width), detail_font, HEAD, DETAIL_STEP))
     rows.append(
@@ -510,7 +511,7 @@ def _draw_preview(report: PublicReport, cover: Image.Image | None) -> Image.Imag
             draw.text((margin, y), line, font=where_font, fill=HEAD)
             y += int(where_font.size * 1.15)
         date_font = _font(44, 400)
-        when = dateformat.format(timezone.localtime(report.event_at), "j. n. Y.")
+        when = dates.full_date(report.event_at)
         draw.text((margin, y + 16), f"{report.event_label} {when}", font=date_font, fill=MUTED)
     if not report.is_active:
         band_h = 120

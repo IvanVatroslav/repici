@@ -1,4 +1,4 @@
-{% load i18n report_tags %}{# The manage page's messages: above the search plan while a message is unread, under it otherwise. #}
+{% load i18n report_tags dates %}{# The manage page's messages: above the search plan while a message is unread, under it otherwise. #}
 <section id="messages" aria-labelledby="messages-title">
   <h2 id="messages-title">{% translate "Messages" %}</h2>
   {# Only while the report is active: nobody can write about a hidden, checked, resolved or expired one. #}
@@ -23,7 +23,7 @@
       <p><strong>{{ c.other_label }}</strong>{% if c.unread_count %} · <span class="badge badge-lost">{% blocktranslate count n=c.unread_count %}{{ n }} new{% plural %}{{ n }} new{% endblocktranslate %}</span>{% endif %}{% if not c.is_open %} · <span class="badge">{% translate "Closed" %}</span>{% endif %}{% if c.has_risky %} · <span class="badge badge-status">{% translate "Be careful" %}</span>{% endif %}</p>
       {% if c.last_excerpt %}<p class="help">{% if c.last_from_me %}{% translate "You:" %} {% endif %}{{ c.last_excerpt }}</p>{% endif %}
       <p><a class="button button-secondary" href="{% url 'messaging:thread' c.public_id %}#latest">{% translate "Open the conversation" %}</a>
-        <span class="help">{% blocktranslate count n=c.message_count %}{{ n }} message{% plural %}{{ n }} messages{% endblocktranslate %}{% if c.last_message_at %}, {{ c.last_message_at|ago }} · {{ c.last_message_at|date:"j. n." }} {% translate "at" context "a date at a time" %} {{ c.last_message_at|date:"H:i" }}{% endif %}</span></p>
+        <span class="help">{% blocktranslate count n=c.message_count %}{{ n }} message{% plural %}{{ n }} messages{% endblocktranslate %}{% if c.last_message_at %}, {{ c.last_message_at|ago }} · {{ c.last_message_at|day_at_time }}{% endif %}</span></p>
     </li>
     {% endfor %}
   </ul>
