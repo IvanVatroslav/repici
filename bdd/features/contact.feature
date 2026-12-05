@@ -311,12 +311,52 @@ Feature: Contact through the site
     And Ana's manage page lists no conversations
 
     Examples:
-      | name                 |
-      | Veterinarska stanica |
-      | Policija             |
-      | Sklonište Dumovec    |
-      | moderator            |
-      | Repići               |
+      | name                   |
+      | Veterinarska stanica   |
+      | Policija               |
+      | Sklonište Dumovec      |
+      | moderator              |
+      | Repići                 |
+      | Dr. vet. med. Horvat   |
+      | Policajac Marić        |
+      | MUP PU zagrebačka      |
+      | Podrška Repića         |
+      | Rеpići podrška         |
+      | Admin                  |
+      | Služba za korisnike    |
+      | Komunalni redar        |
+
+  Scenario: A name that mixes alphabets is refused
+    # "Mаrko" with a Cyrillic "а" passes for a name and dodges every word list.
+    When Marko tries to write "Imam tvog mačka, javi se." to the poster under the name "Mаrko"
+    Then his message is refused with "Ime upiši jednim pismom, samo latinicom ili samo ćirilicom."
+    And Ana's manage page lists no conversations
+
+  Scenario Outline: The name "<name>" is accepted
+    When Marko tries to write "Vidio sam je kod škole." to the poster under the name "<name>"
+    Then Ana's manage page lists 1 conversation
+
+    Examples:
+      | name     |
+      | Iveta    |
+      | Svetlana |
+      | Veton    |
+      | Admir    |
+      | Polona   |
+      | Repić    |
+      | Марко    |
+
+  Scenario: The poster gets one email for several new conversations that arrive together
+    # A tester started 26 conversations about one report in ten seconds on
+    # 5 December 2026, and its owner got 26 emails. The test instance groups
+    # them over 8 seconds.
+    Given Ana has confirmed her email address
+    When Marko writes "Vidio sam je kod škole." to the poster
+    And Ivo writes "Ja sam je vidio na tržnici." to the poster
+    And Petra moves to a connection of her own
+    And Petra writes "Mislim da je kod mene u dvorištu." to the poster
+    Then Ana receives an email "Nova poruka o oglasu" containing "Mislim da je kod mene u dvorištu."
+    And Ana has received at most 2 emails "Nova poruka o oglasu"
 
   Scenario: A photo sent with a message is seen by both sides, and is not sent by email
     Given Ana has confirmed her email address

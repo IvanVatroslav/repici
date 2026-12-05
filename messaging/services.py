@@ -18,7 +18,12 @@ The verification rule (see docs/ARCHITECTURE.md):
   browser), so knowing someone's address is not enough to write in their
   name.
 * New-message notifications go only to verified addresses, at most one per
-  conversation and recipient per MESSAGE_NOTIFY_INTERVAL_SECONDS.
+  recipient per MESSAGE_NOTIFY_INTERVAL_SECONDS: per conversation for the
+  person who wrote, per report for its poster (``PosterDigest``), however
+  many conversations the report has.
+* After one side reports a conversation, the other side's new messages are
+  held: neither shown to nor emailed to the reporter until a moderator
+  clears the report (``is_held``, ``clear_reports``).
 * The one exception (the owner's decision of 4 December 2026): a poster who
   has not confirmed their address is told once per report, ever, that someone
   wrote, with a link to the conversation and nothing of the message
@@ -52,6 +57,7 @@ from .models import (
     FirstMessageNotice,
     Message,
     Participant,
+    PosterDigest,
     Role,
     email_hash,
     message_photo_path,
@@ -129,6 +135,7 @@ def add_message(
     ):
         raise RateLimited
     categories = safety.risk_categories(body)
+    held = is_held(conversation.is_flagged, conversation.flagged_by, author.role)
     photo_name = (
         save_private_bytes(message_photo_path(conversation.public_id), photo.image_bytes)
         if photo
@@ -142,6 +149,7 @@ def add_message(
             risk_categories=categories,
             is_risky=bool(categories),
             via_contact_form=via_contact_form,
+            held=held,
             photo=photo_name,
             photo_width=photo.width if photo else None,
             photo_height=photo.height if photo else None,
@@ -150,13 +158,42 @@ def add_message(
         delete_private_quietly(photo_name)  # no row will ever point at the file
         raise
     ratelimit.record(scope, ident, settings.MESSAGE_RATE_WINDOW)
-    conversation.last_message_at = message.created_at
-    fields = ["last_message_at"]
+    fields = []
+    if not held:
+        # A held message must not move the conversation up the other side's list.
+        conversation.last_message_at = message.created_at
+        fields.append("last_message_at")
     if categories and not conversation.has_risky:
         conversation.has_risky = True
         fields.append("has_risky")
-    conversation.save(update_fields=fields)
+    if fields:
+        conversation.save(update_fields=fields)
     return message
+
+
+def is_held(is_flagged: bool, flagged_by: str, author_role: str) -> bool:
+    """Whether a new message waits for a moderator: the conversation was
+    reported, and not by its author. The reporter's own messages go through."""
+    return is_flagged and flagged_by != author_role
+
+
+def clear_reports(conversations) -> int:
+    """A moderator's "nothing wrong here": clear the report on these
+    conversations and pass on the messages held since, as if they had just
+    been written. Returns how many messages were passed on."""
+    released = 0
+    for conversation in conversations:
+        with transaction.atomic():
+            held = list(conversation.messages.filter(held=True).order_by("id"))
+            conversation.messages.filter(held=True).update(held=False)
+            conversation.is_flagged = False
+            if held:
+                conversation.last_message_at = held[-1].created_at
+            conversation.save(update_fields=["is_flagged", "last_message_at"])
+        for role in {m.author_role for m in held}:
+            schedule_notification(_other(conversation, role))
+        released += len(held)
+    return released
 
 
 def schedule_notification(recipient: Participant) -> None:
@@ -173,6 +210,12 @@ def schedule_notification(recipient: Participant) -> None:
             _queue_first_message_notice(recipient)
         return
     interval = timedelta(seconds=settings.MESSAGE_NOTIFY_INTERVAL_SECONDS)
+    report_id = recipient.conversation.report_id
+    if recipient.role == Role.POSTER and report_id is not None:
+        digest, _created = PosterDigest.objects.get_or_create(report_id=report_id)
+        due = grouped.due_after_interval(digest.last_notified_at, timezone.now(), interval)
+        grouped.schedule(digest, due, "messaging.notify_poster", report_id=report_id)
+        return
     due = grouped.due_after_interval(recipient.last_notified_at, timezone.now(), interval)
     grouped.schedule(recipient, due, "messaging.notify", participant_id=recipient.pk)
 
@@ -198,7 +241,8 @@ def post_reply(
     with transaction.atomic():
         Conversation.objects.select_for_update().filter(pk=conversation.pk).first()
         message = add_message(conversation, author, body, photo=photo)
-    schedule_notification(_other(conversation, author.role))
+    if not message.held:
+        schedule_notification(_other(conversation, author.role))
     return message
 
 
@@ -366,7 +410,7 @@ def start_or_continue(
             if first_name.strip() and not sender.first_name:
                 sender.first_name = first_name.strip()
                 sender.save(update_fields=["first_name"])
-            add_message(conversation, sender, body, via_contact_form=True, photo=photo)
+            message = add_message(conversation, sender, body, via_contact_form=True, photo=photo)
         else:
             # Same address, unknown browser: this may be the sender on another
             # device, or someone else who knows the address. Store nothing.
@@ -379,7 +423,8 @@ def start_or_continue(
     if created:
         # The first email a sender gets: the link to the thread.
         enqueue("messaging.send_sender_link", participant_id=sender.pk)
-    schedule_notification(_other(conversation, Role.SENDER))
+    if not message.held:
+        schedule_notification(_other(conversation, Role.SENDER))
     return StartResult(conversation, created, opened_here, sender.public_id)
 
 
@@ -424,22 +469,33 @@ class ConversationSummary:
 def _leads_off_site(conversation: Conversation) -> bool:
     """Whether the sender's messages carry the conversation page's "Oprezno" box
     (a phone number, a chat app, a special tariff)."""
-    bodies = conversation.messages.filter(author_role=Role.SENDER).values_list("body", flat=True)
+    bodies = _shown_to_poster(conversation).values_list("body", flat=True)
     return any(risk.warning_signs(body, by_sender=True) for body in bodies)
+
+
+def _shown_to_poster(conversation: Conversation):
+    """The sender's messages the poster may see: not those held for a moderator."""
+    return conversation.messages.filter(author_role=Role.SENDER, held=False)
 
 
 def owner_summaries(report: Report, other_label_default: str) -> list[ConversationSummary]:
     conversations = (
         Conversation.objects.filter(report=report)
-        .annotate(n=Count("messages"))
+        .annotate(
+            n=Count("messages", filter=~Q(messages__held=True, messages__author_role=Role.SENDER))
+        )
         .order_by("-last_message_at", "-id")
     )
     out = []
     for conv in conversations:
         parts = {p.role: p for p in conv.participants.all()}
         poster, sender = parts.get(Role.POSTER), parts.get(Role.SENDER)
-        last = conv.messages.order_by("-created_at", "-id").first()
-        unread = conv.messages.filter(author_role=Role.SENDER)
+        last = (
+            conv.messages.exclude(held=True, author_role=Role.SENDER)
+            .order_by("-created_at", "-id")
+            .first()
+        )
+        unread = _shown_to_poster(conv)
         if poster and poster.last_seen_at:
             unread = unread.filter(created_at__gt=poster.last_seen_at)
         out.append(

@@ -152,6 +152,15 @@ def step_admin_sees_photo(context, who, colour):
     )
 
 
+@when("{who:Person} clears the report of Marko's conversation")
+def step_clear_report(context, who):
+    admin.run_action(
+        page(context, who),
+        context.conversations["Marko"],
+        "Ukloni oznaku prijave i proslijedi zadržane poruke",
+    )
+
+
 @when("{who:Person} blocks the sender of Marko's conversation")
 def step_block(context, who):
     p = page(context, who)

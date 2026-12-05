@@ -1,9 +1,9 @@
 {% load i18n %}{% autoescape off %}{% translate "Hello," %}
 
-{% if report_label %}{% blocktranslate %}there is a new message about the report "{{ report_label }}".{% endblocktranslate %}{% else %}{% translate "there is a new message in your conversation." %}{% endif %}
+{% if several %}{% blocktranslate %}there are new messages about the report "{{ report_label }}" from more than one person. Each conversation has its own private page.{% endblocktranslate %}{% elif report_label %}{% blocktranslate %}there is a new message about the report "{{ report_label }}".{% endblocktranslate %}{% else %}{% translate "there is a new message in your conversation." %}{% endif %}
 {% if report_in_review %}
 {% translate "We are checking this report. Until a moderator has looked at it, be extra careful: never pay anything and never pass on a code you received by SMS." %}
-{% endif %}{% for m in messages %}
+{% endif %}{% for c in conversations %}{% for m in c.messages %}
 --- {{ m.author }}, {{ m.created_at|date:"j. n. Y. H:i" }}
 {{ m.body }}
 {% if m.has_photo %}{% translate "(A photo came with this message. You can see it on the private page.)" %}
@@ -14,12 +14,11 @@
 {% translate "It asks you to move to another app (WhatsApp, Viber, Telegram, Signal or Messenger)." %}{% endif %}{% if "phone" in m.signs or "other_app" in m.signs %}
 {% translate "Most people who do this mean well, but away from this site nobody can warn you. Before you call or write there, ask here for a photo of the animal taken today. Never pay in advance." %}{% endif %}
 {% endif %}{% endfor %}---
-{% if any_risky %}
-{% translate "Be careful: a message mentions money, payment, gift cards or a code. That is how lost-pet scams usually start." %}
-{% endif %}
 {% translate "Read and reply on the private page (the link replaces the one in earlier emails):" %}
-{{ thread_url }}
-{% if ask_secret_mark %}
+{{ c.thread_url }}
+{% endfor %}{% if any_risky %}
+{% translate "Be careful: a message mentions money, payment, gift cards or a code. That is how lost-pet scams usually start." %}
+{% endif %}{% if ask_secret_mark %}
 {% translate "If someone says they found your pet, ask them to describe your secret mark before you meet." %}
 {% endif %}
 {% include "emails/_safety.txt" %}

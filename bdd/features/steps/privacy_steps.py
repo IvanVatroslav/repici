@@ -11,7 +11,7 @@ from support import alerts, curated, nearby_finds, photos, reminders, ui, web
 from support import leaks as leak_check
 from support.geo import distance_m, public_point
 from support.places import PLACES
-from support.scenario import person, remember_report, report, visitor
+from support.scenario import person, remember_report, report, split_list, visitor
 
 
 def _leaks(context, text: str) -> list[str]:
@@ -29,15 +29,22 @@ def step_post_private(context):
 
 @when("Ana posts another lost cat report with the same private details")
 def step_post_private_again(context):
-    _post_private(context)
+    _post_private(context, photo=_another_photo(context.private["photo"]))
 
 
 @when("Ana posts another lost cat report with the same private details, showing her phone number")
 def step_post_private_shown(context):
-    _post_private(context, show_phone=True)
+    _post_private(context, show_phone=True, photo=_another_photo(context.private["photo"]))
 
 
-def _post_private(context, show_phone=False):
+def _another_photo(name: str) -> str:
+    """Another picture of the same colour with the same GPS: a report with
+    the very same photo as a public one is held for a moderator."""
+    colour, rest = name.split("-", 1)
+    return f"{colour}-again-{rest}"
+
+
+def _post_private(context, show_phone=False, photo=None):
     details = context.private
     lat, lng = details["exact"]
     ana = person(context, "Ana")
@@ -58,7 +65,7 @@ def _post_private(context, show_phone=False):
         secret_mark=details["secret mark"],
         exact=(lat, lng),
         area="Donji grad",
-        photos=(details["photo"],),
+        photos=(photo or details["photo"],),
     )
     remember_report(context, posted)
 
@@ -80,7 +87,7 @@ def step_post_private_found(context):
         microchip=details["microchip"],
         exact=details["exact"],
         area="Donji grad",
-        photos=(details["photo"],),
+        photos=(_another_photo(details["photo"]),),
     )
     remember_report(context, posted)
 
@@ -576,3 +583,27 @@ def step_places_data_internal(context, name):
     assert name in decoded, f"The map data does not name {name!r}"
     found = _internal_of_places(context, shown + decoded)
     assert not found, f"Internal data of places is in the map data: {found}"
+
+
+@then("no email to {who:Person} carries the address of {others}")
+def step_no_address_to(context, who, others):
+    _no_addresses(context, [who], split_list(others.replace(" or ", ",")))
+
+
+@then("no email to {names} carries the address of {who:Person} or of the other")
+def step_no_address_of_each_other(context, names, who):
+    recipients = split_list(names.replace(" or ", ","))
+    for recipient in recipients:
+        others = [who] + [n for n in recipients if n != recipient]
+        _no_addresses(context, [recipient], others)
+
+
+def _no_addresses(context, recipients, others) -> None:
+    addresses = [person(context, name).email for name in others]
+    for name in recipients:
+        emails = context.mailbox.to(person(context, name).email)
+        assert emails, f"{name} got no email, so the check proves nothing"
+        for email in emails:
+            text = email.subject + email.body + " ".join(email.links)
+            leaked = [a for a in addresses if a in text]
+            assert not leaked, f"An email to {name} ({email.subject!r}) carries {leaked}"

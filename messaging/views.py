@@ -146,6 +146,10 @@ class ThreadView:
     messages: list[MessageView] = field(default_factory=list)
 
 
+def other_role(viewer: Participant) -> str:
+    return Role.SENDER if viewer.role == Role.POSTER else Role.POSTER
+
+
 def _other_label(viewer: Participant, other: Participant | None) -> str:
     if viewer.role == Role.SENDER:
         return _("The person who posted the report")
@@ -175,7 +179,8 @@ def build_thread_view(
     if is_poster and report is not None and report.report_type == ReportType.LOST:
         secret_mark = report.secret_mark
     message_views = []
-    for index, m in enumerate(conversation.messages.order_by("created_at", "id")):
+    shown = conversation.messages.exclude(held=True, author_role=other_role(viewer))
+    for index, m in enumerate(shown.order_by("created_at", "id")):
         mine = m.author_role == viewer.role
         leaving_site = () if mine else risk.warning_signs(m.body, m.author_role == Role.SENDER)
         message_views.append(
@@ -289,6 +294,9 @@ def message_photo(request, conversation_id: str, message_id: int):
     message = conversation.messages.filter(pk=message_id).exclude(photo="").first()
     if message is None:
         raise Http404
+    viewer, _via_token = access.resolve_viewer(request, conversation, None)
+    if message.held and viewer is not None and viewer.role != message.author_role:
+        raise Http404  # held for a moderator: the one who reported it does not see it
     try:
         stored = message.photo.open("rb")
     except FileNotFoundError:
