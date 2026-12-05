@@ -688,7 +688,8 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .spread-steps, .spread-small, .spread-after { max-width: 40rem; }
 .spread-small a { font-weight: 600; }
 .spread-after { padding: .6rem .9rem; border: 1px solid var(--line); border-radius: var(--r); }
-.spread-inline { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0; font: inherit; font-weight: 700; color: var(--accent); background: none; border: 0; cursor: pointer; text-decoration: underline; }
+/* Inline in a sentence: the padding gives the 48px tap area, the equal negative margin keeps its line the height of the others. */
+.spread-inline { display: inline-block; padding: .75rem 0; margin: -.75rem 0; font: inherit; font-weight: 700; color: var(--accent); background: none; border: 0; cursor: pointer; text-decoration: underline; }
 .spread-more { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0 .75rem; max-width: 28rem; }
 .spread-link {
   display: flex; align-items: center; gap: .6rem; width: 100%; min-height: var(--tap); padding: .25rem 0;
