@@ -43,8 +43,9 @@
 
   <section class="form-section">
     <h2>{% translate "About the animal" %}</h2>
-    {% if form.is_dead %}{% include "reports/_dead_field.html" with field=form.is_dead %}{% endif %}
     {% for field in form.essential_animal_fields %}{% include "reports/_field.html" %}{% endfor %}
+    {# After the animal and its colours: most finders have a live animal in front of them. #}
+    {% if form.is_dead %}{% include "reports/_dead_field.html" with field=form.is_dead %}{% endif %}
   </section>
 
   <section class="form-section">

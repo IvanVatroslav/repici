@@ -63,7 +63,6 @@
   </section>
   <section class="form-section">
     <h2>{% translate "About the animal" %}</h2>
-    {% if form.is_dead %}{% include "reports/_dead_field.html" with field=form.is_dead %}{% endif %}
     {% include "reports/_animal_fields.html" %}
   </section>
   {% if phone_form %}

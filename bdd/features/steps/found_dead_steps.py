@@ -4,7 +4,7 @@ import io
 import re
 import secrets
 
-from behave import then, when
+from behave import given, then, when
 from PIL import Image
 from playwright.sync_api import expect
 from support import photos, ui, web
@@ -44,6 +44,61 @@ def step_post_found_dead_photo(context, who, species, place):
 @when("{who:Person} posts that a {species:Species} was seen dead in {place}")
 def step_post_seen_dead(context, who, species, place):
     post_as(context, who, "spotted", species, place=place, photos=(), dead=True)
+
+
+@given("{who:Person} uses a browser {how}")
+def step_browser(context, who, how):
+    """ "with JavaScript" or "without JavaScript": the form has to work both ways."""
+    assert how in ("with JavaScript", "without JavaScript"), how
+    context.cast.new_browser(person(context, who), javascript=how == "with JavaScript")
+
+
+@when("{who:Person} fills in a complete found report without a photo")
+def step_found_no_photo(context, who):
+    someone = person(context, who)
+    ui.fill_complete_form(
+        someone.page,
+        context.photo_dir,
+        kind="found",
+        description=ui.DEFAULT_DESCRIPTION[("found", "cat")],
+        photos=(),
+        email=someone.email,
+    )
+
+
+def _field_order(p) -> list[str]:
+    """The names of the form's fields, top to bottom, up to the "add more details" fold."""
+    return p.locator("form.report-form").evaluate(
+        """form => {
+            const fold = form.querySelector('details.more-details');
+            return [...form.elements]
+              .filter(el => el.name && !(fold && fold.contains(el)))
+              .map(el => el.name);
+        }"""
+    )
+
+
+@then('the tick comes after the animal and its colours, before "Dodaj više detalja"')
+def step_tick_after_colours(context):
+    p = page(context, "she")
+    names = _field_order(p)
+    assert "is_dead" in names, f"The tick is not above the fold: {names}"
+    last_identity = max(names.index(n) for n in ("species", "colours") if n in names)
+    assert names.index("is_dead") > last_identity, f"The tick comes too early: {names}"
+    assert names.index("is_dead") < names.index("email"), f"The tick comes too late: {names}"
+
+
+@then("the edit page has the tick after the colours and before the description")
+def step_edit_tick_order(context):
+    p = page(context, "she")
+    p.goto(report(context).manage_url)
+    ui.click_and_wait(p, p.get_by_role("link", name="Uredi podatke"))
+    names = p.locator("form:has([name=is_dead])").evaluate(
+        "form => [...form.elements].filter(el => el.name).map(el => el.name)"
+    )
+    dead = names.index("is_dead")
+    assert dead > max(i for i, n in enumerate(names) if n == "colours"), names
+    assert dead < names.index("description"), names
 
 
 @then('the form has no "{label:Q}" tick')
