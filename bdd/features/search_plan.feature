@@ -67,7 +67,8 @@ Feature: A search plan and reminders for a lost pet
     Then Ana has received exactly 1 email "Kako ide potraga?"
 
   @short_expiry
-  Scenario: While the report is being checked, "home" from a reminder still works and "still looking" says why it does not
+  Scenario: While the report is being checked, "home" from a reminder is noted, the report stays off public pages and no reminder follows
+    # The later reminders come 8, 9 and 10 seconds after the first one.
     Given Ana has posted a lost cat report named "Mrkva"
     And Ana has confirmed her email address
     When Ana receives the first reminder
@@ -77,8 +78,12 @@ Feature: A search plan and reminders for a lost pet
     Then she sees "Ovaj oglas upravo provjeravamo, pa ništa nije promijenjeno."
     When she opens the "home" link from the reminder
     And she presses "Da, označi kao riješeno"
-    Then she is told "Označeno kao riješeno. Drago nam je!"
-    And a visitor sees the report is resolved
+    Then she is told "Hvala što si javio/la. Oglas još provjeravamo, pa se neće prikazivati dok provjera ne završi."
+    And the report's public page no longer exists
+    Given Luka has posted a lost cat report named "Crnka"
+    When Luka opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas"
+    Then Luka receives 2 reminders
+    And Ana has received exactly 1 email "Kako ide potraga?"
 
   @short_expiry
   Scenario: A reminder that falls due while the report is being checked is not sent
@@ -88,7 +93,7 @@ Feature: A search plan and reminders for a lost pet
     When Ana receives the first reminder
     And Marko, Ivo and Petra each flag the report from a connection of their own
     Given Luka has posted a lost cat report named "Crnka"
-    When Luka opens the private link from the email "Tvoj oglas je objavljen"
+    When Luka opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas"
     Then Luka receives 2 reminders
     And Ana has received exactly 1 email "Kako ide potraga?"
 

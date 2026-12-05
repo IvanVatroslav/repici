@@ -288,9 +288,20 @@ class Report(models.Model):
         self.save(update_fields=["expires_at", "extension_count", "status", "updated_at"])
         self.refresh_from_db(fields=["extension_count"])
 
+    @property
+    def said_resolved_in_review(self) -> bool:
+        """The owner marked it resolved while it was being checked: it stays
+        off public pages, and a moderator's "keep" makes it resolved."""
+        return self.status == Status.REVIEW and self.resolved_at is not None
+
     def resolve(self) -> None:
-        self.status = Status.RESOLVED
+        """Mark it resolved. A report being checked keeps its status (it must
+        stay off public pages until a moderator decides); ``resolved_at``
+        records the owner's word, and keeping the report makes it resolved
+        (flags/decision.py, ``restored_status``)."""
         self.resolved_at = timezone.now()
+        if self.status != Status.REVIEW:
+            self.status = Status.RESOLVED
         self.save(update_fields=["status", "resolved_at", "updated_at"])
 
     def delete_with_files(self) -> None:

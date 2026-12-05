@@ -13,6 +13,7 @@ THANKS = "Hvala što si nam javio/la"
 FLAGS_ADMIN = "/admin/flags/reportflag/"
 KEEP_REPORTS = "Odbaci dojave i zadrži oglase"
 HIDE_REPORTS = "Sakrij oglase iz odabranih dojava"
+RESOLVE_BUTTON = "Ljubimac je doma: označi kao riješeno"
 
 
 def _own_connection(context, who) -> None:
@@ -112,6 +113,21 @@ def step_contact_gone(context):
 @then("the report's flag form no longer exists")
 def step_flag_form_gone(context):
     _gone(context, "sumnjiv/")
+
+
+@when('{who:Person} marks "{label:Q}" as resolved while it is being checked')
+def step_resolve_in_review(context, who, label):
+    p = page(context, who)
+    p.goto(report(context, label).manage_url)
+    ui.click_and_wait(p, p.get_by_role("button", name=RESOLVE_BUTTON))
+
+
+@then("{who:Person}'s manage page offers no way to mark the report resolved")
+def step_no_resolve(context, who):
+    p = page(context, who)
+    p.goto(report(context).manage_url)
+    expect(p.get_by_role("heading", level=1)).to_have_text("Upravljanje oglasom")
+    expect(p.get_by_role("button", name=RESOLVE_BUTTON)).to_have_count(0)
 
 
 # --- The moderators' list ----------------------------------------------------------------
