@@ -675,7 +675,7 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
    only in its small mark. */
 .spread-main { list-style: none; padding: 0; margin: 1.25rem 0 .5rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; max-width: 32rem; }
 /* Three pills side by side on a 375 px phone: little padding, a size smaller. */
-.spread-main .button { width: 100%; padding-left: .25rem; padding-right: .25rem; gap: .3rem; font-size: .9375rem; }
+.spread-main .button { width: 100%; padding-left: .25rem; padding-right: .25rem; gap: .3rem; font-size: var(--font-size-14); }
 .spread-brand { flex: none; }
 .spread-whatsapp .spread-brand { color: #1f7a4d; }
 .spread-viber .spread-brand { color: #7360f2; }
