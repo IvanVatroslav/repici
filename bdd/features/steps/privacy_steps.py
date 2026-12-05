@@ -119,6 +119,8 @@ def _public_url(context, name: str) -> str:
         "the story image page": f"{report(context).url}slika/prica/",
         "the page the short address opens": f"{base}/{report(context).public_id[:6].upper()}",
         "the privacy page": f"{base}/privatnost/",
+        "the about page": f"{base}/o-nama/",
+        "the support page": f"{base}/podrzi/",
         "the alerts page": f"{base}{alerts.PATH}",
         "the page after asking for alerts": f"{base}{alerts.PATH}provjeri-email/",
         "the flag page": f"{report(context).url}sumnjiv/",
@@ -547,6 +549,8 @@ OTHER_PUBLIC_PAGES = [
     "the map page",
     "the contact page",
     "the privacy page",
+    "the about page",
+    "the support page",
     "the alerts page",
 ]
 

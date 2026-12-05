@@ -47,6 +47,8 @@ Feature: Privacy on public pages
       | the story image page                |
       | the page the short address opens    |
       | the privacy page                    |
+      | the about page                      |
+      | the support page                    |
       | the alerts page                     |
       | the page after asking for alerts    |
       | the flag page                       |
