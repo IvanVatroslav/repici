@@ -929,7 +929,9 @@ Why in `docs/DECISIONS.md`, "An animal found dead". Tested by
 - **Not a report type.** Found and spotted reports have one column,
   `Report.is_dead` (`reports/migrations/0012_report_is_dead.py`), ticked
   on the posting form and the edit page in plain sight
-  (`reports/templates/reports/_dead_field.html`), off by default.
+  (`reports/templates/reports/_dead_field.html`), off by default. It
+  comes after the species and the colours, before the description and
+  "Dodaj više detalja": most finders have a live animal in front of them.
   `Report.save` clears it on a lost report. `PublicReport.is_dead` copies it.
 - **Words.** `wording.kind(report_type, is_dead)` gives `found_dead` or
   `spotted_dead`; `headline`, `chip`, `title` and `about` take the kind
@@ -944,8 +946,11 @@ Why in `docs/DECISIONS.md`, "An animal found dead". Tested by
   look-alike cards draw their no-photo forms. Only the report page shows
   `photos`, inside `<details id="photo-fold">` with a line saying they may
   be upsetting, every image `loading="lazy"`; the page is one reading
-  column. Photos are optional (`models.photo_required`), and the last one
-  can be removed. Unticking on the edit page makes an ordinary report
+  column. Photos are optional (`models.photo_required`, read by
+  `clean_photos` after the tick is cleaned), and the last one can be
+  removed. The file input keeps `required` on a found form, but the form
+  is `novalidate`, so the browser never stops the send, with JavaScript
+  or without: the server alone decides. Unticking on the edit page makes an ordinary report
   again, without asking for a photo.
 - **No poster.** `poster_url(..., is_dead=True)` is "", and the poster's
   address answers 404, not a redirect.
