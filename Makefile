@@ -135,7 +135,7 @@ compilemessages: export DJANGO_DEBUG ?= 1
 # checked out again is newer than the .po it was not compiled from.
 compilemessages: ## Compile translations (.po -> .mo)
 	$(PY) -c "import pathlib; [p.touch() for p in pathlib.Path('locale').glob('*/LC_MESSAGES/*.po')]"
-	$(PY) manage.py compilemessages -l hr -l en --ignore=.venv --ignore=.claude
+	$(PY) manage.py compilemessages -l hr -l en --ignore=.venv --ignore=.winenv --ignore=.claude
 
 # --- Native Windows: a local Postgres in .pgdata (see README) ----------------
 # One plain command per recipe, so they work under both cmd.exe and sh.
