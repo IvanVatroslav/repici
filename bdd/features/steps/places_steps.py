@@ -202,7 +202,7 @@ def step_place_checked(context, name, days):
 @then("the page says what time its state is from")
 def step_snapshot_time(context):
     text = ui.visible_text(page(context, "he"))
-    found = re.search(r"Stanje u (\d\d):(\d\d)", text)
+    found = re.search(r"Otvoreno i zatvoreno računamo za (\d\d):(\d\d)", text)
     assert found, f"The page does not say what time its state is from: {text[:600]}"
     now = curated.zagreb_now()
     shown = now.replace(hour=int(found[1]), minute=int(found[2]), second=0, microsecond=0)

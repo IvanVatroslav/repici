@@ -55,7 +55,7 @@ Feature: Confirming an email address
     And Ana opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas"
     And Ana follows "Nije moj oglas"
     And she presses "Da, obriši sve"
-    Then she is told "Oglas, njegove fotografije i tvoji kontakt podaci su obrisani."
+    Then she is told "Oglas, njegove fotografije i tvoji kontaktni podaci su obrisani."
     And the report's public page no longer exists
 
   Scenario: A link scanner that opens the notice of a first message confirms nothing

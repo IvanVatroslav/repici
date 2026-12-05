@@ -502,21 +502,20 @@ are written on the site.
   address) get a neutral error. The poster can mark the report resolved from
   the thread, through the same choice of ending as the manage page
   ("Lifecycle").
-- **Unconfirmed senders** (`messaging/risk.py`, pure checks with unit
-  tests): keyword lists lose, so the signal is the address. Every message
-  of a sender who has not confirmed their address carries the badge
-  "nepotvrđena adresa" on the recipient's conversation page, and the
-  conversation's card on the manage page carries it too. Such a message
+- **Messages that lead off the site** (`messaging/risk.py`, pure checks
+  with unit tests): a message from the person who wrote about a report
   that gives a phone number (`phonenumbers.PhoneNumberMatcher`, Croatia as
   the default region) or names WhatsApp, Viber, Telegram, Signal or
-  Messenger gets the "Oprezno" box, the card gets the "Oprezno" badge and
-  the notification email one more line. The same message from a confirmed
-  sender gets none of it. Nothing is stored: the checks run when the page
-  or email is built, so the warning goes away when the sender confirms.
-  The sender's first name is refused when it poses as an office
-  (`AUTHORITY_STEMS`: veterinar, sklonište, azil, policija, udruga,
-  moderator, administrator and `SITE_NAME`; case and diacritics ignored).
-  warning. Since 5 December 2026 it also catches the fake finder's fees
+  Messenger gets the "Oprezno" box, the card on the manage page the
+  "Oprezno" badge and the notification email the same lines; a
+  special-tariff number warns whoever writes it. Whether an address is
+  confirmed plays no part (`docs/DECISIONS.md`, "Warnings depend on the
+  message and its author"). Nothing is stored: the checks run when the
+  page or email is built. The sender's first name is refused when it
+  poses as an office (`AUTHORITY_STEMS`: veterinar, sklonište, azil,
+  policija, udruga, moderator, administrator and `SITE_NAME`; case and
+  diacritics ignored). The risky-wording list (`RISK_RULES`) since
+  5 December 2026 also catches the fake finder's fees
   ("pokrij trošak prijevoza", "treba mi za benzin", "šalješ mi pare") and an
   SMS code asked for without the word ("poslat ću ti kod na mobitel",
   "pročitaj mi te brojeve", "javi broj koji ti stigne u poruci"). Known
@@ -957,7 +956,7 @@ leads with "Javi i tamo gdje si dijelio/la" (`_share_update.html`,
 the WhatsApp, Viber and Facebook links (`_share_apps.html`, shared with the
 share block) and T6, `sharing.update_text`, then what cannot be changed:
 messages already sent stay, old posts keep the old picture. The
-reactivation button is outlined under it ("Ipak nije doma: ponovno
+reactivation button is outlined under it ("Ipak nije kod kuće: ponovno
 aktiviraj oglas" after "home").
 
 **Texts** (`reports/sharing.py`, pure functions of a `PublicReport` and
@@ -1250,8 +1249,8 @@ button on the manage page and on the conversation page, and a reminder's
 `resolved_at`. It decides the page's band, the pictures and the link
 preview (`PublicReport.ending`), so "KOD KUĆE" is never printed over a sad
 ending. A status set to resolved by hand in the admin gets "closed".
-The resolve button reads "Označi kao riješeno" everywhere (on the
-conversation page "Označi oglas kao riješen"), so it never says home
+The resolve button reads "Označi oglas kao riješen" everywhere (the
+manage page and the conversation page), so it never says home
 before the owner has chosen. Afterwards the manage page leads with telling
 the places the report was shared in ("Sharing", "After a report ends").
 
@@ -1261,7 +1260,7 @@ code stay as they were; its outcome is cleared with the status.
 `resolved_at` is cleared, so retention no longer counts from it, and
 `expires_at` moves to at least a full expiry period ahead: the clock
 starts again from whichever ending comes next. The button is outlined
-under the update block, "Ipak nije doma: ponovno aktiviraj oglas" after
+under the update block, "Ipak nije kod kuće: ponovno aktiviraj oglas" after
 "home" and "Ponovno aktiviraj oglas" after a close. A report being
 checked keeps the behaviour above and cannot be reactivated. An expired
 lost report's page links to posting a sighting, because its contact form

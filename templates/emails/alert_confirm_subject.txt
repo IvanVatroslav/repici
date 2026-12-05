@@ -1,1 +1,1 @@
-{% load i18n %}{% translate "Confirm your alerts" %} · {{ site_name }}
+{% load i18n %}{% translate "Confirm alerts about new reports nearby" %} · {{ site_name }}

@@ -2,7 +2,7 @@
 
 {% if notice == "review" %}{% blocktranslate %}we are checking your report "{{ label }}". Until a moderator has looked at it, others cannot see it.{% endblocktranslate %}
 
-{% translate "It has not been deleted: your report, photos and messages are kept, and you do not need to do anything. You can still edit it on your management page." %}
+{% translate "It is not deleted, and we will look at it as soon as we can. You can still edit it on your management page." %}
 
 {% blocktranslate %}Think this is a mistake? Write to us at {{ contact_email }}.{% endblocktranslate %}
 {% elif notice == "hidden" %}{% blocktranslate %}a moderator has hidden your report "{{ label }}". Others can no longer see it, and its conversations are closed. You can still delete it on your management page.{% endblocktranslate %}

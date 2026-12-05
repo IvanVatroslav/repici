@@ -24,7 +24,7 @@
       <div><label><input type="checkbox" name="0-24" value="1"{% if filter.round_the_clock %} checked{% endif %}> {% translate "Round the clock" %}</label></div>
     </div></div>
   </fieldset>
-  <p class="filters-submit"><button type="submit" class="button">{% translate "Show" %}</button></p>
+  <p class="filters-submit"><button type="submit" class="button">{% translate "Apply" %}</button></p>
 </form>
 {% if places %}
   <ul class="places">{% for p in places %}{% include "places/_place.html" %}{% endfor %}</ul>

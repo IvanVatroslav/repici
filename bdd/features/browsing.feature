@@ -20,7 +20,7 @@ Feature: Browsing reports
   Scenario Outline: Narrowing the list by type and animal
     When Marko opens the list of reports
     And he chooses "<type>" for "Vrsta oglasa" and "<animal>" for "Životinja"
-    And he presses "Prikaži"
+    And he presses "Primijeni"
     Then he sees only these reports: <reports>
 
     Examples:
@@ -67,22 +67,22 @@ Feature: Browsing reports
     Then he sees only these reports: Mrkva
     And he is told "Prikazani su oglasi u blizini odabranog mjesta."
     When he chooses "5 km" for "Udaljenost do"
-    And he presses "Prikaži"
+    And he presses "Primijeni"
     Then he sees only these reports: Mrkva, Pronađen pas
     When he chooses "25 km" for "Udaljenost do"
-    And he presses "Prikaži"
+    And he presses "Primijeni"
     Then he sees only these reports: Mrkva, Pronađen pas, Viđena mačka, Rex
 
   Scenario: Choosing the place on the small map
     When Marko opens the list of reports
     And he opens "Odaberi mjesto na karti" and taps the middle of the small map, the centre of Zagreb
     And he chooses "1 km" for "Udaljenost do"
-    And he presses "Prikaži"
+    And he presses "Primijeni"
     Then he is told "Prikazani su oglasi u blizini odabranog mjesta."
     And he is told "Nema oglasa za odabrane filtre."
     And he is told "Pokušaj s većom udaljenošću"
     When he chooses "5 km" for "Udaljenost do"
-    And he presses "Prikaži"
+    And he presses "Primijeni"
     Then he sees only these reports: Mrkva, Viđena mačka
 
   Scenario: The map shows every active report and leads to its page
@@ -108,7 +108,7 @@ Feature: Browsing reports
   Scenario: The map can be narrowed down like the list
     When Marko opens the map
     And he chooses "Nestali" for "Vrsta oglasa" and "Sve životinje" for "Životinja"
-    And he presses "Prikaži"
+    And he presses "Primijeni"
     Then the map shows 2 places
 
   Scenario: A report's page

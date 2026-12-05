@@ -1,5 +1,5 @@
 /* The type chips above the list and the map: a tap shows the result at once.
-   The "Show" button, under the folded filters, is for browsers without
+   The "Apply" button, under the folded filters, is for browsers without
    JavaScript and for the other filters, which are often set together.
    With the keyboard the arrow keys only move between the chips (a page that
    reloaded on every arrow would lose the focus, WCAG 3.2.2); Space or Enter

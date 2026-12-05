@@ -265,7 +265,7 @@ def resolved_message(report: Report) -> str:
             "so it will not be shown until the check is done."
         )
     if report.outcome == Outcome.HOME:
-        return _("Marked as resolved. We are glad! Thank you for letting us know.")
+        return _("We are glad it is home! Thank you for letting us know.")
     return _("The report is closed. Thank you for letting us know.")
 
 

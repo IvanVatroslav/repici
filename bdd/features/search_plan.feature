@@ -69,12 +69,12 @@ Feature: A search plan and reminders for a lost pet
     Then a visitor sees the report is still active
     And she sees "Zatvori oglas"
     When she presses "Kod kuće je"
-    Then she is told "Označeno kao riješeno. Drago nam je!"
+    Then she is told "Drago nam je da je kod kuće!"
     And a visitor sees the report is resolved
     Given Marko has posted a lost cat report named "Crnka"
     When Marko opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas"
     And Marko receives the first reminder
-    Then Ana has received exactly 1 email "Kako ide potraga?"
+    Then Ana has received exactly 1 email "potrage"
 
   @short_expiry
   Scenario: While the report is being checked, "home" from a reminder is noted, the report stays off public pages and no reminder follows
@@ -93,7 +93,7 @@ Feature: A search plan and reminders for a lost pet
     Given Luka has posted a lost cat report named "Crnka"
     When Luka opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas"
     Then Luka receives 2 reminders
-    And Ana has received exactly 1 email "Kako ide potraga?"
+    And Ana has received exactly 1 email "potrage"
 
   @short_expiry
   Scenario: A reminder that falls due while the report is being checked is not sent
@@ -105,7 +105,7 @@ Feature: A search plan and reminders for a lost pet
     Given Luka has posted a lost cat report named "Crnka"
     When Luka opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas"
     Then Luka receives 2 reminders
-    And Ana has received exactly 1 email "Kako ide potraga?"
+    And Ana has received exactly 1 email "potrage"
 
   @short_expiry
   Scenario: No reminders for a resolved report or an address nobody confirmed
@@ -116,8 +116,8 @@ Feature: A search plan and reminders for a lost pet
     And Marko has posted a lost cat report named "Crnka"
     When Marko opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas"
     Then Marko receives 2 reminders
-    And Ana has received no email "Kako ide potraga?"
-    And Ivo has received no email "Kako ide potraga?"
+    And Ana has received no email "potrage"
+    And Ivo has received no email "potrage"
 
   @short_expiry
   Scenario: The owner of a lost dog gets the dog steps by email

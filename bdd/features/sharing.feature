@@ -276,7 +276,7 @@ Feature: Posters and sharing
 
   Scenario: A resolved lost report says the animal is home on its page, its preview and its pictures
     When Ana opens the manage page of her report
-    And she presses "Označi kao riješeno"
+    And she presses "Označi oglas kao riješen"
     And she presses "Kod kuće je"
     And Marko opens the report page
     Then Marko sees "Mrkva je kod kuće. Hvala svima koji su dijelili i tražili!"
@@ -291,7 +291,7 @@ Feature: Posters and sharing
   Scenario: Right after coming home the owner tells the places she shared in, with the green picture
     Given Ana's phone has a share sheet that takes pictures
     When Ana opens the manage page of her report
-    And she presses "Označi kao riješeno"
+    And she presses "Označi oglas kao riješen"
     And she presses "Kod kuće je"
     Then she sees "Javi i tamo gdje si dijelio/la"
     And she sees "Poruke i objave koje su već poslane ne možemo promijeniti ni povući."
@@ -302,9 +302,9 @@ Feature: Posters and sharing
 
   Scenario: Not home after all: the owner makes the report active again
     When Ana opens the manage page of her report
-    And she presses "Označi kao riješeno"
+    And she presses "Označi oglas kao riješen"
     And she presses "Kod kuće je"
-    And she presses "Ipak nije doma: ponovno aktiviraj oglas"
+    And she presses "Ipak nije kod kuće: ponovno aktiviraj oglas"
     Then she is told "Oglas je ponovno aktivan. Razgovori, poveznice i otisnuti kod rade kao prije."
     And she does not see "Javi i tamo gdje si dijelio/la"
     And a visitor sees the report is still active
@@ -313,7 +313,7 @@ Feature: Posters and sharing
 
   Scenario: A lost report closed without coming home never says home
     When Ana opens the manage page of her report
-    And she presses "Označi kao riješeno"
+    And she presses "Označi oglas kao riješen"
     And she presses "Zatvori oglas"
     Then she is told "Oglas je zatvoren. Hvala što si nam javio/la."
     When Marko opens the report page
@@ -368,7 +368,7 @@ Feature: Posters and sharing
   Scenario: A found report can only be closed, never marked home
     Given Marko has posted a found cat report
     When Marko opens the manage page of the report
-    And Marko presses "Označi kao riješeno"
+    And Marko presses "Označi oglas kao riješen"
     Then Marko sees "Zatvoriti oglas?"
     And Marko does not see "Kod kuće je"
     When Marko presses "Zatvori oglas"

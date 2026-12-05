@@ -43,7 +43,7 @@ Feature: Posting a report
     When she publishes the report
     Then the report is not published
     And the form says "Označi mjesto na karti."
-    And the form says "Oglas možemo objaviti samo uz tvoj pristanak."
+    And the form says "Označi da se slažeš s objavom oglasa i fotografija."
     And the form marks these fields as missing: <missing>
     And the form does not mark these fields as missing: <optional>
 
@@ -102,15 +102,15 @@ Feature: Posting a report
     Then the report is not published
     And the list of errors at the top has the focus
     And the list of errors at the top reads:
-      | error                                                                                                |
-      | Dodaj barem jednu fotografiju.                                                                       |
-      | Označi mjesto na karti.                                                                              |
-      | Upiši otprilike u koliko je sati.                                                                    |
-      | Odaberi: mačka, pas ili druga životinja.                                                             |
-      | Odaberi barem jednu boju.                                                                            |
-      | Upiši svoju e-mail adresu.                                                                           |
-      | Oglas možemo objaviti samo uz tvoj pristanak.                                                        |
-      | Bez ovoga ne možemo objaviti oglas: ljudi ti se moraju moći javiti.                                  |
+      | error                                               |
+      | Dodaj barem jednu fotografiju.                      |
+      | Označi mjesto na karti.                             |
+      | Upiši otprilike u koliko je sati.                   |
+      | Odaberi: mačka, pas ili druga životinja.            |
+      | Odaberi barem jednu boju.                           |
+      | Upiši svoju e-mail adresu.                          |
+      | Označi da se slažeš s objavom oglasa i fotografija. |
+      | Označi da ti se ljudi mogu javiti preko stranice.   |
     And she does not see "Unos za ovo polje je obavezan."
     And the form explains "Fotografije treba dodati ponovno: obrazac ih ne pamti kad nešto nedostaje."
     When she follows the error "Upiši otprilike u koliko je sati."
@@ -230,7 +230,7 @@ Feature: Posting a report
     But she does not agree to be contacted through the site
     When she publishes the report
     Then the report is not published
-    And the form explains "ljudi ti se moraju moći javiti"
+    And the form explains "Označi da ti se ljudi mogu javiti preko stranice."
     And the form explains "tvoja e-mail adresa nikad se nikome ne prikazuje"
     When she agrees to be contacted through the site
     And she adds the photo "ginger-cat.jpg" again

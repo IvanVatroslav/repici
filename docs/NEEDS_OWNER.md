@@ -25,6 +25,38 @@ Seen only in the BDD suite, with photos on disk.
 5. **A crash in the middle of renaming leaves files behind**: an unused copy
    (copy done, row not yet changed) or the old file at its old address (row
    changed, old file not yet deleted). Neither is cleaned up later.
+## Wording pass (5 December 2026): confirm or change
+
+One pass over pages, emails and the catalogue; nothing a person does
+changed. The Croatian was written by the builder, not a native speaker.
+
+1. **Email subjects, for you to reword.** Each now says what happened or
+   what to do, and the four reminders differ:
+   - alert confirmation: "Potvrdi obavijesti" became "Potvrdi obavijesti o
+     novim oglasima u blizini";
+   - alerts: "Novo u tvojoj blizini" became "<title of the report> u
+     blizini mjesta koje pratiš" (for example "Nestala mačka u blizini
+     mjesta koje pratiš"), or "3 nova oglasa u blizini mjesta koje pratiš";
+   - reminders, all four "Kako ide potraga?": "Dan nakon objave: sljedeći
+     koraci potrage", "Tri dana potrage: što sada pomaže", "Tjedan dana
+     potrage: ne odustaj", "Mjesec dana potrage: produlji oglas ako još
+     tražiš";
+   - a message from an unknown browser: "Nova poveznica na tvoj razgovor"
+     became "Poruka s tvojom e-mail adresom nije poslana";
+   - "Tvoj razgovor o oglasu" had already become "Otvori da dobiješ
+     odgovor o oglasu „…”" before this pass.
+2. **"Kod kuće", not "doma".** The review asked to keep "doma", but sharing
+   part 2 had put "kod kuće" in fifteen places (the endings, the band, the
+   images), so the last "Ljubimac je doma" sentences became "kod kuće" too.
+   A resolved report's chip now says "Kod kuće" or "Zatvoren" instead of
+   "Riješen"; the manage page's badge too. "Riješen" stays only in the
+   admin and the filters.
+3. **The finder's "Što sada?" box** was looked at on a 375 px screen for
+   the first time: plain bullets, as meant.
+4. **A design question.** On a 375 by 812 phone, on a report with a
+   portrait photo, the "Napiši poruku" row starts just below the first
+   screen (at about 811 px), so a visitor sees no way to write without
+   scrolling. Shorter photo, a button over the photo, or leave it?
 
 ## Design and accessibility fixes, first batch (5 December 2026): confirm or change
 
@@ -55,8 +87,8 @@ never on a real phone.
 8. **"Provjeri e-mail" after a message** is one bold sentence, with the
    cases under "Zašto e-mail?". Still word for word the same for every case.
 9. **Second batch.** The resolve button is shortened to "Ljubimac je doma"
-   (outlined, no longer green); since sharing part 2 it reads "Označi
-   kao riješeno" ("Sharing in layers", item 10). Your own messages in a conversation are
+   (outlined, no longer green); since the wording pass it reads
+   "Označi oglas kao riješen" ("Sharing in layers", item 10). Your own messages in a conversation are
    lavender with a violet left rule instead of filled violet. The manage
    page opens the search plan at the part for the days since posting (day
    0, days 1 and 2, days 3 to 6, then later; dogs: day 0, then later) and
@@ -133,15 +165,15 @@ real link preview.
    deployment notes).
 9. **Instagram came first**: the story picture, the caption with the
    address to type and the Link-sticker steps are in part 1.
-10. **The resolve button reads "Označi kao riješeno"** on every report (on
-    the conversation page "Označi oglas kao riješen"): it opens the choice
+10. **The resolve button reads "Označi oglas kao riješen"** on every report
+    (since the wording pass, on the manage page too): it opens the choice
     "Kod kuće je" or "Zatvori oglas", so it no longer says home first.
 11. **After a report ends, "Javi i tamo gdje si dijelio/la"** is the manage
     page's main action: the share sheet with the picture and its band
     (its button is the page's filled one), WhatsApp, Viber, Facebook and
     the update text, then the honest sentences (sent messages cannot be
     changed, take the posters down). Reactivation is outlined under it,
-    "Ipak nije doma: ponovno aktiviraj oglas" after "home".
+    "Ipak nije kod kuće: ponovno aktiviraj oglas" after "home".
 12. **The QR codes hold `HTTPS://DOMENA/<full id>` in capitals at level Q**:
     fewer, bigger modules than the lower-case address. "Pokaži QR kod" on
     the report page shows one on screen, also for sightings.
@@ -360,7 +392,7 @@ headless browser and mail catcher, never on a screen or a phone.
    unconfirmed sender is never emailed about replies).
 2. **"Nije moj oglas" on the manage page** leads to the usual delete page
    ("Obrisati oglas i moje podatke?"), whose text speaks to the report's
-   owner ("tvoji kontakt podaci"). On the poster's conversation page it
+   owner ("tvoji kontaktni podaci"). On the poster's conversation page it
    leads to its own page, "Obrisati oglas koji nije tvoj?". Say if the
    manage page should use that page too.
 3. **The posting browser is remembered by a new cookie** (`posted_reports`),
@@ -650,8 +682,7 @@ used it on a phone or looked at the admin list on a real screen.
    only at a confirmed address (since 5 December 2026; section "Someone to
    write to"). They also see it on the manage page: "Provjeravamo ovaj oglas jer ga je više
    posjetitelja označilo kao sumnjiv. Dok ga moderator ne pogleda, drugi
-   ga ne vide. Oglas nije obrisan: tvoj oglas, fotografije i poruke su
-   sačuvani i ne moraš ništa učiniti." While it is being checked they can
+   ga ne vide. Oglas nije obrisan i pogledat ćemo ga što prije." While it is being checked they can
    edit it, delete it or (since 5 December 2026) mark it resolved, but not
    extend it. Marked resolved, it stays off public pages until a moderator
    decides. Its reminder emails are skipped.
@@ -703,7 +734,7 @@ number is in the repository.
   `geo:` URI that opens the phone's own maps app but does nothing on most
   desktops.
 - **A phone check counts for 60 days** (`PLACES_CHECK_VALID_DAYS`). After
-  that the place shows "Podaci su stari, nazovi prije dolaska", never
+  that the place shows "Radno vrijeme nismo nedavno provjerili, nazovi prvo", never
   "open", and stays on the page with its number. Shorter is safer and more
   work for you.
 - **Holidays**: each place has a rule (Sunday's hours by default, closed,
