@@ -680,6 +680,27 @@ links, navigation, owning, places, posting, privacy and security passed
 (274 of 274), and flags, moderation and sharing passed (114 of 114). The whole suite and
 `make bdd-tour` were not run. Never seen: a real tile server answering,
 production, any browser but the suite's Chromium.
+Added on 5 December 2026 (branch `worktree-agent-a05f9205af0e500b2`), not
+yet reviewed by the owner: the about page `/o-nama/` (footer "O nama": what
+the site is for, the promise that what gets a pet home stays free with no
+ads in its one lavender tile, "jedna osoba" runs it, the costs,
+`CONTACT_EMAIL`) and the support page `/podrzi/` (footer "Podrži
+stranicu"), a 404 linked from nowhere until `DONATION_URL` or
+`DONATION_IBAN` with `DONATION_RECIPIENT` is set, checked at start-up by
+`core/site_donation.py` (any country's IBAN; separate from `FUNDRAISING`).
+It says the site is not a registered charity, shows "Doniraj" with the
+host it opens and the IBAN with "Kopiraj IBAN" (`copy-text.js`
+unchanged). `about.feature`, two privacy rows, two tour pictures and 8 unit
+tests; every scenario and unit test was seen failing against broken code.
+On native Windows after merging `review-fixes`: `make test` (431), `make
+lint`, `make check` ("No changes detected"), `make bdd` without @tour and
+@matching (537 passed, 0 failed, 18 skipped, four shards, 644 s) and `make
+bdd-tour` without @matching (4 passed) passed; @matching was not run (no
+model files in the worktree). Looked at in headless Chrome at 375 and 1280
+px; made without Anthropic's `frontend-design` skill, which is not
+installed here. Never seen: a real payment page or account, a phone, the
+Croatian read by a native speaker. Owner items are in
+`docs/NEEDS_OWNER.md`.
 
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.

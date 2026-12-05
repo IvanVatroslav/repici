@@ -13,6 +13,7 @@ from django.core.validators import validate_email
 from adapters.maps import tile_source
 from adapters.storage import build_storages, media_source
 from core.env import env_bool, env_float, env_int, env_list, env_str
+from core.site_donation import read_site_donation
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -527,6 +528,17 @@ PLACES_VISIBLE = env_bool("PLACES_VISIBLE", False)
 # A phone check counts for this many days; after that the place's hours are
 # shown as unknown, never as open (places/opening.py).
 PLACES_CHECK_VALID_DAYS = env_int("PLACES_CHECK_VALID_DAYS", 60)
+
+# Donations to the person who runs the site (/podrzi/, core/site_donation.py),
+# not the per-report FUNDRAISING above. A payment page, an account, or both;
+# with neither the support page answers 404 and nothing links to it.
+_site_donation = read_site_donation(
+    env_str("DONATION_URL"), env_str("DONATION_IBAN"), env_str("DONATION_RECIPIENT")
+)
+DONATION_URL = _site_donation.url
+DONATION_IBAN = _site_donation.iban
+DONATION_RECIPIENT = _site_donation.recipient
+SUPPORT_PAGE_VISIBLE = _site_donation.is_offered
 
 SILENCED_SYSTEM_CHECKS = env_list("DJANGO_SILENCED_CHECKS", [])
 

@@ -8,7 +8,7 @@ maps). No accounts. Croatian UI through Django's translation system.
 
 | Path | What it holds |
 |---|---|
-| `core/` | Project package: settings (all from env), URLs, `converters.py` (the path converters for ids, see "Addresses"), WSGI/ASGI, `env.py` helpers, `net.py` (client IP behind proxies), `uploads.py` (the upload size and rate limits), `ratelimit.py` (cache-based; each counter's window opens at its first hit and every counter has an explicit lifetime), `links.py` (full addresses from `SITE_URL`, signed action links), `forms.py` (the honeypot check), `characters.py` (plain 0 to 9 digits, dropping invisible format characters; shared by reports and messaging). |
+| `core/` | Project package: settings (all from env), URLs, `converters.py` (the path converters for ids, see "Addresses"), WSGI/ASGI, `env.py` helpers, `net.py` (client IP behind proxies), `uploads.py` (the upload size and rate limits), `ratelimit.py` (cache-based; each counter's window opens at its first hit and every counter has an explicit lifetime), `links.py` (full addresses from `SITE_URL`, signed action links), `forms.py` (the honeypot check), `characters.py` (plain 0 to 9 digits, dropping invisible format characters; shared by reports and messaging), `site_donation.py` (the `DONATION_*` settings of the support page, see "About and support pages"). |
 | `adapters/` | The only code that knows about outside services: `storage.py` (filesystem or any S3 API; a public store for report photos and a private one for message photos), `email.py` (Django email backend), `maps.py` (tile URL and attribution), `vision.py` (the matching models: download, checksums, detect-crop-embed on CPU with onnxruntime, the fake and off embedders). |
 | `jobs/` | Postgres-backed job queue: `Job` model, `queue.py` (`@task`, `@periodic`, `enqueue`), `run_worker` command. |
 | `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), the three share images (`share_card.py`, Figtree TTF in `fonts/`), the share texts (`sharing.py`) and short codes (`codes.py`, see "Sharing"), geo helpers (`geo.py`), the city district of a point (`districts.py`, boundaries in `data/`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), when a report ended for every retention clean-up (`retention.py`), look-alike matching (`matching.py`), video and fundraiser links (`links.py`), donation IBANs (`donations.py`), background tasks (`tasks.py`), admin. |
@@ -792,6 +792,33 @@ default): when off, `/hitno/`, `/veterinari/` and
   "Provjera" column says "Istekla: nazovi ponovno" or the day the check
   stops counting.
 
+## About and support pages
+
+Why in `docs/DECISIONS.md`. Two plain pages in `reports/views_public.py`,
+linked from the footer, with no tables and no script of their own.
+
+- **`/o-nama/`** (`reports:about`, always on): what the site is for, the
+  promise in the page's one lavender tile, that one person runs it, what it
+  costs and `CONTACT_EMAIL`. It has no filled button.
+- **`/podrzi/`** (`reports:support`): visible only when
+  `SUPPORT_PAGE_VISIBLE`, which `core/settings.py` sets when `DONATION_URL`
+  or the pair `DONATION_IBAN` and `DONATION_RECIPIENT` is set. The three are
+  checked once at start-up by `core/site_donation.py`
+  (`read_site_donation`, unit-tested): an https address with a host and no
+  user name; any country's IBAN with valid mod-97 check digits, stored
+  without spaces (the arithmetic and the clean-up of the name are
+  `reports/donations.py`'s); IBAN and recipient together or neither. A bad
+  value raises `ImproperlyConfigured` naming the variable. When the page is
+  off it answers the ordinary 404 page and no template links to it (the
+  `SUPPORT_PAGE_VISIBLE` context variable, in the footer and on the about
+  page). When on, it shows the outlined "not a registered charity" notice,
+  then "Doniraj" (the one filled button, `rel="noopener noreferrer"`, with
+  the host it opens under it) and the IBAN in groups of four with a "Kopiraj
+  IBAN" button from `static/js/copy-text.js`, unchanged.
+- Not connected to `FUNDRAISING` (fundraisers on reports).
+- `about.feature` uses the second BDD instance, where no `DONATION_*` is
+  set, for the hidden case; `privacy.feature` checks both pages.
+
 ## Video and fundraiser links
 
 `reports/links.py`; why in `docs/DECISIONS.md`.
@@ -1532,9 +1559,11 @@ pure logic" below). Pieces:
   matching off and makes every `@matching` scenario fail with a message
   saying to run `make models`. The main instance shows look-alikes to
   owners (`MATCHES_VISIBLE_TO_OWNERS=1`) and accepts fundraiser links and
-  IBANs (`FUNDRAISING=1`); the short-expiry instance keeps the production
-  defaults (both off), which `matching.feature` and `links.feature` use to
-  check the switches.
+  IBANs (`FUNDRAISING=1`), shows the vets and shelters
+  (`PLACES_VISIBLE=1`) and the support page (made-up `DONATION_*` values);
+  the short-expiry instance keeps the production defaults (all off), which
+  `matching.feature`, `links.feature`, `places.feature` and
+  `about.feature` use to check the switches.
 - Shards (`bdd/shards.py`, `BDD_SHARDS`, default 4): unless the arguments
   name features or scenarios, `run.py` lists the selected scenarios with
   behave's dry run, deals the feature files out by their earlier times
@@ -1597,8 +1626,8 @@ the signed links and who hears about a find nearby (`nearby.py`); in
 `flags/`, the hide rule, the status a kept report returns to
 (`decision.py`), the network key (`network.py`) and the text rule of the
 site's own flags (`screening.py`); in `core/`, `characters.py`, `env.py`,
-`links.py`, `net.py`, the counter key of `ratelimit.py` and the upload
-handler of `uploads.py`; the job queue's retry backoff and what becomes of
+`links.py`, `net.py`, the counter key of `ratelimit.py`, the upload
+handler of `uploads.py` and the donation settings (`site_donation.py`); the job queue's retry backoff and what becomes of
 a job whose worker died (`jobs/queue.py`); the private folder and bucket
 refused where they would be public (`adapters/storage.py`); whether a
 place is open (`places/opening.py`). The only stand-in is the clock.
