@@ -119,6 +119,8 @@ class PublicReport:
     # the report page and the poster (contacts/disclosure.py), so cards, the
     # map data, the share image and emails never have it.
     public_phone: PublicPhone | None = None
+    # When the poster marked it resolved: said on the page of a resolved report.
+    resolved_at: datetime | None = None
 
     # Parsed once per object: templates ask for these more than once.
     @cached_property
@@ -161,6 +163,22 @@ class PublicReport:
     @property
     def is_active(self) -> bool:
         return self.status == Status.ACTIVE
+
+    @property
+    def home_title(self) -> str:
+        return wording.home_title(self.name, self.species, self.sex)
+
+    @property
+    def ending(self) -> str:
+        """How a report that is no longer active ended, for its page, previews
+        and images: "home" (a resolved lost report: the only way to resolve one
+        today is "Ljubimac je doma"), "closed" (a resolved found or spotted
+        report), "expired", or "" while it is active."""
+        if self.status == Status.RESOLVED:
+            return "home" if self.report_type == ReportType.LOST else "closed"
+        if self.status == Status.EXPIRED:
+            return "expired"
+        return ""
 
     @property
     def event_label(self) -> str:
@@ -274,4 +292,5 @@ def to_public(report: Report, public_phone: PublicPhone | None = None) -> Public
         donation_holder=report.donation_holder if fundraising else "",
         sex=report.sex,
         public_phone=public_phone if status == Status.ACTIVE else None,
+        resolved_at=report.resolved_at if status == Status.RESOLVED else None,
     )

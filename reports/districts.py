@@ -109,3 +109,18 @@ def public_area(typed: str, district: str) -> str:
     if _folded(typed) in _folded(district):
         return district
     return f"{typed}, {district}"
+
+
+def district_hashtag(area: str) -> str:
+    """The first place of a district's name that a public area mentions, as a
+    hashtag word without diacritics or spaces ("tresnjevka"), or "".
+
+    Only names from the city's list count, so a hashtag never repeats a
+    street or anything else the poster typed."""
+    folded_area = f" {_folded(area)} "
+    for district in DISTRICTS:
+        for part in district.name.split(NAME_SEPARATOR):
+            place = _folded(part)
+            if place and place not in COMPASS_WORDS and f" {place} " in folded_area:
+                return place.replace(" ", "")
+    return ""
