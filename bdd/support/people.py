@@ -130,24 +130,33 @@ class Cast:
         viewport: dict | None = None,
         javascript: bool = True,
         user_agent: str | None = None,
+        phone: bool | None = None,
     ) -> Page:
         """Give the person a fresh browser: no cookies, nothing remembered.
 
         ``javascript=False`` is a browser with scripts switched off, for the
         pages that have to work without them. ``user_agent`` replaces the
-        browser's own, to stand for an app's built-in browser.
+        browser's own, to stand for an app's built-in browser. ``phone``
+        says whether it behaves as a phone (touch, a mobile viewport that
+        grows to content wider than the screen, two pixels per point) at
+        any ``viewport``; by default only the PHONE viewport does, at one
+        pixel per point.
         """
         if person.browser_context is not None:
             person.browser_context.close()
         if viewport is None:
             viewport = DESKTOP if person.name == "the moderator" else PHONE
         options = {"user_agent": user_agent} if user_agent else {}
+        if phone:
+            options["device_scale_factor"] = 2
+        if phone is None:
+            phone = viewport is PHONE
         ctx = self.browser.new_context(
             viewport=viewport,
             locale=CAST.get(person.name, {}).get("locale", "hr-HR"),
             timezone_id="Europe/Zagreb",
-            is_mobile=viewport is PHONE,
-            has_touch=viewport is PHONE,
+            is_mobile=phone,
+            has_touch=phone,
             accept_downloads=False,
             java_script_enabled=javascript,
             **options,

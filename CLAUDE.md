@@ -970,9 +970,12 @@ environment that made them.
   the section you are in (`aria-current`, violet, bold, underlined). At its
   far right, behind a thin divider and in the navigation's manner, is the
   site's one language switch, "EN" or "HR" (heard as "English" or
-  "Hrvatski"), on every screen; the header stays one line at 320 px (a
-  smaller brand and closer links up to 375 px, a narrower header margin
-  up to 360 px). Nothing else offers the
+  "Hrvatski"), on every screen. The header is one line inside its side
+  margins at every width from 320 px up, the brand on the page content's
+  left edge and the switch's code on its right edge. Below 30rem the brand
+  is a size smaller and the links closer; below 24rem (384 px) the brand
+  is its mark alone, the name kept for screen readers. The breakpoints
+  follow the header's measured needs, never single test widths. Nothing else offers the
   other language (the owner's decision of 5 December 2026, evening). The
   footer is a thin line, the mark, one sentence and a labelled `nav` of
   three groups, the basics first: "Oglasi" (Objavi oglas, Svi oglasi,
@@ -984,9 +987,14 @@ environment that made them.
   only the words. Each header item reserves the wider of its two labels
   (the other language's label in `data-twin`, under the shown one at no
   height and hidden), the switch has one fixed width, the footer's groups
-  sit in fixed tracks (`8rem 12rem 12rem` from 48rem) and its sentence
-  keeps two lines. `languages.feature` measures it at 320, 375, 768 and
-  1280 px.
+  sit in fixed tracks (`8rem 12rem 12rem` from 48rem), its sentence
+  keeps two lines, and "Piši nam" has its label on one line and the
+  address (a setting) under it, in "O stranici", which spans both phone
+  columns and has the widest desk track (`14rem`): an address of up to
+  30 characters is never broken, a longer one breaks inside its track.
+  `languages.feature` sweeps 320 to 480 px in 10 px steps plus common
+  phones, in a phone-like browser, and 600 to 1280 px, on the home, list
+  and map pages.
 - One violet for every action: one filled button per page or form, every
   other action outlined. Deep indigo headings. At most one lavender tile per
   page, for what most needs setting apart (the next step or search plan, the
