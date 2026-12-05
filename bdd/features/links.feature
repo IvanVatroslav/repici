@@ -252,3 +252,11 @@ Feature: Video links, fundraiser links and donation IBANs on a report
       | fundraiser link | https://www.gofundme.com/f/pomozimo-mrkvi |
     When Marko checks that "the video and the fundraiser are set apart alike" on the report page at 320, 375 and 1280 px, in Croatian and in English
     Then nothing breaks it
+
+  Scenario: "Kopiraj IBAN" stands under the number at every width
+    Given Ana has posted a lost cat report named "Mrkva" with:
+      | detail         | value                 |
+      | IBAN           | HR1210010051863000160 |
+      | account holder | Udruga Mačji kutak    |
+    When Marko checks that "Kopiraj IBAN stands 8 px under the number" on the report page at 320, 375, 768 and 1280 px, in Croatian and in English
+    Then nothing breaks it

@@ -44,3 +44,7 @@ Feature: The first-aid pages hold their shape on a phone and on a desk
   Scenario: The first-aid search label has the weight of every other form label
     When Marko checks that "every form label is 500" on the first-aid page and the form for a lost pet at 375 and 1280 px, in Croatian and in English
     Then nothing breaks it
+
+  Scenario: The first-aid urgency chips are one height
+    When Marko checks that "every chip is one height" on the first-aid page at 320, 375 and 1280 px, in Croatian and in English
+    Then nothing breaks it
