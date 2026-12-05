@@ -10,9 +10,10 @@
   {% include "reports/_share_apps.html" with message_field=prefix|add:"-message" whatsapp_url=share_set.whatsapp_url viber_url=share_set.viber_url facebook_url=share_set.facebook_url %}
 
   {# Layer 4: copy buttons, shown by js/share.js; layer 5, the link itself in a field, stands in for them without a clipboard. #}
+  {# One order on every page (the link, the group text, the poster, then the fold's text, Telegram, email and picture); the poster's own pages only bring the group text and the poster up to the first level. #}
   <ul class="spread-actions">
-    {% if owner %}{% include "reports/_share_group.html" %}{% endif %}
     <li><button type="button" class="link-action" data-share-copy="{{ prefix }}-link" data-copied="{% translate 'Link copied' %}" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>{% translate "Copy the link" %}</span></button></li>
+    {% if owner %}{% include "reports/_share_group.html" %}{% endif %}
     {% if owner and share_set.can_poster %}{% include "reports/_share_poster.html" %}{% endif %}
   </ul>
   {% include "reports/_share_field.html" with field_id=prefix|add:"-link" label=_("Link to this report")|in_croatian:mark_croatian value=share_set.short_url single=True %}
@@ -22,11 +23,11 @@
     <summary>{% translate "More ways to share" %}</summary>
     <ul class="spread-actions">
       {% if not owner %}{% include "reports/_share_group.html" %}{% endif %}
-      <li><button type="button" class="link-action" data-share-copy="{{ prefix }}-message" data-copied="{% translate 'Text copied' %}" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M9 4h10v12H9zM5 8v12h10"/></svg><span>{% translate "Copy the text" %}</span></button></li>
-      <li><a class="link-action" href="{{ share_set.telegram_url }}" rel="noopener noreferrer" target="_blank">Telegram</a></li>
-      <li><a class="link-action" href="{{ share_set.email_url }}">{% translate "E-mail" %}</a></li>
-      <li><a class="link-action" href="{{ share_set.image_page_url }}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 5h16v14H4zM4 15l5-5 4 4 2-2 5 5"/></svg><span>{{ _("Picture for a post")|in_croatian:mark_croatian }}</span></a></li>
       {% if not owner and share_set.can_poster %}{% include "reports/_share_poster.html" %}{% endif %}
+      <li><button type="button" class="link-action" data-share-copy="{{ prefix }}-message" data-copied="{% translate 'Text copied' %}" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M9 4h10v12H9zM5 8v12h10"/></svg><span>{% translate "Copy the text" %}</span></button></li>
+      <li><a class="link-action" href="{{ share_set.telegram_url }}" rel="noopener noreferrer" target="_blank"><span>Telegram</span></a></li>
+      <li><a class="link-action" href="{{ share_set.email_url }}"><span>{% translate "E-mail" %}</span></a></li>
+      <li><a class="link-action" href="{{ share_set.image_page_url }}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 5h16v14H4zM4 15l5-5 4 4 2-2 5 5"/></svg><span>{{ _("Picture for a post")|in_croatian:mark_croatian }}</span></a></li>
     </ul>
     <p class="help">{% translate "Messenger: through the “Share” button, or paste the link into a message." %}</p>
 
@@ -40,7 +41,6 @@
       <ul class="spread-actions">
         <li data-share-story-item hidden><button type="button" class="link-action" data-share-story><span>{% translate "Share the picture for a story" %}</span></button></li>
         <li><a class="link-action" href="{{ share_set.story_page_url }}"><span>{{ _("Picture for a story")|in_croatian:mark_croatian }}</span></a></li>
-        <li><button type="button" class="link-action" data-share-copy="{{ prefix }}-link" data-copied="{% translate 'Link copied' %}" hidden><span>{% translate "Copy the link" %}</span></button></li>
         <li><button type="button" class="link-action" data-share-copy="{{ prefix }}-caption" data-copied="{% translate 'Caption copied' %}" hidden><span>{% translate "Copy the caption" %}</span></button></li>
       </ul>
       <p class="spread-after" data-share-story-failed role="status" hidden>{% translate "Sharing the picture did not work. Open “Picture for a story” and save it." %}</p>
