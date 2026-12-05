@@ -84,7 +84,9 @@ def step_permissions_deny(context, features):
 @then("her browser was never stopped by the Content-Security-Policy")
 def step_no_violation(context):
     someone = person(context, "she")
-    someone.page.wait_for_load_state("networkidle")
+    # Everything the page and its frames asked for has been asked, so any
+    # refusal has been reported.
+    someone.wait_until_settled()
     assert not someone.csp_violations, (
         f"{someone.name}'s browser refused, because of the policy: {someone.csp_violations}"
     )
