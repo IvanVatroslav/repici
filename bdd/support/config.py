@@ -6,7 +6,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 BDD_DIR = Path(__file__).resolve().parent.parent
-ARTIFACTS = BDD_DIR / "artifacts"
+# Screenshots, timings and the tour. bdd/run.py gives each shard its own folder.
+ARTIFACTS = Path(os.environ.get("BDD_ARTIFACTS_DIR") or BDD_DIR / "artifacts")
+# One JSON line per finished scenario: its wall time and its steps' times.
+TIMINGS = ARTIFACTS / "timings.jsonl"
 
 
 @dataclass(frozen=True)
@@ -15,6 +18,10 @@ class Config:
     short_expiry_url: str | None
     mail_url: str
     manage: list[str]
+    # host:port of the app's reset helper (`reset_data --listen`) that
+    # bdd/run.py starts; None against an outside instance, which is reset
+    # with `BDD_MANAGE reset_data` instead.
+    reset_address: str | None
     admin_user: str
     admin_password: str
     browser_channel: str | None
@@ -44,6 +51,7 @@ def load() -> Config:
         short_expiry_url=(os.environ.get("BDD_SHORT_EXPIRY_URL") or "").rstrip("/") or None,
         mail_url=mail.rstrip("/"),
         manage=shlex.split(manage),
+        reset_address=os.environ.get("BDD_RESET_ADDRESS") or None,
         admin_user=os.environ.get("BDD_ADMIN_USER", "moderator"),
         admin_password=os.environ.get("BDD_ADMIN_PASSWORD", ""),
         # "chrome" uses the installed Google Chrome; "chromium" (or empty) uses

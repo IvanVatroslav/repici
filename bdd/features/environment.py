@@ -2,9 +2,11 @@
 browsers for every scenario, screenshots and HTML when a step fails."""
 
 import contextlib
+import json
 import re
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 from playwright.sync_api import Error as PlaywrightError
@@ -15,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from support import config as bdd_config  # noqa: E402
 from support import (
     manage,  # noqa: E402
+    reset,  # noqa: E402
     step_types,  # noqa: E402, F401 (registers the step parameter types)
 )
 from support.mailbox import Mailbox  # noqa: E402
@@ -43,12 +46,27 @@ def before_feature(context, feature):
         feature.skip("BDD_SHORT_EXPIRY_URL is not set (an instance with a short expiry)")
 
 
+def reset_site(context) -> None:
+    """Empty the site; if that fails, stop the whole run (never go on with old data)."""
+    cfg = context.cfg
+    if cfg.reset_address is None:
+        manage.run(cfg.manage, "reset_data")
+        return
+    try:
+        reset.reset(cfg.reset_address)
+    except reset.ResetFailed as exc:
+        context.abort(reason=str(exc))
+        raise
+
+
 def before_scenario(context, scenario):
+    context.scenario_started = time.monotonic()
     cfg = context.cfg
     context.base_url = cfg.base_url
     if "short_expiry" in scenario.effective_tags:
         context.base_url = cfg.short_expiry_url
-    manage.run(cfg.manage, "reset_data")
+    reset_site(context)
+    context.reset_seconds = time.monotonic() - context.scenario_started
     context.mailbox.clear()
     origins = [cfg.base_url] + ([cfg.short_expiry_url] if cfg.short_expiry_url else [])
     context.cast = Cast(context.browser, origins, cfg.timeout_ms)
@@ -95,7 +113,37 @@ def after_step(context, step):
                 print(f"Could not save failure artifacts for {person.name}: {exc}")
 
 
+def _record_timing(context, scenario) -> None:
+    """Append the scenario's wall time and its steps' times to the timings file.
+
+    The status is the steps' status; a failure in after_scenario (the
+    Content-Security-Policy check) is in behave's own report only.
+    """
+    steps = [
+        {
+            "text": f"{step.keyword} {step.name}",
+            "line": step.location.line,
+            "status": step.status.name,
+            "seconds": round(step.duration, 3),
+        }
+        for step in scenario.all_steps
+    ]
+    record = {
+        "file": scenario.location.filename,
+        "line": scenario.location.line,
+        "name": scenario.name,
+        "status": scenario.status.name,
+        "seconds": round(time.monotonic() - context.scenario_started, 3),
+        "reset_seconds": round(getattr(context, "reset_seconds", 0.0), 3),
+        "steps": steps,
+    }
+    bdd_config.TIMINGS.parent.mkdir(parents=True, exist_ok=True)
+    with bdd_config.TIMINGS.open("a", encoding="utf-8") as out:
+        out.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
 def after_scenario(context, scenario):
+    _record_timing(context, scenario)
     cast = getattr(context, "cast", None)
     if cast is None:
         return
