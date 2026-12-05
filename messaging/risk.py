@@ -16,6 +16,7 @@ address nobody has confirmed.
 """
 
 import re
+import unicodedata
 
 from contacts import phones
 
@@ -33,21 +34,31 @@ OTHER_APP_PATTERN = re.compile(
     r"|\b(?:na|preko|putem|kroz|via|on) signalu?\b"
 )
 
-# Word beginnings a sender's display name may not have, folded like the
-# pattern above. These are the offices a person looking for a pet is ready
-# to trust and obey: a vet, a shelter, the police, a rescue association, and
-# the people who run this site. Nobody on the site is verified as any of
-# them, so the name would be the only "proof", and a false one.
+# Offices a pet owner trusts, which nobody here verifies (folded word starts).
+# Narrower where real names begin the same way: Veton, Polić, Mupa.
 AUTHORITY_STEMS = (
     "veterinar",
-    "sklonist",
+    r"vet\.",
+    "ambulant",
+    "skloni",
+    "dumovec",
     "azil",
-    "policij",
+    r"polic(?:ij|aj|e\b|ist)",
+    r"mup\b",
+    "redar",
     "udrug",
-    "moderator",
-    "administrator",
+    "admin",
+    "moder",
+    "podrsk",
+    "sluzb",
 )
 AUTHORITY_PATTERN = re.compile(r"\b(?:" + "|".join(AUTHORITY_STEMS) + r")")
+# Letters of other alphabets that look like Latin ones ("Rеpići" with a
+# Cyrillic "е"), read as the Latin letter before the name is matched.
+LOOK_ALIKES = str.maketrans(
+    "аеорсухіјкмнтвАЕОРСУХІЈКМНТВΑΒΕΖΗΙΚΜΝΟΡΤΥΧαιοκνρτυχ",
+    "aeopcyxijkmhtbAEOPCYXIJKMHTBABEZHIKMNOPTYXaiokvptux",
+)
 
 
 def leaving_site_signs(text: str) -> tuple[str, ...]:
@@ -60,10 +71,34 @@ def leaving_site_signs(text: str) -> tuple[str, ...]:
     return tuple(signs)
 
 
+def site_name_pattern(site_name: str) -> re.Pattern | None:
+    """The site's name in any case form: "Repića" and "Repićima" match
+    "Repići". The folded name less its final vowels, then at least one more
+    letter, so the surname "Repić" is not the site; None when that stem is
+    too short to match safely."""
+    folded = normalise(site_name)
+    stem = folded.rstrip("aeiou")
+    if len(stem) < 4:
+        return None
+    ending = r"[a-z]" if stem != folded else r"\b"
+    return re.compile(r"\b" + re.escape(stem) + ending)
+
+
+def names_the_site(text: str, site_name: str) -> bool:
+    """Whether the text has a word that is the site's name in some case form."""
+    pattern = site_name_pattern(site_name)
+    return bool(pattern and pattern.search(normalise(text.translate(LOOK_ALIKES))))
+
+
 def poses_as_authority(name: str, site_name: str) -> bool:
     """Whether a display name claims an office or the site's own name."""
-    folded = normalise(name)
-    if AUTHORITY_PATTERN.search(folded):
-        return True
-    site = normalise(site_name)
-    return bool(site) and site in folded
+    folded = normalise(name.translate(LOOK_ALIKES))
+    return bool(AUTHORITY_PATTERN.search(folded)) or names_the_site(name, site_name)
+
+
+def mixes_alphabets(name: str) -> bool:
+    """Whether a name has Latin letters and letters of another alphabet: a
+    disguise ("Rеpići" with a Cyrillic "е"), not how anybody writes a name.
+    A name wholly in Cyrillic or Greek is fine."""
+    scripts = {unicodedata.name(c, "?").split()[0] for c in name if c.isalpha()}
+    return "LATIN" in scripts and len(scripts) > 1

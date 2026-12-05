@@ -58,9 +58,45 @@ class LeavingTheSiteTests(SimpleTestCase):
 class AuthorityNameTests(SimpleTestCase):
     def test_an_ordinary_first_name_is_accepted(self):
         """Refusing real names would stop honest finders at the form."""
-        for name in ("", "Marko", "Ana Marija", "Željka", "Brazilka", "Azra", "Vet"):
+        for name in (
+            "",
+            "Marko",
+            "Ana Marija",
+            "Željka",
+            "Brazilka",
+            "Azra",
+            "Vet",
+            "Iveta",
+            "Svetlana",
+            "Veton",
+            "Admir",
+            "Polona",
+            "Ana Polić",
+            "Luka Modrić",
+            "Mupa",
+            "Redžep",
+            "Sanja Repić",
+        ):
             with self.subTest(name=name):
                 self.assertFalse(risk.poses_as_authority(name, "Repići"))
+
+    def test_the_office_names_a_tester_got_through_are_refused(self):
+        """Names accepted on 5 December 2026 that make a stranger look like an office."""
+        for name in (
+            "Dr. vet. med. Horvat",
+            "Vet. ambulanta Maksimir",
+            "Policajac Marić",
+            "MUP PU zagrebačka",
+            "Podrška Repića",
+            "Rеpići podrška",  # a Cyrillic "е"
+            "Admin",
+            "Moderacija stranice",
+            "Dumovec",
+            "Služba za korisnike",
+            "Komunalni redar",
+        ):
+            with self.subTest(name=name):
+                self.assertTrue(risk.poses_as_authority(name, "Repići"))
 
     def test_a_name_that_claims_an_office_is_refused(self):
         """ "Veterinarska stanica" on a message makes a scam look official."""
@@ -86,6 +122,14 @@ class AuthorityNameTests(SimpleTestCase):
         self.assertTrue(risk.poses_as_authority("tim REPICI", "Repići"))
         self.assertTrue(risk.poses_as_authority("Šapa Plus podrška", "Šapa plus"))
         self.assertFalse(risk.poses_as_authority("Repka", "Repići"))
+
+    def test_a_name_that_mixes_alphabets_is_a_disguise(self):
+        """ "Rеpići" with a Cyrillic "е" reads as the site's name to a person and not to a rule."""
+        self.assertTrue(risk.mixes_alphabets("Rеpići"))
+        self.assertTrue(risk.mixes_alphabets("Mаrko"))
+        for name in ("", "Marko", "Željka", "Марко", "Ἀλέξανδρος", "Ana-Marija O'Neil"):
+            with self.subTest(name=name):
+                self.assertFalse(risk.mixes_alphabets(name))
 
     def test_an_empty_site_name_refuses_nobody(self):
         """An unset SITE_NAME folds to "", which is inside every name."""
