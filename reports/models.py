@@ -243,6 +243,11 @@ class Report(models.Model):
     # clean-up). Kept when it is put back: its owner may not make it active
     # again if it was hidden after they ended it (hidden_since_ended).
     hidden_at = models.DateTimeField(_("last hidden"), null=True, blank=True)
+    # Signed into every reminder link (reports/nudges.py); a link from an
+    # earlier run no longer works. Moves on with reactivation and fresh links.
+    reminder_links_run = models.PositiveIntegerField(
+        _("reminder links run"), default=0, editable=False
+    )
     extension_count = models.PositiveSmallIntegerField(_("extensions"), default=0)
     moderation_note = models.TextField(_("moderation note"), blank=True)
 
@@ -362,13 +367,24 @@ class Report(models.Model):
     def reactivate(self) -> None:
         """Make a resolved report active again, with its conversations, links
         and printed code as they were, and at least a full expiry period
-        ahead. ``resolved_at`` is cleared, so retention no longer counts from it."""
+        ahead. ``resolved_at`` is cleared, so retention no longer counts from it.
+        Reminder links sent before stop working (a "home" link would end it
+        again)."""
         self.status = Status.ACTIVE
         self.resolved_at = None
         self.expires_at = max(
             self.expires_at, timezone.now() + timedelta(days=settings.REPORT_EXPIRY_DAYS)
         )
-        self.save(update_fields=["status", "resolved_at", "expires_at", "updated_at"])
+        self.reminder_links_run += 1
+        self.save(
+            update_fields=[
+                "status",
+                "resolved_at",
+                "expires_at",
+                "reminder_links_run",
+                "updated_at",
+            ]
+        )
 
     def delete_with_files(self) -> None:
         """Delete the report, its photos (rows and files) and its contact record."""

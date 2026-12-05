@@ -670,6 +670,20 @@ msgstr ""
 msgid "last hidden"
 msgstr "zadnji put sakriven"
 
+msgid "reminder links run"
+msgstr "krug poveznica u podsjetnicima"
+
+#, python-format
+msgid ""
+"Links in reminder emails stop working when the report is made active again, "
+"when new links are sent, and after %(max_age_days)s days."
+msgstr ""
+"Poveznice iz podsjetnika prestaju raditi kad se oglas ponovno aktivira, kad "
+"pošaljemo nove poveznice i nakon %(max_age_days)s dana."
+
+msgid "We can send fresh links to the email address of the report."
+msgstr "Nove poveznice možemo poslati na e-mail adresu oglasa."
+
 msgid "Made active again after a check"
 msgstr "Ponovno aktiviran nakon provjere"
 

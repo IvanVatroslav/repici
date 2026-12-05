@@ -4,6 +4,7 @@ import logging
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import F
 from django.urls import reverse
 from django.utils import translation
 
@@ -71,6 +72,10 @@ def send_owner_links_for_email(email: str) -> None:
     if not contacts and not participants:
         return  # do not reveal whether an address is known
     links = []
+    # Older reminder links stop working too, like the older manage links (nudges.py).
+    Report.objects.filter(pk__in=[contact.report_id for contact in contacts]).update(
+        reminder_links_run=F("reminder_links_run") + 1
+    )
     for contact in contacts:
         token = contact.rotate_token()
         links.append(
@@ -181,13 +186,23 @@ def send_nudge(report_id: int, number: int) -> None:
                     "extend_url": absolute(
                         reverse(
                             "reports:reminder_extend",
-                            args=[public_id, nudges.action_token(public_id, nudges.EXTEND)],
+                            args=[
+                                public_id,
+                                nudges.action_token(
+                                    public_id, nudges.EXTEND, report.reminder_links_run
+                                ),
+                            ],
                         )
                     ),
                     "resolve_url": absolute(
                         reverse(
                             "reports:reminder_resolve",
-                            args=[public_id, nudges.action_token(public_id, nudges.RESOLVE)],
+                            args=[
+                                public_id,
+                                nudges.action_token(
+                                    public_id, nudges.RESOLVE, report.reminder_links_run
+                                ),
+                            ],
                         )
                     ),
                     "expiry_days": settings.REPORT_EXPIRY_DAYS,

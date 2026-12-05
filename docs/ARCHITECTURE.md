@@ -602,8 +602,14 @@ are written on the site.
   since delays would be ignored.
 - **Action links**: "still looking" (`/oglas/<id>/podsjetnik/produlji/<sig>/`)
   and "home" (`.../rijeseno/<sig>/`) are signed with `django.core.signing`
-  (salt `reports.nudge-action.v1`, the public id and the action, valid
-  `NUDGE_LINK_MAX_AGE_DAYS`). They do not use the owner token, because that
+  (salt `reports.nudge-action.v1`, the public id, the action and the
+  report's `reminder_links_run`, valid `NUDGE_LINK_MAX_AGE_DAYS`). The run
+  moves on when the report is made active again (`Report.reactivate`) and
+  when fresh links are sent for its address (`reports/tasks.py`), so an old
+  "home" link cannot end the report again. A link we signed that is too old
+  or from an earlier run opens "Ova poveznica više ne radi" (410) with a
+  button to "Pošalji mi moje poveznice"; a forged one gets the 403 "no
+  access" page (`nudges.check_action_token`). They do not use the owner token, because that
   is stored only as a hash and rotating it would break the link in the
   "report published" email. A GET shows a confirmation page with the report's
   name or animal only; the POST extends or resolves through the same

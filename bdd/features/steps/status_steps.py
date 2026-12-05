@@ -6,8 +6,8 @@ import re
 
 from behave import then, when
 from playwright.sync_api import expect
-from support import admin
-from support.scenario import page, report
+from support import admin, reminders
+from support.scenario import page, person, report
 
 MANAGE_TITLE = "Upravljanje oglasom"
 # "Ponovno aktiviraj oglas", or "Ipak nije kod kuće: ponovno aktiviraj oglas" after "home".
@@ -57,3 +57,15 @@ def step_send_reactivation(context, who):
 def step_flag_reason(context, reason):
     row = page(context, "the moderator").locator("#result_list tbody tr").first
     expect(row.locator(".field-reason")).to_have_text(reason)
+
+
+@when('{who:Person} opens the "{which:Q}" link from the first reminder again')
+def step_open_old_reminder_link(context, who, which):
+    """The first reminder's link, whatever later reminders were sent since."""
+    someone = person(context, who)
+    email = reminders.wait(context.mailbox, someone.email)[0]
+    url = reminders.link(email, which, report(context).public_id)
+    response = someone.page.goto(url)
+    assert response is not None and response.status == 410, (
+        f"The old reminder link answered {response and response.status}, not 410"
+    )

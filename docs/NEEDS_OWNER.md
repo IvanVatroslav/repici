@@ -1036,7 +1036,11 @@ were chosen for you while rolling it out to the rest:
    the first email. An owner who only uses the browser gets none. One
    condition in `reports/tasks.py` (`send_nudge`).
 3. **Reminder links.** Signed, valid 60 days, can only extend or resolve that
-   one report, cannot be revoked one by one.
+   one report. Since 5 December 2026 they also stop working when the report
+   is made active again and when "Pošalji mi moje poveznice" sends fresh
+   links for its address (`Report.reminder_links_run`); a dead link opens
+   "Ova poveznica više ne radi" with that button. One link cannot be
+   revoked on its own.
 4. **Search plan wording.** Written without a vet or a rescuer reading it.
    Names "sklonište Dumovec" with no phone number.
 5. **Alerts, lost confirmation email.** Signing up again with an unconfirmed

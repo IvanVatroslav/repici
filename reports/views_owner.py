@@ -530,8 +530,22 @@ def reminder_action(request, public_id: str, action: str, token: str):
     animal, and its public page.
     """
     report = Report.objects.filter(public_id=public_id).first()
-    if report is None or not nudges.action_token_ok(token, public_id, action):
+    state = (
+        nudges.FORGED
+        if report is None
+        else nudges.check_action_token(token, public_id, action, report.reminder_links_run)
+    )
+    if state == nudges.FORGED:
         return render(request, "reports/no_access.html", {"public_id": public_id}, status=403)
+    if state == nudges.DEAD:
+        # Our own link, but the report was made active again, fresh links
+        # were asked for, or it is too old: say so, not "not your report".
+        return render(
+            request,
+            "reports/reminder_link_dead.html",
+            {"max_age_days": settings.NUDGE_LINK_MAX_AGE_DAYS},
+            status=410,
+        )
     done = ""
     if request.method == "POST":
         # The services decide on the row as it is now and bring ``report`` up
