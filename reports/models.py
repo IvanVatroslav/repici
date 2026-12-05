@@ -146,7 +146,9 @@ class ReportQuerySet(models.QuerySet):
 
 
 class Report(models.Model):
-    public_id = models.CharField(max_length=16, unique=True, default=new_public_id, editable=False)
+    public_id = models.CharField(
+        _("public id"), max_length=16, unique=True, default=new_public_id, editable=False
+    )
     report_type = models.CharField(_("report type"), max_length=10, choices=ReportType.choices)
     species = models.CharField(_("species"), max_length=10, choices=Species.choices)
     status = models.CharField(
@@ -204,23 +206,25 @@ class Report(models.Model):
         _("public location"), geography=True, srid=4326, editable=False
     )
     area_name = models.CharField(_("area"), max_length=120, blank=True)
-    language = models.CharField(max_length=8, default="hr")
+    language = models.CharField(_("language"), max_length=8, default="hr")
 
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-    expires_at = models.DateTimeField()
-    resolved_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(_("posted"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("changed"), auto_now=True)
+    expires_at = models.DateTimeField(_("expires"))
+    resolved_at = models.DateTimeField(_("resolved"), null=True, blank=True)
     # When the report went off public pages (hidden, or being checked after
     # flags); empty while it is public. Retention counts from it as well as
     # from the report's dates (reports/retention.py), so a report waiting for
     # a moderator is cleaned up on time. save() keeps it in step with status.
-    taken_down_at = models.DateTimeField(null=True, blank=True)
-    extension_count = models.PositiveSmallIntegerField(default=0)
-    moderation_note = models.TextField(blank=True)
+    taken_down_at = models.DateTimeField(_("off public pages since"), null=True, blank=True)
+    extension_count = models.PositiveSmallIntegerField(_("extensions"), default=0)
+    moderation_note = models.TextField(_("moderation note"), blank=True)
 
     objects = ReportQuerySet.as_manager()
 
     class Meta:
+        verbose_name = _("report")
+        verbose_name_plural = _("reports")
         ordering = ["-event_at", "-id"]
         indexes = [
             models.Index(fields=["status", "report_type", "species"]),
@@ -332,27 +336,33 @@ def photo_upload_path(public_id: str, suffix: str = "") -> str:
 
 
 class Photo(models.Model):
-    report = models.ForeignKey(Report, on_delete=models.CASCADE, related_name="photos")
-    image = models.FileField(max_length=200)
-    thumbnail = models.FileField(max_length=200)
-    width = models.PositiveIntegerField()
-    height = models.PositiveIntegerField()
-    position = models.PositiveSmallIntegerField(default=0)
+    report = models.ForeignKey(
+        Report, on_delete=models.CASCADE, related_name="photos", verbose_name=_("report")
+    )
+    image = models.FileField(_("image file"), max_length=200)
+    thumbnail = models.FileField(_("thumbnail file"), max_length=200)
+    width = models.PositiveIntegerField(_("width"))
+    height = models.PositiveIntegerField(_("height"))
+    position = models.PositiveSmallIntegerField(_("position"), default=0)
     # SHA-256 of the uploaded bytes (exact duplicates) and a 64-bit dHash of
     # the stored image as 16 hex chars (near duplicates, e.g. re-encoded reposts).
-    sha256 = models.CharField(max_length=64, db_index=True)
-    phash = models.CharField(max_length=16, db_index=True)
+    sha256 = models.CharField("SHA-256", max_length=64, db_index=True)
+    phash = models.CharField(_("look hash (dHash)"), max_length=16, db_index=True)
     # GPS read from the upload's EXIF before it was stripped. Private.
-    exif_location = gis_models.PointField(geography=True, srid=4326, null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    exif_location = gis_models.PointField(
+        _("place from the photo"), geography=True, srid=4326, null=True, blank=True
+    )
+    created_at = models.DateTimeField(_("added"), auto_now_add=True)
 
     # Filled later by the detect-crop-embed worker; nothing computes it yet.
-    embedding = VectorField(dimensions=EMBEDDING_DIMENSIONS, null=True, blank=True)
-    embedding_model = models.CharField(max_length=100, blank=True)
-    embedding_model_version = models.CharField(max_length=50, blank=True)
-    embedded_at = models.DateTimeField(null=True, blank=True)
+    embedding = VectorField(_("embedding"), dimensions=EMBEDDING_DIMENSIONS, null=True, blank=True)
+    embedding_model = models.CharField(_("embedding model"), max_length=100, blank=True)
+    embedding_model_version = models.CharField(_("model version"), max_length=50, blank=True)
+    embedded_at = models.DateTimeField(_("embedded"), null=True, blank=True)
 
     class Meta:
+        verbose_name = _("photo")
+        verbose_name_plural = _("photos")
         ordering = ["position", "id"]
         constraints = [
             models.UniqueConstraint(fields=["report", "position"], name="photo_unique_position"),
@@ -381,29 +391,45 @@ class MatchCandidate(models.Model):
     trigger (migration 0002) enforces the same rule for raw updates.
     """
 
-    report_a = models.ForeignKey(Report, on_delete=models.CASCADE, related_name="+")
-    report_b = models.ForeignKey(Report, on_delete=models.CASCADE, related_name="+")
+    report_a = models.ForeignKey(
+        Report, on_delete=models.CASCADE, related_name="+", verbose_name=_("report A")
+    )
+    report_b = models.ForeignKey(
+        Report, on_delete=models.CASCADE, related_name="+", verbose_name=_("report B")
+    )
     photo_a = models.ForeignKey(
-        Photo, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+        Photo,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("photo A"),
     )
     photo_b = models.ForeignKey(
-        Photo, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+        Photo,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("photo B"),
     )
-    visual_score = models.FloatField(null=True, blank=True)
-    attribute_score = models.FloatField(null=True, blank=True)
-    geo_score = models.FloatField(null=True, blank=True)
-    time_score = models.FloatField(null=True, blank=True)
-    final_score = models.FloatField(null=True, blank=True)
-    scorer_version = models.CharField(max_length=50, blank=True)
+    visual_score = models.FloatField(_("photo score"), null=True, blank=True)
+    attribute_score = models.FloatField(_("details score"), null=True, blank=True)
+    geo_score = models.FloatField(_("distance score"), null=True, blank=True)
+    time_score = models.FloatField(_("time score"), null=True, blank=True)
+    final_score = models.FloatField(_("final score"), null=True, blank=True)
+    scorer_version = models.CharField(_("scorer version"), max_length=50, blank=True)
     status = models.CharField(
-        max_length=10, choices=MatchStatus.choices, default=MatchStatus.PENDING
+        _("state"), max_length=10, choices=MatchStatus.choices, default=MatchStatus.PENDING
     )
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-    notified_at = models.DateTimeField(null=True, blank=True)
-    decided_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(_("found"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("changed"), auto_now=True)
+    notified_at = models.DateTimeField(_("owner told"), null=True, blank=True)
+    decided_at = models.DateTimeField(_("decided"), null=True, blank=True)
 
     class Meta:
+        verbose_name = _("look-alike candidate")
+        verbose_name_plural = _("look-alike candidates")
         constraints = [
             models.UniqueConstraint(fields=["report_a", "report_b"], name="match_unique_pair"),
             models.CheckConstraint(
