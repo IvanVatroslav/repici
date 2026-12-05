@@ -9,13 +9,15 @@ browser, so the person's browser is given ones that behave in a stated way
 import io
 import re
 import time
+import urllib.error
+import urllib.request
 from urllib.parse import parse_qs, unquote, urlparse
 
 import segno
 from behave import given, then, when
 from PIL import Image
 from playwright.sync_api import expect
-from support import photos, web
+from support import connections, photos, web
 from support.scenario import page, person, report, share_image_url, visitor
 
 META = re.compile(r'<meta\s+property="og:([\w:]+)"\s+content="([^"]*)"')
@@ -723,3 +725,48 @@ def step_sharing_first(context, who):
     assert order == {"spreadAfterNotice": True, "spreadBeforeReport": True}, order
     box = p.locator("section.spread").bounding_box()
     assert box["y"] < p.viewport_size["height"], f"The sharing starts below the first screen: {box}"
+
+
+# --- Asking with HEAD ---------------------------------------------------------------------
+
+
+def _address_of(context, name: str) -> str:
+    base = context.base_url
+    posted = report(context)
+    return {
+        "the home page": f"{base}/",
+        "the list of reports": f"{base}/oglasi/",
+        "the map": f"{base}/oglasi/karta/",
+        "the privacy page": f"{base}/privatnost/",
+        "the emergency page": f"{base}/hitno/",
+        "the page of vets and shelters": f"{base}/veterinari/",
+        "the report page": posted.url,
+        "the poster": f"{posted.url}plakat/",
+        "the image page": f"{posted.url}slika/",
+        "the story image page": f"{posted.url}slika/prica/",
+        "the share image": f"{posted.url}slika.jpg",
+        "the story image": f"{posted.url}prica.jpg",
+        "the preview image": f"{posted.url}pregled.jpg",
+        "the report's short address": _short_url(context),
+        "a short address that matches no report": f"{base}/ZZZZZZ",
+    }[name]
+
+
+def _status(url: str, method: str) -> int:
+    # A plain request on the shared connection (support/connections.py), as a
+    # link checker would send it; redirects are followed, as a browser does.
+    request = urllib.request.Request(
+        url, method=method, headers=connections.header(connections.SHARED_ADDRESS)
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            return response.status
+    except urllib.error.HTTPError as error:
+        return error.code
+
+
+@then("asking for {name} with HEAD gives the same status as with GET, which is {status:d}")
+def step_head_like_get(context, name, status):
+    url = _address_of(context, name)
+    answers = {method: _status(url, method) for method in ("GET", "HEAD")}
+    assert answers == {"GET": status, "HEAD": status}, f"{url} answered {answers}"

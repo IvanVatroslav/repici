@@ -213,6 +213,29 @@ Feature: Posters and sharing
     When Ivo deletes his report
     Then the report page, the short address and the share image of the latest report give the not-found page
 
+  Scenario Outline: A link checker that asks with HEAD gets the same status as a browser
+    # A HEAD request asks for the headers only. A page that answers it
+    # with an error looks dead to whatever asked, even though it opens.
+    Then asking for <page> with HEAD gives the same status as with GET, which is <status>
+
+    Examples:
+      | page                                       | status |
+      | the home page                              | 200    |
+      | the list of reports                        | 200    |
+      | the map                                    | 200    |
+      | the privacy page                           | 200    |
+      | the emergency page                         | 200    |
+      | the page of vets and shelters              | 200    |
+      | the report page                            | 200    |
+      | the poster                                 | 200    |
+      | the image page                             | 200    |
+      | the story image page                       | 200    |
+      | the share image                            | 200    |
+      | the story image                            | 200    |
+      | the preview image                          | 200    |
+      | the report's short address                 | 200    |
+      | a short address that matches no report     | 404    |
+
   # --- The link preview -------------------------------------------------------------
 
   Scenario: A link-preview robot gets a landscape picture, the language and short texts

@@ -43,7 +43,7 @@ CODE_MATCHES = 24
 SHARE_IMAGE_MAX_AGE = 600
 
 
-@require_GET
+@require_safe
 def home(request):
     # Reports with a photo first: the strip is the home page's picture of the site.
     with_photo = Exists(Photo.objects.filter(report=OuterRef("pk")))
@@ -52,7 +52,7 @@ def home(request):
     return render(request, "reports/home.html", {"recent": recent})
 
 
-@require_GET
+@require_safe
 def detail(request, public_id: str):
     report = public_queryset().filter(public_id=public_id).first()
     if report is None:
@@ -118,7 +118,7 @@ def share_image(request, public_id: str, kind: str = share_card.POST):
     return response
 
 
-@require_GET
+@require_safe
 def image_page(request, public_id: str, kind: str = share_card.POST):
     """A page with one share image, a download link and what to do when
     downloads are blocked (in-app browsers): press and hold the picture."""
@@ -141,7 +141,7 @@ def image_page(request, public_id: str, kind: str = share_card.POST):
     )
 
 
-@require_GET
+@require_safe
 def short_code(request, code: str):
     """The short address typed from an image or a poster (reports/codes.py).
 
@@ -161,7 +161,7 @@ def short_code(request, code: str):
     )
 
 
-@require_GET
+@require_safe
 def poster(request, public_id: str):
     """A printable A4 poster: photo, a few public facts and a QR code to the
     report page, and the poster's phone number only if they chose to show it.
@@ -198,7 +198,7 @@ def _filtered(request):
     return form, qs
 
 
-@require_GET
+@require_safe
 def report_list(request):
     form, qs = _filtered(request)
     page = Paginator(qs, 24).get_page(request.GET.get("stranica"))
@@ -219,7 +219,7 @@ def report_list(request):
     )
 
 
-@require_GET
+@require_safe
 def report_map(request):
     form, _qs = _filtered(request)
     return render(
@@ -236,7 +236,7 @@ def report_geojson(request):
     return JsonResponse({"type": "FeatureCollection", "features": features})
 
 
-@require_GET
+@require_safe
 def privacy(request):
     return render(
         request,
