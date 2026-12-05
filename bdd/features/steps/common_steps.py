@@ -188,6 +188,14 @@ def step_report_shows(context, text):
     expect(p.locator("main")).to_contain_text(text)
 
 
+@then('the report page does not show "{text:Q}"')
+def step_report_not_shows(context, text):
+    p = visitor(context).page
+    p.goto(report(context).url)
+    expect(p.get_by_role("heading", level=1)).to_be_visible()
+    expect(p.locator("main")).not_to_contain_text(text)
+
+
 @then("the report page shows {n:N} photo")
 @then("the report page shows {n:N} photos")
 def step_report_photo_count(context, n):
@@ -231,6 +239,27 @@ def step_public_gone(context):
     p = visitor(context).page
     p.goto(report(context).url)
     expect(p.get_by_role("heading", level=1)).to_have_text("Stranica nije pronađena")
+
+
+@then("the report's public page says it is being checked and shows nothing of the report")
+def step_public_being_checked(context):
+    # People who scan a poster must not conclude the animal is home, and the
+    # page must not keep showing a report a moderator has not looked at yet.
+    own = report(context)
+    response = web.get(own.url)
+    assert response.status == 404, f"Expected 404 for a report being checked, got {response.status}"
+    source = response.text
+    assert "Ovaj oglas privremeno provjeravamo. Pokušaj ponovno kasnije." in source, source[:2000]
+    assert '<meta name="robots" content="noindex">' in source, "The page may be indexed"
+    shown = [
+        text
+        for text in (own.name, own.area, own.public_id, 'property="og:', *own.photo_urls)
+        if text and text in source
+    ]
+    assert not shown, f"The page of a report being checked shows {shown}"
+    p = visitor(context).page
+    p.goto(own.url)
+    expect(p.get_by_role("heading", level=1)).to_have_text("Oglas na provjeri")
 
 
 # --- Email -----------------------------------------------------------------------

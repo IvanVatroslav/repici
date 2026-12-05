@@ -14,6 +14,9 @@ Feature: Telling the moderators about a suspicious report
   Scenario: A visitor flags a report and the moderator sees why
     When Marko flags the report as "Prijevara ili traženje novca" and adds "Traži 50 eura za povrat."
     Then Marko is thanked for the flag
+    # The thank-you page does not tell an attacker how many flags take a report down.
+    And Marko sees "Moderator će pogledati oglas."
+    And Marko does not see "Ako nam više ljudi javi"
     And a visitor sees the report is still active
     When the moderator signs in to the administration
     And he opens the flags waiting for a decision
@@ -59,13 +62,43 @@ Feature: Telling the moderators about a suspicious report
     Then it is a picture of 1080 by 1350 pixels
     When Marko, Ivo and Petra each flag the report from a connection of their own
     Then Petra is thanked for the flag
-    And the report's public page no longer exists
+    And the report's public page says it is being checked and shows nothing of the report
     And the report's share image is no longer served
     And the report is in no list, not even the one with resolved and expired reports
     And the report is not in the map data
     And Ana's manage page says "Na provjeri"
     And Ana's manage page says "Provjeravamo ovaj oglas jer ga je više posjetitelja označilo kao sumnjiv."
-    And Ana's manage page says "Oglas nije obrisan: tvoj oglas, fotografije i poruke su sačuvani i ne moraš ništa učiniti."
+    And Ana's manage page says "Oglas nije obrisan: tvoj oglas, fotografije i poruke su sačuvani i ne moraš ništa učiniti. Misliš da je greška? Javi nam na kontakt@bdd.example.test."
+    # What is true only of an active report is not said while it is off the site.
+    And Ana's manage page does not say "Ljudi ti mogu pisati preko obrasca na stranici oglasa."
+    And Ana's manage page does not say "Potvrdi svoju e-mail adresu"
+
+  Scenario: The owner is told by email when the report is being checked, and again when the moderator keeps it
+    Given Ana has confirmed her email address
+    When Marko, Ivo and Petra each flag the report from a connection of their own
+    Then Ana receives an email "Provjeravamo tvoj oglas" containing "Mrkva"
+    And Ana receives an email "Provjeravamo tvoj oglas" containing "Dok ga moderator ne pregleda, drugi ga ne vide."
+    And that email does not contain "Prijevara"
+    And that email does not contain "posjetitelj"
+    And Ana receives an email "Provjeravamo tvoj oglas" containing "Misliš da je greška? Javi nam na kontakt@bdd.example.test."
+    When the moderator signs in to the administration
+    And he opens the flags waiting for a decision
+    And he keeps the reports of all the listed flags
+    Then Ana receives an email "Tvoj oglas je opet na stranici" containing "i on je opet na stranici"
+
+  Scenario: The owner is told by email when a moderator hides the report
+    Given Ana has confirmed her email address
+    And Marko flags the report as "Prijevara ili traženje novca"
+    When the moderator signs in to the administration
+    And he opens the flags waiting for a decision
+    And he hides the reports of all the listed flags
+    Then Ana receives an email "Moderator je sakrio tvoj oglas" containing "Misliš da je greška? Javi nam na kontakt@bdd.example.test."
+    And Ana has received no email "Provjeravamo tvoj oglas"
+
+  Scenario: An owner who has not confirmed her address is not emailed about the check
+    # The address may be somebody else's, typed by whoever posted the report.
+    When Marko, Ivo and Petra each flag the report from a connection of their own
+    Then Ana has received no email "Provjeravamo tvoj oglas"
 
   Scenario: A report that is being checked is also off the poster, the contact form and the flag form
     Given Marko, Ivo and Petra each flag the report from a connection of their own
@@ -81,7 +114,7 @@ Feature: Telling the moderators about a suspicious report
     And Ana's manage page says "Označio/la si oglas kao riješen i to smo zabilježili."
     And Ana's manage page says "Provjeravamo ovaj oglas jer ga je više posjetitelja označilo kao sumnjiv."
     And Ana's manage page offers no way to mark the report resolved
-    And the report's public page no longer exists
+    And the report's public page says it is being checked and shows nothing of the report
     And the report's share image is no longer served
     And the report's poster page no longer exists
     And the report is in no list, not even the one with resolved and expired reports
@@ -116,7 +149,8 @@ Feature: Telling the moderators about a suspicious report
     And he hides the reports of all the listed flags
     Then he is told "Sakriveno oglasa: 1."
     And the report's public page no longer exists
-    And Ana's manage page says "Moderator je sakrio ovaj oglas. Drugima nije vidljiv. I dalje ga možeš obrisati."
+    And Ana's manage page says "Moderator je sakrio ovaj oglas. Drugima nije vidljiv. I dalje ga možeš obrisati. Misliš da je greška? Javi nam na kontakt@bdd.example.test."
+    And Ana's manage page does not say "Ljudi ti mogu pisati preko obrasca na stranici oglasa."
     When the moderator opens the flags waiting for a decision
     Then he sees 0 flags in the list
 

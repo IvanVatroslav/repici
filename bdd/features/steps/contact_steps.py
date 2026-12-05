@@ -276,13 +276,15 @@ def step_flag(context, who, reason):
 
 
 @given("Ana has confirmed her email address")
+@given("Ivo has confirmed his email address")
 def step_ana_confirmed(context):
-    ana = person(context, "Ana")
+    # The poster of the latest report, in the browser that posted it.
+    poster = person(context, report(context).poster)
     fragment = f"/oglas/{report(context).public_id}/vlasnik/"
     email = context.mailbox.wait_until(
-        ana.email, lambda m: fragment in m.body, f"with a private link to {fragment}"
+        poster.email, lambda m: fragment in m.body, f"with a private link to {fragment}"
     )
-    ui.goto_checked(ana.page, email.link_containing(fragment), "Upravljanje oglasom")
+    ui.goto_checked(poster.page, email.link_containing(fragment), "Upravljanje oglasom")
 
 
 @given('Ana\'s phone number is "{phone:Q}"')
@@ -410,6 +412,19 @@ def _conversation_id(context, name):
         link = _thread_link(_latest_thread_email(context, someone))
         context.conversations[name] = THREAD_LINK.search(link).group(1)
     return context.conversations[name]
+
+
+@then("a stranger who opens Marko's first conversation link is told it no longer works")
+def step_stale_link(context):
+    p = visitor(context).page
+    p.goto(context.thread_links["Marko"])
+    expect(p.get_by_role("heading", level=1)).to_have_text("Ne možemo otvoriti ovaj razgovor")
+    expect(p.locator("main")).to_contain_text("Ova poveznica više ne vrijedi")
+    assert "Vidio sam mačku kod tržnice." not in ui.visible_text(p)
+    # The page offers the one way back: the form that sends fresh links.
+    main = p.locator("main")
+    ui.click_and_wait(p, main.get_by_role("link", name="Pošalji mi moje poveznice"))
+    expect(p.get_by_role("heading", level=1)).to_have_text("Pošalji mi moje poveznice")
 
 
 @then("Marko cannot open Ivo's conversation in his browser")

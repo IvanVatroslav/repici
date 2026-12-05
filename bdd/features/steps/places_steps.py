@@ -345,6 +345,17 @@ def step_main_links(context, text):
     expect(link).to_be_visible()
 
 
+@then(
+    'the line right under the three buttons says "{question:Q}" '
+    'and links "{text:Q}" to the emergency page'
+)
+def step_hero_line_links(context, question, text):
+    p = page(context, "he")
+    line = p.locator(".hero .entry-choices + p")
+    expect(line).to_have_text(f"{question} {text}")
+    expect(_emergency_links(line).filter(has_text=text)).to_have_count(1)
+
+
 @then('the footer links "{text:Q}" to the emergency page')
 def step_footer_links(context, text):
     link = _emergency_links(page(context, "he").locator("footer")).filter(has_text=text)

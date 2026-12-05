@@ -213,6 +213,7 @@ Feature: Vets and shelters for emergencies
   Scenario: The emergency page is linked from the home page, the footer, the finder's box and a lost dog's search plan
     When Marko opens the home page
     Then the page's main part links "Hitno: veterinari i skloništa" to the emergency page
+    And the line right under the three buttons says "Ozlijeđena životinja?" and links "Dežurni veterinari" to the emergency page
     And the footer links "Hitno: veterinari i skloništa" to the emergency page
     And the header has no link to the emergency page
     When he follows "Hitno: veterinari i skloništa"

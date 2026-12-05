@@ -123,7 +123,7 @@ def step_open_link_for(context, who, label):
 
 def _ask_links(p, base_url, address):
     p.goto(base_url + "/")
-    ui.click_and_wait(p, p.get_by_role("link", name="Uredi ili obriši moj oglas"))
+    ui.click_and_wait(p, p.get_by_role("link", name="Pošalji mi moje poveznice"))
     ui.fill(p, "Tvoja e-mail adresa", address)
     ui.click_and_wait(p, p.get_by_role("button", name="Pošalji poveznice"))
 
@@ -146,7 +146,7 @@ def step_nobody_else(context):
     others = [
         m
         for m in context.mailbox.all()
-        if "Poveznice za upravljanje" in m.subject and report(context).email not in m.to
+        if "Tvoje poveznice" in m.subject and report(context).email not in m.to
     ]
     assert not others, f"Links were sent to other addresses: {[m.to for m in others]}"
 
@@ -171,7 +171,18 @@ def _open_edit(context, who):
 def step_add_on_edit(context, who, names):
     p = _open_edit(context, who)
     ui.add_photos(p, context.photo_dir, split_list(names))
-    ui.click_and_wait(p, p.get_by_role("button", name="Učitaj fotografije"))
+    ui.click_and_wait(p, p.get_by_role("button", name="Spremi promjene"))
+
+
+@when('{who:Person} chooses the photo "{names:Q}" on the edit page')
+@when('{who:Person} chooses the photos "{names:Q}" on the edit page')
+def step_choose_on_edit(context, who, names):
+    ui.add_photos(_open_edit(context, who), context.photo_dir, split_list(names))
+
+
+@then('the field "{label:Q}" on the edit page still holds "{text:Q}"')
+def step_edit_field_holds(context, label, text):
+    expect(page(context, "Ana").get_by_label(label)).to_have_value(text)
 
 
 def _photo_item(p, number: int):
@@ -247,7 +258,6 @@ def step_edit_error(context, text):
 @then("the edit page offers no way to add photos")
 def step_no_add(context):
     p = _edit_page(context)
-    expect(p.get_by_role("button", name="Učitaj fotografije")).to_have_count(0)
     expect(ui.photo_input(p)).to_have_count(0)
 
 

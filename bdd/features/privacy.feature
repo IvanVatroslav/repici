@@ -1,8 +1,10 @@
 Feature: Privacy on public pages
   The poster's email and phone, the microchip number, the secret mark and the
   exact pin are never public: not on any page, not in the page source, not in
-  the map data, not in a reminder email, an alert email or an email to the
-  owner of a lost pet about a find nearby, or on the pages
+  the map data, not in a reminder email, an alert email, an email to the
+  owner of a lost pet about a find nearby or an email telling an owner that
+  the report is being checked or was hidden, not on the page a report
+  being checked shows instead, or on the pages
   their links open, not on the pages of vets and shelters or in their map
   data, and not in what a visitor's browser asks a video's site
   for. The public place is rounded to about 150 m, the city district a
@@ -46,6 +48,17 @@ Feature: Privacy on public pages
       | the page after asking for alerts    |
       | the flag page                       |
       | the page after flagging             |
+
+  Scenario: A report being checked after flags shows nothing of itself, and the owner's emails about it nothing private
+    Given Ana has confirmed her email address
+    When Marko, Ivo and Petra each flag the report from a connection of their own
+    Then the report's public page says it is being checked and shows nothing of the report
+    And none of the private details appear on the page that says the report is being checked
+    And none of the private details appear in the email "Provjeravamo tvoj oglas" to Ana
+    When the moderator signs in to the administration
+    And he opens the flags waiting for a decision
+    And he hides the reports of all the listed flags
+    Then none of the private details appear in the email "Moderator je sakrio tvoj oglas" to Ana
 
   Scenario: No private detail appears in the map data
     When a visitor downloads the map data
@@ -107,6 +120,14 @@ Feature: Privacy on public pages
     And the privacy page says "Uspješne prijave se ne bilježe."
     And the privacy page says "brišu se najkasnije nakon jednog dana"
     And the privacy page says "kad je skinut s javnih stranica"
+
+  Scenario: The privacy page says whom to write to, also to delete messages and flags
+    # People who only wrote messages or flagged a report have no private link.
+    # The address on the test instance is the site's own, not a poster's.
+    When a visitor opens the privacy page
+    Then the privacy page says "Samo si pisao/la poruke o nekom oglasu ili nam ga prijavio/la, a želiš da to obrišemo?"
+    And the privacy page links "kontakt@bdd.example.test" as an email address
+    And none of the private details appear on the page or in its source
 
   Scenario: The privacy page names the cookies and what moderators see
     When a visitor opens the privacy page
