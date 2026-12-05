@@ -156,6 +156,27 @@ class WordingTests(SimpleTestCase):
         self.assertEqual(wording.looks("Rex", ["Smeđa"], *DOG_F), "Rex, boja: smeđa")
         self.assertEqual(wording.looks("", ["Crna"], *CAT_M), "Boja: crna")
 
+    def test_english_takes_no_gender_from_croatian_grammar(self):
+        """ "Seen him?" under a female dog's photo: Croatian's "pas" must not leak into English."""
+        asks = (
+            wording.call_to_action,
+            wording.group_ask,
+            wording.short_ask,
+            wording.group_text_ask,
+            wording.caption_ask,
+        )
+        pronouns = {"he", "him", "his", "she", "her", "hers"}
+        with translation.override("en"):
+            for animal in (CAT_F, CAT_M, DOG_F, ("dog", "male"), OTHER_M):
+                texts = [wording.poster_tip(*animal)]
+                kinds = ("lost", "found", "spotted")
+                texts += [ask(kind, *animal) for ask in asks for kind in kinds]
+                for text in texts:
+                    with self.subTest(animal=animal, text=text):
+                        words = {w.strip(".,:?!").lower() for w in text.split()}
+                        self.assertEqual(words & pronouns, set())
+            self.assertEqual(wording.looks("Rex", ["Black", "White"], *DOG_F), "Rex, black, white")
+
     def test_looks_starts_a_sentence(self):
         """The text is one sentence of a post, so it starts with a capital also without a name."""
         self.assertEqual(wording.looks("", ["Siva"], *CAT_F), "Siva")
