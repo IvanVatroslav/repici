@@ -867,14 +867,20 @@ same under `/en/`; the path words stay Croatian.
 - **Pages.** `/prva-pomoc/` (`firstaid:list`): the lavender "Prvo nazovi
   veterinara" tile with the link to `/hitno/` as the one filled button
   when `PLACES_VISIBLE` is on (otherwise "Nazovi svog veterinara.") and the
-  three rules, then the search form (GET, `?q=`), the kinds as jump links
-  and the entries as rows (name, animal, urgency). With `?q=` the page
+  three rules, then the search form (GET, `?q=`), the kinds as plain jump
+  links in one wrapping line, and the entries as rows of one shape (the
+  name; the animal and the urgency chip in fixed columns, under the name on
+  a phone, at the right from 48rem). The chip is one of three short labels
+  of one width per language (`firstaid.public.URGENCY_CHIP`: "Odmah
+  veterinaru", "Veterinaru danas", "Prati stanje"; "Vet now", "Vet today",
+  "Watch closely"); the admin keeps the model's longer labels. Everything
+  on the page shares one column's edges. With `?q=` the page
   shows what was found; when nothing is found it says so and shows the
   whole list under it. `static/js/first-aid-search.js` fetches the same
   address while you type, swaps `#aid-results`, replaces the address and
   puts the count in the polite `#aid-status`; without it the button opens
   the page. `/prva-pomoc/<slug>/` (`firstaid:detail`): urgency and animal,
-  the summary, the same tile without the rules, "Učini", "Nemoj", "Koliko
+  the urgency as a sentence (`URGENCY_ADVICE`), the summary, the same tile without the rules, "Učini", "Nemoj", "Koliko
   brzo", "Ponesi ili reci veterinaru", "Izvori" (the host of each address,
   `rel="noopener noreferrer nofollow"`), "read by a vet on" through
   `core/dates.py`, and the line that this is first aid, not treatment.

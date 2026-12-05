@@ -946,7 +946,12 @@ whole suite was not run again. Looked at in tour pictures at 375, 768 and
 1280 px. Never
 seen: a vet reading any entry, a real phone, the Croatian read by a native
 speaker. Owner items, with every fact only a vet or the owner can confirm,
-are in `docs/NEEDS_OWNER.md`.
+are in `docs/NEEDS_OWNER.md`. A layout pass after `fe38ceb`: rows of one
+shape, three short urgency chips of one width per language (the sentence
+moved under the entry's title), one column, plain kind links, a "Search"
+button of one width; `bdd/features/firstaid_layout.feature` (5) measures it
+on emulated phones from 320 to 430 px and at 1280 px, in both languages,
+and writes the numbers to `bdd/artifacts/first-aid-layout.json`.
 
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
