@@ -90,3 +90,16 @@ Feature: A report of an animal found or seen no longer alive
     And he presses "Kod kuće je"
     # The threshold of this suite is two: counted, "Mrkva" would make it two.
     Then neither the about page nor the home page counts pets back home
+
+  Scenario: The advice about it assumes no living animal, on the report page and in the conversation
+    When Ana posts that a cat was found dead in Trešnjevka, with a photo
+    And Marko opens the report page
+    Then Marko sees "Nikad nikome ne plaćaj za vijesti o svom ljubimcu, bez obzira na razlog."
+    And Marko sees "Nikad nikome ne šalji kod koji ti stigne SMS-om"
+    And Marko does not see "Zatraži novu fotografiju životinje"
+    And Marko does not see "plaćaj da ti vrati"
+    And Marko does not see "Usporedi fotografije"
+    When Marko writes "Mislim da je ovo moja mačka." to the poster
+    And Marko opens the conversation link from his email
+    Then Marko sees "Nikad nikome ne plaćaj za vijesti o svom ljubimcu, bez obzira na razlog."
+    And Marko does not see "Zatraži novu fotografiju životinje"

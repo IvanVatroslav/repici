@@ -53,7 +53,7 @@ def _ask_secret_mark(participant: Participant) -> bool:
 def _safety(participant: Participant) -> tuple:
     """The safety advice for this participant's side of the report (messaging/advice.py)."""
     report = participant.conversation.report
-    return advice.safety_lines(participant.role, report.report_type if report else None)
+    return advice.safety_lines(participant.role, report.kind if report else None)
 
 
 def _report_in_review(participant: Participant) -> bool:
@@ -204,8 +204,11 @@ def _section(participant: Participant, new: list) -> dict:
     failed send leaves the link in the previous email working.
     """
     token = participant.new_token()
+    report = participant.conversation.report
     return {
         "thread_url": _thread_url(participant, token),
+        # No "ask for a photo taken today" about an animal no longer alive.
+        "no_longer_alive": bool(report and report.is_dead),
         "messages": [
             {
                 "author": _author_label(participant, m.author_role),

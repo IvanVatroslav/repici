@@ -119,7 +119,7 @@ def detail(request, public_id: str):
             "accepting": accepts_messages(report),
             "form": ContactForm(),
             # The writer is on the other side of the report (messaging/advice.py).
-            "contact_safety": advice.safety_lines(Role.SENDER, report.report_type),
+            "contact_safety": advice.safety_lines(Role.SENDER, report.kind),
         },
     )
     # Being found is what an active report is for; an ended one is history

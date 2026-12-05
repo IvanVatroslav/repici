@@ -4033,6 +4033,18 @@ msgstr "Prije predaje zatraži starije fotografije ili knjižicu i pitaj za neš
 msgid "Do not ask for or accept money for returning an animal."
 msgstr "Ne traži i ne primaj novac za vraćanje životinje."
 
+msgid "Never pay anyone for news of your pet, whatever reason they give."
+msgstr "Nikad nikome ne plaćaj za vijesti o svom ljubimcu, bez obzira na razlog."
+
+msgid "Do not ask for or accept money for what you tell the owner."
+msgstr "Ne traži i ne primaj novac za ono što javiš vlasniku."
+
+msgid "It mentions money, payment or gift cards. Never pay anyone, whatever reason they give."
+msgstr "Spominje novac, plaćanje ili poklon-kartice. Nikad nikome ne plaćaj, bez obzira na razlog."
+
+msgid "Most people who do this mean well, but away from this site nobody can warn you. Never pay anyone anything."
+msgstr "Većina ljudi koji to napišu misli dobro, ali izvan ove stranice nitko te ne može upozoriti. Nikad nikome ništa ne plaćaj."
+
 msgid "This person cannot be written to through the site."
 msgstr "Ovoj osobi nije moguće pisati preko stranice."
 
