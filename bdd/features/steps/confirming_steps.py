@@ -3,14 +3,12 @@ scanner (no cookies, GET only), by the browser that posted or wrote first,
 and the confirmation buttons."""
 
 import html
-import re
 
 from behave import then, when
 from playwright.sync_api import expect
 from support import ui, web
+from support.mailbox import THREAD_LINK
 from support.scenario import page, person, report
-
-THREAD_LINK = re.compile(r"/razgovor/[A-Za-z0-9]+/[\w-]+/$")
 
 
 def _scan(context, link: str) -> None:

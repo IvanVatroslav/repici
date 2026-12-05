@@ -8,9 +8,9 @@ from urllib.parse import urljoin
 from behave import given, then, when
 from playwright.sync_api import expect
 from support import photos, ui
+from support.mailbox import THREAD_LINK
 from support.scenario import page, person, report, visitor
 
-THREAD_LINK = re.compile(r"/razgovor/([A-Za-z0-9]+)/([\w-]+)/$")
 SENT_HEADING = "Provjeri e-mail"
 PHOTO_LABEL = "Fotografija (nije obavezno)"
 BLOCKED_TEXT = "Makni poveznicu ili broj bankovnog računa iz poruke."
