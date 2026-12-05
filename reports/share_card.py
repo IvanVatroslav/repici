@@ -27,6 +27,7 @@ static/fonts/, which Pillow cannot read.
 import functools
 import hashlib
 import io
+import logging
 from pathlib import Path
 
 from django.conf import settings
@@ -38,6 +39,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 from . import codes, wording
 from .models import ReportType
 from .public import PublicReport
+
+logger = logging.getLogger(__name__)
 
 POST, STORY, PREVIEW = "objava", "prica", "pregled"
 SIZES = {POST: (1080, 1350), STORY: (1080, 1920), PREVIEW: (1200, 630)}
@@ -161,16 +164,30 @@ def fitted_photo(photo: Image.Image, size: tuple[int, int]) -> Image.Image:
     return canvas
 
 
+def _has_stored_cover(report: PublicReport) -> bool:
+    return report.cover is not None and bool(report.cover.name)
+
+
 def _open_cover(report: PublicReport) -> Image.Image | None:
-    """The cover photo, or None if there is none or it cannot be read."""
-    cover = report.cover
-    if cover is None or not cover.name:
+    """The cover photo, or None if there is none or its file is missing or
+    cannot be decoded."""
+    if not _has_stored_cover(report):
         return None
+    name = report.cover.name
     try:
-        with default_storage.open(cover.name, "rb") as stored:
+        with default_storage.open(name, "rb") as stored:
             img = Image.open(io.BytesIO(stored.read()))
             img.load()
-    except Exception:
+    # A person sharing a lost pet must still get an image, so a missing or
+    # broken file (FileNotFoundError, UnidentifiedImageError and truncated
+    # data are all OSError) draws it without the photo. A decompression bomb
+    # is a broken file too: stored photos were already cut to size on upload.
+    except (OSError, Image.DecompressionBombError):
+        logger.exception(
+            "Share image of report %s drawn without its photo: file %s cannot be read",
+            report.public_id,
+            name,
+        )
         return None
     # Stored photos are already upright RGB JPEGs without metadata.
     return img.convert("RGB")
@@ -246,10 +263,12 @@ def jpeg(canvas: Image.Image) -> bytes:
     return out.getvalue()
 
 
-def render(report: PublicReport, kind: str = POST) -> bytes:
-    """One of the three images as JPEG bytes."""
+def render(report: PublicReport, kind: str = POST) -> tuple[bytes, bool]:
+    """One of the three images as JPEG bytes, and whether it is whole: False
+    when the report's photo could not be read, so callers do not keep it."""
     drawing = {POST: _draw_post, STORY: _draw_story, PREVIEW: _draw_preview}[kind]
-    return jpeg(drawing(report))
+    cover = _open_cover(report)
+    return jpeg(drawing(report, cover)), cover is not None or not _has_stored_cover(report)
 
 
 # --- Shared parts of the post and the story -----------------------------------------
@@ -350,13 +369,12 @@ def _band(draw, report: PublicReport, top: int, height: int) -> None:
 # --- The post, 1080x1350 -------------------------------------------------------------
 
 
-def _draw_post(report: PublicReport) -> Image.Image:
+def _draw_post(report: PublicReport, cover: Image.Image | None) -> Image.Image:
     """Laid out from the bottom up: the band, then the text block above it,
     and the photo fills whatever height is left, so long names never run
     into the band."""
     canvas = Image.new("RGB", SIZES[POST], PAPER)
     draw = ImageDraw.Draw(canvas)
-    cover = _open_cover(report)
     title_sizes = range(96, 59, -4) if cover else range(150, 71, -6)
     rows, block = _text_block(report, title_sizes, 2 if cover else 3, INNER)
     band_height = PANEL_HEIGHT + CTA_STEP + (8 if not report.is_active else 0)
@@ -387,7 +405,7 @@ def _draw_post(report: PublicReport) -> Image.Image:
 # --- The story, 1080x1920 ------------------------------------------------------------
 
 
-def _draw_story(report: PublicReport) -> Image.Image:
+def _draw_story(report: PublicReport, cover: Image.Image | None) -> Image.Image:
     """Inside Instagram's bars, from the bottom up: the address to type, the
     marked place for the link sticker (or, when the report has ended, a band
     that says so), the call to action, the text block, and the photo."""
@@ -439,7 +457,6 @@ def _draw_story(report: PublicReport) -> Image.Image:
         )
         y -= band_h + 32
 
-    cover = _open_cover(report)
     title_sizes = range(104, 63, -4) if cover else range(150, 71, -6)
     rows, block = _text_block(report, title_sizes, 2 if cover else 3, INNER)
     top = y - block
@@ -457,13 +474,12 @@ def _draw_story(report: PublicReport) -> Image.Image:
 # --- The preview, 1200x630 -----------------------------------------------------------
 
 
-def _draw_preview(report: PublicReport) -> Image.Image:
+def _draw_preview(report: PublicReport, cover: Image.Image | None) -> Image.Image:
     """The photo filling the picture with the type chip as on cards; apps
     print the title and description beside it. Without a photo, a text card."""
     width, height = SIZES[PREVIEW]
     canvas = Image.new("RGB", (width, height), PAPER)
     draw = ImageDraw.Draw(canvas)
-    cover = _open_cover(report)
     if cover is not None:
         canvas.paste(
             ImageOps.fit(

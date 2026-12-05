@@ -123,11 +123,18 @@ def share_image(request, public_id: str, kind: str = share_card.POST):
         # for one image (a shared link going round) draws it once per process.
         images = caches["share_images"]
         image = images.get(etag)
+        is_whole = True
         if image is None:
-            image = share_card.render(public, kind)
-            images.set(etag, image)
+            image, is_whole = share_card.render(public, kind)
+            if is_whole:
+                images.set(etag, image)
         response = HttpResponse(image, content_type="image/jpeg")
         response["Content-Disposition"] = f'inline; filename="{file_name(public, kind)}"'
+        if not is_whole:
+            # Drawn without a photo that could not be read: kept nowhere, and
+            # no ETag, so the photo is back as soon as its file is.
+            response["Cache-Control"] = "no-store"
+            return response
     response["ETag"] = etag
     response["Cache-Control"] = f"public, max-age={SHARE_IMAGE_MAX_AGE}"
     return response

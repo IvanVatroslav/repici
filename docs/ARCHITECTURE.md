@@ -1340,7 +1340,11 @@ is closed.
   (`core.purge_expired_cache`, `ratelimit.purge_expired`). A counter's key
   is an HMAC (`salted_hmac`, salt `core.ratelimit.v1`) of its scope and
   identifier, so the table names no address and no email. Rendered share images are kept in a separate small
-  per-process memory cache (`share_images`), keyed by their ETag.
+  per-process memory cache (`share_images`), keyed by their ETag. When the
+  stored photo is missing or cannot be decoded, the image is drawn without
+  it and an error names the report's id and the file
+  (`reports/share_card.py`). That image is kept in no cache and is sent with
+  `Cache-Control: no-store` and no ETag, so the photo is back with its file.
 
 ## The visitor's address
 
