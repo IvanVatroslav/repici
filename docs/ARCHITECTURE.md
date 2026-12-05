@@ -1329,7 +1329,8 @@ A visitor's report page has "Napiši poruku" right under the title, with a
 small outlined "Podijeli" pill beside it (and "Nazovi" where the poster
 shows a number), on the first screen of a 320x640 phone with a photo
 (`layout.feature`); the pill jumps to the share block. The contact section
-under it is headed "Napiši poruku".
+under it is headed "Napiši poruku"; on the poster's own view it is headed
+"Poruke" and links to the manage page.
 
 **Inside an app's own browser** (Instagram, Facebook, Messenger, Viber,
 TikTok and others; `core/in_app.py` reads the User-Agent, the only sign
