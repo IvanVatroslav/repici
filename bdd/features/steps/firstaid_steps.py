@@ -177,6 +177,13 @@ def step_vet_first(context, title, label):
     expect(link).to_have_class(re.compile(r"\bbutton-primary\b"))
 
 
+@then('the vet tile says "{text:Q}" and nothing on the page links to the emergency page')
+def step_vet_tile_without_places(context, text):
+    p = page(context, "he")
+    expect(p.locator("main h1 + .aid-vet-first")).to_contain_text(text)
+    expect(p.locator(f'a[href$="{curated.EMERGENCY_PATH}"]')).to_have_count(0)
+
+
 @then('the entry is marked "{urgency:Q}" and "{animal:Q}" before the box "{title:Q}"')
 def step_entry_marks(context, urgency, animal, title):
     p = page(context, "he")
