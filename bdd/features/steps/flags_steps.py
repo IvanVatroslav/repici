@@ -64,6 +64,7 @@ def step_flag_named(context, who, label, reason):
 @given("{names} each flag the report from a connection of their own")
 @when("{names} each flag the report from a connection of their own")
 @given('{names} each flag the report "{label:Q}" from a connection of their own')
+@when('{names} each flag the report "{label:Q}" from a connection of their own')
 def step_flag_from_own_connections(context, names, label=None):
     for who in split_list(names):
         _own_connection(context, who)
@@ -71,11 +72,11 @@ def step_flag_from_own_connections(context, names, label=None):
         expect(page(context, who).get_by_role("heading", level=1)).to_have_text(THANKS)
 
 
-@when("{names} each flag the report from another /64 of one IPv6 /56")
-def step_flag_from_one_slash_56(context, names):
-    # 2001:db8:9:100::/56 holds the /64s 2001:db8:9:100:: to 2001:db8:9:1ff::.
+@when("{names} each flag the report from another /56 of one IPv6 /48")
+def step_flag_from_one_slash_48(context, names):
+    # 2001:db8:9::/48 holds the /56s 2001:db8:9:100::, 2001:db8:9:200:: and so on.
     for number, who in enumerate(split_list(names), start=1):
-        connections.move(person(context, who), f"2001:db8:9:1{number:02x}::7")
+        connections.move(person(context, who), f"2001:db8:9:{number:x}00::7")
         _flag(context, who, "Prijevara ili traženje novca")
         expect(page(context, who).get_by_role("heading", level=1)).to_have_text(THANKS)
 

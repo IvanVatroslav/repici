@@ -108,6 +108,8 @@ APP_SETTINGS = {
     "ALERT_SIGNUP_IP_LIMIT": "5",
     "ALERT_SIGNUP_EMAIL_LIMIT": "2",
     "FLAG_IP_LIMIT": "3",
+    # Small, so one scenario reaches the ceiling (flags.feature).
+    "FLAG_HOLDS_PER_HOUR": "2",
     "UPLOAD_POST_RATE_LIMIT": "12",
     # One trusted proxy, as in production: every browser sends X-Forwarded-For
     # (bdd/support/connections.py), everybody with the same address unless a

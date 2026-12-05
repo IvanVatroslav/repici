@@ -9,7 +9,7 @@ Feature: Limits against spam
   messages per conversation per hour.
   People share one connection unless a step puts them on another. An IPv6
   connection is its whole /64: one phone or home line can use any address
-  in it.
+  in it. For new conversations about one report it is its whole /48.
 
   Scenario: Posting is limited per connection
     Given Ana has posted 5 reports
@@ -138,6 +138,21 @@ Feature: Limits against spam
     And Luka moves to a connection of his own
     And Luka writes "I ja sam vidio Mrkvu." to the poster of "Mrkva"
     Then Ana's manage page of "Mrkva" lists 3 conversations
+
+  Scenario: New conversations about one report from one IPv6 /48 count together
+    # A tester wrote eight first messages about one report from eight /64s
+    # of one /48 on 5 December 2026, past a limit of three.
+    Given these reports were posted:
+      | poster | kind | animal | place      | name  |
+      | Ana    | lost | cat    | Trešnjevka | Mrkva |
+    When Marko is on the connection 2001:db8:7:1::1
+    And Marko writes "Vidio sam je kod pekare." to the poster of "Mrkva"
+    And Petra is on the connection 2001:db8:7:2::1
+    And Petra writes "Vidjela sam je u parku." to the poster of "Mrkva"
+    And Luka is on the connection 2001:db8:7:ff00::1
+    And Luka tries to write "I ja sam je vidio." to the poster of "Mrkva"
+    Then Luka is told "Previše poruka"
+    And Ana's manage page of "Mrkva" lists 2 conversations
 
   Scenario: Messages in one conversation are limited per hour
     Given Ana has posted a lost cat report named "Mrkva"

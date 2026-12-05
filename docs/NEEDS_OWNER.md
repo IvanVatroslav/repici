@@ -386,9 +386,11 @@ only in the BDD suite and the unit tests; never behind a real proxy.
 2. **60 forms with photos an hour per connection** (`UPLOAD_POST_RATE_LIMIT`),
    refused ones included. Many phones behind one mobile address share it.
    The page: "Previše fotografija s ove mreže ili uređaja".
-3. **IPv6**: limits and the admin lockout count the /64, flags the /56. Two
-   households inside one /56 (rare; providers give each home its own) count
-   as one flagging network.
+3. **IPv6**: limits and the admin lockout count the /64; flags and the limit
+   on new conversations about one report count the /48 (since the fifth
+   security review; the /56 before). Households inside one /48 (a provider
+   gives a home a /56 or a /48 of its own, rarely less) count as one
+   flagging network and share the three conversations a day per report.
 4. **A wrong `NUM_PROXIES` now breaks forms loudly** (400 and an error in
    the log) instead of quietly counting the wrong address. After deploying,
    sign in to the admin and check "Adresa s koje te stranica vidi" against
@@ -603,12 +605,19 @@ used it on a phone or looked at the admin list on a real screen.
    since 5 December 2026, as a count on the admin's front page, next to the
    count of reported conversations. A report that three
    networks flagged stays off the site until a moderator opens that list.
-   Decide who looks, and how often. An email to a moderators' address per
-   flag, or per hidden report, was not built: say if you want it.
+   Decide who looks, and how often. Moderators are still emailed about
+   nothing: not flags, not reported conversations, not the hourly ceiling
+   below (it only writes an error to the log). Whether they should be, and
+   to which address, is your call; it was not built.
 2. **Three networks hide a report** (`FLAGS_TO_HIDE=3`). Three honest
-   neighbours on one mobile address count as one; one determined person
-   with home, phone and work connections counts as three. Raise or lower
-   it, or set 0 to only list flags.
+   neighbours on one mobile address count as one. One determined person
+   counts as one network per IPv4 address or IPv6 /48 they control: three
+   for home, phone and work, hundreds for someone who rents addresses or
+   uses a VPN. What bounds that since the fifth security review: visitors'
+   flags take at most `FLAG_HOLDS_PER_HOUR` (10) reports an hour off the
+   site, site-wide; later flags are listed but hide nothing until the hour
+   has passed. Raise or lower either number, or set `FLAGS_TO_HIDE=0` to
+   only list flags.
 3. **A report a moderator kept is never hidden by flags again**, however
    many arrive later. They are still listed. If a kept report is later
    edited into a scam, only a moderator can hide it.
@@ -622,7 +631,7 @@ used it on a phone or looked at the admin list on a real screen.
    extend it. Marked resolved, it stays off public pages until a moderator
    decides. Its reminder emails are skipped.
 5. **What a flag stores**: the reason, up to 500 characters of text, the
-   time, and an HMAC of the visitor's network (IPv4 address, or IPv6 /56)
+   time, and an HMAC of the visitor's network (IPv4 address, or IPv6 /48)
    that is emptied when a moderator decides. Kept `FLAG_RETENTION_DAYS=90`
    days after the report ended (resolved, expired or off public pages). An
    undecided flag on a long-running report keeps its network hash that

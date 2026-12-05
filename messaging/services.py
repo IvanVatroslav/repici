@@ -42,6 +42,7 @@ from django.utils import timezone
 from adapters.storage import delete_private_quietly, save_private_bytes
 from contacts.models import PosterContact
 from core import ratelimit
+from core.net import WIDE_IPV6_PREFIX, network_of
 from jobs import grouped
 from jobs.queue import enqueue
 from reports.images import ProcessedPhoto
@@ -272,24 +273,29 @@ def _check_start_allowance(ip: str, key: str, report_id: int) -> None:
     a fresh link, writing to your own report), so a refusal never reveals
     whether an address posted a report or has written about it. The limit
     per report keeps one connection with invented addresses from flooding
-    one owner (CONTACT_START_REPORT_LIMIT).
+    one owner (CONTACT_START_REPORT_LIMIT); it counts an IPv6 connection by
+    its /48, the others by the /64 that ``ip`` already is (core/net.py).
     """
     day = settings.CONTACT_START_WINDOW
     if (
         ratelimit.is_limited("contact-ip", ip, settings.CONTACT_START_IP_LIMIT, day)
         or ratelimit.is_limited("contact-email", key, settings.CONTACT_START_EMAIL_LIMIT, day)
         or ratelimit.is_limited(
-            "contact-report", f"{ip}:{report_id}", settings.CONTACT_START_REPORT_LIMIT, day
+            "contact-report", _per_report(ip, report_id), settings.CONTACT_START_REPORT_LIMIT, day
         )
     ):
         raise RateLimited
+
+
+def _per_report(ip: str, report_id: int) -> str:
+    return f"{network_of(ip, WIDE_IPV6_PREFIX)}:{report_id}"
 
 
 def _record_start(ip: str, key: str, report_id: int) -> None:
     day = settings.CONTACT_START_WINDOW
     ratelimit.record("contact-ip", ip, day)
     ratelimit.record("contact-email", key, day)
-    ratelimit.record("contact-report", f"{ip}:{report_id}", day)
+    ratelimit.record("contact-report", _per_report(ip, report_id), day)
 
 
 def _spend_start_allowance(ip: str, key: str, report_id: int) -> None:

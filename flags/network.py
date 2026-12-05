@@ -9,17 +9,12 @@ admin sign-in attempt; docs/ARCHITECTURE.md, "Security headers and lockout".)
 
 from django.utils.crypto import salted_hmac
 
-from core.net import network_of
+from core.net import WIDE_IPV6_PREFIX, network_of
 
 KEY_SALT = "flags.network.v1"
-# One home line often gets a /56 of IPv6 (256 /64 networks), so the /56 is
-# what counts as one network here: otherwise one home could take a report
-# down alone. Wider than the /64 the limits use (core/net.py), because a
-# false "same network" here only costs a flag, while there it would block
-# honest neighbours.
-IPV6_PREFIX = 56
 
 
 def network_key(ip: str) -> str:
-    """64 hex characters that name the network without giving the address away."""
-    return salted_hmac(KEY_SALT, network_of(ip, IPV6_PREFIX), algorithm="sha256").hexdigest()
+    """64 hex characters that name the network (an IPv4 address or an IPv6
+    /48) without giving the address away."""
+    return salted_hmac(KEY_SALT, network_of(ip, WIDE_IPV6_PREFIX), algorithm="sha256").hexdigest()

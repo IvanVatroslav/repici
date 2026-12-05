@@ -4,9 +4,10 @@ Feature: Telling the moderators about a suspicious report
   visitors on three different connections flag one report, it goes off the
   public pages until a moderator has decided. A moderator can hide it for
   good, or keep it; a report a moderator kept is not taken down by flags
-  again. The test instance allows 3 flags per connection and day
-  (bdd/run.py). People in these scenarios share one connection unless a step
-  says they are on connections of their own.
+  again. The test instance allows 3 flags per connection and day, and flags
+  alone take at most 2 reports an hour off the public pages (bdd/run.py).
+  People in these scenarios share one connection unless a step says they are
+  on connections of their own.
 
   Background:
     Given Ana has posted a lost cat report named "Mrkva"
@@ -63,9 +64,28 @@ Feature: Telling the moderators about a suspicious report
     Then the report's short address says it is being checked and shows nothing of the report
     And the report's whole code typed as a short address says the same
 
-  Scenario: One home's IPv6 /56 counts as one network, however many /64s it uses
-    When Marko, Ivo and Petra each flag the report from another /64 of one IPv6 /56
+  Scenario: One IPv6 /48 counts as one network, however many /56s and /64s it uses
+    # A provider may give one customer a whole /48; a tester took five
+    # reports down from one /48 in about a second on 5 December 2026.
+    When Marko, Ivo and Petra each flag the report from another /56 of one IPv6 /48
     Then the report is in the list that includes resolved and expired reports
+
+  @small_limits
+  Scenario: Flags alone take only a few reports an hour off the public pages
+    # Past the ceiling flags are still kept and listed for the moderators,
+    # but they take nothing more down until the hour has passed.
+    Given Ana has posted a lost cat report named "Crnka"
+    And Ana has posted a lost cat report named "Pahulja"
+    When Marko, Ivo and Petra each flag the report "Mrkva" from a connection of their own
+    And Marko, Ivo and Petra each flag the report "Crnka" from a connection of their own
+    And Marko, Ivo and Petra each flag the report "Pahulja" from a connection of their own
+    Then the report "Mrkva" is not public
+    And the report "Crnka" is not public
+    And the report "Pahulja" is public
+    When the moderator signs in to the administration
+    Then the front page of the administration says "Oglasi s dojavama koje čekaju odluku: 3"
+    When he opens the flags waiting for a decision
+    Then he sees 9 flags in the list
 
   Scenario: Flags from three connections take the report off the public pages until a moderator decides
     # The image is drawn (and kept in the app's memory) before the flags.

@@ -512,7 +512,8 @@ are written on the site.
   unit tests hold a list of honest sentences that must pass. The owner of a
   LOST report with a secret mark sees a reminder to ask for it; daily limits
   on new conversations per IP, per sender address and per IP and report
-  (`CONTACT_START_REPORT_LIMIT`, 3) and an hourly limit per conversation
+  (`CONTACT_START_REPORT_LIMIT`, 3; an IPv6 connection counts by its /48
+  here, by its /64 elsewhere) and an hourly limit per conversation
   (`core/ratelimit.py`), all answered with the same "too many" page; either
   side can close or report a conversation; blocked addresses (hash of the
   normalised address) get a neutral error. The poster can mark the report
@@ -997,7 +998,7 @@ or in a real link preview.
   `/sumnjiv-oglas/hvala/`, a page that names no report.
 - **Who flagged**: `flags/network.py` turns the client address
   (`core/net.py`, so `NUM_PROXIES` must be right) into a network (an IPv4
-  address, or the /56 of an IPv6 one, through `core.net.network_of`) and
+  address, or the /48 of an IPv6 one, through `core.net.network_of`) and
   stores only its HMAC-SHA256 with the site's secret. A flag stores no raw
   address.
 - **Limits** (`core/ratelimit.py`): one flag per report per network per
@@ -1005,6 +1006,16 @@ or in a real link preview.
   `FLAG_IP_LIMIT` flags per network per day over all reports; over it a
   "too many" page (429) that names no report. An open flag from the same
   network on the same report is never stored twice.
+- **Ceiling**: site-wide, visitors' flags send at most `FLAG_HOLDS_PER_HOUR`
+  (10) reports to `review` within an hour (`services._hide_if_due`). The
+  count comes from the reports themselves: those in `review` whose
+  `taken_down_at` is within the hour, less those an open flag of the site
+  itself holds ("Same photo", "asks for money"; those are neither counted
+  nor limited). Past it a flag is stored and listed as usual, and counted
+  on the admin's front page, but takes nothing down until the hour has
+  passed; an error is logged at most once an hour (a shared counter in
+  `core/ratelimit.py`). Each flag locks only its own report, so flags on
+  several reports at the same moment can each pass the ceiling by one.
 - **Hiding** (`flags/decision.py`, `services.submit`): with the report row
   locked, open flags from `FLAGS_TO_HIDE` (3) different networks set the
   report's status to `review`. `Report.objects.publicly_visible()` leaves
@@ -1302,7 +1313,9 @@ and uploads".
   probably too low").
 - `client_network(request)`: what every limiter and the admin lockout
   (`AXES_CLIENT_IP_CALLABLE`) count as one connection: the IPv4 address, or
-  the /64 of an IPv6 one. Flags use the /56 (`flags/network.py`).
+  the /64 of an IPv6 one. Flags (`flags/network.py`) and the limit on new
+  conversations about one report (`messaging/services.py`) count the /48
+  (`core.net.WIDE_IPV6_PREFIX`).
 - The admin's front page shows "Adresa s koje te stranica vidi"
   (`templates/admin/index.html`, `core/templatetags/client_address.py`).
 
