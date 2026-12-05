@@ -13,8 +13,10 @@ Feature: A report of an animal found or seen no longer alive
   Scenario: Only the found and spotted forms have the tick, and it is not ticked
     When Petra opens the form for a found report
     Then the form offers "Životinja je, nažalost, uginula", not ticked
+    And the tick comes after the animal and its colours, before "Dodaj više detalja"
     When Petra opens the form for a spotted report
     Then the form offers "Životinja je, nažalost, uginula", not ticked
+    And the tick comes after the animal and its colours, before "Dodaj više detalja"
     When Petra opens the form for a lost report
     Then the form has no "Životinja je, nažalost, uginula" tick
 
@@ -42,10 +44,39 @@ Feature: A report of an animal found or seen no longer alive
 
   Scenario: Unticking it on the edit page makes an ordinary found report again
     When Ana posts that a cat was found dead in Trešnjevka, with a photo
-    And Ana unticks "Životinja je, nažalost, uginula" on the edit page
+    Then the edit page has the tick after the colours and before the description
+    When Ana unticks "Životinja je, nažalost, uginula" on the edit page
     Then the report is titled "Pronađena mačka"
     And the report page shows its photo unfolded
     And the report offers its poster again
+
+  Scenario Outline: Ticked, a found report needs no photo, <how>
+    Given Petra uses a browser <how>
+    When Petra opens the form for a found report
+    And she fills in a complete found report without a photo
+    And she ticks "Životinja je, nažalost, uginula"
+    And she publishes the report
+    Then the report is titled "Pronađena uginula mačka"
+
+    Examples:
+      | how                |
+      | with JavaScript    |
+      | without JavaScript |
+
+  Scenario Outline: Not ticked, a found report still needs its photo, <how>
+    Given Petra uses a browser <how>
+    When Petra opens the form for a found report
+    And she fills in a complete found report without a photo
+    And she publishes the report
+    Then the report is not published
+    And the list of errors at the top reads:
+      | error                          |
+      | Dodaj barem jednu fotografiju. |
+
+    Examples:
+      | how                |
+      | with JavaScript    |
+      | without JavaScript |
 
   Scenario: The English page says it plainly too
     When Ana posts that a cat was found dead in Trešnjevka, without a photo

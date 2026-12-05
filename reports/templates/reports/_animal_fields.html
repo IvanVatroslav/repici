@@ -6,6 +6,8 @@
     {% if form.size %}{% include "reports/_field.html" with field=form.size %}{% endif %}
     {% if form.age_band %}{% include "reports/_field.html" with field=form.age_band %}{% endif %}
     {% if form.has_collar %}{% include "reports/_field.html" with field=form.has_collar %}{% endif %}
+    {# Last of what the animal is, before the description (found and spotted only). #}
+    {% if form.is_dead %}{% include "reports/_dead_field.html" with field=form.is_dead %}{% endif %}
     {% if form.description %}{% include "reports/_field.html" with field=form.description %}{% endif %}
     {% if form.microchip_number %}{% include "reports/_field.html" with field=form.microchip_number %}{% endif %}
     {% if form.secret_mark %}{% include "reports/_field.html" with field=form.secret_mark %}{% endif %}
