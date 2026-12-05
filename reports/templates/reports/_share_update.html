@@ -1,22 +1,23 @@
-{% load i18n static %}{# A resolved report's manage page, also right after resolving: tell the places it was shared in. Needs reports.sharing.update_context(). The share sheet sends the picture with its band and T6; its button is this page's filled one. #}
-<section class="spread spread-first" id="share-update" aria-labelledby="update-title" data-share data-message-field="update-message" data-image="{{ update_image_url }}" data-image-name="{{ update_image_file_name }}" data-title="{{ update_title }}" data-url="{{ update_short_url }}" data-text-without-link="{{ update_text_without_link }}">
+{% load i18n static report_tags %}{# A resolved report's manage page, also right after resolving: tell the places it was shared in. Needs update_local and update_english from reports.sharing.offered() over reports.sharing.update_context(): on an English page the Croatian set first, then the English set folded (docs/DECISIONS.md, D6). The share sheet sends the picture with its band and T6; the first set's button is this page's filled one. #}
+<section class="spread spread-first" id="share-update" aria-labelledby="update-title" data-share data-message-field="update-message" data-image="{{ update_local.update_image_url }}" data-image-name="{{ update_local.update_image_file_name }}" data-title="{{ update_local.update_title }}" data-url="{{ update_local.update_short_url }}" data-text-without-link="{{ update_local.update_text_without_link }}">
   <h2 id="update-title">{% translate "Tell the places where you shared it" %}</h2>
   <p class="help">{% translate "So that nobody keeps sharing it." %}</p>
-
-  <div class="spread-sheet" data-share-sheet hidden>
-    <button type="button" class="button button-primary" data-share-button>{% translate "Share the news" %}</button>
-    <p class="spread-after" data-share-after hidden>{% translate "If the app did not take the text, copy it and paste it with the picture." %} <button type="button" class="spread-inline" data-share-copy="update-message" data-copied="{% translate 'Text copied' %}" hidden>{% translate "Copy the text" %}</button></p>
-    <p class="spread-after" data-share-failed role="status" hidden>{% translate "Sharing the picture did not work. Press “Share” once more: we will share the text and the link." %}</p>
-  </div>
-
-  {% include "reports/_share_apps.html" with message_field="update-message" %}
-
-  <ul class="spread-more">
-    <li><button type="button" class="spread-link" data-share-copy="update-message" data-copied="{% translate 'Text copied' %}" hidden><span>{% translate "Copy the text" %}</span></button></li>
-  </ul>
+{% if update_english %}
+  <h3 class="spread-language">{% translate "In Croatian" %}</h3>
+  <p class="help">{% translate "For the local groups and people you shared the report with in Croatian." %}</p>
+{% endif %}
+{% include "reports/_share_update_set.html" with update_set=update_local prefix="update" lead=True %}
 
   <p>{% translate "We cannot change or take back messages and posts already sent. Old posts still show the old picture, and whoever taps the link will see that the report is closed. You can edit or delete your own posts on Facebook and Instagram. Do not forget to take down the posters." %}</p>
 
-  {% include "reports/_share_field.html" with field_id="update-message" label=_("Text for the places you shared in") value=update_text rows=4 %}
+  {% include "reports/_share_field.html" with field_id="update-message" label=_("Text for the places you shared in")|in_croatian:update_english value=update_local.update_text rows=4 mark_croatian=update_english %}
+{% if update_english %}
+  <details class="spread-english" data-share data-message-field="update-en-message" data-image="{{ update_english.update_image_url }}" data-image-name="{{ update_english.update_image_file_name }}" data-title="{{ update_english.update_title }}" data-url="{{ update_english.update_short_url }}" data-text-without-link="{{ update_english.update_text_without_link }}">
+    <summary>{% translate "In English" %}</summary>
+    <p class="help">{% translate "For English-speaking groups and friends. The link opens the report in English." %}</p>
+{% include "reports/_share_update_set.html" with update_set=update_english prefix="update-en" lead=False %}
+    {% include "reports/_share_field.html" with field_id="update-en-message" label=_("Text for the places you shared in") value=update_english.update_text rows=4 mark_croatian=False %}
+  </details>
+{% endif %}
   <script src="{% static 'js/share.js' %}" defer></script>
 </section>

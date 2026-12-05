@@ -1,0 +1,12 @@
+{% load i18n %}{# One set of the update block (reports/_share_update.html): the share sheet, the app links and the copy button. Needs update_set (reports.sharing.update_context()), prefix (the start of its text field's id) and lead (the share sheet's button is the page's filled one). #}
+  <div class="spread-sheet" data-share-sheet hidden>
+    <button type="button" class="button{% if lead %} button-primary{% endif %}" data-share-button>{% translate "Share the news" %}</button>
+    <p class="spread-after" data-share-after hidden>{% translate "If the app did not take the text, copy it and paste it with the picture." %} <button type="button" class="spread-inline" data-share-copy="{{ prefix }}-message" data-copied="{% translate 'Text copied' %}" hidden>{% translate "Copy the text" %}</button></p>
+    <p class="spread-after" data-share-failed role="status" hidden>{% translate "Sharing the picture did not work. Press “Share” once more: we will share the text and the link." %}</p>
+  </div>
+
+  {% include "reports/_share_apps.html" with message_field=prefix|add:"-message" whatsapp_url=update_set.whatsapp_url viber_url=update_set.viber_url facebook_url=update_set.facebook_url %}
+
+  <ul class="spread-more">
+    <li><button type="button" class="spread-link" data-share-copy="{{ prefix }}-message" data-copied="{% translate 'Text copied' %}" hidden><span>{% translate "Copy the text" %}</span></button></li>
+  </ul>
