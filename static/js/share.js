@@ -138,6 +138,26 @@
 
   // --- Layers 1 and 2: the phone's share sheet ---------------------------------
 
+  function shareStory(block, instagram) {
+    var storyItem = block.querySelector("[data-share-story-item]");
+    var storyButton = block.querySelector("[data-share-story]");
+    var storyFailed = block.querySelector("[data-share-story-failed]");
+    var story = new Picture(block.getAttribute("data-story"), block.getAttribute("data-story-name"));
+    if (hasShare && typeof navigator.canShare === "function") {
+      instagram.addEventListener("toggle", function () {
+        if (!instagram.open) return;
+        story.load(function (file) { storyItem.hidden = !canShareFiles(file); });
+      });
+    }
+    storyButton.addEventListener("click", function () {
+      navigator.share({ files: [story.file] }).then(null, function (error) {
+        if (isCancel(error)) return;
+        storyItem.hidden = true;
+        storyFailed.hidden = false;
+      });
+    });
+  }
+
   Array.prototype.forEach.call(document.querySelectorAll("[data-share]"), function (block) {
     var sheet = block.querySelector("[data-share-sheet]");
     var button = block.querySelector("[data-share-button]");
@@ -146,7 +166,8 @@
     var url = block.getAttribute("data-url");
     var title = block.getAttribute("data-title");
     var textWithoutLink = block.getAttribute("data-text-without-link");
-    var message = document.getElementById("share-message").value;
+    // The share block's text, or the update block's (data-message-field).
+    var message = document.getElementById(block.getAttribute("data-message-field") || "share-message").value;
     var image = new Picture(block.getAttribute("data-image"), block.getAttribute("data-image-name"));
     var pictureBroken = false;
 
@@ -183,25 +204,10 @@
       });
     });
 
-    // Instagram: the tall picture through the share sheet, where it takes files.
+    // Instagram: the tall picture through the share sheet, where it takes
+    // files. The update block of an ended report has no Instagram part.
     var instagram = block.querySelector("[data-share-instagram]");
-    var storyItem = block.querySelector("[data-share-story-item]");
-    var storyButton = block.querySelector("[data-share-story]");
-    var storyFailed = block.querySelector("[data-share-story-failed]");
-    var story = new Picture(block.getAttribute("data-story"), block.getAttribute("data-story-name"));
-    if (hasShare && typeof navigator.canShare === "function") {
-      instagram.addEventListener("toggle", function () {
-        if (!instagram.open) return;
-        story.load(function (file) { storyItem.hidden = !canShareFiles(file); });
-      });
-    }
-    storyButton.addEventListener("click", function () {
-      navigator.share({ files: [story.file] }).then(null, function (error) {
-        if (isCancel(error)) return;
-        storyItem.hidden = true;
-        storyFailed.hidden = false;
-      });
-    });
+    if (instagram) shareStory(block, instagram);
 
     // Viber: when the app is not there nothing happens, so after a moment
     // with the page still in front the text is offered to copy.

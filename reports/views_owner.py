@@ -36,7 +36,7 @@ from .images import ACCEPT_ATTR
 from .models import PHOTO_REQUIRED_TYPES, Report, ReportType, Status
 from .public import poster_url, to_public
 from .search_plan import current_stage, shown_plan
-from .sharing import share_context
+from .sharing import share_context, update_context
 
 
 def owner_required(view):
@@ -130,6 +130,8 @@ def manage(request, report):
     # Sharing buttons for an active report, built from its public form only.
     sharing = share_context(to_public(report)) if active else {}
     sharing.pop("poster_url", None)  # the manage page has its own, also for the plan
+    # Ended by its owner: tell the places it was shared in (also right after resolving).
+    update = update_context(to_public(report)) if report.effective_status == Status.RESOLVED else {}
     plan = shown_plan(report.effective_status, report.report_type, report.species)
     conversations = owner_summaries(report, _("The person who wrote to you"))
     ask_confirm = bool(request.owner_token and contact and not contact.email_confirmed_at)
@@ -140,7 +142,11 @@ def manage(request, report):
             request,
             report,
             **sharing,
+            **update,
             sharing=bool(sharing),
+            update=bool(update),
+            ending=report.outcome,
+            can_reactivate=services.can_reactivate(report),
             finder_steps=active and report.report_type == ReportType.FOUND,
             photos=list(report.photos.all()),
             # Without a contact record (deleted by retention) the report cannot

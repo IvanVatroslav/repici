@@ -5209,3 +5209,31 @@ msgstr "Neka susjed usmjeri kameru mobitela na kod. Ili neka upiše: %(typed_add
 #: sharing
 msgid "how it ended"
 msgstr "kako je završio"
+
+#: sharing
+msgid "Tell the places where you shared it"
+msgstr "Javi i tamo gdje si dijelio/la"
+
+#: sharing
+msgid "So that nobody keeps sharing it."
+msgstr "Da ga nitko više ne dijeli."
+
+#: sharing
+msgid "Share the news"
+msgstr "Podijeli novost"
+
+#: sharing
+msgid "We cannot change or take back messages and posts already sent. Old posts still show the old picture, and whoever taps the link will see that the report is closed. You can edit or delete your own posts on Facebook and Instagram. Do not forget to take down the posters."
+msgstr "Poruke i objave koje su već poslane ne možemo promijeniti ni povući. Stare objave i dalje pokazuju staru sliku, a tko dodirne poveznicu vidjet će da je oglas zatvoren. Svoje objave na Facebooku i Instagramu možeš urediti ili obrisati sam/a. Ne zaboravi skinuti plakate."
+
+#: sharing
+msgid "Text for the places you shared in"
+msgstr "Tekst za mjesta gdje si dijelio/la"
+
+#: sharing
+msgid "Not home after all: make the report active again"
+msgstr "Ipak nije doma: ponovno aktiviraj oglas"
+
+#: sharing
+msgid "Make the report active again"
+msgstr "Ponovno aktiviraj oglas"

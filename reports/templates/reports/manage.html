@@ -39,8 +39,10 @@
 {% endif %}
 {# "Podijeli" is the filled button while sharing is the thing to do; the confirm question outranks it. #}
 {% if sharing %}{% include "reports/_share.html" with public_id=report.public_id first=True lead=sharing_leads %}{% endif %}
+{# Ended: telling the places it was shared in is this page's main action. #}
+{% if update %}{% include "reports/_share_update.html" %}{% endif %}
 
-{% if report.status != "hidden" or can_resolve or can_extend %}
+{% if report.status != "hidden" or can_resolve or can_extend or can_reactivate %}
 <ul class="actions manage-actions">
   {% if report.status != "hidden" %}
   <li><a class="button" href="{{ urls.edit }}">{% translate "Edit the details" %}</a></li>
@@ -48,6 +50,11 @@
   {% if can_resolve %}
   <li><form method="post" action="{{ urls.resolve }}">{% csrf_token %}
     <button type="submit" class="button">{% translate "Mark as resolved" %}</button>
+  </form></li>
+  {% endif %}
+  {% if can_reactivate %}
+  <li><form method="post" action="{{ urls.reactivate }}">{% csrf_token %}
+    <button type="submit" class="button">{% if ending == "home" %}{% translate "Not home after all: make the report active again" %}{% else %}{% translate "Make the report active again" %}{% endif %}</button>
   </form></li>
   {% endif %}
   {% if can_extend %}

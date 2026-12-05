@@ -285,6 +285,29 @@ Feature: Posters and sharing
     And the preview's description begins "Mrkva je kod kuće ("
     And the preview's picture and the share image carry the green band of a closed report
 
+  Scenario: Right after coming home the owner tells the places she shared in, with the green picture
+    Given Ana's phone has a share sheet that takes pictures
+    When Ana opens the manage page of her report
+    And she presses "Označi kao riješeno"
+    And she presses "Kod kuće je"
+    Then she sees "Javi i tamo gdje si dijelio/la"
+    And she sees "Poruke i objave koje su već poslane ne možemo promijeniti ni povući."
+    And the one filled button on Ana's page is "Podijeli novost"
+    And the WhatsApp link on Ana's page sends a text beginning "NOVOST: Mrkva je kod kuće! (nestala mačka,"
+    When she presses "Podijeli novost" once the picture is ready
+    Then Ana's share sheet got the share image with its green band and a text beginning "NOVOST: Mrkva je kod kuće!"
+
+  Scenario: Not home after all: the owner makes the report active again
+    When Ana opens the manage page of her report
+    And she presses "Označi kao riješeno"
+    And she presses "Kod kuće je"
+    And she presses "Ipak nije doma: ponovno aktiviraj oglas"
+    Then she is told "Oglas je ponovno aktivan. Razgovori, poveznice i otisnuti kod rade kao prije."
+    And she does not see "Javi i tamo gdje si dijelio/la"
+    And a visitor sees the report is still active
+    When Marko opens the report page
+    Then Marko does not see "kod kuće"
+
   Scenario: A lost report closed without coming home never says home
     When Ana opens the manage page of her report
     And she presses "Označi kao riješeno"

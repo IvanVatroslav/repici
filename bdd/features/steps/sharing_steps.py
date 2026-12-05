@@ -254,6 +254,37 @@ def step_press_share(context, who):
     block.get_by_role("button", name="Podijeli", exact=True).click()
 
 
+@when('{who:Person} presses "Podijeli novost" once the picture is ready')
+def step_press_share_news(context, who):
+    block = page(context, who).locator("#share-update")
+    block.scroll_into_view_if_needed()
+    expect(block).to_have_attribute("data-picture", re.compile("ready|missing"))
+    block.get_by_role("button", name="Podijeli novost", exact=True).click()
+
+
+@then(
+    "{who:Person}'s share sheet got the share image with its green band "
+    'and a text beginning "{text:Q}"'
+)
+def step_shared_news(context, who, text):
+    shares = _shares(context, who)
+    assert len(shares) == 1, shares
+    shared = shares[0]
+    image = web.get(share_image_url(context))
+    assert [f["size"] for f in shared["files"]] == [len(image.body)], shared["files"]
+    colour = _rgb(image.body).getpixel((64, 1350 - 64))
+    assert photos.close_to(colour, GREEN_BAND, 30), f"The shared image has {colour}, not green"
+    assert shared["text"].startswith(text), shared["text"]
+    assert shared["text"].endswith(" " + _short_url(context)), shared["text"]
+
+
+@then('the WhatsApp link on {who:Person}\'s page sends a text beginning "{text:Q}"')
+def step_whatsapp_news(context, who, text):
+    href = page(context, who).locator("#share-update .spread-whatsapp").get_attribute("href")
+    sent = parse_qs(urlparse(href).query)["text"][0]
+    assert sent.startswith(text), sent
+
+
 def _shares(context, who="he") -> list[dict]:
     return page(context, who).evaluate("window.bddShares")
 

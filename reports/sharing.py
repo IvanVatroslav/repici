@@ -230,7 +230,7 @@ def _home_description(report: PublicReport) -> str:
     }
 
 
-def update_text(report: PublicReport) -> str:
+def update_text(report: PublicReport, with_link: bool = True) -> str:
     """For the places the owner shared in: the report ended, stop sharing.
     "NOVOST: Mrkva je kod kuće! (nestala mačka, Trešnjevka, Zagreb) ..."."""
     if report.ending == "home":
@@ -249,7 +249,26 @@ def update_text(report: PublicReport) -> str:
         ) % {"what": _what(report), "area": area(report)}
     else:
         raise ValueError(f"Report {report.public_id} has not ended: {report.status}")
-    return f"{text} {codes.short_url(report.public_id)}"
+    return f"{text} {codes.short_url(report.public_id)}" if with_link else text
+
+
+def update_context(report: PublicReport) -> dict:
+    """Template context for reports/_share_update.html: the same ways to
+    share as an active report, carrying T6 and the picture with its band."""
+    text = update_text(report)
+    short = codes.short_url(report.public_id)
+    return {
+        "update_text": text,
+        "update_text_without_link": update_text(report, with_link=False),
+        "update_short_url": short,
+        "update_title": preview_title(report),
+        "update_image_url": reverse("reports:share_image", args=[report.public_id]),
+        "update_image_file_name": file_name(report),
+        "whatsapp_url": "https://wa.me/?text=" + quote(text, safe=""),
+        "viber_url": "viber://forward?text=" + quote(text, safe=""),
+        "facebook_url": "https://www.facebook.com/sharer/sharer.php?u="
+        + quote(absolute(report.url), safe=""),
+    }
 
 
 def preview_description(report: PublicReport) -> str:
