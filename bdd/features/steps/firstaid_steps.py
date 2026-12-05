@@ -75,6 +75,15 @@ def step_search(context, who, phrase):
     context.first_aid_phrase = phrase
 
 
+@when('{who:Person} searches the English first-aid list for "{phrase:Q}"')
+def step_search_english(context, who, phrase):
+    p = page(context, who)
+    p.goto(context.base_url + ENGLISH + first_aid.LIST_PATH)
+    p.get_by_role("searchbox").fill(phrase)
+    ui.click_and_wait(p, p.get_by_role("button", name="Search"))
+    context.first_aid_phrase = phrase
+
+
 @when('{who:Person} types "{phrase:Q}" into the first-aid search without pressing the button')
 def step_type_live(context, who, phrase):
     p = page(context, who)
