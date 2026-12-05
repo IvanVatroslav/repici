@@ -1180,6 +1180,14 @@ number is in the repository.
 - **Have a vet read the wording** of both pages. They say only "always call
   before you go" and one sentence why; there is no medical advice.
 - Then set `PLACES_VISIBLE=1`.
+- **Asked on 5 December 2026, not answered:** you opened `/hitno/` in the
+  local preview (the local launcher switches it on) and asked "where is
+  the map". The page shows an empty list and only a link to a map. Two
+  things to decide: (a) fill the list from public sources (OpenStreetMap
+  and each clinic's own website), shown as "not checked by phone" with a
+  call button and no "open now" claim, so the page is useful before you
+  have phoned anyone; (b) put the map on `/hitno/` itself instead of
+  behind a link. Nothing was changed.
 
 ### Chosen for you
 
