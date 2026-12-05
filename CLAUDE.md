@@ -858,6 +858,30 @@ failed, 19 skipped, two shards, 1242 s) passed; the tour and `@matching`
 were not run. Seen only in the BDD mail catcher, never in a real mail
 client; the English wording was not read by a native speaker.
 
+Added on 5 December 2026 (branch `worktree-agent-a00a7abdb68cb059b`,
+English slices E and F), not yet reviewed by the owner: the English copy
+of every page, read from the catalogue and partly on screen, fixed in
+`locale/en` ("Slice E: pages", 51 overrides: "email", "text message",
+"premium-rate number", `name@example.com`, a "+44" phone example, the
+map's letters L, F, S, sentences in Croatian order); the English privacy
+page says, in English only, that the Croatian text applies where they
+differ; `templates/500.html` follows the request's language
+(`docs/DECISIONS.md`, D16 to D18). `bdd/features/english.feature`: the
+English journey from posting to "back home", a Croatian finder writing to
+an English owner, and a crawl of every `/en/` page from the home page plus
+the 404, "no access", expired-form and "being checked" pages, failing on
+`<html lang>` other than `en` or a Croatian letter outside `lang="hr"`
+(`bdd/support/english.py`); Emma's browser now prefers English. Every new
+check was seen failing (a Croatian sentence on the about and manage pages
+and in two English emails, the map's "N"). On native Windows after
+merging `review-fixes`: `make test` (492), `make lint`, `make check` ("No
+changes detected"), `make bdd` without @tour and @matching (607 passed, 0
+failed, 20 skipped, two shards, 1147 s) and `make bdd-tour` without
+@matching (6) passed. The 500 page was seen only rendered by Django's
+handler in a shell, in both languages. Never seen: a native British
+reader, a real phone, the "dead reminder link" page and the alert pages in
+the crawl (their wording was read from the catalogue only).
+
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
 

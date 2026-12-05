@@ -6,10 +6,8 @@ Newest section first. Remove an item once it is answered.
 
 ## Croatian and English (5 December 2026): confirm
 
-The foundation and sharing are built (`docs/DECISIONS.md`, "Croatian and
-English"); emails and the English copy follow. Please confirm or change:
-The foundation and the emails are built (`docs/DECISIONS.md`, "Croatian
-and English"); sharing and the English copy follow. Please confirm or change:
+All of it is built (`docs/DECISIONS.md`, "Croatian and English"). Please
+confirm or change:
 
 1. **English under `/en/`**, Croatian at today's addresses; path words stay
    Croatian (`/en/oglas/...`). Printed addresses and QR codes open the
@@ -35,13 +33,39 @@ and English"); sharing and the English copy follow. Please confirm or change:
    because the Croatian words give a female dog "him". "Them" or the
    animal's word ("this cat") are the other choices; "this cat" would need
    new msgids. The green band on an English picture says "BACK HOME".
-7. **Emails follow the page, not a setting.** An owner gets English emails
+9. **Emails follow the page, not a setting.** An owner gets English emails
    after posting or saving the edit page in English, and Croatian ones
    again after saving it in Croatian. A person who writes to a poster keeps
    the language of the page they first wrote from. "Send me my links" comes
    in the language of the form's page, whatever the reports were posted
    in. English email wording (`locale/en`, "Slice B: emails") was written
    by a builder, not a native speaker: read it once.
+10. **The English pages' wording** (`locale/en`, "Slice E: pages") was
+    written by a builder, not a native speaker. Read these first:
+    - **The privacy page's top line**, English only: "This is a
+      translation. If it differs from the Croatian text, the Croatian text
+      applies." Whether that holds legally is for the legal read of the
+      privacy page.
+    - **The about page's promise** was left as written: "Free, and it stays
+      free" and "Everything needed to get a pet home is free and stays
+      free ... No ads." Say if the English should promise less or more.
+    - **"Text message" for SMS**, "premium-rate number" for a special
+      tariff, "pet passport" for "knjižica" (a Croatian pet's booklet is
+      not quite a British pet passport).
+    - **The examples**: "name@example.com", and the phone field's errors
+      add a foreign example, "+44 20 7946 0000" (a number set aside for
+      drama in the UK).
+    - **The chat-app warning** in English says "another app, such as
+      WhatsApp, Viber, Telegram or Instagram, or to a direct message",
+      because the rules also warn on Instagram, Discord and "DM me"; the
+      Croatian sentence still lists five apps (item 6 under "Text rules in
+      English" below).
+    - **"It's home"** on the button that ends a search, and "Back home" for
+      the status that Croatian calls "Kod kuće".
+    - **The map's letters** are L, F and S on English pages.
+    - **Place examples**: the area field's help says "For example:
+      Maksimir, near the park entrance." instead of the Croatian
+      "Trešnjevka, near the Cvjetni market".
 
 ## Emails to the person who runs the site (5 December 2026): confirm
 
@@ -222,10 +246,12 @@ Decided for you (`docs/DECISIONS.md`, "Text rules read English too").
    text.
 5. **Names refused on purpose:** a person called Charity, or with the
    surname Warden, cannot use that name on the contact form.
-6. **Left as it is, for the English copy slice:** the warning "Poziva te u
+6. **Half done by the English copy slice:** the warning "Poziva te u
    drugu aplikaciju (WhatsApp, Viber, Telegram, Signal ili Messenger)" now
-   also shows for Instagram, Discord and "DM me", which it does not name;
-   the phone field's error examples are Croatian ("091 123 4567").
+   also shows for Instagram, Discord and "DM me", which it does not name.
+   The English text now says "such as"; the Croatian one is unchanged,
+   because the English slices may not change a Croatian page. The phone
+   field's errors in English add a foreign example.
 7. **Not fixed:** English text with "No." before a chip number ("house no.
    12, chip 941000012345678") is refused as a bank account number, because
    "no 12" reads as a Norwegian IBAN's start. "Microchip 941000012345678"

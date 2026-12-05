@@ -300,21 +300,18 @@ the slices above.
 - The site in Croatian and English. The owner's answer of 5 December
   2026: the whole site (every page, form, email, poster and share image,
   with a language switch), as a slice of its own after the two pages
-  above. Being built in slices. Built (slice 0, 5 December 2026): the
-  `/en/` addresses, the switch, the suggestion line, alternates, dates and
-  the catalogues (`docs/ARCHITECTURE.md`, "Languages"); slice C: sharing,
-  the poster, the images and the link preview in English, with the
-  Croatian set offered first on English pages (D6). Not built yet: emails
-  in the recipient's language, the English wording of the other pages and
-  the English privacy text, the error page `templates/500.html`, the
-  English journey and the crawl. Left open by slice C: no English share
-  text, image or poster has been read by a native British speaker or seen
-  on a phone or in a real app.
-  the catalogues (`docs/ARCHITECTURE.md`, "Languages"); and (slice B)
-  every email in the recipient's language. Not built yet: sharing texts,
-  images and the poster in English, the English wording fixes of the pages
-  and the English privacy text, the error page `templates/500.html`, the
-  English journey and the crawl.
+  above. Built in slices on 5 December 2026 (`docs/ARCHITECTURE.md`,
+  "Languages"): the `/en/` addresses, the switch, the suggestion line,
+  alternates, dates and the catalogues (slice 0); every email in the
+  recipient's language (B); sharing, the poster, the images and the link
+  preview in English, with the Croatian set offered first on English pages
+  (C); the text rules in English (D); the English copy of every page, the
+  English privacy page and the failure page in both languages (E); the
+  English journey and the crawl over the English pages and emails
+  (`bdd/features/english.feature`, F). Left open: no native British
+  speaker has read the English, and no English page, share text, image or
+  poster has been seen on a real phone or in a real app; the English
+  wording choices for the owner are in `docs/NEEDS_OWNER.md`.
 - Whether a grant (the EU, Croatia, a foundation) or free hosting can cover
   the running costs. Researched on 5 December 2026; the report went to the
   owner and is not in the repository. What it leaves the owner to decide is

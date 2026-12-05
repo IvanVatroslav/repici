@@ -953,8 +953,6 @@ copy buttons; the English set's ids start `share-en-` and `update-en-`.
 English that the msgids gendered after the Croatian noun is neutral in
 `locale/en` ("this pet", "it").
 
-Not done yet (later slices): emails in the recipient's language and the
-English wording of the other pages (`docs/NEXT.md`).
 **Emails** go in the recipient's stored language: the owner's
 `Report.language` (the page where they posted, then the page where they
 last saved the edit page), `AlertSubscription.language` (the sign-up
@@ -970,8 +968,28 @@ are `/en/` addresses. The emails to the person who runs the site
 (`operations/`) call `send_templated` in Croatian. English email wording
 lives in `locale/en` under "Slice B: emails".
 
-Not done yet (later slices): sharing texts, images and the poster per
-language, and the English wording fixes of the pages (`docs/NEXT.md`).
+**The pages' English** is in `locale/en` under "Slice E: pages"
+(`docs/DECISIONS.md`, D8). Text that is Croatian on purpose on an English
+page carries `lang="hr"` (D16): the Croatian share set's texts, the switch
+and the Croatian suggestion line. The English privacy page adds, in
+English only, that the Croatian text applies where the two differ (D17).
+`templates/500.html` takes the active language without the database, a
+session or a context processor (D18).
+
+**Tests.** `bdd/features/english.feature` follows an English owner from
+posting to "back home" with an English finder, and a Croatian finder
+writing to an English owner, and checks every `/en/` page anyone saw and
+every email the English readers got. Its crawl
+(`bdd/support/english.py`, `crawl`) follows every `/en/` link from the
+English home page as an anonymous browser that prefers English, then
+reads the 404, "no access", expired-form and "being checked" pages.
+`croatian_on_page` fails a page whose `<html lang>` is not `en`, or that
+shows a Croatian letter in its text, its `title`, `alt`, `aria-label` or
+`placeholder`, its data attributes (all but the share sheet's payload,
+`data-title` and `data-text-without-link`) or its preview tags, outside
+elements marked `lang="hr"` and the names from the settings (the site's
+name, the support page's recipient). The test reports are posted in
+Maksimir with English text, so what people wrote never trips it.
 
 ## Video and fundraiser links
 
