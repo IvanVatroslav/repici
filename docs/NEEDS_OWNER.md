@@ -310,7 +310,7 @@ used it on a phone or looked at the admin list on a real screen.
 5. **What a flag stores**: the reason, up to 500 characters of text, the
    time, and an HMAC of the visitor's network (IPv4 address, or IPv6 /56)
    that is emptied when a moderator decides. Kept `FLAG_RETENTION_DAYS=90`
-   days after the report is resolved or expires, as conversations are. An
+   days after the report ended (resolved, expired or off public pages). An
    undecided flag on a long-running report keeps its network hash that
    long. The privacy page (still a draft) says so; it needs the legal read
    with the rest.
