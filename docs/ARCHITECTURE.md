@@ -121,7 +121,8 @@ version, vector)` table.
    `public_location`; the radius filter also runs on `public_location`, so
    repeated searches cannot triangulate the pin. The detail map draws a circle,
    not a marker.
-4. **Photos are re-encoded** without EXIF/ICC/XMP; GPS is read first and kept
+4. **Photos are re-encoded** without EXIF/ICC/XMP or a JPEG comment (the
+   decoded image's `info` is emptied before saving); GPS is read first and kept
    in a private column (`Photo.exif_location`) and used only to prefill the pin.
    JPEG, PNG, WebP and HEIC/HEIF are accepted; HEIC is decoded by pillow-heif
    (its wheels bundle libheif) and goes through the same pipeline.
@@ -659,8 +660,9 @@ default): when off, `/hitno/`, `/veterinari/` and
   `/sumnjiv-oglas/hvala/`, a page that names no report.
 - **Who flagged**: `flags/network.py` turns the client address
   (`core/net.py`, so `NUM_PROXIES` must be right) into a network (an IPv4
-  address, or the /64 of an IPv6 one) and stores only its HMAC-SHA256 with
-  the site's secret. No raw address is stored.
+  address, or the /56 of an IPv6 one, through `core.net.network_of`) and
+  stores only its HMAC-SHA256 with the site's secret. A flag stores no raw
+  address.
 - **Limits** (`core/ratelimit.py`): one flag per report per network per
   day; a second one does nothing and gets the same thank-you page.
   `FLAG_IP_LIMIT` flags per network per day over all reports; over it a
@@ -834,8 +836,37 @@ its date decides again. Its owner can mark it resolved meanwhile.
   live counters. Because Django's database cache deletes an expired row only
   when that key is read again or the table is over `MAX_ENTRIES`, and every
   write counts the whole table, the worker deletes expired rows every hour
-  (`core.purge_expired_cache`, `ratelimit.purge_expired`). Rendered share images are kept in a separate small
+  (`core.purge_expired_cache`, `ratelimit.purge_expired`). A counter's key
+  is an HMAC (`salted_hmac`, salt `core.ratelimit.v1`) of its scope and
+  identifier, so the table names no address and no email. Rendered share images are kept in a separate small
   per-process memory cache (`share_images`), keyed by their ETag.
+
+## The visitor's address
+
+`core/net.py`; why in `docs/DECISIONS.md`, "The visitor's address, limits
+and uploads".
+
+- `client_ip(request)`: with `NUM_PROXIES=N` above 0, entry N from the
+  right of `X-Forwarded-For`; with 0, `REMOTE_ADDR`. A header with fewer
+  than N entries, a chosen entry that is no address, or (with 0) no
+  `REMOTE_ADDR` raises `ClientAddressError`, a `SuspiciousOperation`:
+  Django answers 400 and logs an error naming `NUM_PROXIES`. It is called
+  only where an address is needed (limiters, flags, the admin lockout, the
+  admin's front page), so other pages work without one. With debug off, a
+  loopback or private result logs one error per process ("`NUM_PROXIES` is
+  probably too low").
+- `client_network(request)`: what every limiter and the admin lockout
+  (`AXES_CLIENT_IP_CALLABLE`) count as one connection: the IPv4 address, or
+  the /64 of an IPv6 one. Flags use the /56 (`flags/network.py`).
+- The admin's front page shows "Adresa s koje te stranica vidi"
+  (`templates/admin/index.html`, `core/templatetags/client_address.py`).
+
+Limits per connection: reports (`POST_RATE_LIMIT`), forms with files
+(`UPLOAD_POST_RATE_LIMIT`), new conversations, lost-link requests, alert
+sign-ups, flags. Limits per email address: reports
+(`POST_EMAIL_DAILY_LIMIT`, 5 a day, checked after the form is valid and
+before the report or any email exists; the same "too many" page as the
+connection limit), new conversations, lost-link requests, alert sign-ups.
 
 ## Security headers and lockout
 
@@ -864,8 +895,9 @@ why these in `docs/DECISIONS.md`.
   one address lock that pair for `ADMIN_LOGIN_COOLOFF_SECONDS` (900), the
   right password included; an attempt during the lockout starts the wait
   again; signing in clears the count. The answer is `templates/lockout.html`
-  with status 429 and `Retry-After`. The address is `core.net.client_ip`,
-  the one the rate limiter uses (`NUM_PROXIES`). Staff can see and delete
+  with status 429 and `Retry-After`. The address is
+  `core.net.client_network`, the one the rate limiter uses (`NUM_PROXIES`;
+  an IPv6 address counts as its /64). Staff can see and delete
   attempts in the admin under "Axes"; `manage.py axes_reset` clears them
   all. axes also records every admin sign-in (address, browser, time) in
   its access log, which nothing deletes on its own
@@ -901,9 +933,11 @@ pure logic" below). Pieces:
   and a 15-second alert interval are set through the normal environment
   settings; the admin sign-in locks after 3 wrong passwords for 8 seconds.
   The cache's default lifetime is 2 seconds
-  settings. `NUM_PROXIES=1`, so a scenario can put a person on a connection
-  of their own by sending `X-Forwarded-For` (`flags.feature`); everybody
-  else shares 127.0.0.1. On Windows waitress is started with
+  settings. `NUM_PROXIES=1`, as behind the real proxy: every browser and
+  plain request sends `X-Forwarded-For` (`bdd/support/connections.py`),
+  everybody with 198.51.100.1 unless a step puts a person on a connection of
+  their own (`flags.feature`, `limits.feature`, `security.feature`).
+  `UPLOAD_POST_RATE_LIMIT` is 12 there. On Windows waitress is started with
   `--no-clear-untrusted-proxy-headers`, or it would drop that header. The cache's default lifetime is 2 seconds
   (`CACHE_DEFAULT_TIMEOUT`), so a limit that relied on it would visibly fail.
   The mail catcher can turn away the next email to an address with a
@@ -957,16 +991,33 @@ not active, `Report.effective_status`, `public_text.py`;
 `messaging/safety.py` and `normalise_email`; `core/links.py`, `env.py`,
 `net.py`; the alert species filter, radius label and unsubscribe token; the
 job queue's retry backoff and what becomes of a job whose worker died; the flag hide rule, the status a kept report
+`net.py`, the counter key of `ratelimit.py`, the upload handler of
+`uploads.py`; what metadata of an upload reaches the stored JPEG
+(`reports/images.py`, on in-memory files); the alert species filter, radius label and unsubscribe token; the
+job queue's retry backoff; the flag hide rule, the status a kept report
 returns to, and the network key (`flags/decision.py`, `network.py`). The only stand-in is the clock.
 
 Left to the BDD suite on purpose: everything with a query or a request
 (views, forms, services, jobs, the privacy boundary as a whole), the rate
-limiter (its past bugs came from the database cache itself), photo
-processing and the share image (files and pixels), and the vision models.
+limiter (its past bugs came from the database cache itself), the rest of
+photo processing and the share image (files and pixels), and the vision
+models.
 
 ## Request limits
 
-Django checks file count; photos are checked one by one (`PHOTO_MAX_BYTES`,
-minimum side, pixel count, allowed formats). The reverse proxy in front of the
-app should cap request bodies at about `REPORT_MAX_PHOTOS x PHOTO_MAX_BYTES`
-plus margin (around 70 MB with the defaults).
+- `core.uploads.UploadRateLimitMiddleware` counts every POST that carries
+  files against `UPLOAD_POST_RATE_LIMIT` (60 an hour) per connection,
+  before any view decodes a photo and whether the form is then accepted or
+  not; over it, `templates/uploads_limited.html` with status 429.
+- `core.uploads.PhotoSizeLimitHandler`, first in `FILE_UPLOAD_HANDLERS`,
+  passes a file on to Django's memory and temporary-file handlers only up
+  to `PHOTO_MAX_BYTES`; past that it drops the rest and gives the form an
+  empty stand-in with the size reached, so `reports/images.py` refuses it
+  with its "too large" sentence. The rest of the body is still read.
+- `DATA_UPLOAD_MAX_NUMBER_FILES` is `REPORT_MAX_PHOTOS + 1`; more files are
+  Django's 400.
+- Photos are checked one by one (size, minimum side, pixel count, allowed
+  formats); JPEGs are decoded reduced through Pillow's `draft`.
+- The reverse proxy in front of the app should cap request bodies at about
+  `REPORT_MAX_PHOTOS x PHOTO_MAX_BYTES` plus margin (around 70 MB with the
+  defaults; README, "Deploying behind a proxy").

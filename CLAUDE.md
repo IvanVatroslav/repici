@@ -312,6 +312,26 @@ scenario passed alone; the whole suite was not run again. Looked at in
 headless Chrome at 375, 768 and 1280 px, never on a real phone. Owner
 items are in `docs/NEEDS_OWNER.md`.
 
+Fixed on 5 December 2026 after a security review (branch
+`worktree-agent-a6393c8040dc19dd5`, on `review-fixes`), not yet reviewed by
+the owner: at most `POST_EMAIL_DAILY_LIMIT` (5) reports a day per email
+address; every limiter and the admin lockout count the visitor's IPv4
+address or IPv6 /64, flags the /56 (`core/net.py`); a request that does not
+fit `NUM_PROXIES` is answered 400 and logged where its address is needed,
+a loopback or private address logs once that `NUM_PROXIES` is probably too
+low, and the admin's front page shows "Adresa s koje te stranica vidi";
+limiter keys are an HMAC; forms with files count against
+`UPLOAD_POST_RATE_LIMIT` (60 an hour) before any decoding, a file stops
+being kept past `PHOTO_MAX_BYTES` (`core/uploads.py`), JPEGs decode reduced,
+and a JPEG's comment no longer reaches stored photos. `.env.example` leaves
+the four production variables commented out. Every BDD browser now sends
+`X-Forwarded-For` (`bdd/support/connections.py`). That day, on native
+Windows: `make test` (318), `make lint`, `make check`, `make bdd` (344
+passed, 5 tour scenarios skipped) and `make bdd-tour` (5) passed. Never
+seen: the app behind a real proxy, IPv6 traffic other than headers the
+suite wrote, the admin's address block on a screen, a body cap at a proxy.
+Owner items are in `docs/NEEDS_OWNER.md`.
+
 What comes next is in `docs/NEXT.md`.
 
 ## Design
