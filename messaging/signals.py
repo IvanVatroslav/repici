@@ -3,7 +3,7 @@ from django.db.models.signals import post_delete, pre_delete
 from django.dispatch import receiver
 from django.utils import timezone
 
-from adapters.storage import delete_quietly
+from adapters.storage import delete_private_quietly
 from reports.models import Report
 
 from .models import ClosedBy, Conversation, ConversationStatus, Message
@@ -27,4 +27,4 @@ def delete_photo_of_deleted_message(sender, instance, **kwargs):
     removed only once the deletion is committed."""
     name = instance.photo.name
     if name:
-        transaction.on_commit(lambda: delete_quietly(name))
+        transaction.on_commit(lambda: delete_private_quietly(name))

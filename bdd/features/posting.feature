@@ -140,8 +140,9 @@ Feature: Posting a report
     When Marko opens the report page
     Then Marko does not see "091 778 1234"
 
-  # Public fields are published as typed. A link or an IBAN leads people off
-  # the site, and a phone number there skips the phone field's rules.
+  # Public fields are published as typed. A link, an email address, a user
+  # name on another app or an IBAN leads people off the site, and a phone
+  # number there skips the phone field's rules.
   Scenario Outline: <what> in the <field> is refused
     Given Ana has filled in a complete lost report
     When she fills in "<field>" with "<text>"
@@ -150,10 +151,24 @@ Feature: Posting a report
     And the field "<field>" says "<error>"
 
     Examples:
-      | what           | field           | text                                   | error                                                                 |
-      | A link         | Opis            | Više slika na www.mackice-zg.com       | Poveznice se ovdje ne mogu objaviti.                                  |
-      | A phone number | Kvart ili ulica | Trešnjevka. NAGRADA! Zovi 095 000 0000 | Brojevi telefona ovdje se ne mogu objaviti.                           |
-      | An IBAN        | Ime životinje   | Mrkva HR12 1001 0051 8630 0016 0       | Brojevi bankovnih računa ovdje se ne mogu objaviti. IBAN ide u polje |
+      | what                         | field           | text                                   | error                                                                |
+      | A link                       | Opis            | Više slika na www.mackice-zg.com       | Poveznice se ovdje ne mogu objaviti.                                 |
+      | A phone number               | Kvart ili ulica | Trešnjevka. NAGRADA! Zovi 095 000 0000 | Brojevi telefona ovdje se ne mogu objaviti.                          |
+      | An IBAN                      | Ime životinje   | Mrkva HR12 1001 0051 8630 0016 0       | Brojevi bankovnih računa ovdje se ne mogu objaviti. IBAN ide u polje |
+      | An email address             | Opis            | Javi se na pero.peric@gmail.com        | E-mail adrese ovdje se ne mogu objaviti. Ukloni adresu               |
+      | A user name                  | Opis            | Telegram @pero_trazi_macku             | Korisnička imena poput @ime ovdje se ne mogu objaviti. Ukloni ime    |
+      | A number with commas         | Opis            | Zovi 091,778,1234                      | Brojevi telefona ovdje se ne mogu objaviti.                          |
+      | A link with a dressed-up dot | Opis            | Slike na bit(.)ly/mrkva                | Poveznice se ovdje ne mogu objaviti.                                 |
+      | A spaced link                | Opis            | Više slika: mace-zg . com              | Poveznice se ovdje ne mogu objaviti.                                 |
+      | A name on a chat app         | Opis            | Telegram: nasaomacu                    | Korisnička imena poput @ime ovdje se ne mogu objaviti. Ukloni ime    |
+      | An old account number        | Opis            | žiro račun 2360000-1101234565          | Brojevi bankovnih računa ovdje se ne mogu objaviti.                  |
+      | A number with stars          | Kvart ili ulica | Trešnjevka. Zovi 091*555*0101          | Brojevi telefona ovdje se ne mogu objaviti.                          |
+
+  Scenario: A date with a time is not mistaken for a phone number
+    Given Ana has filled in a complete lost report
+    When she fills in "Opis" with "Nestala 05.12.2026 18:30 kod Konzuma. Ima bijelu točku na nosu."
+    And she publishes the report
+    Then the report page shows "Nestala 05.12.2026 18:30 kod Konzuma. Ima bijelu točku na nosu."
 
   Scenario: Ages, weights, house numbers and dates are not mistaken for phone numbers
     Given Ana has filled in a complete lost report

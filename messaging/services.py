@@ -34,13 +34,14 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.utils import timezone
 
-from adapters.storage import delete_quietly, save_bytes
+from adapters.storage import delete_private_quietly, save_private_bytes
 from contacts.models import PosterContact
 from core import ratelimit
 from jobs import grouped
 from jobs.queue import enqueue
 from reports.images import ProcessedPhoto
 from reports.models import Report, Status
+from reports.retention import ended_before
 
 from . import risk, safety
 from .models import (
@@ -129,7 +130,9 @@ def add_message(
         raise RateLimited
     categories = safety.risk_categories(body)
     photo_name = (
-        save_bytes(message_photo_path(conversation.public_id), photo.image_bytes) if photo else ""
+        save_private_bytes(message_photo_path(conversation.public_id), photo.image_bytes)
+        if photo
+        else ""
     )
     try:
         message = Message.objects.create(
@@ -144,7 +147,7 @@ def add_message(
             photo_height=photo.height if photo else None,
         )
     except Exception:
-        delete_quietly(photo_name)  # no row will ever point at the file
+        delete_private_quietly(photo_name)  # no row will ever point at the file
         raise
     ratelimit.record(scope, ident, settings.MESSAGE_RATE_WINDOW)
     conversation.last_message_at = message.created_at
@@ -455,15 +458,16 @@ def owner_summaries(report: Report, other_label_default: str) -> list[Conversati
 
 
 def purge_old_conversations(now=None) -> int:
-    """Delete conversations (and their messages and participants) whose report
-    was resolved, expired or deleted more than MESSAGE_RETENTION_DAYS ago."""
+    """Delete conversations (and their messages, photos and participants)
+    MESSAGE_RETENTION_DAYS after their report ended (reports/retention.py:
+    resolved, past its date or taken off public pages, whatever its status)
+    or was deleted."""
     now = now or timezone.now()
     cutoff = now - timedelta(days=settings.MESSAGE_RETENTION_DAYS)
     finished = (
         Q(report__isnull=True, report_gone_at__lte=cutoff)
         | Q(report__isnull=True, report_gone_at__isnull=True, created_at__lte=cutoff)
-        | Q(report__status=Status.RESOLVED, report__resolved_at__lte=cutoff)
-        | Q(report__status__in=[Status.ACTIVE, Status.EXPIRED], report__expires_at__lte=cutoff)
+        | ended_before(cutoff, field_prefix="report__")
     )
     _total, per_model = Conversation.objects.filter(finished).delete()
     return per_model.get("messaging.Conversation", 0)

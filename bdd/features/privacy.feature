@@ -91,6 +91,32 @@ Feature: Privacy on public pages
     And no email carries an attachment or a link to a message's photo
     And the public pages of the report show no photo from a conversation
 
+  Scenario: A photo sent with a message is not under the public media addresses
+    # Message photos used to sit under the media folder, behind a guard on
+    # the address that double slashes and encoded dots got round. They are
+    # now kept apart, so no media address reaches them however it is written.
+    Given Ana has confirmed her email address
+    When Marko writes "Je li ovo tvoja mačka?" to the poster with the photo "ginger-nadjena.jpg"
+    Then the stored file of that photo cannot be fetched under any media address
+
+  Scenario: The privacy page admits what is kept about visitors who post nothing
+    # Failed sign-ins to the administration and the counters behind the
+    # limits are stored too; the page says what they hold and for how long.
+    When a visitor opens the privacy page
+    Then the privacy page says "Prijave i ograničenja"
+    And the privacy page says "Uspješne prijave se ne bilježe."
+    And the privacy page says "brišu se najkasnije nakon jednog dana"
+    And the privacy page says "kad je skinut s javnih stranica"
+
+  Scenario: The privacy page names the cookies and what moderators see
+    When a visitor opens the privacy page
+    Then the privacy page says "„owned_reports” pamti oglase objavljene iz ovog preglednika"
+    And the privacy page says "„started_conversations”"
+    And the privacy page says "„csrftoken”"
+    And the privacy page says "Moderatori stranice vide sve to: tvoju e-mail adresu, broj telefona, točno mjesto"
+    And the privacy page says "Adresa koja nije potvrđena ne dobiva obavijesti o novim porukama"
+    And the privacy page says "Samo otvaranje poveznice drugdje ništa ne potvrđuje."
+
   Scenario: The share image carries no hidden data
     # The share image is a picture, so the text checks above cannot read what
     # is drawn on it: this checks only that the file has no metadata. What is
