@@ -1,9 +1,11 @@
 from django import forms
 from django.contrib import admin, messages
 from django.contrib.gis.db import models as gis_models
+from django.db.models.functions import Lower
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
+from contacts.models import PosterContact
 from flags import services as flag_services
 from flags.admin import ReportFlagInline, hide_after_confirming
 from messaging.services import close_for_hidden_reports
@@ -80,6 +82,19 @@ class ReportAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related("photos")
+
+    def get_search_results(self, request, queryset, search_term):
+        # The poster's address is kept in contacts, apart from the report:
+        # a whole address finds its reports, case ignored, through the
+        # lower(email) index. The list never shows the address.
+        if "@" not in search_term:
+            return super().get_search_results(request, queryset, search_term)
+        posted = (
+            PosterContact.objects.alias(address=Lower("email"))
+            .filter(address=search_term.strip().lower())
+            .values("report_id")
+        )
+        return queryset.filter(pk__in=posted), False
 
     def save_model(self, request, obj, form, change):
         previous = form.initial.get("status")

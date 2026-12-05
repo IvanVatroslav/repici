@@ -26,6 +26,13 @@ Feature: Moderation
     When he answers "Ne, vrati me natrag"
     Then a visitor sees the report is still active
 
+  Scenario: A moderator finds the reports of one poster by their email address
+    Given Ana has posted a lost cat report named "Crnka"
+    And Marko has posted a found cat report named "Tigar"
+    When the moderator signs in to the administration
+    And he searches the reports for Ana's email address written in capitals
+    Then he sees the reports "Mrkva" and "Crnka" in the list, and no email address
+
   Scenario: A moderator sees a reported conversation
     Given Marko has written "Vidio sam mačku." to the poster and reported the conversation because "Traži novac unaprijed."
     And Ivo has written "Ja sam je isto vidio." to the poster

@@ -822,6 +822,9 @@ default): when off, `/hitno/`, `/veterinari/` and
   is the restore action (`ReportAdmin.save_model` calls `keep_reports`).
   Its flags are dismissed and it is never hidden by flags again. A report
   its owner marked resolved becomes resolved, with a note saying so.
+  The list of reports finds every report of a poster when the search is a
+  whole email address (case ignored, through `PosterContact`'s
+  `lower(email)` index); no list column shows the address.
   Moderators learn of flags from this list only; no email is sent. The
   admin's front page counts the reports with open flags and the reported
   conversations, each a link to its list

@@ -28,6 +28,26 @@ def step_follow_front_page(context, who, text):
     ui.click_and_wait(p, p.locator("#waiting-decisions a").filter(has_text=text))
 
 
+@when("{who:Person} searches the reports for {owner:Person}'s email address written in capitals")
+def step_search_by_email(context, who, owner):
+    # The owner is looked up without making her the "she" of later steps.
+    address = context.cast.get(owner).email.upper()
+    p = page(context, who)
+    p.goto(context.base_url + "/admin/reports/report/")
+    p.locator("#searchbar").fill(address)
+    ui.click_and_wait(p, p.locator('#changelist-search input[type="submit"]'))
+
+
+@then('{who:Person} sees the reports "{first:Q}" and "{second:Q}" in the list, and no email address')
+def step_sees_two_reports(context, who, first, second):
+    p = page(context, who)
+    rows = p.locator("#result_list tbody tr")
+    expect(rows).to_have_count(2)
+    for label in (first, second):
+        expect(rows.filter(has_text=report(context, label).public_id)).to_have_count(1)
+    assert "@" not in p.locator("#result_list").inner_text(), "The list shows an email address"
+
+
 @when('{who:Person} hides the report "{label:Q}"')
 def step_hide(context, who, label):
     admin.hide_report(page(context, who), context.base_url, report(context, label).public_id)
