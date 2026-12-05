@@ -5241,3 +5241,11 @@ msgstr "Ponovno aktiviraj oglas"
 #: sharing
 msgid "Have you seen this animal? Post a sighting."
 msgstr "Vidio/la si ovu životinju? Objavi viđenje."
+
+#: sharing
+msgid "This page is open inside an app (Instagram, Facebook, Viber…). If choosing a photo does not work, open the link from the e-mail about your report in your browser: only that link opens this page there."
+msgstr "Stranica ti je otvorena unutar aplikacije (Instagram, Facebook, Viber…). Ako odabir fotografije ne radi, otvori poveznicu iz e-maila o svom oglasu u pregledniku: samo ta poveznica tamo otvara ovu stranicu."
+
+#: sharing
+msgid "Can't find the e-mail?"
+msgstr "Ne možeš naći e-mail?"

@@ -2,8 +2,9 @@
 The app is stood for by its User-Agent, the only thing the site reads."""
 
 from behave import given, then
+from playwright.sync_api import expect
 from support import web
-from support.scenario import person
+from support.scenario import page, person
 
 # As the apps send them (core/in_app.py names the tokens).
 APP_USER_AGENTS = {
@@ -31,3 +32,16 @@ def step_varies(context, address):
     assert response.status == 200, response.status
     vary = response.headers.get("vary", "")
     assert "user-agent" in vary.lower(), f"Vary: {vary!r}"
+
+
+@then("the app line on {who:Person}'s page offers no address to copy")
+def step_no_copy(context, who):
+    line = page(context, who).locator(".in-app-line")
+    expect(line).to_be_visible()
+    expect(line.locator("[data-copy]")).to_have_count(0)
+
+
+@then('the app line on {who:Person}\'s page links to "{text:Q}"')
+def step_line_links(context, who, text):
+    line = page(context, who).locator(".in-app-line")
+    expect(line.get_by_role("link", name=text, exact=True)).to_be_visible()
