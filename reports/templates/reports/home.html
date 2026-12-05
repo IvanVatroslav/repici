@@ -10,7 +10,7 @@
       <li><a class="button button-secondary" href="{% url 'reports:create' 'pronaden' %}">{% translate "I found an animal" %}</a></li>
       <li><a class="button button-secondary" href="{% url 'reports:create' 'viden' %}">{% translate "I saw an animal" %}</a></li>
     </ul>
-    {% if PLACES_VISIBLE %}<p class="hero-urgent">{% translate "Injured animal?" %} <a href="{% url 'places:emergency' %}">{% translate "Vets on duty" %}</a></p>{% endif %}
+    {% if PLACES_VISIBLE or FIRST_AID_VISIBLE %}<p class="hero-urgent">{% translate "Injured animal?" %}{% if PLACES_VISIBLE %} <a href="{% url 'places:emergency' %}">{% translate "Vets on duty" %}</a>{% endif %}{% if PLACES_VISIBLE and FIRST_AID_VISIBLE %} · {% endif %}{% if FIRST_AID_VISIBLE %} <a href="{% url 'firstaid:list' %}">{% translate "First aid" %}</a>{% endif %}</p>{% endif %}
     <p class="hero-note">{% translate "Free and without an account. Your email and the exact place are never shown publicly." %}</p>
   </div>
 </section>

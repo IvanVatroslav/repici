@@ -68,6 +68,7 @@
       </div>
       <ul class="footer-links">
         {% if PLACES_VISIBLE %}<li><a href="{% url 'places:emergency' %}">{% translate "Emergency: vets and shelters" %}</a></li>{% endif %}
+        {% if FIRST_AID_VISIBLE %}<li><a href="{% url 'firstaid:list' %}">{% translate "First aid and poisons" %}</a></li>{% endif %}
         <li><a href="{% url 'alerts:signup' %}">{% translate "Email alerts" %}</a></li>
         <li><a href="{% url 'reports:link_request' %}">{% translate "Send me my links" %}</a></li>
         <li><a href="{% url 'reports:about' %}">{% translate "About" %}</a></li>

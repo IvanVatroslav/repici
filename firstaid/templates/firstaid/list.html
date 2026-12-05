@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% load i18n static %}
+{% block title %}{% translate "First aid and poisons" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1>{% translate "First aid and poisons" %}</h1>
+{% include "firstaid/_vet_first.html" with rules=True %}
+{# A plain GET: every search has its own address and works without JavaScript. js/first-aid-search.js refreshes #aid-results as you type, at the same address. #}
+<form method="get" action="{% url 'firstaid:list' %}" class="aid-search" role="search" id="aid-search">
+  <label class="aid-search-label" for="aid-q">{% translate "What happened? For example: dog ate chocolate" %}</label>
+  <div class="aid-search-row">
+    <input type="search" id="aid-q" name="q" value="{{ query }}" maxlength="200" autocomplete="off" spellcheck="false">
+    <button type="submit" class="button">{% translate "Search" %}</button>
+  </div>
+</form>
+<p class="visually-hidden" id="aid-status" role="status"></p>
+<div id="aid-results">
+{% if query %}
+  <section class="aid-found" aria-labelledby="aid-found-title" data-status="{% blocktranslate count counter=found|length %}{{ counter }} entry found{% plural %}{{ counter }} entries found{% endblocktranslate %}">
+  {% if found %}
+    <h2 id="aid-found-title">{% blocktranslate count counter=found|length %}{{ counter }} entry for “{{ query }}”{% plural %}{{ counter }} entries for “{{ query }}”{% endblocktranslate %}</h2>
+    <ul class="aid-rows">{% for entry in found %}{% include "firstaid/_row.html" %}{% endfor %}</ul>
+  {% else %}
+    <h2 id="aid-found-title">{% blocktranslate %}Nothing found for “{{ query }}”{% endblocktranslate %}</h2>
+    <p>{% translate "Do not wait: call a vet and say what happened. Everything we have is listed below." %}</p>
+  {% endif %}
+  </section>
+{% endif %}
+{% if not found %}
+  {% if has_entries %}
+  <nav class="aid-kinds" aria-label="{% translate 'Kinds' %}">
+    {% for group in groups %}<a class="aid-kind" href="#{{ group.kind }}">{{ group.label }}</a>{% endfor %}
+  </nav>
+  {% for group in groups %}
+  <section class="aid-group" id="{{ group.kind }}" aria-labelledby="{{ group.kind }}-title">
+    <h2 id="{{ group.kind }}-title">{{ group.label }}</h2>
+    <ul class="aid-rows">{% for entry in group.entries %}{% include "firstaid/_row.html" %}{% endfor %}</ul>
+  </section>
+  {% endfor %}
+  {% else %}
+  <p class="empty">{% translate "No entry has been read by a vet yet." %}</p>
+  {% endif %}
+{% endif %}
+</div>
+{% include "firstaid/_not_treatment.html" %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/first-aid-search.js' %}"></script>{% endblock %}
