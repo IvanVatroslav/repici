@@ -247,8 +247,14 @@ data the privacy page did not admit. The owner's decisions:
   and with dates (with or without a time) blanked out, so "Nestao
   05.12.2026 18:30" passes. Links are looked for after reading "(.)",
   "[.]" and "{.}" as a dot, and "name dot com" counts only before com, hr,
-  net, org, ly or me, so "bijela točka na nosu" passes. Messages between
-  two people keep their own rules: they may carry an address or a number.
+  net, org, ly or me, so "bijela točka na nosu" passes. After a reviewer
+  played a scammer, they also refuse a spaced dot or a comma for the dot
+  before a few endings that are no Croatian word, more endings, loosely
+  grouped and old-form account numbers, and "app: name". Where a rule
+  could refuse an honest sentence it is narrowed, because an honest report
+  refused is worse than a miss and the flag link is the backstop. Messages
+  between two people keep their own rules: they may carry an address or a
+  number.
 - **Private message photos live outside `MEDIA_ROOT`.** A second storage,
   `STORAGES["private"]` from `adapters/storage.py`: a folder of its own on
   the filesystem (`PRIVATE_MEDIA_ROOT`), a separate private bucket on S3
@@ -264,7 +270,9 @@ data the privacy page did not admit. The owner's decisions:
   delete of `AccessAttempt` by age (axes has no command for that). Before,
   the rows (raw address, browser, user name) were never deleted, and
   strangers could add rows by trying new user names. The privacy page now
-  says so, and also mentions the short-lived counters of the rate limiter.
+  says so, and also mentions the short-lived counters of the rate limiter,
+  the four cookies, what moderators can see, which emails an unconfirmed
+  address gets and that a disguised link can still pass in a message.
 - **The phone after confirmation proves a mailbox, not the number.** The
   claim that confirmation stops a stranger's number being published was
   wrong and is corrected; the real options are in `docs/NEEDS_OWNER.md`.

@@ -634,7 +634,15 @@ default): when off, `/hitno/`, `/veterinari/` and
   messages (links, IBAN-like strings), "name dot com" before com, hr, net,
   org, ly or me (not the words "dot" or "točka" elsewhere: "bijela točka
   na nosu" passes), email addresses, "@name" user names, and phone
-  numbers. Phones are found by `contacts.phones.text_contains_number`
+  numbers. Stricter than messages, for the report only: a dot spaced on
+  both sides or a comma for the dot before com, net, org, hr, eu, info,
+  io, ly or cloud ("mace-zg . com", "mace-zg,com"; not after a sentence's
+  full stop, so "Dubravi. Info na stranici" passes), endings the message
+  list lacks (cloud, pet, blog, gov, punycode and a few more), an IBAN
+  with a space after its letters or commas between its groups, the old
+  account form "2360000-1101234565", and a chat app's name followed by a
+  colon and one user name ("Telegram: nasaomacu"; "Facebook: objavljeno u
+  grupi" passes). Phones are found by `contacts.phones.text_contains_number`
   (libphonenumber's `PhoneNumberMatcher`, Croatia, VALID leniency, so ages,
   weights, house numbers, postcodes and chip numbers pass, the same finder
   `messaging/risk.py` uses) after dates with or without a time are blanked

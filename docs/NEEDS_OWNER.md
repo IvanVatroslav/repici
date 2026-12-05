@@ -11,6 +11,14 @@ the BDD suite on the Windows laptop: never with S3, never on a server.
 
 ### Only you can settle
 
+- **A contact address on the privacy page.** Another builder is bringing
+  it; the page has a marked place for it (a template comment at the end of
+  `reports/templates/reports/privacy.html`). Nothing invented meanwhile.
+- **The new report-text rules guess at honest sentences.** Each new rule
+  was checked against the honest sentences in
+  `reports/tests/test_public_text.py` only. Still not caught: words for
+  digits, a letter for a digit, a Cyrillic look-alike letter, "at" for
+  "@", an app name without a colon. The flag link is the backstop.
 - **A shown phone number is not checked.** Opening the emailed link proves
   that the poster reads that mailbox, not that the number is theirs: a
   throwaway address has a working mailbox, and the number can be changed
