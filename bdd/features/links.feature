@@ -244,3 +244,11 @@ Feature: Video links, fundraiser links and donation IBANs on a report
     When Ana saves her report on the edit page where fundraising is switched off
     Then the report page shows "Otvori prikupljanje novca na 4fund.com"
     And the report page shows "HR12 1001 0051 8630 0016 0"
+
+  Scenario: The video and the fundraiser are set apart alike, and the video's button is as wide as "Podijeli"
+    Given Ana has posted a lost cat report named "Mrkva" with:
+      | detail          | value                                     |
+      | video link      | https://www.youtube.com/shorts/dQw4w9WgXcQ |
+      | fundraiser link | https://www.gofundme.com/f/pomozimo-mrkvi |
+    When Marko checks that "the video and the fundraiser are set apart alike" on the report page at 320, 375 and 1280 px, in Croatian and in English
+    Then nothing breaks it

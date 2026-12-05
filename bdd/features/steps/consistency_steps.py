@@ -3,6 +3,8 @@ places.feature that measure whether the same kind of thing looks and stands
 the same everywhere: in both languages, chosen or not, on every page
 (bdd/support/layout.py)."""
 
+import re
+
 from behave import given, then, when
 from support import layout
 from support.scenario import page, person, post_as
@@ -519,3 +521,62 @@ def step_switch_leads_to(context, path):
     switch = page(context, "he").locator("header .language-switch")
     href = switch.get_attribute("href")
     assert href == path, f"The switch leads to {href}, not {path}"
+
+
+# Named checks over several pages ----------------------------------------------------------
+
+# Pages the checks reach that are not in layout.PAGES.
+CHECK_PAGES = {
+    "a page that does not exist": "/nema-ovakve-stranice/",
+    "the first-aid page": "/prva-pomoc/",
+}
+
+
+def _names(text: str) -> list[str]:
+    """ "the report page, the manage page and the conversation" as three names."""
+    return [name.strip() for name in re.split(r",| and (?=the |a )", text) if name.strip()]
+
+
+def _check_paths(context, who, names: list[str]) -> dict[str, str]:
+    paths = {}
+    for name in names:
+        if name == "the conversation":
+            # The conversation the person has open, as the step before left it.
+            paths[name] = page(context, who).url.removeprefix(context.base_url).split("#")[0]
+        elif name in CHECK_PAGES:
+            paths[name] = CHECK_PAGES[name]
+        else:
+            # Only the pages of one report need a report.
+            needs_report = "{" in layout.PAGES[name]
+            path = layout.report_path(context) if needs_report else ""
+            paths[name] = layout.address("", name, "Croatian", path)
+    return paths
+
+
+@when('{who:Person} checks that "{check:Q}" on {pages} at {widths} px, in Croatian and in English')
+def step_check_pages(context, who, check, pages, widths):
+    script, argument = layout.CHECKS[check]
+    owner = None if who in ("Marko", "a visitor") else who
+    state = person(context, owner).browser_context.storage_state() if owner else None
+    paths = _check_paths(context, who, _names(pages))
+    context.check_failures = []
+    for language, (prefix, _locale) in layout.LANGUAGES.items():
+        for width in (int(w) for w in re.findall(r"\d+", widths)):
+            small = layout.phone(width)
+            with layout.screen(
+                context.browser, width, HEIGHT[small], language, state, layout.SHARE_SHEET
+            ) as p:
+                for name, path in paths.items():
+                    layout.open_any(p, context.base_url + prefix + path)
+                    p.wait_for_load_state("networkidle")
+                    p.evaluate(layout.OPEN_FOLDS)
+                    context.check_failures += [
+                        f"{name}, {language}, {width} px: {item}"
+                        for item in p.evaluate(script, argument)
+                    ]
+
+
+@then("nothing breaks it")
+def step_nothing_breaks(context):
+    found = context.check_failures
+    assert not found, f"{len(found)} problems: " + "; ".join(found[:12])

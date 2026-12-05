@@ -277,6 +277,8 @@ Feature: Vets and shelters for emergencies
     Then each control has the same row, column and size in both languages
     When Marko measures the controls of the emergency page at phone and desk widths, in Croatian and in English
     Then each control has the same row, column and size in both languages
+    When Marko checks that "the filters and the buttons end at one edge" on the vets page at 768 and 1280 px, in Croatian and in English
+    Then nothing breaks it
     When Marko measures the kind chips of the vets page at phone and desk widths, in Croatian and in English
     Then they are three of one width on one row
     When Marko chooses each chip of the vets page in turn at 375 and 1280 px, in Croatian and in English

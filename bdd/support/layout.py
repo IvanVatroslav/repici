@@ -208,9 +208,10 @@ def screen(browser, width: int, height: int, language: str, storage_state=None, 
         context.close()
 
 
-def report_path(context) -> str:
-    """The path of the scenario's report, without the site's address."""
-    return report(context).url.removeprefix(context.base_url)
+def report_path(context, label: str | None = None) -> str:
+    """The path of the scenario's report (or the one called ``label``), without the site's
+    address."""
+    return report(context, label).url.removeprefix(context.base_url)
 
 
 def address(base_url: str, page_name: str, language: str, report_path: str = "") -> str:
@@ -504,3 +505,254 @@ UNDER_MAP = """async () => {
   const line = document.querySelector('main #detail-map + p').getBoundingClientRect();
   return line.top - map.bottom;
 }"""
+
+
+# Checks the scenarios name ("Marko checks that ... on ..."): each a script
+# that returns what breaks the rule on the page, and the argument it takes.
+
+# The first link after the h1 ("Pogledaj oglas" in a conversation): an
+# action on its own line, 48px tall, like the manage page's link.
+LINK_UNDER_TITLE = """async () => {
+  await document.fonts.ready;
+  const h1 = document.querySelector('main h1');
+  const link = [...document.querySelectorAll('main a')].find(
+    a => h1.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING
+  );
+  if (!link) return ['no link after the title'];
+  const name = link.innerText.trim(), height = link.getBoundingClientRect().height;
+  const wrong = [];
+  if (!link.classList.contains('link-action')) wrong.push(`"${name}" is a link in a sentence`);
+  if (height < 47.5) wrong.push(`"${name}" is ${height.toFixed(0)} px tall`);
+  return wrong;
+}"""
+
+# Every <summary> in main is 16px, and nothing inside it is larger.
+SUMMARIES = """async () => {
+  await document.fonts.ready;
+  const wrong = [];
+  for (const s of document.querySelectorAll('main summary')) {
+    if (!s.checkVisibility()) continue;
+    const sizes = [s, ...s.querySelectorAll('*')]
+      .map(el => parseFloat(getComputedStyle(el).fontSize));
+    const own = parseFloat(getComputedStyle(s).fontSize);
+    if (own !== 16 || Math.max(...sizes) > 16) {
+      wrong.push(`"${s.innerText.trim().slice(0, 40)}" is ${Math.max(...sizes)} px`);
+    }
+  }
+  return wrong;
+}"""
+
+# The share block's WhatsApp, Viber and Facebook: 16px like every other
+# button, at least 12px between the label (with its mark) and each side.
+APP_PILL_TYPE = """async () => {
+  await document.fonts.ready;
+  const wrong = [];
+  let seen = 0;
+  for (const b of document.querySelectorAll('main .spread-main .button')) {
+    if (!b.checkVisibility()) continue;
+    seen++;
+    const s = getComputedStyle(b), name = b.innerText.trim();
+    if (s.fontSize !== '16px') wrong.push(`"${name}" is ${s.fontSize}`);
+    const range = document.createRange();
+    range.selectNodeContents(b);
+    const words = range.getBoundingClientRect(), box = b.getBoundingClientRect();
+    const border = parseFloat(s.borderLeftWidth);
+    const left = words.left - box.left - border, right = box.right - border - words.right;
+    if (Math.min(left, right) < 11.5) {
+      wrong.push(`"${name}" has ${left.toFixed(1)} and ${right.toFixed(1)} px beside its label`);
+    }
+  }
+  if (!seen) wrong.push('no app pills');
+  return wrong;
+}"""
+
+# The image page's formats are a choice: the choice chips' 14px semibold, a
+# thin grey line; the chosen one tinted with the 2px violet border.
+FORMAT_CHIPS = """async () => {
+  await document.fonts.ready;
+  const wrong = [];
+  const pills = [...document.querySelectorAll('main .image-kinds a')];
+  if (!pills.length) return ['no format pills'];
+  for (const a of pills) {
+    const s = getComputedStyle(a), name = a.innerText.trim();
+    if (s.fontSize !== '14px' || s.fontWeight !== '600') {
+      wrong.push(`"${name}" is ${s.fontSize}/${s.fontWeight}`);
+    }
+    const border = `${s.borderTopWidth} ${s.borderTopColor}`;
+    if (a.hasAttribute('aria-current')) {
+      if (border !== '2px rgb(91, 42, 165)' || s.backgroundColor !== 'rgb(243, 238, 251)') {
+        wrong.push(`the chosen "${name}" has a ${border} border on ${s.backgroundColor}`);
+      }
+    } else if (border !== '1px rgb(123, 120, 134)') {
+      wrong.push(`"${name}" has a ${border} border`);
+    }
+  }
+  return wrong;
+}"""
+
+# Every copy row of a share block carries the copy icon.
+COPY_ICONS = """async () => {
+  await document.fonts.ready;
+  const rows = [...document.querySelectorAll('main .spread-actions [data-share-copy].link-action')]
+    .filter(b => b.checkVisibility());
+  if (!rows.length) return ['no copy rows shown'];
+  return rows.filter(b => !b.querySelector('svg')).map(b => `"${b.innerText.trim()}" has no icon`);
+}"""
+
+# The groups of the argument end at one right edge (each group's rightmost box).
+RIGHT_EDGES = """async (groups) => {
+  await document.fonts.ready;
+  const wrong = [], edges = [];
+  for (const [name, selector] of Object.entries(groups)) {
+    const boxes = [...document.querySelectorAll(selector)].filter(el => el.checkVisibility());
+    if (!boxes.length) { wrong.push(`${name} is not shown`); continue; }
+    edges.push([name, Math.max(...boxes.map(el => el.getBoundingClientRect().right))]);
+  }
+  const rights = edges.map(([, right]) => right);
+  if (Math.max(...rights) - Math.min(...rights) > 1) {
+    wrong.push(edges.map(([name, right]) => `${name} ends at ${right.toFixed(1)}`).join(', '));
+  }
+  return wrong;
+}"""
+
+# A form's labels are 500, as on the posting form; chips, tick boxes and the
+# photo area have their own.
+FORM_LABELS = """async () => {
+  await document.fonts.ready;
+  return [...document.querySelectorAll('main label')]
+    .filter(l => l.checkVisibility())
+    .filter(l => !l.closest('.choices, .checkbox-field, .photo-drop, .hp-field'))
+    .filter(l => getComputedStyle(l).fontWeight !== '500')
+    .map(l => `"${l.innerText.trim().slice(0, 40)}" is ${getComputedStyle(l).fontWeight}`);
+}"""
+
+# "Ili objavi oglas:" on the not-found page: 24px above it, 8px under it.
+NOT_FOUND_GAPS = """async () => {
+  await document.fonts.ready;
+  const line = document.querySelector('main .not-found-more');
+  if (!line) return ['no "Or post a report"'];
+  const box = line.getBoundingClientRect();
+  const above = box.top - line.previousElementSibling.getBoundingClientRect().bottom;
+  const below = line.nextElementSibling.getBoundingClientRect().top - box.bottom;
+  return Math.abs(above - 24) > .5 || Math.abs(below - 8) > .5
+    ? [`${above.toFixed(1)} px above and ${below.toFixed(1)} px below`] : [];
+}"""
+
+# The report page's video and fundraiser sections: the same rule and space
+# above them; the video's button as wide as "Podijeli" in the share block.
+VIDEO_AND_FUNDRAISER = """async () => {
+  await document.fonts.ready;
+  const video = document.querySelector('main section.video');
+  const fundraiser = document.querySelector('main section.fundraiser');
+  if (!video || !fundraiser) return ['no video or no fundraiser'];
+  const v = getComputedStyle(video), f = getComputedStyle(fundraiser);
+  const wrong = [];
+  for (const p of ['borderTopWidth', 'borderTopStyle', 'marginTop', 'paddingTop']) {
+    if (v[p] !== f[p]) wrong.push(`${p}: the video ${v[p]}, the fundraiser ${f[p]}`);
+  }
+  const button = video.querySelector('.button').getBoundingClientRect().width;
+  const sheet = document.querySelector('main .spread-sheet .button');
+  if (!sheet || !sheet.checkVisibility()) wrong.push('no "Podijeli"');
+  else if (Math.abs(button - sheet.getBoundingClientRect().width) > 1) {
+    const share = sheet.getBoundingClientRect().width.toFixed(0);
+    wrong.push(`the video's button is ${button.toFixed(0)} px, "Podijeli" ${share} px`);
+  }
+  return wrong;
+}"""
+
+# The group text's steps: a lead line and a numbered list of at least two
+# steps, in help text.
+GROUP_STEPS = """async () => {
+  await document.fonts.ready;
+  const wrong = [];
+  let seen = 0;
+  for (const group of document.querySelectorAll('main .spread-group')) {
+    if (!group.checkVisibility()) continue;
+    seen++;
+    const list = group.querySelector('ol');
+    const lead = (group.querySelector('.spread-steps') || group).innerText.trim().slice(0, 30);
+    if (!list || list.querySelectorAll('li').length < 2) wrong.push(`"${lead}" is one paragraph`);
+    else if (getComputedStyle(list).fontSize !== '14px') {
+      wrong.push(`the steps are ${getComputedStyle(list).fontSize}`);
+    }
+  }
+  if (!seen) wrong.push('no group steps');
+  return wrong;
+}"""
+
+# The vertical gap between each two parts of main that stand one under the
+# other, at every depth: one of 0, 8, 16, 24, 32 and 48px. Left out: the
+# inside of small components (a card, a button, a chip, a message, a form
+# field, the map, a fact's row) and a block of words (its own text or inline
+# words beside its blocks).
+SPACING = """async () => {
+  await document.fonts.ready;
+  const SCALE = [0, 8, 16, 24, 32, 48];
+  const INSIDE = '.card, .button, .choices, .msg, .field, .checkbox-field, .map, '
+    + '.leaflet-container, '
+    + 'svg, label, summary, .gallery, .badges, .poster, .facts > div, .donation > div, select, '
+    + '.spread-copy, .card-meta';
+  const shown = el => el.checkVisibility() && el.getBoundingClientRect().height > 0;
+  const name = el => el.tagName.toLowerCase()
+    + (typeof el.className === 'string' && el.className.trim()
+      ? '.' + el.className.trim().split(/\\s+/).join('.') : '');
+  const wrong = [];
+  const walk = el => {
+    if (el.matches(INSIDE)) return;
+    // A block with words of its own, or inline words beside its blocks, is
+    // one block of text, not a stack of parts.
+    if ([...el.childNodes].some(n => (n.nodeType === 3 && n.textContent.trim())
+      || (n.nodeType === 1 && getComputedStyle(n).display.startsWith('inline')
+        && n.innerText.trim()))) return;
+    const parts = [...el.children].filter(k => {
+      if (!shown(k)) return false;
+      const s = getComputedStyle(k);
+      if (s.position === 'absolute' || s.position === 'fixed' || s.float !== 'none') return false;
+      return !s.display.startsWith('inline') && s.display !== 'contents';
+    });
+    for (let i = 1; i < parts.length; i++) {
+      const a = parts[i - 1].getBoundingClientRect(), b = parts[i].getBoundingClientRect();
+      if (b.top < a.bottom - .5) continue;
+      const gap = b.top - a.bottom;
+      if (!SCALE.some(v => Math.abs(gap - v) <= .5)) {
+        wrong.push(`${name(el)}: ${name(parts[i - 1])} to ${name(parts[i])} ${gap.toFixed(1)} px`);
+      }
+    }
+    parts.forEach(walk);
+  };
+  walk(document.querySelector('main'));
+  return wrong;
+}"""
+
+CHECKS = {
+    "the link under the title is an action on its own line": (LINK_UNDER_TITLE, None),
+    "the language switch is reached 21 px from its middle": (
+        TAP_TARGETS,
+        {"the language switch": "header .language-switch"},
+    ),
+    "every summary is 16 px": (SUMMARIES, None),
+    "the app pills are 16 px with 12 px beside each label": (APP_PILL_TYPE, None),
+    "the format pills are choice chips": (FORMAT_CHIPS, None),
+    "every copy row has its icon": (COPY_ICONS, None),
+    "the share buttons and the actions end at one edge": (
+        RIGHT_EDGES,
+        {
+            "Podijeli": "main .spread-sheet .button",
+            "the app pills": "main .spread-main",
+            "the actions": "main .actions .button",
+        },
+    ),
+    "the filters and the buttons end at one edge": (
+        RIGHT_EDGES,
+        {
+            "the kinds": "main .place-filters .choices-type label",
+            "the other filters": "main .place-filters .choices:not(.choices-type) label",
+            "the buttons": "main .place-actions .button",
+        },
+    ),
+    "every form label is 500": (FORM_LABELS, None),
+    "Ili objavi oglas has 24 px above it and 8 px below it": (NOT_FOUND_GAPS, None),
+    "the video and the fundraiser are set apart alike": (VIDEO_AND_FUNDRAISER, None),
+    "the group steps are a lead line and a list": (GROUP_STEPS, None),
+    "every gap between the parts of the page is on the spacing scale": (SPACING, None),
+}

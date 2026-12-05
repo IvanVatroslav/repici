@@ -3,7 +3,7 @@ in both languages (bdd/support/layout.py)."""
 
 from behave import then, when
 from support import layout
-from support.scenario import person, report
+from support.scenario import person
 
 # Measured at 900 px of height on a desk and 780 on a phone: tall enough for
 # the parts compared, which sit near the top.
@@ -89,7 +89,7 @@ def step_chips_one_row(context):
 )
 def step_open_on_phone(context, who, language, label, width, height):
     person(context, who)
-    path = report(context, label).url.removeprefix(context.base_url)
+    path = layout.report_path(context, label)
     context.phone_screen = layout.screen(context.browser, width, height, language)
     p = context.phone_screen.__enter__()
     context.add_cleanup(context.phone_screen.__exit__, None, None, None)
@@ -294,7 +294,7 @@ def step_app_pills(context):
 )
 def step_measure_action_row(context, who, label):
     person(context, who)
-    path = report(context, label).url.removeprefix(context.base_url)
+    path = layout.report_path(context, label)
     context.action_rows = {}
     for width in (375, 1280):
 

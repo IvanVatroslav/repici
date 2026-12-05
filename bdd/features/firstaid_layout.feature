@@ -40,3 +40,7 @@ Feature: The first-aid pages hold their shape on a phone and on a desk
     When a visitor opens the first-aid list in Croatian and in English on a phone 375 px wide and on a desk 1280 px wide
     Then the search field, the "Search" button and the vet tile's button have the same left edge in both languages
     And the search field has the same top in both languages
+
+  Scenario: The first-aid search label has the weight of every other form label
+    When Marko checks that "every form label is 500" on the first-aid page and the form for a lost pet at 375 and 1280 px, in Croatian and in English
+    Then nothing breaks it
