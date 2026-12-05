@@ -104,7 +104,7 @@ in the Django admin, expiry and data retention, the poster and share links,
 the search plan with reminder emails, and radius alerts (`alerts/`: email
 only, double opt-in, grouped, matched on the public point, one-click stop
 link). Alerts have only been seen in the BDD mail catcher. Also built (4
-December 2026) and hidden until `PLACES_VISIBLE=1`: the vets and shelters
+December 2026) and hidden until `PLACES_VISIBLE=1` and a place is published: the vets and shelters
 pages (`places/`, `/hitno/`, `/veterinari/`, `bdd/features/places.feature`);
 the list stays empty until the owner phones each place
 (`docs/NEEDS_OWNER.md`).
@@ -976,7 +976,7 @@ environment that made them.
   other language (the owner's decision of 5 December 2026, evening). The
   footer is a thin line, the mark, one sentence and a labelled `nav` of
   three groups, the basics first: "Oglasi" (Objavi oglas, Svi oglasi,
-  Karta), "Pomoć" (Hitno when `PLACES_VISIBLE`, Obavijesti e-mailom,
+  Karta), "Pomoć" (Hitno when the vets pages are shown, Obavijesti e-mailom,
   Pošalji mi moje poveznice) and "O stranici" (O nama, Podrži stranicu
   when set up, Privatnost, Piši nam); each list is named by its label, not
   a heading. Two columns on a phone (one at 320 px), one row on a desk.
@@ -1012,6 +1012,31 @@ environment that made them.
   On a phone a form's filled
   button runs the full width. On /hitno/ and /veterinari/ only the first
   place's "Nazovi" is filled.
+- The share block is short: the share sheet's button, the WhatsApp, Viber
+  and Facebook pills (side by side while each fits, whole pills wrapping
+  under each other when not) and "Kopiraj poveznicu"; on the poster's own
+  pages also "Kopiraj tekst za grupu" and the poster. Everything else is
+  under one fold, "Više načina dijeljenja", so every layer keeps a
+  next-best path. The report page asks "Je li ovo tvoja životinja?" once
+  (the tile), the contact section is headed "Napiši poruku", and the safety
+  advice stands once, at the form.
+- Links come in three styles and disclosures in one (`site.css`, after
+  `.help`): a link in a sentence (violet, underlined), `.link-action` for
+  an action on its own line (bold violet, 48px tall, "Kopiraj poveznicu",
+  "Natrag na oglase"), `.link-quiet` (grey, small: "Sumnjiv oglas? Javi
+  nam", "Što spremamo i koliko dugo"), and every `<summary>` bold violet
+  with a chevron that turns when open. Space between a page's parts uses
+  only 8, 16, 24, 32 and 48px (`--space-*`); a page ends 32px above the
+  footer.
+- No page is an empty shell: a page with nothing to show does not exist
+  and nothing links to it (`places.public.places_shown()`).
+- The home page's three choices stand one under the other at every width
+  (a pill never wraps); on a desk the words start at the top and the intro
+  keeps two lines, so the heading and buttons sit still between languages.
+- Forms: a tick box sits on the fields' left edge with its label, help and
+  links in one column beside it; the colour chips sit in equal tracks on a
+  phone (one column until two fit "Riđa / narančasta"); "Vrijeme" has
+  "Može i otprilike." under its field so it lines up with the date.
 - Round is for things you press: buttons and chips are pills, 48px tall,
   bold. Tiles, cards, photos and fields have an 8px corner.
 - Type is Figtree (SIL OFL, self-hosted in `static/fonts/`; the share image
@@ -1049,9 +1074,15 @@ environment that made them.
   controls are in Croatian (`static/js/map-base.js`); a popup opened with
   the keyboard takes the focus, Escape gives it back. The list and map
   switch sits right under the h1 on both pages. On a phone the map is 56%
-  of the screen, fitted to its places, and its filters fold under it; the
-  list's type chips fit one row and a tap shows the result; the other
-  filters and their outlined "Primijeni" fold under "Filtri" (open on a desk).
+  of the screen, fitted to its places. The list and the map share one
+  filter layout (`reports/_filters.html`): the four type chips in four
+  fixed tracks (one row at every width, the same place in both languages;
+  English says "All"), then the other filters and their outlined
+  "Primijeni" folded under "Filtri" on a phone and a column on a desk, "U
+  blizini mjesta" as one fieldset (the place, the distance, the button).
+  The count of results sits beside the list's switch; "Javi mi kad se
+  nešto pojavi u blizini" sits after the results. On a card the place is
+  one line with an ellipsis and the date never breaks inside a value.
 - Every form lists all its errors at the top as links to their fields
   (`reports/_error_summary.html`, focused after a failed send), and a sent
   form's button is disabled and says "Šaljem..." (`static/js/submit-once.js`).
