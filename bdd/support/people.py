@@ -20,7 +20,8 @@ CAST = {
     "Petra": {"email": "petra.setac@example.test", "first_name": "Petra"},
     "Luka": {"email": "luka.biciklist@example.test", "first_name": "Luka"},
     "a stranger": {"email": "", "first_name": ""},
-    "the moderator": {"email": "", "first_name": ""},
+    # The app's OPERATOR_EMAIL (bdd/run.py): the moderator runs the site too.
+    "the moderator": {"email": "operater@bdd.example.test", "first_name": ""},
 }
 PERSON_PATTERN = "|".join(re.escape(name) for name in CAST)
 
