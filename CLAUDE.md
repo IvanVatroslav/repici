@@ -618,6 +618,32 @@ flags, limits and contact (200 passed, 1 failed: `contact.feature:170`,
 the "Šaljem..." button, which then passed alone) and `make bdd-tour` (5).
 Every new scenario and unit test was seen failing against unfixed code.
 
+Fixed on 5 December 2026 after security review 5, addendum (S10, L7, L11,
+L12, L13; branch `worktree-agent-aea03f679a41f4f06`), not yet reviewed by
+the owner: every status change an owner, a visitor or a signed link causes
+goes through `reports.services.change_status` on the row read afresh and
+locked, and the moderator's hide, keep and `put_in_review` lock the same
+row; the edit form writes only its own columns. "Aktivan" saved on a
+resolved report goes through the one reactivation path (it clears
+`resolved_at`); the admin's "mark resolved" skips reports that are not
+public; a poster cannot reactivate a report moderation hid after they
+ended it (`Report.hidden_at`, `reports/0009`); a reactivated report that
+ever met a flag goes "Na provjeri" with the site's own flag "Ponovno
+aktiviran nakon provjere", outside the `FLAG_HOLDS_PER_HOUR` count;
+reminder links carry the report's `reminder_links_run` (`reports/0010`)
+and die on reactivation and on "Pošalji mi moje poveznice", with a 410
+page that points there. The reviewer's race script `g07`, extended to the
+edit form and the "still looking" link, ran under waitress before the fix
+(a hidden or checked report public again in 1 to 4 of 6 or 10 trials per
+case) and at `fb1ec78` after it (0 of 20 in each of 8 cases); no scenario
+covers the race. On native Windows at `a1cc718`: `make test` (408), `make
+lint`, `make check` and `make bdd` (539 passed, 5 skipped, four shards,
+680 s) passed; after merging `review-fixes` at `69514b1`: `make test`
+(419), `make lint`, `make check` ("No changes detected") and owning,
+search plan, moderation, flags, privacy, sharing and expiry (207 of 207)
+passed. `make bdd-tour` was not run. Every new scenario and unit test was
+seen failing against broken code. Owner items are in `docs/NEEDS_OWNER.md`.
+
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
 
