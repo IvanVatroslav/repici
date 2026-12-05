@@ -7,7 +7,7 @@ from behave import given, then, when
 from playwright.sync_api import expect
 from support import alerts, geo, manage, ui, web
 from support.places import PLACES
-from support.scenario import page, person, remember_report, report, split_list, visitor
+from support.scenario import page, person, post_as, report, split_list, visitor
 
 
 def alert_interval() -> int:
@@ -127,24 +127,9 @@ def step_cleanup_alerts(context, days):
 # --- Posting while people have alerts ---------------------------------------------
 
 
-def _post(context, who, kind, species, **fields):
-    someone = person(context, who)
-    fields.setdefault("email", someone.email)
-    posted = ui.post_report(
-        someone.page,
-        context.photo_dir,
-        context.base_url,
-        kind=kind,
-        species=species,
-        poster=someone.name,
-        **fields,
-    )
-    return remember_report(context, posted)
-
-
 @when('{who:Person} posts a {kind:Kind} {species:Species} report named "{name:Q}" in {place}')
 def step_posts_named(context, who, kind, species, name, place):
-    _post(context, who, kind, species, name=name, place=place)
+    post_as(context, who, kind, species, name=name, place=place)
 
 
 # --- Alert emails --------------------------------------------------------------------
@@ -245,7 +230,7 @@ def step_open_header_stop(context, who):
 
 @given('Ana has posted a lost cat report named "{name:Q}" to learn where its map square is')
 def step_learn_square(context, name):
-    posted = _post(context, "Ana", "lost", "cat", name=name, place="Trešnjevka")
+    posted = post_as(context, "Ana", "lost", "cat", name=name, place="Trešnjevka")
     public = geo.public_point(context.base_url, posted.public_id)
     # A pin about 92 m from the middle of the same ~150 m square: the public
     # place of a report there is the same middle point.
@@ -264,7 +249,7 @@ def step_learn_square(context, name):
 
 @when('Ana posts a lost cat report named "{name:Q}" at the exact pin')
 def step_post_at_pin(context, name):
-    _post(context, "Ana", "lost", "cat", name=name, exact=context.alert_points["the exact pin"])
+    post_as(context, "Ana", "lost", "cat", name=name, exact=context.alert_points["the exact pin"])
 
 
 @then("its public place is the middle of that square")

@@ -293,14 +293,23 @@ Two independent paths (`reports/ownership.py`, `reports/views_owner.py`):
 - **Signed cookie** `owned_reports` (HttpOnly, SameSite=Lax, 1 year) listing
   public ids created or opened in this browser.
 
-Either is enough for edit, resolve, extend and delete. A lost link and lost
+Either is enough for edit, resolve, extend and delete. Without either, the
+answer is the 403 "no access" page (`reports/templates/reports/no_access.html`, which offers
+the lost-link form) for every well-formed id, whether a report has it or
+not, so an outsider cannot tell a hidden report from a deleted one. A lost link and lost
 cookie are recovered at `/izgubljena-poveznica/`: enter the email and every
 report posted with it gets a fresh link (same response whether or not the
 address is known; rate limited per IP and per address). The form is called
 "Pošalji mi moje poveznice": the same email also carries a fresh link to
 every open conversation in which the address is a confirmed participant,
 on either side (`messaging.services.confirmed_open_conversations`), at most
-`LINKS_PER_EMAIL` (20) of each. Every link is a new token, so the links in
+`LINKS_PER_EMAIL` (20) of each. The database's case-insensitive match is
+only a first net: a row stays only when its stored address is the typed
+one under `messaging.models.normalise_email`, and each stored address gets
+its own email with only its own links (`contacts/recipients.py`; ASCII
+addresses that differ only in case count as one). An ICU database takes a
+dotless "ı" for an "i", so without this a look-alike address got another
+person's links. Every link is a new token, so the links in
 older emails stop working, and the email says so. The page a stale
 conversation link opens offers this form. It is also the "delete my data"
 path for posters; people who only wrote or flagged write to
@@ -566,13 +575,14 @@ are written on the site.
   built.
 - **Names** (`messaging/risk.py`, `poses_as_authority`, `mixes_alphabets`):
   the sender's first name is refused when a word in it starts with an
-  office's stem (`AUTHORITY_STEMS`: veterinar, "vet." with its dot,
-  ambulant, sklonište, azil, polic before a police ending, mup, redar,
+  office's stem (`AUTHORITY_STEMS`: veterin, and "vet", "dr" and "skl" as
+  whole words with or without a dot, ambulant, sklonište, azil, polic before a police ending, mup, redar,
   udruga, admin, moder, podršk, služb, dumovec and the site's name in any
   grammatical case; case, diacritics and Cyrillic or Greek look-alike
   letters ignored), or when it mixes Latin letters with another alphabet
-  ("Mаrko" with a Cyrillic "а"). Iveta, Svetlana, Veton, Admir, Polona,
-  Polić, Modrić, Redžep and Repić pass (unit tests). Known misses: an office
+  ("Mаrko" with a Cyrillic "а"). Iveta, Svetlana, Veton, Drago, Dragica,
+  Andrea, Admir, Polona, Polić, Modrić, Redžep and Repić pass (unit
+  tests); "Vet" or "Dr" alone is refused. Known misses: an office
   in words the list lacks ("Ured za životinje"), a name in another
   language.
 - **Photos**: one optional photo per message, on the contact form and in
@@ -980,8 +990,12 @@ or o, so no fixed page address can be read as a code
 (`reports/tests/test_codes.py` checks every route), and the route is the
 last of the site (`core/urls.py`). Lookup ignores case and takes 4 to 10
 characters: one public report whose id starts with them redirects to it,
-several are listed, none is the ordinary not-found page, the same for a
-hidden, checked, deleted or never-made report. Nothing is stored.
+several are listed. With no public match, the six characters as printed
+or the complete id (the QR code), in any case, answer the "being checked"
+page when their only match is a report being checked ("The page of a
+report being checked"); every other length, and every hidden, deleted or
+never-made report, gets the ordinary not-found page, so the id of a
+checked report cannot be walked letter by letter. Nothing is stored.
 
 **Images** (`reports/share_card.py`, Pillow, from a `PublicReport` only,
 each under 300 KB because WhatsApp drops larger preview images):
@@ -1072,7 +1086,10 @@ or in a real link preview.
   kasnije." (`reports/templates/reports/being_checked.html`, `noindex`), with nothing of the
   report, not even in the page's head: people who scan a poster must not
   conclude the animal is home. The short address `/<KOD>` does the same
-  when its only match among public and checked reports is checked. The
+  when its only match among public and checked reports is checked, but
+  only for the six printed characters or the complete id, in any case
+  (`reports.codes.may_say_being_checked`); other lengths get the general
+  not-found page. The
   poster and the share image stay a plain 404; hidden and deleted reports
   get the general not-found page.
 - **The owner is told by email** (`reports.services.tell_owner`, job
@@ -1091,7 +1108,7 @@ or in a real link preview.
   key, and sends the report to `review` at once, when a report gets a photo
   whose sha256 or perceptual hash (`Photo.phash`, a difference hash taken
   at posting; a uniform picture's hash does not count) is already on
-  another public report ("Ista fotografija kao u drugom oglasu", the note
+  another active report ("Ista fotografija kao u drugom oglasu", the note
   names that report for the moderator), or when a found or spotted report's
   name, description, area or account holder has the message rules' money,
   payment, gift card or code wording ("Tekst traži novac ili kod"; lost
@@ -1576,9 +1593,13 @@ photo processing (files and pixels), and the vision models.
 ## Request limits
 
 - `core.uploads.UploadRateLimitMiddleware` counts every POST that carries
-  files against `UPLOAD_POST_RATE_LIMIT` (60 an hour) per connection,
-  before any view decodes a photo and whether the form is then accepted or
-  not; over it, `templates/uploads_limited.html` with status 429.
+  files, passed the CSRF check and reached a view that takes files
+  (`FILE_VIEWS`: posting, editing, the contact form, a reply) against
+  `UPLOAD_POST_RATE_LIMIT` (60 an hour) per connection, in `process_view`
+  before the view decodes a photo, whether the form is then accepted or
+  not; over it, `templates/uploads_limited.html` with status 429. A post
+  without a token, to an address that does not exist or to a view without
+  files is not counted, so it cannot use up a connection's hour.
 - `core.uploads.PhotoSizeLimitHandler`, first in `FILE_UPLOAD_HANDLERS`,
   passes a file on to Django's memory and temporary-file handlers only up
   to `PHOTO_MAX_BYTES`; past that it drops the rest and gives the form an

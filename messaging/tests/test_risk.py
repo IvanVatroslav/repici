@@ -95,10 +95,13 @@ class AuthorityNameTests(SimpleTestCase):
             "Željka",
             "Brazilka",
             "Azra",
-            "Vet",
             "Iveta",
             "Svetlana",
             "Veton",
+            "Drago",
+            "Dragica",
+            "Andrea",
+            "Sklepić",
             "Admir",
             "Polona",
             "Ana Polić",
@@ -124,6 +127,18 @@ class AuthorityNameTests(SimpleTestCase):
             "Dumovec",
             "Služba za korisnike",
             "Komunalni redar",
+        ):
+            with self.subTest(name=name):
+                self.assertTrue(risk.poses_as_authority(name, "Repići"))
+
+    def test_the_office_names_a_second_review_got_through_are_refused(self):
+        """Names accepted after the first fix that still read as a vet, a doctor or a shelter."""
+        for name in (
+            "Veterina Zagreb",
+            "Vet Ana",
+            "Dr vet med Horvat",
+            "Dr. Horvat",
+            "Skl. za životinje",
         ):
             with self.subTest(name=name):
                 self.assertTrue(risk.poses_as_authority(name, "Repići"))

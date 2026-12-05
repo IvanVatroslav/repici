@@ -7,7 +7,7 @@ from playwright.sync_api import expect
 from support import alerts, ui, web
 from support.config import ARTIFACTS
 from support.places import PLACES
-from support.scenario import page, share_image_url, visitor
+from support.scenario import page, person, share_image_url, visitor
 
 TOUR = ARTIFACTS / "tour"
 
@@ -21,10 +21,10 @@ def _tour_dir():
     return TOUR
 
 
-def _save(p, name: str) -> None:
+def _save(someone, name: str) -> None:
     folder = _tour_dir()
-    p.wait_for_load_state("networkidle")
-    p.screenshot(path=str(folder / f"{name}.png"), full_page=True)
+    someone.wait_until_settled()
+    someone.page.screenshot(path=str(folder / f"{name}.png"), full_page=True)
 
 
 # The home, report, list, contact and privacy pages are opened with the
@@ -68,21 +68,22 @@ def step_save_share_image(context, label, name):
 
 @then('the tour saves "{name:Q}"')
 def step_save_visitor(context, name):
-    _save(visitor(context).page, name)
+    _save(visitor(context), name)
 
 
 @then('the tour saves {who:Person}\'s page as "{name:Q}"')
 def step_save_person(context, who, name):
-    _save(page(context, who), name)
+    _save(person(context, who), name)
 
 
 @then('the tour saves {who:Person}\'s page as "{name:Q}" at {width:N} px wide')
 def step_save_person_wide(context, who, name, width):
     """The same page at another width, for layouts that change with it."""
-    p = page(context, who)
+    someone = person(context, who)
+    p = someone.page
     usual = p.viewport_size
     p.set_viewport_size({"width": width, "height": 900})
     try:
-        _save(p, name)
+        _save(someone, name)
     finally:
         p.set_viewport_size(usual)

@@ -6,30 +6,30 @@ import re
 from behave import given, then, when
 from playwright.sync_api import expect
 from support import connections, marker, ui, web
-from support.scenario import page, person, remember_report, report, split_list, visitor
+from support.scenario import page, person, post_as, report, split_list, visitor
 
 # --- Starting points -------------------------------------------------------------
 
 
 @given("{who:Person} has posted a {kind:Kind} {species:Species} report")
 def step_posted(context, who, kind, species):
-    _post(context, who, kind, species)
+    post_as(context, who, kind, species)
 
 
 @given('{who:Person} has posted a {kind:Kind} {species:Species} report named "{name:Q}"')
 def step_posted_named(context, who, kind, species, name):
-    _post(context, who, kind, species, name=name)
+    post_as(context, who, kind, species, name=name)
 
 
 @given("{who:Person} has posted a {kind:Kind} {species:Species} report in {place}")
 @when("{who:Person} posts a {kind:Kind} {species:Species} report in {place}")
 def step_posted_in(context, who, kind, species, place):
-    _post(context, who, kind, species, place=place)
+    post_as(context, who, kind, species, place=place)
 
 
 @given('{who:Person} has posted a lost cat report named "{name:Q}" with the secret mark "{mark:Q}"')
 def step_posted_secret(context, who, name, mark):
-    _post(context, who, "lost", "cat", name=name, secret_mark=mark)
+    post_as(context, who, "lost", "cat", name=name, secret_mark=mark)
 
 
 @given(
@@ -37,12 +37,12 @@ def step_posted_secret(context, who, name, mark):
     '"{chip:Q}"'
 )
 def step_posted_chip(context, who, name, chip):
-    _post(context, who, "lost", "cat", name=name, microchip=chip)
+    post_as(context, who, "lost", "cat", name=name, microchip=chip)
 
 
 @given('{who:Person} has posted a lost cat report named "{name:Q}" with the video link "{link:Q}"')
 def step_posted_video(context, who, name, link):
-    _post(context, who, "lost", "cat", name=name, video=link)
+    post_as(context, who, "lost", "cat", name=name, video=link)
 
 
 # The optional public extras, by the names a table in a scenario uses.
@@ -57,20 +57,20 @@ EXTRAS = {
 @given('{who:Person} has posted a lost cat report named "{name:Q}" with:')
 def step_posted_with_extras(context, who, name):
     fields = {EXTRAS[row["detail"]]: row["value"] for row in context.table}
-    _post(context, who, "lost", "cat", name=name, **fields)
+    post_as(context, who, "lost", "cat", name=name, **fields)
 
 
 @given("{who:Person} has posted {n:N} reports")
 def step_posted_n(context, who, n):
     for i in range(1, n + 1):
-        _post(context, who, "lost", "cat", name=f"Maca {i}")
+        post_as(context, who, "lost", "cat", name=f"Maca {i}")
 
 
 @given(
     "{who:Person} has posted a spotted {species:Species} report without agreeing to be contacted"
 )
 def step_posted_no_contact(context, who, species):
-    _post(context, who, "spotted", species, contact=False)
+    post_as(context, who, "spotted", species, contact=False)
 
 
 @given("these reports were posted")
@@ -84,24 +84,7 @@ def step_reports_table(context):
             fields["area"] = row["area"]
         if "sex" in row.headings and row["sex"]:
             fields["sex"] = row["sex"]
-        _post(context, row["poster"], row["kind"], row["animal"], **fields)
-
-
-def _post(context, who, kind, species, **fields):
-    someone = person(context, who)
-    fields.setdefault("email", someone.email)
-    if someone.phone:
-        fields.setdefault("phone", someone.phone)
-    posted = ui.post_report(
-        someone.page,
-        context.photo_dir,
-        context.base_url,
-        kind=kind,
-        species=species,
-        poster=someone.name,
-        **fields,
-    )
-    return remember_report(context, posted)
+        post_as(context, row["poster"], row["kind"], row["animal"], **fields)
 
 
 # --- Navigating ------------------------------------------------------------------
@@ -140,7 +123,7 @@ def step_on_connection(context, who, address):
 @when("{who:Person} moves to a connection of her own")
 @when("{who:Person} moves to a connection of his own")
 def step_own_connection(context, who):
-    connections.move(person(context, who), connections.new_address(context))
+    connections.move_to_own(context, person(context, who))
 
 
 @when("{who:Person} reaches the site without going through its proxy")

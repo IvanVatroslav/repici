@@ -1,6 +1,7 @@
 """Background tasks for reports (registered with the Postgres job queue)."""
 
 import logging
+from itertools import islice
 
 from django.conf import settings
 from django.db import transaction
@@ -10,6 +11,7 @@ from django.utils import translation
 
 from adapters import vision
 from adapters.email import send_templated
+from contacts import recipients
 from contacts.models import PosterContact
 from core.links import absolute
 from jobs.queue import periodic, task
@@ -61,46 +63,55 @@ def send_owner_links_for_email(email: str) -> None:
 
     Every link is a new token, so the links in older emails stop working
     (the email says so). Nothing is sent to an address with neither; the
-    page answers the same either way.
+    page answers the same either way. Each stored address gets one email
+    with only its own links (contacts/recipients.py): the database's
+    case-insensitive match is only a first net.
     """
-    contacts = list(
+    candidates = (
         PosterContact.objects.select_related("report")
         .filter(email__iexact=email.strip())
-        .order_by("-report__created_at")[:LINKS_PER_EMAIL]
+        .order_by("-report__created_at")
+    )
+    contacts = islice(
+        (c for c in candidates.iterator() if recipients.is_typed_address(email, c.email)),
+        LINKS_PER_EMAIL,
     )
     participants = messaging_services.confirmed_open_conversations(email, LINKS_PER_EMAIL)
-    if not contacts and not participants:
-        return  # do not reveal whether an address is known
+    rows = [(c.email, c) for c in contacts] + [(p.address, p) for p in participants]
+    for recipient in recipients.split_by_recipient(email, rows):
+        _send_links(recipient)
+
+
+def _send_links(recipient: recipients.Recipient) -> None:
     links = []
-    # Older reminder links stop working too, like the older manage links (nudges.py).
-    Report.objects.filter(pk__in=[contact.report_id for contact in contacts]).update(
-        reminder_links_run=F("reminder_links_run") + 1
-    )
-    for contact in contacts:
-        token = contact.rotate_token()
-        links.append(
-            {
-                "report": contact.report,
-                "manage_url": absolute(owner_url("manage", contact.report.public_id, token)),
-            }
-        )
     conversations = []
-    for participant in participants:
-        conversation = participant.conversation
-        token = participant.rotate_token()
+    for row in recipient.rows:
+        token = row.rotate_token()
+        if isinstance(row, PosterContact):
+            # Older reminder links stop working too, like the older manage links (nudges.py).
+            Report.objects.filter(pk=row.report_id).update(
+                reminder_links_run=F("reminder_links_run") + 1
+            )
+            links.append(
+                {
+                    "report": row.report,
+                    "manage_url": absolute(owner_url("manage", row.report.public_id, token)),
+                }
+            )
+            continue
+        conversation = row.conversation
         conversations.append(
             {
                 "title": conversation.report.title,
-                "is_own_report": participant.role == Role.POSTER,
+                "is_own_report": row.role == Role.POSTER,
                 "url": absolute(
                     reverse("messaging:thread_token", args=[conversation.public_id, token])
                 ),
             }
         )
-    address = contacts[0].email if contacts else participants[0].address
     with translation.override(settings.LANGUAGE_CODE):
         send_templated(
-            address,
+            recipient.address,
             "emails/owner_links_subject.txt",
             "emails/owner_links.txt",
             {"links": links, "conversations": conversations},

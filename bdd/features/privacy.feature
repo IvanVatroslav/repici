@@ -369,3 +369,16 @@ Feature: Privacy on public pages
     When a visitor downloads the map data of vets and shelters
     Then none of the private details appear in it
     And the map data names "Izmišljena ambulanta Šapa" but neither who checked it nor the unpublished place
+
+  Scenario: Fresh links go to each stored spelling of an address with only its own reports
+    # The database compares addresses without case, and with some locales it
+    # also takes a dotless "ı" for an "i". Links never go to another stored
+    # address than their own, however alike. A browser sends the domain of an
+    # email field in ASCII; a script sends it as typed, and so does Ana here.
+    Given Ana's browser sends email addresses as typed
+    And Ana has posted a lost cat report named "Crni" with the address "ana@mačke.example.test"
+    And Ana has posted a lost cat report named "Bijeli" with the address "Ana@mačke.example.test"
+    And Marko has posted a lost cat report named "Sivi" with the address "ana@macke.example.test"
+    When Ana asks for new links for "ana@mačke.example.test"
+    Then "ana@mačke.example.test" receives two emails "Tvoje poveznice", one naming only "Crni" and one naming only "Bijeli"
+    And no email "Tvoje poveznice" went to "ana@macke.example.test"

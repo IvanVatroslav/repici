@@ -37,6 +37,13 @@ class CodeTests(SimpleTestCase):
         for text in ("qd7", "qd7jm85nwvx", "qd7jm0", "oglas", "qd7-m8", ""):
             self.assertFalse(codes.is_code(text), text)
 
+    def test_only_the_printed_code_or_the_whole_id_may_say_being_checked(self):
+        """Any other length let a checked report's id be walked letter by letter."""
+        for code in ("QD7JM8", "qd7jm8", "QD7JM85NWV", "qd7jm85nwv"):
+            self.assertTrue(codes.may_say_being_checked(code), code)
+        for code in ("qd7j", "qd7jm", "qd7jm85", "qd7jm85nw"):
+            self.assertFalse(codes.may_say_being_checked(code), code)
+
     @override_settings(SITE_URL="https://repici.example")
     def test_printed_code_is_the_first_six_characters_in_capitals(self):
         """People type what they read on a poster; the link and the typed form must agree."""

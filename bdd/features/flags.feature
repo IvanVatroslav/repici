@@ -63,6 +63,18 @@ Feature: Telling the moderators about a suspicious report
     When Marko, Ivo and Petra each flag the report from a connection of their own
     Then the report's short address says it is being checked and shows nothing of the report
     And the report's whole code typed as a short address says the same
+    # Only the printed six letters and the whole id (the QR code) say so: any
+    # other length would let the id be walked letter by letter.
+    And the start of the report's id typed as a short address answers:
+      | letters | case    | answer        |
+      | 6       | capital | being checked |
+      | 6       | small   | being checked |
+      | 10      | capital | being checked |
+      | 10      | small   | being checked |
+      | 4       | small   | not found     |
+      | 5       | capital | not found     |
+      | 7       | small   | not found     |
+      | 9       | capital | not found     |
 
   Scenario: One IPv6 /48 counts as one network, however many /56s and /64s it uses
     # A provider may give one customer a whole /48; a tester took five
@@ -369,7 +381,7 @@ Feature: Telling the moderators about a suspicious report
     Then Marko does not see "Ovaj oglas provjeravamo"
 
   # The site's own flags (flags/screening.py): a report is held for a
-  # moderator, in the same list, when its photo is already on another public
+  # moderator, in the same list, when its photo is already on another active
   # report, or when it is a found or spotted report whose text asks for
   # money or a code. Its poster learns only that it is being checked.
 
@@ -389,6 +401,19 @@ Feature: Telling the moderators about a suspicious report
     Then the report "Jarun" is public
     # Kept by a moderator: another copied photo is not a reason to hold it again.
     When Marko adds the photo of "Crnka" on the edit page
+    Then the report "Jarun" is public
+
+  Scenario: An owner who reposts the photo of her resolved report is not held
+    # Only active reports count: an honest repost after the end is common.
+    When Ana marks "Mrkva" as resolved
+    And Ana posts a lost cat report with the photo of "Mrkva" in Jarun
+    Then the report "Jarun" is public
+
+  @short_expiry
+  Scenario: The photo of an expired report is not a reason to hold a new one
+    # This scenario runs on an instance whose reports stay active for about 26 seconds.
+    When the report's active period has passed
+    And Marko posts a found cat report with the photo of "Mrkva" in Jarun
     Then the report "Jarun" is public
 
   Scenario Outline: A <kind> report whose text asks for <what> is held for a moderator

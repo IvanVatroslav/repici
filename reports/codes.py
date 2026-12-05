@@ -32,6 +32,13 @@ def is_code(text: str) -> bool:
     return _CODE.fullmatch(text) is not None
 
 
+def may_say_being_checked(code: str) -> bool:
+    """Whether a code with no public match may answer "being checked": only
+    the code as printed or the complete id (the QR code holds it). Any other
+    length would let the id of a checked report be walked letter by letter."""
+    return len(code) in (PRINTED_LENGTH, PUBLIC_ID_LENGTH)
+
+
 def printed(public_id: str) -> str:
     """The code as printed: "QD7JM8"."""
     return public_id[:PRINTED_LENGTH].upper()

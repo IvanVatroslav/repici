@@ -76,7 +76,8 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
-    # Before any view decodes a photo; after the ones its 429 page needs.
+    # Before any view decodes a photo; after the ones its 429 page needs and
+    # after CsrfViewMiddleware, whose check runs first in process_view.
     "core.uploads.UploadRateLimitMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     # Last, as its documentation asks: it turns a lockout into the 429 page.

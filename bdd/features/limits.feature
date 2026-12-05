@@ -41,6 +41,16 @@ Feature: Limits against spam
     When Ana posts a lost cat report in Maksimir
     Then the list shows 1 report
 
+  Scenario: Forms with photos that no view takes do not use up the limit
+    # Before, 60 one-byte posts without a token to a made-up address used up
+    # the hour for everyone on the connection.
+    When Marko moves to a connection of his own
+    And he sends 12 posting forms with a photo but without the security token
+    And he sends 12 forms with a photo to an address that does not exist
+    And he sends 12 forms with a photo to "Pošalji mi moje poveznice"
+    And Marko posts a lost cat report in Maksimir
+    Then the list shows 1 report
+
   Scenario: Starting conversations is limited per email address
     Given these reports were posted:
       | poster | kind | animal | place      | name  |

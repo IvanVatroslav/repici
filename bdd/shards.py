@@ -30,6 +30,13 @@ WINDOWS = os.name == "nt"
 UNKNOWN_SCENARIO_SECONDS = 8.0
 PROGRESS_EVERY_SECONDS = 15
 MODELS_TAG = "matching"
+# Popen options that make the new process lead a process group of its own,
+# so it can be stopped with every process it starts.
+NEW_PROCESS_GROUP = (
+    {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
+    if WINDOWS
+    else {"start_new_session": True}
+)
 
 
 @dataclass
@@ -119,15 +126,18 @@ def deal(by_file: dict[str, list], durations: dict[str, float], count: int) -> l
     return [g for g in groups if g["features"]]
 
 
+def kill_tree_windows(pid: int) -> None:
+    """End a process and every process it started, on Windows."""
+    subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, check=False)
+
+
 def _kill(shard: Shard) -> None:
     """Stop a shard's run.py and every process it started (its process tree)."""
     proc = shard.process
     if proc is None or proc.poll() is not None:
         return
     if WINDOWS:
-        subprocess.run(
-            ["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True, check=False
-        )
+        kill_tree_windows(proc.pid)
     else:
         # run.py turns SIGTERM into a normal exit, which stops its processes.
         os.killpg(proc.pid, signal.SIGTERM)
@@ -141,14 +151,14 @@ def _kill(shard: Shard) -> None:
 def _start(shard: Shard, command: list[str], env: dict, cwd: Path) -> None:
     shard.folder.mkdir(parents=True, exist_ok=True)
     shard.log_file = open(shard.folder / "run.log", "w", encoding="utf-8")  # noqa: SIM115
-    group = (
-        {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
-        if WINDOWS
-        else {"start_new_session": True}
-    )
     shard.started = time.monotonic()
     shard.process = subprocess.Popen(
-        command, cwd=cwd, env=env, stdout=shard.log_file, stderr=subprocess.STDOUT, **group
+        command,
+        cwd=cwd,
+        env=env,
+        stdout=shard.log_file,
+        stderr=subprocess.STDOUT,
+        **NEW_PROCESS_GROUP,
     )
 
 

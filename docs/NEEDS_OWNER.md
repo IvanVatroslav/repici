@@ -50,6 +50,28 @@ Seen only in the BDD suite, with photos on disk.
 5. **A crash in the middle of renaming leaves files behind**: an unused copy
    (copy done, row not yet changed) or the old file at its old address (row
    changed, old file not yet deleted). Neither is cleaned up later.
+## Security review 5: links, same photos, uploads, names (5 December 2026): confirm or change
+
+Fixes of a reviewer who attacked a running copy over HTTP, decided by your
+coordinator (`docs/DECISIONS.md`, "Security review 5: links, same photos,
+uploads, oracles, names"). Seen only in the
+BDD suite, the unit tests and the reviewer's scripts on the Windows laptop.
+
+### Only you can settle
+
+- **Which locale the production database is created with matters less
+  now.** "Pošalji mi moje poveznice" sent one person's fresh links to a
+  look-alike address ("gmaıl.com" with a dotless i) on a database that
+  compares by Unicode rules (an ICU locale; probably glibc UTF-8 in the
+  Docker image). Now each stored address gets only its own links. The
+  proof (the reviewer's script before and after) was made on an ICU
+  database on Windows, never on the Docker image.
+- **Two active reports with one photo: the second waits.** Only active
+  reports count for the same photo now, so a repost after resolving or
+  expiry is not held. A person who posts the same photo on two reports at
+  once (a lost report and, say, a second try in another district) has the
+  second held until a moderator looks; the same email address is no
+  exemption, because anyone can type it.
 ## Wording pass (5 December 2026): confirm or change
 
 One pass over pages, emails and the catalogue; nothing a person does
@@ -311,15 +333,16 @@ its mail catcher on the Windows laptop, never on a screen or a phone.
   although a scam: a fee in other words, a code asked for over two
   messages, text in another language. Refused names now include any word
   starting with "admin", "moder", "podršk", "služb", "redar", "ambulant",
-  "vet." with a dot, "mup" as a word: a person named that way must write
-  another name.
+  "veterin", and "vet", "dr", "skl" and "mup" as words (since review 5):
+  a person named that way must write another name, and "Dr. Ana" must
+  drop the title.
 - **The site's name in a report's text counts only with a capital
   letter.** "Repići" also means "little tails": "mačak s kratkim repićem"
   would otherwise be refused. A scammer writing "repića podrška" in small
   letters gets through that rule (the moderator words still catch
   "moderator", "službena obavijest").
 - **When the copy comes first, the original waits.** A report whose photo
-  is already on another public report is held, whichever is honest. If a
+  is already on another active report is held, whichever is honest. If a
   scammer posts a copied photo before the owner posts her own report, her
   report waits for a moderator. The moderator's list names the other report
   in the note, so the two can be compared.
@@ -491,6 +514,10 @@ only in the BDD suite and the unit tests; never behind a real proxy.
   emails to a poster, at most one per report every
   `MESSAGE_NOTIFY_INTERVAL_SECONDS` (10 minutes). Counts in
   `docs/DECISIONS.md`.
+- **A burst of parallel posts can pass a limit together** (security
+  review 5, logged, not fixed): `core/ratelimit.py` checks, does the work,
+  then records, so requests that arrive at the same moment all see the
+  old count. Bounded by the number of worker threads.
 
 ## Fixes after the design, user and engineering reviews (4 December 2026): confirm or change
 

@@ -38,6 +38,21 @@ def step_stranger_fake_link(context, who):
     page(context, who).goto(report(context).manage_url + "izmisljeni-token-1234567890abcdef/")
 
 
+@then(
+    "the manage addresses of the report and of a report that was never posted answer alike, "
+    "with or without a made-up private link"
+)
+def step_manage_answers_alike(context):
+    real = report(context).manage_url
+    # A well-formed id (the id alphabet, ten characters) that no report has.
+    never_posted = real.replace(f"/{report(context).public_id}/", "/2222222222/")
+    for url in (real, never_posted):
+        for address in (url, url + "izmisljeni-token-1234567890abcdef/"):
+            response = web.get(address)
+            assert response.status == 403, f"{address} answered {response.status}, not 403"
+            assert "Ne možemo potvrditi da je ovo tvoj oglas" in response.text, address
+
+
 @then("{who:Person} is offered no way to edit, resolve or delete the report")
 def step_no_owner_actions(context, who):
     main = page(context, who).locator("main")
@@ -299,19 +314,10 @@ def step_visitor_offered_form(context):
     expect(p.get_by_role("button", name="Pošalji poruku")).to_be_visible()
 
 
-TINT = "rgb(243, 238, 251)"
-
-
 @then('the manage page says so once, in its one lavender tile titled "{title:Q}"')
 def step_one_email_tile(context, title):
     p = page(context, "Ana")
-    tiles = p.locator("main").evaluate(
-        """(main, tint) => [...main.querySelectorAll('*')]
-            .filter(el => getComputedStyle(el).backgroundColor === tint
-                && parseFloat(getComputedStyle(el).borderTopLeftRadius) < 100)
-            .map(el => el.innerText)""",
-        TINT,
-    )
+    tiles = ui.lavender_tiles(p)
     assert len(tiles) == 1 and title in tiles[0], f"Expected one lavender tile {title!r}: {tiles}"
     said = p.locator("main").inner_text().count("Dok to ne učiniš")
     assert said == 1, f"The manage page tells her to open the link {said} times"

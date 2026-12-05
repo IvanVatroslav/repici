@@ -476,7 +476,7 @@ what a message says and who wrote it, not by a confirmed address, and
 "nepotvrđena adresa" is gone (`messaging/risk.py`, `warning_signs`, decided
 for the owner); more office names and names mixing alphabets are refused;
 public text that names the site or speaks for its moderators is refused
-(`reports/public_text.py`); a report with another public report's photo, or
+(`reports/public_text.py`); a report with another active report's photo, or
 a found or spotted report whose text asks for money or a code, is held "Na
 provjeri" by a flag the site writes itself (`flags/screening.py`); at most
 `CONTACT_START_REPORT_LIMIT` (3) new conversations per report per
@@ -582,6 +582,41 @@ and the flags, limits, moderation and privacy features passed (118 of
 118); the whole suite was not run again. Never seen: the renaming on S3 or
 behind a CDN, a crash halfway through it, a moderator's clear racing a
 new message. Owner items are in `docs/NEEDS_OWNER.md`.
+Cleaned up on 5 December 2026 (branch
+`worktree-agent-a1eb25f21231e6a7f`), test code only, no application
+change: step helpers that parallel builders had written twice now live
+once in `bdd/support/` (a connection of one's own, the lavender tint and
+tiles, the conversation-link pattern, an admin action on every row, the
+contact form, posting as a person), districts uses the robot's preview
+step, four `networkidle` waits are `Person.wait_until_settled()`, and the
+runner shares its process-group option and Windows tree kill. Every
+changed step was seen failing against a broken helper. On native Windows
+at `b6b864d`: `make test` (400), `make lint`, `make check` and `make bdd`
+(525 passed, 5 skipped, four shards) passed; after merging
+`review-fixes` at `47a7869`, `make test`, `make lint`, `make check`,
+`flags.feature` with `districts.feature` (`BDD_SHARDS=1`, 44) and `make
+bdd-tour` (5) passed, and a two-shard run whose shard lost its behave
+stopped both shards and left no process behind.
+Fixed on 5 December 2026 after security review 5 (S1, M5, M6, L8, L9;
+branch `worktree-agent-acf6bf741b5f1d629`), not yet reviewed by the owner:
+"Pošalji mi moje poveznice" sends each stored address only its own links
+(`contacts/recipients.py`; an ICU database took "gmaıl.com" for
+"gmail.com" and the look-alike got the victim's owner link); only active
+reports count for the same-photo hold; the upload limit counts only posts
+that passed the CSRF check and reached a view that takes files
+(`core.uploads.FILE_VIEWS`); the manage address answers the 403 "no
+access" page for any well-formed id; the short address says "being
+checked" only for the six printed letters or the whole id; "veterin",
+and "vet", "dr" and "skl" as words, are refused as names. The reviewer's
+script printed the victim's link in the look-alike's email before the fix
+and only the look-alike's own reports after it, on an ICU database on
+Windows, never on the Docker image. On native Windows at `d400d91`:
+`make test` (411), `make lint`, `make check` and `make bdd` (530 passed,
+5 skipped, four shards, 937 s) passed; after merging `review-fixes` at
+`47a7869`: `make test`, `make lint`, `make check`, owning, privacy,
+flags, limits and contact (200 passed, 1 failed: `contact.feature:170`,
+the "Šaljem..." button, which then passed alone) and `make bdd-tour` (5).
+Every new scenario and unit test was seen failing against unfixed code.
 
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.

@@ -163,12 +163,15 @@ def short_code(request, code: str):
 
     One public report whose id starts with the code: redirect to it. Several:
     list them (public ones only). None, but exactly one report being checked
-    after flags: the same "being checked" page as its full address, so a
+    after flags, and the code is the printed six letters or the whole id
+    (the QR code): the same "being checked" page as its full address, so a
     neighbour who scans the poster does not read "removed" and stop looking.
     Otherwise the general not-found page, so nothing about hidden or deleted
-    reports shows.
+    reports shows and a checked id cannot be walked letter by letter.
     """
     found = list(public_queryset().filter(public_id__startswith=code.lower())[: CODE_MATCHES + 1])
+    if not found and not codes.may_say_being_checked(code):
+        raise Http404
     if not found:
         checked = Report.objects.filter(public_id__startswith=code.lower(), status=Status.REVIEW)
         # Among public and checked reports together the checked one is the only match.

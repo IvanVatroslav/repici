@@ -152,7 +152,7 @@ def hold_reactivated(report: Report) -> bool:
 
 def screen_photos(report: Report, hashes: list[tuple[str, str]]) -> None:
     """Hold a report whose new photos, given as (sha256, phash), are already
-    on another public report. Only new photos: a report kept by a moderator
+    on another active report. Only new photos: a report kept by a moderator
     must not hold the original when its owner changes something."""
     twin = screening.photo_twin(report, hashes)
     if twin is not None:

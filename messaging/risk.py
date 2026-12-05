@@ -36,10 +36,13 @@ OTHER_APP_PATTERN = re.compile(
 )
 
 # Offices a pet owner trusts, which nobody here verifies (folded word starts).
-# Narrower where real names begin the same way: Veton, Polić, Mupa.
+# Narrower where real names begin the same way: Veton, Polić, Mupa, Drago.
+# "vet", "dr" and "skl" count only as whole words, with or without a dot.
 AUTHORITY_STEMS = (
-    "veterinar",
-    r"vet\.",
+    "veterin",
+    r"vet\b",
+    r"dr\b",
+    r"skl\b",
     "ambulant",
     "skloni",
     "dumovec",
