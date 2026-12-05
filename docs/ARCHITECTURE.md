@@ -955,6 +955,23 @@ English that the msgids gendered after the Croatian noun is neutral in
 
 Not done yet (later slices): emails in the recipient's language and the
 English wording of the other pages (`docs/NEXT.md`).
+**Emails** go in the recipient's stored language: the owner's
+`Report.language` (the page where they posted, then the page where they
+last saved the edit page), `AlertSubscription.language` (the sign-up
+page), `Participant.language` for the person who wrote (the contact form's
+page; the poster's side of a conversation reads `Report.language`), and
+for "send me my links" the language of the page the form was sent from,
+passed into the task. Every email to a visitor goes through
+`adapters.email.send_in_language(language, compose)`: `compose` builds the
+whole `Email` (addresses from `reverse`, `to_public` objects, labels, the
+`List-Unsubscribe` header) inside one `translation.override`, so nothing
+is built in the worker's default language first. An English email's links
+are `/en/` addresses. The emails to the person who runs the site
+(`operations/`) call `send_templated` in Croatian. English email wording
+lives in `locale/en` under "Slice B: emails".
+
+Not done yet (later slices): sharing texts, images and the poster per
+language, and the English wording fixes of the pages (`docs/NEXT.md`).
 
 ## Video and fundraiser links
 

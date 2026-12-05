@@ -832,6 +832,25 @@ lint`, `make check` ("No changes detected"), `make bdd` without @tour and
 test was seen failing against broken code. Looked at in headless Chrome
 at 375 px (the block folded and open, the poster, the share image).
 Never seen: a real phone or app, a native British reader of the texts.
+Added on 5 December 2026 (branch `worktree-agent-a7ca7ee0e5a469236`,
+English slice B, emails), not yet reviewed by the owner: every email to a
+visitor is built and sent inside one `translation.override` in the
+recipient's language (`adapters.email.send_in_language`), so English
+emails carry `/en/` links (List-Unsubscribe too) and English labels, and
+Croatian emails are unchanged. `Report.language` follows the page where
+the owner last saved the edit page; "send me my links" goes in the
+language of the form's page; each side of a conversation reads its own
+language. English email wording is fixed in `locale/en` ("Slice B:
+emails"); the catalogue test now lets a plural form use its count.
+`bdd/features/english_emails.feature` (8 scenarios; `bdd/support/english.py`
+posts under `/en/` by field names) and one English alert scenario in
+`privacy.feature`; every new scenario and unit test was seen failing
+against broken code. On native Windows after merging `review-fixes` at
+`66ebbd4`: `make test` (486), `make lint`, `make check` ("No changes
+detected") and `make bdd` without `@tour` and `@matching` (595 passed, 0
+failed, 19 skipped, two shards, 1242 s) passed; the tour and `@matching`
+were not run. Seen only in the BDD mail catcher, never in a real mail
+client; the English wording was not read by a native speaker.
 
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.

@@ -8,6 +8,8 @@ Newest section first. Remove an item once it is answered.
 
 The foundation and sharing are built (`docs/DECISIONS.md`, "Croatian and
 English"); emails and the English copy follow. Please confirm or change:
+The foundation and the emails are built (`docs/DECISIONS.md`, "Croatian
+and English"); sharing and the English copy follow. Please confirm or change:
 
 1. **English under `/en/`**, Croatian at today's addresses; path words stay
    Croatian (`/en/oglas/...`). Printed addresses and QR codes open the
@@ -33,6 +35,13 @@ English"); emails and the English copy follow. Please confirm or change:
    because the Croatian words give a female dog "him". "Them" or the
    animal's word ("this cat") are the other choices; "this cat" would need
    new msgids. The green band on an English picture says "BACK HOME".
+7. **Emails follow the page, not a setting.** An owner gets English emails
+   after posting or saving the edit page in English, and Croatian ones
+   again after saving it in Croatian. A person who writes to a poster keeps
+   the language of the page they first wrote from. "Send me my links" comes
+   in the language of the form's page, whatever the reports were posted
+   in. English email wording (`locale/en`, "Slice B: emails") was written
+   by a builder, not a native speaker: read it once.
 
 ## Emails to the person who runs the site (5 December 2026): confirm
 

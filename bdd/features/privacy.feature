@@ -11,7 +11,8 @@ Feature: Privacy on public pages
   data, and not in what a visitor's browser asks a video's site
   for. The public place is rounded to about 150 m, the city district a
   report names is that of the public place, and photos
-  are re-saved without their hidden location data.
+  are re-saved without their hidden location data. An English alert and
+  the English pages its links open are checked like the Croatian ones.
 
   The one exception is the phone number, and only if the poster ticks "show
   my number on the report and the poster" (off by default): then, while the
@@ -377,6 +378,13 @@ Feature: Privacy on public pages
     Then none of the private details appear on the page or in its source
     When a visitor follows the confirmation link in Petra's email
     Then none of the private details appear on the page or in its source
+
+  Scenario: No private detail appears in an English alert or on the English pages its links open
+    When Emma asks on the English site for alerts for cats within 5 km of Trešnjevka
+    Then Emma receives the email to confirm her alerts, in English
+    When she confirms her alerts from that email
+    And Ana posts another lost cat report with the same private details
+    Then none of the private details appear in Emma's English alert or on the pages its links open
 
   Scenario: An email about a find nearby shows nothing private of the finder, and the finder learns nothing of the owner
     Given Petra has posted a lost cat report named "Luna" in Zrinjevac, asking to hear about finds nearby

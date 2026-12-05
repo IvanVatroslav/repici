@@ -19,6 +19,8 @@ CAST = {
     "Ivo": {"email": "ivo.susjed@example.test", "first_name": "Ivo"},
     "Petra": {"email": "petra.setac@example.test", "first_name": "Petra"},
     "Luka": {"email": "luka.biciklist@example.test", "first_name": "Luka"},
+    # Reads the site in English (/en/; bdd/support/english.py).
+    "Emma": {"email": "emma.reader@example.test", "first_name": "Emma"},
     "a stranger": {"email": "", "first_name": ""},
     # The app's OPERATOR_EMAIL (bdd/run.py): the moderator runs the site too.
     "the moderator": {"email": "operater@bdd.example.test", "first_name": ""},

@@ -32,6 +32,15 @@ def _placeholders(text: str) -> list[str]:
     return sorted(PLACEHOLDER.findall(text))
 
 
+def _plural_placeholders(key: tuple, croatian: dict) -> set[str]:
+    """Every placeholder a plural entry may use: its msgid's and its Croatian forms'.
+
+    The compiled catalogue keeps only the singular msgid, and a form may
+    leave out the count ("a new report", "%(n)s new reports")."""
+    forms = [text for k, text in croatian.items() if isinstance(k, tuple) and k[0] == key[0]]
+    return set(_placeholders(key[0])).union(*(_placeholders(text) for text in forms))
+
+
 def english_entries_out_of_step(english: dict, croatian: dict) -> list[str]:
     """English entries that name no Croatian msgid, or change its placeholders."""
     problems = []
@@ -40,6 +49,9 @@ def english_entries_out_of_step(english: dict, croatian: dict) -> list[str]:
             continue
         if key not in croatian:
             problems.append(f"{key!r} is not in the Croatian catalogue")
+        elif isinstance(key, tuple):
+            if not set(_placeholders(text)) <= _plural_placeholders(key, croatian):
+                problems.append(f"{key!r} has the placeholders {_placeholders(text)}")
         elif _placeholders(text) != _placeholders(_msgid(key)):
             problems.append(f"{key!r} has the placeholders {_placeholders(text)}")
     return problems
@@ -63,3 +75,11 @@ class CatalogueTests(SimpleTestCase):
         croatian = {"Call %(number)s": "Nazovi %(number)s"}
         english = {"Call %(number)s": "Ring", "Gone": "Gone"}
         self.assertEqual(len(english_entries_out_of_step(english, croatian)), 2)
+
+    def test_a_plural_form_may_use_the_count_its_croatian_forms_use(self):
+        """A plural override with the count must pass; one with a name nobody passes must not."""
+        croatian = {("a cat", 0): "%(n)s mačka", ("a cat", 1): "%(n)s mačke"}
+        good = {("a cat", 0): "A cat", ("a cat", 1): "%(n)s cats"}
+        bad = {("a cat", 1): "%(n)s cats near %(place)s"}
+        self.assertEqual(english_entries_out_of_step(good, croatian), [])
+        self.assertEqual(len(english_entries_out_of_step(bad, croatian)), 1)

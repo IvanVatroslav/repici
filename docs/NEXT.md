@@ -310,6 +310,11 @@ the slices above.
   English journey and the crawl. Left open by slice C: no English share
   text, image or poster has been read by a native British speaker or seen
   on a phone or in a real app.
+  the catalogues (`docs/ARCHITECTURE.md`, "Languages"); and (slice B)
+  every email in the recipient's language. Not built yet: sharing texts,
+  images and the poster in English, the English wording fixes of the pages
+  and the English privacy text, the error page `templates/500.html`, the
+  English journey and the crawl.
 - Whether a grant (the EU, Croatia, a foundation) or free hosting can cover
   the running costs. Researched on 5 December 2026; the report went to the
   owner and is not in the repository. What it leaves the owner to decide is

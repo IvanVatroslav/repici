@@ -7,10 +7,9 @@ from django.conf import settings
 from django.db import transaction
 from django.db.models import F
 from django.urls import reverse
-from django.utils import translation
 
 from adapters import vision
-from adapters.email import send_templated
+from adapters.email import Email, send_in_language
 from contacts import recipients
 from contacts.models import PosterContact
 from core.links import absolute
@@ -39,8 +38,9 @@ def send_owner_link(report_id: int, reason: str = "created") -> None:
         return  # report deleted in the meantime
     report = contact.report
     token = contact.rotate_token()
-    with translation.override(report.language or settings.LANGUAGE_CODE):
-        send_templated(
+    send_in_language(
+        report.language,
+        lambda: Email(
             contact.email,
             "emails/owner_link_subject.txt",
             "emails/owner_link.txt",
@@ -53,13 +53,15 @@ def send_owner_link(report_id: int, reason: str = "created") -> None:
                 # A finder or a person who saw an animal is never told "never pay".
                 "safety": advice.safety_lines(Role.POSTER, report.report_type),
             },
-        )
+        ),
+    )
 
 
 @task("reports.send_owner_links_for_email")
-def send_owner_links_for_email(email: str) -> None:
+def send_owner_links_for_email(email: str, language: str) -> None:
     """ "Send me my links": fresh links to every report posted with ``email``
-    and to every open conversation in which it is a confirmed participant.
+    and to every open conversation in which it is a confirmed participant,
+    in ``language``, the language of the page the form was sent from.
 
     Every link is a new token, so the links in older emails stop working
     (the email says so). Nothing is sent to an address with neither; the
@@ -79,43 +81,47 @@ def send_owner_links_for_email(email: str) -> None:
     participants = messaging_services.confirmed_open_conversations(email, LINKS_PER_EMAIL)
     rows = [(c.email, c) for c in contacts] + [(p.address, p) for p in participants]
     for recipient in recipients.split_by_recipient(email, rows):
-        _send_links(recipient)
+        _send_links(recipient, language)
 
 
-def _send_links(recipient: recipients.Recipient) -> None:
-    links = []
-    conversations = []
+def _send_links(recipient: recipients.Recipient, language: str) -> None:
+    tokens = []
     for row in recipient.rows:
-        token = row.rotate_token()
+        tokens.append((row, row.rotate_token()))
         if isinstance(row, PosterContact):
             # Older reminder links stop working too, like the older manage links (nudges.py).
             Report.objects.filter(pk=row.report_id).update(
                 reminder_links_run=F("reminder_links_run") + 1
             )
-            links.append(
-                {
-                    "report": row.report,
-                    "manage_url": absolute(owner_url("manage", row.report.public_id, token)),
-                }
-            )
-            continue
-        conversation = row.conversation
-        conversations.append(
+
+    def compose() -> Email:
+        links = [
             {
-                "title": conversation.report.title,
+                "report": row.report,
+                "manage_url": absolute(owner_url("manage", row.report.public_id, token)),
+            }
+            for row, token in tokens
+            if isinstance(row, PosterContact)
+        ]
+        conversations = [
+            {
+                "title": row.conversation.report.title,
                 "is_own_report": row.role == Role.POSTER,
                 "url": absolute(
-                    reverse("messaging:thread_token", args=[conversation.public_id, token])
+                    reverse("messaging:thread_token", args=[row.conversation.public_id, token])
                 ),
             }
-        )
-    with translation.override(settings.LANGUAGE_CODE):
-        send_templated(
+            for row, token in tokens
+            if not isinstance(row, PosterContact)
+        ]
+        return Email(
             recipient.address,
             "emails/owner_links_subject.txt",
             "emails/owner_links.txt",
             {"links": links, "conversations": conversations},
         )
+
+    send_in_language(language, compose)
 
 
 @task("reports.send_moderation_notice")
@@ -134,8 +140,9 @@ def send_moderation_notice(report_id: int, notice: str) -> None:
     if contact is None or contact.email_confirmed_at is None:
         return  # report or contact gone, or the address was never confirmed
     report = contact.report
-    with translation.override(report.language or settings.LANGUAGE_CODE):
-        send_templated(
+    send_in_language(
+        report.language,
+        lambda: Email(
             contact.email,
             "emails/moderation_notice_subject.txt",
             "emails/moderation_notice.txt",
@@ -146,7 +153,8 @@ def send_moderation_notice(report_id: int, notice: str) -> None:
                 # Kept after the owner ended it while it was checked: say how.
                 "ending": report.outcome if report.status == Status.RESOLVED else "",
             },
-        )
+        ),
+    )
 
 
 @task("reports.send_nudge")
@@ -177,50 +185,44 @@ def send_nudge(report_id: int, number: int) -> None:
             or contact.nudges_sent >= number
         ):
             return
-        public_id = report.public_id
-        steps = []
-        for step in nudge_steps(report.species, number):
-            link = ""
-            if step.link == "poster":
-                link = absolute(reverse("reports:poster", args=[public_id]))
-            steps.append({"text": step.text, "link": link})
-        with translation.override(report.language or settings.LANGUAGE_CODE):
-            send_templated(
-                contact.email,
-                "emails/nudge_subject.txt",
-                "emails/nudge.txt",
-                {
-                    "number": number,
-                    "label": report.title,
-                    "public_url": absolute(reverse("reports:detail", args=[public_id])),
-                    "steps": steps,
-                    "extend_url": absolute(
-                        reverse(
-                            "reports:reminder_extend",
-                            args=[
-                                public_id,
-                                nudges.action_token(
-                                    public_id, nudges.EXTEND, report.reminder_links_run
-                                ),
-                            ],
-                        )
-                    ),
-                    "resolve_url": absolute(
-                        reverse(
-                            "reports:reminder_resolve",
-                            args=[
-                                public_id,
-                                nudges.action_token(
-                                    public_id, nudges.RESOLVE, report.reminder_links_run
-                                ),
-                            ],
-                        )
-                    ),
-                    "expiry_days": settings.REPORT_EXPIRY_DAYS,
-                },
-            )
+        send_in_language(report.language, lambda: _nudge_email(contact, number))
         contact.nudges_sent = number
         contact.save(update_fields=["nudges_sent", "updated_at"])
+
+
+def _nudge_reminder_url(name: str, report: Report, action: str) -> str:
+    token = nudges.action_token(report.public_id, action, report.reminder_links_run)
+    return absolute(reverse(name, args=[report.public_id, token]))
+
+
+def _nudge_email(contact: PosterContact, number: int) -> Email:
+    """Reminder ``number`` to the poster, built in the active language."""
+    report = contact.report
+    steps = [
+        {
+            "text": step.text,
+            "link": (
+                absolute(reverse("reports:poster", args=[report.public_id]))
+                if step.link == "poster"
+                else ""
+            ),
+        }
+        for step in nudge_steps(report.species, number)
+    ]
+    return Email(
+        contact.email,
+        "emails/nudge_subject.txt",
+        "emails/nudge.txt",
+        {
+            "number": number,
+            "label": report.title,
+            "public_url": absolute(reverse("reports:detail", args=[report.public_id])),
+            "steps": steps,
+            "extend_url": _nudge_reminder_url("reports:reminder_extend", report, nudges.EXTEND),
+            "resolve_url": _nudge_reminder_url("reports:reminder_resolve", report, nudges.RESOLVE),
+            "expiry_days": settings.REPORT_EXPIRY_DAYS,
+        },
+    )
 
 
 _models_missing_logged = False
