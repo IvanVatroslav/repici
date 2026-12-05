@@ -11,11 +11,12 @@
 {% if fundraisers %}<p>{% translate "A fundraiser link, an IBAN and the account holder's name that the poster adds are public. The money goes elsewhere: this site never handles money and does not check fundraisers or whose account an IBAN is." %}</p>{% endif %}
 <h2>{% translate "What is never public" %}</h2>
 <p>{% translate "Your email, your phone number unless you chose to show it, the exact place you marked, the microchip number and the secret mark. They are used only to run the site: to send you your private link, to pass on messages and, later, to match reports." %}</p>
+<p>{% translate "The site's moderators can see them all: your email, your phone number, the exact place you marked, the microchip number and the secret mark, so that they can deal with scams and abuse." %}</p>
 <h2>{% translate "Messages through the site" %}</h2>
 <p>{% translate "When someone writes about a report, we store the message, their email address and, if they give it, their first name, so we can pass messages between the two people. Neither side sees the other's email address or phone number unless they write it in a message themselves." %}</p>
 <p>{% translate "A photo sent with a message is re-saved without any hidden data (such as GPS position or camera details). Only the two people in the conversation and the site's moderators can see it. It is never public, never sent by email, and it is deleted together with the conversation." %}</p>
-<p>{% translate "We email a link to the conversation and, once an address is confirmed, a short notice when a new message arrives, with the message text. An address that has not been confirmed gets only the first email with the link. The person who posted a report also gets, once, a short email without the message text when the first message about the report arrives." %}</p>
-<p>{% translate "Site moderators can read messages and see their photos, to deal with reported conversations, scams and abuse. Messages with links or bank account numbers are refused. Messages that mention money, payments or codes are marked with a warning, and so is a phone number or an invitation to another app from someone who has not confirmed their address." %}</p>
+<p>{% translate "We email a link to the conversation and, once an address is confirmed, a short notice when a new message arrives, with the message text. An address that has not been confirmed gets no notices of new messages, only emails with a link to the conversation: the first one, and a new one when it writes again from a browser that has not opened the conversation. The person who posted a report also gets, once, a short email without the message text when the first message about the report arrives." %}</p>
+<p>{% translate "Site moderators can read messages and see their photos, to deal with reported conversations, scams and abuse. Messages with links or bank account numbers written in the usual way are refused; a disguised one (with spaces in it, for example) can still get through. Messages that mention money, payments or codes are marked with a warning, and so is a phone number or an invitation to another app from someone who has not confirmed their address." %}</p>
 <h2>{% translate "Alerts about reports nearby" %}</h2>
 <p>{% translate "If you ask for alerts, we store your email address, the place you marked, the distance and which animals you chose, only to send you those emails. Nobody else sees them, not even the people whose reports you are told about. Alerts are matched against the approximate public place of a report, never its exact pin." %}</p>
 <p>{% blocktranslate %}Until you confirm with the link in the first email nothing else is sent, and an unconfirmed request is deleted after {{ alert_unconfirmed_days }} days. Every alert email has a link that stops the alerts and deletes this data at once.{% endblocktranslate %}</p>
@@ -26,6 +27,8 @@
 <h2>{% translate "Sign-ins and limits" %}</h2>
 <p>{% blocktranslate %}To stop people guessing passwords, a failed sign-in to the site's administration stores the user name tried, the network address and the browser's name. This is deleted {{ sign_in_days }} days after the last failed attempt. Successful sign-ins are not recorded.{% endblocktranslate %}</p>
 <p>{% translate "To limit how often one connection can post reports, write messages or tell us about reports, we keep short counters. They hold only a scrambled form of the network address and, for some forms, of the email address typed in, which cannot be turned back into the address, and are deleted after at most a day." %}</p>
+<h2>{% translate "Cookies" %}</h2>
+<p>{% blocktranslate %}The site sets only cookies it needs to work, no tracking or advertising ones: “csrftoken” protects forms against forgery (about a year); “owned_reports” remembers the reports posted from this browser, “conversations” the conversations opened in it and “started_conversations” the ones started from it ({{ cookie_days }} days each). Moderators signing in to the administration also get a session cookie.{% endblocktranslate %}</p>
 <h2>{% translate "Where the data is kept" %}</h2>
 <p>{% translate "On servers in the European Union." %}</p>
 <h2>{% translate "How long" %}</h2>
@@ -41,4 +44,5 @@
 <p>{% translate "City district boundaries: City of Zagreb, Register of Spatial Units (as of 3 February 2025), converted to GeoJSON and simplified. Contains public sector information under the Open Licence." %}
   <a href="https://data.gov.hr/ckan/en/dataset/gradske-cetvrti-prostorna-jedinica-mjesne-samouprave-za-podrucje-grada-zagreba" rel="noopener noreferrer">{% translate "The dataset" %}</a> ·
   <a href="https://data.gov.hr/otvorena-dozvola" rel="noopener noreferrer">{% translate "The Open Licence" %}</a></p>
+{# The contact address for privacy questions goes here once the owner has chosen it (docs/NEEDS_OWNER.md). #}
 {% endblock %}

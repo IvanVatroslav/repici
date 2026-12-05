@@ -101,6 +101,14 @@ Feature: Privacy on public pages
     And the privacy page says "brišu se najkasnije nakon jednog dana"
     And the privacy page says "kad je skinut s javnih stranica"
 
+  Scenario: The privacy page names the cookies and what moderators see
+    When a visitor opens the privacy page
+    Then the privacy page says "„owned_reports” pamti oglase objavljene iz ovog preglednika"
+    And the privacy page says "„started_conversations”"
+    And the privacy page says "„csrftoken”"
+    And the privacy page says "Moderatori stranice vide sve to: tvoju e-mail adresu, broj telefona, točno mjesto"
+    And the privacy page says "Adresa koja nije potvrđena ne dobiva obavijesti o novim porukama"
+
   Scenario: The share image carries no hidden data
     # The share image is a picture, so the text checks above cannot read what
     # is drawn on it: this checks only that the file has no metadata. What is
