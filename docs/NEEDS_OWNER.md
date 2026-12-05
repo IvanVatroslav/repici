@@ -365,9 +365,9 @@ used it on a phone or looked at the admin list on a real screen.
    posjetitelja označilo kao sumnjiv. Dok ga moderator ne pogleda, drugi
    ga ne vide. Oglas nije obrisan: tvoj oglas, fotografije i poruke su
    sačuvani i ne moraš ništa učiniti." While it is being checked they can
-   edit it, delete it or (since 5 December 2026) mark it resolved, which
-   keeps it off public pages until a moderator decides, but not extend it,
-   and its reminder emails are skipped.
+   edit it, delete it or (since 5 December 2026) mark it resolved, but not
+   extend it. Marked resolved, it stays off public pages until a moderator
+   decides. Its reminder emails are skipped.
 5. **What a flag stores**: the reason, up to 500 characters of text, the
    time, and an HMAC of the visitor's network (IPv4 address, or IPv6 /56)
    that is emptied when a moderator decides. Kept `FLAG_RETENTION_DAYS=90`
