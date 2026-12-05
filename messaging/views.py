@@ -217,7 +217,7 @@ def build_thread_view(
         ),
         secret_mark=secret_mark,
         can_resolve=bool(is_poster and report is not None and report_services.can_resolve(report)),
-        is_flagged=conversation.is_flagged and conversation.flagged_by == viewer.role,
+        is_flagged=viewer.role in conversation.reporters,
         ask_confirm=via_token and not viewer.is_verified,
         can_disown=via_token and is_poster and not viewer.is_verified and report is not None,
         safety=advice.safety_lines(viewer.role, report.report_type if report else None),

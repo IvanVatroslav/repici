@@ -19,7 +19,7 @@ import hmac
 import secrets
 
 from django.contrib.postgres.fields import ArrayField
-from django.db import models
+from django.db import models, transaction
 from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -29,6 +29,15 @@ from contacts.models import PosterContact, hash_token
 from reports.models import PUBLIC_ID_ALPHABET, Report
 
 CONVERSATION_ID_LENGTH = 16
+# What Conversation.flag() writes.
+FLAG_FIELDS = [
+    "is_flagged",
+    "flagged_at",
+    "flagged_by",
+    "flag_reason",
+    "other_side_flagged_at",
+    "other_side_flag_reason",
+]
 GMAIL_DOMAINS = {"gmail.com", "googlemail.com"}
 
 
@@ -119,10 +128,20 @@ class Conversation(models.Model):
     )
     report_gone_at = models.DateTimeField(_("report deleted"), null=True, blank=True)
 
+    # Waiting for a moderator: set by the first report, cleared only by a
+    # moderator (messaging.services.clear_reports).
     is_flagged = models.BooleanField(_("reported by a participant"), default=False)
+    # The first report (who, when, why), never overwritten while it waits.
     flagged_at = models.DateTimeField(_("reported"), null=True, blank=True)
     flagged_by = models.CharField(_("reported by"), max_length=10, choices=Role.choices, blank=True)
     flag_reason = models.TextField(_("reason given"), blank=True, max_length=1000)
+    # A report from the other side, recorded beside the first one.
+    other_side_flagged_at = models.DateTimeField(
+        _("reported back by the other side"), null=True, blank=True
+    )
+    other_side_flag_reason = models.TextField(
+        _("the other side's reason"), blank=True, max_length=1000
+    )
     has_risky = models.BooleanField(_("has risky messages"), default=False)
 
     created_at = models.DateTimeField(_("started"), auto_now_add=True)
@@ -157,13 +176,35 @@ class Conversation(models.Model):
         self.closed_by = by
         self.save(update_fields=["status", "closed_at", "closed_by"])
 
+    @property
+    def reporters(self) -> frozenset[str]:
+        """The roles whose report waits for a moderator."""
+        if not self.is_flagged:
+            return frozenset()
+        if self.other_side_flagged_at is None:
+            return frozenset({self.flagged_by})
+        return frozenset({Role.POSTER, Role.SENDER})
+
     def flag(self, by: str, reason: str = "") -> None:
-        self.is_flagged = True
-        self.flagged_at = timezone.now()
-        self.flagged_by = by
-        if reason:
-            self.flag_reason = reason[:1000]
-        self.save(update_fields=["is_flagged", "flagged_at", "flagged_by", "flag_reason"])
+        """Record ``by``'s report. The first report waiting for a moderator
+        is never overwritten: the other side's is recorded beside it, and a
+        second press by the same side changes nothing. After a moderator
+        cleared the reports, a new report starts afresh."""
+        with transaction.atomic():
+            row = Conversation.objects.select_for_update().get(pk=self.pk)
+            now = timezone.now()
+            if not row.is_flagged:
+                row.is_flagged, row.flagged_at, row.flagged_by = True, now, by
+                row.flag_reason = reason[:1000]
+                row.other_side_flagged_at, row.other_side_flag_reason = None, ""
+            elif by != row.flagged_by and row.other_side_flagged_at is None:
+                row.other_side_flagged_at = now
+                row.other_side_flag_reason = reason[:1000]
+            else:
+                return
+            row.save(update_fields=FLAG_FIELDS)
+        for name in FLAG_FIELDS:
+            setattr(self, name, getattr(row, name))
 
 
 class Participant(models.Model):

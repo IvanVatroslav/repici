@@ -23,7 +23,8 @@ The verification rule (see docs/ARCHITECTURE.md):
   many conversations the report has.
 * After one side reports a conversation, the other side's new messages are
   held: neither shown to nor emailed to the reporter until a moderator
-  clears the report (``is_held``, ``clear_reports``).
+  clears the report (``is_held``, ``clear_reports``). Reporting back does
+  not lift that: when both sides have reported, both sides' messages wait.
 * The one exception (the owner's decision of 4 December 2026): a poster who
   has not confirmed their address is told once per report, ever, that someone
   wrote, with a link to the conversation and nothing of the message
@@ -136,7 +137,7 @@ def add_message(
     ):
         raise RateLimited
     categories = safety.risk_categories(body)
-    held = is_held(conversation.is_flagged, conversation.flagged_by, author.role)
+    held = is_held(conversation.reporters, author.role)
     photo_name = (
         save_private_bytes(message_photo_path(conversation.public_id), photo.image_bytes)
         if photo
@@ -172,19 +173,25 @@ def add_message(
     return message
 
 
-def is_held(is_flagged: bool, flagged_by: str, author_role: str) -> bool:
-    """Whether a new message waits for a moderator: the conversation was
-    reported, and not by its author. The reporter's own messages go through."""
-    return is_flagged and flagged_by != author_role
+def is_held(reporters: frozenset[str], author_role: str) -> bool:
+    """Whether a new message waits for a moderator: the other side has
+    reported the conversation (``Conversation.reporters``). A reporter's own
+    messages go through, unless the other side has reported too."""
+    return any(role != author_role for role in reporters)
 
 
 def clear_reports(conversations) -> int:
-    """A moderator's "nothing wrong here": clear the report on these
-    conversations and pass on the messages held since, as if they had just
-    been written. Returns how many messages were passed on."""
+    """A moderator's "nothing wrong here": clear both sides' reports on
+    these conversations and pass on the messages held since, in the order
+    written, as if they had just been written. The reports themselves stay
+    on the conversation as a record. Returns how many messages were passed
+    on."""
     released = 0
     for conversation in conversations:
         with transaction.atomic():
+            # Locked, so a message written meanwhile is either released here
+            # or written after the clear, never held with nobody to release it.
+            Conversation.objects.select_for_update().filter(pk=conversation.pk).first()
             held = list(conversation.messages.filter(held=True).order_by("id"))
             conversation.messages.filter(held=True).update(held=False)
             conversation.is_flagged = False
@@ -241,8 +248,10 @@ def post_reply(
     photo: ProcessedPhoto | None = None,
 ) -> Message:
     with transaction.atomic():
-        Conversation.objects.select_for_update().filter(pk=conversation.pk).first()
-        message = add_message(conversation, author, body, photo=photo)
+        # The locked row, not the one the view loaded: a report or a clear
+        # since then decides whether the message is held.
+        locked = Conversation.objects.select_for_update().get(pk=conversation.pk)
+        message = add_message(locked, author, body, photo=photo)
     if not message.held:
         schedule_notification(_other(conversation, author.role))
     return message

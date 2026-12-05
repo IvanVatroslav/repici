@@ -521,11 +521,21 @@ are written on the site.
 - **Held after a report**: once one side reports a conversation, the other
   side's new messages are stored with `held` and are neither shown to nor
   emailed to the one who reported it; their author sees them as sent.
-  The reporter's own messages go through. A moderator's "clear the report"
-  action (`services.clear_reports`) passes the held messages on as if just
-  written; blocking the sender or closing leaves them unseen. A moderator
-  changes "reported" only through these actions, so nothing stays held
-  without a report.
+  The reporter's own messages go through. The first report (who, when,
+  why) is never overwritten: a report from the other side is recorded
+  beside it (`other_side_flagged_at`, `other_side_flag_reason`), and from
+  then on both sides' messages are held, so reporting back cannot lift a
+  hold (`Conversation.reporters`, `services.is_held`). The admin shows both
+  reports. A moderator's "clear the report" action
+  (`services.clear_reports`) clears both and passes the held messages on,
+  in the order written, as if just written; blocking the sender or closing
+  leaves them unseen. A moderator changes "reported" only through these
+  actions, so nothing stays held without a report. Writing a message and
+  clearing both lock the conversation row, so a message is never held
+  after the clear that should have passed it on. The new-message emails
+  take messages after the last one emailed (`last_notified_message_id`):
+  correct because every held message to a person is newer than every
+  message to them that went through since the report.
 - **Warnings by what a message says** (`messaging/risk.py`,
   `warning_signs`, pure checks with unit tests): a message from the person
   who wrote to the poster that gives a phone number

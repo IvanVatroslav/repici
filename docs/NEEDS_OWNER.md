@@ -247,7 +247,10 @@ its mail catcher on the Windows laptop, never on a screen or a phone.
 - **Messages held after a report wait for a moderator however long that
   takes.** No email tells moderators; the admin list of conversations has
   the "reported" filter. A wrongly reported finder's messages are unseen
-  until then, and the finder is not told.
+  until then, and the finder is not told. When both sides report each
+  other, both wait (since the fifth security review): an owner who reports
+  back a scammer who reported her first is held too until a moderator
+  clears the conversation.
 - **The limit of 3 new conversations per report per connection a day** also
   stops a family or an office on one connection after three people.
 

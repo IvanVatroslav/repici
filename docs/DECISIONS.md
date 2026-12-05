@@ -854,6 +854,13 @@ decided the fixes.
   has its own cause. Cost: on a bad night ten honest reports can still go
   down before the ceiling, and the eleventh scam stays up until a moderator
   looks. Moderators are still not emailed (`docs/NEEDS_OWNER.md`).
+- **A conversation's first report is never overwritten, and reporting back
+  holds both sides.** A reported writer pressed "report" himself: his
+  messages went through again and the owner's report was erased. Now the
+  other side's report is recorded beside the first, both sides' messages
+  wait, and the moderator sees both reasons. Cost: an owner who reports
+  back is held too until a moderator looks; holding only the first-reported
+  side would let whoever reports first decide who is silenced.
 
 ## Hosting plan (nothing is deployed yet)
 
