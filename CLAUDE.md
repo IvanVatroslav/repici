@@ -13,8 +13,9 @@ Read `README.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` and
 
 1. **Behaviour is tested by BDD against the live app; unit tests are only
    for pure logic** (the owner's change of 4 December 2026, because the BDD
-   run took 8 minutes then; since 5 December it runs in 4 shards in about
-   6). Anything a person does through the UI is tested
+   run took 8 minutes then; since 5 December it runs in 4 shards, which
+   took 5.5 to 15 minutes that day on a laptop busy with other suites).
+   Anything a person does through the UI is tested
    only by the Gherkin scenarios in `bdd/features/`, run through a real
    browser against the really running app with `make bdd`. Every new
    behaviour ships with scenarios, and the whole suite must pass. The BDD
@@ -50,7 +51,12 @@ make bdd             # the whole BDD suite, 4 freshly started apps at once
 make bdd-quick       # the same without @matching, @short_expiry, @small_limits
 make bdd-tour        # phone-size screenshots of the main pages
 make lint            # ruff check and format check
+make fmt             # ruff: fix what it can, then format
 make check           # Django checks and migration check
+make messages        # extract translatable strings into locale/hr
+make compilemessages # compile the translations
+make audit           # pip-audit over the pinned requirements files
+make deploy-check    # Django's check --deploy with production-like settings
 ```
 
 `make bdd` needs Postgres with PostGIS and pgvector already running and a
@@ -91,7 +97,10 @@ filters and a map, contact through the site with scam safeguards, moderation
 in the Django admin, expiry and data retention, the poster and share links,
 the search plan with reminder emails, and radius alerts (`alerts/`: email
 only, double opt-in, grouped, matched on the public point, one-click stop
-link). Alerts have only been seen in the BDD mail catcher.
+link). Alerts have only been seen in the BDD mail catcher. Also built (4
+December 2026) and hidden until `PLACES_VISIBLE=1`: the vets and shelters
+pages (`places/`, `/hitno/`, `/veterinari/`, `bdd/features/places.feature`);
+their numbers still need checking by phone (`docs/NEEDS_OWNER.md`).
 
 Also built (2 December 2026, slice 3): the cats-first search plan for lost
 cat and dog reports and reminder emails on days 1, 3, 7 and 30 with signed
@@ -116,13 +125,19 @@ Known problems, most important first:
 1. The Dockerfile and `docker-compose.yml` have never been run. The CI
    workflow ran twice by accident on push (before it was made manual) and
    failed both times at "Add pgvector to the PostGIS service container";
-   lint passed. It has not been fixed or run by hand since.
+   lint passed. It has not been fixed or run by hand since. Its
+   "Translations compile" and "Django checks" steps set only
+   `DJANGO_SECRET_KEY`, so they will fail at settings import: with debug
+   off the settings need the four production variables, `CONTACT_EMAIL`
+   and `PRIVATE_MEDIA_ROOT`. It has no unit-test step.
 2. The privacy page is a draft and needs a legal read.
 3. No LICENSE file has been chosen yet.
-4. The lost-link form (`/izgubljena-poveznica/`) allows 3 requests per hour
-   per address, so anyone can make the site send a poster up to 72 link
-   emails a day, and every request rotates the poster's owner tokens (older
-   emailed links stop working). Lowering the limit is the owner's call.
+4. The lost-link form ("Pošalji mi moje poveznice",
+   `/izgubljena-poveznica/`) allows 3 requests per hour per address, so
+   anyone can make the site send a poster up to 72 link emails a day, and
+   every request rotates the address's owner tokens and the tokens of its
+   confirmed open conversations (older emailed links stop working).
+   Lowering the limit is the owner's call.
 5. Confirmed alert subscriptions are kept until their stop link is used;
    there is no retention limit for them. The owner's call.
 6. The reminder scenarios on the short-expiry instance have a few seconds
@@ -232,22 +247,25 @@ warning silenced) passed. Seen by hand in headless Chrome: a YouTube and a
 Facebook video playing in the sandboxed frame under the headers. Never
 seen: TikTok's player playing (TikTok answered "rate limited"), the headers
 behind a real proxy or HTTPS, the S3 photo host in the policy, any browser
-but Chrome, the Dockerfile's changed build step. The CI workflow's "Django
-checks" step does not set the four variables and will fail until it does.
+but Chrome, the Dockerfile's changed build step. The CI workflow does not
+set the four variables and will fail until it does (known problem 1).
+
 Added on 4 December 2026 (after a user review), not yet reviewed by the
 owner: visitors can flag a report ("Sumnjiv oglas? Javi nam", `flags/`).
 Open flags from `FLAGS_TO_HIDE` (3) different networks give the report the
 new status `review` ("Na provjeri"): off every public page until a
 moderator hides it or keeps it in the admin list "Dojave o sumnjivim
 oglasima"; a kept report is never hidden by flags again. A flag stores a
-keyed hash of the visitor's network, never an address. Moderators hear of
-flags only from that list. Limits per connection were raised (reports 20 an
+keyed hash of the visitor's network, never an address. Moderators get no
+email about flags: they see them in that list and (since 5 December 2026)
+as a count on the admin's front page. Limits per connection were raised (reports 20 an
 hour, new conversations 60 a day, `docs/DECISIONS.md`); they and the flag
 count need `NUM_PROXIES` to be right. `make test` (193), `make lint`,
 `make check`, `make bdd` (231 passed, 4 tour scenarios skipped) and
 `make bdd-tour` passed on native Windows that day. Seen only in the BDD
 suite and one phone-size screenshot of the form; the admin list has not
 been looked at on a screen. Owner items are in `docs/NEEDS_OWNER.md`.
+
 Added on 4 December 2026 (four owner decisions after a user review), not
 yet reviewed: an unconfirmed poster gets one email, without any of the
 message, when the first message about a report arrives
@@ -255,7 +273,8 @@ message, when the first message about a report arrives
 messages through the contact form but cannot read it
 (`messaging/starters.py`); one optional photo per message, private, served
 only by `/razgovor/<id>/slika/<message>/` after a rights check, stored under
-a secret name in the same storage as public photos; messages from an
+a secret name in the same storage as public photos (a private storage
+since 5 December 2026, see below); messages from an
 unconfirmed sender are labelled "nepotvrđena adresa" and get a warning when
 they give a phone number or name a chat app (changed on 5 December 2026,
 see below: no label, the warning for every sender), and names that pose as an
@@ -265,6 +284,7 @@ and `make bdd-tour` (4) passed on native Windows. Seen only by the suite's
 headless browser and mail catcher: never on a screen or a phone, never with
 S3 storage, and no test shows a photo's file is gone from storage after its
 conversation is deleted. Owner items are in `docs/NEEDS_OWNER.md`.
+
 Added on 4 December 2026 after a fake-report review, not yet reviewed by
 the owner: the report's public text (name, description, area, donation
 holder) refuses links, IBANs and phone numbers (`reports/public_text.py`),
@@ -273,6 +293,7 @@ and a ticked phone shows only after the poster confirmed their email
 `make bdd` (239 passed, 4 skipped) and `make bdd-tour` (4) passed on
 native Windows. The new manage-page and posting sentences were checked
 only by the suite, not looked at on a screen.
+
 Added on 4 December 2026, not yet reviewed: the city district from the pin.
 A report in Zagreb names the gradska četvrt of its public point wherever
 its area is shown, after what the poster typed (`reports/districts.py`,
@@ -331,6 +352,7 @@ poster's email. After merging `review-fixes` at `b5f91c5`: `make bdd` 344
 passed, 5 skipped in 5.5 minutes; `BDD_SHARDS=1` the same in 15 minutes;
 `make test`, `make lint` and `make bdd-tour` (5) passed. The SIGTERM path that stops shards on Linux and the CI
 workflow with shards have never run.
+
 Fixed on 5 December 2026 after a security review (branch
 `worktree-agent-a438b3a84569a2695`), not yet reviewed by the owner: an
 emailed link alone no longer confirms an address. Only the link opened in
@@ -343,10 +365,13 @@ per browser and a browser holding one meets the same limits as a starter
 writing again. Every path that hides a report closes its conversations as
 closed by a moderator; while a report is "Na provjeri" the person who wrote
 is warned on the page and in emails. Ids in addresses go through path
-converters (`core/converters.py`), so a NUL byte is a 404.
-RESULTS_PLACEHOLDER Seen only by the suite's headless browser and mail catcher: never on a
-screen or a phone, never with a real mail gateway. Owner items are in
-`docs/NEEDS_OWNER.md`.
+converters (`core/converters.py`), so a NUL byte is a 404. Merged into
+`review-fixes` at `4353535`, where `make bdd` (374 passed, 5 skipped, four
+shards) and `make bdd-tour` (5) passed on native Windows. Seen only by the
+suite's headless browser and mail catcher: never on a screen or a phone,
+never with a real mail gateway. Owner items are in `docs/NEEDS_OWNER.md`.
+
+Fixed on 5 December 2026 after a security review (branch
 `worktree-agent-a6393c8040dc19dd5`, on `review-fixes`), not yet reviewed by
 the owner: at most `POST_EMAIL_DAILY_LIMIT` (5) reports a day per email
 address; every limiter and the admin lockout count the visitor's IPv4
@@ -386,6 +411,7 @@ After merging `review-fixes` at `eb464e6`, `make test` (352), `make lint`,
 `make check`, `make bdd` (414 passed, 5 skipped, 4 shards) and
 `make bdd-tour` (5) passed on native Windows. Looked at in headless Chrome at 375, 768
 and 1280 px, never on a real phone. Owner items are in `docs/NEEDS_OWNER.md`.
+
 Fixed on 5 December 2026 after a review of the 4 December work, not yet
 reviewed by the owner: a message written while the email about the
 previous one was being sent was never emailed. Now no row lock is held
@@ -405,6 +431,7 @@ tour scenarios skipped, 4 shards) and `make bdd-tour` (5) passed.
 The message race was seen only with the BDD mail catcher holding an
 email; the alert race needs two workers and was never run; the worker
 changes were seen only in scratch runs, never with a real backlog.
+
 Fixed on 5 December 2026 after a security and privacy review (branch
 `worktree-agent-aa7345abbe5514365`), not yet reviewed by the owner: the
 retention clock never stops (`reports/retention.py`, new
@@ -439,6 +466,7 @@ like GET. After merging `review-fixes` at `eb464e6`: `make test` (372),
 shards) and `make bdd-tour` (5) passed on native Windows. Looked at in
 headless Chrome at 375, 768 and 1280 px; never on a real phone, never
 posted to a social network, the poster never printed on paper.
+
 Fixed on 5 December 2026 after a tester played a scammer and a spammer
 (branch `worktree-agent-ac063543f18dcb522`), not yet reviewed by the owner:
 the message rules warn on transport and fuel fees and on SMS codes asked
@@ -462,6 +490,32 @@ fix; every new scenario was seen failing against deliberately broken code.
 `make bdd-tour` (5) passed. Seen only by the suite's
 headless browser and mail catcher, never on a screen or a phone. Owner
 items are in `docs/NEEDS_OWNER.md`.
+
+Fixed on 5 December 2026 after a user review of the owner's and the
+finder's paths (merged into `review-fixes` at `6c7d6a6`), not yet reviewed
+by the owner: a report being checked answers its full and its short
+address with its own 404 page, "Ovaj oglas privremeno provjeravamo"
+(`reports/templates/reports/being_checked.html`), showing nothing of the
+report; a confirmed owner is emailed when the report goes to review, is
+hidden or is kept (`reports.services.tell_owner`), never with who flagged
+or an owner link; `CONTACT_EMAIL`, required with debug off, is shown in the
+footer, on the privacy page, on the manage page of a hidden or checked
+report and in every "do not reply" email; "Pošalji mi moje poveznice" also
+sends fresh links to the address's confirmed open conversations; the
+safety advice is chosen by the reader's side of the report
+(`messaging/advice.py`); the edit page saves the details and new photos in
+one form; and small texts (the contact box of a poster who cannot be
+written to, a line on the home page pointing to the vets on duty when
+`PLACES_VISIBLE` is on, plain bullets in the finder's "Što sada?"). The
+builder's own full run had 1 failure, the share image's race that the
+design merge later fixed, and did not run the tour. On `6c7d6a6`, native
+Windows, four shards: `make bdd` 488 passed, 1 failed (a video-player row
+in `links.feature` timing out at `networkidle`), 5 skipped, and `make
+bdd-tour` (5) passed; `f7253e8` fixed that step, and `links.feature` with
+`security.feature` then passed (57 of 57) twice; the whole suite was not
+run on `f7253e8`. No scenario covers the plain bullets in "Što sada?", and
+they were never looked at on a screen.
+
 Fixed on 5 December 2026 after a reviewer played the moderator (U16 to
 U18; branch `worktree-agent-a73ada3739448ee90`), not yet reviewed by the
 owner: "Aktivan" saved on a report's page is the keep decision (flags
@@ -478,7 +532,16 @@ failure both times `sharing.feature:172`, which passed when run alone.
 Seen only by the suite's headless browser: no moderator has used the
 admin on a screen. Owner items are in `docs/NEEDS_OWNER.md`.
 
-What comes next is in `docs/NEXT.md`.
+Runs of the merged `review-fixes` on 5 December 2026, on native Windows in
+a private checkout, four shards, the laptop busy with other suites: `make
+bdd` passed with 0 failed and 5 tour scenarios skipped at `4353535` (374),
+`220315e` (391), `eb464e6` (403), `f7881ae` (439), `ed52553` (471),
+`e46d5ee` (502) and `5f98069` (515), each in 432 to 873 s; `make bdd-tour`
+(5) passed at each. At `5f98069` `make test` (394), `make lint` and `make
+check` passed too.
+
+No next slice is chosen; what each built slice left open is in
+`docs/NEXT.md`.
 
 ## Design
 
@@ -486,7 +549,9 @@ The look follows Petco Love Lost (petcolove.org/lost), which the owner picked
 as the reference on 3 December 2026 after rejecting "butter and plum" as
 generic. Only the manner is borrowed, measured from their pages: our name,
 photos, colours and typeface are our own. Read Anthropic's `frontend-design`
-skill before changing the look; the owner asked for it.
+skill before changing the look; the owner asked for it. The design fixes of
+5 December 2026 were made without it, because it is not installed in the
+environment that made them.
 
 - White page. A real photograph fills the first screen of the home page and
   fades into the page through a mask on the photo itself (`static/img/hero-cat-*.jpg`,
@@ -570,14 +635,15 @@ skill before changing the look; the owner asked for it.
 
 All styles are in `static/css/site.css`; the comment at its top explains the
 idea. Checked on 3 December 2026 in the desktop app's browser at phone and
-desk width, and after the 4 December 2026 design review in headless Chrome at
-375, 768 and 1280 px; never on a real phone. Inline `style=` attributes,
-inline scripts and `on...=` handlers are kept out of the templates for the
-coming Content-Security-Policy.
+desk width, and after the 4 and 5 December 2026 design fixes in headless
+Chrome at 375, 768 and 1280 px; never on a real phone. Inline `style=`
+attributes, inline scripts and `on...=` handlers are kept out of the
+templates because the Content-Security-Policy refuses them.
 
-The posting form shows only the required fields; every optional field and
-the phone are behind "Dodaj više detalja". The report page leaves out any
-field the poster did not know.
+The posting form shows the required fields, the place's optional name, the
+consents and, on lost reports, the nearby-finds checkbox; every other
+optional field and the phone are behind "Dodaj više detalja". The report
+page leaves out any field the poster did not know.
 
 Known small things: the native date field shows the browser's own language
 (English in the headless test browser, Croatian on a Croatian phone). The
