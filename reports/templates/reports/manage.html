@@ -11,6 +11,9 @@
 {% if report.is_public %}<p><a href="{% url 'reports:detail' report.public_id %}">{% translate "See the public page" %}</a></p>{% endif %}
 {% if report.status == "hidden" %}
   <p class="notice">{% translate "A moderator has hidden this report. It is not visible to others. You can still delete it." %}</p>
+{% elif report.status == "review" and held_by_site %}
+  {# Held by the site's own checks (flags/screening.py): never which report or which words. #}
+  <p class="notice">{% translate "We are checking this report before others can see it. It has not been deleted: your report, photos and messages are kept, and you do not need to do anything." %}</p>
 {% elif report.status == "review" %}
   {# Flagged by several visitors (flags/): say plainly that nothing is lost. #}
   <p class="notice">{% translate "We are checking this report because several visitors marked it as suspicious. Until a moderator has looked at it, others cannot see it. It has not been deleted: your report, photos and messages are kept, and you do not need to do anything." %}</p>
