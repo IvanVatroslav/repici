@@ -29,7 +29,7 @@ class ShareTextTests(SimpleTestCase):
         context = sharing.share_context(ACTIVE_LOST_CAT)
         self.assertEqual(
             context["group_text"],
-            f"{TEXT} Ako je vidite, javite se ovdje: https://repici.example/oglas/abc123/",
+            f"{TEXT} Ako je vidite, javite se ovdje: https://repici.example/oglas/abc234defg/",
         )
 
     def test_whatsapp_carries_the_same_text_encoded(self):
@@ -57,7 +57,7 @@ class ShareTextTests(SimpleTestCase):
     def test_the_poster_is_offered_only_when_there_is_one(self):
         """The share box links to the poster; a resolved report has none to print."""
         self.assertEqual(
-            sharing.share_context(ACTIVE_LOST_CAT)["poster_url"], "/oglas/abc123/plakat/"
+            sharing.share_context(ACTIVE_LOST_CAT)["poster_url"], "/oglas/abc234defg/plakat/"
         )
         resolved = sharing.share_context(replace(ACTIVE_LOST_CAT, status="resolved"))
         self.assertEqual((resolved["can_poster"], resolved["poster_url"]), (False, ""))

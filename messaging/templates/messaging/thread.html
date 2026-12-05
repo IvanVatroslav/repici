@@ -8,18 +8,43 @@
 {% elif thread.report_gone %}
   <p class="notice">{% translate "The report was deleted, so this conversation is closed." %}</p>
 {% endif %}
+{% if thread.report_in_review %}
+  <p class="notice notice-warn">{% translate "We are checking this report because visitors marked it as suspicious. Until a moderator has looked at it, be extra careful: never pay anything and never pass on a code you received by SMS." %}</p>
+{% endif %}
 
 {% include "messaging/_safety_banner.html" %}
 
+{% if thread.ask_confirm %}
+{# Opened through the emailed link, address not confirmed yet: the page's one lavender tile (contacts/confirmation.py). #}
+<section class="next-step confirm-step" aria-labelledby="confirm-title">
+  {% if thread.is_poster %}
+  <h2 class="next-title" id="confirm-title">{% translate "Is this your report?" %}</h2>
+  <p>{% translate "Someone wrote about a report that was posted with your email address. If the report is yours, confirm it: from then on we email you about every new message. If it is not yours, delete it and we will not write to you about it again." %}</p>
+  {% else %}
+  <h2 class="next-title" id="confirm-title">{% translate "Is the first message in this conversation yours?" %}</h2>
+  <p>{% translate "It was sent from the report page with your email address. If it is yours, confirm it: then we can email you when a reply arrives. If it is not yours, you do not need to do anything, and we will not email you about this conversation." %}</p>
+  {% endif %}
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="confirm_address">
+    <p><button type="submit" class="button button-primary">{% if thread.is_poster %}{% translate "Yes, this is my report" %}{% else %}{% translate "Yes, the message is mine" %}{% endif %}</button></p>
+  </form>
+  {% if thread.can_disown %}
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="not_mine">
+    <p><button type="submit" class="button button-danger button-quiet">{% translate "Not my report" %}</button></p>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
 {% if thread.is_poster and thread.secret_mark %}
-<aside class="notice notice-owner" role="note">
+{# Lavender unless the confirmation question above has the page's one tile. #}
+<aside class="notice{% if not thread.ask_confirm %} notice-owner{% endif %}" role="note">
   <h2>{% translate "Check that they really have your pet" %}</h2>
   <p>{% translate "Your report has a secret mark. Ask the other person to describe that detail before you meet or tell them anything else. Do not reveal it yourself, not even as a hint." %}</p>
   <p class="help">{% translate "Your secret mark (only you can see this):" %} <strong>{{ thread.secret_mark }}</strong></p>
 </aside>
 {% endif %}
 
-{% if thread.is_poster and not thread.me_verified %}
+{% if thread.is_poster and not thread.me_verified and not thread.ask_confirm %}
 <p class="notice notice-warn">{% translate "Until you confirm your email address we email you only once, about the first message, and not about later ones. To confirm it, open the private link from an email we sent you." %} <a href="{% url 'reports:link_request' %}">{% translate "Send me a new link" %}</a></p>
 {% endif %}
 

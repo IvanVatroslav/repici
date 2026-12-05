@@ -125,6 +125,22 @@ Feature: Security headers and the lockout of the administration's sign-in
     When the moderator signs in to the administration
     Then he sees "Administracija stranica"
 
+  # Ids are matched by the exact alphabet and length the site makes, so a
+  # malformed one never reaches the database (a NUL byte used to end in an
+  # error page).
+  Scenario Outline: An address with a malformed id is a page that is not there: <what>
+    Then a visitor asking for "<address>" is shown the page that is not there
+
+    Examples:
+      | what                              | address                                               |
+      | a NUL byte as a report            | /oglas/%00/                                           |
+      | a NUL byte in a report's form     | /oglas/a%00b/kontakt/                                 |
+      | a NUL byte as a share image       | /oglas/%00/slika.jpg                                  |
+      | a NUL byte as a conversation      | /razgovor/%00/                                        |
+      | a NUL byte with a private link    | /oglas/%00/vlasnik/abc/                               |
+      | a NUL byte as a flag form         | /oglas/%00/sumnjiv/                                   |
+      | a NUL byte as an alert            | /obavijesti/potvrdi/%00/abc/                          |
+
   @small_limits
   Scenario: Wrong passwords from addresses in one IPv6 /64 count together
     Given the moderator is on the connection 2001:db8:7:8::1

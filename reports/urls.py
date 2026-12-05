@@ -1,5 +1,7 @@
 from django.urls import include, path
 
+import core.converters  # noqa: F401  (registers the id converters)
+
 from . import views_owner, views_post, views_public
 
 app_name = "reports"
@@ -15,6 +17,7 @@ owner_patterns = [
     path("produlji/", views_owner.extend, name="extend"),
     path("obrisi/", views_owner.delete, name="delete"),
     path("slicni/odbaci/", views_owner.dismiss_lookalike, name="dismiss_lookalike"),
+    path("potvrdi/", views_owner.confirm_address, name="confirm_address"),
 ]
 
 urlpatterns = [
@@ -23,26 +26,26 @@ urlpatterns = [
     path("oglasi/", views_public.report_list, name="list"),
     path("oglasi/karta/", views_public.report_map, name="map"),
     path("oglasi/karta.geojson", views_public.report_geojson, name="geojson"),
-    path("oglas/<str:public_id>/", views_public.detail, name="detail"),
-    path("oglas/<str:public_id>/plakat/", views_public.poster, name="poster"),
-    path("oglas/<str:public_id>/slika.jpg", views_public.share_image, name="share_image"),
+    path("oglas/<report_id:public_id>/", views_public.detail, name="detail"),
+    path("oglas/<report_id:public_id>/plakat/", views_public.poster, name="poster"),
+    path("oglas/<report_id:public_id>/slika.jpg", views_public.share_image, name="share_image"),
     path(
-        "oglas/<str:public_id>/vlasnik/",
+        "oglas/<report_id:public_id>/vlasnik/",
         include((owner_patterns, "owner"), namespace="owner"),
     ),
     path(
-        "oglas/<str:public_id>/vlasnik/<str:token>/",
+        "oglas/<report_id:public_id>/vlasnik/<str:token>/",
         include((owner_patterns, "owner_token"), namespace="owner_token"),
     ),
     # The "still looking" and "home" links from reminder emails (reports/nudges.py).
     path(
-        "oglas/<str:public_id>/podsjetnik/produlji/<str:token>/",
+        "oglas/<report_id:public_id>/podsjetnik/produlji/<str:token>/",
         views_owner.reminder_action,
         {"action": "extend"},
         name="reminder_extend",
     ),
     path(
-        "oglas/<str:public_id>/podsjetnik/rijeseno/<str:token>/",
+        "oglas/<report_id:public_id>/podsjetnik/rijeseno/<str:token>/",
         views_owner.reminder_action,
         {"action": "resolve"},
         name="reminder_resolve",

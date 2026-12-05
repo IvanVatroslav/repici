@@ -298,7 +298,7 @@ def step_marko_emails(context):
     marko = person(context, "Marko")
     # The "report published" email is the one Marko is sure to get; wait for
     # it, then look at everything he was sent.
-    context.mailbox.wait_for(marko.email, subject="Tvoj oglas je objavljen")
+    context.mailbox.wait_for(marko.email, subject="Još jedan korak: potvrdi e-mail za svoj oglas")
     ana_id = _report_of(context, "Ana").public_id
     for email in context.mailbox.to(marko.email):
         assert ana_id not in email.text, f"Marko's email {email.subject!r} mentions Ana's report"

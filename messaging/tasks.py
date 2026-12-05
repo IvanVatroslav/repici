@@ -11,6 +11,7 @@ from django.utils.translation import gettext as _
 from adapters.email import send_templated
 from core.links import absolute
 from jobs.queue import enqueue, periodic, task
+from reports.models import Status
 
 from . import risk, services
 from .models import BlockedEmail, FirstMessageNotice, Participant, Role
@@ -51,6 +52,18 @@ def _ask_secret_mark(participant: Participant) -> bool:
         and report is not None
         and report.report_type == "lost"
         and report.secret_mark
+    )
+
+
+def _report_in_review(participant: Participant) -> bool:
+    """Whether the email should say the report is being checked after flags.
+
+    Only to the person who wrote about the report, never to its poster, and
+    only while it waits for a moderator: keeping it ends the warning.
+    """
+    report = participant.conversation.report
+    return bool(
+        participant.role == Role.SENDER and report is not None and report.status == Status.REVIEW
     )
 
 
@@ -102,9 +115,10 @@ def send_first_message_notice(participant_id: int) -> None:
     """The one email an unconfirmed poster gets about messages: someone wrote.
 
     Once per report, ever (``FirstMessageNotice``), whoever wrote and however
-    many conversations follow. It carries the link to the conversation, which
-    also confirms the address, and nothing of the message or its sender: the
-    address may be mistyped and belong to somebody else. The notice row and
+    many conversations follow. It carries the link to the conversation, whose
+    page asks "is this your report?" (contacts/confirmation.py), and nothing
+    of the message or its sender: the address may be mistyped and belong to
+    somebody else. The notice row and
     the new token are stored in the transaction that sends the email, so a
     failed send leaves nothing behind and the job's retry sends it.
     """
@@ -202,6 +216,7 @@ def notify(participant_id: int) -> None:
                         "thread_url": _thread_url(participant, token),
                         "report_label": _report_label(participant),
                         "ask_secret_mark": _ask_secret_mark(participant),
+                        "report_in_review": _report_in_review(participant),
                         "messages": [
                             {
                                 "author": _author_label(participant, m.author_role),

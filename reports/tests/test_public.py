@@ -11,7 +11,7 @@ IBAN = "HR1210010051863000160"
 FUNDRAISER = "https://www.gofundme.com/f/pomoc-za-mrvicu"
 
 ACTIVE_LOST_CAT = PublicReport(
-    public_id="abc123",
+    public_id="abc234defg",
     report_type="lost",
     report_type_label="Nestao",
     species="cat",
@@ -32,7 +32,7 @@ ACTIVE_LOST_CAT = PublicReport(
     area_name="Trešnjevka",
     created_at=datetime(2026, 12, 4, 9, 0, tzinfo=UTC),
     expires_at=datetime(2027, 2, 2, 9, 0, tzinfo=UTC),
-    url="/oglas/abc123/",
+    url="/oglas/abc234defg/",
     photos=[PublicPhoto(url="/media/a.jpg", thumb_url="/media/a-thumb.jpg", width=800, height=600)],
     video_url="https://www.instagram.com/reel/DAbc123xyz_/",
     fundraiser_url=FUNDRAISER,
@@ -50,7 +50,7 @@ class MapDataTests(SimpleTestCase):
         self.assertEqual(
             properties,
             {
-                "id": "abc123",
+                "id": "abc234defg",
                 "type": "lost",
                 "typeLabel": "Nestala",
                 "headline": "Nestala mačka",
@@ -60,7 +60,7 @@ class MapDataTests(SimpleTestCase):
                 "name": "Mrvica",
                 "area": "Trešnjevka",
                 "eventAt": "2026-12-04T08:30:00+00:00",
-                "url": "/oglas/abc123/",
+                "url": "/oglas/abc234defg/",
                 "thumb": "/media/a-thumb.jpg",
             },
         )
@@ -106,14 +106,14 @@ class MoneyOnlyWhileActiveTests(SimpleTestCase):
 class PosterUrlTests(SimpleTestCase):
     def test_active_lost_and_found_reports_have_a_poster(self):
         """A poster is for a report that is looking for a person."""
-        self.assertEqual(poster_url("abc123", "active", "lost"), "/oglas/abc123/plakat/")
-        self.assertEqual(poster_url("abc123", "active", "found"), "/oglas/abc123/plakat/")
+        self.assertEqual(poster_url("abc234defg", "active", "lost"), "/oglas/abc234defg/plakat/")
+        self.assertEqual(poster_url("abc234defg", "active", "found"), "/oglas/abc234defg/plakat/")
 
     def test_a_sighting_has_no_poster(self):
         """Whoever only saw an animal does not have it and is not looking for it."""
-        self.assertEqual(poster_url("abc123", "active", "spotted"), "")
+        self.assertEqual(poster_url("abc234defg", "active", "spotted"), "")
 
     def test_a_finished_report_has_no_poster(self):
         """Nobody should print a poster for an animal that is already home."""
-        self.assertEqual(poster_url("abc123", "resolved", "lost"), "")
-        self.assertEqual(poster_url("abc123", "expired", "found"), "")
+        self.assertEqual(poster_url("abc234defg", "resolved", "lost"), "")
+        self.assertEqual(poster_url("abc234defg", "expired", "found"), "")
