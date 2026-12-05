@@ -56,7 +56,7 @@
   </section>
   <section class="form-section">
     <h2>{% translate "When" %}</h2>
-    {# The two labels are one line each and the time's help sits under its field, so the two fields line up. #}
+    {# Side by side at every width, in shared rows (label, field, help, errors; site.css), so a label on two lines moves neither field. #}
     <div class="row row-top">
       {% include "reports/_field.html" with field=form.event_date %}
       {% include "reports/_field.html" with field=form.event_time help_below=True %}
