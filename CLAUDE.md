@@ -366,6 +366,26 @@ seen: the app behind a real proxy, IPv6 traffic other than headers the
 suite wrote, the admin's address block on a screen, a body cap at a proxy.
 Owner items are in `docs/NEEDS_OWNER.md`.
 
+Fixed on 5 December 2026 after a design and accessibility review (first
+batch), not yet reviewed by the owner: whole photos on the report page,
+the filled "Napiši poruku", a shorter list top on a phone, no-photo cards
+clamped to three lines, type chips that keep the focus under the arrow
+keys, an own Croatian page for a failed CSRF check (`templates/403_csrf.html`),
+a shorter reports map fitted to its places, buttons that say "Šaljem..."
+while a form is sent, one error summary on all five forms, a type scale of
+five sizes, outlined notices, Leaflet's controls in Croatian with our own
+pin, border and credit, a keyboard-friendly map popup, larger targets, a
+quieter delete page and edit-page photo grid, and a shorter "Provjeri
+e-mail" page. Second batch: the page after posting is headed "Oglas je
+objavljen" with the email step in bold; the conversation opens at the
+newest message with the safety advice under it; own messages are tinted;
+the manage page shows today's part of the search plan and puts unread
+messages first; an expired report says when it expired; the "not my
+report" page and "Ljubimac je doma" follow the button rules.
+After merging `review-fixes` at `eb464e6`, `make test` (352), `make lint`,
+`make check`, `make bdd` (414 passed, 5 skipped, 4 shards) and
+`make bdd-tour` (5) passed on native Windows. Looked at in headless Chrome at 375, 768
+and 1280 px, never on a real phone. Owner items are in `docs/NEEDS_OWNER.md`.
 Fixed on 5 December 2026 after a review of the 4 December work, not yet
 reviewed by the owner: a message written while the email about the
 previous one was being sent was never emailed. Now no row lock is held
@@ -466,36 +486,67 @@ skill before changing the look; the owner asked for it.
   page, for what most needs setting apart (the next step or search plan, the
   "open the emailed link" step on the manage page while it is open, the
   secret-mark reminder in a conversation); everything else is plain sections
-  separated by thin lines, and notices are outlined. Destructive actions come
-  last, in a quiet grey outline.
+  separated by thin lines, and notices (success, warning, the error summary)
+  are outlined: white, a thin line and a 4px left rule in their colour.
+  Destructive actions come last, in a quiet grey outline; on the delete and
+  "not my report" confirmations "Odustani" is the filled button. Nothing is
+  green but the "Pronađen" chip and success notices ("Ljubimac je doma" is
+  an outlined button). In a conversation your own messages are the stronger
+  tint with a violet left rule, not filled violet; the page opens at the
+  newest message, and the safety advice sits under the messages, open with
+  the first message and folded after. On the manage page the search plan
+  shows only today's part ("Cijeli plan" folds the rest), and unread
+  messages come before it. Right after posting and on the manage page of an
+  active report the share sheet's "Podijeli" is the filled button (none
+  without a share sheet); on the public report page it is "Napiši poruku".
+  On a phone a form's filled
+  button runs the full width. On /hitno/ and /veterinari/ only the first
+  place's "Nazovi" is filled.
 - Round is for things you press: buttons and chips are pills, 48px tall,
   bold. Tiles, cards, photos and fields have an 8px corner.
 - Type is Figtree (SIL OFL, self-hosted in `static/fonts/`; the share image
   uses the TTF in `reports/fonts/`): 16/24 regular for reading, bold for
-  headings and values, 28px headings on a phone and 36px on a desk.
+  headings and values, h1 28px on a phone and 36px from 48rem up. At or
+  under 24px only 12, 14, 16, 20 and 24px (custom properties in `site.css`);
+  small text is 14/20; h2 is 24/32 on a page and 20/28 inside a tile or box.
 - A report is its photo first. On cards the type ("Nestao", "Pronađen",
   "Viđen") is a small chip on the photo, filled in its type's colour; without
-  a photo the card shows the place large on white. On the report page the
-  photos are a swipeable strip of whole photos on a phone ("1 / 3"); on a
-  desk the photos and, under them, the contact form are the left column.
+  a photo the card shows the place large, at most three lines, on the soft
+  tint. Cards and the report page give the date the same way ("prije 2
+  sata · 4. 12. u 19:11"). On the report page every photo is shown whole in
+  its frame, never cropped; the photos are a swipeable strip on a phone
+  ("1 / 3") and a grid from 48rem; on a desk the photos and, under them, the
+  contact form are the left column.
   Titles say what happened to which animal, or its name, never the place;
   when (how long ago first) and where (a link to the map) sit right under
   the title, in the heading colour. The type chip shows only when the title
   is a name, the status only when it is not "Aktivan".
 - Selected chips and radio pills are tinted (lavender, a 2px violet border,
-  bold), never filled: the one filled thing on a page is its main button.
+  bold; the list's type chips are semibold whether chosen or not, so a
+  chosen one does not grow), never filled:
+  the one filled thing on a page is its main button. On the type chips the
+  arrow keys only move the focus; Space, Enter or a tap shows the result.
   Rules that need `:has()` sit inside `@supports selector(:has(*))`.
 - Pages without a photo (forms, manage, alerts) are one centred reading
   column on a desk (`block wrap` in `templates/base.html`).
-- Reading text stops at about 68 characters. Map tiles are greyed so the
-  coloured places stand out. Places on the reports map are 30px dots with a
+- Reading text stops at 34rem (about 68 characters of Figtree), help text
+  at 30rem. Map tiles are greyed so the
+  coloured places stand out. Places on the reports map are 30px dots, 44px
+  to tap, with a
   white ring and the type's letter (N, P, V), because the three colours are
-  about equally dark; the legend repeats them. Leaflet's popup and zoom
-  buttons are redrawn in the site's manner. On a phone the map comes right
-  under the heading and its filters fold under it; the list's type chips
-  fit one row and a tap shows the result; the other filters fold under
-  "Filtri" (open on a desk).
-- The place picker's pin is our own violet pin (`static/img/pin.svg`). The
+  about equally dark; the legend repeats them. Leaflet's popup, zoom
+  buttons (44px) and credit are redrawn in the site's manner and its
+  controls are in Croatian (`static/js/map-base.js`); a popup opened with
+  the keyboard takes the focus, Escape gives it back. The list and map
+  switch sits right under the h1 on both pages. On a phone the map is 56%
+  of the screen, fitted to its places, and its filters fold under it; the
+  list's type chips fit one row and a tap shows the result; the other
+  filters and their outlined "Prikaži" fold under "Filtri" (open on a desk).
+- Every form lists all its errors at the top as links to their fields
+  (`reports/_error_summary.html`, focused after a failed send), and a sent
+  form's button is disabled and says "Šaljem..." (`static/js/submit-once.js`).
+- The place picker's pin is our own violet pin (`static/img/pin.svg`); the
+  picker is 260px tall on a phone so a thumb can scroll past it. The
   first tap at city zoom zooms in to the street and says "Pomakni oznaku ako
   nije točno."; a missing place is said above the map, outlined in red.
 - The earlier bans on gradients and on a type label on the photo no longer

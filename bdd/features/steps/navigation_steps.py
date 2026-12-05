@@ -2,7 +2,7 @@
 
 from behave import then, when
 from playwright.sync_api import expect
-from support.scenario import page
+from support.scenario import page, person
 
 # The link's look, compared between the current section and the others.
 LINK_LOOK = """a => { const s = getComputedStyle(a);
@@ -110,6 +110,46 @@ RING_CHECK = """() => {
 def step_ring_visible(context):
     result = page(context, "he").evaluate(RING_CHECK)
     assert result == "ok", result
+
+
+@when('{who:Person} presses the key "{key:Q}"')
+def step_press_key(context, who, key):
+    """Presses a key where the focus is. A page the key reloads has loaded
+    before the next step; a page it does not reload keeps a mark."""
+    p = page(context, who)
+    p.evaluate("() => { window.bddStillHere = true; }")
+    p.keyboard.press(key)
+    p.wait_for_timeout(800)
+    p.wait_for_load_state("domcontentloaded")
+
+
+@then("the page has not reloaded")
+def step_not_reloaded(context):
+    assert page(context, "he").evaluate("() => window.bddStillHere === true"), (
+        "The key reloaded the page"
+    )
+
+
+@then('the keyboard focus is on the choice "{label:Q}"')
+def step_focus_on_choice(context, label):
+    focused = page(context, "he").evaluate(
+        "() => { const l = document.activeElement.closest('label');"
+        " return l ? l.textContent.trim() : document.activeElement.tagName; }"
+    )
+    assert focused == label, f"The keyboard focus is on {focused!r}"
+
+
+@when("{who:Person}'s browser forgets the site's cookies")
+def step_forget_cookies(context, who):
+    person(context, who).browser_context.clear_cookies()
+
+
+@then("the page is in Croatian, with the site's header and footer")
+def step_site_page(context):
+    p = page(context, "he")
+    assert p.evaluate("() => document.documentElement.lang") == "hr"
+    expect(p.get_by_role("navigation", name="Glavna navigacija")).to_be_visible()
+    expect(p.locator("footer")).to_be_visible()
 
 
 @then('the footer links "{address:Q}" as an email address')

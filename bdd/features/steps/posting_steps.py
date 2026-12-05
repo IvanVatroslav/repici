@@ -153,7 +153,8 @@ def step_sees_public(context, who, badge):
     assert context.report is not None and context.report.public_id == public_id
     # A chip when the heading is the animal's name, otherwise the heading says it.
     badges = p.locator(".report-detail .badges .badge").all_inner_texts()
-    heading = p.get_by_role("heading", level=1).inner_text()
+    # Right after posting the title is the h2 under "Oglas je objavljen".
+    heading = p.locator(".detail-head").get_by_role("heading").first.inner_text()
     assert badge in badges or heading.startswith(badge + " "), (
         f"Expected the report to be marked {badge!r}; its heading is {heading!r}, "
         f"its badges: {badges}"
@@ -282,6 +283,13 @@ def step_visitor_told(context, text):
     p = visitor(context).page
     p.goto(report(context).url)
     expect(p.locator("#contact")).to_contain_text(text)
+
+
+@then('the report page no longer asks "{question:Q}"')
+def step_not_asked(context, question):
+    p = visitor(context).page
+    expect(p.locator("#contact")).to_be_visible()
+    expect(p.get_by_text(question, exact=True)).to_have_count(0)
 
 
 @then("the report page offers no contact form")
@@ -440,6 +448,36 @@ def step_map_outlined(context):
     assert outline == "solid" and colour == "rgb(168, 40, 28)", (
         f"The map's outline is {outline} {colour}, not solid in the error red"
     )
+
+
+@then("the place map is at most {pixels:N} px tall, so a thumb can scroll past it")
+def step_map_short(context, pixels):
+    box = page(context, "she").locator("#picker-map").bounding_box()
+    assert box["height"] <= pixels, f"The place map is {box['height']} px tall"
+
+
+# Where the button that sent a form said what it was doing, read after the
+# next page has loaded (the same tab keeps its sessionStorage).
+WATCH_BUTTON = """() => window.addEventListener('submit', event => setTimeout(() => {
+  const button = event.submitter || event.target.querySelector('button[type=submit]');
+  sessionStorage.setItem('bdd-sent-button',
+    JSON.stringify({disabled: button.disabled, text: button.textContent.trim()}));
+}, 50))"""
+
+
+@when("{who:Person} keeps an eye on the button that sends the form")
+def step_watch_button(context, who):
+    p = page(context, who)
+    p.evaluate(WATCH_BUTTON)
+    p.add_init_script(f"({WATCH_BUTTON})()")  # and on the pages opened after this one
+
+
+@then('while the form was sent its button said "{text:Q}" and could not be pressed again')
+def step_button_was_busy(context, text):
+    state = page(context, "she").evaluate(
+        "() => JSON.parse(sessionStorage.getItem('bdd-sent-button'))"
+    )
+    assert state == {"disabled": True, "text": text}, f"The button was {state}"
 
 
 def _is_open(context, summary: str) -> bool:

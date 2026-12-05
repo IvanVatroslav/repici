@@ -116,7 +116,7 @@ def step_extend(context, who):
 def step_mark_resolved(context, who, label):
     p = page(context, who)
     p.goto(report(context, label).manage_url)
-    ui.click_and_wait(p, p.get_by_role("button", name="Ljubimac je doma: označi kao riješeno"))
+    ui.click_and_wait(p, p.get_by_role("button", name="Ljubimac je doma"))
     expect(p.locator(".messages")).to_contain_text("Označeno kao riješeno.")
 
 

@@ -1,7 +1,11 @@
-{% load i18n %}{# The lines depend on who reads them (messaging/advice.py); the view passes "safety". #}<aside class="safety-banner" role="note" aria-labelledby="safety-title">
+{% load i18n %}{# The lines depend on who reads them (messaging/advice.py); the view passes "safety". With folded=True a details that is open only while open_now is true (the conversation page, under the messages). #}
+{% if folded %}<details class="safety-banner safety-fold"{% if open_now %} open{% endif %}>
+  <summary><h2 id="safety-title">{% translate "Stay safe" %}</h2></summary>
+{% else %}<aside class="safety-banner" role="note" aria-labelledby="safety-title">
   <h2 id="safety-title">{% translate "Stay safe" %}</h2>
+{% endif %}
   <ul>
     {% for line in safety %}<li>{{ line }}</li>
     {% endfor %}
   </ul>
-</aside>
+{% if folded %}</details>{% else %}</aside>{% endif %}

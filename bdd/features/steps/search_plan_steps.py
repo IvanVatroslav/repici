@@ -112,3 +112,22 @@ def step_open_reminder_link(context, who, which):
 def step_made_up_link(context, who, which):
     path = reminders.LINK_PATH[which]
     page(context, who).goto(f"{report(context).url.rstrip('/')}{path}izmisljeni-potpis-123/")
+
+
+@then('the search plan shows "{title:Q}" and folds the other days under "{summary:Q}"')
+def step_plan_stage(context, title, summary):
+    plan = page(context, "she").locator("section.plan")
+    shown = [h.inner_text() for h in plan.locator("h3").all() if h.is_visible()]
+    assert shown == [title], f"The plan shows the parts {shown}"
+    folded = plan.locator("details").filter(has_text=summary)
+    expect(folded).to_have_count(1)
+    assert not folded.evaluate("d => d.open"), f'"{summary}" should be folded'
+
+
+@then("the messages come {where} the search plan")
+def step_messages_order(context, where):
+    before = page(context, "she").evaluate(
+        "() => !!(document.querySelector('#messages').compareDocumentPosition("
+        "document.querySelector('section.plan')) & Node.DOCUMENT_POSITION_FOLLOWING)"
+    )
+    assert before == (where == "before"), f"The messages do not come {where} the plan"

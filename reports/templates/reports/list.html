@@ -8,6 +8,7 @@
 <div class="list-layout">
 <div class="list-side">{% include "reports/_filters.html" with result_count=page.paginator.count %}</div>
 <div class="list-results">
+<h2 class="visually-hidden">{% translate "Results" %}</h2>
 {% if reports %}
   <div class="cards">{% for r in reports %}{% include "reports/_card.html" %}{% endfor %}</div>
   {% if page.has_other_pages %}
@@ -30,6 +31,7 @@
 {% block scripts %}
 {{ map_config|json_script:"map-config" }}
 <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/map-base.js' %}"></script>
 <script src="{% static 'js/near-filter.js' %}"></script>
 <script src="{% static 'js/filter-chips.js' %}"></script>
 {% endblock %}

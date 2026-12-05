@@ -28,6 +28,10 @@ Feature: Telling the moderators about a suspicious report
   Scenario: A flag needs a reason
     When Marko sends the flag form without choosing a reason
     Then Marko is told "Odaberi što nije u redu s oglasom."
+    And the list of errors at the top has the focus
+    And the list of errors at the top reads:
+      | error                              |
+      | Odaberi što nije u redu s oglasom. |
     When the moderator signs in to the administration
     And he opens the flags waiting for a decision
     Then he sees 0 flags in the list

@@ -1,13 +1,15 @@
-{% load i18n %}<section class="{% if not tile_taken %}next-step {% endif %}plan" aria-labelledby="plan-title">
+{% load i18n %}{# With plan_stage (the manage page) only the part for today is open; the rest folds under "Cijeli plan". #}<section class="{% if not tile_taken %}next-step {% endif %}plan" aria-labelledby="plan-title">
   <h2 class="next-title" id="plan-title">{% translate "Your search plan" %}</h2>
   <p class="plan-intro">{% if plan.species == "cat" %}{% translate "Take it one step at a time, starting close to home." %}{% else %}{% translate "Take it one step at a time, and start wide: dogs can travel far." %}{% endif %}</p>
-  {% for group in plan.groups %}
-  <h3>{{ group.title }}</h3>
-  <ul class="checklist">
-    {% for step in group.steps %}<li>{{ step.text }}{% if step.link == "poster" and poster_url %} <a href="{{ poster_url }}">{% translate "Print a poster" %}</a>{% endif %}{% if step.link == "places" and PLACES_VISIBLE %} <a href="{% url 'places:emergency' %}">{% translate "Vets and shelters" %}</a>{% endif %}</li>
-    {% endfor %}
-  </ul>
-  {% endfor %}
+  {% if plan_stage %}
+  {% include "reports/_plan_group.html" with group=plan_stage %}
+  <details class="plan-rest">
+    <summary>{% translate "The whole plan" %}</summary>
+    {% for group in plan.groups %}{% if group.key != plan_stage.key %}{% include "reports/_plan_group.html" %}{% endif %}{% endfor %}
+  </details>
+  {% else %}
+  {% for group in plan.groups %}{% include "reports/_plan_group.html" %}{% endfor %}
+  {% endif %}
   <p class="help">{% translate "We also send you the next steps by email a day, three days, a week and a month after posting, if you have opened the private link from our first email." %}</p>
-  {% if manage_link %}<a class="button button-primary button-block" href="{% url 'reports:owner:manage' report.public_id %}">{% translate "This is your report. Edit, resolve or delete it" %}</a>{% endif %}
+  {% if manage_link %}<a class="button{% if not just_posted %} button-primary{% endif %} button-block" href="{% url 'reports:owner:manage' report.public_id %}">{% translate "Manage the report" %}</a>{% endif %}
 </section>

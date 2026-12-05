@@ -92,6 +92,22 @@ Feature: Posters and sharing
     When he presses "Podijeli" once the picture is ready
     Then the share sheet got the text and the report's short address, and no picture
 
+  Scenario: For the poster "Podijeli" is the filled button, for a visitor "Napiši poruku"
+    Given Ana's phone has a share sheet that takes pictures
+    And Marko's phone has a share sheet that takes pictures
+    And Ana has posted a lost cat report named "Maza"
+    Then the one filled button on Ana's page is "Podijeli"
+    Given Ana has confirmed her email address
+    When Ana opens the manage page of her report
+    Then the one filled button on Ana's page is "Podijeli"
+    When Marko opens the report page
+    Then on Marko's page "Napiši poruku" is filled and "Podijeli" is not
+
+  Scenario: Without a share sheet nothing is filled right after posting
+    Given Ana's phone has no share sheet
+    And Ana has posted a lost cat report named "Maza"
+    Then nothing on Ana's page is a filled button
+
   Scenario: Without a share sheet the app links are there and no "Podijeli" button
     Given Marko's phone has no share sheet
     When Marko opens the report page
@@ -257,7 +273,7 @@ Feature: Posters and sharing
 
   Scenario: A resolved lost report says the animal is home on its page, its preview and its pictures
     When Ana opens the manage page of her report
-    And she presses "Ljubimac je doma: označi kao riješeno"
+    And she presses "Ljubimac je doma"
     And Marko opens the report page
     Then Marko sees "Mrkva je kod kuće. Hvala svima koji su dijelili i tražili!"
     And Marko does not see "Ispiši plakat"

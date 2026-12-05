@@ -18,6 +18,18 @@ Feature: Alerts about reports nearby
     When she presses "Da, šalji mi obavijesti"
     Then she sees "Obavijesti su uključene"
 
+  Scenario: An empty sign-up lists every error at the top
+    When Petra opens the alerts page
+    And she presses "Šalji mi obavijesti"
+    Then the list of errors at the top has the focus
+    And the list of errors at the top reads:
+      | error                                          |
+      | Označi mjesto na karti.                        |
+      | Upiši svoju e-mail adresu.                     |
+      | Obavijesti možemo slati samo uz tvoj pristanak. |
+    When she follows the error "Upiši svoju e-mail adresu."
+    Then the field "Tvoja e-mail adresa" has the focus
+
   Scenario: The distance follows the animals until it is chosen by hand
     When Petra opens the alerts page
     Then the distance is "500 m"

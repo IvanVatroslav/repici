@@ -2,12 +2,12 @@ from django import forms
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 
-from core.forms import HoneypotMixin
+from core.forms import ErrorSummaryMixin, HoneypotMixin
 
 from .models import VISITOR_REASONS
 
 
-class FlagForm(HoneypotMixin, forms.Form):
+class FlagForm(ErrorSummaryMixin, HoneypotMixin, forms.Form):
     """ "Sumnjiv oglas? Javi nam": a reason and a few optional words.
 
     No email and no name are asked. The note is plain text that only

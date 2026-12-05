@@ -9,7 +9,7 @@ from django.utils.translation import ngettext, pgettext_lazy
 
 from contacts import phones
 from core.characters import is_ascii_digits
-from core.forms import HoneypotMixin
+from core.forms import ErrorSummaryMixin, HoneypotMixin
 
 from . import donations, links, public_text
 from .geo import make_point
@@ -682,9 +682,14 @@ class PhotoAddForm(forms.Form):
         return files
 
 
-class LinkRequestForm(forms.Form):
+class LinkRequestForm(ErrorSummaryMixin, forms.Form):
     email = forms.EmailField(
-        label=_("Your email"), widget=forms.EmailInput(attrs={"autocomplete": "email"})
+        label=_("Your email"),
+        widget=forms.EmailInput(attrs={"autocomplete": "email"}),
+        error_messages={
+            "required": REQUIRED_MESSAGES["email"],
+            "invalid": _("Enter a whole email address, such as ime@primjer.hr."),
+        },
     )
     website = forms.CharField(label=_("Leave this field empty"), required=False)
 

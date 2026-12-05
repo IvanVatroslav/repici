@@ -5,13 +5,13 @@
 (function () {
   "use strict";
   var el = document.getElementById("picker-map");
-  if (!el || !window.L) return;
-  var cfg = JSON.parse(document.getElementById("map-config").textContent);
+  if (!el || !window.siteMap) return;
+  var made = siteMap(el, { scrollWheelZoom: false });
+  var cfg = made.config;
   var latInput = document.getElementById("id_lat");
   var lngInput = document.getElementById("id_lng");
   var note = document.getElementById("exif-note");
-  var map = L.map(el, { scrollWheelZoom: false }).setView(cfg.center, cfg.zoom);
-  L.tileLayer(cfg.tileUrl, { maxZoom: cfg.maxZoom, attribution: cfg.attribution }).addTo(map);
+  var map = made.map.setView(cfg.center, cfg.zoom);
   // Our own pin (static/img/pin.svg through the .picker-pin class), its tip
   // on the place. Leaflet's default icon guesses its image path from its
   // stylesheet, which fails with hashed static file names.

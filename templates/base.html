@@ -36,7 +36,8 @@
     {% if messages %}
     <div class="wrap">
       <div class="messages" role="status">
-        {% for message in messages %}<p class="message message-{{ message.level_tag }}{% if message.extra_tags %} message-{{ message.extra_tags }}{% endif %}">{{ message }}</p>{% endfor %}
+        {# "posted" messages are the report page's own notice under "Oglas je objavljen" (reports/detail.html). #}
+        {% for message in messages %}{% if "posted" not in message.extra_tags %}<p class="message message-{{ message.level_tag }}{% if message.extra_tags %} message-{{ message.extra_tags }}{% endif %}">{{ message }}</p>{% endif %}{% endfor %}
       </div>
     </div>
     {% endif %}

@@ -20,7 +20,7 @@ Feature: Posting a report
     And she agrees to be contacted through the site
     And she publishes the report
     Then she sees the public page of her report marked "<badge>"
-    And she is told "Oglas je objavljen."
+    And she is told "Oglas je objavljen"
     And the report page shows "Riđi mačak, plašljiv."
     And the report page shows "Trešnjevka, kod tržnice"
     And she receives an email "Još jedan korak: potvrdi e-mail za svoj oglas" with her private link
@@ -30,6 +30,13 @@ Feature: Posting a report
       | lost    | Nestala   | Opis              |
       | found   | Pronađena | Opis              |
       | spotted | Viđena    | Kratka napomena   |
+
+  Scenario: While the photos upload the button says so and cannot be pressed twice
+    Given Ana has filled in a complete lost report
+    When she keeps an eye on the button that sends the form
+    And she publishes the report
+    Then she sees the public page of her report marked "Nestala"
+    And while the form was sent its button said "Šaljem..." and could not be pressed again
 
   Scenario Outline: What a <kind> report cannot be posted without
     Given Ana opens the form for a <kind> report
@@ -359,6 +366,10 @@ Feature: Posting a report
     And the form explains "Pomakni oznaku ako nije točno."
     When she taps the map 100 px to the right of the pin
     Then the pin has moved less than 150 m
+
+  Scenario: On a phone the place map leaves room to scroll past it
+    Given Ana opens the form for a lost report
+    Then the place map is at most 260 px tall, so a thumb can scroll past it
 
   Scenario: A form sent without a place says so at the map
     Given Ana opens the form for a lost report
