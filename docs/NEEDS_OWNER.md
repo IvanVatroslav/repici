@@ -4,6 +4,46 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Left open at the end of 5 December 2026: read, then decide
+
+Found by the reviews and the last runs. Nothing here was changed unless
+the item says so.
+
+1. **A share image whose photo cannot be read** is still drawn, without
+   the photo, so a person sharing always gets an image. Since today the
+   error is logged with the report's id and the file name, and that image
+   is kept in no cache (before, up to an hour). No test covers the view's
+   no-cache branch: the BDD steps may not break the app's storage. With S3,
+   any storage error but "not found" answers 500.
+2. **Four places in `reports/images.py` catch every error and log nothing**
+   (lines 64, 71, 148 and 169 on 5 December): reading a photo's own GPS,
+   and decoding an upload, which the form then calls "not an image". A real
+   fault in the decoder would look like a bad photo. Narrowing them is a
+   small job: say if you want it.
+3. **On Linux a shard that ignores SIGTERM for 60 s is killed alone**
+   (`bdd/shards.py`, `_kill`): its web server, worker and mail catcher
+   could outlive it. The Linux path has never run, so it was not changed
+   blind.
+4. **A reviewer's note that was not proven:** a held message released
+   after a later message was emailed might never be emailed
+   (`messaging/tasks.py`, `_messages_to`). Read against `clear_reports`:
+   one side's messages are held from the report on and released together,
+   so none of that side's later messages is emailed first. No scenario
+   covers it, and a moderator's clear racing a new message was never run.
+5. **The status race has no scenario.** The reviewer's script (not in the
+   repository) showed a hidden report public again before the fix and 0 of
+   20 times after it. It was not run again on the final commit.
+6. **Step code written twice again** in the BDD suite: posting without an
+   area (districts and nearby finds), posting with a typed address (privacy,
+   beside `post_as`), and the "being checked" answers at the short address
+   (flags and common steps). Test code only.
+7. **The design fixes were made without Anthropic's `frontend-design`
+   skill**, which you asked for: it is not installed in this environment.
+8. **New Croatian nobody fluent has read:** the page "Ova poveznica više
+   ne radi", the flag "Ponovno aktiviran nakon provjere" and the admin's
+   sentences about skipped reports, beside the texts listed under "Wording
+   pass".
+
 ## Who may change a report's status (5 December 2026): confirm or change
 
 Fixes of a security review of sharing part 2 (`docs/ARCHITECTURE.md`,
