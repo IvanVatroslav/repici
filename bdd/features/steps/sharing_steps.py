@@ -483,7 +483,10 @@ def step_fields_shown(context, labels):
 def step_image_page_picture(context):
     picture = page(context, "he").locator(".image-page-picture")
     expect(picture).to_be_visible()
-    assert picture.evaluate("img => img.complete && img.naturalWidth === 1080"), "Not loaded"
+    # The server draws the picture on the first request: wait for it, as a person would.
+    page(context, "he").wait_for_function(
+        "img => img.complete && img.naturalWidth === 1080", arg=picture.element_handle()
+    )
 
 
 @then('the "{label:Q}" link downloads a {width:N} by {height:N} picture called "{name:Q}"')
