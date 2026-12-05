@@ -5,7 +5,7 @@ from unittest import mock
 
 from django.test import SimpleTestCase
 
-from reports.models import Report, Status
+from reports.models import Report, Status, hidden_since_ended
 
 NOW = datetime(2026, 12, 4, 12, 0, tzinfo=UTC)
 
@@ -47,3 +47,23 @@ class OutcomeTests(SimpleTestCase):
         self.assertEqual(outcomes_for("lost"), ("home", "closed"))
         self.assertEqual(outcomes_for("found"), ("closed",))
         self.assertEqual(outcomes_for("spotted"), ("closed",))
+
+
+class HiddenSinceEndedTests(SimpleTestCase):
+    def test_hidden_after_its_owner_ended_it_is_for_a_moderator_to_bring_back(self):
+        """A report hidden after it ended must not go active again by its owner's button."""
+        self.assertTrue(hidden_since_ended(NOW, NOW - timedelta(minutes=1)))
+        self.assertTrue(hidden_since_ended(NOW, NOW))
+
+    def test_hidden_while_nobody_had_ended_it_counts_too(self):
+        """A moderator resolving a hidden report by hand leaves no ending of the owner's."""
+        self.assertTrue(hidden_since_ended(NOW, None))
+
+    def test_hidden_before_its_owner_ended_it_does_not_count(self):
+        """A report a moderator put back, which its owner ended later, is the owner's again."""
+        self.assertFalse(hidden_since_ended(NOW - timedelta(days=1), NOW))
+
+    def test_never_hidden_never_counts(self):
+        """Every honest owner's reactivation depends on this."""
+        self.assertFalse(hidden_since_ended(None, NOW))
+        self.assertFalse(hidden_since_ended(None, None))

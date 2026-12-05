@@ -4,6 +4,7 @@ from django.contrib.gis.db import models as gis_models
 from django.db.models import Q
 from django.db.models.functions import Lower
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.html import format_html, format_html_join
 from django.utils.translation import gettext_lazy as _
 
@@ -76,6 +77,7 @@ class ReportAdmin(admin.ModelAdmin):
         "created_at",
         "updated_at",
         "extension_count",
+        "hidden_at",
         "same_photo",
     )
     # The pin as text: Django's map widget needs a CDN and an inline script.
@@ -116,6 +118,8 @@ class ReportAdmin(admin.ModelAdmin):
             and previous == Status.RESOLVED
             and obj.status == Status.ACTIVE
         )
+        if "status" in form.changed_data and obj.status == Status.HIDDEN:
+            obj.hidden_at = timezone.now()  # as flags/services.hide_reports does
         if kept or reactivated:
             # "Aktivan" on a hidden or checked report is the restore action:
             # flags/services.keep_reports decides what it becomes. On a
@@ -213,8 +217,31 @@ class ReportAdmin(admin.ModelAdmin):
 
     @admin.action(description=_("Mark selected reports as resolved"))
     def mark_resolved(self, request, queryset):
-        for report in queryset:
-            report.resolve(Outcome.CLOSED)
+        """Only public reports that have not ended: "resolved" is public, so
+        on a hidden or checked report it would put it back on the site."""
+
+        def close(locked) -> bool:
+            if locked.effective_status not in (Status.ACTIVE, Status.EXPIRED):
+                return False
+            locked.resolve(Outcome.CLOSED)
+            return True
+
+        done = sum(services.change_status(report, close) for report in queryset)
+        if done:
+            self.message_user(
+                request, _("%(n)d report(s) marked as resolved.") % {"n": done}, messages.SUCCESS
+            )
+        skipped = queryset.count() - done
+        if skipped:
+            self.message_user(
+                request,
+                _(
+                    "%(n)d report(s) skipped: hidden, being checked or already resolved. "
+                    "Put a hidden or checked report back first if it should be resolved."
+                )
+                % {"n": skipped},
+                messages.WARNING,
+            )
 
 
 @admin.register(MatchCandidate)

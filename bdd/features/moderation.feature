@@ -49,6 +49,29 @@ Feature: Moderation
     When he answers "Ne, vrati me natrag"
     Then a visitor sees the report is still active
 
+  Scenario: "Mark as resolved" in the list of reports skips a hidden report and says so
+    # A resolved report is public: on a hidden one the action would put it
+    # back on the site, and its owner could then make it active again.
+    When the moderator signs in to the administration
+    And he hides the report "Mrkva"
+    And he runs "Označi odabrane oglase kao riješene" on the report "Mrkva" in the list of reports
+    Then he is told "Preskočeno oglasa: 1 (sakriveni, na provjeri ili već riješeni)."
+    And the report's public page no longer exists
+    And the report is in no list, not even the one with resolved and expired reports
+
+  Scenario: A report hidden after its owner ended it can be made active again only by a moderator
+    When Ana marks "Mrkva" as resolved
+    And the moderator signs in to the administration
+    And he hides the report "Mrkva"
+    And the moderator sets the status of the report to "Aktivan" on the report's own page
+    Then he is told "Vlasnik ga je bio označio kao riješen, pa je sada riješen."
+    And a visitor sees the report is resolved
+    And Ana's manage page offers no way to make the report active again
+    When Ana sends the reactivation form of her report directly
+    Then a visitor sees the report is resolved
+    When the moderator sets the status of the report to "Aktivan" on the report's own page
+    Then a visitor sees the report is still active
+
   Scenario: A moderator finds the reports of one poster by their email address
     Given Ana has posted a lost cat report named "Crnka"
     And Marko has posted a found cat report named "Tigar"

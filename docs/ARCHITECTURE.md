@@ -1083,7 +1083,10 @@ or in a real link preview.
   Saving "Aktivan" on a resolved report is the owner's reactivation
   (`services.reactivate_for_moderator`, see "Lifecycle"), so `resolved_at`
   is cleared and the clean-ups no longer count from it; without a contact
-  record it stays resolved, with a note saying why.
+  record it stays resolved, with a note saying why. The list's "Označi
+  odabrane oglase kao riješene" closes only active and expired reports
+  and says how many it skipped: on a hidden or checked report it would
+  put the report back on public pages.
   The list of reports finds every report of a poster when the search is a
   whole email address (case ignored, through `PosterContact`'s
   `lower(email)` index); no list column shows the address. Its "Ista
@@ -1224,7 +1227,11 @@ A resolved report can be made active again while its contact record is
 kept, by its owner (`services.reactivate_report`) or by a moderator saving
 "Aktivan" on its admin page (`services.reactivate_for_moderator`). Both go
 through `Report.reactivate`, the one code path back to active from an
-ending. Its conversations, links and printed
+ending. Its owner may not reactivate a report that moderation hid at or
+after the moment it ended, or ever if nobody ended it
+(`Report.hidden_at`, set by every hide; `models.hidden_since_ended`),
+whatever a moderator did after the hide: only a moderator can make such
+a report active. Its conversations, links and printed
 code stay as they were; its outcome is cleared with the status.
 `resolved_at` is cleared, so retention no longer counts from it, and
 `expires_at` moves to at least a full expiry period ahead: the clock

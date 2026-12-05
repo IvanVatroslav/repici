@@ -26,6 +26,7 @@ from .models import (
     Report,
     ReportType,
     Status,
+    hidden_since_ended,
     photo_upload_path,
 )
 
@@ -308,8 +309,12 @@ def can_reactivate_as_moderator(report: Report) -> bool:
 
 
 def can_reactivate(report: Report) -> bool:
-    """Whether its owner may make it active again (the manage page's button)."""
-    return can_reactivate_as_moderator(report)
+    """Whether its owner may make it active again (the manage page's button):
+    not after moderation hid it since it ended, whatever a moderator did
+    then; a moderator must make such a report active."""
+    return can_reactivate_as_moderator(report) and not hidden_since_ended(
+        report.hidden_at, report.resolved_at
+    )
 
 
 def _reactivate(report: Report, may) -> bool:

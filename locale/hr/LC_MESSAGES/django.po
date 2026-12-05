@@ -691,6 +691,22 @@ msgstr "Video, poveznica i IBAN uklonjeni, broj oglasa: %(n)d."
 msgid "Mark selected reports as resolved"
 msgstr "Označi odabrane oglase kao riješene"
 
+#, python-format
+msgid "%(n)d report(s) marked as resolved."
+msgstr "Označeno kao riješeno, oglasa: %(n)d."
+
+#, python-format
+msgid ""
+"%(n)d report(s) skipped: hidden, being checked or already resolved. Put a "
+"hidden or checked report back first if it should be resolved."
+msgstr ""
+"Preskočeno oglasa: %(n)d (sakriveni, na provjeri ili već riješeni). Ako "
+"sakriveni oglas ili oglas na provjeri treba biti riješen, najprije ga vrati "
+"na stranicu."
+
+msgid "last hidden"
+msgstr "zadnji put sakriven"
+
 msgid "Photo A"
 msgstr "Fotografija A"
 

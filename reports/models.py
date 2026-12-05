@@ -12,7 +12,7 @@ Privacy rules that this module relies on (see docs/ARCHITECTURE.md):
 """
 
 import secrets
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from django.conf import settings
 from django.contrib.gis.db import models as gis_models
@@ -38,6 +38,15 @@ EMBEDDING_DIMENSIONS = 512
 
 def new_public_id() -> str:
     return "".join(secrets.choice(PUBLIC_ID_ALPHABET) for _ in range(PUBLIC_ID_LENGTH))
+
+
+def hidden_since_ended(hidden_at: datetime | None, resolved_at: datetime | None) -> bool:
+    """Whether moderation hid a report at or after the moment it was last
+    ended (``resolved_at``), or ever, when nobody ended it: then only a
+    moderator may make it active again, never its owner's button."""
+    if hidden_at is None:
+        return False
+    return resolved_at is None or hidden_at >= resolved_at
 
 
 class ReportType(models.TextChoices):
@@ -230,6 +239,10 @@ class Report(models.Model):
     # from the report's dates (reports/retention.py), so a report waiting for
     # a moderator is cleaned up on time. save() keeps it in step with status.
     taken_down_at = models.DateTimeField(_("off public pages since"), null=True, blank=True)
+    # When moderation last hid the report (a moderator, or the flags'
+    # clean-up). Kept when it is put back: its owner may not make it active
+    # again if it was hidden after they ended it (hidden_since_ended).
+    hidden_at = models.DateTimeField(_("last hidden"), null=True, blank=True)
     extension_count = models.PositiveSmallIntegerField(_("extensions"), default=0)
     moderation_note = models.TextField(_("moderation note"), blank=True)
 

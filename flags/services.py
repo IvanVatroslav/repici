@@ -161,6 +161,7 @@ def hide_reports(reports) -> int:
         hidden = Report.objects.filter(pk__in=ids).update(
             status=Status.HIDDEN,
             updated_at=now,
+            hidden_at=now,
             # A report already being checked keeps the day it went off public pages.
             taken_down_at=Coalesce("taken_down_at", Value(now)),
         )
@@ -193,6 +194,8 @@ def purge_old_flags(now=None) -> int:
     cutoff = now - timedelta(days=settings.FLAG_RETENTION_DAYS)
     ended = Report.objects.filter(ended_before(cutoff))
     with transaction.atomic():
-        ended.filter(status=Status.REVIEW).update(status=Status.HIDDEN, updated_at=now)
+        ended.filter(status=Status.REVIEW).update(
+            status=Status.HIDDEN, updated_at=now, hidden_at=now
+        )
         deleted, _ = ReportFlag.objects.filter(report__in=ended.values("pk")).delete()
     return deleted
