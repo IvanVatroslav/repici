@@ -13,6 +13,7 @@ as they are.
 import re
 
 import segno
+from django.urls import reverse
 
 from core.links import absolute, display_address
 
@@ -45,8 +46,11 @@ def printed(public_id: str) -> str:
 
 
 def short_url(public_id: str) -> str:
-    """The full short address, for links: "https://example.hr/QD7JM8"."""
-    return absolute("/" + printed(public_id))
+    """The full short address for a link in a text, in the active language:
+    "https://example.hr/QD7JM8", "https://example.hr/en/QD7JM8" under English.
+    What is printed or typed (typed_address, qr_address) never has the prefix
+    (docs/DECISIONS.md, D4)."""
+    return absolute(reverse("short_code", kwargs={"code": printed(public_id)}))
 
 
 def typed_address(public_id: str) -> str:

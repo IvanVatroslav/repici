@@ -3,6 +3,7 @@
 from django.conf import settings
 from django.test import SimpleTestCase, override_settings
 from django.urls import URLPattern, URLResolver, get_resolver
+from django.utils import translation
 
 from reports import codes
 
@@ -50,6 +51,14 @@ class CodeTests(SimpleTestCase):
         self.assertEqual(codes.printed("qd7jm85nwv"), "QD7JM8")
         self.assertEqual(codes.short_url("qd7jm85nwv"), "https://repici.example/QD7JM8")
         self.assertEqual(codes.typed_address("qd7jm85nwv"), "repici.example/QD7JM8")
+
+    @override_settings(SITE_URL="https://repici.example")
+    def test_only_the_link_carries_the_english_prefix(self):
+        """A QR code or typed address with /EN/ would be a second address to print (D4)."""
+        with translation.override("en"):
+            self.assertEqual(codes.short_url("qd7jm85nwv"), "https://repici.example/en/QD7JM8")
+            self.assertEqual(codes.typed_address("qd7jm85nwv"), "repici.example/QD7JM8")
+            self.assertEqual(codes.qr_address("qd7jm85nwv"), "HTTPS://REPICI.EXAMPLE/QD7JM85NWV")
 
     @override_settings(SITE_URL="https://repici.hr")
     def test_the_qr_code_holds_the_full_id_in_capitals_for_bigger_modules(self):
