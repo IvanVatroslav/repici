@@ -5,7 +5,7 @@ from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
 from flags import services as flag_services
-from flags.admin import ReportFlagInline
+from flags.admin import ReportFlagInline, hide_after_confirming
 from messaging.services import close_for_hidden_reports
 
 from .models import NOT_PUBLIC_STATUSES, MatchCandidate, Photo, Report, Status
@@ -122,8 +122,7 @@ class ReportAdmin(admin.ModelAdmin):
     @admin.action(description=_("Hide selected reports (moderation)"))
     def hide_reports(self, request, queryset):
         # Also marks the reports' open flags as accepted (flags/services.py).
-        n = flag_services.hide_reports(queryset)
-        self.message_user(request, _("%(n)d report(s) hidden.") % {"n": n}, messages.SUCCESS)
+        return hide_after_confirming(self, request, queryset, queryset)
 
     @admin.action(
         description=_("Put selected hidden or checked reports back and dismiss their flags")

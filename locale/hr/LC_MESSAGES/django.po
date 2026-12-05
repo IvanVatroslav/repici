@@ -3852,3 +3852,19 @@ msgstr ""
 
 msgid "Its owner had marked it resolved, so it is resolved now."
 msgstr "Vlasnik ga je bio označio kao riješen, pa je sada riješen."
+
+msgid "Hide these reports?"
+msgstr "Sakriti ove oglase?"
+
+msgid ""
+"Each report goes off every public page. Its open flags are marked accepted, "
+"and its conversations are closed by a moderator: nobody can write in them "
+"again. The poster can still see the report and delete it."
+msgstr ""
+"Svaki oglas nestaje sa svih javnih stranica. Njegove otvorene dojave "
+"označavaju se kao prihvaćene, a njegove razgovore zatvara moderator: u njima "
+"više nitko ne može pisati. Osoba koja ga je objavila i dalje ga vidi i može "
+"ga obrisati."
+
+msgid "Yes, hide them"
+msgstr "Da, sakrij"

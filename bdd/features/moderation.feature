@@ -19,6 +19,13 @@ Feature: Moderation
     And the report is not in the map data
     And Ana's manage page says "Moderator je sakrio ovaj oglas. Drugima nije vidljiv. I dalje ga možeš obrisati."
 
+  Scenario: Hiding a report asks first, and going back leaves it public
+    When the moderator signs in to the administration
+    And he runs the hide action on the report "Mrkva"
+    Then he is asked "Sakriti ove oglase?" about the report "Mrkva"
+    When he answers "Ne, vrati me natrag"
+    Then a visitor sees the report is still active
+
   Scenario: A moderator sees a reported conversation
     Given Marko has written "Vidio sam mačku." to the poster and reported the conversation because "Traži novac unaprijed."
     And Ivo has written "Ja sam je isto vidio." to the poster

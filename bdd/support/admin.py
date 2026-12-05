@@ -24,8 +24,17 @@ def run_action(p, row_text: str, action: str) -> None:
 
 HIDE_REPORTS = "Sakrij odabrane oglase (moderacija)"
 CLEAR_LINKS = "Ukloni video, poveznicu na prikupljanje novca i IBAN odabranih oglasa"
+HIDE_QUESTION = "Sakriti ove oglase?"
+HIDE_YES = "Da, sakrij"
+
+
+def confirm_hiding(p) -> None:
+    """Say yes on the page every hide action asks first."""
+    expect(p.locator("#content h1")).to_have_text(HIDE_QUESTION)
+    ui.click_and_wait(p, p.get_by_role("button", name=HIDE_YES))
 
 
 def hide_report(p, base_url: str, public_id: str) -> None:
     p.goto(base_url + "/admin/reports/report/")
     run_action(p, public_id, HIDE_REPORTS)
+    confirm_hiding(p)

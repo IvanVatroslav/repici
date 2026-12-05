@@ -3,7 +3,7 @@ moderators do with flags (Django admin, at desktop size)."""
 
 from behave import given, then, when
 from playwright.sync_api import expect
-from support import connections, ui, web
+from support import admin, connections, ui, web
 from support.scenario import page, person, report, split_list
 
 FLAG_LINK = "Sumnjiv oglas? Javi nam"
@@ -185,3 +185,31 @@ def step_keep(context, who):
 @when("{who:Person} hides the reports of all the listed flags")
 def step_hide(context, who):
     _run_on_all(context, who, HIDE_REPORTS)
+    admin.confirm_hiding(page(context, who))
+
+
+@when("{who:Person} runs the hide action on all the listed flags")
+def step_hide_unconfirmed(context, who):
+    _run_on_all(context, who, HIDE_REPORTS)
+
+
+@when('{who:Person} runs the hide action on the report "{label:Q}"')
+def step_hide_report_unconfirmed(context, who, label):
+    p = page(context, who)
+    p.goto(context.base_url + "/admin/reports/report/")
+    admin.run_action(p, report(context, label).public_id, admin.HIDE_REPORTS)
+
+
+@then('{who:Person} is asked "{question:Q}" about the report "{label:Q}"')
+def step_asked_about(context, who, question, label):
+    p = page(context, who)
+    expect(p.locator("#content h1")).to_have_text(question)
+    listed = p.locator("#reports-to-hide li")
+    expect(listed).to_have_count(1)
+    expect(listed).to_contain_text(report(context, label).public_id)
+
+
+@when('{who:Person} answers "{answer:Q}"')
+def step_answer(context, who, answer):
+    p = page(context, who)
+    ui.click_and_wait(p, p.get_by_role("link", name=answer))

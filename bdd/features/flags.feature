@@ -129,6 +129,17 @@ Feature: Telling the moderators about a suspicious report
     Then he is told "Vlasnik ga je bio označio kao riješen, pa je sada riješen."
     And a visitor sees the report is resolved
 
+  Scenario: Hiding from the list of flags asks first, and going back changes nothing
+    Given Marko flags the report as "Prijevara ili traženje novca"
+    When the moderator signs in to the administration
+    And he opens the flags waiting for a decision
+    And he runs the hide action on all the listed flags
+    Then he is asked "Sakriti ove oglase?" about the report "Mrkva"
+    When he answers "Ne, vrati me natrag"
+    Then a visitor sees the report is still active
+    When the moderator opens the flags waiting for a decision
+    Then he sees 1 flag in the list
+
   Scenario: The moderator hides a flagged report for good
     Given Marko flags the report as "Prijevara ili traženje novca" and adds "Slika je ukradena s drugog oglasa."
     When the moderator signs in to the administration
