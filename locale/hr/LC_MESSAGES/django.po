@@ -4374,8 +4374,16 @@ msgid "Viber did not open? Copy the text and paste it into Viber."
 msgstr "Viber se nije otvorio? Kopiraj tekst i zalijepi ga u Viber."
 
 #: sharing
-msgid "For your neighbourhood's group: 1. Copy the text for the group. 2. Open the group and paste it. Facebook adds the picture from the link itself."
-msgstr "Za grupu svog kvarta: 1. Kopiraj tekst za grupu. 2. Otvori grupu i zalijepi ga. Facebook sam dodaje sliku iz poveznice."
+msgid "For your neighbourhood's group:"
+msgstr "Za grupu svog kvarta:"
+
+#: sharing
+msgid "Copy the text for the group."
+msgstr "Kopiraj tekst za grupu."
+
+#: sharing
+msgid "Open the group and paste it. Facebook adds the picture from the link itself."
+msgstr "Otvori grupu i zalijepi ga. Facebook sam dodaje sliku iz poveznice."
 
 #: sharing
 msgid "Copy the text for the group"

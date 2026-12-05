@@ -3,7 +3,9 @@
 {% block content %}
 <h1>{% translate "Conversation" %}{% if thread.report %}: {{ thread.report.headline }}{% if thread.report.name %}, {{ thread.report.name }}{% endif %}{% endif %}</h1>
 {% if thread.report %}
-  <p><a href="{{ thread.report.url }}">{% translate "See the report" %}</a>{% if thread.report.status != "active" %} · {{ thread.report.status_label }}{% endif %}</p>
+  {# An action on its own line, as "Pogledaj javnu stranicu oglasa" on the manage page. #}
+  <p><a class="link-action" href="{{ thread.report.url }}">{% translate "See the report" %}</a></p>
+  {% if thread.report.status != "active" %}<p>{{ thread.report.status_label }}</p>{% endif %}
 {% elif thread.report_gone %}
   <p class="notice">{% translate "The report was deleted, so this conversation is closed." %}</p>
 {% endif %}
