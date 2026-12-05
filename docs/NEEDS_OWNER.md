@@ -4,6 +4,27 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Search engines and the count of pets home (5 December 2026): please confirm
+
+Built as approved; these choices were made for you (`docs/DECISIONS.md`).
+
+1. **Only active reports are indexed.** Resolved and expired report pages
+   say noindex, so a search for an old report finds nothing. Say if a
+   resolved "home" page should stay findable.
+2. **Everything else says noindex** through a header, including filtered
+   lists (`/oglasi/?type=lost`) and later list pages. Only `/admin/` is
+   blocked in robots.txt.
+3. **The sentence**: "2 ljubimca ponovno su kod kuće, kako su nam javili
+   vlasnici kad su zatvorili oglase." on the about page and under the
+   latest reports on the home page, from 5 pets on
+   (`HOME_COUNT_SHOWN_FROM`). Check the Croatian and whether the home page
+   should carry it.
+4. **What counts**: a report ended "Kod kuće je" by a confirmed poster,
+   never hidden by a moderator; a report hidden once and put back never
+   counts. A poster who deletes the report later stays counted.
+5. **Before launch**: submit `https://<domain>/sitemap.xml` in Google
+   Search Console and Bing Webmaster Tools (needs your account).
+
 ## Paying for the site (5 December 2026): only you can settle
 
 From the funding research of 5 December 2026. The report is with you and

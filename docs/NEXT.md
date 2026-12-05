@@ -316,7 +316,9 @@ built unless its line says so.
    backup of the database and the photos, and a health address for an
    uptime check.
 2. A sitemap and a robots file, with only active reports open to search
-   engines, and a count of pets that got home.
+   engines, and a count of pets that got home. Built on 5 December 2026
+   (`docs/ARCHITECTURE.md`, "Search engines and the count of pets home");
+   never seen by a real search engine.
 3. The English version (above).
 4. A report for an animal found dead, so an owner can stop searching.
    Needs care with photos, wording, cards and emails.

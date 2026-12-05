@@ -702,6 +702,26 @@ installed here. Never seen: a real payment page or account, a phone, the
 Croatian read by a native speaker. Owner items are in
 `docs/NEEDS_OWNER.md`.
 
+Added on 5 December 2026 (approved item 2, branch
+`worktree-agent-a980126ca1c84fb0b`), not yet reviewed by the owner:
+`/sitemap.xml` (`django.contrib.sitemaps`, the fixed public pages and
+every active report, addresses from `SITE_URL`) and `/robots.txt` (only
+`/admin/` blocked); every response says `X-Robots-Tag: noindex` unless its
+view opened it (`core/search_engines.py`), so only active report pages
+and the plain public pages are indexable, and the old robots meta tags are
+gone. The about page, and the home page under the latest reports, say how
+many pets their owners marked home (`reports/home_count.py`, a monthly
+`HomeTally` with no report id, `Report.home_counted_in`, migration
+`reports/0011`), from `HOME_COUNT_SHOWN_FROM` (5). On native Windows:
+`make test` (441), `make lint`, `make check` ("No changes detected"),
+`discovery.feature` and `privacy.feature` (55 of 55) passed; the whole
+suite in two shards had 549 passed, 1 failed, 19 skipped (the failure was
+the new sitemap row, Chromium's XML viewer breaking the CSP; the step now
+reads the file's source, and `privacy.feature` then passed alone). The
+tour's new count scenario passed (5 tour scenarios). Every new scenario
+and unit test was seen failing against broken code. Never seen: a real
+search engine reading the sitemap or the header, the count on real data.
+
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
 

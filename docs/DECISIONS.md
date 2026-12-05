@@ -954,6 +954,49 @@ free, and for a page for donations towards the hosting and his costs.
 - **Separate from `FUNDRAISING`.** That switch is for fundraisers on
   reports; the support page neither reads nor changes it.
 
+## Search engines and the count of pets home (built 5 December 2026)
+
+Approved by the owner on 5 December 2026 (`docs/NEXT.md`); the details
+below were decided by the orchestrator and wait for the owner
+(`docs/NEEDS_OWNER.md`).
+
+- **Only active reports are open to search engines.** Being found is what
+  a public report is for. A resolved or expired report's page says
+  noindex; hidden and checked reports already answer 404. `/sitemap.xml`
+  (`django.contrib.sitemaps`) lists the fixed public pages and every
+  active report with its last change, from the list's own query and
+  public columns only, with addresses from `SITE_URL`.
+- **Closed by default, with the `X-Robots-Tag` header.** Every response
+  says `noindex` unless its view opened it (`core/search_engines.py`).
+  A header and not a meta tag, because it also covers the share images,
+  the poster, error pages and any page added later without touching a
+  template; Google treats both the same ("They have the same effect",
+  https://developers.google.com/search/docs/crawling-indexing/block-indexing).
+  The few meta tags that said noindex before were removed, so there is one
+  way for the whole site.
+- **robots.txt blocks only `/admin/`.** Google's same page: a page blocked
+  in robots.txt is never fetched, so its noindex is never seen and its
+  address can still be listed. So the noindex pages stay crawlable.
+- **A filtered list is noindex, not canonical.** An open page is open only
+  at its plain address with GET (`is_open_address`): `/oglasi/?type=lost`,
+  a later page and a form's answer say noindex. A canonical link is only a
+  hint and would need one per page; noindex is one rule. Links on those
+  pages are still followed, and the sitemap names every active report.
+- **The count is what the poster said.** The about page and, under the
+  latest reports, the home page say how many pets "are back home, as their
+  owners told us when closing the report": the site never claims it
+  brought an animal home. A lost or found report counts while it is
+  resolved as home by a poster whose address is confirmed and moderation
+  never hid it; reactivation or a hide takes it out. Only lost reports can
+  end "home" today (`reports.services.outcomes_for`).
+- **A tally that survives retention.** One row per month with a number
+  (`HomeTally`, no report id, nothing personal), and the month on the
+  report (`Report.home_counted_in`) so it counts once and leaves the right
+  month. `reports.home_count.settle` runs inside `change_status`,
+  `put_in_review`, the moderator's keep and hide, the flags' clean-up, an
+  admin save and the poster's confirmation. Shown from
+  `HOME_COUNT_SHOWN_FROM` (5), so the first days do not say "1".
+
 ## Hosting plan (nothing is deployed yet)
 
 The app is containers plus Postgres, so it can run anywhere. The planned

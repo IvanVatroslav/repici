@@ -818,6 +818,43 @@ linked from the footer, with no tables and no script of their own.
 - Not connected to `FUNDRAISING` (fundraisers on reports).
 - `about.feature` uses the second BDD instance, where no `DONATION_*` is
   set, for the hidden case; `privacy.feature` checks both pages.
+- The about page, and the home page under the latest reports, carry one
+  sentence with the count of pets back home (`reports/templates/reports/_home_count.html`,
+  `ngettext` through `blocktranslate count`), only from
+  `HOME_COUNT_SHOWN_FROM`; see "Search engines and the count of pets home".
+
+## Search engines and the count of pets home
+
+Why in `docs/DECISIONS.md`. Tested by `bdd/features/discovery.feature`;
+`privacy.feature` checks the sitemap and the robots file for private details.
+
+- **`core/search_engines.py`.** `NoIndexMiddleware` (second in
+  `MIDDLEWARE`) adds `X-Robots-Tag: noindex` to every response that its
+  view did not open. Views open themselves with `@open_to_search_engines`
+  (a 200 at a plain GET address) or `mark_indexable(request, response)`:
+  the home page, the list, the map, the three posting forms, the alerts
+  form, about, privacy, support, and `/hitno/` and `/veterinari/` (both
+  404 unless `PLACES_VISIBLE`). The report page opens itself only while
+  the report is active and never for a staff preview. No template carries
+  a robots meta tag. A new view is noindex until it opts in.
+- **`/robots.txt`** (`robots_txt`): `Disallow: /admin/` and the sitemap's
+  address from `SITE_URL`.
+- **`/sitemap.xml`** (`reports/sitemaps.py`, `django.contrib.sitemaps`):
+  `StaticPages` (the pages above, support and the vets pages only when on)
+  and `ActiveReports` (`public_queryset().currently_active()`, read as
+  `(public_id, updated_at)` pairs, `lastmod` from `updated_at`). Both take
+  scheme and host from `SITE_URL`, never from the request's Host header.
+  One page holds 50,000 addresses (Django's limit); past that
+  `?p=2` and so on.
+- **The count** (`reports/home_count.py`). `counts_as_home` is the pure
+  rule (unit-tested): lost or found, resolved, outcome home, `hidden_at`
+  empty, address confirmed. `settle(report_ids)` locks the rows and adds a
+  report to this month's `HomeTally` row (setting
+  `Report.home_counted_in`) or takes it out of the month it names. A
+  report whose contact record retention already deleted stays counted.
+  The tally rows hold only a month and a number and are never deleted by
+  retention; `reset_data` empties them for the BDD suite. `shown_total()`
+  sums them and returns None under `HOME_COUNT_SHOWN_FROM`.
 
 ## Video and fundraiser links
 
