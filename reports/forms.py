@@ -497,6 +497,14 @@ class ReportDetailsForm(forms.ModelForm):
             return
         cleaned["point"] = make_point(lat, lng)
 
+    def saved_fields(self) -> list[str]:
+        """The report's columns an edit writes (``save(update_fields=...)``):
+        the fields on this form and what ``apply_to`` sets, never the status
+        or the dates of the report's lifecycle."""
+        columns = {field.name for field in Report._meta.concrete_fields}
+        on_form = {name for name in self.fields if name in columns}
+        return sorted(on_form | {"event_at", "location", "has_collar", "updated_at"})
+
     def apply_to(self, report: Report) -> Report:
         """Copy cleaned non-model values onto a report instance."""
         report.event_at = self.cleaned_data["event_at"]

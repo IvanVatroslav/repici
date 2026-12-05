@@ -10,10 +10,13 @@ Each email has two action links, "still looking" (extend) and "home"
 magic-link token: the owner token is stored only as a hash and every new
 owner email rotates it, so putting it in reminders would either need a
 rotation (breaking the link in the "report published" email) or storing the
-raw token. A signed link carries only the report's public id and the action,
-expires after ``NUDGE_LINK_MAX_AGE_DAYS`` and can do nothing but that one
-action. Opening it (GET) only shows a confirmation page; the change happens
-on the POST from that page, because mail scanners open links in emails.
+raw token. A signed link carries the report's public id, the action and the
+report's ``reminder_links_run`` when it was sent, and can do nothing but that
+one action. It stops working after ``NUDGE_LINK_MAX_AGE_DAYS``, and when the
+run moves on: the report is made active again (``Report.reactivate``) or
+fresh links are asked for its address (reports.tasks). Opening it (GET) only
+shows a confirmation page; the change happens on the POST from that page,
+because mail scanners open links in emails.
 """
 
 import logging
@@ -31,13 +34,27 @@ RESOLVE = "resolve"
 ACTIONS = (EXTEND, RESOLVE)
 
 
-def action_token(public_id: str, action: str) -> str:
-    return sign({"r": public_id, "a": action}, ACTION_SALT)
+# What a reminder link is worth (check_action_token).
+VALID = "valid"
+DEAD = "dead"  # ours, for this report and action, but expired or from an earlier run
+FORGED = "forged"  # not signed by us, or for another report or action
 
 
-def action_token_ok(token: str, public_id: str, action: str) -> bool:
-    data = unsign(token, ACTION_SALT, max_age=settings.NUDGE_LINK_MAX_AGE_DAYS * 24 * 3600)
-    return data is not None and data.get("r") == public_id and data.get("a") == action
+def action_token(public_id: str, action: str, run: int) -> str:
+    return sign({"r": public_id, "a": action, "n": run}, ACTION_SALT)
+
+
+def check_action_token(token: str, public_id: str, action: str, run: int) -> str:
+    """VALID, DEAD or FORGED for a link opened on ``public_id`` and ``action``
+    while the report's ``reminder_links_run`` is ``run``."""
+    # Read without an age limit first, to tell our own old link from a forged one.
+    data = unsign(token, ACTION_SALT)
+    if data is None or data.get("r") != public_id or data.get("a") != action:
+        return FORGED
+    max_age = settings.NUDGE_LINK_MAX_AGE_DAYS * 24 * 3600
+    if data.get("n") != run or unsign(token, ACTION_SALT, max_age=max_age) is None:
+        return DEAD
+    return VALID
 
 
 def schedule(report) -> None:

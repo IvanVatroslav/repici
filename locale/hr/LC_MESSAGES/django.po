@@ -654,6 +654,46 @@ msgstr "Video, poveznica i IBAN uklonjeni, broj oglasa: %(n)d."
 msgid "Mark selected reports as resolved"
 msgstr "Označi odabrane oglase kao riješene"
 
+#, python-format
+msgid "%(n)d report(s) marked as resolved."
+msgstr "Označeno kao riješeno, oglasa: %(n)d."
+
+#, python-format
+msgid ""
+"%(n)d report(s) skipped: hidden, being checked or already resolved. Put a "
+"hidden or checked report back first if it should be resolved."
+msgstr ""
+"Preskočeno oglasa: %(n)d (sakriveni, na provjeri ili već riješeni). Ako "
+"sakriveni oglas ili oglas na provjeri treba biti riješen, najprije ga vrati "
+"na stranicu."
+
+msgid "last hidden"
+msgstr "zadnji put sakriven"
+
+msgid "reminder links run"
+msgstr "krug poveznica u podsjetnicima"
+
+#, python-format
+msgid ""
+"Links in reminder emails stop working when the report is made active again, "
+"when new links are sent, and after %(max_age_days)s days."
+msgstr ""
+"Poveznice iz podsjetnika prestaju raditi kad se oglas ponovno aktivira, kad "
+"pošaljemo nove poveznice i nakon %(max_age_days)s dana."
+
+msgid "We can send fresh links to the email address of the report."
+msgstr "Nove poveznice možemo poslati na e-mail adresu oglasa."
+
+msgid "Made active again after a check"
+msgstr "Ponovno aktiviran nakon provjere"
+
+msgid ""
+"This report was checked before, so we check it again before others can see "
+"it. Its conversations, links and printed code work as before."
+msgstr ""
+"Ovaj oglas smo već provjeravali, pa ga provjeravamo ponovno prije nego što "
+"ga drugi vide. Razgovori, poveznice i otisnuti kod rade kao prije."
+
 msgid "Photo A"
 msgstr "Fotografija A"
 
@@ -3828,6 +3868,13 @@ msgid "Expired on %(d)s."
 msgstr "Istekao %(d)s"
 msgid "Its owner had marked it resolved, so it is resolved now."
 msgstr "Vlasnik ga je bio označio kao riješen, pa je sada riješen."
+
+msgid ""
+"It stays resolved: its contact details were deleted, so nobody could be "
+"reached about it."
+msgstr ""
+"Ostaje riješen: podaci za kontakt su obrisani, pa nitko ne bi mogao dobiti "
+"poruku o njemu."
 
 msgid "Hide these reports?"
 msgstr "Sakriti ove oglase?"

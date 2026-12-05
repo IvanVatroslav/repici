@@ -12,7 +12,7 @@ Privacy rules that this module relies on (see docs/ARCHITECTURE.md):
 """
 
 import secrets
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from django.conf import settings
 from django.contrib.gis.db import models as gis_models
@@ -38,6 +38,15 @@ EMBEDDING_DIMENSIONS = 512
 
 def new_public_id() -> str:
     return "".join(secrets.choice(PUBLIC_ID_ALPHABET) for _ in range(PUBLIC_ID_LENGTH))
+
+
+def hidden_since_ended(hidden_at: datetime | None, resolved_at: datetime | None) -> bool:
+    """Whether moderation hid a report at or after the moment it was last
+    ended (``resolved_at``), or ever, when nobody ended it: then only a
+    moderator may make it active again, never its owner's button."""
+    if hidden_at is None:
+        return False
+    return resolved_at is None or hidden_at >= resolved_at
 
 
 class ReportType(models.TextChoices):
@@ -230,6 +239,15 @@ class Report(models.Model):
     # from the report's dates (reports/retention.py), so a report waiting for
     # a moderator is cleaned up on time. save() keeps it in step with status.
     taken_down_at = models.DateTimeField(_("off public pages since"), null=True, blank=True)
+    # When moderation last hid the report (a moderator, or the flags'
+    # clean-up). Kept when it is put back: its owner may not make it active
+    # again if it was hidden after they ended it (hidden_since_ended).
+    hidden_at = models.DateTimeField(_("last hidden"), null=True, blank=True)
+    # Signed into every reminder link (reports/nudges.py); a link from an
+    # earlier run no longer works. Moves on with reactivation and fresh links.
+    reminder_links_run = models.PositiveIntegerField(
+        _("reminder links run"), default=0, editable=False
+    )
     extension_count = models.PositiveSmallIntegerField(_("extensions"), default=0)
     moderation_note = models.TextField(_("moderation note"), blank=True)
 
@@ -297,6 +315,9 @@ class Report(models.Model):
         return wording.title(self.name, self.report_type, self.species, self.sex)
 
     # --- lifecycle --------------------------------------------------------
+    # extend, resolve and reactivate write the status from this instance, so
+    # outside the admin they run only on the row reports.services.change_status
+    # has just read and locked.
     @property
     def effective_status(self) -> str:
         """The stored status, except that an active report past its date is
@@ -317,9 +338,11 @@ class Report(models.Model):
         """Give the report another full expiry period from now and reactivate it."""
         self.expires_at = timezone.now() + timedelta(days=settings.REPORT_EXPIRY_DAYS)
         self.extension_count = F("extension_count") + 1
+        fields = ["expires_at", "extension_count", "updated_at"]
         if self.status == Status.EXPIRED:
             self.status = Status.ACTIVE
-        self.save(update_fields=["expires_at", "extension_count", "status", "updated_at"])
+            fields.append("status")
+        self.save(update_fields=fields)
         self.refresh_from_db(fields=["extension_count"])
 
     @property
@@ -335,20 +358,33 @@ class Report(models.Model):
         the report makes it resolved (flags/decision.py, ``restored_status``)."""
         self.resolved_at = timezone.now()
         self.outcome = Outcome(outcome)
+        fields = ["resolved_at", "outcome", "updated_at"]
         if self.status != Status.REVIEW:
             self.status = Status.RESOLVED
-        self.save(update_fields=["status", "resolved_at", "outcome", "updated_at"])
+            fields.append("status")
+        self.save(update_fields=fields)
 
     def reactivate(self) -> None:
         """Make a resolved report active again, with its conversations, links
         and printed code as they were, and at least a full expiry period
-        ahead. ``resolved_at`` is cleared, so retention no longer counts from it."""
+        ahead. ``resolved_at`` is cleared, so retention no longer counts from it.
+        Reminder links sent before stop working (a "home" link would end it
+        again)."""
         self.status = Status.ACTIVE
         self.resolved_at = None
         self.expires_at = max(
             self.expires_at, timezone.now() + timedelta(days=settings.REPORT_EXPIRY_DAYS)
         )
-        self.save(update_fields=["status", "resolved_at", "expires_at", "updated_at"])
+        self.reminder_links_run += 1
+        self.save(
+            update_fields=[
+                "status",
+                "resolved_at",
+                "expires_at",
+                "reminder_links_run",
+                "updated_at",
+            ]
+        )
 
     def delete_with_files(self) -> None:
         """Delete the report, its photos (rows and files) and its contact record."""

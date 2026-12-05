@@ -338,7 +338,9 @@ def edit(request, report):
         if form.is_valid() and phone_ok and nearby_ok and photos_ok:
             updated = form.save(commit=False)
             form.apply_to(updated)
-            updated.save()
+            # Only the form's own columns: a full save would write back the
+            # status this request read, over a moderator's hide meanwhile.
+            updated.save(update_fields=form.saved_fields())
             flag_services.screen_text(updated)
             if phone_form is not None:
                 services.save_phone(
@@ -463,13 +465,7 @@ def resolve(request, report):
 @owner_required
 def reactivate(request, report):
     if services.reactivate_report(report):
-        messages.success(
-            request,
-            _(
-                "The report is active again. "
-                "Its conversations, links and printed code work as before."
-            ),
-        )
+        messages.success(request, services.reactivated_message(report))
     return redirect(ownership.owner_url("manage", report.public_id, request.owner_token))
 
 
@@ -541,25 +537,39 @@ def reminder_action(request, public_id: str, action: str, token: str):
     animal, and its public page.
     """
     report = Report.objects.filter(public_id=public_id).first()
-    if report is None or not nudges.action_token_ok(token, public_id, action):
+    state = (
+        nudges.FORGED
+        if report is None
+        else nudges.check_action_token(token, public_id, action, report.reminder_links_run)
+    )
+    if state == nudges.FORGED:
         return render(request, "reports/no_access.html", {"public_id": public_id}, status=403)
+    if state == nudges.DEAD:
+        # Our own link, but the report was made active again, fresh links
+        # were asked for, or it is too old: say so, not "not your report".
+        return render(
+            request,
+            "reports/reminder_link_dead.html",
+            {"max_age_days": settings.NUDGE_LINK_MAX_AGE_DAYS},
+            status=410,
+        )
+    done = ""
+    if request.method == "POST":
+        # The services decide on the row as it is now and bring ``report`` up
+        # to date, so a refusal below says what the report is now.
+        if action == nudges.EXTEND:
+            done = _extended_message() if services.extend_report(report) else ""
+        elif services.resolve_report(report, request.POST.get("outcome", "")):
+            done = services.resolved_message(report)
     if report.said_resolved_in_review:
         unchanged = services.resolved_message(report)
     elif report.status == Status.REVIEW:
         unchanged = _("We are checking this report, so nothing was changed.")
     else:
         unchanged = _("This report is no longer active, so nothing was changed.")
-    done = ""
-    if request.method == "POST":
-        if action == nudges.EXTEND:
-            done = _extended_message() if services.extend_report(report) else unchanged
-        elif services.resolve_report(report, request.POST.get("outcome", "")):
-            done = services.resolved_message(report)
-        elif services.can_resolve(report):
-            done = ""  # no ending chosen: ask again
-        else:
-            done = unchanged
     can = services.can_extend if action == nudges.EXTEND else services.can_resolve
+    if request.method == "POST" and not done and not can(report):
+        done = unchanged
     possible = can(report)
     return render(
         request,

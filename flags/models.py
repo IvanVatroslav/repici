@@ -19,9 +19,11 @@ class Reason(models.TextChoices):
     # Written by the site itself (flags/screening.py), never offered to visitors.
     SAME_PHOTO = "same_photo", _("The same photo as in another report")
     ASKS_MONEY = "asks_money", _("The text asks for money or a code")
+    # Its poster made it active again after it had been checked (flags/services.py).
+    REACTIVATED = "reactivated", _("Made active again after a check")
 
 
-SITE_REASONS = (Reason.SAME_PHOTO, Reason.ASKS_MONEY)
+SITE_REASONS = (Reason.SAME_PHOTO, Reason.ASKS_MONEY, Reason.REACTIVATED)
 VISITOR_REASONS = [(value, label) for value, label in Reason.choices if value not in SITE_REASONS]
 
 

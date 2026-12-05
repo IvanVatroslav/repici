@@ -637,8 +637,14 @@ are written on the site.
   since delays would be ignored.
 - **Action links**: "still looking" (`/oglas/<id>/podsjetnik/produlji/<sig>/`)
   and "home" (`.../rijeseno/<sig>/`) are signed with `django.core.signing`
-  (salt `reports.nudge-action.v1`, the public id and the action, valid
-  `NUDGE_LINK_MAX_AGE_DAYS`). They do not use the owner token, because that
+  (salt `reports.nudge-action.v1`, the public id, the action and the
+  report's `reminder_links_run`, valid `NUDGE_LINK_MAX_AGE_DAYS`). The run
+  moves on when the report is made active again (`Report.reactivate`) and
+  when fresh links are sent for its address (`reports/tasks.py`), so an old
+  "home" link cannot end the report again. A link we signed that is too old
+  or from an earlier run opens "Ova poveznica više ne radi" (410) with a
+  button to "Pošalji mi moje poveznice"; a forged one gets the 403 "no
+  access" page (`nudges.check_action_token`). They do not use the owner token, because that
   is stored only as a hash and rotating it would break the link in the
   "report published" email. A GET shows a confirmation page with the report's
   name or animal only; the POST extends or resolves through the same
@@ -1116,7 +1122,9 @@ or in a real link preview.
   reason (another reason holds it once). They do not count towards
   `FLAGS_TO_HIDE`. Known misses: a photo cropped, mirrored or re-coloured
   enough to change the difference hash, a copied photo posted before the
-  original, any money wording the message rules lack.
+  original, any money wording the message rules lack. A third site's flag,
+  "Ponovno aktiviran nakon provjere", is written when an owner makes a
+  report that ever met a flag active again ("Lifecycle").
 - **Moderators** (admin, "Dojave o sumnjivim oglasima"): open flags newest
   first, with the report, its status, the reason, the note and how many
   open flags the report has; filters by state, reason and report status;
@@ -1135,6 +1143,13 @@ or in a real link preview.
   is the restore action (`ReportAdmin.save_model` calls `keep_reports`).
   Its flags are dismissed and it is never hidden by flags again. A report
   its owner marked resolved becomes resolved, with a note saying so.
+  Saving "Aktivan" on a resolved report is the owner's reactivation
+  (`services.reactivate_for_moderator`, see "Lifecycle"), so `resolved_at`
+  is cleared and the clean-ups no longer count from it; without a contact
+  record it stays resolved, with a note saying why. The list's "Označi
+  odabrane oglase kao riješene" closes only active and expired reports
+  and says how many it skipped: on a hidden or checked report it would
+  put the report back on public pages.
   The list of reports finds every report of a poster when the search is a
   whole email address (case ignored, through `PosterContact`'s
   `lower(email)` index); no list column shows the address. Its "Ista
@@ -1271,8 +1286,22 @@ manage page and the conversation page), so it never says home
 before the owner has chosen. Afterwards the manage page leads with telling
 the places the report was shared in ("Sharing", "After a report ends").
 
-A resolved report can be made active again (`services.reactivate_report`)
-while its contact record is kept. Its conversations, links and printed
+A resolved report can be made active again while its contact record is
+kept, by its owner (`services.reactivate_report`) or by a moderator saving
+"Aktivan" on its admin page (`services.reactivate_for_moderator`). Both go
+through `Report.reactivate`, the one code path back to active from an
+ending. Its owner may not reactivate a report that moderation hid at or
+after the moment it ended, or ever if nobody ended it
+(`Report.hidden_at`, set by every hide; `models.hidden_since_ended`),
+whatever a moderator did after the hide: only a moderator can make such
+a report active. A report that ever met a flag (any state, a visitor's
+or the site's own) does not go active by its owner's button: it goes to
+`review` with a flag the site writes itself, "Ponovno aktiviran nakon
+provjere" (`flags.services.hold_reactivated`, every time, even after a
+moderator kept it), and its owner reads that it is checked again before
+others see it. Flags are deleted `FLAG_RETENTION_DAYS` after the report
+ended; if that is set shorter than `CONTACT_RETENTION_DAYS`, a report
+can outlive its flags and then reactivate at once. Its conversations, links and printed
 code stay as they were; its outcome is cleared with the status.
 `resolved_at` is cleared, so retention no longer counts from it, and
 `expires_at` moves to at least a full expiry period ahead: the clock
@@ -1282,6 +1311,27 @@ under the update block, "Ipak nije kod kuće: ponovno aktiviraj oglas" after
 checked keeps the behaviour above and cannot be reactivated. An expired
 lost report's page links to posting a sighting, because its contact form
 is closed.
+
+**One way to change a status.** Every status change an owner, a visitor
+or a signed link causes (extend, resolve and reactivate, from the manage
+page, the conversation page and the reminder links) goes through
+`reports.services.change_status`: in one transaction it reads the report's
+row afresh with `select_for_update`, decides from the status it finds
+there and writes only the fields it means to change (`update_fields`).
+The moderator's hide and keep (`flags/services.py`, rows locked in id
+order) and `put_in_review` (visitors' flags and the site's own holds, on
+the row their caller locked; it refuses to run outside a transaction)
+lock the same row, so an owner's button pressed while a moderator hides
+the report waits, then finds it hidden and changes nothing; the manage
+page then shows the state the report is in. A write that does not mean
+to change the status never writes it: the edit form saves only its own
+columns (`ReportDetailsForm.saved_fields`), photos lock the row and touch
+only `Photo`. The hourly expiry and the clean-ups change a status with
+one `UPDATE` whose `WHERE` names the status they expect. No scenario
+can show a race reliably: this is covered by the reviewer's script
+`g07` and its extension to the edit form and the "still looking" link,
+run against a copy under waitress before and after the change (results
+in `CLAUDE.md`), and by no scenario.
 
 ## Background jobs
 

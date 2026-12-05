@@ -5,6 +5,7 @@ from itertools import islice
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import F
 from django.urls import reverse
 from django.utils import translation
 
@@ -87,6 +88,10 @@ def _send_links(recipient: recipients.Recipient) -> None:
     for row in recipient.rows:
         token = row.rotate_token()
         if isinstance(row, PosterContact):
+            # Older reminder links stop working too, like the older manage links (nudges.py).
+            Report.objects.filter(pk=row.report_id).update(
+                reminder_links_run=F("reminder_links_run") + 1
+            )
             links.append(
                 {
                     "report": row.report,
@@ -192,13 +197,23 @@ def send_nudge(report_id: int, number: int) -> None:
                     "extend_url": absolute(
                         reverse(
                             "reports:reminder_extend",
-                            args=[public_id, nudges.action_token(public_id, nudges.EXTEND)],
+                            args=[
+                                public_id,
+                                nudges.action_token(
+                                    public_id, nudges.EXTEND, report.reminder_links_run
+                                ),
+                            ],
                         )
                     ),
                     "resolve_url": absolute(
                         reverse(
                             "reports:reminder_resolve",
-                            args=[public_id, nudges.action_token(public_id, nudges.RESOLVE)],
+                            args=[
+                                public_id,
+                                nudges.action_token(
+                                    public_id, nudges.RESOLVE, report.reminder_links_run
+                                ),
+                            ],
                         )
                     ),
                     "expiry_days": settings.REPORT_EXPIRY_DAYS,

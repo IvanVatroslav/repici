@@ -126,6 +126,33 @@ Feature: A search plan and reminders for a lost pet
     When Ana receives the first reminder
     Then the reminder has the steps of the dog plan
 
+  @short_expiry
+  Scenario: A "home" link from a reminder ends nothing after the report is made active again
+    Given Ana has posted a lost cat report named "Mrkva"
+    And Ana has confirmed her email address
+    When Ana receives the first reminder
+    And she opens the "home" link from the reminder
+    And she presses "Kod kuće je"
+    Then she is told "Drago nam je da je kod kuće!"
+    When Ana opens the manage page of her report
+    And she presses "Ipak nije kod kuće: ponovno aktiviraj oglas"
+    Then she is told "Oglas je ponovno aktivan. Razgovori, poveznice i otisnuti kod rade kao prije."
+    When she opens the "home" link from the first reminder again
+    Then she sees "Ova poveznica više ne radi"
+    And she sees "Pošalji mi moje poveznice"
+    And a visitor sees the report is still active
+
+  @short_expiry
+  Scenario: Reminder links stop working once fresh links are sent
+    Given Ana has posted a lost cat report named "Mrkva"
+    And Ana has confirmed her email address
+    When Ana receives the first reminder
+    And Ana asks for new links for her own address
+    Then Ana receives an email "Tvoje poveznice" containing "Mrkva"
+    When she opens the "home" link from the first reminder again
+    Then she sees "Ova poveznica više ne radi"
+    And a visitor sees the report is still active
+
   Scenario: A reminder link that was changed does not work
     Given Ana has posted a lost cat report named "Mrkva"
     When a stranger opens a made-up "home" link for the report

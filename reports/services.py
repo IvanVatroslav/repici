@@ -26,6 +26,7 @@ from .models import (
     Report,
     ReportType,
     Status,
+    hidden_since_ended,
     photo_upload_path,
 )
 
@@ -216,6 +217,28 @@ def save_phone(contact: PosterContact, phone: str, show: bool) -> None:
     contact.save(update_fields=["phone", "phone_public", "phone_public_at", "updated_at"])
 
 
+def change_status(report: Report, change) -> bool:
+    """The one way an owner, a visitor or a signed link changes a report's
+    status: in a transaction, on the report's row read afresh and locked.
+    ``change`` gets that row, decides from the status it finds there (a
+    moderator may have hidden the report a moment ago) and writes only the
+    fields it means to change. The moderator's hide and keep, and
+    ``put_in_review``, lock the same row, so the two never interleave.
+
+    Returns what ``change`` returned, False if the report is gone, and brings
+    ``report`` up to date either way, so the caller shows the state it is in
+    now. Covered by the reviewer's race script (docs/ARCHITECTURE.md,
+    "Lifecycle"), not by a scenario.
+    """
+    with transaction.atomic():
+        locked = Report.objects.select_for_update().filter(pk=report.pk).first()
+        if locked is None:
+            return False
+        done = change(locked)
+    report.refresh_from_db()
+    return done
+
+
 def can_extend(report: Report) -> bool:
     """Only a report somebody can still be reached about can be extended."""
     return report.effective_status in (Status.ACTIVE, Status.EXPIRED) and (
@@ -233,11 +256,17 @@ def can_resolve(report: Report) -> bool:
 
 def extend_report(report: Report) -> bool:
     """Keep the report active for another REPORT_EXPIRY_DAYS. False if it cannot be."""
-    if not can_extend(report):
-        return False
-    report.extend()
-    queue_matching(report)
-    return True
+
+    def change(locked: Report) -> bool:
+        if not can_extend(locked):
+            return False
+        locked.extend()
+        return True
+
+    done = change_status(report, change)
+    if done:
+        queue_matching(report)
+    return done
 
 
 def outcomes_for(report_type: str) -> tuple[str, ...]:
@@ -251,10 +280,14 @@ def outcomes_for(report_type: str) -> tuple[str, ...]:
 def resolve_report(report: Report, outcome: str) -> bool:
     """Mark the report as resolved with ``outcome``. False if it is not
     active, expired or being checked, or cannot end that way."""
-    if not can_resolve(report) or outcome not in outcomes_for(report.report_type):
-        return False
-    report.resolve(outcome)
-    return True
+
+    def change(locked: Report) -> bool:
+        if not can_resolve(locked) or outcome not in outcomes_for(locked.report_type):
+            return False
+        locked.resolve(outcome)
+        return True
+
+    return change_status(report, change)
 
 
 def resolved_message(report: Report) -> str:
@@ -269,19 +302,66 @@ def resolved_message(report: Report) -> str:
     return _("The report is closed. Thank you for letting us know.")
 
 
-def can_reactivate(report: Report) -> bool:
+def can_reactivate_as_moderator(report: Report) -> bool:
     """A resolved report can be active again while its data is kept: its
     contact record goes with the conversations (contacts/retention.py)."""
     return report.status == Status.RESOLVED and PosterContact.objects.filter(report=report).exists()
 
 
+def can_reactivate(report: Report) -> bool:
+    """Whether its owner may make it active again (the manage page's button):
+    not after moderation hid it since it ended, whatever a moderator did
+    then; a moderator must make such a report active."""
+    return can_reactivate_as_moderator(report) and not hidden_since_ended(
+        report.hidden_at, report.resolved_at
+    )
+
+
+def _reactivate(report: Report, may, then=None) -> bool:
+    """Making a report active again, one code path (``Report.reactivate``) for
+    the owner's button and a moderator's "Aktivan" in the admin; ``may``
+    decides on the locked row, ``then`` gets it afterwards, in the same
+    transaction."""
+
+    def change(locked: Report) -> bool:
+        if not may(locked):
+            return False
+        locked.reactivate()
+        if then is not None:
+            then(locked)
+        return True
+
+    done = change_status(report, change)
+    if done:
+        queue_matching(report)
+    return done
+
+
+def reactivate_for_moderator(report: Report) -> bool:
+    """A moderator's "Aktivan" saved on a resolved report's admin page, so
+    ``resolved_at`` is cleared and retention no longer counts from it. False
+    if it is not resolved or its contact record is gone (nobody could be
+    reached about it)."""
+    return _reactivate(report, can_reactivate_as_moderator)
+
+
 def reactivate_report(report: Report) -> bool:
-    """Make a resolved report active again. False if it cannot be."""
-    if not can_reactivate(report):
-        return False
-    report.reactivate()
-    queue_matching(report)
-    return True
+    """The owner's "Ponovno aktiviraj oglas". False if it cannot be. A
+    report that ever met a flag goes to "being checked" instead of active
+    (flags/services.py, ``hold_reactivated``); ``report.status`` says which."""
+    return _reactivate(report, can_reactivate, then=flag_services.hold_reactivated)
+
+
+def reactivated_message(report: Report) -> str:
+    """What the owner reads after making the report active again."""
+    if report.status == Status.REVIEW:
+        return _(
+            "This report was checked before, so we check it again before others "
+            "can see it. Its conversations, links and printed code work as before."
+        )
+    return _(
+        "The report is active again. Its conversations, links and printed code work as before."
+    )
 
 
 def expire_due_reports() -> int:
@@ -309,7 +389,15 @@ def tell_owner(report_id: int, notice: str) -> None:
 def put_in_review(report: Report) -> None:
     """Take a public report off public pages until a moderator decides, and
     tell its owner. The one place a report becomes "being checked", whatever
-    the cause, so every cause sends the same email."""
+    the cause, so every cause sends the same email.
+
+    ``report`` must be the row the caller read with ``select_for_update`` in
+    the transaction it is still in, like every status change
+    (``change_status``)."""
+    if not transaction.get_connection().in_atomic_block:
+        raise RuntimeError(
+            f"put_in_review on report {report.public_id} outside the caller's locked transaction"
+        )
     report.status = Status.REVIEW
     report.save(update_fields=["status", "updated_at"])
     tell_owner(report.pk, IN_REVIEW)

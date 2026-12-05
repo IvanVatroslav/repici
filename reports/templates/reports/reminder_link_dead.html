@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "This link no longer works" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>{% translate "This link no longer works" %}</h1>
+  <p>{% blocktranslate %}Links in reminder emails stop working when the report is made active again, when new links are sent, and after {{ max_age_days }} days.{% endblocktranslate %}</p>
+  <p>{% translate "We can send fresh links to the email address of the report." %}</p>
+  <p><a class="button button-primary" href="{% url 'reports:link_request' %}">{% translate "Send me my links" %}</a></p>
+</div>
+{% endblock %}

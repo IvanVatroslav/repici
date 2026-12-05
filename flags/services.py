@@ -135,6 +135,21 @@ def hold_for_review(report: Report, reason: str, note: str = "") -> bool:
     return True
 
 
+def hold_reactivated(report: Report) -> bool:
+    """Its poster has just made ``report`` active again (reports.services,
+    on the row it locked): if it ever met a flag, in any state, the site's
+    or visitors', it goes back to "being checked" with a flag of the site's
+    own, so a moderator decides again. Returns whether it was held.
+
+    Every reactivation holds again, even one a moderator kept before: the
+    check that kept an ended report never saw it active again."""
+    if not ReportFlag.objects.filter(report=report).exists():
+        return False
+    ReportFlag.objects.create(report=report, reason=Reason.REACTIVATED)
+    report_services.put_in_review(report)
+    return True
+
+
 def screen_photos(report: Report, hashes: list[tuple[str, str]]) -> None:
     """Hold a report whose new photos, given as (sha256, phash), are already
     on another active report. Only new photos: a report kept by a moderator
@@ -176,7 +191,7 @@ def keep_reports(reports) -> int:
     """
     restored = 0
     with transaction.atomic():
-        locked = list(Report.objects.select_for_update().filter(pk__in=_ids(reports)))
+        locked = _locked(_ids(reports))
         _decide([r.pk for r in locked], [FlagStatus.OPEN, FlagStatus.UPHELD], FlagStatus.DISMISSED)
         for report in locked:
             if report.status in NOT_PUBLIC_STATUSES:
@@ -193,17 +208,17 @@ def hide_reports(reports) -> int:
     moderator. Returns how many reports were hidden. The owners of reports
     that were not hidden before are told."""
     with transaction.atomic():
-        ids = _ids(reports)
-        newly_hidden = list(
-            Report.objects.filter(pk__in=ids)
-            .exclude(status=Status.HIDDEN)
-            .values_list("pk", flat=True)
-        )
+        # Locked like every status change (reports.services.change_status):
+        # an owner's button pressed meanwhile waits, then finds it hidden.
+        locked = _locked(_ids(reports))
+        ids = [report.pk for report in locked]
+        newly_hidden = [report.pk for report in locked if report.status != Status.HIDDEN]
         _decide(ids, [FlagStatus.OPEN], FlagStatus.UPHELD)
         now = timezone.now()
         hidden = Report.objects.filter(pk__in=ids).update(
             status=Status.HIDDEN,
             updated_at=now,
+            hidden_at=now,
             # A report already being checked keeps the day it went off public pages.
             taken_down_at=Coalesce("taken_down_at", Value(now)),
         )
@@ -217,6 +232,12 @@ def hide_reports(reports) -> int:
 
 def _ids(reports) -> list[int]:
     return [report.pk for report in reports]
+
+
+def _locked(ids: list[int]) -> list[Report]:
+    """These reports read afresh and locked, in one order so that two
+    moderators' actions over the same reports cannot deadlock."""
+    return list(Report.objects.select_for_update().filter(pk__in=ids).order_by("pk"))
 
 
 def purge_old_flags(now=None) -> int:
@@ -234,6 +255,6 @@ def purge_old_flags(now=None) -> int:
     with transaction.atomic():
         checked = ended.filter(status=Status.REVIEW)
         photo_names.renew_after_commit(list(checked.values_list("pk", flat=True)))
-        checked.update(status=Status.HIDDEN, updated_at=now)
+        checked.update(status=Status.HIDDEN, updated_at=now, hidden_at=now)
         deleted, _ = ReportFlag.objects.filter(report__in=ended.values("pk")).delete()
     return deleted
