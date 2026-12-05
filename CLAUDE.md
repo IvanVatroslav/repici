@@ -910,7 +910,7 @@ tour picture set; every new scenario and unit test was seen failing
 against broken code. On native Windows: `make test` (504), `make lint`,
 `make check` and `make bdd` without @tour and @matching (618 passed, 0
 failed, 21 skipped, two shards, 1410 s) passed before the advice fix and
-the merge of `review-fixes` at `c1c86c0`; after them, `make test` (500),
+the merge of `review-fixes` at `a529346`; after them, `make test` (500),
 `make lint`, `make check`, `found_dead`, `contact`, `privacy` and
 `english` (`BDD_SHARDS=1`: 168 passed, 1 failed, `contact.feature:170`,
 the "Šaljem..." button, which then passed alone) and the tour's
