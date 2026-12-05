@@ -31,7 +31,16 @@ def run_action(p, public_id: str, action: str) -> None:
     ui.click_and_wait(p, p.get_by_role("button", name="Idi"))
 
 
+def run_action_on_all(p, action: str) -> None:
+    """Tick every row of the list and run ``action`` on them."""
+    p.locator("#action-toggle").check()
+    p.get_by_label("Akcija").select_option(label=action)
+    ui.click_and_wait(p, p.get_by_role("button", name="Idi"))
+
+
 HIDE_REPORTS = "Sakrij odabrane oglase (moderacija)"
+# The same, from the list of flags.
+HIDE_FLAGGED_REPORTS = "Sakrij oglase iz odabranih dojava"
 CLEAR_LINKS = "Ukloni video, poveznicu na prikupljanje novca i IBAN odabranih oglasa"
 HIDE_QUESTION = "Sakriti ove oglase?"
 HIDE_YES = "Da, sakrij"

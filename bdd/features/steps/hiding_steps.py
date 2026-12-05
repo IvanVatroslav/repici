@@ -10,9 +10,7 @@ from support.scenario import page, report
 def step_hide_from_flags(context, who):
     p = page(context, who)
     p.goto(context.base_url + "/admin/flags/reportflag/")
-    p.locator("#action-toggle").check()
-    p.get_by_label("Akcija").select_option(label="Sakrij oglase iz odabranih dojava")
-    ui.click_and_wait(p, p.get_by_role("button", name="Idi"))
+    admin.run_action_on_all(p, admin.HIDE_FLAGGED_REPORTS)
     admin.confirm_hiding(p)
 
 

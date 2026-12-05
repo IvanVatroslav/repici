@@ -12,7 +12,6 @@ NOTE_LABEL = "Želiš li nešto dodati?"
 THANKS = "Hvala što si nam javio/la"
 FLAGS_ADMIN = "/admin/flags/reportflag/"
 KEEP_REPORTS = "Odbaci dojave i zadrži oglase"
-HIDE_REPORTS = "Sakrij oglase iz odabranih dojava"
 RESOLVE_BUTTON = "Označi kao riješeno"
 
 
@@ -174,27 +173,20 @@ def step_flag_report(context, label):
     expect(row.locator(".field-report_link")).to_contain_text(report(context, label).public_id)
 
 
-def _run_on_all(context, who, action: str) -> None:
-    p = page(context, who)
-    p.locator("#action-toggle").check()
-    p.get_by_label("Akcija").select_option(label=action)
-    ui.click_and_wait(p, p.get_by_role("button", name="Idi"))
-
-
 @when("{who:Person} keeps the reports of all the listed flags")
 def step_keep(context, who):
-    _run_on_all(context, who, KEEP_REPORTS)
+    admin.run_action_on_all(page(context, who), KEEP_REPORTS)
 
 
 @when("{who:Person} hides the reports of all the listed flags")
 def step_hide(context, who):
-    _run_on_all(context, who, HIDE_REPORTS)
+    admin.run_action_on_all(page(context, who), admin.HIDE_FLAGGED_REPORTS)
     admin.confirm_hiding(page(context, who))
 
 
 @when("{who:Person} runs the hide action on all the listed flags")
 def step_hide_unconfirmed(context, who):
-    _run_on_all(context, who, HIDE_REPORTS)
+    admin.run_action_on_all(page(context, who), admin.HIDE_FLAGGED_REPORTS)
 
 
 @when('{who:Person} runs the hide action on the report "{label:Q}"')
