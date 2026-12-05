@@ -518,6 +518,9 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 .video-portrait iframe { aspect-ratio: 9 / 16; max-width: 22rem; }
 /* A fundraiser elsewhere: a plain link with the warning, below a thin line. */
 .video, .fundraiser { border-top: 1px solid var(--line); margin: var(--space-32) 0 0; padding-top: var(--space-24); }
+/* Right after the share block its last fold's rule is the section's: one
+   rule, then 24px to the heading, as between the video and the fundraiser. */
+.spread + .video, .spread + .fundraiser { border-top: 0; margin-top: 0; }
 .video h2, .fundraiser h2 { margin-top: 0; }
 .fundraiser a { font-weight: 700; overflow-wrap: anywhere; }
 .fundraiser-warning { margin-bottom: 0; }
@@ -934,7 +937,8 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
 .conversations li { max-width: none; border: 1px solid var(--line); border-radius: var(--r); padding: .75rem 1.15rem; }
 .conversations .button + .help { display: block; }
 .manage-head h1 { margin-bottom: 0; }
-.manage-delete { margin: 3rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+/* Its rule spans the column like the folds' and the tile; the button keeps its width. */
+.manage-delete { max-width: none; margin: 3rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 /* "Sumnjiv oglas? Javi nam": rare, so small and grey at the end of the report. */
 .flag-link { margin: 2rem 0 0; font-size: var(--font-size-14); line-height: 1.25rem; }
 
