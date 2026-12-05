@@ -1057,9 +1057,16 @@ environment that made them.
   (a pill never wraps); on a desk the words start at the top and the intro
   keeps two lines, so the heading and buttons sit still between languages.
 - Forms: a tick box sits on the fields' left edge with its label, help and
-  links in one column beside it; the colour chips sit in equal tracks on a
-  phone (one column until two fit "Riđa / narančasta"); "Vrijeme" has
-  "Može i otprilike." under its field so it lines up with the date.
+  links in one column beside it; the animal and colour chips are one system
+  of equal tracks, two to a row from 320px and three from 30rem, each chip
+  filling its track, the box unseen under the chip and the label 14/20
+  semibold ("Riđa / narančasta" takes two lines inside the chip below about
+  370px); the date and the time stand side by side at every width in
+  shared rows (label, field, help), so a two-line label moves neither
+  field. The share block's WhatsApp, Viber and Facebook are one row of
+  equal tracks where the block is at least 23rem wide, else one under the
+  other; the report page's action row has fixed tracks (the small pills
+  6rem), so nothing in it moves between languages.
 - Round is for things you press: buttons and chips are pills, 48px tall,
   bold. Tiles, cards, photos and fields have an 8px corner.
 - Type is Figtree (SIL OFL, self-hosted in `static/fonts/`; the share image
@@ -1080,8 +1087,9 @@ environment that made them.
   the title, in the heading colour. The type chip shows only when the title
   is a name, the status only when it is not "Aktivan".
 - Selected chips and radio pills are tinted (lavender, a 2px violet border,
-  bold; the list's type chips are semibold whether chosen or not, so a
-  chosen one does not grow), never filled:
+  bold; the list's type chips and the form's animal and colour chips are
+  semibold whether chosen or not, so a chosen one does not grow), never
+  filled:
   the one filled thing on a page is its main button. On the type chips the
   arrow keys only move the focus; Space, Enter or a tap shows the result.
   Rules that need `:has()` sit inside `@supports selector(:has(*))`.

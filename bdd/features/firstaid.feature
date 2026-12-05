@@ -39,6 +39,11 @@ Feature: First aid and poisons
       | Otrovi            | Čokolada, kava i kofein | Psi         | Odmah veterinaru |
       | Ozljede i bolesti | Udario ga je auto       | Mačke i psi | Odmah veterinaru |
 
+  Scenario: With no place published, the vet tile says to call your own vet
+    Given a vet has read and published the first-aid entry "cokolada"
+    When Marko opens the first-aid list
+    Then the vet tile says "Nazovi svog veterinara." and nothing on the page links to the emergency page
+
   Scenario: A draft never shows, a published entry does
     Given a vet has read and published the first-aid entry "cokolada"
     And the first-aid drafts are loaded

@@ -97,7 +97,8 @@ Feature: Security headers and the lockout of the administration's sign-in
     Given Ana has posted a lost cat report named "Mrkva"
     When Marko opens the report page
     Then the button "Kopiraj poveznicu" is offered
-    When Marko follows "Ispiši plakat"
+    When Marko opens the section "Više načina dijeljenja"
+    And Marko follows "Ispiši plakat"
     Then the poster shows the report's photo
     And the QR code on the poster holds the address of the report page
     And the button "Ispiši" is offered

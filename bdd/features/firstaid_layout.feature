@@ -33,6 +33,10 @@ Feature: The first-aid pages hold their shape on a phone and on a desk
     Then the vet tile ends above the search field, and the whole field and its button are on the first screen
 
   Scenario: The search and the vet's button keep their place between Croatian and English
+    # The button is there only while a place is published (places.public.places_shown).
+    Given the moderator has added these places:
+      | name                      | hours           |
+      | Izmišljena ambulanta Šapa | round the clock |
     When a visitor opens the first-aid list in Croatian and in English on a phone 375 px wide and on a desk 1280 px wide
     Then the search field, the "Search" button and the vet tile's button have the same left edge in both languages
     And the search field has the same top in both languages

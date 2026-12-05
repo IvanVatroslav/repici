@@ -1,8 +1,10 @@
 {% load i18n %}<section class="contact-block" id="contact" aria-labelledby="contact-title">
   {# Where the form is, the heading names the action: the tile above already asked the question (reports/detail.html). #}
-  <h2 id="contact-title">{% if accepting and not is_owner and report.status == "active" %}{% translate "Write a message" %}{% elif report.report_type == "lost" %}{{ report.seen_question }}{% else %}{% translate "Is this your animal, or do you know something?" %}{% endif %}</h2>
+  {# The poster is not asked whether the animal is theirs: the section is about the messages they will get. #}
+  <h2 id="contact-title">{% if is_owner %}{% translate "Messages" %}{% elif accepting and report.status == "active" %}{% translate "Write a message" %}{% elif report.report_type == "lost" %}{{ report.seen_question }}{% else %}{% translate "Is this your animal, or do you know something?" %}{% endif %}</h2>
   {% if is_owner %}
-    <p>{% translate "This is your report. Messages people send you appear on your report's management page." %}</p>
+    {# The page already holds the manage address for the poster ("Upravljaj oglasom" above): the words link to it, with no second button. #}
+    <p>{% url 'reports:owner:manage' report.public_id as manage_url %}{% blocktranslate %}This is your report. Messages people send you appear on <a href="{{ manage_url }}">your report's management page</a>.{% endblocktranslate %}</p>
   {% elif report.status != "active" %}
     <p>{% translate "This report is no longer active, so it cannot be contacted through the site." %}</p>
   {% elif not accepting %}

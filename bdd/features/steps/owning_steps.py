@@ -5,7 +5,7 @@ import re
 
 from behave import given, then, when
 from playwright.sync_api import expect
-from support import photos, ui, web
+from support import english, photos, ui, web
 from support.scenario import own_report, page, person, report, split_list, visitor
 
 MANAGE_TITLE = "Upravljanje oglasom"
@@ -335,3 +335,18 @@ def step_one_email_tile(context, title):
 def step_says_expired(context):
     note = page(context, "she").locator(".manage-actions .help").first
     expect(note).to_have_text(re.compile(r"^Istekao \d{1,2}\. \d{1,2}\. \d{4}\.$"))
+
+
+@then('the messages section on {who:Person}\'s page is headed "{heading:Q}"')
+def step_messages_heading(context, who, heading):
+    section = page(context, who).locator("main #contact")
+    expect(section.get_by_role("heading", level=2)).to_have_text(heading)
+    context.messages_section = section
+
+
+@then('its words "{words:Q}" link to the manage page of her report')
+@then('its words "{words:Q}" link to the English manage page of her report')
+def step_messages_link(context, words):
+    prefix = "/en" if english.is_english(context.messages_section.page) else ""
+    link = context.messages_section.get_by_role("link", name=words, exact=True)
+    expect(link).to_have_attribute("href", f"{prefix}/oglas/{report(context).public_id}/vlasnik/")

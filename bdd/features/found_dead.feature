@@ -134,3 +134,17 @@ Feature: A report of an animal found or seen no longer alive
     And Marko opens the conversation link from his email
     Then Marko sees "Nikad nikome ne plaćaj za vijesti o svom ljubimcu, bez obzira na razlog."
     And Marko does not see "Zatraži novu fotografiju životinje"
+
+  Scenario: The share block says sharing helps the owner know sooner, wherever it is shown
+    When Ana posts that a cat was found dead in Trešnjevka, without a photo
+    Then Ana sees "Što više susjeda ovo vidi, to će vlasnik prije saznati."
+    And Ana does not see "to su veće šanse"
+    When Ana opens the manage page of her report
+    Then Ana sees "Što više susjeda ovo vidi, to će vlasnik prije saznati."
+    And Ana does not see "to su veće šanse"
+    When Marko opens the report page
+    Then Marko sees "Što više susjeda ovo vidi, to će vlasnik prije saznati."
+    And Marko does not see "to su veće šanse"
+    When Emma opens the English report page
+    Then Emma sees "The more neighbours see this, the sooner the owner will know."
+    And Emma does not see "the better the chances"

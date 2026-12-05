@@ -6,8 +6,11 @@ Feature: The pages hold their shape on every screen and in both languages
   a choice) is one line, exactly its height, with its content inside its
   border; the four type chips of the list and the map are one row; the
   main action of a report page is on the first screen of a small phone;
-  and pressing the language switch changes only the words. The header and
-  the footer are measured in languages.feature.
+  the colour and animal chips of a form stand in equal columns; the date
+  and the time are level; the share block's app pills are one row or one
+  column, never two and one; and pressing the language switch changes
+  only the words. The header and the footer are measured in
+  languages.feature.
 
   Background:
     Given Ana has posted a lost cat report named "Mrkva"
@@ -80,3 +83,40 @@ Feature: The pages hold their shape on every screen and in both languages
       | the alerts page             | 1280  |
       | the report page             | 375   |
       | the report page             | 1280  |
+
+  Scenario Outline: The colour chips of <page> stand in equal columns, and the animal chips in the same ones
+    When Marko measures the chips of <page> at 320, 360, 375, 390 and 412 px, in Croatian and in English
+    Then the colour chips stand in at least two columns of one width, each chip as wide as its column
+    And the animal chips stand in the same columns, each as wide as one
+
+    Examples:
+      | page                        |
+      | the form for a lost pet     |
+      | the form for a found animal |
+      | the form for a sighting     |
+
+  Scenario Outline: The date and the time of <page> are level
+    When Marko measures the date and time fields of <page> at 320, 375 and 768 px, in Croatian and in English
+    Then at each width the two fields have the same top and the same height
+
+    Examples:
+      | page                        |
+      | the form for a lost pet     |
+      | the form for a found animal |
+      | the form for a sighting     |
+
+  Scenario: The app pills of the share block are one row or one column
+    When Marko measures the app pills of the report page at every width from 320 to 480 px, in Croatian and in English
+    Then in every set they are all on one row in equal widths, or each on its own row at the set's full width
+
+  Scenario: The action row of the report page keeps its boxes in both languages
+    When Marko measures the action row of the report page of "Mrkva" in Croatian and in English at 375 and 1280 px
+    Then its 2 buttons have the same place and size in both languages
+
+  Scenario: The action row with a number to call keeps its boxes in both languages
+    Given Ana's phone number is "091 778 1234"
+    And Ana has posted a lost cat report named "Luna"
+    And Ana has confirmed her email address
+    And Ana chooses to show her phone number on the report
+    When Marko measures the action row of the report page of "Luna" in Croatian and in English at 375 and 1280 px
+    Then its 3 buttons have the same place and size in both languages

@@ -403,9 +403,22 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 
 /* A visitor's one action right under the title: "Napiši poruku", and beside
    it the small outlined "Podijeli" pill (and "Nazovi" when the poster shows
-   a number). On the first screen of a 320x640 phone with a photo. */
-.detail-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; }
-.detail-actions .button-primary { flex: 1 1 0; min-width: 0; max-width: 20rem; padding-left: 1rem; padding-right: 1rem; white-space: nowrap; }
+   a number). On the first screen of a 320x640 phone with a photo. Fixed
+   tracks, never the labels' width, so no button moves or changes size when
+   the language is switched: the small pills are 6rem, as wide as the wider
+   of "Podijeli" / "Share" and "Nazovi" / "Call"; the filled button takes
+   the rest, up to 20rem. With "Nazovi" the three fit one row from 27rem
+   ("Write a message" plus two pills needs about 23rem of the 24rem
+   content); below that the filled button has a row of its own, the width
+   of the page, and the two pills start the next. */
+.detail-actions { display: grid; grid-template-columns: minmax(0, 20rem) 6rem; gap: .5rem; margin: 1rem 0 0; }
+.detail-actions .button { width: 100%; min-width: 0; padding-left: .75rem; padding-right: .75rem; white-space: nowrap; }
+.detail-actions-call { grid-template-columns: 6rem 6rem minmax(0, 1fr); }
+.detail-actions-call .button-primary { grid-column: 1 / -1; }
+@media (min-width: 27rem) {
+  .detail-actions-call { grid-template-columns: minmax(0, 20rem) 6rem 6rem; }
+  .detail-actions-call .button-primary { grid-column: auto; }
+}
 .detail-actions + .next-step { margin-top: 1.5rem; }
 .next-step { background: var(--tint); border-radius: var(--r); padding: 1.25rem 1rem; margin: 1.5rem 0 .5rem; }
 .next-title { margin: 0 0 .25rem; font-weight: 700; color: var(--head); }
@@ -539,8 +552,31 @@ input[type="file"]::file-selector-button:hover { background: var(--tint); }
   .choices label:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
 }
 
-/* Colour chips carry a swatch, so "Riđa" is never a guess. */
-.choices-colours label::after { content: ""; width: 1rem; height: 1rem; border-radius: 50%; outline: 1px solid var(--field-line); order: 2; }
+/* The animal and its colours, one system: equal tracks shared by both
+   groups, so two to a row on a phone (tracks of at least 8rem, which fit
+   twice on 320px) and three in the form's column from 30rem (at least
+   10rem); each chip fills its track, so both edges line up. As on the
+   list's type chips the box sits unseen under the whole chip and the label
+   is 14/20 semibold, chosen or not, so a chosen chip never grows. A label
+   too long for its track ("Riđa / narančasta" below about 370px) takes two
+   lines inside the chip's 48px, beside its swatch, never more. */
+.choices-species > div, .choices-colours > div {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr)); gap: .5rem;
+}
+@media (min-width: 30rem) {
+  .choices-species > div, .choices-colours > div { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
+}
+.choices-species label, .choices-colours label {
+  position: relative; width: 100%; height: var(--tap); justify-content: center; gap: .375rem;
+  padding: .125rem .75rem; font-size: var(--font-size-14); line-height: 1.25rem; font-weight: 600;
+  text-align: left; text-wrap: balance;
+}
+@supports selector(:has(*)) {
+  .choices-species input, .choices-colours input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .choices-species label:has(input:checked), .choices-colours label:has(input:checked) { padding: calc(.125rem - 1px) calc(.75rem - 1px); font-weight: 600; }
+}
+/* Colour chips carry a swatch before the word, so "Riđa" is never a guess. */
+.choices-colours label::after { content: ""; flex: none; width: 1rem; height: 1rem; border-radius: 50%; outline: 1px solid var(--field-line); order: -1; }
 .choices-colours label:has(input[value="black"])::after { background: #1b1b1b; }
 .choices-colours label:has(input[value="white"])::after { background: #ffffff; }
 .choices-colours label:has(input[value="grey"])::after { background: #8b9197; }
@@ -549,12 +585,6 @@ input[type="file"]::file-selector-button:hover { background: var(--tint); }
 .choices-colours label:has(input[value="cream"])::after { background: #efdcb4; }
 .choices-colours label:has(input[value="golden"])::after { background: #d8a93b; }
 .choices-colours label:has(input[value="other"])::after { background: #b9a9c4; }
-/* On a phone the colours sit in equal fixed tracks, the same rows in both
-   languages: one column until two fit their longest label ("Riđa /
-   narančasta" with its swatch, about 13rem) without wrapping it. */
-@media (max-width: 47.999rem) {
-  .choices-colours ul, .choices-colours > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
-}
 
 /* A tick box on the form's left edge, like the fields; its label, help,
    links and errors in one text column beside it. */
@@ -565,8 +595,22 @@ input[type="file"]::file-selector-button:hover { background: var(--tint); }
 .checkbox-field .help, .checkbox-field .errors { max-width: none; margin: 0; }
 
 .row { display: grid; gap: 0 .75rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); align-items: end; }
-/* Fields whose labels are one line and whose help is under the field. */
-.row-top { align-items: start; }
+/* "Kada": the date and the time side by side at every width, from 320px. The
+   two fields share four rows through a subgrid (the labels, the fields, the
+   help, the errors), so a label on two lines ("Datum kad je zadnji put
+   viđen") moves neither field: both start under the taller label. */
+.row-top { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.row-top > .field { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
+.row-top > .field > label { grid-row: 1; align-self: end; }
+.row-top > .field > input { grid-row: 2; }
+.row-top > .field > .help { grid-row: 3; }
+.row-top > .field > .errors { grid-row: 4; }
+/* A date field is never wider than its column, and on a phone its date and
+   calendar mark fit the half width with a little less padding. */
+.row-top > .field > * { min-width: 0; }
+@media (max-width: 29.99rem) {
+  .row-top input { padding-left: .625rem; padding-right: .5rem; }
+}
 .help-below { margin: .35rem 0 0; }
 .errors, .errorlist { color: var(--danger); font-weight: 500; }
 /* A field's errors are plain red sentences, not a list with bullets. */
@@ -857,10 +901,17 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
 .spread-sheet { margin: 1.25rem 0 0; }
 .spread-sheet .button { min-width: 12rem; }
 /* WhatsApp, Viber and Facebook: outlined pills, the brand's colour only in
-   its small mark. Three side by side while each has room for its icon and
-   word (Facebook, the longest, needs about 7.5rem); narrower, they wrap
-   whole, never their content. */
-.spread-main { list-style: none; padding: 0; margin: 1.25rem 0 .5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .5rem; max-width: 32rem; }
+   its small mark. Three equal tracks in one row where the block is wide
+   enough for "Facebook" whole in each (three pills of about 7.1rem and two
+   gaps need about 22.3rem, so from 23rem); narrower, one under the other
+   at the full width, never two and one. Measured on the block, not the
+   screen, so the report page, the poster's pages and the update block
+   behave alike. */
+.spread { container-type: inline-size; }
+.spread-main { list-style: none; padding: 0; margin: 1.25rem 0 .5rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; max-width: 32rem; }
+@container (min-width: 23rem) {
+  .spread-main { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .spread-main .button { width: 100%; padding-left: .5rem; padding-right: .5rem; gap: .3rem; font-size: var(--font-size-14); white-space: nowrap; }
 .spread-brand { flex: none; }
 .spread-whatsapp .spread-brand { color: #1f7a4d; }

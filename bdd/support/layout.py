@@ -112,6 +112,54 @@ PLACES = """async (wanted) => {
   return out;
 }"""
 
+# The chips of the colours and of the animal on a form: [left, width] each.
+FORM_CHIPS = """async () => {
+  await document.fonts.ready;
+  const boxes = selector => [...document.querySelectorAll(selector)]
+    .filter(el => el.checkVisibility())
+    .map(el => { const b = el.getBoundingClientRect(); return [b.left, b.width]; });
+  return {
+    colours: boxes('main .choices-colours label'),
+    animal: boxes('main .choices-species label'),
+  };
+}"""
+
+# The date and the time fields of a form: [top, height] each.
+DATE_AND_TIME = """async () => {
+  await document.fonts.ready;
+  const box = selector => {
+    const b = document.querySelector(selector).getBoundingClientRect();
+    return [b.top + window.scrollY, b.height];
+  };
+  return {date: box('main #id_event_date'), time: box('main #id_event_time')};
+}"""
+
+# Every set of app pills (WhatsApp, Viber, Facebook) on the page: the set's
+# left edge and width, and [left, top, width] of each pill.
+APP_PILLS = """async () => {
+  await document.fonts.ready;
+  return [...document.querySelectorAll('main .spread-main')]
+    .filter(el => el.checkVisibility())
+    .map(list => {
+      const b = list.getBoundingClientRect();
+      const pills = [...list.querySelectorAll('.button')].map(el => {
+        const p = el.getBoundingClientRect();
+        return [p.left, p.top, p.width];
+      });
+      return {left: b.left, width: b.width, pills};
+    });
+}"""
+
+# The buttons of the report page's action row: [left, top, width, height] each.
+ACTION_ROW = """async () => {
+  await document.fonts.ready;
+  const buttons = [...document.querySelectorAll('main .detail-actions .button')];
+  return buttons.map(el => {
+    const b = el.getBoundingClientRect();
+    return [b.left, b.top + window.scrollY, b.width, b.height];
+  });
+}"""
+
 # What is compared between the languages on each page, by CSS selector.
 LANDMARKS = {
     "the home page": {

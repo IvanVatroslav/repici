@@ -169,7 +169,10 @@ def group_text(report: PublicReport) -> str:
             _details_line(report),
             wording.group_text_ask(report.report_type, report.species, report.sex),
             codes.short_url(report.public_id),
-            _("Thanks to everyone who shares!"),
+            # An animal no longer alive is thanked for quietly, never cheered.
+            _("Thanks to everyone who shares.")
+            if report.is_dead
+            else _("Thanks to everyone who shares!"),
         )
     )
 
@@ -412,6 +415,9 @@ def share_context(report: PublicReport) -> dict:
         "qr_svg": mark_safe(  # noqa: S308
             codes.qr_code(public_id).svg_inline(border=4, scale=8, light="#fff")
         ),
+        # The block's first sentence: for an animal no longer alive, sharing
+        # does not raise "the chances", it tells the owner sooner.
+        "is_dead": report.is_dead,
         "can_poster": bool(poster),
         "poster_url": poster,
         "preview_title": preview_title(report),
