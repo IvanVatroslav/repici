@@ -402,6 +402,26 @@ def wait_for_page_without_error(page: Page) -> None:
         )
 
 
+MESSAGE_CONSENT = "Slažem se da se moja poruka i e-mail adresa spremaju"
+
+
+def send_contact_form(
+    page: Page, report_url: str, message: str, *, email: str, first_name: str = "", photo=None
+) -> None:
+    """Write to a report's poster with the form on the report page and send
+    it. ``photo`` is the path of a file to attach; without ``first_name`` the
+    name field stays empty."""
+    page.goto(report_url)
+    page.get_by_label("Tvoja poruka").fill(message)
+    if photo:
+        page.get_by_label("Fotografija (nije obavezno)").set_input_files(str(photo))
+    page.get_by_label("Tvoja e-mail adresa").fill(email)
+    if first_name:
+        page.get_by_label("Tvoje ime").fill(first_name)
+    page.get_by_label(MESSAGE_CONSENT).check()
+    click_and_wait(page, page.get_by_role("button", name="Pošalji poruku"))
+
+
 def save_edit(page: Page) -> None:
     """Press the save button on the owner's edit page and wait for the confirmation."""
     click_and_wait(page, page.get_by_role("button", name="Spremi promjene"))

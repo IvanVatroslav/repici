@@ -14,11 +14,7 @@ STARTED_COOKIE = "started_conversations"
 def _send_with_address(context, who, message, owner):
     """``who``'s own browser, ``owner``'s address. Returns the answer's heading."""
     p = person(context, who).page
-    p.goto(report(context).url)
-    p.get_by_label("Tvoja poruka").fill(message)
-    p.get_by_label("Tvoja e-mail adresa").fill(person(context, owner).email)
-    p.get_by_label("Slažem se da se moja poruka i e-mail adresa spremaju").check()
-    ui.click_and_wait(p, p.get_by_role("button", name="Pošalji poruku"))
+    ui.send_contact_form(p, report(context).url, message, email=person(context, owner).email)
     return p.get_by_role("heading", level=1).inner_text()
 
 
