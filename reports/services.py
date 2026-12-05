@@ -19,7 +19,15 @@ from . import nudges
 from .forms import ReportCreateForm
 from .geo import make_point
 from .images import ProcessedPhoto
-from .models import PHOTO_REQUIRED_TYPES, Photo, Report, Status, photo_upload_path
+from .models import (
+    PHOTO_REQUIRED_TYPES,
+    Outcome,
+    Photo,
+    Report,
+    ReportType,
+    Status,
+    photo_upload_path,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -232,11 +240,20 @@ def extend_report(report: Report) -> bool:
     return True
 
 
-def resolve_report(report: Report) -> bool:
-    """Mark the report as resolved. False if it is not active, expired or being checked."""
-    if not can_resolve(report):
+def outcomes_for(report_type: str) -> tuple[str, ...]:
+    """The ways a report of this type can end, the first the likeliest. Only
+    a lost animal can be "home"; a found or spotted report just closes."""
+    if report_type == ReportType.LOST:
+        return (Outcome.HOME, Outcome.CLOSED)
+    return (Outcome.CLOSED,)
+
+
+def resolve_report(report: Report, outcome: str) -> bool:
+    """Mark the report as resolved with ``outcome``. False if it is not
+    active, expired or being checked, or cannot end that way."""
+    if not can_resolve(report) or outcome not in outcomes_for(report.report_type):
         return False
-    report.resolve()
+    report.resolve(outcome)
     return True
 
 
@@ -247,7 +264,24 @@ def resolved_message(report: Report) -> str:
             "Thank you for letting us know. We are still checking the report, "
             "so it will not be shown until the check is done."
         )
-    return _("Marked as resolved. We are glad! Thank you for letting us know.")
+    if report.outcome == Outcome.HOME:
+        return _("Marked as resolved. We are glad! Thank you for letting us know.")
+    return _("The report is closed. Thank you for letting us know.")
+
+
+def can_reactivate(report: Report) -> bool:
+    """A resolved report can be active again while its data is kept: its
+    contact record goes with the conversations (contacts/retention.py)."""
+    return report.status == Status.RESOLVED and PosterContact.objects.filter(report=report).exists()
+
+
+def reactivate_report(report: Report) -> bool:
+    """Make a resolved report active again. False if it cannot be."""
+    if not can_reactivate(report):
+        return False
+    report.reactivate()
+    queue_matching(report)
+    return True
 
 
 def expire_due_reports() -> int:

@@ -4,6 +4,7 @@
 {% block content %}
 <h1>{% if report_type == "lost" %}{% translate "Report a missing pet" %}{% elif report_type == "found" %}{% translate "Report a found animal" %}{% else %}{% translate "Report a sighting" %}{% endif %}</h1>
 <p class="lead">{% translate "Fields marked with * are required. Everything else is under “Add more details” at the end." %}</p>
+{% include "_in_app_line.html" %}
 
 {% include "reports/_error_summary.html" %}
 

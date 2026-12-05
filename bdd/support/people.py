@@ -117,17 +117,23 @@ class Cast:
             route.abort()
 
     def new_browser(
-        self, person: Person, viewport: dict | None = None, javascript: bool = True
+        self,
+        person: Person,
+        viewport: dict | None = None,
+        javascript: bool = True,
+        user_agent: str | None = None,
     ) -> Page:
         """Give the person a fresh browser: no cookies, nothing remembered.
 
         ``javascript=False`` is a browser with scripts switched off, for the
-        pages that have to work without them.
+        pages that have to work without them. ``user_agent`` replaces the
+        browser's own, to stand for an app's built-in browser.
         """
         if person.browser_context is not None:
             person.browser_context.close()
         if viewport is None:
             viewport = DESKTOP if person.name == "the moderator" else PHONE
+        options = {"user_agent": user_agent} if user_agent else {}
         ctx = self.browser.new_context(
             viewport=viewport,
             locale="hr-HR",
@@ -136,6 +142,7 @@ class Cast:
             has_touch=viewport is PHONE,
             accept_downloads=False,
             java_script_enabled=javascript,
+            **options,
         )
         ctx.set_default_timeout(self.timeout_ms)
         ctx.set_extra_http_headers(header(SHARED_ADDRESS))

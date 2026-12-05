@@ -4522,6 +4522,72 @@ msgstr "U kodu nema slova O, I i L ni brojki 0 i 1."
 msgid "To print, open the browser's menu and choose “Print”."
 msgstr "Za ispis otvori izbornik preglednika i odaberi „Ispis“."
 
+#: sharing
+msgid "Home"
+msgstr "Kod kuće"
+
+#: sharing
+msgid "It is home"
+msgstr "Kod kuće je"
+
+#: sharing
+msgid "The report's page, its pictures and link previews will say it is home."
+msgstr "Stranica oglasa, njegove slike i pregledi poveznice reći će da je kod kuće."
+
+#: sharing
+msgid "Close the report"
+msgstr "Zatvori oglas"
+
+#: sharing
+msgid "The report's page, its pictures and link previews will say only that it is closed."
+msgstr "Stranica oglasa, njegove slike i pregledi poveznice reći će samo da je oglas zatvoren."
+
+#: sharing
+msgid "For any other ending. The report's page, its pictures and link previews will say only that it is closed."
+msgstr "Za svaki drugi kraj. Stranica oglasa, njegove slike i pregledi poveznice reći će samo da je oglas zatvoren."
+
+#: sharing
+msgid "The contact form closes. If you need it again, you can make the report active again."
+msgstr "Obrazac za poruke se zatvara. Ako ti ponovno zatreba, oglas možeš ponovno aktivirati."
+
+#: sharing
+msgid "Choose how the search ended. The reminders stop either way."
+msgstr "Odaberi kako je potraga završila. Podsjetnici prestaju u oba slučaja."
+
+#: sharing
+msgid "How did the search end?"
+msgstr "Kako je završila potraga?"
+
+#: sharing
+msgid "Close the report?"
+msgstr "Zatvoriti oglas?"
+
+#: sharing
+msgid "Back, nothing changes"
+msgstr "Natrag, ništa se ne mijenja"
+
+#: sharing
+msgid "The report is active again. Its conversations, links and printed code work as before."
+msgstr "Oglas je ponovno aktivan. Razgovori, poveznice i otisnuti kod rade kao prije."
+
+#: sharing
+msgid "The report is closed. Thank you for letting us know."
+msgstr "Oglas je zatvoren. Hvala što si nam javio/la."
+
+#: sharing
+#, python-format
+msgid "%(home)s (%(area)s). Thanks to everyone who shared and searched!"
+msgstr "%(home)s (%(area)s). Hvala svima koji su dijelili i tražili!"
+
+#: sharing
+#, python-format
+msgid "UPDATE: %(home)s! (%(what)s, %(area)s) Thanks to everyone who shared and searched, there is no need to share it any more."
+msgstr "NOVOST: %(home)s! (%(what)s, %(area)s) Hvala svima koji su dijelili i tražili, oglas više ne treba dijeliti."
+
+#: sharing
+#, python-format
+msgid "UPDATE: the report is closed (%(what)s, %(area)s). Thanks to everyone who shared, there is no need to share it any more."
+msgstr "NOVOST: oglas je zatvoren (%(what)s, %(area)s). Hvala svima koji su dijelili, oglas više ne treba dijeliti."
 msgid "Posters' contact details"
 msgstr "Kontakti osoba koje objavljuju oglase"
 
@@ -5106,3 +5172,72 @@ msgid ""
 msgstr ""
 "stigle su nove poruke o oglasu \"%(report_label)s\" od više osoba. Svaki "
 "razgovor ima svoju privatnu stranicu."
+
+#: sharing
+msgid "It shows that your pet is home, as you told us."
+msgstr "Na stranici piše da je tvoj ljubimac kod kuće, kako si nam javio/la."
+
+#: sharing
+msgid "It shows that the report is closed, as you told us."
+msgstr "Na stranici piše da je oglas zatvoren, kako si nam javio/la."
+
+#: sharing
+msgid "This page is open inside an app (Instagram, Facebook, Viber…). If choosing a photo or downloading does not work, open it in your browser: the menu with three dots, then “Open in browser”."
+msgstr "Stranica ti je otvorena unutar aplikacije (Instagram, Facebook, Viber…). Ako odabir fotografije ili preuzimanje ne rade, otvori je u pregledniku: izbornik s tri točkice, pa „Otvori u pregledniku“."
+
+#: sharing
+msgid "Address copied"
+msgstr "Adresa je kopirana"
+
+#: sharing
+msgid "Could not copy. Copy the address from the menu."
+msgstr "Kopiranje nije uspjelo. Kopiraj adresu iz izbornika."
+
+#: sharing
+msgid "Copy the page's address"
+msgstr "Kopiraj adresu stranice"
+
+#: sharing
+msgid "Show the QR code"
+msgstr "Pokaži QR kod"
+
+#: sharing
+#, python-format
+msgid "Let your neighbour point their phone's camera at the code. Or they can type: %(typed_address)s"
+msgstr "Neka susjed usmjeri kameru mobitela na kod. Ili neka upiše: %(typed_address)s"
+
+#: sharing
+msgid "how it ended"
+msgstr "kako je završio"
+
+#: sharing
+msgid "Tell the places where you shared it"
+msgstr "Javi i tamo gdje si dijelio/la"
+
+#: sharing
+msgid "So that nobody keeps sharing it."
+msgstr "Da ga nitko više ne dijeli."
+
+#: sharing
+msgid "Share the news"
+msgstr "Podijeli novost"
+
+#: sharing
+msgid "We cannot change or take back messages and posts already sent. Old posts still show the old picture, and whoever taps the link will see that the report is closed. You can edit or delete your own posts on Facebook and Instagram. Do not forget to take down the posters."
+msgstr "Poruke i objave koje su već poslane ne možemo promijeniti ni povući. Stare objave i dalje pokazuju staru sliku, a tko dodirne poveznicu vidjet će da je oglas zatvoren. Svoje objave na Facebooku i Instagramu možeš urediti ili obrisati sam/a. Ne zaboravi skinuti plakate."
+
+#: sharing
+msgid "Text for the places you shared in"
+msgstr "Tekst za mjesta gdje si dijelio/la"
+
+#: sharing
+msgid "Not home after all: make the report active again"
+msgstr "Ipak nije doma: ponovno aktiviraj oglas"
+
+#: sharing
+msgid "Make the report active again"
+msgstr "Ponovno aktiviraj oglas"
+
+#: sharing
+msgid "Have you seen this animal? Post a sighting."
+msgstr "Vidio/la si ovu životinju? Objavi viđenje."

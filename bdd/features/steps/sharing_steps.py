@@ -127,6 +127,20 @@ def step_filled_not(context, who, filled, outlined):
     assert filled in shown and outlined not in shown, f"The filled buttons are {shown}"
 
 
+@when('{who:Person} presses the "Podijeli" link in the first screen')
+def step_share_pill(context, who):
+    p = page(context, who)
+    p.evaluate("window.scrollTo(0, 0)")
+    pill = p.get_by_role("link", name="Podijeli", exact=True)
+    expect(pill).to_be_in_viewport()
+    pill.click()
+
+
+@then("the share block is in {who:Person}'s view")
+def step_share_block_in_view(context, who):
+    expect(_share_block(context, who)).to_be_in_viewport()
+
+
 @then("nothing on {who:Person}'s page is a filled button")
 def step_no_filled_button(context, who):
     filled = _filled_buttons(context, who)
@@ -177,18 +191,49 @@ def step_poster_one_page(context):
     assert pages == 1, f"The poster prints on {pages} A4 pages"
 
 
+# How each place draws its code, as the app does (reports/codes.py).
+QR_DRAWINGS = {
+    ".poster-qr": {"border": 4, "omitsize": True},
+    ".spread-qr-code": {"border": 4, "scale": 8, "light": "#fff"},
+}
+
+
+def _check_qr(context, who, where):
+    """The page's code must be the QR code of the report's full address in
+    capitals (fewer, bigger modules), and that address must open the report.
+    The suite encodes the address itself and compares the drawn modules."""
+    p = page(context, who)
+    drawn = p.locator(f"{where} svg path").evaluate_all("ps => ps.map(p => p.getAttribute('d'))")
+    the_report = report(context)
+    address = f"{context.base_url}/{the_report.public_id}".upper()
+    expected = segno.make(address, error="q").svg_inline(**QR_DRAWINGS[where])
+    assert drawn == re.findall(r'\sd="([^"]+)"', expected), (
+        f"The QR code at {where} is not the code of {address}"
+    )
+    opened = web.get(address)  # follows the redirect, as a phone's camera app does
+    assert opened.status == 200, f"{address} answered {opened.status}"
+    assert f'rel="canonical" href="{the_report.url}"' in opened.body.decode(), (
+        f"{address} did not open {the_report.url}"
+    )
+
+
 @then("the QR code on the poster holds the address of the report page")
 def step_poster_qr(context):
-    """The page's code must be the QR code of the report's address. The suite
-    encodes the address itself and compares the drawn modules."""
-    p = page(context, "he")
-    drawn = p.locator(".poster-qr svg path").get_attribute("d")
-    expected = segno.make(report(context).url, error="m").svg_inline(border=2, omitsize=True)
-    expected_path = re.search(r'\sd="([^"]+)"', expected).group(1)
-    assert drawn == expected_path, (
-        "The QR code on the poster is not the code of the report page's address "
-        f"{report(context).url}"
-    )
+    _check_qr(context, "he", ".poster-qr")
+
+
+@then("{who:Person} sees the report's short address")
+def step_sees_short_address(context, who):
+    typed = f"{urlparse(context.base_url).netloc}/{report(context).public_id[:6].upper()}"
+    expect(page(context, who).locator(".spread-qr")).to_contain_text(f"Ili neka upiše: {typed}")
+
+
+@then("{who:Person} is shown a QR code that holds the address of the report page")
+def step_screen_qr(context, who):
+    p = page(context, who)
+    p.get_by_text("Pokaži QR kod").click()
+    expect(p.locator(".spread-qr-code svg")).to_be_visible()
+    _check_qr(context, who, ".spread-qr-code")
 
 
 @when("{who:Person} opens the poster page")
@@ -221,6 +266,37 @@ def step_press_share(context, who):
     block.scroll_into_view_if_needed()
     expect(block).to_have_attribute("data-picture", re.compile("ready|missing"))
     block.get_by_role("button", name="Podijeli", exact=True).click()
+
+
+@when('{who:Person} presses "Podijeli novost" once the picture is ready')
+def step_press_share_news(context, who):
+    block = page(context, who).locator("#share-update")
+    block.scroll_into_view_if_needed()
+    expect(block).to_have_attribute("data-picture", re.compile("ready|missing"))
+    block.get_by_role("button", name="Podijeli novost", exact=True).click()
+
+
+@then(
+    "{who:Person}'s share sheet got the share image with its green band "
+    'and a text beginning "{text:Q}"'
+)
+def step_shared_news(context, who, text):
+    shares = _shares(context, who)
+    assert len(shares) == 1, shares
+    shared = shares[0]
+    image = web.get(share_image_url(context))
+    assert [f["size"] for f in shared["files"]] == [len(image.body)], shared["files"]
+    colour = _rgb(image.body).getpixel((64, 1350 - 64))
+    assert photos.close_to(colour, GREEN_BAND, 30), f"The shared image has {colour}, not green"
+    assert shared["text"].startswith(text), shared["text"]
+    assert shared["text"].endswith(" " + _short_url(context)), shared["text"]
+
+
+@then('the WhatsApp link on {who:Person}\'s page sends a text beginning "{text:Q}"')
+def step_whatsapp_news(context, who, text):
+    href = page(context, who).locator("#share-update .spread-whatsapp").get_attribute("href")
+    sent = parse_qs(urlparse(href).query)["text"][0]
+    assert sent.startswith(text), sent
 
 
 def _shares(context, who="he") -> list[dict]:

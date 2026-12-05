@@ -17,6 +17,10 @@ Feature: Expiry and retention
     And the report page no longer asks "Jesi li vidio/la ovu mačku?"
     And the report is not in the list of active reports
     And the report is in the list that includes resolved and expired reports
+    # Its contact form is closed, so someone who just saw the cat posts a sighting.
+    When Marko opens the report page
+    And he follows "Vidio/la si ovu životinju? Objavi viđenje."
+    Then Marko sees "Prijavi viđenu životinju"
     When Ana opens the manage page of her report
     Then next to extending it the manage page says when the report expired
     When she extends the report

@@ -248,7 +248,8 @@ Feature: Contact through the site
   Scenario: Marking the report resolved from the conversation
     When Marko writes "Mrkva je kod mene, dođi po nju." to the poster
     And Ana opens the conversation from her manage page
-    And Ana presses "Ljubimac je doma"
+    And Ana presses "Označi oglas kao riješen"
+    And Ana presses "Kod kuće je"
     Then Ana is told "Označeno kao riješeno."
     And a visitor sees the report is resolved
     And a visitor of the report page is told "Ovaj oglas više nije aktivan"

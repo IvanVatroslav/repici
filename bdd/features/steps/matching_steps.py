@@ -216,10 +216,10 @@ def step_not_mine_forged(context, who, other_id):
 @when("{who:Person} marks her report as resolved")
 def step_resolve(context, who):
     p = _open_manage(context, who)
-    # "Ljubimac je doma" on a lost report, "Označi kao riješeno" on the others.
-    resolve = p.get_by_role("button", name=re.compile(r"^(Ljubimac je doma|Označi kao riješeno)$"))
-    ui.click_and_wait(p, resolve)
-    expect(p.locator(".messages")).to_contain_text("Označeno kao riješeno.")
+    ui.click_and_wait(p, p.get_by_role("button", name="Označi kao riješeno"))
+    # Every type of report can end this way; only a lost one also "home".
+    ui.click_and_wait(p, p.get_by_role("button", name="Zatvori oglas"))
+    expect(p.locator(".messages")).to_contain_text("Oglas je zatvoren.")
 
 
 @when("{who:Person} deletes his report")

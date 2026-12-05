@@ -102,6 +102,9 @@ Feature: Posters and sharing
     Then the one filled button on Ana's page is "Podijeli"
     When Marko opens the report page
     Then on Marko's page "Napiši poruku" is filled and "Podijeli" is not
+    # The share block is far down the page: the first screen has a way to it.
+    When Marko presses the "Podijeli" link in the first screen
+    Then the share block is in Marko's view
 
   Scenario: Without a share sheet nothing is filled right after posting
     Given Ana's phone has no share sheet
@@ -273,7 +276,8 @@ Feature: Posters and sharing
 
   Scenario: A resolved lost report says the animal is home on its page, its preview and its pictures
     When Ana opens the manage page of her report
-    And she presses "Ljubimac je doma"
+    And she presses "Označi kao riješeno"
+    And she presses "Kod kuće je"
     And Marko opens the report page
     Then Marko sees "Mrkva je kod kuće. Hvala svima koji su dijelili i tražili!"
     And Marko does not see "Ispiši plakat"
@@ -281,8 +285,83 @@ Feature: Posters and sharing
     And the poster address leads Marko back to the report page
     When a link-preview robot reads the report page
     Then the preview is titled "Mrkva je kod kuće"
+    And the preview's description begins "Mrkva je kod kuće ("
+    And the preview's picture and the share image carry the green band of a closed report
+
+  Scenario: Right after coming home the owner tells the places she shared in, with the green picture
+    Given Ana's phone has a share sheet that takes pictures
+    When Ana opens the manage page of her report
+    And she presses "Označi kao riješeno"
+    And she presses "Kod kuće je"
+    Then she sees "Javi i tamo gdje si dijelio/la"
+    And she sees "Poruke i objave koje su već poslane ne možemo promijeniti ni povući."
+    And the one filled button on Ana's page is "Podijeli novost"
+    And the WhatsApp link on Ana's page sends a text beginning "NOVOST: Mrkva je kod kuće! (nestala mačka,"
+    When she presses "Podijeli novost" once the picture is ready
+    Then Ana's share sheet got the share image with its green band and a text beginning "NOVOST: Mrkva je kod kuće!"
+
+  Scenario: Not home after all: the owner makes the report active again
+    When Ana opens the manage page of her report
+    And she presses "Označi kao riješeno"
+    And she presses "Kod kuće je"
+    And she presses "Ipak nije doma: ponovno aktiviraj oglas"
+    Then she is told "Oglas je ponovno aktivan. Razgovori, poveznice i otisnuti kod rade kao prije."
+    And she does not see "Javi i tamo gdje si dijelio/la"
+    And a visitor sees the report is still active
+    When Marko opens the report page
+    Then Marko does not see "kod kuće"
+
+  Scenario: A lost report closed without coming home never says home
+    When Ana opens the manage page of her report
+    And she presses "Označi kao riješeno"
+    And she presses "Zatvori oglas"
+    Then she is told "Oglas je zatvoren. Hvala što si nam javio/la."
+    When Marko opens the report page
+    Then Marko sees "Ovaj oglas je zatvoren."
+    And Marko does not see "kod kuće"
+    When a link-preview robot reads the report page
+    Then the preview is titled "Oglas je zatvoren: nestala mačka Mrkva"
     And the preview's description begins "Oglas o nestaloj mački"
     And the preview's picture and the share image carry the green band of a closed report
+
+  Scenario: A neighbour can scan the code of a sighting from the screen, or type its short address
+    Given Ana has posted a spotted cat report
+    When Marko opens the report page
+    Then Marko is shown a QR code that holds the address of the report page
+    And Marko sees the report's short address
+
+  # --- Inside an app's own browser ----------------------------------------------
+
+  Scenario: Inside an app's own browser, the posting form and the picture page say how to open them in the browser
+    Given Marko opens the site inside Instagram's app
+    When Marko opens the form for a spotted report
+    Then Marko sees "Stranica ti je otvorena unutar aplikacije (Instagram, Facebook, Viber…)."
+    And Marko sees "Kopiraj adresu stranice"
+    And the answer to "/prijava/viden/" depends on the browser it was asked from
+    When Marko opens the report page
+    Then Marko does not see "otvorena unutar aplikacije"
+    When Marko follows "Slika za objavu"
+    Then Marko sees "Stranica ti je otvorena unutar aplikacije"
+
+  Scenario: Inside an app's own browser, the edit page with its photo field says it too
+    Given Ana opens the site inside Facebook's app
+    When Ana opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas"
+    And she follows "Uredi podatke"
+    Then she sees "Stranica ti je otvorena unutar aplikacije"
+
+  Scenario: In the phone's own browser, the posting form says nothing about apps
+    When Marko opens the form for a spotted report
+    Then Marko does not see "otvorena unutar aplikacije"
+
+  Scenario: A found report can only be closed, never marked home
+    Given Marko has posted a found cat report
+    When Marko opens the manage page of the report
+    And Marko presses "Označi kao riješeno"
+    Then Marko sees "Zatvoriti oglas?"
+    And Marko does not see "Kod kuće je"
+    When Marko presses "Zatvori oglas"
+    And Ivo opens the report page
+    Then Ivo sees "Ovaj oglas je zatvoren."
 
   @short_expiry
   Scenario: An expired report's preview and page say it expired

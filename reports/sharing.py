@@ -21,6 +21,7 @@ from urllib.parse import quote
 from django.template.defaultfilters import slugify
 from django.urls import reverse
 from django.utils import dateformat, timezone
+from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 
 from core.links import absolute
@@ -222,9 +223,59 @@ def _closed_description(report: PublicReport) -> str:
     }
 
 
+def _home_description(report: PublicReport) -> str:
+    return _("%(home)s (%(area)s). Thanks to everyone who shared and searched!") % {
+        "home": wording.home_title(report.name, report.species, report.sex),
+        "area": area(report),
+    }
+
+
+def update_text(report: PublicReport, with_link: bool = True) -> str:
+    """For the places the owner shared in: the report ended, stop sharing.
+    "NOVOST: Mrkva je kod kuće! (nestala mačka, Trešnjevka, Zagreb) ..."."""
+    if report.ending == "home":
+        text = _(
+            "UPDATE: %(home)s! (%(what)s, %(area)s) Thanks to everyone who shared "
+            "and searched, there is no need to share it any more."
+        ) % {
+            "home": wording.home_title(report.name, report.species, report.sex),
+            "what": _lower_first(report.headline),
+            "area": area(report),
+        }
+    elif report.ending == "closed":
+        text = _(
+            "UPDATE: the report is closed (%(what)s, %(area)s). Thanks to everyone "
+            "who shared, there is no need to share it any more."
+        ) % {"what": _what(report), "area": area(report)}
+    else:
+        raise ValueError(f"Report {report.public_id} has not ended: {report.status}")
+    return f"{text} {codes.short_url(report.public_id)}" if with_link else text
+
+
+def update_context(report: PublicReport) -> dict:
+    """Template context for reports/_share_update.html: the same ways to
+    share as an active report, carrying T6 and the picture with its band."""
+    text = update_text(report)
+    short = codes.short_url(report.public_id)
+    return {
+        "update_text": text,
+        "update_text_without_link": update_text(report, with_link=False),
+        "update_short_url": short,
+        "update_title": preview_title(report),
+        "update_image_url": reverse("reports:share_image", args=[report.public_id]),
+        "update_image_file_name": file_name(report),
+        "whatsapp_url": "https://wa.me/?text=" + quote(text, safe=""),
+        "viber_url": "viber://forward?text=" + quote(text, safe=""),
+        "facebook_url": "https://www.facebook.com/sharer/sharer.php?u="
+        + quote(absolute(report.url), safe=""),
+    }
+
+
 def preview_description(report: PublicReport) -> str:
     """The link preview's description, at most 110 characters."""
-    if report.ending in ("home", "closed"):
+    if report.ending == "home":
+        return cut(_home_description(report), DESCRIPTION_LIMIT)
+    if report.ending == "closed":
         return cut(_closed_description(report), DESCRIPTION_LIMIT)
     if report.ending == "expired":
         return _("The report expired on %(date)s and may be out of date.") % {
@@ -309,6 +360,12 @@ def share_context(report: PublicReport) -> dict:
         "story_page_url": reverse("reports:story_page", args=[public_id]),
         "image_file_name": file_name(report),
         "story_file_name": file_name(report, share_card.STORY),
+        # Shown on screen for a neighbour's camera, sightings included. Our own
+        # address drawn by segno: no user text reaches this markup. Drawn on
+        # white at 8 px a module, about 260 px wide, so it needs no stylesheet.
+        "qr_svg": mark_safe(  # noqa: S308
+            codes.qr_code(public_id).svg_inline(border=4, scale=8, light="#fff")
+        ),
         "can_poster": bool(poster),
         "poster_url": poster,
         "preview_title": preview_title(report),

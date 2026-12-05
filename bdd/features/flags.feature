@@ -132,13 +132,27 @@ Feature: Telling the moderators about a suspicious report
     And the report is not in the map data
 
   Scenario: A report its owner marked resolved while it was being checked is resolved once the moderator keeps it
-    Given Marko, Ivo and Petra each flag the report from a connection of their own
+    Given Ana has confirmed her email address
+    And Marko, Ivo and Petra each flag the report from a connection of their own
     When Ana marks "Mrkva" as resolved while it is being checked
     And the moderator signs in to the administration
     And he opens the flags waiting for a decision
     And he keeps the reports of all the listed flags
     Then he is told "Dojave su odbačene. Vraćeno oglasa na stranicu: 1."
     And a visitor sees the report is resolved
+    And Ana receives an email "Tvoj oglas je opet na stranici" containing "Na stranici piše da je tvoj ljubimac kod kuće, kako si nam javio/la."
+
+  Scenario: A report its owner closed while it was being checked says only that it is closed once the moderator keeps it
+    Given Ana has confirmed her email address
+    And Marko, Ivo and Petra each flag the report from a connection of their own
+    When Ana closes "Mrkva" without saying it is home while it is being checked
+    And the moderator signs in to the administration
+    And he opens the flags waiting for a decision
+    And he keeps the reports of all the listed flags
+    And Luka opens the report page
+    Then Luka sees "Ovaj oglas je zatvoren."
+    And Ana receives an email "Tvoj oglas je opet na stranici" containing "Na stranici piše da je oglas zatvoren, kako si nam javio/la."
+    And that email does not contain "kod kuće"
 
   Scenario: A report the moderator kept stays up when it is flagged again
     Given Marko, Ivo and Petra each flag the report from a connection of their own

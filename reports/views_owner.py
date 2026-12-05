@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.vary import vary_on_headers
 
 from adapters import vision
 from adapters.maps import map_config
@@ -35,7 +36,7 @@ from .images import ACCEPT_ATTR
 from .models import PHOTO_REQUIRED_TYPES, Report, ReportType, Status
 from .public import poster_url, to_public
 from .search_plan import current_stage, shown_plan
-from .sharing import share_context
+from .sharing import share_context, update_context
 
 
 def owner_required(view):
@@ -90,6 +91,7 @@ def _ctx(request, report, **extra):
                 "contact_setting",
                 "resolve",
                 "extend",
+                "reactivate",
                 "delete",
                 "dismiss_lookalike",
                 "confirm_address",
@@ -128,6 +130,8 @@ def manage(request, report):
     # Sharing buttons for an active report, built from its public form only.
     sharing = share_context(to_public(report)) if active else {}
     sharing.pop("poster_url", None)  # the manage page has its own, also for the plan
+    # Ended by its owner: tell the places it was shared in (also right after resolving).
+    update = update_context(to_public(report)) if report.effective_status == Status.RESOLVED else {}
     plan = shown_plan(report.effective_status, report.report_type, report.species)
     conversations = owner_summaries(report, _("The person who wrote to you"))
     ask_confirm = bool(request.owner_token and contact and not contact.email_confirmed_at)
@@ -138,7 +142,11 @@ def manage(request, report):
             request,
             report,
             **sharing,
+            **update,
             sharing=bool(sharing),
+            update=bool(update),
+            ending=report.outcome,
+            can_reactivate=services.can_reactivate(report),
             finder_steps=active and report.report_type == ReportType.FOUND,
             photos=list(report.photos.all()),
             # Without a contact record (deleted by retention) the report cannot
@@ -305,6 +313,7 @@ def _add_chosen_photos(request, report, photo_form) -> None:
 
 
 @require_http_methods(["GET", "POST"])
+@vary_on_headers("User-Agent")  # templates/_in_app_line.html
 @owner_required
 def edit(request, report):
     """One form: the details and any photos chosen are saved together, so
@@ -413,11 +422,46 @@ def photos(request, report):
     return redirect(back)
 
 
-@require_POST
+def resolve_page(request, report, back_url: str, action: str = ""):
+    """ "How did the search end?": one tap never resolves a report, because
+    the ending is printed on its page, pictures and previews."""
+    return render(
+        request,
+        "reports/resolve.html",
+        {
+            "label": report.title,
+            "outcomes": services.outcomes_for(report.report_type),
+            "back_url": back_url,
+            "action": action,
+        },
+    )
+
+
+@require_http_methods(["GET", "POST"])
 @owner_required
 def resolve(request, report):
-    if services.resolve_report(report):
+    manage_url = ownership.owner_url("manage", report.public_id, request.owner_token)
+    if not services.can_resolve(report):
+        return redirect(manage_url)
+    outcome = request.POST.get("outcome", "")
+    if request.method == "GET" or not outcome:
+        return resolve_page(request, report, manage_url)
+    if services.resolve_report(report, outcome):
         messages.success(request, services.resolved_message(report))
+    return redirect(manage_url)
+
+
+@require_POST
+@owner_required
+def reactivate(request, report):
+    if services.reactivate_report(report):
+        messages.success(
+            request,
+            _(
+                "The report is active again. "
+                "Its conversations, links and printed code work as before."
+            ),
+        )
     return redirect(ownership.owner_url("manage", report.public_id, request.owner_token))
 
 
@@ -501,10 +545,12 @@ def reminder_action(request, public_id: str, action: str, token: str):
     if request.method == "POST":
         if action == nudges.EXTEND:
             done = _extended_message() if services.extend_report(report) else unchanged
+        elif services.resolve_report(report, request.POST.get("outcome", "")):
+            done = services.resolved_message(report)
+        elif services.can_resolve(report):
+            done = ""  # no ending chosen: ask again
         else:
-            done = (
-                services.resolved_message(report) if services.resolve_report(report) else unchanged
-            )
+            done = unchanged
     can = services.can_extend if action == nudges.EXTEND else services.can_resolve
     possible = can(report)
     return render(
@@ -518,5 +564,6 @@ def reminder_action(request, public_id: str, action: str, token: str):
             "label": report.title,
             "public_url": (reverse("reports:detail", args=[public_id]) if report.is_public else ""),
             "expiry_days": settings.REPORT_EXPIRY_DAYS,
+            "outcomes": services.outcomes_for(report.report_type),
         },
     )

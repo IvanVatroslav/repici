@@ -12,6 +12,8 @@ as they are.
 
 import re
 
+import segno
+
 from core.links import absolute, display_address
 
 from .models import PUBLIC_ID_ALPHABET, PUBLIC_ID_LENGTH
@@ -43,3 +45,17 @@ def short_url(public_id: str) -> str:
 def typed_address(public_id: str) -> str:
     """What a person types from a picture: "example.hr/QD7JM8"."""
     return display_address("/" + printed(public_id))
+
+
+def qr_address(public_id: str) -> str:
+    """What a QR code holds: "HTTPS://EXAMPLE.HR/QD7JM85NWV", the full id so
+    it never meets another report's code. In capitals every character fits
+    the QR alphanumeric mode, which needs fewer, bigger modules than the
+    lower-case address; the scheme and host ignore case and the short
+    address route lower-cases the code."""
+    return absolute("/" + public_id).upper()
+
+
+def qr_code(public_id: str) -> segno.QRCode:
+    """The report's QR code at level Q (a quarter may be smudged or torn)."""
+    return segno.make(qr_address(public_id), error="q")

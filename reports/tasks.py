@@ -127,6 +127,8 @@ def send_moderation_notice(report_id: int, notice: str) -> None:
                 "notice": notice,
                 "label": report.title,
                 "public_url": absolute(reverse("reports:detail", args=[report.public_id])),
+                # Kept after the owner ended it while it was checked: say how.
+                "ending": report.outcome if report.status == Status.RESOLVED else "",
             },
         )
 

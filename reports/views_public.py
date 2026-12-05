@@ -9,7 +9,6 @@ which returns a PublicPhone or None, and only the report page and the poster
 ask for it.
 """
 
-import segno
 from django.conf import settings
 from django.contrib import messages
 from django.core.cache import caches
@@ -20,6 +19,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_GET, require_safe
+from django.views.decorators.vary import vary_on_headers
 
 from adapters.maps import map_config
 from contacts.disclosure import public_phone
@@ -134,6 +134,7 @@ def share_image(request, public_id: str, kind: str = share_card.POST):
 
 
 @require_safe
+@vary_on_headers("User-Agent")  # templates/_in_app_line.html
 def image_page(request, public_id: str, kind: str = share_card.POST):
     """A page with one share image, a download link and what to do when
     downloads are blocked (in-app browsers): press and hold the picture."""
@@ -195,7 +196,7 @@ def poster(request, public_id: str):
     if not poster_url(public_id, public.status, public.report_type):
         return redirect(public.url)
     url = absolute(public.url)
-    qr = segno.make(url, error="m")
+    qr = codes.qr_code(public_id)
     return render(
         request,
         "reports/poster.html",
@@ -209,7 +210,7 @@ def poster(request, public_id: str):
             "report_url_short": codes.typed_address(public_id),
             "description": cut(" ".join(public.description.split()), POSTER_DESCRIPTION_LIMIT),
             # Our own address rendered by segno: no user text reaches this markup.
-            "qr_svg": mark_safe(qr.svg_inline(border=2, omitsize=True)),  # noqa: S308
+            "qr_svg": mark_safe(qr.svg_inline(border=4, omitsize=True)),  # noqa: S308
         },
     )
 

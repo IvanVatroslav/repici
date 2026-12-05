@@ -33,7 +33,8 @@ never on a real phone.
 8. **"Provjeri e-mail" after a message** is one bold sentence, with the
    cases under "Zašto e-mail?". Still word for word the same for every case.
 9. **Second batch.** The resolve button is shortened to "Ljubimac je doma"
-   (outlined, no longer green). Your own messages in a conversation are
+   (outlined, no longer green); since sharing part 2 it reads "Označi
+   kao riješeno" ("Sharing in layers", item 10). Your own messages in a conversation are
    lavender with a violet left rule instead of filled violet. The manage
    page opens the search plan at the part for the days since posting (day
    0, days 1 and 2, days 3 to 6, then later; dogs: day 0, then later) and
@@ -48,8 +49,6 @@ never on a real phone.
 
 ### Still open
 
-- **The poster and the share image** (R13, R14) wait for the sharing
-  design.
 - **The native "Choose file" button on the contact form** shows the
   browser's language (English in the test browser).
 
@@ -78,7 +77,7 @@ failure screenshots: no moderator has used it on a screen.
    form, since it is not active) with the "Sumnjiv oglas?" link, whose form
    answers 404 as for visitors.
 
-## Sharing in layers, part 1 (5 December 2026): confirm or change
+## Sharing in layers, parts 1 and 2 (5 December 2026): confirm or change
 
 Built from the sharing audit's design (`docs/ARCHITECTURE.md`, "Sharing";
 `docs/DECISIONS.md`, "Sharing in layers"). Seen only in headless Chrome
@@ -92,32 +91,44 @@ real link preview.
    in capitals, lookup by the start of the report's id, case ignored. Pick
    the shortest domain you can: the typed address is the domain plus seven
    characters.
-2. **"Riješeno" for now means "kod kuće" for a lost report** (the only
-   button says "Ljubimac je doma"), and "oglas je zatvoren" for found and
-   spotted reports. Part 2 gives a lost report two ways to end, "Kod kuće
-   je" and "Zatvori oglas", so "KOD KUĆE" is never printed over a sad
-   ending.
+2. **A lost report ends "Kod kuće je" or "Zatvori oglas"**, chosen on a
+   page after the resolve button; found and spotted reports only close.
+   Reports resolved before this was stored count as home when lost.
 3. **Not built: links to ordinary Facebook and Instagram posts** on a
    report, and the wording for posting on someone else's behalf. A linked
    post can show a phone number that the site's own text rules refuse; the
    wording needs the same lawyer as the privacy page.
 4. **The "open in your browser" line**, chosen by the app's name in the
-   User-Agent, in four places only (part 2).
+   User-Agent (`core/in_app.py`), on the posting form, the edit page and
+   the two image pages only. An app missing from the list gets no line.
 5. **`?v=` on the preview picture's address**, a cache version that
    identifies nobody.
 6. **No paste button, no installable web app with a share target, no QR
    code on the 4:5 picture.**
 7. **An expired lost report links to posting a sighting**, contact form
-   stays closed (part 2).
+   stays closed.
 8. **Compression for Facebook's crawler is the proxy's job** (README,
    deployment notes).
 9. **Instagram came first**: the story picture, the caption with the
    address to type and the Link-sticker steps are in part 1.
+10. **The resolve button reads "Označi kao riješeno"** on every report (on
+    the conversation page "Označi oglas kao riješen"): it opens the choice
+    "Kod kuće je" or "Zatvori oglas", so it no longer says home first.
+11. **After a report ends, "Javi i tamo gdje si dijelio/la"** is the manage
+    page's main action: the share sheet with the picture and its band
+    (its button is the page's filled one), WhatsApp, Viber, Facebook and
+    the update text, then the honest sentences (sent messages cannot be
+    changed, take the posters down). Reactivation is outlined under it,
+    "Ipak nije doma: ponovno aktiviraj oglas" after "home".
+12. **The QR codes hold `HTTPS://DOMENA/<full id>` in capitals at level Q**:
+    fewer, bigger modules than the lower-case address. "Pokaži QR kod" on
+    the report page shows one on screen, also for sightings.
+13. **An outlined "Podijeli" pill in the report's first screen** jumps to
+    the share block; "Napiši poruku" stays the filled button.
 
 ### Ten-minute phone checklist (only your phone can test this)
 
-Needs the site on a public HTTPS address. Items marked (part 2) wait for
-the second part.
+Needs the site on a public HTTPS address.
 
 1. Post a test report with a photo from Chrome or Safari. Tap "Podijeli".
    You should see the phone's share sheet. Choose WhatsApp, send to
@@ -154,7 +165,8 @@ the second part.
     looking only at the picture, type the address by hand in a browser. It
     should take under 20 seconds.
 13. Print the poster and scan its QR code from one metre. Type the short
-    address printed under it. (The QR code on screen is part 2.)
+    address printed under it. Then open "Pokaži QR kod" on the report page
+    and scan it with a second phone from 30 cm.
 14. Mark the report resolved. Send the link to yourself on WhatsApp again:
     the new card should say the animal is home. The old message and the
     old Facebook post keep the old picture (expected); tapping them should

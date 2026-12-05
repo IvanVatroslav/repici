@@ -691,11 +691,15 @@ on 5 December 2026; each is the owner's to reverse (`docs/NEEDS_OWNER.md`).
   capitals, looked up by prefix of the public id, case ignored. No
   migration and nothing stored. A prefix such as `host/o/KOD` was not
   taken: the whole typed address is the domain plus seven characters.
-- **"Resolved" means home only for a lost report.** Until a lost report can
-  end two ways ("Kod kuće je" and "Zatvori oglas", part 2, which needs a
-  stored value), a resolved lost report counts as home, because the only
-  button says "Ljubimac je doma". Resolved found and spotted reports get
-  neutral words ("Oglas je zatvoren").
+- **How a report ended is stored** (`Report.outcome`, part 2): a lost
+  report ends "Kod kuće je" or "Zatvori oglas", a found or spotted one only
+  closes, and no button resolves in one press. Reports resolved before
+  the field existed were read as home when lost, so the migration stores
+  "home" for them and "closed" for the rest.
+- **A resolved report can be made active again** while its contact record
+  is kept, with its conversations, links and printed code (the
+  coordinator's decision of 5 December 2026, problem U9 of the user
+  review). Not while it is being checked.
 - **Not built: links to ordinary Facebook and Instagram posts, and wording
   for posting on someone else's behalf** (the design's items 14 to 17). A
   linked post can show a phone number that the site's own text rules
@@ -716,11 +720,14 @@ on 5 December 2026; each is the owner's to reverse (`docs/NEEDS_OWNER.md`).
   Messenger's send dialog needs an app id and does not work on phones.
 - **Compression for Facebook's crawler is the proxy's job**, not the app's
   (README, deployment notes).
-- **Coming in part 2** (after other branches are merged): the "open in your
-  browser" line by User-Agent in four places, an expired lost report
-  linking to posting a sighting with the contact form closed, the two ways
-  to end a lost report, the "Podijeli" pill in the first screen and which
-  button is filled where.
+- **Part 2** (5 December 2026): the "open in your browser" line by
+  User-Agent on the posting form, the edit page and the two image pages;
+  an expired lost report links to posting a sighting, its contact form
+  stays closed; an outlined "Podijeli" pill in the report's first screen;
+  the QR code on screen; after a report ends, "Javi i tamo gdje si
+  dijelio/la" as the manage page's main action, with reactivation
+  outlined under it. The resolve button is neutral ("Označi kao
+  riješeno") because it only opens the choice of ending.
 
 ## Grouped emails, the worker and reports being checked (5 December 2026)
 

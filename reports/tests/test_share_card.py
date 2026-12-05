@@ -12,6 +12,7 @@ from reports.tests.test_public import ACTIVE_LOST_CAT
 
 FONT = _font(42, 400)
 NO_PHOTO = replace(ACTIVE_LOST_CAT, photos=[])
+OUTCOMES = {"active": "", "resolved": "home", "expired": ""}
 
 
 def _picture(data: bytes) -> Image.Image:
@@ -61,13 +62,17 @@ class ImageTests(SimpleTestCase):
         width, height = share_card.SIZES[share_card.POST]
         band = (share_card.MARGIN + 8, height - share_card.MARGIN - 8)
         pictures = {
-            status: _picture(share_card.render(replace(NO_PHOTO, status=status)))
+            status: _picture(
+                share_card.render(replace(NO_PHOTO, status=status, outcome=OUTCOMES[status]))
+            )
             for status in ("active", "resolved", "expired")
         }
         self.assertTrue(_near(pictures["active"].getpixel(band), share_card.ACCENT))
         self.assertTrue(_near(pictures["resolved"].getpixel(band), share_card.GOOD))
         self.assertTrue(_near(pictures["expired"].getpixel(band), share_card.MUTED))
-        preview = _picture(share_card.render(replace(NO_PHOTO, status="resolved"), "pregled"))
+        preview = _picture(
+            share_card.render(replace(NO_PHOTO, status="resolved", outcome="home"), "pregled")
+        )
         self.assertTrue(_near(preview.getpixel((8, 630 - 8)), share_card.GOOD))
 
     def test_the_story_keeps_instagrams_bars_empty(self):
@@ -103,6 +108,7 @@ class ImageTests(SimpleTestCase):
         """A cached post image must not be served for a story, nor an old one after "home"."""
         tags = {share_card.etag(NO_PHOTO, kind) for kind in share_card.SIZES}
         self.assertEqual(len(tags), 3)
-        self.assertNotEqual(
-            share_card.etag(NO_PHOTO), share_card.etag(replace(NO_PHOTO, status="resolved"))
-        )
+        home = replace(NO_PHOTO, status="resolved", outcome="home")
+        self.assertNotEqual(share_card.etag(NO_PHOTO), share_card.etag(home))
+        # Reactivated and closed again: a cached "home" picture must not stay.
+        self.assertNotEqual(share_card.etag(home), share_card.etag(replace(home, outcome="closed")))

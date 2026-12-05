@@ -481,6 +481,27 @@ are written on the site.
   covered is listed in `blocked_reasons`); risky wording
   (money, payment services, gift cards, codes; Croatian and English, one
   editable list `RISK_RULES`) stored and shown to the recipient with an extra
+  warning; the owner of a LOST report with a secret mark sees a reminder to
+  ask for it; daily limits on new conversations per IP and per sender address
+  and an hourly limit per conversation (`core/ratelimit.py`); either side can
+  close or report a conversation; blocked addresses (hash of the normalised
+  address) get a neutral error. The poster can mark the report resolved from
+  the thread, through the same choice of ending as the manage page
+  ("Lifecycle").
+- **Unconfirmed senders** (`messaging/risk.py`, pure checks with unit
+  tests): keyword lists lose, so the signal is the address. Every message
+  of a sender who has not confirmed their address carries the badge
+  "nepotvrđena adresa" on the recipient's conversation page, and the
+  conversation's card on the manage page carries it too. Such a message
+  that gives a phone number (`phonenumbers.PhoneNumberMatcher`, Croatia as
+  the default region) or names WhatsApp, Viber, Telegram, Signal or
+  Messenger gets the "Oprezno" box, the card gets the "Oprezno" badge and
+  the notification email one more line. The same message from a confirmed
+  sender gets none of it. Nothing is stored: the checks run when the page
+  or email is built, so the warning goes away when the sender confirms.
+  The sender's first name is refused when it poses as an office
+  (`AUTHORITY_STEMS`: veterinar, sklonište, azil, policija, udruga,
+  moderator, administrator and `SITE_NAME`; case and diacritics ignored).
   warning. Since 5 December 2026 it also catches the fake finder's fees
   ("pokrij trošak prijevoza", "treba mi za benzin", "šalješ mi pare") and an
   SMS code asked for without the word ("poslat ću ti kod na mobitel",
@@ -883,6 +904,33 @@ takes files, else its image page; the link to paste into a Link sticker
 and a caption (T4) that carries the address to type, because a link in a
 caption cannot be tapped.
 
+7. **QR code on screen** ("Pokaži QR kod", a folded `<details>`, sightings
+   included), for a neighbour standing next to you, with the short address
+   to type under it. It and the poster's code come from `codes.qr_code`:
+   `HTTPS://HOST/<full id>` in capitals at level Q. In capitals every
+   character fits QR's alphanumeric mode, so the code has fewer, bigger
+   modules than the lower-case address; the short address route takes the
+   full id and ignores case.
+
+A visitor's report page has an outlined "Podijeli" pill beside "Napiši
+poruku" and "Nazovi" in the first screen; it jumps to the share block.
+
+**Inside an app's own browser** (Instagram, Facebook, Messenger, Viber,
+TikTok and others; `core/in_app.py` reads the User-Agent, the only sign
+there is) the posting form, the edit page and the image pages say how to
+open the page in the browser, because choosing a photo or downloading may
+not work there, with a button that copies the address. Those views send
+`Vary: User-Agent` so a cache never hands that line to another browser.
+
+**After a report ends** its manage page, also right after resolving,
+leads with "Javi i tamo gdje si dijelio/la" (`_share_update.html`,
+`sharing.update_context`): the share sheet with the picture and its band,
+the WhatsApp, Viber and Facebook links (`_share_apps.html`, shared with the
+share block) and T6, `sharing.update_text`, then what cannot be changed:
+messages already sent stay, old posts keep the old picture. The
+reactivation button is outlined under it ("Ipak nije doma: ponovno
+aktiviraj oglas" after "home").
+
 **Texts** (`reports/sharing.py`, pure functions of a `PublicReport` and
 `reports/wording.py`, to strangers in "vi"): T1 message, T2 Viber (at most
 200 characters: the area is cut first, then the name, never the link,
@@ -913,8 +961,8 @@ each under 300 KB because WhatsApp drops larger preview images):
   ([Facebook's sizes](https://developers.facebook.com/docs/sharing/webmasters/images)).
 
 A report that is no longer active gets a band: green "KOD KUĆE" for a
-resolved lost report, neutral for a resolved found or spotted one, grey
-for an expired one. The ETag holds everything drawn and the layout version
+report its owner ended "home", "OGLAS JE ZATVOREN" for one they closed
+(see "Lifecycle"), grey for an expired one. The ETag holds everything drawn and the layout version
 (`LAYOUT_VERSION`); download names are made of public details
 ("nestala-macka-mrkva-tresnjevka.jpg").
 
@@ -1153,6 +1201,32 @@ status. Expired reports stay viewable and are labelled; owners can extend
 (`review`) return 404 publicly but stay manageable by the owner. A report
 being checked does not expire while it waits; when a moderator keeps it,
 its date decides again. Its owner can mark it resolved meanwhile.
+
+**Ending a report.** No button resolves a report in one press. The resolve
+button on the manage page and on the conversation page, and a reminder's
+"home" link, open a page that asks how the search ended
+(`reports/templates/reports/_ending_choice.html`). A lost report ends
+"Kod kuće je" or "Zatvori oglas"; a found or spotted one only closes
+(`services.outcomes_for`). The choice is stored in `Report.outcome` with
+`resolved_at`. It decides the page's band, the pictures and the link
+preview (`PublicReport.ending`), so "KOD KUĆE" is never printed over a sad
+ending. A status set to resolved by hand in the admin gets "closed".
+The resolve button reads "Označi kao riješeno" everywhere (on the
+conversation page "Označi oglas kao riješen"), so it never says home
+before the owner has chosen. Afterwards the manage page leads with telling
+the places the report was shared in ("Sharing", "After a report ends").
+
+A resolved report can be made active again (`services.reactivate_report`)
+while its contact record is kept. Its conversations, links and printed
+code stay as they were; its outcome is cleared with the status.
+`resolved_at` is cleared, so retention no longer counts from it, and
+`expires_at` moves to at least a full expiry period ahead: the clock
+starts again from whichever ending comes next. The button is outlined
+under the update block, "Ipak nije doma: ponovno aktiviraj oglas" after
+"home" and "Ponovno aktiviraj oglas" after a close. A report being
+checked keeps the behaviour above and cannot be reactivated. An expired
+lost report's page links to posting a sighting, because its contact form
+is closed.
 
 ## Background jobs
 

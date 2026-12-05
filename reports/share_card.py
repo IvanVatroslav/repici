@@ -224,6 +224,7 @@ def etag(report: PublicReport, kind: str = POST) -> str:
         report.public_id,
         report.report_type,
         report.status,
+        report.ending,
         report.name,
         report.species,
         report.sex,
