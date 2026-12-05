@@ -809,15 +809,18 @@ default): when off, `/hitno/`, `/veterinari/` and
   open flags the report has; filters by state, reason and report status;
   search by report id. "Sakrij oglase iz odabranih dojava" hides the
   reports, marks their open flags accepted and closes their conversations
-  ("Contact through the site", "Hidden reports"). "Odbaci dojave i zadrži
+  ("Contact through the site", "Hidden reports"). It, and the hide action
+  in the list of reports, first shows a page that lists the reports and
+  asks "Sakriti ove oglase?", laid out like the admin's delete confirmation
+  (`flags.admin.hide_after_confirming`). "Odbaci dojave i zadrži
   oglase" dismisses every flag of the reports and puts a hidden or checked
   report back (resolved if its owner had resolved it, else active). A
   report with a dismissed flag has been cleared: later flags are stored
   and listed but never hide it again. The report's own admin page lists
   its flags, and its hide and restore actions do the same to the flags.
   Saving the status "Aktivan" on that page for a hidden or checked report
-  is the restore action (`ReportAdmin.save_model` calls `keep_reports`):
-  its flags are dismissed, it is never hidden by flags again, and a report
+  is the restore action (`ReportAdmin.save_model` calls `keep_reports`).
+  Its flags are dismissed and it is never hidden by flags again. A report
   its owner marked resolved becomes resolved, with a note saying so.
   Moderators learn of flags from this list only; no email is sent.
 - **Privacy**: the form shows the report's public title and nothing else
