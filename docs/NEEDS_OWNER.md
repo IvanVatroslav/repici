@@ -4,6 +4,28 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Paying for the site (5 December 2026): only you can settle
+
+From the funding research of 5 December 2026. The report is with you and
+is not in the repository. It is not legal or tax advice.
+
+1. **Before the support page is switched on, ask a tax adviser or the tax
+   office** how donations to a private person are declared. The closest
+   opinion found (2018) treats them as gifts taxed at 4%, paid by the one
+   who receives them; how many small online gifts are declared was not
+   found. Never call it a "humanitarna akcija": that law does not cover
+   animals or running costs, and an action without a permit is fined.
+2. **Which route to offer.** A bank account, GitHub Sponsors and Patreon
+   pay out to a private person in Croatia; Stripe's Croatian terms do not.
+3. **A licence** (also known problem 3 in `CLAUDE.md`). Apache-2.0 or MIT
+   would also open the free plans some services give open-source projects.
+4. **An association, your own or a partner.** Nearly every grant found
+   needs one, among them the City of Zagreb's animal-protection call (its
+   2027 deadline is probably early March, inferred from 2025 and 2026).
+   For hosting of under 200 EUR a year a grant is more paperwork than
+   money.
+5. **Naming who runs the site** is set aside (`docs/NEXT.md`, backlog).
+
 ## Map tiles in production (5 December 2026): only you can settle
 
 - **Choose a tile provider before launch.** The maps load their images
