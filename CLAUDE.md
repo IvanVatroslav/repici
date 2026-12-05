@@ -541,6 +541,26 @@ bdd` passed with 0 failed and 5 tour scenarios skipped at `4353535` (374),
 (5) passed at each. At `5f98069` `make test` (394), `make lint` and `make
 check` passed too.
 
+Changed on 5 December 2026 (branch `worktree-agent-ae857478c4a6feb57`,
+sharing part 2), not yet reviewed by the owner: inside an app's own
+browser (`core/in_app.py`, by User-Agent) the posting form, the edit page
+and the image pages say how to open them in the browser, with `Vary:
+User-Agent`; the QR codes hold the full address in capitals at level Q,
+and "Pokaži QR kod" shows one on the report page, sightings included;
+the resolve button reads "Označi kao riješeno" and opens the choice of
+ending; a resolved report's manage page leads with "Javi i tamo gdje si
+dijelio/la" (`_share_update.html`) and offers reactivation; an outlined
+"Podijeli" pill beside "Napiši poruku"; an expired lost report links to
+posting a sighting; `0008_report_outcome` follows `0007_verbose_names`.
+After merging `review-fixes` at `b65a39f`, on native Windows: `make test`
+(400), `make lint`, `make check` ("No changes detected"), `make bdd` (524
+passed, 5 skipped, four shards, 480 s) and `make bdd-tour` (5) passed;
+every new scenario was seen failing against broken code. Looked at in
+headless Chrome at 375, 768 and 1280 px; on a 375x812 phone with a photo
+the "Napiši poruku" and "Podijeli" row starts at the bottom edge of the
+first screen. Never seen: a real app's browser, a QR code scanned by a
+phone, the update shared from a phone.
+
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
 
