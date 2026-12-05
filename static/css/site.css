@@ -286,6 +286,10 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 .detail-nophoto { margin: .25rem 0 0; color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
 .detail-head { margin: 1.5rem 0 0; }
 .detail-head h1 { margin: 0; }
+/* Right after posting the title is an h2 under "Oglas je objavljen", drawn like the h1. */
+.detail-head .detail-title { margin: 0; font-size: 1.75rem; line-height: 2.25rem; }
+.posted { margin-bottom: 1.5rem; }
+.posted h1 { margin-bottom: .75rem; }
 
 .next-step { background: var(--tint); border-radius: var(--r); padding: 1.25rem 1rem; margin: 1.5rem 0 .5rem; }
 .next-title { margin: 0 0 .25rem; font-weight: 700; color: var(--head); }
@@ -629,13 +633,18 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .safety-banner h2 { margin: 0 0 .25rem; }
 .safety-banner ul { margin: 0; padding-left: 1.15rem; }
 .safety-banner li { margin: .35rem 0; }
+/* Folded on the conversation page: the heading is what you press. */
+.safety-fold summary { display: flex; align-items: center; min-height: var(--tap); cursor: pointer; color: var(--accent); }
+.safety-fold summary h2 { margin: 0; color: inherit; }
+.safety-fold[open] summary { margin-bottom: .25rem; }
 /* The thread's one tile: the owner's secret mark reminder. */
 .notice-owner { margin: 1rem 0; background: var(--tint); border-color: var(--tint); border-left-width: 1px; }
 .notice-owner h2 { margin: .2rem 0; }
 .thread { display: grid; gap: .65rem; margin: 1.25rem 0; max-width: 40rem; }
 .msg { background: var(--tint-soft); border-radius: var(--r); padding: .65rem 1.1rem; margin-right: 2.5rem; }
-.msg-mine { background: var(--accent); color: var(--on-accent); margin-right: 0; margin-left: 2.5rem; }
-.msg-mine .msg-meta, .msg-mine .help { color: var(--on-accent-muted); }
+/* Your own messages: the stronger tint and a violet rule on the left. Violet
+   stays for actions, and a focus ring shows on the bubble. */
+.msg-mine { background: var(--tint); border-left: 4px solid var(--accent); margin-right: 0; margin-left: 2.5rem; }
 .msg-meta { color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
 .msg-body { margin: .3rem 0; overflow-wrap: anywhere; }
 .msg-risk { background: var(--danger-soft); color: var(--ink); border-radius: var(--r-sm); padding: .5rem .85rem; margin: .25rem 0 .5rem; }
@@ -749,7 +758,7 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 }
 @media (min-width: 48rem) {
   .wrap { padding: 0 2rem; }
-  h1 { font-size: 2.25rem; line-height: 2.75rem; }
+  h1, .detail-head .detail-title { font-size: 2.25rem; line-height: 2.75rem; }
   .nav a { font-size: var(--font-size-16); padding: 0 .75rem; }
   .footer-inner { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
   .footer-links { flex-direction: column; }
