@@ -134,7 +134,7 @@ def keep_reports(reports) -> int:
     """
     restored = 0
     with transaction.atomic():
-        locked = list(Report.objects.select_for_update().filter(pk__in=_ids(reports)))
+        locked = _locked(_ids(reports))
         _decide([r.pk for r in locked], [FlagStatus.OPEN, FlagStatus.UPHELD], FlagStatus.DISMISSED)
         for report in locked:
             if report.status in NOT_PUBLIC_STATUSES:
@@ -151,12 +151,11 @@ def hide_reports(reports) -> int:
     moderator. Returns how many reports were hidden. The owners of reports
     that were not hidden before are told."""
     with transaction.atomic():
-        ids = _ids(reports)
-        newly_hidden = list(
-            Report.objects.filter(pk__in=ids)
-            .exclude(status=Status.HIDDEN)
-            .values_list("pk", flat=True)
-        )
+        # Locked like every status change (reports.services.change_status):
+        # an owner's button pressed meanwhile waits, then finds it hidden.
+        locked = _locked(_ids(reports))
+        ids = [report.pk for report in locked]
+        newly_hidden = [report.pk for report in locked if report.status != Status.HIDDEN]
         _decide(ids, [FlagStatus.OPEN], FlagStatus.UPHELD)
         now = timezone.now()
         hidden = Report.objects.filter(pk__in=ids).update(
@@ -173,6 +172,12 @@ def hide_reports(reports) -> int:
 
 def _ids(reports) -> list[int]:
     return [report.pk for report in reports]
+
+
+def _locked(ids: list[int]) -> list[Report]:
+    """These reports read afresh and locked, in one order so that two
+    moderators' actions over the same reports cannot deadlock."""
+    return list(Report.objects.select_for_update().filter(pk__in=ids).order_by("pk"))
 
 
 def purge_old_flags(now=None) -> int:

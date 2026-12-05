@@ -1228,6 +1228,27 @@ checked keeps the behaviour above and cannot be reactivated. An expired
 lost report's page links to posting a sighting, because its contact form
 is closed.
 
+**One way to change a status.** Every status change an owner, a visitor
+or a signed link causes (extend, resolve and reactivate, from the manage
+page, the conversation page and the reminder links) goes through
+`reports.services.change_status`: in one transaction it reads the report's
+row afresh with `select_for_update`, decides from the status it finds
+there and writes only the fields it means to change (`update_fields`).
+The moderator's hide and keep (`flags/services.py`, rows locked in id
+order) and `put_in_review` (visitors' flags and the site's own holds, on
+the row their caller locked; it refuses to run outside a transaction)
+lock the same row, so an owner's button pressed while a moderator hides
+the report waits, then finds it hidden and changes nothing; the manage
+page then shows the state the report is in. A write that does not mean
+to change the status never writes it: the edit form saves only its own
+columns (`ReportDetailsForm.saved_fields`), photos lock the row and touch
+only `Photo`. The hourly expiry and the clean-ups change a status with
+one `UPDATE` whose `WHERE` names the status they expect. No scenario
+can show a race reliably: this is covered by the reviewer's script
+`g07` and its extension to the edit form and the "still looking" link,
+run against a copy under waitress before and after the change (results
+in `CLAUDE.md`), and by no scenario.
+
 ## Background jobs
 
 `jobs/queue.py` and `manage.py run_worker`.

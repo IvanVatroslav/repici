@@ -297,6 +297,9 @@ class Report(models.Model):
         return wording.title(self.name, self.report_type, self.species, self.sex)
 
     # --- lifecycle --------------------------------------------------------
+    # extend, resolve and reactivate write the status from this instance, so
+    # outside the admin they run only on the row reports.services.change_status
+    # has just read and locked.
     @property
     def effective_status(self) -> str:
         """The stored status, except that an active report past its date is
@@ -317,9 +320,11 @@ class Report(models.Model):
         """Give the report another full expiry period from now and reactivate it."""
         self.expires_at = timezone.now() + timedelta(days=settings.REPORT_EXPIRY_DAYS)
         self.extension_count = F("extension_count") + 1
+        fields = ["expires_at", "extension_count", "updated_at"]
         if self.status == Status.EXPIRED:
             self.status = Status.ACTIVE
-        self.save(update_fields=["expires_at", "extension_count", "status", "updated_at"])
+            fields.append("status")
+        self.save(update_fields=fields)
         self.refresh_from_db(fields=["extension_count"])
 
     @property
@@ -335,9 +340,11 @@ class Report(models.Model):
         the report makes it resolved (flags/decision.py, ``restored_status``)."""
         self.resolved_at = timezone.now()
         self.outcome = Outcome(outcome)
+        fields = ["resolved_at", "outcome", "updated_at"]
         if self.status != Status.REVIEW:
             self.status = Status.RESOLVED
-        self.save(update_fields=["status", "resolved_at", "outcome", "updated_at"])
+            fields.append("status")
+        self.save(update_fields=fields)
 
     def reactivate(self) -> None:
         """Make a resolved report active again, with its conversations, links
