@@ -23,7 +23,8 @@ The verification rule (see docs/ARCHITECTURE.md):
   many conversations the report has.
 * After one side reports a conversation, the other side's new messages are
   held: neither shown to nor emailed to the reporter until a moderator
-  clears the report (``is_held``, ``clear_reports``).
+  clears the report (``is_held``, ``clear_reports``). Reporting back does
+  not lift that: when both sides have reported, both sides' messages wait.
 * The one exception (the owner's decision of 4 December 2026): a poster who
   has not confirmed their address is told once per report, ever, that someone
   wrote, with a link to the conversation and nothing of the message
@@ -42,6 +43,7 @@ from django.utils import timezone
 from adapters.storage import delete_private_quietly, save_private_bytes
 from contacts.models import PosterContact
 from core import ratelimit
+from core.net import WIDE_IPV6_PREFIX, network_of
 from jobs import grouped
 from jobs.queue import enqueue
 from reports.images import ProcessedPhoto
@@ -135,7 +137,7 @@ def add_message(
     ):
         raise RateLimited
     categories = safety.risk_categories(body)
-    held = is_held(conversation.is_flagged, conversation.flagged_by, author.role)
+    held = is_held(conversation.reporters, author.role)
     photo_name = (
         save_private_bytes(message_photo_path(conversation.public_id), photo.image_bytes)
         if photo
@@ -171,19 +173,25 @@ def add_message(
     return message
 
 
-def is_held(is_flagged: bool, flagged_by: str, author_role: str) -> bool:
-    """Whether a new message waits for a moderator: the conversation was
-    reported, and not by its author. The reporter's own messages go through."""
-    return is_flagged and flagged_by != author_role
+def is_held(reporters: frozenset[str], author_role: str) -> bool:
+    """Whether a new message waits for a moderator: the other side has
+    reported the conversation (``Conversation.reporters``). A reporter's own
+    messages go through, unless the other side has reported too."""
+    return any(role != author_role for role in reporters)
 
 
 def clear_reports(conversations) -> int:
-    """A moderator's "nothing wrong here": clear the report on these
-    conversations and pass on the messages held since, as if they had just
-    been written. Returns how many messages were passed on."""
+    """A moderator's "nothing wrong here": clear both sides' reports on
+    these conversations and pass on the messages held since, in the order
+    written, as if they had just been written. The reports themselves stay
+    on the conversation as a record. Returns how many messages were passed
+    on."""
     released = 0
     for conversation in conversations:
         with transaction.atomic():
+            # Locked, so a message written meanwhile is either released here
+            # or written after the clear, never held with nobody to release it.
+            Conversation.objects.select_for_update().filter(pk=conversation.pk).first()
             held = list(conversation.messages.filter(held=True).order_by("id"))
             conversation.messages.filter(held=True).update(held=False)
             conversation.is_flagged = False
@@ -240,8 +248,10 @@ def post_reply(
     photo: ProcessedPhoto | None = None,
 ) -> Message:
     with transaction.atomic():
-        Conversation.objects.select_for_update().filter(pk=conversation.pk).first()
-        message = add_message(conversation, author, body, photo=photo)
+        # The locked row, not the one the view loaded: a report or a clear
+        # since then decides whether the message is held.
+        locked = Conversation.objects.select_for_update().get(pk=conversation.pk)
+        message = add_message(locked, author, body, photo=photo)
     if not message.held:
         schedule_notification(_other(conversation, author.role))
     return message
@@ -272,24 +282,29 @@ def _check_start_allowance(ip: str, key: str, report_id: int) -> None:
     a fresh link, writing to your own report), so a refusal never reveals
     whether an address posted a report or has written about it. The limit
     per report keeps one connection with invented addresses from flooding
-    one owner (CONTACT_START_REPORT_LIMIT).
+    one owner (CONTACT_START_REPORT_LIMIT); it counts an IPv6 connection by
+    its /48, the others by the /64 that ``ip`` already is (core/net.py).
     """
     day = settings.CONTACT_START_WINDOW
     if (
         ratelimit.is_limited("contact-ip", ip, settings.CONTACT_START_IP_LIMIT, day)
         or ratelimit.is_limited("contact-email", key, settings.CONTACT_START_EMAIL_LIMIT, day)
         or ratelimit.is_limited(
-            "contact-report", f"{ip}:{report_id}", settings.CONTACT_START_REPORT_LIMIT, day
+            "contact-report", _per_report(ip, report_id), settings.CONTACT_START_REPORT_LIMIT, day
         )
     ):
         raise RateLimited
+
+
+def _per_report(ip: str, report_id: int) -> str:
+    return f"{network_of(ip, WIDE_IPV6_PREFIX)}:{report_id}"
 
 
 def _record_start(ip: str, key: str, report_id: int) -> None:
     day = settings.CONTACT_START_WINDOW
     ratelimit.record("contact-ip", ip, day)
     ratelimit.record("contact-email", key, day)
-    ratelimit.record("contact-report", f"{ip}:{report_id}", day)
+    ratelimit.record("contact-report", _per_report(ip, report_id), day)
 
 
 def _spend_start_allowance(ip: str, key: str, report_id: int) -> None:

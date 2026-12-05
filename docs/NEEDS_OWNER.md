@@ -29,6 +29,27 @@ Fixes of a security review of sharing part 2 (`docs/ARCHITECTURE.md`,
    deletes the contact details of an active report. Without a contact
    record it stays resolved and the admin says why.
 
+## Flags, held messages and hidden photos, fifth security review (5 December 2026): confirm or change
+
+Seen only in the BDD suite, with photos on disk.
+
+1. **At most 10 reports an hour go off the site by visitors' flags**
+   (`FLAG_HOLDS_PER_HOUR`), site-wide; later flags are listed but take
+   nothing down until the hour has passed, and an error is logged. Nobody
+   is emailed when that happens (see "Flagging a report", item 1).
+2. **Flags and new conversations about one report count an IPv6 visitor by
+   /48** (see "The visitor's address", item 3).
+3. **When both sides of a conversation report each other, both wait** for
+   a moderator (see "Scam safeguards", the held messages).
+4. **A hidden report's photos get new names; with S3 copies outlive that.**
+   Old addresses answer 404 on our own storage. With S3 the photos are sent
+   with a one-year `immutable` cache header, so a browser or a CDN in front
+   of the bucket may keep serving a copy under the old address until it
+   expires. Purging the CDN on hide, or a shorter header, is your call.
+   Renaming has never run against S3.
+5. **A crash in the middle of renaming leaves files behind**: an unused copy
+   (copy done, row not yet changed) or the old file at its old address (row
+   changed, old file not yet deleted). Neither is cleaned up later.
 ## Wording pass (5 December 2026): confirm or change
 
 One pass over pages, emails and the catalogue; nothing a person does
@@ -305,7 +326,10 @@ its mail catcher on the Windows laptop, never on a screen or a phone.
 - **Messages held after a report wait for a moderator however long that
   takes.** No email tells moderators; the admin list of conversations has
   the "reported" filter. A wrongly reported finder's messages are unseen
-  until then, and the finder is not told.
+  until then, and the finder is not told. When both sides report each
+  other, both wait (since the fifth security review): an owner who reports
+  back a scammer who reported her first is held too until a moderator
+  clears the conversation.
 - **The limit of 3 new conversations per report per connection a day** also
   stops a family or an office on one connection after three people.
 
@@ -444,9 +468,11 @@ only in the BDD suite and the unit tests; never behind a real proxy.
 2. **60 forms with photos an hour per connection** (`UPLOAD_POST_RATE_LIMIT`),
    refused ones included. Many phones behind one mobile address share it.
    The page: "Previše fotografija s ove mreže ili uređaja".
-3. **IPv6**: limits and the admin lockout count the /64, flags the /56. Two
-   households inside one /56 (rare; providers give each home its own) count
-   as one flagging network.
+3. **IPv6**: limits and the admin lockout count the /64; flags and the limit
+   on new conversations about one report count the /48 (since the fifth
+   security review; the /56 before). Households inside one /48 (a provider
+   gives a home a /56 or a /48 of its own, rarely less) count as one
+   flagging network and share the three conversations a day per report.
 4. **A wrong `NUM_PROXIES` now breaks forms loudly** (400 and an error in
    the log) instead of quietly counting the wrong address. After deploying,
    sign in to the admin and check "Adresa s koje te stranica vidi" against
@@ -661,12 +687,19 @@ used it on a phone or looked at the admin list on a real screen.
    since 5 December 2026, as a count on the admin's front page, next to the
    count of reported conversations. A report that three
    networks flagged stays off the site until a moderator opens that list.
-   Decide who looks, and how often. An email to a moderators' address per
-   flag, or per hidden report, was not built: say if you want it.
+   Decide who looks, and how often. Moderators are still emailed about
+   nothing: not flags, not reported conversations, not the hourly ceiling
+   below (it only writes an error to the log). Whether they should be, and
+   to which address, is your call; it was not built.
 2. **Three networks hide a report** (`FLAGS_TO_HIDE=3`). Three honest
-   neighbours on one mobile address count as one; one determined person
-   with home, phone and work connections counts as three. Raise or lower
-   it, or set 0 to only list flags.
+   neighbours on one mobile address count as one. One determined person
+   counts as one network per IPv4 address or IPv6 /48 they control: three
+   for home, phone and work, hundreds for someone who rents addresses or
+   uses a VPN. What bounds that since the fifth security review: visitors'
+   flags take at most `FLAG_HOLDS_PER_HOUR` (10) reports an hour off the
+   site, site-wide; later flags are listed but hide nothing until the hour
+   has passed. Raise or lower either number, or set `FLAGS_TO_HIDE=0` to
+   only list flags.
 3. **A report a moderator kept is never hidden by flags again**, however
    many arrive later. They are still listed. If a kept report is later
    edited into a scam, only a moderator can hide it.
@@ -679,7 +712,7 @@ used it on a phone or looked at the admin list on a real screen.
    extend it. Marked resolved, it stays off public pages until a moderator
    decides. Its reminder emails are skipped.
 5. **What a flag stores**: the reason, up to 500 characters of text, the
-   time, and an HMAC of the visitor's network (IPv4 address, or IPv6 /56)
+   time, and an HMAC of the visitor's network (IPv4 address, or IPv6 /48)
    that is emptied when a moderator decides. Kept `FLAG_RETENTION_DAYS=90`
    days after the report ended (resolved, expired or off public pages). An
    undecided flag on a long-running report keeps its network hash that

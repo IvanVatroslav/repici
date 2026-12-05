@@ -10,13 +10,14 @@ class NetworkKeyTests(SimpleTestCase):
         """Counting networks only works if one network always gets one key."""
         self.assertEqual(network_key("2001:db8:1:2::1"), network_key("2001:db8:1:2::2"))
 
-    def test_one_homes_slash_56_is_one_network(self):
-        """A home line with a /56 must not count as 256 flagging networks."""
-        self.assertEqual(network_key("2001:db8:1:200::1"), network_key("2001:db8:1:2ff::1"))
+    def test_one_customers_slash_48_is_one_network(self):
+        """One /48 took five reports down alone through 15 of its /56s (5 December 2026)."""
+        self.assertEqual(network_key("2001:db8:1:100::1"), network_key("2001:db8:1:ff00::1"))
+        self.assertEqual(network_key("2001:db8:1::1"), network_key("2001:db8:1:ffff:ffff::1"))
 
-    def test_the_next_slash_56_is_another_network(self):
-        """Two homes must still be two networks."""
-        self.assertNotEqual(network_key("2001:db8:1:200::1"), network_key("2001:db8:1:300::1"))
+    def test_the_next_slash_48_is_another_network(self):
+        """Two customers must still be two networks."""
+        self.assertNotEqual(network_key("2001:db8:1:ffff::1"), network_key("2001:db8:2::1"))
 
     def test_different_ipv4_addresses_get_different_keys(self):
         """Three people must be three keys."""

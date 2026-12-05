@@ -122,6 +122,7 @@ class ConversationAdmin(admin.ModelAdmin):
         "messages__body",
         "participants__email",
         "flag_reason",
+        "other_side_flag_reason",
     )
     # "Reported" changes only through the actions, so held messages are never
     # left behind (messaging.services.clear_reports).
@@ -137,6 +138,8 @@ class ConversationAdmin(admin.ModelAdmin):
         "flagged_at",
         "flagged_by",
         "flag_reason",
+        "other_side_flagged_at",
+        "other_side_flag_reason",
         "has_risky",
         "created_at",
         "last_message_at",

@@ -6,6 +6,7 @@ from django.test import SimpleTestCase
 
 from core.net import (
     LIMIT_IPV6_PREFIX,
+    WIDE_IPV6_PREFIX,
     ClientAddressError,
     address_from,
     is_probably_proxy,
@@ -78,9 +79,19 @@ class NetworkOfTests(SimpleTestCase):
             network_of("2001:db8:1:3::1", LIMIT_IPV6_PREFIX),
         )
 
-    def test_a_wider_prefix_joins_the_slash_64s_inside_it(self):
-        """Flags count a home's whole /56 as one network."""
-        self.assertEqual(network_of("2001:db8:1:2ff::1", 56), "2001:db8:1:200::")
+    def test_the_wide_prefix_joins_the_slash_64s_of_one_slash_48(self):
+        """Eight /64s of one /48 passed the limit of three conversations per report."""
+        self.assertEqual(network_of("2001:db8:5:ff07::1", WIDE_IPV6_PREFIX), "2001:db8:5::")
+        # The per-report limit narrows a /64 the other limits already computed.
+        slash_64 = network_of("2001:db8:5:ff07::1", LIMIT_IPV6_PREFIX)
+        self.assertEqual(network_of(slash_64, WIDE_IPV6_PREFIX), "2001:db8:5::")
+
+    def test_the_wide_prefix_keeps_two_slash_48s_apart(self):
+        """Two customers of one provider must not share a limit per report."""
+        self.assertNotEqual(
+            network_of("2001:db8:5:ffff::1", WIDE_IPV6_PREFIX),
+            network_of("2001:db8:6::1", WIDE_IPV6_PREFIX),
+        )
 
     def test_text_that_is_no_address_is_an_error(self):
         """No made-up value may become a network of its own."""

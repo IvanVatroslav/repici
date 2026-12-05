@@ -561,6 +561,28 @@ the "Napiši poruku" and "Podijeli" row starts at the bottom edge of the
 first screen. Never seen: a real app's browser, a QR code scanned by a
 phone, the update shared from a phone.
 
+Fixed on 5 December 2026 after the fifth security review (S2, S3, M4;
+branch `worktree-agent-abc800c3fbf9302a2`), not yet reviewed by the owner:
+flags and the limit on new conversations about one report count an IPv6
+visitor by /48 (`core.net.WIDE_IPV6_PREFIX`; flags counted the /56
+before); visitors' flags take at most `FLAG_HOLDS_PER_HOUR` (10) reports
+an hour off public pages, counted from the reports' own rows; a
+conversation's first report is never overwritten, the other side's is
+recorded beside it (migration `messaging/0006`) and then both sides'
+messages are held until a moderator clears both; a hidden report's photos
+and thumbnails get new names after the hide is committed
+(`reports/photo_names.py`), so addresses handed out before answer 404. On
+native Windows after merging `review-fixes` at `ae1e00e` and later:
+`make test` (402), `make lint`, `make check` ("No changes detected"),
+`make bdd` (531 passed, 5 skipped, four shards, 1244 s) and `make
+bdd-tour` (5) passed; every new scenario and unit test was seen failing
+against the unfixed or broken code. After merging the wording pass at
+`47a7869`: `make test` (402), `make lint` and `make check` passed again,
+and the flags, limits, moderation and privacy features passed (118 of
+118); the whole suite was not run again. Never seen: the renaming on S3 or
+behind a CDN, a crash halfway through it, a moderator's clear racing a
+new message. Owner items are in `docs/NEEDS_OWNER.md`.
+
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
 
