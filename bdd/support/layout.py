@@ -724,43 +724,138 @@ SPACING = """async () => {
   return wrong;
 }"""
 
-# Every date outside a card ("prije 3 dana · 5. 12. u 21:57") breaks only
-# after a dot between its parts, never inside a part, and no line of its
-# block starts with a dot.
+# Every date ("prije 3 dana · 5. 12. u 21:57", with a message's author or a
+# count before it) breaks only between its parts, never inside a part; no
+# line starts or ends with a dot, and every dot that is not at a line's
+# start shows. A dot is a "·" in the text or drawn before a part (::before)
+# and hidden where an ancestor clips it.
 DATE_BREAKS = """async () => {
   await document.fonts.ready;
   const wrong = [];
-  const times = [...document.querySelectorAll('main time')]
-    .filter(t => t.checkVisibility() && !t.closest('.card'));
-  if (!times.length) return ['no date shown'];
-  for (const time of times) {
-    const block = time.closest('p, header, li, div');
-    const chars = [];
-    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+  const blocks = [...new Set([...document.querySelectorAll('main time')]
+    .map(t => t.closest('p, header, li, div')))].filter(b => b && b.checkVisibility());
+  if (!blocks.length) return ['no date shown'];
+  const clipLeft = el => {
+    for (let a = el.parentElement; a; a = a.parentElement) {
+      if (getComputedStyle(a).overflowX !== 'visible') return a.getBoundingClientRect().left;
+    }
+    return -Infinity;
+  };
+  for (const block of blocks) {
+    const tokens = [];
+    const what = NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT;
+    const walker = document.createTreeWalker(block, what);
+    for (let node = walker.currentNode; node; node = walker.nextNode()) {
+      if (node.nodeType === 1) {
+        const before = getComputedStyle(node, '::before').content;
+        if (!before.includes('·') || !node.getClientRects().length) continue;
+        const box = node.getBoundingClientRect();
+        tokens.push({dot: true, top: box.top, shown: box.left >= clipLeft(node) - .5,
+          inTime: !!node.closest('time')});
+        continue;
+      }
       for (let i = 0; i < node.length; i++) {
         if (!node.data[i].trim()) continue;
         const range = document.createRange();
         range.setStart(node, i);
         range.setEnd(node, i + 1);
         const box = range.getBoundingClientRect();
-        if (box.width) chars.push({c: node.data[i], top: box.top, inTime: time.contains(node)});
+        if (!box.width) continue;
+        tokens.push({dot: node.data[i] === '·', top: box.top, shown: true,
+          inTime: !!node.parentElement.closest('time')});
       }
     }
-    const shown = time.innerText.trim();
-    for (let i = 1; i < chars.length; i++) {
-      if (chars[i].top - chars[i - 1].top < 2) continue;
-      if (chars[i].c === '·') wrong.push(`a line starts with a dot in "${shown}"`);
-      else if (chars[i].inTime && chars[i - 1].inTime && chars[i - 1].c !== '·') {
-        wrong.push(`"${shown}" breaks after "${chars[i - 1].c}"`);
+    const said = block.innerText.trim().replace(/\\s+/g, ' ').slice(0, 60);
+    let prev = -1;
+    for (let i = 0; i < tokens.length; i++) {
+      if (!tokens[i].shown) {
+        // A hidden dot must stand at a line's start: the line breaks around it.
+        const next = tokens.slice(i + 1).find(t => t.shown);
+        if (prev >= 0 && next && next.top - tokens[prev].top < 6) {
+          wrong.push(`a dot is missing in "${said}"`);
+        }
+        continue;
       }
+      if (prev >= 0 && tokens[i].top - tokens[prev].top >= 6) {
+        const a = tokens[prev], b = tokens[i];
+        const between = tokens.slice(prev + 1, i).some(t => t.dot);
+        if (a.dot) wrong.push(`a line ends with a dot in "${said}"`);
+        else if (b.dot) wrong.push(`a line starts with a dot in "${said}"`);
+        else if (a.inTime && b.inTime && !between) wrong.push(`"${said}" breaks inside a part`);
+      }
+      prev = i;
     }
   }
   return wrong;
 }"""
 
+# A help line under a button (or under the map's legend) stands 8px under it.
+HELP_UNDER_BUTTONS = """async () => {
+  await document.fonts.ready;
+  const wrong = [];
+  for (const help of document.querySelectorAll('main .help')) {
+    if (!help.checkVisibility()) continue;
+    let prev = help.previousElementSibling;
+    while (prev && !prev.checkVisibility()) prev = prev.previousElementSibling;
+    if (!prev) continue;
+    const bottom = prev.getBoundingClientRect().bottom;
+    const above = prev.matches('.button, .map-legend') ? prev
+      : [...prev.querySelectorAll('.button')].find(
+        b => b.checkVisibility() && Math.abs(b.getBoundingClientRect().bottom - bottom) < 1);
+    if (!above) continue;
+    const gap = help.getBoundingClientRect().top - above.getBoundingClientRect().bottom;
+    if (Math.abs(gap - 8) > .5) {
+      const said = help.innerText.trim().slice(0, 40);
+      wrong.push(`"${said}" is ${gap.toFixed(1)} px under the button`);
+    }
+  }
+  return wrong;
+}"""
+
+# "Kopiraj IBAN" stands on its own line, 8px under the number, at its left.
+IBAN_BUTTON = """async () => {
+  await document.fonts.ready;
+  const buttons = [...document.querySelectorAll('main .donation [data-copy]')]
+    .filter(b => b.checkVisibility());
+  if (!buttons.length) return ['no "Kopiraj IBAN"'];
+  const wrong = [];
+  for (const button of buttons) {
+    const number = button.closest('dd').querySelector('.iban').getBoundingClientRect();
+    const box = button.getBoundingClientRect();
+    const gap = box.top - number.bottom, left = box.left - number.left;
+    if (Math.abs(gap - 8) > .5 || Math.abs(left) > .5) {
+      wrong.push(`the button is ${gap.toFixed(1)} px under the number, `
+        + `${left.toFixed(1)} px right`);
+    }
+  }
+  return wrong;
+}"""
+
+# Every chip and badge in main is one height.
+CHIP_HEIGHTS = """async () => {
+  await document.fonts.ready;
+  const chips = [...document.querySelectorAll('main .chip, main .badge')]
+    .filter(c => c.checkVisibility());
+  if (!chips.length) return ['no chips'];
+  const heights = {};
+  for (const c of chips) {
+    const h = c.getBoundingClientRect().height.toFixed(1);
+    (heights[h] = heights[h] || []).push(c.innerText.trim());
+  }
+  const sizes = Object.keys(heights);
+  if (sizes.length < 2) return [];
+  return [sizes.map(h => `${h} px: ${[...new Set(heights[h])].slice(0, 4).join(', ')}`).join('; ')];
+}"""
+
 CHECKS = {
     "no date breaks inside itself": (DATE_BREAKS, None),
+    "a help line stands 8 px under its button": (HELP_UNDER_BUTTONS, None),
+    "Kopiraj IBAN stands 8 px under the number": (IBAN_BUTTON, None),
+    "every chip is one height": (CHIP_HEIGHTS, None),
+    "the conversations end at the tile's edge": (
+        RIGHT_EDGES,
+        {"the tile": "main .next-step", "the conversations": "main .conversations li"},
+    ),
     "the link under the title is an action on its own line": (LINK_UNDER_TITLE, None),
     "the language switch is reached 21 px from its middle": (
         TAP_TARGETS,

@@ -213,6 +213,30 @@ Feature: The pages hold their shape on every screen and in both languages
     And Ana opens the conversation from her manage page
     And Ana checks that "no date breaks inside itself" on the conversation, the report page and the manage page at 320, 375 and 390 px, in Croatian and in English
     Then nothing breaks it
+    When Marko opens the conversation link from his email
+    And Marko checks that "no date breaks inside itself" on the conversation, the home page and the list of reports at 320, 375 and 390 px, in Croatian and in English
+    Then nothing breaks it
+
+  Scenario: A help line stands 8 px under the button it belongs to
+    Given Ana has confirmed her email address
+    When Ana checks that "a help line stands 8 px under its button" on the manage page, the page that asks how the search ended, the map of reports, the report page and the form for a lost pet at 320, 375 and 1280 px, in Croatian and in English
+    Then nothing breaks it
+    When Ana opens the manage page of her report
+    And she presses "Označi oglas kao riješen"
+    And she presses "Kod kuće je"
+    And Ana checks that "a help line stands 8 px under its button" on the manage page at 320, 375 and 1280 px, in Croatian and in English
+    Then nothing breaks it
+
+  Scenario: The conversations on the manage page end at the tile's edge
+    Given Ana has confirmed her email address
+    When Marko writes "Vidio sam riđeg mačka." to the poster
+    And Ana checks that "the conversations end at the tile's edge" on the manage page at 375 and 1280 px, in Croatian and in English
+    Then nothing breaks it
+
+  Scenario: Every chip on the cards is one height, with a photo or without
+    Given Ivo has posted a spotted cat report without a photo
+    When Marko checks that "every chip is one height" on the home page and the list of reports at 320, 375 and 1280 px, in Croatian and in English
+    Then nothing breaks it
 
   Scenario: Every gap between the parts of a page is on the spacing scale
     When Ana checks that "every gap between the parts of the page is on the spacing scale" on the report page, the manage page and the form for a lost pet at 320, 375 and 1280 px, in Croatian and in English

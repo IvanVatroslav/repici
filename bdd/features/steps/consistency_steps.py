@@ -529,6 +529,7 @@ def step_switch_leads_to(context, path):
 CHECK_PAGES = {
     "a page that does not exist": "/nema-ovakve-stranice/",
     "the first-aid page": "/prva-pomoc/",
+    "the support page": "/podrzi/",
 }
 
 

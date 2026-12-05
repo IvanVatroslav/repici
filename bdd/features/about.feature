@@ -47,3 +47,7 @@ Feature: About the site, and supporting it
     When Marko opens the about page where donations are not set up
     Then he sees the heading "O nama"
     And nothing on Marko's page leads to the support page or mentions donations
+
+  Scenario: "Kopiraj IBAN" stands under the number at every width
+    When Marko checks that "Kopiraj IBAN stands 8 px under the number" on the support page at 320, 375, 768 and 1280 px, in Croatian and in English
+    Then nothing breaks it
