@@ -908,12 +908,25 @@ pure logic" below). Pieces:
   IBANs (`FUNDRAISING=1`); the short-expiry instance keeps the production
   defaults (both off), which `matching.feature` and `links.feature` use to
   check the switches.
+- Shards (`bdd/shards.py`, `BDD_SHARDS`, default 4): unless the arguments
+  name features or scenarios, `run.py` lists the selected scenarios with
+  behave's dry run, deals the feature files out by their earlier times
+  (`bdd/artifacts/scenario-seconds.json`), runs `collectstatic` once and
+  starts itself once per shard with its own database `<BDD_DB_NAME>_<n>`,
+  ports, mail catcher, media and artifacts folder. Only the shard with the
+  `@matching` files loads the models; shards keep no idle database
+  connections (`DATABASE_CONN_MAX_AGE=0`). A shard that ends without
+  behave's report, or Ctrl-C, stops every shard by its process tree.
 - `bdd/features/environment.py`: one Chrome (Playwright) for the run; before
-  each scenario `manage.py reset_data` (refuses unless `ALLOW_DATA_RESET=1`;
-  waits for a running job, locks the queue, deletes reports, conversations,
-  jobs, sessions, rate-limit counters, admin login lockouts and stored
-  photos, keeps admin users)
-  and an empty mailbox; each person gets their own browser context (phone
+  each scenario a reset through `manage.py reset_data --listen`, one process
+  `run.py` starts per environment, answering on a local port (refuses unless
+  `ALLOW_DATA_RESET=1`; waits for a running job, locks the queue, deletes
+  reports, conversations, jobs, sessions, rate-limit counters, admin login
+  lockouts and stored photos, keeps admin users; on any failure it answers
+  with the reason and exits, and the run aborts); against an outside
+  instance `BDD_MANAGE reset_data` instead;
+  and an empty mailbox; after each scenario its time and its steps' times
+  go to `timings.jsonl`, and `run.py` prints the slowest at the end; each person gets their own browser context (phone
   viewport, Europe/Zagreb, hr-HR); requests to other hosts (map tiles) are
   answered with a blank image or refused, and recorded per person, so
   scenarios can check what a page asked other sites for (`links.feature`);
@@ -927,7 +940,11 @@ pure logic" below). Pieces:
   `MESSAGE_RETENTION_DAYS=0` or `CONTACT_RETENTION_DAYS=0` in its
   environment. Absence of an email is checked after a later email from the
   same single worker has arrived (jobs run in order; photo embedding, which
-  waits for every other due job, keeps its own order).
+  waits for every other due job, keeps its own order): "has received no
+  email" first sends a marker, an alert sign-up from a browser, connection
+  and address of its own, and waits for its confirmation (`marker.py`).
+  "Does not see" first waits for the page to load and fails on an empty
+  tab, a browser error page or a 5xx answer.
 
 ## Unit tests of pure logic
 
