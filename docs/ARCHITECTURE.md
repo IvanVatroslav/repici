@@ -794,11 +794,16 @@ default): when off, `/hitno/`, `/veterinari/` and
   and everything that asks for an active report (alerts, reminders,
   look-alikes, the public phone) skips it. The poster's manage page says
   that the report is being checked and is not deleted; they can still edit
-  or delete it, and mark it resolved (from the manage page, the
-  conversation page or a reminder's "home" link): it then leaves `review`
-  as `resolved`, is public again as a resolved report, and its open flags
-  stay in the moderators' list, where it can still be hidden. They cannot
-  extend it. `FLAGS_TO_HIDE=0` turns hiding off.
+  or delete it, and mark it resolved once (from the manage page, the
+  conversation page or a reminder's "home" link). That only sets
+  `resolved_at` (`Report.resolve`): the report stays `review` and off every
+  public page until a moderator decides, reminders and emails about finds
+  nearby stop (they ask for an active report), and for the clean-ups it
+  ended then (`reports/retention.py`). The manage page then says both that
+  it is marked resolved and that it is being checked, with no second
+  "home" button. Kept, it becomes `resolved`; hidden, `hidden`; if nobody
+  decides, it is hidden when its flags are purged. They cannot extend it.
+  `FLAGS_TO_HIDE=0` turns hiding off.
 - **Moderators** (admin, "Dojave o sumnjivim oglasima"): open flags newest
   first, with the report, its status, the reason, the note and how many
   open flags the report has; filters by state, reason and report status;
@@ -935,7 +940,8 @@ its date decides again. Its owner can mark it resolved meanwhile.
   every one of them can run twice at the same moment: the sweeps only
   queue jobs, and the email jobs claim their row first (`jobs/grouped.py`);
   expiry is one `UPDATE`; the purges (`messaging`, `contacts`, `flags`,
-  `alerts`, `jobs`, the rate-limit cache) are `DELETE`s or `UPDATE`s whose
+  `alerts`, `jobs`, the rate-limit cache, the admin sign-in records of
+  `core.purge_old_login_attempts`) are `DELETE`s or `UPDATE`s by age whose
   second run finds nothing left to do.
 - **A worker that died**: a job still running 15 minutes after it was taken
   (`STALE_LOCK`) goes back to the queue while it has attempts left

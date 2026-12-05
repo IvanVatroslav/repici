@@ -158,6 +158,15 @@ Feature: Telling the moderators about a suspicious report
     And the report's public page no longer exists
     And Ana's manage page says "Moderator je sakrio ovaj oglas. Drugima nije vidljiv. I dalje ga možeš obrisati."
 
+  Scenario: A report its owner marked resolved while nobody decided on it is hidden too once its flags are deleted
+    Given Marko, Ivo and Petra each flag the report from a connection of their own
+    When Ana marks "Mrkva" as resolved while it is being checked
+    And the daily clean-up runs with flags kept for 0 days after a report ends
+    Then the report's public page no longer exists
+    And the report is in no list, not even the one with resolved and expired reports
+    And Ana's manage page says "Moderator je sakrio ovaj oglas. Drugima nije vidljiv. I dalje ga možeš obrisati."
+    And Ana's manage page offers no way to mark the report resolved
+
   # A hidden scam report must not go on writing to the people it reached.
   Scenario Outline: Hiding a report <how> closes its conversations
     Given Ana has confirmed her email address

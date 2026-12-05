@@ -650,10 +650,18 @@ A review of the 4 December work found these; the owner decided each fix.
   once, which is cheaper than a shared schedule table.
 - **"Home" works while a report is being checked**, from the manage page,
   the conversation page and the reminder link: an owner whose pet came
-  home must be able to say so. The report leaves `review` as resolved.
-  "Still looking" says the report is being checked instead of "no longer
-  active". What this allows a flagged poster to do is in
-  `docs/NEEDS_OWNER.md`.
+  home must be able to say so. It only records `resolved_at`: the report
+  stays `review` and off every public page until a moderator decides,
+  because a flagged poster must not be able to put a report back on the
+  site. A moderator's "keep" then makes it resolved, "hide" hides it.
+  `resolved_at` was enough, so there is no new field; the clean-ups count
+  from it like any resolved report (`reports/retention.py`). "Still
+  looking" says the report is being checked instead of "no longer
+  active".
+- **Finds nearby posted before the owner confirmed are emailed when they
+  confirm** (`contacts/confirmation.py` calls
+  `alerts.nearby.queue_finds_from_before_confirmation`), counting from when
+  the box was ticked. Before, a find posted in that gap was never emailed.
 
 ## Hosting plan (nothing is deployed yet)
 

@@ -373,12 +373,12 @@ grouped-email implementation for messages, alerts and finds nearby
 (`jobs/grouped.py`). A job whose worker died is failed once it has used
 its attempts, and periodic tasks also run between jobs
 (`docs/ARCHITECTURE.md`, "Background jobs"). An owner can mark a report
-that is being checked as resolved, which makes it public again as resolved
-(`docs/NEEDS_OWNER.md`). New scenarios cover reports being checked
-(poster, contact form, flag form, alerts, reminders, finds nearby) and the
-nearby-finds daily cap. After merging `review-fixes` at `b5f91c5`, on
-native Windows: `make test` (322), `make lint`, `make check`, `make bdd`
-(353 passed, 5 tour scenarios skipped) and `make bdd-tour` (5) passed.
+that is being checked as resolved; it stays off public pages until a
+moderator keeps it (then resolved) or hides it. Finds nearby posted
+before the owner confirmed are emailed when they confirm. New scenarios
+cover reports being checked (poster, contact form, flag form, alerts,
+reminders, finds nearby, "home" while being checked) and the nearby-finds
+daily cap. TEST-RESULTS
 The message race was seen only with the BDD mail catcher holding an
 email; the alert race needs two workers and was never run; the worker
 changes were seen only in scratch runs, never with a real backlog.
