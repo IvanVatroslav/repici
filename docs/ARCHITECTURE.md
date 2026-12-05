@@ -16,6 +16,7 @@ maps). No accounts. Croatian UI through Django's translation system.
 | `alerts/` | Radius alerts: `AlertSubscription` and `PendingAlert`, sign-up, confirm and stop pages (`views.py`), matching and grouping (`services.py`), jobs (`tasks.py`), the signed stop links (`links.py`), admin. Emails to owners of lost reports about finds nearby (`nearby.py`, `NearbyFindsSubscription`, `PendingNearbyFind`). |
 | `flags/` | "Sumnjiv oglas? Javi nam": `ReportFlag`, the form and thank-you page (`views.py`), the keyed hash of a visitor's network (`network.py`), the hide rule (`decision.py`), storing, hiding, keeping and retention (`services.py`, `tasks.py`), the moderators' list (`admin.py`). |
 | `messaging/` | Contact through the site: conversations, participants, messages, the email blocklist. Rules and writes (`services.py`), scam rules (`safety.py`), the safety advice by reader (`advice.py`), page access (`access.py`), views, notification and retention jobs (`tasks.py`), admin. |
+| `operations/` | For the person who runs the site (`OPERATOR_EMAIL`): the "something waits for you" email (`notice.py`, `tasks.py`), the counts it shares with the admin's front page (`waiting.py`), error alerts (`error_alerts.py`, a logging handler), the health address (`views.py`, verdict in `health.py`) and the worker's heartbeat. See "Telling the person who runs the site". |
 | `places/` | Vets and shelters that staff keep by hand: `CuratedPlace` and `CuratedHours`, whether a place is open now (`opening.py`, pure), the public data builder (`public.py`), GET filters (`filters.py`), the emergency page and the page with the map (`views.py`), admin. |
 | `templates/`, `reports/templates/` | Base layout, emails, report pages. |
 | `static/` | `css/site.css`, small JS files, vendored Leaflet. |
@@ -1182,10 +1183,12 @@ or in a real link preview.
   `lower(email)` index); no list column shows the address. Its "Ista
   fotografija kao" column, also on each report's page, links the other
   reports with a photo of the same `sha256` or the same `phash`.
-  No email is sent to moderators: they learn of flags from this list and
-  from the admin's front page, which counts the reports with open flags
-  and the reported conversations, each a link to its list
-  (`flags/templatetags/waiting_decisions.py`).
+  Moderators learn of flags from this list and from the admin's front
+  page, which counts the reports with open flags and the reported
+  conversations, each a link to its list
+  (`flags/templatetags/waiting_decisions.py`). The person who runs the
+  site is emailed the same counts when a report goes to "being checked"
+  ("Telling the person who runs the site").
 - **Privacy**: the form shows the report's public title and nothing else
   of it; `privacy.feature` checks the form, the thank-you page, the page of
   a report being checked and the owner's emails about it. The thank-you
@@ -1383,7 +1386,65 @@ in `CLAUDE.md`), and by no scenario.
   logged as an error with its task name and id. So a job that kills its
   worker (out of memory on one photo) stops after five tries.
 - **Failures**: a task that raises is retried after 30 s, then twice as
-  long each time, at most an hour, up to `max_attempts`.
+  long each time, at most an hour, up to `max_attempts`. A job that failed
+  for good, a job whose worker died five times and a periodic task that
+  raised are logged with `alert_source`, so they are emailed too ("Telling
+  the person who runs the site").
+
+## Telling the person who runs the site
+
+`operations/`. Two emails to `OPERATOR_EMAIL` (required with debug off; with
+debug on and none set, neither is sent) and a health address.
+
+- **"Čeka te odluka"**: queued (`operations.notice.tell_operator`) in the
+  caller's transaction when a report goes to "being checked"
+  (`reports.services.put_in_review`, the one place for visitors' flags, the
+  site's own flags and reactivation holds), when a conversation is reported
+  (`Conversation.flag`, also the other side's report) and when a message is
+  held (`messaging.services.add_message`). Grouped through
+  `jobs/grouped.py` on the one row of `OperatorNotice`: the first email goes
+  out at once, then at most one per `OPERATOR_EMAIL_INTERVAL_SECONDS` (900;
+  20 in the BDD run). At send time the job counts what waits with
+  `operations.waiting.waiting_counts`, the same function as the admin's
+  front page, and sends nothing when both counts are 0 (a moderator decided
+  meanwhile). A held message always sits in a reported conversation, so two
+  counts cover the three causes. The email carries the two numbers and
+  links to the two admin lists and the admin, nothing else: no report text,
+  name, address, message or photo, because a mailbox is outside the site's
+  retention. Something that starts to wait while the email is being sent
+  moves `last_event_at` past the job's start, and the job schedules the
+  next email after it finishes; the sweep `operations.send_due_waiting_notice`
+  (every minute) queues a lost job.
+- **Error alerts**: `operations.error_alerts.OperatorAlertHandler` on the
+  root logger at level ERROR. It emails a record from `django.request` that
+  has an exception (an unhandled error in a request) and a record with
+  `extra={"alert_source": ...}` (jobs/queue.py, run_worker); every other
+  record only goes to the log. The email: when, where (the route's name,
+  such as `reports:owner_token:manage`, or the task's name; never the path,
+  because owner links carry tokens in it), the exception's class and the
+  traceback's file, line and function names. Never the exception's message,
+  form values, cookies, headers, addresses or local variables; the full
+  error stays in the server log. One email per distinct error (the class and
+  the innermost frame inside the project) per hour, counted with
+  `core.ratelimit` in the cache. When the handler itself fails (mail server
+  or database down) logging's `handleError` prints that to the server log.
+  A database that is down therefore sends no alert: the health address
+  reports it.
+- **Health address** `/stanje-sustava/` (the hyphen keeps it from being
+  read as a short code): one query reads `WorkerHeartbeat`, which the
+  periodic task `operations.record_heartbeat` updates every minute. 200
+  "ok"; 503 "database" when the query fails; 503 "worker" when no worker
+  has run its periodic tasks for 10 minutes (`operations.health`). Plain
+  text, `X-Robots-Tag: noindex`, `never_cache`, GET and HEAD only, no rate
+  limit (a checker calls it every minute), nothing about the request is read.
+- Both rows (`OperatorNotice`, `WorkerHeartbeat`) are made by the migration
+  and never deleted; `reset_data` clears the notice's times.
+- **Checked by** `bdd/features/operator.feature` (the email after three
+  flags and after a reported conversation, no email once the moderator
+  decided within the interval, the health address), a scenario in
+  `privacy.feature`, and the unit tests in `operations/tests/` (the alert
+  text and the "same error" key, the health verdict). No scenario makes the
+  running app fail: the request error alert was seen by hand only.
 
 ## Swapping outside services
 
@@ -1511,7 +1572,8 @@ why these in `docs/DECISIONS.md`.
   without `CONTACT_EMAIL`, the address people write to about the site: the
   footer, the privacy page, the manage page of a hidden or checked report
   and every email that says "do not reply" show it (with debug on it is
-  `kontakt@localhost`; the BDD instance uses `kontakt@bdd.example.test`).
+  `kontakt@localhost`; the BDD instance uses `kontakt@bdd.example.test`),
+  and without `OPERATOR_EMAIL` ("Telling the person who runs the site").
   `make deploy-check` runs
   `manage.py check --deploy` with production-like values; `make audit`
   runs pip-audit over the three pinned requirements files.
