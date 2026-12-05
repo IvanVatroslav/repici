@@ -207,6 +207,13 @@ Feature: The pages hold their shape on every screen and in both languages
     When Ana checks that "every gap between the parts of the page is on the spacing scale" on the conversation at 375 and 1280 px, in Croatian and in English
     Then nothing breaks it
 
+  Scenario: A date outside a card breaks only between its parts
+    Given Ana has confirmed her email address
+    When Marko writes "Vidio sam riđeg mačka." to the poster
+    And Ana opens the conversation from her manage page
+    And Ana checks that "no date breaks inside itself" on the conversation, the report page and the manage page at 320, 375 and 390 px, in Croatian and in English
+    Then nothing breaks it
+
   Scenario: Every gap between the parts of a page is on the spacing scale
     When Ana checks that "every gap between the parts of the page is on the spacing scale" on the report page, the manage page and the form for a lost pet at 320, 375 and 1280 px, in Croatian and in English
     Then nothing breaks it

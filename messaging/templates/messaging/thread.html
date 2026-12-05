@@ -64,7 +64,7 @@
       {% include "messaging/_leaving_site.html" with signs=m.leaving_site no_longer_alive=thread.report.is_dead %}
     </div>
     {% endif %}
-    <header class="msg-meta"><strong>{{ m.author }}</strong> · <time datetime="{{ m.created_at|date:'c' }}">{{ m.created_at|ago }} · {{ m.created_at|day_at_time }}</time></header>
+    <header class="msg-meta"><strong>{{ m.author }}</strong>&nbsp;· {% include "_when.html" with moment=m.created_at %}</header>
     <p class="msg-body">{{ m.body|linebreaksbr }}</p>
     {% if m.photo_url %}<a class="msg-photo" href="{{ m.photo_url }}"><img src="{{ m.photo_url }}" alt="{% translate 'Photo sent with the message' %}"{% if m.photo_width %} width="{{ m.photo_width }}" height="{{ m.photo_height }}"{% endif %} loading="lazy"></a>{% endif %}
     {% if m.via_contact_form_note %}<p class="help">{% translate "Sent from the report page's contact form with the same email address, not from this private page." %}</p>{% endif %}
