@@ -846,6 +846,51 @@ linked from the footer, with no tables and no script of their own.
   `ngettext` through `blocktranslate count`), only from
   `HOME_COUNT_SHOWN_FROM`; see "Search engines and the count of pets home".
 
+## Animals no longer alive
+
+Why in `docs/DECISIONS.md`, "An animal found dead". Tested by
+`bdd/features/found_dead.feature` and a scenario in `privacy.feature`.
+
+- **Not a report type.** Found and spotted reports have one column,
+  `Report.is_dead` (`reports/migrations/0012_report_is_dead.py`), ticked
+  on the posting form and the edit page in plain sight
+  (`reports/templates/reports/_dead_field.html`), off by default.
+  `Report.save` clears it on a lost report. `PublicReport.is_dead` copies it.
+- **Words.** `wording.kind(report_type, is_dead)` gives `found_dead` or
+  `spotted_dead`; `headline`, `chip`, `title` and `about` take the kind
+  ("Pronađena uginula mačka", "Cat found dead", chip "Uginula"). The asks
+  in share texts and on the share image stay those of the report type.
+  Share texts and the image's type line say the headline without
+  capitals; the chip is grey (`PublicReport.chip_colour`, `kind-dead`,
+  `badge-dead`), never the found green. The map's dot keeps its type's
+  colour and letter.
+- **Photos.** `PublicReport.cover` is None for such a report, so cards,
+  the map data (`thumb`), the share images, the link preview and the
+  look-alike cards draw their no-photo forms. Only the report page shows
+  `photos`, inside `<details id="photo-fold">` with a line saying they may
+  be upsetting, every image `loading="lazy"`; the page is one reading
+  column. Photos are optional (`models.photo_required`), and the last one
+  can be removed. Unticking on the edit page makes an ordinary report
+  again, without asking for a photo.
+- **No poster.** `poster_url(..., is_dead=True)` is "", and the poster's
+  address answers 404, not a redirect.
+- **The finder's "Što sada?"** (`_finder_steps.html`) shows three lines
+  for such a report, found or spotted: what a collar or tag says, a vet or
+  the shelter can read a chip, keep the report open.
+- **Emails.** Alerts and finds nearby include them; the item's own line
+  is the headline. In the finds-nearby email such an item opens with
+  "Žao nam je što ti ovo moramo reći: životinja iz ovog oglasa više nije
+  živa." Subjects are unchanged (no capitals, no exclamation).
+- **The owner's ending.** `Outcome.DIED` ("died"): resolved, never home,
+  so never counted (`home_count.counts_as_home` needs `home`). Its status
+  label agrees with the animal (`wording.died_chip`, "Pronađena, nije
+  živa"); the page's band is the plain grey one with `wording.died_title`
+  ("Mrkva je pronađena, ali više nije živa."), the share images' band is
+  grey in the same words, and the "tell them there too" text starts
+  "Novost:" with no exclamation (`sharing.update_text`).
+- Unchanged: flags, screening, expiry, retention, the sitemap, matching and
+  the list's filters.
+
 ## Search engines and the count of pets home
 
 Why in `docs/DECISIONS.md`. Tested by `bdd/features/discovery.feature`;
@@ -1498,7 +1543,8 @@ its date decides again. Its owner can mark it resolved meanwhile.
 button on the manage page and on the conversation page, and a reminder's
 "home" link, open a page that asks how the search ended
 (`reports/templates/reports/_ending_choice.html`). A lost report ends
-"Kod kuće je" or "Zatvori oglas"; a found or spotted one only closes
+"Kod kuće je", "Ljubimac je pronađen, ali više nije živ" (`died`, see
+"Animals no longer alive") or "Zatvori oglas"; a found or spotted one only closes
 (`services.outcomes_for`). The choice is stored in `Report.outcome` with
 `resolved_at`. It decides the page's band, the pictures and the link
 preview (`PublicReport.ending`), so "KOD KUĆE" is never printed over a sad

@@ -22,6 +22,74 @@ question box or chatbot is in the backlog, as you said (`docs/NEXT.md`).
    a vet, not treatment, and that the site is not a veterinary service.
    Have this line read with the privacy page's legal read.
 
+## An animal found dead (5 December 2026): read and confirm
+
+Built (`docs/NEXT.md`, approved list, item 4; `docs/DECISIONS.md`, "An
+animal found dead"). Decided for you, say if you want otherwise:
+
+1. **A tick on found and spotted reports**, not a new type: "Životinja je,
+   nažalost, uginula", in plain sight, off by default. Lost reports never
+   have it. Unticking it later makes an ordinary report again.
+2. **The words**: "Pronađena uginula mačka", "Viđen uginuli pas", the grey
+   chip "Uginula"/"Uginuo"; English "Cat found dead", "Dog seen dead".
+   Never in capitals or with "!". The asks in share texts stay as for a
+   found or seen animal ("Je li vaša? Javite se:").
+3. **Photos**: never on cards, the map, share pictures, link previews or a
+   poster; on the report page folded behind "Prikaži fotografiju". Photos
+   are optional for these reports. No poster at all (its address is a 404).
+4. **The owner's ending** "Ljubimac je pronađen, ali više nije živ": the
+   report ends quietly (grey band, no exclamation) and is never counted
+   among pets back home.
+5. **Kept**: the map dot keeps the type's colour and letter (P, V).
+
+Every new Croatian sentence a person in grief may read; please read them
+all (a native speaker's read, like the one of 4 December):
+
+- Form: "Životinja je, nažalost, uginula" and its help "Oglas će to jasno
+  reći, da vlasnik može prestati tražiti. Fotografije se prikazuju samo na
+  stranici oglasa, onima koji ih odluče pogledati, i fotografija nije
+  obavezna."; photos: "Ako je životinja uginula, fotografija nije
+  obavezna; vlasniku najviše pomaže fotografija šara ili ogrlice."
+- Titles and chips: "Pronađena uginula mačka", "Pronađen uginuli mačak",
+  "Pronađen uginuli pas", "Pronađena uginula životinja", "Viđena uginula
+  mačka", "Viđen uginuli mačak", "Viđen uginuli pas", "Viđena uginula
+  životinja"; "Uginula", "Uginuo"; in a closed report's preview "Oglas o
+  pronađenoj uginuloj mački (...) je zatvoren."
+- Report page: "Prikaži fotografiju" / "Prikaži fotografije", "Fotografije
+  mogu biti uznemirujuće. Mogu pomoći vlasniku da prepozna svog
+  ljubimca."
+- The finder's "Što sada?": "Ako ima ogrlicu ili pločicu, zapiši što na
+  njoj piše.", "Veterinar ili sklonište mogu očitati mikročip. Čip može
+  dovesti do vlasnika.", "Ostavi oglas otvorenim: vlasnik možda još
+  traži."
+- Finds-nearby email: "Žao nam je što ti ovo moramo reći: životinja iz
+  ovog oglasa više nije živa."
+- The owner's ending: the button "Ljubimac je pronađen, ali više nije
+  živ" with "Stranica oglasa, njegove slike i pregledi poveznice reći će
+  to jednostavno, bez slavlja. Ne ubraja se među ljubimce koji su se
+  vratili kući."; then "Jako nam je žao. Hvala što si nam javio/la."; the
+  band "Mrkva je pronađena, ali više nije živa." (and "Mačka je
+  pronađena, ali više nije živa", "Pas je pronađen, ali više nije živ"...)
+  with "Hvala svima koji su dijelili i tražili."; the status "Pronađena,
+  nije živa" / "Pronađen, nije živ" (the admin and the manage page say
+  "Ljubimac pronađen, nije živ"); the text for the places shared in
+  "Novost: Mrkva je pronađena, ali više nije živa (nestala mačka, ...).
+  Hvala svima koji su dijelili i tražili, oglas više ne treba dijeliti.";
+  the moderator's email "Na stranici piše da je tvoj ljubimac pronađen,
+  ali više nije živ, kako si nam javio/la."
+
+Only you can find out:
+
+6. **Whom to call in Zagreb about a dead animal in the street** (the city's
+   utility service, the shelter, the veterinary inspection?). Until you
+   know, the site names nobody and says nothing about who collects a body.
+7. **Whether vets and the Dumovec shelter read a chip for a finder of a
+   dead animal**, and whether they then tell the owner. The finder's box
+   says "a vet or the shelter can read a microchip", as the live-find box
+   already does; change it if that is not so.
+8. **Whether a law says what a finder must do** with a dead pet (report
+   it, not bury it). The site makes no legal claim.
+
 ## Croatian and English (5 December 2026): confirm
 
 All of it is built (`docs/DECISIONS.md`, "Croatian and English"). Please
