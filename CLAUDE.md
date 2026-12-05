@@ -100,7 +100,8 @@ only, double opt-in, grouped, matched on the public point, one-click stop
 link). Alerts have only been seen in the BDD mail catcher. Also built (4
 December 2026) and hidden until `PLACES_VISIBLE=1`: the vets and shelters
 pages (`places/`, `/hitno/`, `/veterinari/`, `bdd/features/places.feature`);
-their numbers still need checking by phone (`docs/NEEDS_OWNER.md`).
+the list stays empty until the owner phones each place
+(`docs/NEEDS_OWNER.md`).
 
 Also built (2 December 2026, slice 3): the cats-first search plan for lost
 cat and dog reports and reminder emails on days 1, 3, 7 and 30 with signed
