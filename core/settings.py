@@ -462,6 +462,14 @@ CONTACT_RETENTION_DAYS = env_int("CONTACT_RETENTION_DAYS", 90)
 FLAGS_TO_HIDE = env_int("FLAGS_TO_HIDE", 3)
 # Per network and day, over all reports (one report: once a day, always).
 FLAG_IP_LIMIT = env_int("FLAG_IP_LIMIT", 20)
+# Site-wide, at most this many reports an hour go off public pages by
+# visitors' flags; past it flags are still kept and listed for moderators but
+# hide nothing more (flags/services.py). The site's own holds do not count.
+FLAG_HOLDS_PER_HOUR = env_int("FLAG_HOLDS_PER_HOUR", 10)
+if FLAG_HOLDS_PER_HOUR < 1:
+    raise ImproperlyConfigured(
+        "FLAG_HOLDS_PER_HOUR must be 1 or more (FLAGS_TO_HIDE=0 turns hiding by flags off)"
+    )
 FLAG_WINDOW = 24 * 3600
 FLAG_NOTE_MAX_LENGTH = 500
 FLAG_RETENTION_DAYS = env_int("FLAG_RETENTION_DAYS", 90)

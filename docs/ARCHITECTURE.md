@@ -139,6 +139,20 @@ version, vector)` table.
    in a private column (`Photo.exif_location`) and used only to prefill the pin.
    JPEG, PNG, WebP and HEIC/HEIF are accepted; HEIC is decoded by pillow-heif
    (its wheels bundle libheif) and goes through the same pipeline.
+   A report photo's file is public to whoever has its address, so when a
+   moderator hides a report (an action, "Sakriven" on its page, or the
+   clean-up that hides a report nobody decided on), each photo and
+   thumbnail is copied to a new random name, the row is pointed at the
+   copy and the old file is deleted, after the hide is committed
+   (`reports/photo_names.py`, `adapters.storage.copy_to_new_name`). Old
+   addresses then answer 404; the staff view and a report put back use the
+   new names, and the share images' ETag (and so their per-process cache
+   key) contains the cover's name, so no copy drawn before is reused. A
+   report being checked keeps its names. A crash between the copy and the
+   save leaves an unused copy in storage; between the save and the delete,
+   the old file at its old address. A file that cannot be copied or
+   deleted is logged with the report's id. Seen with files on disk only,
+   never on S3.
 5. **Owner and conversation tokens are stored hashed** (SHA-256). Sending a
    new link rotates the token, so old links stop working.
 6. **Messaging keeps addresses apart.** Conversation pages and emails get
@@ -511,7 +525,8 @@ are written on the site.
   unit tests hold a list of honest sentences that must pass. The owner of a
   LOST report with a secret mark sees a reminder to ask for it; daily limits
   on new conversations per IP, per sender address and per IP and report
-  (`CONTACT_START_REPORT_LIMIT`, 3) and an hourly limit per conversation
+  (`CONTACT_START_REPORT_LIMIT`, 3; an IPv6 connection counts by its /48
+  here, by its /64 elsewhere) and an hourly limit per conversation
   (`core/ratelimit.py`), all answered with the same "too many" page; either
   side can close or report a conversation; blocked addresses (hash of the
   normalised address) get a neutral error. The poster can mark the report
@@ -519,11 +534,21 @@ are written on the site.
 - **Held after a report**: once one side reports a conversation, the other
   side's new messages are stored with `held` and are neither shown to nor
   emailed to the one who reported it; their author sees them as sent.
-  The reporter's own messages go through. A moderator's "clear the report"
-  action (`services.clear_reports`) passes the held messages on as if just
-  written; blocking the sender or closing leaves them unseen. A moderator
-  changes "reported" only through these actions, so nothing stays held
-  without a report.
+  The reporter's own messages go through. The first report (who, when,
+  why) is never overwritten: a report from the other side is recorded
+  beside it (`other_side_flagged_at`, `other_side_flag_reason`), and from
+  then on both sides' messages are held, so reporting back cannot lift a
+  hold (`Conversation.reporters`, `services.is_held`). The admin shows both
+  reports. A moderator's "clear the report" action
+  (`services.clear_reports`) clears both and passes the held messages on,
+  in the order written, as if just written; blocking the sender or closing
+  leaves them unseen. A moderator changes "reported" only through these
+  actions, so nothing stays held without a report. Writing a message and
+  clearing both lock the conversation row, so a message is never held
+  after the clear that should have passed it on. The new-message emails
+  take messages after the last one emailed (`last_notified_message_id`):
+  correct because every held message to a person is newer than every
+  message to them that went through since the report.
 - **Warnings by what a message says** (`messaging/risk.py`,
   `warning_signs`, pure checks with unit tests): a message from the person
   who wrote to the poster that gives a phone number
@@ -1000,7 +1025,7 @@ or in a real link preview.
   `/sumnjiv-oglas/hvala/`, a page that names no report.
 - **Who flagged**: `flags/network.py` turns the client address
   (`core/net.py`, so `NUM_PROXIES` must be right) into a network (an IPv4
-  address, or the /56 of an IPv6 one, through `core.net.network_of`) and
+  address, or the /48 of an IPv6 one, through `core.net.network_of`) and
   stores only its HMAC-SHA256 with the site's secret. A flag stores no raw
   address.
 - **Limits** (`core/ratelimit.py`): one flag per report per network per
@@ -1008,6 +1033,16 @@ or in a real link preview.
   `FLAG_IP_LIMIT` flags per network per day over all reports; over it a
   "too many" page (429) that names no report. An open flag from the same
   network on the same report is never stored twice.
+- **Ceiling**: site-wide, visitors' flags send at most `FLAG_HOLDS_PER_HOUR`
+  (10) reports to `review` within an hour (`services._hide_if_due`). The
+  count comes from the reports themselves: those in `review` whose
+  `taken_down_at` is within the hour, less those an open flag of the site
+  itself holds ("Same photo", "asks for money"; those are neither counted
+  nor limited). Past it a flag is stored and listed as usual, and counted
+  on the admin's front page, but takes nothing down until the hour has
+  passed; an error is logged at most once an hour (a shared counter in
+  `core/ratelimit.py`). Each flag locks only its own report, so flags on
+  several reports at the same moment can each pass the ceiling by one.
 - **Hiding** (`flags/decision.py`, `services.submit`): with the report row
   locked, open flags from `FLAGS_TO_HIDE` (3) different networks set the
   report's status to `review`. `Report.objects.publicly_visible()` leaves
@@ -1264,7 +1299,8 @@ is closed.
   bucket without public access (`S3_PRIVATE_BUCKET`); on the filesystem
   they go to `PRIVATE_MEDIA_ROOT`. Code only uses Django's
   `default_storage`, `adapters.storage.private_storage` and the adapter's
-  `save_bytes/delete_quietly` and `save_private_bytes/delete_private_quietly`. To add a
+  `save_bytes/delete_quietly`, `copy_to_new_name` and
+  `save_private_bytes/delete_private_quietly`. To add a
   different vendor, add a branch in `adapters/storage.build_storages()`.
 - **Email**: any SMTP provider via `EMAIL_BACKEND`/`EMAIL_HOST`/…, or any
   Django email backend package. Sending goes through
@@ -1305,7 +1341,9 @@ and uploads".
   probably too low").
 - `client_network(request)`: what every limiter and the admin lockout
   (`AXES_CLIENT_IP_CALLABLE`) count as one connection: the IPv4 address, or
-  the /64 of an IPv6 one. Flags use the /56 (`flags/network.py`).
+  the /64 of an IPv6 one. Flags (`flags/network.py`) and the limit on new
+  conversations about one report (`messaging/services.py`) count the /48
+  (`core.net.WIDE_IPV6_PREFIX`).
 - The admin's front page shows "Adresa s koje te stranica vidi"
   (`templates/admin/index.html`, `core/templatetags/client_address.py`).
 

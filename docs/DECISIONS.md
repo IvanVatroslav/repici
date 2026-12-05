@@ -414,9 +414,9 @@ tell a moderator. The owner approved a flag link and automatic hiding.
   at most 500 characters, the honeypot. Asking who is flagging would stop
   most people.
 - **Who flagged is a keyed hash of their network** (`flags/network.py`):
-  HMAC-SHA256 with the site's secret over the IPv4 address, or the /56 of
-  an IPv6 address (the /64 until 5 December 2026; see "The visitor's
-  address" below). A flag stores no raw address, and a plain hash of an
+  HMAC-SHA256 with the site's secret over the IPv4 address, or the /48 of
+  an IPv6 address (the /64 until 5 December 2026, then the /56, the /48
+  since the fifth security review; see "The visitor's address" below). A flag stores no raw address, and a plain hash of an
   IPv4 address can be undone by trying all of them. (django-axes does store
   the address of every admin sign-in attempt.) The hash is emptied when a
   moderator decides the flag.
@@ -485,10 +485,11 @@ owner's coordinator decided the fixes.
   every limiter and the admin lockout (`core.net.client_network`). One
   phone or home line has a whole /64 and can use a new address for every
   request, so counting full IPv6 addresses made every limit "per
-  connection" and the lockout void. **Flags count IPv6 by /56**: a home
-  line often gets a /56 (256 /64s) and must not count as 256 flagging
-  networks. Wider for flags than for limits because a false "same network"
-  only costs a flag there, while for limits it would block neighbours.
+  connection" and the lockout void. **Flags count IPv6 by /48** (by /56
+  until the fifth security review, below): one customer may hold a whole
+  /48 and must not count as many flagging networks. Wider for flags than
+  for limits because a false "same network" only costs a flag there, while
+  for limits it would block neighbours.
 - **A wrong `NUM_PROXIES` is noticed, in both directions.** With
   `NUM_PROXIES` above 0, a request whose `X-Forwarded-For` has fewer
   entries than `NUM_PROXIES`, or whose chosen entry is not an address, is
@@ -832,6 +833,39 @@ The owner's decisions on the review's group G.
 - **`CONTACT_EMAIL` is required in production**, like the proxy and HTTPS
   variables: every "do not reply" email and the deletion route for people
   without a private link need somewhere to write.
+
+## The fifth security review: flags, holds, hidden photos (5 December 2026)
+
+A reviewer attacked a running copy over HTTP; the owner's coordinator
+decided the fixes.
+
+- **Flags and new conversations about one report count an IPv6 visitor by
+  /48.** Fifteen flags from one /48 took five reports down in about a
+  second, and eight /64s of one /48 started eight conversations about one
+  report past a limit of three. The other limits per connection stay at the
+  /64 (`core.net.WIDE_IPV6_PREFIX`, `LIMIT_IPV6_PREFIX`).
+- **Visitors' flags take at most `FLAG_HOLDS_PER_HOUR` (10) reports an hour
+  off public pages, site-wide.** Even counted by /48, someone with many
+  networks could take the whole site down overnight. Past the ceiling flags
+  are kept and listed and the reports stay up until a moderator looks. The
+  count is read from the reports (status and `taken_down_at`), not kept in
+  memory or the cache, so every process agrees and a restart forgets
+  nothing. The site's own holds are not counted: they are rare and each
+  has its own cause. Cost: on a bad night ten honest reports can still go
+  down before the ceiling, and the eleventh scam stays up until a moderator
+  looks. Moderators are still not emailed (`docs/NEEDS_OWNER.md`).
+- **A conversation's first report is never overwritten, and reporting back
+  holds both sides.** A reported writer pressed "report" himself: his
+  messages went through again and the owner's report was erased. Now the
+  other side's report is recorded beside the first, both sides' messages
+  wait, and the moderator sees both reasons. Cost: an owner who reports
+  back is held too until a moderator looks; holding only the first-reported
+  side would let whoever reports first decide who is silenced.
+- **A hidden report's photos move to new names.** A photo's address kept
+  working after a moderator hid the report. Renaming (copy, point the row,
+  delete the old) rather than a private store for hidden reports keeps one
+  public store and one way to serve photos. A report being checked keeps
+  its names, so one a moderator keeps is back at once.
 
 ## Hosting plan (nothing is deployed yet)
 

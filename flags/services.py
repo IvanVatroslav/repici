@@ -3,17 +3,19 @@
 The rules are in flags/decision.py; why they are these, in docs/DECISIONS.md.
 """
 
+import logging
 from datetime import timedelta
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Value
+from django.db.models import Exists, OuterRef, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from core import ratelimit
 from messaging.services import close_for_hidden_reports
+from reports import photo_names
 from reports import services as report_services
 from reports.models import NOT_PUBLIC_STATUSES, Report, Status
 from reports.retention import ended_before
@@ -22,6 +24,12 @@ from . import screening
 from .decision import restored_status, should_hide
 from .models import SITE_REASONS, FlagStatus, Reason, ReportFlag
 from .network import network_key
+
+# FLAG_HOLDS_PER_HOUR counts the reports flags took down within this window.
+HOLDS_WINDOW_SECONDS = 3600
+HOLDS_WINDOW = timedelta(seconds=HOLDS_WINDOW_SECONDS)
+
+logger = logging.getLogger(__name__)
 
 
 class TooManyFlags(Exception):
@@ -63,8 +71,42 @@ def _hide_if_due(report: Report) -> None:
     visitors_open = flags.filter(status=FlagStatus.OPEN).exclude(reason__in=SITE_REASONS)
     open_keys = visitors_open.values_list("network_key", flat=True)
     cleared = flags.filter(status=FlagStatus.DISMISSED).exists()
-    if should_hide(open_keys, cleared, settings.FLAGS_TO_HIDE):
-        report_services.put_in_review(report)
+    if not should_hide(open_keys, cleared, settings.FLAGS_TO_HIDE):
+        return
+    if _visitor_holds_last_hour() >= settings.FLAG_HOLDS_PER_HOUR:
+        _log_ceiling_reached()
+        return
+    report_services.put_in_review(report)
+
+
+def _visitor_holds_last_hour() -> int:
+    """How many reports visitors' flags have sent to "being checked" in the
+    last hour and no moderator has decided yet: read from the reports
+    themselves (status and ``taken_down_at``), so every process counts the
+    same. Reports the site holds itself (an open flag of its own) are left
+    out."""
+    since = timezone.now() - HOLDS_WINDOW
+    held_by_site_flag = ReportFlag.objects.filter(
+        report=OuterRef("pk"), status=FlagStatus.OPEN, reason__in=SITE_REASONS
+    )
+    return (
+        Report.objects.filter(status=Status.REVIEW, taken_down_at__gte=since)
+        .exclude(Exists(held_by_site_flag))
+        .count()
+    )
+
+
+def _log_ceiling_reached() -> None:
+    # Once per window, through the shared counters, not once per flag.
+    if ratelimit.is_limited("flag-ceiling-log", "site", 1, HOLDS_WINDOW_SECONDS):
+        return
+    ratelimit.record("flag-ceiling-log", "site", HOLDS_WINDOW_SECONDS)
+    logger.error(
+        "Visitors' flags have taken %s reports off public pages within the last hour "
+        "(FLAG_HOLDS_PER_HOUR): further flags are stored and listed for moderators but "
+        "hide nothing until the hour has passed. Look at the flags in the admin.",
+        settings.FLAG_HOLDS_PER_HOUR,
+    )
 
 
 def hold_for_review(report: Report, reason: str, note: str = "") -> bool:
@@ -168,6 +210,8 @@ def hide_reports(reports) -> int:
         close_for_hidden_reports(ids)
         for report_id in newly_hidden:
             report_services.tell_owner(report_id, report_services.HIDDEN)
+        # Addresses handed out before stop working, once this is committed.
+        photo_names.renew_after_commit(newly_hidden)
         return hidden
 
 
@@ -188,6 +232,8 @@ def purge_old_flags(now=None) -> int:
     cutoff = now - timedelta(days=settings.FLAG_RETENTION_DAYS)
     ended = Report.objects.filter(ended_before(cutoff))
     with transaction.atomic():
-        ended.filter(status=Status.REVIEW).update(status=Status.HIDDEN, updated_at=now)
+        checked = ended.filter(status=Status.REVIEW)
+        photo_names.renew_after_commit(list(checked.values_list("pk", flat=True)))
+        checked.update(status=Status.HIDDEN, updated_at=now)
         deleted, _ = ReportFlag.objects.filter(report__in=ended.values("pk")).delete()
     return deleted

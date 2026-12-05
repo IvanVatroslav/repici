@@ -157,3 +157,35 @@ Feature: Moderation
     And Ana receives an email "Nova poruka o oglasu" containing "Zašto ne odgovaraš? Pošalji kod."
     When Ana opens the conversation from her manage page
     Then Ana sees "Zašto ne odgovaraš? Pošalji kod."
+
+  Scenario: A reported writer who reports back still waits for the moderator, and both reports stay
+    # A tester lifted the hold on his own messages by reporting the owner
+    # back, which also erased her report (5 December 2026).
+    Given Ana has confirmed her email address
+    And Marko has written "Imam tvoju mačku." to the poster
+    When Ana opens the conversation from her manage page
+    And Ana reports the conversation because "Traži mi novac."
+    And Marko opens the conversation link from his email
+    And Marko replies "Prva poruka nakon prijave."
+    And Marko reports the conversation because "Ona laže."
+    And Marko replies "Druga poruka nakon prijave."
+    Then Marko is told "Poruka je poslana."
+    When Ana opens the conversation from her manage page
+    Then Ana does not see "Prva poruka nakon prijave."
+    And Ana does not see "Druga poruka nakon prijave."
+    And Ana sees "Prijavio/la si ovaj razgovor."
+    # Both sides have reported: now the owner's words wait too.
+    When Ana replies "Ne piši mi više."
+    And Marko opens the conversation link from his email
+    Then Marko does not see "Ne piši mi više."
+    When the moderator signs in to the administration
+    And he finds Marko's conversation in the administration
+    Then he sees "Traži mi novac."
+    And he sees "Ona laže."
+    When he opens the conversations that were reported
+    And he clears the report of Marko's conversation
+    Then Ana receives an email "Nova poruka o oglasu" containing "Prva poruka nakon prijave."
+    And Ana receives an email "Nova poruka o oglasu" containing "Druga poruka nakon prijave."
+    And Marko receives an email "Nova poruka o oglasu" containing "Ne piši mi više."
+    When Ana opens the conversation from her manage page
+    Then Ana sees "Druga poruka nakon prijave."

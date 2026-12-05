@@ -274,6 +274,36 @@ Feature: Privacy on public pages
     Then the moderator sees the banner for staff "Samo za moderatore"
     And none of the private details appear on the page the moderator sees
 
+  Scenario: A hidden report's photos leave their old addresses, and come back under new ones
+    # Anyone who had kept a photo's address could still fetch it after a
+    # moderator hid the report (5 December 2026).
+    Given Ivo has posted a lost cat report named "Mrkva"
+    When a visitor downloads the report's share image
+    And the moderator signs in to the administration
+    And the moderator hides the report "Mrkva"
+    Then the photo files of "Mrkva" are no longer served
+    When the moderator opens the report's public page
+    Then the moderator sees the report's photos load
+    When the moderator puts the report "Mrkva" back on the public pages
+    Then a visitor sees the photos of "Mrkva" load from new addresses
+    And the report's share image is the same picture as before
+    When Luka opens the poster page
+    Then the poster shows the report's photo
+
+  Scenario: A report hidden on its own page in the administration leaves its photo addresses too
+    Given Ivo has posted a lost cat report named "Mrkva"
+    When the moderator signs in to the administration
+    And the moderator sets the status of the report to "Sakriven" on the report's own page
+    Then the photo files of "Mrkva" are no longer served
+    When the moderator opens the report's public page
+    Then the moderator sees the report's photos load
+
+  Scenario: A report nobody decided on leaves its photo addresses when the clean-up hides it
+    Given Ivo has posted a lost cat report named "Mrkva"
+    And Marko, Luka and Petra each flag the report from a connection of their own
+    When the daily clean-up runs with flags kept for 0 days after a report ends
+    Then the photo files of "Mrkva" are no longer served
+
   @short_expiry
   Scenario: A shown phone number goes away when the report expires
     Given Ana has confirmed her email address

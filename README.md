@@ -430,7 +430,8 @@ daily purge of finished jobs). Radius alerts are set with
 `ALERT_SIGNUP_EMAIL_LIMIT` and `ALERT_UNCONFIRMED_DAYS`; emails to owners of
 lost reports about finds nearby with `NEARBY_FINDS_RADIUS_M` and
 `NEARBY_FINDS_DAILY_LIMIT`; flags on reports with
-`FLAGS_TO_HIDE`, `FLAG_IP_LIMIT` and `FLAG_RETENTION_DAYS`; new conversations
+`FLAGS_TO_HIDE`, `FLAG_IP_LIMIT`, `FLAG_HOLDS_PER_HOUR` and
+`FLAG_RETENTION_DAYS`; new conversations
 with `CONTACT_START_IP_LIMIT`, `CONTACT_START_EMAIL_LIMIT` and
 `CONTACT_START_REPORT_LIMIT` (3 a day per connection and report), and the
 grouping of message emails (also per report to its poster) with

@@ -20,6 +20,12 @@ IPAddress = ipaddress.IPv4Address | ipaddress.IPv6Address
 # One home line or phone gets a whole /64 of IPv6 addresses and can pick a
 # new one for every request, so the /64 counts as one connection.
 LIMIT_IPV6_PREFIX = 64
+# A provider may give one customer a whole /48 (65,536 /64s). Flags
+# (flags/network.py) and new conversations about one report
+# (messaging/services.py) count the /48 as one visitor, because there a false
+# "same visitor" only costs a flag or a conversation about one report, while
+# for the other limits it would block honest neighbours (docs/DECISIONS.md).
+WIDE_IPV6_PREFIX = 48
 
 logger = logging.getLogger(__name__)
 

@@ -155,6 +155,13 @@ def save_bytes(path: str, data: bytes) -> str:
     return default_storage.save(path, ContentFile(data))
 
 
+def copy_to_new_name(name: str, path: str) -> str:
+    """Store a copy of the stored file ``name`` at (roughly) ``path`` and
+    return the copy's final name. The original stays."""
+    with default_storage.open(name, "rb") as stored:
+        return default_storage.save(path, ContentFile(stored.read()))
+
+
 def delete_quietly(name: str | None) -> None:
     """Delete a stored file, ignoring files that are already gone."""
     if not name:
