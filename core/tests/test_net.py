@@ -1,46 +1,101 @@
-"""core/net.py: which address counts as the client's for rate limits."""
+"""core/net.py: which address and network count as the visitor's."""
 
-from django.http import HttpRequest
-from django.test import SimpleTestCase, override_settings
+import ipaddress
 
-from core.net import client_ip
+from django.test import SimpleTestCase
 
-
-def request_from(remote: str | None, forwarded: str | None = None) -> HttpRequest:
-    request = HttpRequest()
-    if remote is not None:
-        request.META["REMOTE_ADDR"] = remote
-    if forwarded is not None:
-        request.META["HTTP_X_FORWARDED_FOR"] = forwarded
-    return request
+from core.net import (
+    LIMIT_IPV6_PREFIX,
+    ClientAddressError,
+    address_from,
+    is_probably_proxy,
+    network_of,
+)
 
 
-class ClientIpTests(SimpleTestCase):
-    @override_settings(NUM_PROXIES=0)
+def ip(text: str):
+    return ipaddress.ip_address(text)
+
+
+class AddressFromTests(SimpleTestCase):
     def test_without_a_proxy_the_forwarded_header_is_ignored(self):
         """Anyone can send X-Forwarded-For; trusting it would give every request a fresh limit."""
-        request = request_from("203.0.113.9", "198.51.100.1")
-        self.assertEqual(client_ip(request), "203.0.113.9")
+        self.assertEqual(address_from("203.0.113.9", "198.51.100.1", 0), ip("203.0.113.9"))
 
-    @override_settings(NUM_PROXIES=1)
     def test_behind_one_proxy_the_last_forwarded_address_counts(self):
         """Our proxy appends the address it saw; whatever stands before it the client wrote."""
-        request = request_from("10.0.0.2", "198.51.100.1, 203.0.113.9")
-        self.assertEqual(client_ip(request), "203.0.113.9")
+        self.assertEqual(
+            address_from("10.0.0.2", "198.51.100.1, 203.0.113.9", 1), ip("203.0.113.9")
+        )
 
-    @override_settings(NUM_PROXIES=2)
     def test_behind_two_proxies_the_second_from_the_right_counts(self):
         """Each trusted proxy adds one entry on the right."""
-        request = request_from("10.0.0.2", "198.51.100.1, 203.0.113.9 , 10.0.0.1")
-        self.assertEqual(client_ip(request), "203.0.113.9")
+        self.assertEqual(
+            address_from("10.0.0.2", "198.51.100.1, 203.0.113.9 , 10.0.0.1", 2),
+            ip("203.0.113.9"),
+        )
 
-    @override_settings(NUM_PROXIES=2)
-    def test_a_header_shorter_than_the_proxy_chain_falls_back_to_the_connection(self):
-        """A request that did not come through every proxy cannot be believed about its origin."""
-        request = request_from("10.0.0.2", "203.0.113.9")
-        self.assertEqual(client_ip(request), "10.0.0.2")
+    def test_a_header_shorter_than_the_proxy_chain_is_refused(self):
+        """NUM_PROXIES above the real number of proxies must be noticed, not fall back."""
+        with self.assertRaisesMessage(ClientAddressError, "NUM_PROXIES is 2"):
+            address_from("10.0.0.2", "203.0.113.9", 2)
 
-    @override_settings(NUM_PROXIES=0)
-    def test_no_address_at_all_is_one_shared_bucket(self):
-        """Requests without an address share the key "unknown" and so share one limit."""
-        self.assertEqual(client_ip(request_from(None)), "unknown")
+    def test_no_header_behind_a_proxy_is_refused(self):
+        """A request that bypassed the proxy has no visitor address to count."""
+        with self.assertRaisesMessage(ClientAddressError, "has 0 entries"):
+            address_from("10.0.0.2", "", 1)
+
+    def test_a_chosen_entry_that_is_no_address_is_refused(self):
+        """Made-up header values gave every request a fresh limit and a fresh flagging network."""
+        with self.assertRaisesMessage(ClientAddressError, "not an IP address"):
+            address_from("10.0.0.2", "any text at all, 10.0.0.1", 2)
+
+    def test_a_missing_connection_address_is_refused(self):
+        """A unix socket gives no REMOTE_ADDR; that was one bucket "unknown" for everybody."""
+        with self.assertRaisesMessage(ClientAddressError, "REMOTE_ADDR"):
+            address_from("", "", 0)
+
+    def test_an_ipv4_address_written_as_ipv6_is_the_ipv4_address(self):
+        """A proxy may report the same phone either way."""
+        self.assertEqual(address_from("::ffff:203.0.113.7", "", 0), ip("203.0.113.7"))
+
+
+class NetworkOfTests(SimpleTestCase):
+    def test_an_ipv4_address_is_its_own_network(self):
+        """Two neighbours' addresses must count as two people."""
+        self.assertEqual(network_of("203.0.113.7", LIMIT_IPV6_PREFIX), "203.0.113.7")
+
+    def test_ipv6_addresses_of_one_slash_64_are_one_network(self):
+        """One phone can pick any address in its /64 for every request."""
+        self.assertEqual(
+            network_of("2001:db8:1:2:aaaa:bbbb:cccc:dddd", LIMIT_IPV6_PREFIX), "2001:db8:1:2::"
+        )
+
+    def test_the_next_slash_64_is_another_network(self):
+        """Limits per connection must not lump different homes together."""
+        self.assertNotEqual(
+            network_of("2001:db8:1:2::1", LIMIT_IPV6_PREFIX),
+            network_of("2001:db8:1:3::1", LIMIT_IPV6_PREFIX),
+        )
+
+    def test_a_wider_prefix_joins_the_slash_64s_inside_it(self):
+        """Flags count a home's whole /56 as one network."""
+        self.assertEqual(network_of("2001:db8:1:2ff::1", 56), "2001:db8:1:200::")
+
+    def test_text_that_is_no_address_is_an_error(self):
+        """No made-up value may become a network of its own."""
+        with self.assertRaises(ValueError):
+            network_of("unknown", LIMIT_IPV6_PREFIX)
+
+
+class IsProbablyProxyTests(SimpleTestCase):
+    def test_loopback_and_private_addresses_are_proxies(self):
+        """Seeing these as visitors in production means NUM_PROXIES is too low."""
+        self.assertTrue(is_probably_proxy(ip("127.0.0.1")))
+        self.assertTrue(is_probably_proxy(ip("10.0.0.2")))
+        self.assertTrue(is_probably_proxy(ip("::1")))
+
+    def test_a_public_address_is_a_visitor(self):
+        """Real visitors must not set off the warning."""
+        self.assertFalse(is_probably_proxy(ip("2a00:1450:4001::1")))
+        self.assertFalse(is_probably_proxy(ip("93.184.216.34")))

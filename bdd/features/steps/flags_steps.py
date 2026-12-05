@@ -3,7 +3,7 @@ moderators do with flags (Django admin, at desktop size)."""
 
 from behave import given, then, when
 from playwright.sync_api import expect
-from support import ui
+from support import connections, ui
 from support.scenario import page, person, report, split_list
 
 FLAG_LINK = "Sumnjiv oglas? Javi nam"
@@ -16,15 +16,8 @@ HIDE_REPORTS = "Sakrij oglase iz odabranih dojava"
 
 
 def _own_connection(context, who) -> None:
-    """Put this person behind an address nobody else in the scenario has.
-
-    The test instance trusts one proxy (NUM_PROXIES=1 in bdd/run.py), so the
-    address in X-Forwarded-For is the visitor's, as it is behind the real
-    reverse proxy. Addresses come from 203.0.113.0/24, reserved for examples.
-    """
-    context.connections = getattr(context, "connections", 0) + 1
-    address = f"203.0.113.{context.connections}"
-    person(context, who).browser_context.set_extra_http_headers({"X-Forwarded-For": address})
+    """Put this person behind an address nobody else in the scenario has."""
+    connections.move(person(context, who), connections.new_address(context))
 
 
 def _open_flag_form(context, who, label=None):
@@ -66,6 +59,15 @@ def step_flag_named(context, who, label, reason):
 def step_flag_from_own_connections(context, names):
     for who in split_list(names):
         _own_connection(context, who)
+        _flag(context, who, "Prijevara ili traženje novca")
+        expect(page(context, who).get_by_role("heading", level=1)).to_have_text(THANKS)
+
+
+@when("{names} each flag the report from another /64 of one IPv6 /56")
+def step_flag_from_one_slash_56(context, names):
+    # 2001:db8:9:100::/56 holds the /64s 2001:db8:9:100:: to 2001:db8:9:1ff::.
+    for number, who in enumerate(split_list(names), start=1):
+        connections.move(person(context, who), f"2001:db8:9:1{number:02x}::7")
         _flag(context, who, "Prijevara ili traženje novca")
         expect(page(context, who).get_by_role("heading", level=1)).to_have_text(THANKS)
 
