@@ -1,6 +1,5 @@
 """Steps for the city district a report names when its area is shown."""
 
-import re
 from urllib.parse import unquote
 
 from behave import given, then, when
@@ -14,7 +13,6 @@ from support.places import (
 )
 from support.scenario import page, person, remember_report, report, share_image_url, visitor
 
-PREVIEW_TITLE = re.compile(r'<meta\s+property="og:title"\s+content="([^"]*)"')
 MAP_DATA = "/oglasi/karta.geojson?scope=all"
 
 # --- Posting with or without a typed area ----------------------------------------
@@ -116,14 +114,6 @@ def step_popup_place(context, place):
 @then('the poster names the place "{place:Q}"')
 def step_poster_place(context, place):
     expect(page(context, "he").locator(".poster-where")).to_contain_text(f", {place}")
-
-
-@then('the link preview\'s title is "{text:Q}"')
-def step_preview_title(context, text):
-    found = PREVIEW_TITLE.search(web.get(report(context).url).text)
-    assert found and found.group(1) == text, (
-        f"The link preview's title is {found.group(1) if found else None!r}"
-    )
 
 
 @then('the browser tab is titled "{text:Q}"')

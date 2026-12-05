@@ -21,7 +21,8 @@ Feature: The city district of a report
     Then the popup names the place "Trešnjevka - jug"
     When Marko opens the report page
     Then the place under the report's name is "Trešnjevka - jug"
-    And the link preview's title is "Nestala mačka Mrkva · Trešnjevka - jug, Zagreb"
+    When a link-preview robot reads the report page
+    Then the preview is titled "Nestala mačka Mrkva · Trešnjevka - jug, Zagreb"
     When Marko follows "Ispiši plakat"
     Then the poster names the place "Trešnjevka - jug"
     When Ana opens the manage page of her report
