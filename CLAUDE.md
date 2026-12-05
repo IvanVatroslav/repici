@@ -1041,8 +1041,9 @@ failed: `contact.feature:170`, the "Šaljem..." button, which also fails
 on earlier commits). Looked at in headless Chrome at 320 and 1280 px;
 never on a real phone.
 
-Fixed on 5 December 2026 after a fourth design reviewer's check (same
-branch), not yet reviewed by the owner: on the report page a video or a
+Fixed on 5 December 2026 after the orchestrator's own look at `78b1739`
+in a browser, not a reviewer's (same branch), not yet reviewed by the
+owner: on the report page a video or a
 fundraiser right after the share block no longer draws a second rule
 (the last fold's rule is the section's); on the manage page the rule
 above "Obriši oglas i moje podatke" spans the column like the other
