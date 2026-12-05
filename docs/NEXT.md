@@ -291,8 +291,10 @@ the slices above.
 - An "about" page: what the site is for, that the important things stay
   free, no ads. In work.
 - A page for donations towards the hosting and the owner's costs. In work.
-- The site in Croatian and English. Not started; what it covers is the
-  owner's to say.
+- The site in Croatian and English. The owner's answer of 5 December
+  2026: the whole site (every page, form, email, poster and share image,
+  with a language switch), as a slice of its own after the two pages
+  above. Being planned; nothing is built.
 - Whether a grant (the EU, Croatia, a foundation) or free hosting can cover
   the running costs. Being looked into; findings go to the owner, decisions
   to `docs/NEEDS_OWNER.md`.
