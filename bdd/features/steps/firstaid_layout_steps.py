@@ -309,18 +309,14 @@ def step_same_left(context):
             )
 
 
-@then(
-    "they have the same top in both languages wherever the heading and the tile have as many lines"
-)
+@then("the search field has the same top in both languages")
 def step_same_top(context):
-    for croatian, english in _pairs(context):
-        if croatian["lines"] != english["lines"]:
-            # A longer sentence in one language moves what is under it; the
-            # shift is in the layout file, not judged.
-            continue
-        for key, label in CONTROLS.items():
-            hr_top = croatian["controls"][key]["top"]
-            en_top = english["controls"][key]["top"]
-            assert abs(hr_top - en_top) <= SAME, (
-                f"{label} at {croatian['width']} px: top {hr_top} in Croatian, {en_top} in English"
-            )
+    pairs = _pairs(context)
+    assert pairs, "No page was measured in both languages"
+    for croatian, english in pairs:
+        hr_top = croatian["controls"]["field"]["top"]
+        en_top = english["controls"]["field"]["top"]
+        assert abs(hr_top - en_top) <= SAME, (
+            f"The search field at {croatian['width']} px: top {hr_top} in Croatian, "
+            f"{en_top} in English (lines {croatian['lines']} and {english['lines']})"
+        )

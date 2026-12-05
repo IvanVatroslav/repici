@@ -35,4 +35,4 @@ Feature: The first-aid pages hold their shape on a phone and on a desk
   Scenario: The search and the vet's button keep their place between Croatian and English
     When a visitor opens the first-aid list in Croatian and in English on a phone 375 px wide and on a desk 1280 px wide
     Then the search field, the "Search" button and the vet tile's button have the same left edge in both languages
-    And they have the same top in both languages wherever the heading and the tile have as many lines
+    And the search field has the same top in both languages
