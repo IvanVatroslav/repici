@@ -117,6 +117,18 @@ Feature: Telling the moderators about a suspicious report
     Then he sees 1 flag in the list
     And the flag is about the report "Crnka"
 
+  Scenario: A report nobody decided on is hidden once its flags are deleted
+    # Being checked does not stop the clock: the report ended when it went
+    # off the public pages. Without its flags the moderators' list would
+    # never show it again, so it is hidden, not put back.
+    Given Marko, Ivo and Petra each flag the report from a connection of their own
+    When the daily clean-up runs with flags kept for 0 days after a report ends
+    And the moderator signs in to the administration
+    And he opens the flags in every state
+    Then he sees 0 flags in the list
+    And the report's public page no longer exists
+    And Ana's manage page says "Moderator je sakrio ovaj oglas. Drugima nije vidljiv. I dalje ga možeš obrisati."
+
   # A hidden scam report must not go on writing to the people it reached.
   Scenario Outline: Hiding a report <how> closes its conversations
     Given Ana has confirmed her email address

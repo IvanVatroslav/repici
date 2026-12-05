@@ -4,6 +4,70 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Privacy fixes after the security review (5 December 2026): confirm or change
+
+Your decisions on the review are built (`docs/DECISIONS.md`). Seen only in
+the BDD suite on the Windows laptop: never with S3, never on a server.
+
+### Only you can settle
+
+- **A contact address on the privacy page.** Another builder is bringing
+  it; the page has a marked place for it (a template comment at the end of
+  `reports/templates/reports/privacy.html`). Nothing invented meanwhile.
+- **The new report-text rules guess at honest sentences.** Each new rule
+  was checked against the honest sentences in
+  `reports/tests/test_public_text.py` only. Still not caught: words for
+  digits, a letter for a digit, a Cyrillic look-alike letter, "at" for
+  "@", an app name without a colon. The flag link is the backstop.
+- **A shown phone number is not checked.** Confirming the address proves
+  that the poster reads that mailbox, not that the number is theirs: a
+  throwaway address has a working mailbox, and the number can be changed
+  after confirming. So someone can still put a stranger's number on a
+  report page and poster. The two real fixes: (a) a code by SMS to the
+  number before it is shown, through a provider behind `adapters/` (costs
+  money per message, needs a provider contract and a new dependency or
+  HTTP calls); (b) a moderator approves each shown number (costs your
+  time, and the number waits until someone looks). A cheap partial step:
+  when a shown number is changed, ask for a fresh email confirmation
+  before the new one appears (stops changing the number after confirming,
+  not the throwaway address). Nothing built meanwhile.
+- **"On servers in the European Union"** on the privacy page is a promise
+  with nothing deployed yet. It is left as it was; check it with the
+  hosting choice and in the legal read below.
+
+### Chosen for you
+
+1. **When a hidden report's clock starts.** Retention counts from the
+   earliest of resolved, its date and the day it went off public pages
+   (new `Report.taken_down_at`). Reports already hidden or being checked
+   get their last change time as that day (migration `reports/migrations/0006_report_taken_down_at.py`).
+2. **A hidden or checked report loses its photos** with its contact record
+   (`CONTACT_RETENTION_DAYS` after it ended): it has no public archive
+   entry to keep. Its row (text, exact pin, dates) stays, like an archived
+   public report's. Say if hidden reports should be deleted whole instead.
+3. **A report still being checked when its flags are deleted becomes
+   hidden**, not public again: nobody checked it, and without flags the
+   moderators' list would never show it. It is listed under "Sakriven" in
+   the reports admin.
+4. **Report text error wording**: "E-mail adrese ovdje se ne mogu
+   objaviti. Ukloni adresu: ljudi ti mogu pisati preko stranice, a da je ne
+   vide." and "Korisnička imena poput @ime ovdje se ne mogu objaviti.
+   Ukloni ime: ljudi ti mogu pisati preko stranice." Only the first problem
+   in a field is shown, as before.
+5. **Private photos**: `PRIVATE_MEDIA_ROOT` has a default only in
+   development (`private-media/` next to `media/`); a production start
+   without it, or with it inside `MEDIA_ROOT`, is refused. With S3,
+   `S3_PRIVATE_BUCKET` is required and must differ from `S3_BUCKET`.
+   Message photos stored before this change (development data only) stay
+   under `media/private/` and are no longer found; delete that folder.
+   Back up the private folder or bucket together with the public one.
+6. **Sign-in records**: kept 30 days after the last wrong password
+   (`AXES_LOG_RETENTION_DAYS`). The browser name is stored because axes
+   keys its rows on it; it cannot be switched off. Successful sign-ins are
+   no longer logged at all.
+7. **CI**: the "Django checks" step will also need `PRIVATE_MEDIA_ROOT` (or
+   `DJANGO_DEBUG=1`) once the four security variables are set. I may not
+   edit `.github/`.
 ## Security fixes: confirming an address, the contact form, hidden reports (5 December 2026): confirm or change
 
 Your four decisions after the security review are built
@@ -165,10 +229,10 @@ Seen only in headless Chrome on the Windows laptop.
 - **HSTS preload** (`DJANGO_HSTS_PRELOAD`, off): `make deploy-check` passes
   with Django's warning about it silenced. Joining the browsers' preload
   list covers every subdomain of the domain and takes months to undo.
-- **How long admin sign-ins are kept.** django-axes records every admin
-  sign-in and failed attempt (address, browser, time, user name) in the
-  database. Nothing deletes them yet; `manage.py axes_reset_logs --age 90`
-  would. The privacy page does not mention it (staff data only).
+- **How long admin sign-ins are kept.** Answered on 5 December 2026: failed
+  attempts (address, browser, user name, time; anyone can make them, not
+  only staff) are deleted after 30 days, successful sign-ins are not
+  logged, and the privacy page says so (section above).
 - **CI will fail at "Django checks"** until its jobs set the four variables
   below (for example all to 0). I may not edit `.github/`.
 
@@ -212,10 +276,15 @@ The two protections approved after the fake-report review.
    the holder's name too, since it is public and has no reason to hold a
    number. Say if it should not.
 2. **What counts as a phone**: any number libphonenumber calls valid when
-   read as Croatian, premium-rate and foreign ones included. Not caught: a
-   number without its leading 0 ("91 778 1234"), with a letter ("O91") or
-   spelled out in words. Ages, weights, house numbers, postcodes, dates and
-   a 15-digit chip-like run pass (unit tests).
+   read as Croatian, premium-rate and foreign ones included, also when
+   written with ",", "*" or "_" between the groups, with keycap emoji or
+   other digits, or glued to a word ("mob0917781234"; since 5 December
+   2026, which also added email addresses and "@name" user names). Not
+   caught: a number without its leading 0 ("91 778 1234"), with a letter
+   for a digit ("O91", "l234") or spelled out in words. The "Sumnjiv
+   oglas?" link is the backstop for those. Ages, weights, house numbers,
+   postcodes, dates with or without a time and a 15-digit chip-like run
+   pass (unit tests).
 3. **Errors** name where the thing belongs: "Poveznica na video" for links,
    "IBAN za donacije" for an IBAN when fundraising is on (otherwise only
    "people can write to you through the site"), "Telefon" and its tick for
@@ -291,7 +360,7 @@ used it on a phone or looked at the admin list on a real screen.
 5. **What a flag stores**: the reason, up to 500 characters of text, the
    time, and an HMAC of the visitor's network (IPv4 address, or IPv6 /56)
    that is emptied when a moderator decides. Kept `FLAG_RETENTION_DAYS=90`
-   days after the report is resolved or expires, as conversations are. An
+   days after the report ended (resolved, expired or off public pages). An
    undecided flag on a long-running report keeps its network hash that
    long. The privacy page (still a draft) says so; it needs the legal read
    with the rest.
@@ -355,13 +424,10 @@ number is in the repository.
 
 Your four decisions are built. These are the choices made inside them.
 
-1. **Private photos share the public photos' storage.** A message photo is
-   served only by a page address that checks the conversation's rights. Its
-   file, though, sits in the same bucket as report photos, under a random
-   256-bit name that is never shown. If that bucket is public (R2 with a
-   public domain), anyone who knew the name could fetch the file; nobody is
-   given it. A second, private bucket would close that. It needs a second
-   storage configuration at the host. Say if you want it before launch.
+1. **Private photos have their own storage** since 5 December 2026 (a
+   folder outside the media folder, or a private bucket with S3; section
+   at the top). A message photo is served only by a page address that
+   checks the conversation's rights.
 2. **The browser that started a conversation can add messages, not read.**
    A finder who has not opened the emailed link can write again from the
    same browser, but cannot see the conversation, your replies or photos
@@ -388,7 +454,7 @@ Your four decisions are built. These are the choices made inside them.
    phone (only by the headless browser of the BDD suite), the photo field on
    a real phone's camera picker, the notice in a real mailbox, and any of it
    with S3 storage. No test shows that a photo's file is gone from storage
-   after its conversation is deleted.
+   after its conversation is deleted (only that its address answers 404).
 8. **The privacy page** has two new paragraphs (message photos, the one
    notice). It is still a draft for the lawyer.
 ## The district from the pin (4 December 2026): confirm or change
@@ -690,7 +756,10 @@ were chosen for you while rolling it out to the rest:
 ## Things only you can do
 
 1. **Choose a LICENSE.**
-2. **Legal read of the privacy page** (it now also covers alerts).
+2. **Legal read of the privacy page** (it now also covers alerts, admin
+   sign-in records and the rate limiter's counters). It says the data is
+   kept "on servers in the European Union", which nothing deployed backs
+   yet.
 3. **Emergency vet page (slice 4):** needs phone-verified 0-24 numbers and a
    vet's review. Not started.
 4. **Docker and CI:** there is no Docker on the Windows machine and GitHub

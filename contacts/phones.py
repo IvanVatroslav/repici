@@ -94,3 +94,17 @@ def display(number: phonenumbers.PhoneNumber) -> str:
 def tel_href(number: phonenumbers.PhoneNumber) -> str:
     """A ``tel:`` address, RFC 3966 as libphonenumber writes it."""
     return phonenumbers.format_number(number, phonenumbers.PhoneNumberFormat.RFC3966)
+
+
+def text_contains_number(text: str) -> bool:
+    """True when libphonenumber finds a valid number in free text, Croatian
+    ("095 000 0000") or international ("+44 20 7946 0958").
+
+    VALID leniency: a run of digits counts only when it is a real number of
+    some kind, so an age, a weight, a house number or a postcode does not.
+    The text is read as given; callers that want look-alike characters read
+    as digits prepare it first (reports/public_text.py)."""
+    matches = phonenumbers.PhoneNumberMatcher(
+        text, DEFAULT_REGION, leniency=phonenumbers.Leniency.VALID
+    )
+    return matches.has_next()
