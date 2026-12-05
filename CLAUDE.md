@@ -325,7 +325,9 @@ native Windows only, never on Linux, on a laptop busy with other suites:
 the old runner took 26 minutes (334 passed, 5 skipped), the new one 6
 minutes with the same 334 scenarios passed and the same 5 skipped, and
 failed with a non-zero exit code when the report page was made to show the
-poster's email. The SIGTERM path that stops shards on Linux and the CI
+poster's email. After merging `review-fixes` at `b5f91c5`: `make bdd` 344
+passed, 5 skipped in 5.5 minutes; `BDD_SHARDS=1` the same in 15 minutes;
+`make test`, `make lint` and `make bdd-tour` (5) passed. The SIGTERM path that stops shards on Linux and the CI
 workflow with shards have never run.
 Fixed on 5 December 2026 after a security review (branch
 `worktree-agent-a6393c8040dc19dd5`, on `review-fixes`), not yet reviewed by

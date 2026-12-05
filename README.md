@@ -237,8 +237,10 @@ How long it takes, measured on 5 December 2026 on the Windows development
 laptop while other checkouts ran their own suites (rough numbers): before
 these changes, one environment took 26 minutes for 334 scenarios, 11 of
 them spent starting a `reset_data` process before each scenario (about
-1.9 s each); `make bdd` now takes about 6 minutes (4 shards of 5.3 to 5.9
-minutes), and the data reset about 0.15 s. What is left is mostly waiting
+1.9 s each). After the changes, with 344 scenarios: `make bdd` took 5.5
+minutes (4 shards of 5 to 5.5 minutes), `BDD_SHARDS=1` 15 minutes,
+`make bdd-quick` 4.5 minutes (300 of the 334 scenarios before the merge of
+10 more), and the data reset about 0.13 s. What is left is mostly waiting
 on purpose: a 30 s retry, a 26 s expiry, 10 to 20 s reminders, 15 s
 grouping, an 8 s lockout and an 8 s message interval.
 
