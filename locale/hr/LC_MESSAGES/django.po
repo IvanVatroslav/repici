@@ -3880,3 +3880,24 @@ msgstr "Prijavljeni razgovori"
 
 msgid "Same photo as"
 msgstr "Ista fotografija kao"
+
+msgid "money"
+msgstr "novac"
+
+msgid "payment services"
+msgstr "platne usluge"
+
+msgid "gift cards"
+msgstr "poklon-kartice"
+
+msgid "codes"
+msgstr "kodovi"
+
+msgid "a phone number from an unconfirmed address"
+msgstr "broj telefona s nepotvrđene adrese"
+
+msgid "another app, from an unconfirmed address"
+msgstr "druga aplikacija, s nepotvrđene adrese"
+
+msgid "Warnings on the page"
+msgstr "Upozorenja na stranici"

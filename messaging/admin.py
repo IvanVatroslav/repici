@@ -7,7 +7,7 @@ from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
-from . import services
+from . import risk, services
 from .models import BlockedEmail, ClosedBy, Conversation, Message, Participant, email_hash
 
 
@@ -46,6 +46,38 @@ def photo_preview(message):
     )
 
 
+RISK_LABELS = {
+    "money": _("money"),
+    "payment": _("payment services"),
+    "giftcard": _("gift cards"),
+    "code": _("codes"),
+}
+LEAVING_SITE_LABELS = {
+    risk.PHONE: _("a phone number from an unconfirmed address"),
+    risk.OTHER_APP: _("another app, from an unconfirmed address"),
+}
+
+
+@admin.display(description=_("Warnings on the page"))
+def page_warnings(message):
+    """What the recipient's conversation page warns about this message.
+
+    The stored categories (messaging/safety.py, kept when the message was
+    written), and, as the page does, the phone number or other app checked
+    now while the author's address is unconfirmed (messaging/risk.py).
+    """
+    if not message.pk:
+        return "-"
+    # A category without a label (added to safety.py later) is shown as stored.
+    labels = [str(RISK_LABELS.get(c, c)) for c in message.risk_categories]
+    author = message.conversation.participants.select_related("contact").get(
+        role=message.author_role
+    )
+    if not author.is_verified:
+        labels += [str(LEAVING_SITE_LABELS[s]) for s in risk.leaving_site_signs(message.body)]
+    return ", ".join(labels) or "-"
+
+
 class MessageInline(admin.TabularInline):
     model = Message
     extra = 0
@@ -55,7 +87,7 @@ class MessageInline(admin.TabularInline):
         "author_role",
         "body",
         photo_preview,
-        "risk_categories",
+        page_warnings,
         "via_contact_form",
     )
     readonly_fields = fields
@@ -143,7 +175,7 @@ class MessageAdmin(admin.ModelAdmin):
         "author_role",
         "body",
         photo_preview,
-        "risk_categories",
+        page_warnings,
         "is_risky",
         "via_contact_form",
         "created_at",

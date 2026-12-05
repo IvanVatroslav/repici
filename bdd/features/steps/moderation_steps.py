@@ -44,7 +44,7 @@ def step_sees_two_reports(context, who, first, second):
     rows = p.locator("#result_list tbody tr")
     expect(rows).to_have_count(2)
     for label in (first, second):
-        expect(rows.filter(has_text=report(context, label).public_id)).to_have_count(1)
+        expect(admin.row_of(p, report(context, label).public_id)).to_have_count(1)
     assert "@" not in p.locator("#result_list").inner_text(), "The list shows an email address"
 
 
@@ -193,6 +193,21 @@ def step_only_marko(context, who):
 def step_open_marko_admin(context, who):
     p = page(context, who)
     ui.click_and_wait(p, p.get_by_role("link", name=context.conversations["Marko"]))
+
+
+@when("{who:Person} finds Marko's conversation in the administration")
+def step_find_marko_admin(context, who):
+    p = page(context, who)
+    conversation = context.conversations["Marko"]
+    p.goto(f"{context.base_url}/admin/messaging/conversation/?q={conversation}")
+    ui.click_and_wait(p, p.get_by_role("link", name=conversation))
+
+
+@then('the message "{body:Q}" warns of "{warnings:Q}"')
+def step_message_warns(context, body, warnings):
+    p = page(context, "the moderator")
+    row = p.locator("tr").filter(has=p.locator("td.field-body", has_text=body))
+    expect(row.locator("td.field-page_warnings")).to_have_text(warnings)
 
 
 @then("{who:Person} sees a {colour:w} photo among the messages")

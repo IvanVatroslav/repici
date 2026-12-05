@@ -482,7 +482,11 @@ are written on the site.
 - **Moderation**: the admin lists conversations with filters (reported,
   open/closed, risky), search (including message text and sender address),
   read-only participants and messages, and actions to close, block the
-  sender, and clear the flag. Moderators can read messages and see their
+  sender, and clear the flag. Each message's "Upozorenja na stranici" is
+  what the recipient's page warns of: the stored risk categories, and the
+  phone number or other app checked when the page is built while the
+  author's address is unconfirmed (`messaging.admin.page_warnings`).
+  Moderators can read messages and see their
   photos (through the same rights-checked view, never a storage address);
   the privacy page says so.
 - **Deleted reports**: a `pre_delete` signal closes the report's

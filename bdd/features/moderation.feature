@@ -67,6 +67,14 @@ Feature: Moderation
     When he follows "Oglasi s dojavama koje čekaju odluku" on the front page of the administration
     Then he sees 2 flags in the list
 
+  Scenario: A moderator sees the warnings the conversation page shows
+    # Marko has not confirmed his address: the page also warns of the
+    # phone number, which is checked when the page is built.
+    Given Marko has written "Pošalji mi kod iz SMS-a i javi se na 091 234 5678." to the poster
+    When the moderator signs in to the administration
+    And he finds Marko's conversation in the administration
+    Then the message "Pošalji mi kod iz SMS-a i javi se na 091 234 5678." warns of "kodovi, broj telefona s nepotvrđene adrese"
+
   Scenario: A moderator sees the photos of a reported conversation
     Given Marko has written "Je li ovo tvoja mačka?" with the photo "ginger-nadjena.jpg" to the poster and reported the conversation because "Provjera fotografije."
     When the moderator signs in to the administration
