@@ -12,7 +12,8 @@ A photo's file name says what it is:
   photographed in 2014 and 2015, and ``tuffy-1.jpg``, another cat): real
   photos their photographers released into the public domain (CC0), for the
   look-alike scenarios, because the real matching model cannot tell drawn
-  animals apart. Sources: THIRD_PARTY_NOTICES.md.
+  animals apart. Sources: THIRD_PARTY_NOTICES.md. ``myshinka-2-mirrored.jpg``
+  is that photo mirrored.
 """
 
 import hashlib
@@ -101,6 +102,13 @@ def make(name: str, directory: Path) -> Path:
     real = CC0_DIR / name
     if real.is_file():
         shutil.copyfile(real, path)
+        return path
+    mirrored = CC0_DIR / name.replace("-mirrored", "")
+    if name.endswith("-mirrored.jpg") and mirrored.is_file():
+        # The same cat as another report's photo, in a photo the site does
+        # not take for the same one (flags/screening.py holds those).
+        with Image.open(mirrored) as original:
+            original.transpose(Image.Transpose.FLIP_LEFT_RIGHT).save(path, quality=90)
         return path
     lowered = name.lower()
     if lowered.startswith("not-a-photo"):

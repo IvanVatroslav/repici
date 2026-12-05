@@ -45,10 +45,10 @@ Feature: Look-alikes nearby for the owner of a lost pet
 
   Scenario: Reports far away or far apart in time are not shown
     Given these reports with photos were posted:
-      | poster | kind    | animal | photo          | place      | when              |
-      | Marko  | found   | cat    | myshinka-2.jpg | Split      | yesterday evening |
-      | Ivo    | found   | cat    | myshinka-3.jpg | Trešnjevka | 200 days ago      |
-      | Petra  | spotted | cat    | myshinka-2.jpg | Jarun      | an hour ago       |
+      | poster | kind    | animal | photo                   | place      | when              |
+      | Marko  | found   | cat    | myshinka-2.jpg          | Split      | yesterday evening |
+      | Ivo    | found   | cat    | myshinka-3.jpg          | Trešnjevka | 200 days ago      |
+      | Petra  | spotted | cat    | myshinka-2-mirrored.jpg | Jarun      | an hour ago       |
     And Ana has posted a lost cat report named "Myšinka" with the photo "myshinka-1.jpg"
     When Ana opens the look-alikes on the manage page of her report
     Then she sees Petra's report among the look-alikes
@@ -78,7 +78,7 @@ Feature: Look-alikes nearby for the owner of a lost pet
     And she does not see Marko's report among the look-alikes
     When Marko adds the photo "myshinka-3.jpg" on the edit page
     Then he is told "Fotografije su dodane."
-    When Ana adds the photo "myshinka-2.jpg" on the edit page
+    When Ana adds the photo "myshinka-2-mirrored.jpg" on the edit page
     Then she is told "Fotografije su dodane."
     When Ana opens the look-alikes on the manage page of her report
     Then she does not see Marko's report among the look-alikes
@@ -94,7 +94,7 @@ Feature: Look-alikes nearby for the owner of a lost pet
   Scenario: Resolved, hidden and deleted reports drop out of the look-alikes
     Given Marko has posted a found cat report with the photo "myshinka-2.jpg"
     And Ivo has posted a spotted cat report with the photo "myshinka-3.jpg"
-    And Petra has posted a found cat report with the photo "myshinka-2.jpg"
+    And Petra has posted a found cat report with the photo "myshinka-2-mirrored.jpg"
     And Ana has posted a lost cat report named "Myšinka" with the photo "myshinka-1.jpg"
     When Ana opens the look-alikes on the manage page of her report
     Then she sees the reports of Marko, Ivo and Petra among the look-alikes
