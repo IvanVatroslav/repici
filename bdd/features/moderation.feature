@@ -56,7 +56,9 @@ Feature: Moderation
 
   Scenario: A moderator sees which reports share a photo
     Given Marko has posted a lost cat report named "Tigar" with the photo "blue-tigar.jpg"
-    And Ivo has posted a lost cat report named "Kopija" with the photo "blue-tigar.jpg"
+    # The site holds the copy for a moderator (flags/screening.py); the
+    # column names the twin either way.
+    And Ivo has posted a lost cat report named "Kopija" with the photo "blue-tigar.jpg", which the site held
     When the moderator signs in to the administration
     Then in the list of reports "Kopija" has the same photo as "Tigar"
     And in the list of reports "Tigar" has the same photo as "Kopija"
@@ -88,13 +90,16 @@ Feature: Moderation
     And Marko has written "Vidio sam mačku." to the poster and reported the conversation because "Traži novac unaprijed."
     And Ivo flags the report "Mrkva" as "Prijevara ili traženje novca"
     And Petra flags the report "Crnka" as "Nije oglas o životinji"
+    # A flag the site writes itself waits like a visitor's.
+    And Luka has posted a lost cat report named "Tigar" with the photo "blue-tigar.jpg"
+    And Ivo has posted a lost cat report named "Kopija" with the photo "blue-tigar.jpg", which the site held
     When the moderator signs in to the administration
-    Then the front page of the administration says "Oglasi s dojavama koje čekaju odluku: 2"
+    Then the front page of the administration says "Oglasi s dojavama koje čekaju odluku: 3"
     And the front page of the administration says "Prijavljeni razgovori: 1"
     When he follows "Prijavljeni razgovori" on the front page of the administration
     Then he sees only Marko's conversation in the list
     When he follows "Oglasi s dojavama koje čekaju odluku" on the front page of the administration
-    Then he sees 2 flags in the list
+    Then he sees 3 flags in the list
 
   Scenario: A moderator sees the warnings the conversation page shows
     # Marko wrote to the poster: the page also warns of his phone number,
