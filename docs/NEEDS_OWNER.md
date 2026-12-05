@@ -26,7 +26,7 @@ headless browser and mail catcher, never on a screen or a phone.
    cookie too. A poster who posted before this change has no such cookie
    and confirms with the button.
 4. **The manage page opened without the link** (cookie only) keeps the tile
-   "Otvori poveznicu iz e-maila koji smo ti poslali" and offers no button:
+   "Potvrdi svoju e-mail adresu" (tap the first link of the email) and offers no button:
    that browser may have typed somebody else's address.
 5. **Putting a hidden report back does not reopen its conversations.**
    Nothing reopens a closed conversation; a finder who wrote before cannot
