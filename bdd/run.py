@@ -292,12 +292,9 @@ def manage(env: dict, *args: str) -> None:
 def start(name: str, cmd: list[str], env: dict) -> subprocess.Popen:
     out = open(LOGS / f"{name}.log", "w")  # noqa: SIM115 (closed with the process)
     # Each process leads its own group, so stop() can end it with its children.
-    group = (
-        {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
-        if WINDOWS
-        else {"start_new_session": True}
+    return subprocess.Popen(
+        cmd, cwd=ROOT, env=env, stdout=out, stderr=subprocess.STDOUT, **shards.NEW_PROCESS_GROUP
     )
-    return subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=out, stderr=subprocess.STDOUT, **group)
 
 
 def web_server(port: int) -> list[str]:
@@ -320,9 +317,7 @@ def web_server(port: int) -> list[str]:
 def stop_windows(procs: list) -> None:
     for _name, proc in procs:
         if proc.poll() is None:
-            subprocess.run(
-                ["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True, check=False
-            )
+            shards.kill_tree_windows(proc.pid)
     for _name, proc in procs:
         proc.wait(timeout=10)
 
