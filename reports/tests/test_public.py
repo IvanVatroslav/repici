@@ -110,7 +110,7 @@ def _report(status: str) -> Report:
     """An unsaved report whose photos are already "loaded", so no query is made."""
     report = Report(
         pk=1,
-        public_id="abc123",
+        public_id="abc234defg",
         report_type="lost",
         species="cat",
         status=status,
