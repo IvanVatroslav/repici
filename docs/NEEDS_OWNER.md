@@ -4,6 +4,41 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## The visitor's address, limits and uploads (5 December 2026): confirm or change
+
+Fixes of the 5 December security review, decided by your coordinator
+(`docs/DECISIONS.md`, "The visitor's address, limits and uploads"). Seen
+only in the BDD suite and the unit tests; never behind a real proxy.
+
+### Chosen for you
+
+1. **5 reports a day per email address** (`POST_EMAIL_DAILY_LIMIT`), on any
+   connection. A shelter that enters more than 5 animals a day with one
+   address will hit it; the page says "Previše oglasa s ove mreže ili
+   e-mail adrese" for both this and the connection limit.
+2. **60 forms with photos an hour per connection** (`UPLOAD_POST_RATE_LIMIT`),
+   refused ones included. Many phones behind one mobile address share it.
+   The page: "Previše fotografija s ove mreže ili uređaja".
+3. **IPv6**: limits and the admin lockout count the /64, flags the /56. Two
+   households inside one /56 (rare; providers give each home its own) count
+   as one flagging network.
+4. **A wrong `NUM_PROXIES` now breaks forms loudly** (400 and an error in
+   the log) instead of quietly counting the wrong address. After deploying,
+   sign in to the admin and check "Adresa s koje te stranica vidi" against
+   your real address (README, "Deploying behind a proxy").
+5. **The proxy must cap request bodies** (about 70 MB); the app keeps at
+   most `PHOTO_MAX_BYTES` of each file but still reads the whole body.
+6. **`.env.example` no longer sets the four production variables**; they are
+   commented out with what to choose, so a copied file stops in production
+   until you set them.
+
+### Still open
+
+- **Email a stranger can still cause**: up to 72 lost-link emails a day to
+  one poster (problem 1 below), and one notification per running
+  conversation every 10 minutes to its poster. Counts in
+  `docs/DECISIONS.md`.
+
 ## Fixes after the design, user and engineering reviews (4 December 2026): confirm or change
 
 Seen only in headless Chrome at 375, 768 and 1280 px on the Windows laptop,
@@ -62,7 +97,8 @@ only in the BDD mail catcher, with a 15-second grouping interval.
    (`NEARBY_FINDS_DAILY_LIMIT`); finds over the cap wait, none are dropped.
    So a spammer posting fake finds next to a known lost report can make the
    site email its owner at most 3 times a day, and is also held by the
-   posting limit (`POST_RATE_LIMIT`, 20 an hour per connection) and flags.
+   posting limits (`POST_RATE_LIMIT`, 20 an hour per connection;
+   `POST_EMAIL_DAILY_LIMIT`, 5 a day per address) and flags.
    One email can still list many fake finds.
 5. **Only finds posted after the tick.** Ticking it later does not send
    finds that were already there.
@@ -91,7 +127,8 @@ Seen only in headless Chrome on the Windows laptop.
 
 1. **The app no longer starts in production without four variables**:
    `DJANGO_BEHIND_TLS_PROXY`, `DJANGO_SSL_REDIRECT`, `DJANGO_HSTS_SECONDS`
-   and `NUM_PROXIES` (with `DJANGO_DEBUG=0`; `.env.example` has them all).
+   and `NUM_PROXIES` (with `DJANGO_DEBUG=0`; `.env.example` lists them,
+   commented out, with what to choose).
    Before, a forgotten one meant no HTTPS redirect, silently.
 2. **Lockout**: 5 wrong passwords for one user name from one address lock
    that pair for 15 minutes, the right password included; each try during
@@ -202,7 +239,7 @@ used it on a phone or looked at the admin list on a real screen.
    edit or delete it but not mark it resolved or extend it, and its
    reminder emails are skipped.
 5. **What a flag stores**: the reason, up to 500 characters of text, the
-   time, and an HMAC of the visitor's network (IPv4 address, or IPv6 /64)
+   time, and an HMAC of the visitor's network (IPv4 address, or IPv6 /56)
    that is emptied when a moderator decides. Kept `FLAG_RETENTION_DAYS=90`
    days after the report is resolved or expires, as conversations are. An
    undecided flag on a long-running report keeps its network hash that
@@ -216,6 +253,9 @@ used it on a phone or looked at the admin list on a real screen.
 7. **`NUM_PROXIES` must be right in production.** Behind a reverse proxy
    with `NUM_PROXIES=0` every visitor has the proxy's address: all limits
    then apply to everybody together and no report is ever hidden by flags.
+   Since 5 December 2026 the app logs an error when it sees such an
+   address, and refuses requests that do not fit a value set too high (see
+   the section of that day at the top).
 8. **Wording**: link "Sumnjiv oglas? Javi nam"; reasons "Prijevara ili
    traženje novca", "Uvredljiv ili lažan sadržaj", "Nije oglas o
    životinji"; button "Pošalji moderatorima"; thank-you "Hvala što si nam

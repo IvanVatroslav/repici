@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 
 from playwright.sync_api import Browser, BrowserContext, Page
 
+from .connections import SHARED_ADDRESS, header
+
 PHONE = {"width": 390, "height": 844}
 DESKTOP = {"width": 1280, "height": 900}
 
@@ -104,6 +106,7 @@ class Cast:
             java_script_enabled=javascript,
         )
         ctx.set_default_timeout(self.timeout_ms)
+        ctx.set_extra_http_headers(header(SHARED_ADDRESS))
         person.outside_requests.clear()
         ctx.route("**/*", lambda route: self._route(route, person))
         ctx.expose_binding(

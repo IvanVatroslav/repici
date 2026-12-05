@@ -17,7 +17,7 @@ from alerts import nearby
 from contacts import disclosure, phones
 from contacts.models import PosterContact
 from core import ratelimit
-from core.net import client_ip
+from core.net import client_network
 from jobs.queue import enqueue
 from messaging.services import owner_summaries
 
@@ -415,7 +415,7 @@ def link_request(request):
         form = LinkRequestForm(request.POST)
         if form.is_valid() and not form.cleaned_data.get("website"):
             email = form.cleaned_data["email"].strip().lower()
-            ip = client_ip(request)
+            ip = client_network(request)
             limit, window = settings.LINK_REQUEST_RATE_LIMIT, settings.LINK_REQUEST_RATE_WINDOW
             if not (
                 ratelimit.is_limited("link-ip", ip, limit, window)
