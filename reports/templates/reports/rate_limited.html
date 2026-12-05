@@ -1,8 +1,8 @@
 {% extends "base.html" %}{% load i18n %}
 {% block title %}{% translate "Too many reports" %} · {{ SITE_NAME }}{% endblock %}
 {% block content %}
-<h1>{% translate "Too many reports from this connection" %}</h1>
-<p>{% blocktranslate %}To protect the site from spam, only a few reports can be posted from one connection in {{ window_minutes }} minutes. Try again in about {{ window_minutes }} minutes.{% endblocktranslate %}</p>
+<h1>{% translate "Too many reports from this connection or email address" %}</h1>
+<p>{% blocktranslate %}To protect the site from spam, only a few reports can be posted from one connection in {{ window_minutes }} minutes, and only a few a day with one email address. Try again later.{% endblocktranslate %}</p>
 <p>{% translate "A connection is the same Wi-Fi or mobile network: reports posted by others on it count too." %}</p>
 <p>{% translate "Meanwhile you can look through the reports, or ask us to email you when something turns up nearby." %}</p>
 <ul class="actions">

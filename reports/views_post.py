@@ -9,7 +9,8 @@ from django.views.decorators.http import require_http_methods
 
 from adapters.maps import map_config
 from core import ratelimit
-from core.net import client_ip
+from core.net import client_network
+from messaging.models import normalise_email
 
 from . import ownership
 from .forms import ReportCreateForm
@@ -23,6 +24,17 @@ TYPE_SLUGS = {
     "viden": ReportType.SPOTTED,
 }
 SLUG_FOR_TYPE = {v: k for k, v in TYPE_SLUGS.items()}
+POST_EMAIL_WINDOW = 24 * 3600
+
+
+def _too_many(request):
+    """One answer for both limits, so it never says which one an address hit."""
+    return render(
+        request,
+        "reports/rate_limited.html",
+        {"window_minutes": settings.POST_RATE_WINDOW // 60},
+        status=429,
+    )
 
 
 @require_http_methods(["GET", "POST"])
@@ -30,20 +42,24 @@ def create(request, type_slug: str):
     report_type = TYPE_SLUGS.get(type_slug)
     if report_type is None:
         raise Http404
-    ip = client_ip(request)
-    limited = ratelimit.is_limited("post", ip, settings.POST_RATE_LIMIT, settings.POST_RATE_WINDOW)
     if request.method == "POST":
-        if limited:
-            return render(
-                request,
-                "reports/rate_limited.html",
-                {"window_minutes": settings.POST_RATE_WINDOW // 60},
-                status=429,
-            )
+        network = client_network(request)
+        if ratelimit.is_limited(
+            "post", network, settings.POST_RATE_LIMIT, settings.POST_RATE_WINDOW
+        ):
+            return _too_many(request)
         form = ReportCreateForm(request.POST, request.FILES, report_type=report_type)
         if form.is_valid():
+            # Every report emails its address, so the address has its own
+            # daily cap: one connection must not fill a stranger's inbox.
+            address = normalise_email(form.cleaned_data["email"])
+            if ratelimit.is_limited(
+                "post-email", address, settings.POST_EMAIL_DAILY_LIMIT, POST_EMAIL_WINDOW
+            ):
+                return _too_many(request)
             report = create_report(form)
-            ratelimit.record("post", ip, settings.POST_RATE_WINDOW)
+            ratelimit.record("post", network, settings.POST_RATE_WINDOW)
+            ratelimit.record("post-email", address, POST_EMAIL_WINDOW)
             # Tagged "posted": the report page puts the sharing buttons and,
             # for a found report, the finder's next steps right under it.
             published = _(

@@ -1,0 +1,8 @@
+{% extends "admin/index.html" %}{% load i18n client_address %}
+{% block content %}{{ block.super }}
+<div class="module" id="seen-address">
+  <h2>{% translate "The address the site sees you at" %}</h2>
+  <p><strong>{% seen_address %}</strong></p>
+  <p>{% translate "Compare it with your real public address. If it is a private address (10.…, 172.16.…, 192.168.…, 127.0.0.1) or the server's own, NUM_PROXIES is too low; see the README." %}</p>
+</div>
+{% endblock %}

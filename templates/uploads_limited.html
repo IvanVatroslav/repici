@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Too many photos" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1>{% translate "Too many photos from this connection" %}</h1>
+<p>{% blocktranslate %}To protect the site, only a limited number of forms with photos can be sent from one connection in {{ window_minutes }} minutes. Try again in about {{ window_minutes }} minutes.{% endblocktranslate %}</p>
+<p>{% translate "A connection is the same Wi-Fi or mobile network: photos sent by others on it count too." %}</p>
+<p><a href="{% url 'reports:list' %}">{% translate "Back to the reports" %}</a></p>
+{% endblock %}

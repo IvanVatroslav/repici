@@ -5,7 +5,7 @@ import re
 
 from behave import given, then, when
 from playwright.sync_api import expect
-from support import ui, web
+from support import connections, ui, web
 from support.scenario import page, person, remember_report, report, split_list, visitor
 
 # --- Starting points -------------------------------------------------------------
@@ -129,6 +129,24 @@ def step_follow(context, who, text):
 def step_press(context, who, text):
     p = page(context, who)
     ui.click_and_wait(p, p.get_by_role("button", name=text))
+
+
+@given("{who:Person} is on the connection {address}")
+@when("{who:Person} is on the connection {address}")
+def step_on_connection(context, who, address):
+    connections.move(person(context, who), address)
+
+
+@when("{who:Person} moves to a connection of her own")
+@when("{who:Person} moves to a connection of his own")
+def step_own_connection(context, who):
+    connections.move(person(context, who), connections.new_address(context))
+
+
+@when("{who:Person} reaches the site without going through its proxy")
+def step_without_proxy(context, who):
+    # No X-Forwarded-For at all, as a request straight to the app's port.
+    person(context, who).browser_context.set_extra_http_headers({})
 
 
 @given("{who:Person} uses a different browser")

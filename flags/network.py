@@ -1,34 +1,25 @@
 """Which network a flag came from, as a keyed hash.
 
-No raw IP address is stored anywhere in this project. A flag keeps only this
-key, so that flags from different networks can be counted. The key is an
-HMAC with the site's secret: a plain hash of an IPv4 address could be undone
-by trying all four billion of them.
+A flag keeps only this key, never the address, so that flags from different
+networks can be counted. The key is an HMAC with the site's secret: a plain
+hash of an IPv4 address could be undone by trying all four billion of them.
+(Raw addresses are stored elsewhere: django-axes keeps the address of every
+admin sign-in attempt; docs/ARCHITECTURE.md, "Security headers and lockout".)
 """
-
-import ipaddress
 
 from django.utils.crypto import salted_hmac
 
+from core.net import network_of
+
 KEY_SALT = "flags.network.v1"
-# One home or phone gets a whole /64 of IPv6 addresses and can pick a new one
-# for every request, so the /64 is what counts as one network.
-IPV6_PREFIX = 64
-
-
-def network_of(ip: str) -> str:
-    """The network an address belongs to; text that is no address stays as it is."""
-    try:
-        address = ipaddress.ip_address(ip.strip())
-    except ValueError:
-        return ip.strip()
-    if address.version == 6 and address.ipv4_mapped is not None:
-        address = address.ipv4_mapped
-    if address.version == 4:
-        return str(address)
-    return str(ipaddress.ip_network((address, IPV6_PREFIX), strict=False).network_address)
+# One home line often gets a /56 of IPv6 (256 /64 networks), so the /56 is
+# what counts as one network here: otherwise one home could take a report
+# down alone. Wider than the /64 the limits use (core/net.py), because a
+# false "same network" here only costs a flag, while there it would block
+# honest neighbours.
+IPV6_PREFIX = 56
 
 
 def network_key(ip: str) -> str:
     """64 hex characters that name the network without giving the address away."""
-    return salted_hmac(KEY_SALT, network_of(ip), algorithm="sha256").hexdigest()
+    return salted_hmac(KEY_SALT, network_of(ip, IPV6_PREFIX), algorithm="sha256").hexdigest()

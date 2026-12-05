@@ -2,15 +2,43 @@
 Feature: Limits against spam
   One connection or one email address can only do so much in a short time.
   The test instance runs with small limits (see bdd/run.py): 5 new reports per
-  hour from one connection, 3 new conversations per day from one connection,
-  2 new conversations per day from one email address, and 8 messages per
-  conversation per hour.
+  hour from one connection, 5 reports per day with one email address (the
+  production default), 12 forms with photos per hour from one connection,
+  3 new conversations per day from one connection, 2 new conversations per
+  day from one email address, and 8 messages per conversation per hour.
+  People share one connection unless a step puts them on another. An IPv6
+  connection is its whole /64: one phone or home line can use any address
+  in it.
 
   Scenario: Posting is limited per connection
     Given Ana has posted 5 reports
-    When she tries to post another report
-    Then she is told "Previše oglasa s ove mreže ili uređaja"
+    When Ivo tries to post another report
+    Then he is told "Previše oglasa s ove mreže ili e-mail adrese"
     And the list shows 5 reports
+
+  Scenario: Posting is limited per email address, on any connection
+    Given Ana has posted 5 reports
+    When Ana moves to a connection of her own
+    And she tries to post another report
+    Then she is told "Previše oglasa s ove mreže ili e-mail adrese"
+    And the list shows 5 reports
+    And Ana has received exactly 5 emails
+
+  Scenario: Addresses in one IPv6 /64 are one connection
+    Given Ana is on the connection 2001:db8:5:6::1
+    And Ana has posted 5 reports
+    When Ivo is on the connection 2001:db8:5:6:a:b:c:d
+    And he tries to post another report
+    Then he is told "Previše oglasa s ove mreže ili e-mail adrese"
+    And the list shows 5 reports
+
+  Scenario: Forms with photos are limited per connection, refused forms included
+    When Marko moves to a connection of his own
+    And he sends 12 posting forms with a photo that are refused
+    And he tries to post another report
+    Then he is told "Previše fotografija s ove mreže ili uređaja"
+    When Ana posts a lost cat report in Maksimir
+    Then the list shows 1 report
 
   Scenario: Starting conversations is limited per email address
     Given these reports were posted:

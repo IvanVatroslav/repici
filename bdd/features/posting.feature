@@ -262,6 +262,14 @@ Feature: Posting a report
     Then the report is not published
     And the form says "Možeš dodati najviše 6 fotografija."
 
+  Scenario: A photo over 10 MB is refused with its reason
+    # The site stops keeping the file after 10 MB; the form must still say why.
+    Given Ana has filled in a complete lost report
+    When she adds the photo "huge-1.jpg"
+    And she publishes the report
+    Then the report is not published
+    And the form says "huge-1.jpg je prevelika. Najveća dopuštena veličina je 10 MB po fotografiji."
+
   Scenario: Six photos are accepted
     Given Ana has filled in a complete lost report
     When she adds the photos "red-1.jpg, green-2.jpg, blue-3.jpg, yellow-4.jpg, purple-5.jpg, white-6.jpg"

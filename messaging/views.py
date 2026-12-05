@@ -20,7 +20,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods
 
 from contacts import confirmation
-from core.net import client_ip
+from core.net import client_network
 from reports import ownership
 from reports import services as report_services
 from reports.models import Report, ReportType, Status
@@ -56,7 +56,7 @@ def contact(request, public_id: str):
                     email=data["email"],
                     first_name=data.get("first_name", ""),
                     body=data["message"],
-                    ip=client_ip(request),
+                    ip=client_network(request),
                     language=get_language() or "hr",
                     decoy=decoy,
                     remembered=frozenset(access.remembered_ids(request)),
