@@ -34,6 +34,46 @@ SPELLED_DOMAIN = re.compile(
     r"(?<![\w.-])[\w-]+\s+(?:dot|to[čc]ka)\s+(?:" + "|".join(SPELLED_DOT_ENDINGS) + r")\b",
     re.IGNORECASE,
 )
+# A spaced dot or a comma for the dot ("mace-zg . com", "mace-zg,com"),
+# only before an ending that is no Croatian word ("me", "to" and "pet" are
+# left out, so "Zvala me", "pas,to je" and "Arene, pet minuta" pass). A comma
+# counts only with no space after it ("Zagreb, HR" passes).
+LOOSE_DOT_ENDINGS = ("com", "net", "org", "hr", "eu", "info", "io", "ly", "cloud")
+LOOSE_DOMAIN = re.compile(
+    r"(?<![\w.-])[\w-]*[^\W\d_][\w-]*(?P<dot>[ \t]+\.[ \t]*|\.[ \t]+|,)(?P<ending>"
+    + "|".join(LOOSE_DOT_ENDINGS)
+    + r")\b(?![\w-])",
+    re.IGNORECASE,
+)
+# Endings the message rules do not know (messaging/safety.py, _TLDS), and
+# punycode ones. Not one written as a sentence starts ("doma.Pet dana"): a
+# full stop with the space left out.
+MORE_ENDINGS = re.compile(
+    r"(?<![\w@.-])(?:[\w-]*[^\W\d_][\w-]*\.)+"
+    r"(?P<ending>cloud|pet|pets|blog|art|help|today|life|world|email|news|social|chat|"
+    r"gov|edu|xn--[a-z0-9-]+)\b(?![@\w-])",
+    re.IGNORECASE,
+)
+# An IBAN with a space or a comma after its two letters, or commas between
+# its groups ("HR 12 1001 ...", "HR12, 1001, ..."), which the message rule
+# lets through.
+LOOSE_IBAN = re.compile(r"\b[a-z]{2}(?:[\s.,\-]{0,3}[0-9a-z]){13,32}\b", re.IGNORECASE)
+# The old Croatian account number: seven digits, a dash, ten digits
+# ("2360000-1101234565"). A 15-digit microchip number is not one.
+OLD_ACCOUNT = re.compile(r"(?<!\d)\d{7}[ \t]?-?[ \t]?\d{10}(?!\d)")
+# "Telegram: nasaomacu": a chat app, a colon and one name. Only when the name
+# ends the sentence or looks like a user name (a digit, "_" or "."), so
+# "Facebook: objavljeno u grupi" passes.
+APPS = (
+    "telegram|insta|instagram|viber|whatsapp|wa|signal|snapchat|snap|tiktok|fb|facebook|"
+    "fejs|messenger"
+)
+APP_NAME = re.compile(
+    rf"\b(?:{APPS})\s*:\s*(?:[\w.]*[\d_.][\w.]*\w|\w{{3,}}(?=\s*(?:$|[,;!?)\n]|\.(?:\s|$))))",
+    re.IGNORECASE,
+)
+# Full stops of East Asian scripts, which NFKC leaves alone ("bit。ly").
+OTHER_FULL_STOPS = str.maketrans({"。": ".", "｡": "."})
 EMAIL_ADDRESS = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # "@pero_trazi_macku", "@pero.peric": a user name on another app. Not the
 # "@" inside an email address, which EMAIL_ADDRESS finds.
@@ -61,7 +101,7 @@ def readable(text: str) -> str:
     forms as the plain characters (NFKC), invisible format characters
     dropped, and a dressed-up dot ("(.)", "[.]", "{.}") as a dot."""
     plain = without_format_characters(unicodedata.normalize("NFKC", text))
-    return DRESSED_DOT.sub(".", plain)
+    return DRESSED_DOT.sub(".", plain.translate(OTHER_FULL_STOPS))
 
 
 def _plain_digits(text: str) -> str:
@@ -74,6 +114,32 @@ def _plain_digits(text: str) -> str:
             character = str(unicodedata.decimal(character))
         out.append(character)
     return "".join(out)
+
+
+def _is_sentence_start(match: re.Match) -> bool:
+    """True for "Dubravi. Info: ..." or "doma.Pet dana": a full stop and a
+    new sentence, not a link."""
+    one_word = match.group().count(".") <= 1
+    comma = "," in (match.groupdict().get("dot") or "")
+    return one_word and not comma and match["ending"].istitle()
+
+
+def _contains_link(seen: str) -> bool:
+    if SPELLED_DOMAIN.search(seen):
+        return True
+    return any(
+        not _is_sentence_start(match)
+        for rule in (LOOSE_DOMAIN, MORE_ENDINGS)
+        for match in rule.finditer(seen)
+    )
+
+
+def _contains_account_number(seen: str) -> bool:
+    for match in LOOSE_IBAN.finditer(seen):
+        # Real account numbers are mostly digits; this keeps words out.
+        if sum(c.isdigit() for c in match.group()) >= 15:
+            return True
+    return bool(OLD_ACCOUNT.search(seen))
 
 
 def contains_phone(text: str) -> bool:
@@ -98,11 +164,13 @@ def refused_reasons(text: str) -> list[str]:
     "phone", in that order; empty when the text may be published."""
     seen = readable(text)
     reasons = blocked_reasons(seen)
-    if "url" not in reasons and SPELLED_DOMAIN.search(seen):
+    if "url" not in reasons and _contains_link(seen):
         reasons.insert(0, "url")
+    if "iban" not in reasons and _contains_account_number(seen):
+        reasons.insert(reasons.count("url"), "iban")
     if EMAIL_ADDRESS.search(seen):
         reasons.append("email")
-    if HANDLE.search(seen):
+    if HANDLE.search(seen) or APP_NAME.search(seen):
         reasons.append("handle")
     if contains_phone(text):
         reasons.append("phone")

@@ -135,3 +135,61 @@ class HonestTextTests(SimpleTestCase):
         for text in ("bijela točka na nosu", "Ima crnu točku iznad oka", "a white dot on the nose"):
             with self.subTest(text=text):
                 self.assertEqual(refused_reasons(text), [])
+
+
+class SecondBypassTests(SimpleTestCase):
+    """The ways round the rules that a reviewer playing a scammer published (5 December 2026)."""
+
+    def test_a_spaced_dot_or_a_comma_for_the_dot_is_a_link(self):
+        """ "mace-zg . com" and "mace-zg,com" led readers to a site as surely as a plain link."""
+        for text in ("Više slika: mace-zg . com", "mace-zg (.) com", "mace-zg,com"):
+            with self.subTest(text=text):
+                self.assertEqual(refused_reasons(text), ["url"])
+
+    def test_endings_the_message_rules_do_not_know_are_links(self):
+        """ ".cloud", ".pet" and punycode endings were published as typed."""
+        for text in ("mace-zg.cloud", "mace-zg.pet", "mace-zg.xn--p1ai", "bit。ly/abc"):
+            with self.subTest(text=text):
+                self.assertEqual(refused_reasons(text), ["url"])
+
+    def test_loosely_grouped_and_old_account_numbers_are_refused(self):
+        """A space after "HR", commas between groups or the old žiro form skipped the IBAN rule."""
+        for text in (
+            "Uplata: HR 12 1001 0051 8630 0016 0",
+            "Uplata: HR12, 1001, 0051, 8630, 0016, 0",
+            "žiro račun 2360000-1101234565",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(refused_reasons(text), ["iban"])
+
+    def test_a_name_on_a_chat_app_is_refused(self):
+        """ "Telegram: nasaomacu" sends readers to a chat where no warning follows them."""
+        for text in ("Telegram: nasaomacu", "insta: @nasao.macu.zg", "Viber: pero_91"):
+            with self.subTest(text=text):
+                self.assertEqual(refused_reasons(text), ["handle"])
+
+    def test_a_number_in_the_area_is_refused(self):
+        """The area is shown on every card, so a number hidden there reached the most readers."""
+        self.assertEqual(refused_reasons("Trešnjevka. Zovi 091*555*0101"), ["phone"])
+
+
+class SecondHonestTextTests(SimpleTestCase):
+    """Honest sentences close to the new rules, which must still be published."""
+
+    def test_sentences_like_the_new_bypasses_are_published(self):
+        """Refusing an honest report is worse than missing a link: the flag link is the backstop."""
+        for text in (
+            "Zvala me cijelu noć, ne dolazi.",
+            "Pas,to je sve što znam.",
+            "Viđena kod Arene, pet minuta od tramvaja",
+            "Ima pet godina. Pet kila.",
+            "Bila je doma.Pet dana je nema.",
+            "Viđen u Zagrebu, HR",
+            "Nestala u Dubravi. Info na stranici.",
+            "Facebook: objavljeno u grupi Izgubljeni ljubimci",
+            "Javila se na Instagram: hvala svima!",
+            "Ogrlica s natpisom HR 10000 ZG",
+            "Crna mačka, 3,5 kg, čip 191100000123456, kastrirana 2021.",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(refused_reasons(text), [])
