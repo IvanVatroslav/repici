@@ -26,7 +26,7 @@ from reports import services as report_services
 from reports.models import Report, ReportType, Status
 from reports.public import PublicReport, public_queryset, to_public
 
-from . import access, risk, services, starters
+from . import access, advice, risk, services, starters
 from .forms import BLOCKED_CONTENT_MESSAGE, ContactForm, FlagForm, ReplyForm
 from .models import ClosedBy, Conversation, Message, Participant, Role
 
@@ -91,6 +91,7 @@ def contact(request, public_id: str):
             "form": form,
             "accepting": accepting,
             "is_owner": is_owner,
+            "contact_safety": advice.safety_lines(Role.SENDER, report.report_type),
         },
         status=status,
     )
@@ -98,7 +99,8 @@ def contact(request, public_id: str):
 
 @require_GET
 def contact_sent(request):
-    return render(request, "messaging/contact_sent.html")
+    # The page names no report, so the advice cannot depend on its type.
+    return render(request, "messaging/contact_sent.html", {"safety": advice.LINES[advice.UNKNOWN]})
 
 
 # --- Conversation page -------------------------------------------------------
@@ -146,6 +148,8 @@ class ThreadView:
     ask_confirm: bool
     # The poster's side may answer "not my report" (deletes the report).
     can_disown: bool
+    # The safety advice for this reader's side (messaging/advice.py).
+    safety: tuple
     messages: list[MessageView] = field(default_factory=list)
 
 
@@ -217,6 +221,7 @@ def build_thread_view(
         is_flagged=conversation.is_flagged and conversation.flagged_by == viewer.role,
         ask_confirm=via_token and not viewer.is_verified,
         can_disown=via_token and is_poster and not viewer.is_verified and report is not None,
+        safety=advice.safety_lines(viewer.role, report.report_type if report else None),
         messages=message_views,
     )
 
