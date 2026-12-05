@@ -165,3 +165,103 @@ def looks(name: str, colour_labels: list[str], species: str, sex: str = "") -> s
         colours = pgettext("colour list", "colour: %(colours)s") % {"colours": colours}
     text = ", ".join(part for part in (name, colours) if part)
     return text[:1].upper() + text[1:]
+
+
+def short_ask(report_type: str, species: str, sex: str = "") -> str:
+    """The end of a short message (Viber, the link preview), before the link."""
+    feminine = _gender(species, sex) == "feminine"
+    if report_type == "lost":
+        if feminine:
+            return pgettext("short ask, feminine", "If you see her, get in touch:")
+        return pgettext("short ask, masculine", "If you see him, get in touch:")
+    if feminine:
+        return pgettext("short ask, feminine", "If she is yours, get in touch:")
+    return pgettext("short ask, masculine", "If he is yours, get in touch:")
+
+
+def group_text_ask(report_type: str, species: str, sex: str = "") -> str:
+    """The ask of the longer text for a neighbourhood's Facebook group."""
+    feminine = _gender(species, sex) == "feminine"
+    if report_type == "lost":
+        if feminine:
+            return pgettext(
+                "group text, feminine",
+                "If you see her, do not chase her: note the place and get in touch here, "
+                "free and without signing up:",
+            )
+        return pgettext(
+            "group text, masculine",
+            "If you see him, do not chase him: note the place and get in touch here, "
+            "free and without signing up:",
+        )
+    if report_type == "found":
+        if feminine:
+            return pgettext(
+                "group text, feminine",
+                "If she is yours or you know whose she is, get in touch here, "
+                "free and without signing up:",
+            )
+        return pgettext(
+            "group text, masculine",
+            "If he is yours or you know whose he is, get in touch here, "
+            "free and without signing up:",
+        )
+    if feminine:
+        return pgettext(
+            "group text, feminine", "If she is yours, look at the report and get in touch:"
+        )
+    return pgettext("group text, masculine", "If he is yours, look at the report and get in touch:")
+
+
+def caption_ask(report_type: str, species: str, sex: str = "") -> str:
+    """The ask in an Instagram caption, where the link cannot be tapped."""
+    feminine = _gender(species, sex) == "feminine"
+    if report_type == "lost":
+        if feminine:
+            return pgettext("caption, feminine", "If you see her, get in touch through the report.")
+        return pgettext("caption, masculine", "If you see him, get in touch through the report.")
+    if report_type == "found":
+        if feminine:
+            return pgettext(
+                "caption, feminine",
+                "If she is yours or you know whose she is, get in touch through the report.",
+            )
+        return pgettext(
+            "caption, masculine",
+            "If he is yours or you know whose he is, get in touch through the report.",
+        )
+    if feminine:
+        return pgettext("caption, feminine", "If she is yours, get in touch through the report.")
+    return pgettext("caption, masculine", "If he is yours, get in touch through the report.")
+
+
+def home_title(name: str, species: str, sex: str = "") -> str:
+    """A lost animal that is back: "Mrkva je kod kuće", "Pas je kod kuće"."""
+    if name:
+        return pgettext("home", "%(name)s is home") % {"name": name}
+    return {
+        CAT_F: pgettext("home, female or unknown cat", "The cat is home"),
+        CAT_M: pgettext("home, male cat", "The cat is home"),
+        DOG: pgettext("home, dog", "The dog is home"),
+        OTHER: pgettext("home, animal", "The animal is home"),
+    }[noun(species, sex)]
+
+
+def about(report_type: str, species: str, sex: str = "") -> str:
+    """What a report is about, after "o" (the locative): "nestaloj mački"."""
+    n = noun(species, sex)
+    table = {
+        ("lost", CAT_F): pgettext("about, female or unknown cat", "a lost cat"),
+        ("lost", CAT_M): pgettext("about, male cat", "a lost cat"),
+        ("lost", DOG): pgettext("about", "a lost dog"),
+        ("lost", OTHER): pgettext("about", "a lost animal"),
+        ("found", CAT_F): pgettext("about, female or unknown cat", "a found cat"),
+        ("found", CAT_M): pgettext("about, male cat", "a found cat"),
+        ("found", DOG): pgettext("about", "a found dog"),
+        ("found", OTHER): pgettext("about", "a found animal"),
+        ("spotted", CAT_F): pgettext("about, female or unknown cat", "a spotted cat"),
+        ("spotted", CAT_M): pgettext("about, male cat", "a spotted cat"),
+        ("spotted", DOG): pgettext("about", "a spotted dog"),
+        ("spotted", OTHER): pgettext("about", "a spotted animal"),
+    }
+    return table.get((report_type, n), table[("spotted", n)])

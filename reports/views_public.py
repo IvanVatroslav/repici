@@ -23,24 +23,27 @@ from django.views.decorators.http import require_GET, require_safe
 
 from adapters.maps import map_config
 from contacts.disclosure import public_phone
-from core.links import absolute, display_address
+from core.links import absolute
 from messaging.forms import ContactForm
 from messaging.services import accepts_messages
 
-from . import ownership, share_card, wording
+from . import codes, ownership, share_card, wording
 from .forms import RADIUS_CHOICES, ReportFilterForm
 from .models import Photo
 from .public import poster_url, public_queryset, to_public
 from .search_plan import shown_plan
-from .sharing import share_context
+from .sharing import cut, file_name, image_alt, share_context
 
 GEOJSON_LIMIT = 500
+POSTER_DESCRIPTION_LIMIT = 240
+# A short code shared by more reports than this lists only the first ones.
+CODE_MATCHES = 24
 # Link previews and shares fetch the image again after this; the ETag makes
 # that cheap when nothing changed.
 SHARE_IMAGE_MAX_AGE = 600
 
 
-@require_GET
+@require_safe
 def home(request):
     # Reports with a photo first: the strip is the home page's picture of the site.
     with_photo = Exists(Photo.objects.filter(report=OuterRef("pk")))
@@ -49,7 +52,7 @@ def home(request):
     return render(request, "reports/home.html", {"recent": recent})
 
 
-@require_GET
+@require_safe
 def detail(request, public_id: str):
     report = public_queryset().filter(public_id=public_id).first()
     if report is None:
@@ -66,9 +69,6 @@ def detail(request, public_id: str):
         {
             "report": public,
             **share_context(public),
-            "share_image": absolute(reverse("reports:share_image", args=[public_id])),
-            "share_image_width": share_card.WIDTH,
-            "share_image_height": share_card.HEIGHT,
             "is_owner": is_owner,
             "just_posted": just_posted,
             "posted_lines": posted_lines,
@@ -89,19 +89,20 @@ def detail(request, public_id: str):
 
 
 @require_safe
-def share_image(request, public_id: str):
-    """The 1080x1350 share image (reports/share_card.py), drawn on request.
+def share_image(request, public_id: str, kind: str = share_card.POST):
+    """One of the three share images (reports/share_card.py), drawn on request.
 
     Served for every publicly visible report, like its page, so link previews
     of a resolved or expired report keep a picture; the image then names the
     status. Hidden and deleted reports answer 404. The ETag changes whenever
-    anything drawn on the image changes.
+    anything drawn on the image changes; the download name is made from
+    public details (reports/sharing.py).
     """
     report = public_queryset().filter(public_id=public_id).first()
     if report is None:
         raise Http404
     public = to_public(report)
-    etag = share_card.etag(public)
+    etag = share_card.etag(public, kind)
     if etag in [t.strip() for t in request.headers.get("If-None-Match", "").split(",")]:
         response = HttpResponseNotModified()
     else:
@@ -110,15 +111,59 @@ def share_image(request, public_id: str):
         images = caches["share_images"]
         image = images.get(etag)
         if image is None:
-            image = share_card.render(public)
+            image = share_card.render(public, kind)
             images.set(etag, image)
         response = HttpResponse(image, content_type="image/jpeg")
+        response["Content-Disposition"] = f'inline; filename="{file_name(public, kind)}"'
     response["ETag"] = etag
     response["Cache-Control"] = f"public, max-age={SHARE_IMAGE_MAX_AGE}"
     return response
 
 
-@require_GET
+@require_safe
+def image_page(request, public_id: str, kind: str = share_card.POST):
+    """A page with one share image, a download link and what to do when
+    downloads are blocked (in-app browsers): press and hold the picture."""
+    report = public_queryset().filter(public_id=public_id).first()
+    if report is None:
+        raise Http404
+    public = to_public(report)
+    name = "story_image" if kind == share_card.STORY else "share_image"
+    return render(
+        request,
+        "reports/image_page.html",
+        {
+            "report": public,
+            "kind": kind,
+            "image_url": reverse(f"reports:{name}", args=[public_id]),
+            "image_size": share_card.SIZES[kind],
+            "file_name": file_name(public, kind),
+            "image_alt": image_alt(public),
+        },
+    )
+
+
+@require_safe
+def short_code(request, code: str):
+    """The short address typed from an image or a poster (reports/codes.py).
+
+    One public report whose id starts with the code: redirect to it. Several:
+    list them. None: the same not-found page as any other missing address,
+    so nothing about hidden, checked or deleted reports shows.
+    """
+    found = list(public_queryset().filter(public_id__startswith=code.lower())[: CODE_MATCHES + 1])
+    if not found:
+        raise Http404
+    if len(found) == 1:
+        return redirect(to_public(found[0]).url)
+    return render(
+        request,
+        "reports/code_matches.html",
+        {"code": code.upper(), "reports": [to_public(r) for r in found[:CODE_MATCHES]]},
+    )
+
+
+@require_safe
 def poster(request, public_id: str):
     """A printable A4 poster: photo, a few public facts and a QR code to the
     report page, and the poster's phone number only if they chose to show it.
@@ -140,7 +185,9 @@ def poster(request, public_id: str):
             "poster_question": wording.poster_question(public.species, public.sex),
             "poster_tip": wording.poster_tip(public.species, public.sex),
             "report_url": url,
-            "report_url_short": display_address(public.url),
+            # The short address to type (reports/codes.py): the full one is in the QR code.
+            "report_url_short": codes.typed_address(public_id),
+            "description": cut(" ".join(public.description.split()), POSTER_DESCRIPTION_LIMIT),
             # Our own address rendered by segno: no user text reaches this markup.
             "qr_svg": mark_safe(qr.svg_inline(border=2, omitsize=True)),  # noqa: S308
         },
@@ -153,7 +200,7 @@ def _filtered(request):
     return form, qs
 
 
-@require_GET
+@require_safe
 def report_list(request):
     form, qs = _filtered(request)
     page = Paginator(qs, 24).get_page(request.GET.get("stranica"))
@@ -174,7 +221,7 @@ def report_list(request):
     )
 
 
-@require_GET
+@require_safe
 def report_map(request):
     form, _qs = _filtered(request)
     return render(
@@ -191,7 +238,7 @@ def report_geojson(request):
     return JsonResponse({"type": "FeatureCollection", "features": features})
 
 
-@require_GET
+@require_safe
 def privacy(request):
     return render(
         request,

@@ -1,0 +1,45 @@
+"""reports/codes.py: short report codes that are typed by hand and never shadow a page."""
+
+from django.conf import settings
+from django.test import SimpleTestCase, override_settings
+from django.urls import URLPattern, URLResolver, get_resolver
+
+from reports import codes
+
+
+def _first_segments(patterns, prefix=""):
+    """The first fixed path segment of every route of the site, as typed."""
+    for entry in patterns:
+        route = prefix + str(entry.pattern).lstrip("^")
+        if isinstance(entry, URLResolver) and route in ("", "/"):
+            yield from _first_segments(entry.url_patterns, route)
+        elif isinstance(entry, URLResolver | URLPattern):
+            first = route.split("/", 1)[0].split("<", 1)[0].split("(", 1)[0]
+            if first:
+                yield first.rstrip("$")
+
+
+class CodeTests(SimpleTestCase):
+    def test_no_fixed_page_address_reads_as_a_code(self):
+        """A page such as /hitno must never be swallowed by the short-address route."""
+        segments = set(_first_segments(get_resolver().url_patterns))
+        segments |= {settings.STATIC_URL.strip("/"), settings.MEDIA_URL.strip("/")}
+        segments |= {"favicon.ico", "robots.txt", "manifest.json"}
+        self.assertIn("oglasi", segments)
+        self.assertIn("hitno", segments)
+        clashes = sorted(s for s in segments if codes.is_code(s))
+        self.assertEqual(clashes, [])
+
+    def test_codes_are_read_in_either_case_and_at_any_length_from_four_to_ten(self):
+        """A code copied in capitals from an image must open the same report."""
+        for text in ("qd7j", "QD7JM8", "qd7jm85nwv", "Qd7Jm8"):
+            self.assertTrue(codes.is_code(text), text)
+        for text in ("qd7", "qd7jm85nwvx", "qd7jm0", "oglas", "qd7-m8", ""):
+            self.assertFalse(codes.is_code(text), text)
+
+    @override_settings(SITE_URL="https://repici.example")
+    def test_printed_code_is_the_first_six_characters_in_capitals(self):
+        """People type what they read on a poster; the link and the typed form must agree."""
+        self.assertEqual(codes.printed("qd7jm85nwv"), "QD7JM8")
+        self.assertEqual(codes.short_url("qd7jm85nwv"), "https://repici.example/QD7JM8")
+        self.assertEqual(codes.typed_address("qd7jm85nwv"), "repici.example/QD7JM8")

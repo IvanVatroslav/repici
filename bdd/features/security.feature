@@ -34,7 +34,8 @@ Feature: Security headers and the lockout of the administration's sign-in
       | feature            | allowed for                                                                                                  |
       | geolocation        | self                                                                                                         |
       | clipboard-write    | self                                                                                                         |
-      | autoplay           | self https://www.youtube-nocookie.com https://www.instagram.com https://www.tiktok.com https://www.facebook.com |
+      | web-share          | self                                                                                                         |
+      | autoplay          | self https://www.youtube-nocookie.com https://www.instagram.com https://www.tiktok.com https://www.facebook.com |
       | encrypted-media    | self https://www.youtube-nocookie.com https://www.instagram.com https://www.tiktok.com https://www.facebook.com |
       | fullscreen         | self https://www.youtube-nocookie.com https://www.instagram.com https://www.tiktok.com https://www.facebook.com |
       | picture-in-picture | self https://www.youtube-nocookie.com https://www.instagram.com https://www.tiktok.com https://www.facebook.com |

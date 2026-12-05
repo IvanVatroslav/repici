@@ -14,7 +14,7 @@ from support.places import (
 )
 from support.scenario import page, person, remember_report, report, share_image_url, visitor
 
-DESCRIPTION = re.compile(r'<meta\s+property="og:description"\s+content="([^"]*)"')
+PREVIEW_TITLE = re.compile(r'<meta\s+property="og:title"\s+content="([^"]*)"')
 MAP_DATA = "/oglasi/karta.geojson?scope=all"
 
 # --- Posting with or without a typed area ----------------------------------------
@@ -118,11 +118,11 @@ def step_poster_place(context, place):
     expect(page(context, "he").locator(".poster-where")).to_contain_text(f", {place}")
 
 
-@then('the link preview\'s description begins "{text:Q}"')
-def step_preview_description(context, text):
-    found = DESCRIPTION.search(web.get(report(context).url).text)
-    assert found and found.group(1).startswith(text), (
-        f"The link preview's description is {found.group(1) if found else None!r}"
+@then('the link preview\'s title is "{text:Q}"')
+def step_preview_title(context, text):
+    found = PREVIEW_TITLE.search(web.get(report(context).url).text)
+    assert found and found.group(1) == text, (
+        f"The link preview's title is {found.group(1) if found else None!r}"
     )
 
 
@@ -170,7 +170,8 @@ def step_pin_district_nowhere(context):
     texts["the WhatsApp link"] = unquote(
         p.get_by_role("link", name="Podijeli na WhatsAppu").get_attribute("href")
     )
-    texts["the text for Facebook groups"] = p.get_by_label("Tekst za Facebook grupe").input_value()
+    texts["the text for a Facebook group"] = p.locator("#share-group").input_value()
+    texts["the Instagram caption"] = p.locator("#share-caption").input_value()
     for where, text in texts.items():
         assert DISTRICT_OF_ITS_PUBLIC_PLACE in text, (
             f"{where} should name {DISTRICT_OF_ITS_PUBLIC_PLACE}: {text[:300]!r}"
