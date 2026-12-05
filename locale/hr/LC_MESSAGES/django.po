@@ -2339,6 +2339,21 @@ msgstr ""
 "e-mail s obavijestima ima poveznicu koja odmah zaustavlja obavijesti i briše "
 "te podatke."
 
+msgid "Maps"
+msgstr "Karte"
+
+#, python-format
+msgid ""
+"The map images come from another server, %(tile_host)s, which your browser "
+"asks for them directly. That server learns your network address, which part "
+"of the map you are looking at and the address of this site, but not which "
+"page or report you are on."
+msgstr ""
+"Slike karte dolaze s drugog poslužitelja, %(tile_host)s, od kojeg ih tvoj "
+"preglednik traži izravno. Taj poslužitelj saznaje tvoju mrežnu adresu, koji "
+"dio karte gledaš i adresu ove stranice, ali ne i koji oglas ni koji njezin "
+"dio gledaš."
+
 msgid "Where the data is kept"
 msgstr "Gdje se podaci čuvaju"
 

@@ -150,6 +150,13 @@ Feature: Privacy on public pages
     And the privacy page says "Adresa koja nije potvrđena ne dobiva obavijesti o novim porukama"
     And the privacy page says "Samo otvaranje poveznice drugdje ništa ne potvrđuje."
 
+  Scenario: The privacy page says what the map server learns
+    # The map's tiles come straight from the tile server (MAP_TILE_URL), and
+    # they name this site as where they come from (security.feature).
+    When a visitor opens the privacy page
+    Then the privacy page says "Slike karte dolaze s drugog poslužitelja, tile.openstreetmap.org"
+    And the privacy page says "saznaje tvoju mrežnu adresu, koji dio karte gledaš i adresu ove stranice, ali ne i koji oglas"
+
   Scenario: The share images carry no hidden data
     # The share images are pictures, so the text checks above cannot read
     # what is drawn on them: this checks only that the files have no
