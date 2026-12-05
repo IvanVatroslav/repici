@@ -71,6 +71,21 @@ Feature: Security headers and the lockout of the administration's sign-in
     Then the popup shows the report's small photo
     And his browser was never stopped by the Content-Security-Policy
 
+  # OpenStreetMap's tile policy asks for a Referer and may block requests
+  # without one. The site's own Referrer-Policy (same-origin) sends none, so
+  # the tiles carry their own: the site's address, never the page's path.
+  Scenario: Map tiles name the site, not the report page, as where they come from
+    Given Ana has posted a lost cat report named "Mrkva"
+    When a stranger opens the report page
+    Then the map on the page has asked for its tiles
+    And every tile request named the site, and not the page, as where it came from
+
+  Scenario: Tiles of the map of all reports name only the site too
+    Given Ana has posted a lost cat report named "Mrkva"
+    When a stranger opens the map
+    Then the map on the page has asked for its tiles
+    And every tile request named the site, and not the page, as where it came from
+
   Scenario: The posting form shows a preview of a chosen photo under the policy
     Given Ana opens the form for a lost report
     When she adds the photo "ginger-cat.jpg"
