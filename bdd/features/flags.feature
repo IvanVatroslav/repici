@@ -79,7 +79,7 @@ Feature: Telling the moderators about a suspicious report
     And the report is not in the map data
     And Ana's manage page says "Na provjeri"
     And Ana's manage page says "Provjeravamo ovaj oglas jer ga je više posjetitelja označilo kao sumnjiv."
-    And Ana's manage page says "Oglas nije obrisan: tvoj oglas, fotografije i poruke su sačuvani i ne moraš ništa učiniti. Misliš da je greška? Javi nam na kontakt@bdd.example.test."
+    And Ana's manage page says "Oglas nije obrisan i pogledat ćemo ga što prije. Misliš da je greška? Javi nam na kontakt@bdd.example.test."
     # What is true only of an active report is not said while it is off the site.
     And Ana's manage page does not say "Ljudi ti mogu pisati preko obrasca na stranici oglasa."
     And Ana's manage page does not say "Potvrdi svoju e-mail adresu"

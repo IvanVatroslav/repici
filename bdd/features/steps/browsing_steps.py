@@ -91,7 +91,7 @@ def step_chips_one_row(context, summary, count):
 @when('{who:Person} taps the choice "{option:Q}"')
 def step_tap_choice(context, who, option):
     p = page(context, who)
-    # No "Prikaži": a tap on a type shows the result.
+    # No "Primijeni": a tap on a type shows the result.
     with p.expect_navigation(wait_until="domcontentloaded"):
         p.get_by_text(option, exact=True).click()
 

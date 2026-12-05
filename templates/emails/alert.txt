@@ -10,7 +10,7 @@
 {% translate "If you recognise an animal, open its page and write to the person who posted it." %}
 
 {% include "emails/_safety.txt" %}
-{% translate "You get this email because you asked for alerts and confirmed them. Stop them with one click:" %}
+{% translate "You get this email because you asked for alerts and confirmed them. Stop them here:" %}
 {{ unsubscribe_url }}
 
 {{ site_name }}

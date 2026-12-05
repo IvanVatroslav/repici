@@ -83,17 +83,17 @@ Feature: Vets and shelters for emergencies
       | Probna ambulanta Brk      | open now        | 61 days ago |
       | Probna ambulanta Zvono    | open now        | 60 days ago |
     When Marko opens the emergency page
-    Then the place "Izmišljena ambulanta Šapa" shows "Podaci su stari, nazovi prije dolaska"
+    Then the place "Izmišljena ambulanta Šapa" shows "Radno vrijeme nismo nedavno provjerili, nazovi prvo"
     And the place "Izmišljena ambulanta Šapa" is not marked "0-24"
-    And the place "Probna ambulanta Brk" shows "Podaci su stari, nazovi prije dolaska"
+    And the place "Probna ambulanta Brk" shows "Radno vrijeme nismo nedavno provjerili, nazovi prvo"
     And the place "Probna ambulanta Zvono" says it is open now, until the time its hours end
     When he opens the page of vets and shelters
     And he ticks "Otvoreno sada"
-    And he presses "Prikaži"
+    And he presses "Primijeni"
     Then he sees only these places: Probna ambulanta Zvono
     When he opens the page of vets and shelters
     And he ticks "0-24"
-    And he presses "Prikaži"
+    And he presses "Primijeni"
     Then he is told "Nema mjesta za odabrane filtre."
 
   Scenario: Every place shows when it was checked, and the page says to call first
@@ -131,7 +131,7 @@ Feature: Vets and shelters for emergencies
     Then he sees only these places: Probna ambulanta Zvono, Izmišljena ambulanta Šapa, Izmišljeno sklonište Rep, Probna ambulanta Brk
     And the map of places shows 4 squares
     When he ticks "Otvoreno sada"
-    And he presses "Prikaži"
+    And he presses "Primijeni"
     Then he sees only these places: Probna ambulanta Zvono, Izmišljena ambulanta Šapa
     And the map of places shows 2 squares
     And the map data of vets and shelters, filtered the same way, has only these places: Probna ambulanta Zvono, Izmišljena ambulanta Šapa
@@ -143,7 +143,7 @@ Feature: Vets and shelters for emergencies
       | Probna ambulanta Zvono    | round the clock |
     When Marko opens the page of vets and shelters
     And he ticks "0-24"
-    And he presses "Prikaži"
+    And he presses "Primijeni"
     Then he sees only these places: Probna ambulanta Zvono
     And the map of places shows 1 square
 
@@ -154,7 +154,7 @@ Feature: Vets and shelters for emergencies
       | Izmišljeno sklonište Rep  | shelter | round the clock |
     When Marko opens the page of vets and shelters
     And he chooses "Skloništa" for "Vrsta mjesta"
-    And he presses "Prikaži"
+    And he presses "Primijeni"
     Then he sees only these places: Izmišljeno sklonište Rep
     And the place "Izmišljeno sklonište Rep" shows "Sklonište"
     And the map of places shows 1 square
@@ -189,10 +189,10 @@ Feature: Vets and shelters for emergencies
     Then he sees only these places: Probna ambulanta Zvono, Izmišljena ambulanta Šapa, Probna ambulanta Brk
     And he sees no map, and is told "Karta treba JavaScript. Popis radi i bez njega."
     When he ticks "Otvoreno sada"
-    And he presses "Prikaži"
+    And he presses "Primijeni"
     Then he sees only these places: Probna ambulanta Zvono, Izmišljena ambulanta Šapa
     When he ticks "0-24"
-    And he presses "Prikaži"
+    And he presses "Primijeni"
     Then he sees only these places: Probna ambulanta Zvono
 
   Scenario: Staff see which places need to be checked again

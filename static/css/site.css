@@ -602,6 +602,10 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .messages { margin: .75rem 0 1rem; }
+/* Above a reading column the messages line up with it, not with the wide page. */
+@supports selector(:has(*)) {
+  main:has(> .wrap-reading) > .wrap:has(> .messages) { max-width: 44rem; }
+}
 /* Notices are outlined, never filled: white, a thin line and a thick left
    rule in the notice's colour (grey, green or red). */
 .message, .notice { padding: .8rem 1.15rem; border-radius: var(--r); background: var(--page); border: 1px solid var(--field-line); border-left-width: 4px; max-width: 40rem; margin: .75rem 0; }

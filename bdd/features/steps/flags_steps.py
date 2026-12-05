@@ -12,7 +12,7 @@ NOTE_LABEL = "Želiš li nešto dodati?"
 THANKS = "Hvala što si nam javio/la"
 FLAGS_ADMIN = "/admin/flags/reportflag/"
 KEEP_REPORTS = "Odbaci dojave i zadrži oglase"
-RESOLVE_BUTTON = "Označi kao riješeno"
+RESOLVE_BUTTON = "Označi oglas kao riješen"
 
 
 @given("{names} are each on a connection of their own")
