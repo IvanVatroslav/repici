@@ -4,6 +4,24 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## First-aid page (5 December 2026, your idea): only you can settle
+
+Not built yet (`docs/NEXT.md`, approved list, item 5). Decided for you,
+say if you want otherwise: a plain page with a find box, not a semantic
+search; hidden behind a setting until item 1 is done.
+
+1. **A vet must read it before it is shown.** The text is gathered from
+   veterinary bodies and poison centres, each line with its source, but
+   nobody here is a vet and a wrong line can cost an animal's life. Ask a
+   vet you trust, or the Veterinary Faculty, to read the Croatian page.
+2. **"Call a vet now" needs numbers.** The vets on duty list is still
+   empty and switched off (section "Vets and shelters for emergencies"
+   below). Until it is filled the first-aid page can only say "call your
+   vet".
+3. **What the page promises.** It will say it is first aid until you reach
+   a vet, not treatment, and that the site is not a veterinary service.
+   Have this line read with the privacy page's legal read.
+
 ## Croatian and English (5 December 2026): confirm
 
 The foundation and sharing are built (`docs/DECISIONS.md`, "Croatian and
