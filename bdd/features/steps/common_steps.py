@@ -188,6 +188,14 @@ def step_report_shows(context, text):
     expect(p.locator("main")).to_contain_text(text)
 
 
+@then('the report page does not show "{text:Q}"')
+def step_report_not_shows(context, text):
+    p = visitor(context).page
+    p.goto(report(context).url)
+    expect(p.get_by_role("heading", level=1)).to_be_visible()
+    expect(p.locator("main")).not_to_contain_text(text)
+
+
 @then("the report page shows {n:N} photo")
 @then("the report page shows {n:N} photos")
 def step_report_photo_count(context, n):
@@ -231,6 +239,42 @@ def step_public_gone(context):
     p = visitor(context).page
     p.goto(report(context).url)
     expect(p.get_by_role("heading", level=1)).to_have_text("Ovdje nema oglasa")
+
+
+def _says_being_checked(context, url: str) -> None:
+    # People who scan a poster must not conclude the animal is home, and the
+    # page must not keep showing a report a moderator has not looked at yet.
+    own = report(context)
+    response = web.get(url)
+    assert response.status == 404, f"{url} answered {response.status}, not 404"
+    source = response.text
+    assert "Ovaj oglas privremeno provjeravamo. Pokušaj ponovno kasnije." in source, source[:2000]
+    assert '<meta name="robots" content="noindex">' in source, f"{url} may be indexed"
+    shown = [
+        text
+        for text in (own.name, own.area, own.public_id, 'property="og:', *own.photo_urls)
+        if text and text in source
+    ]
+    assert not shown, f"{url}, the page of a report being checked, shows {shown}"
+    p = visitor(context).page
+    p.goto(url)
+    expect(p.get_by_role("heading", level=1)).to_have_text("Oglas na provjeri")
+
+
+@then("the report's public page says it is being checked and shows nothing of the report")
+def step_public_being_checked(context):
+    _says_being_checked(context, report(context).url)
+
+
+@then("the report's short address says it is being checked and shows nothing of the report")
+def step_short_being_checked(context):
+    # As printed on posters and share images: the first six characters in capitals.
+    _says_being_checked(context, f"{context.base_url}/{report(context).public_id[:6].upper()}")
+
+
+@then("the report's whole code typed as a short address says the same")
+def step_whole_code_being_checked(context):
+    _says_being_checked(context, f"{context.base_url}/{report(context).public_id.upper()}")
 
 
 # --- Email -----------------------------------------------------------------------

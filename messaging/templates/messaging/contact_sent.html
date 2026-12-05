@@ -11,6 +11,6 @@
   <p>{% translate "If this is your first message about this report, or you are writing again from the browser you sent the first one from, your message was passed on. Replies appear on the page behind the link in the email, so please open it (check your spam folder too). We do not send a new email for a second message: the link from the first one still works." %}</p>
   <p>{% translate "If you had already written about this report with this address from another browser or device, or this browser no longer remembers it, this message was not sent. We have emailed you a new link: open it and write the message there. That way nobody else can write in your name." %}</p>
 </details>
-{% include "messaging/_safety_banner.html" %}
+{% include "messaging/_safety_banner.html" with safety=safety %}
 <p><a class="link-alone" href="{% url 'reports:list' %}">{% translate "Back to the reports" %}</a></p>
 {% endblock %}

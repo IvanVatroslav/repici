@@ -24,12 +24,14 @@ from django.views.decorators.http import require_GET, require_safe
 from adapters.maps import map_config
 from contacts.disclosure import public_phone
 from core.links import absolute
+from messaging import advice
 from messaging.forms import ContactForm
+from messaging.models import Role
 from messaging.services import accepts_messages
 
 from . import codes, ownership, share_card, wording
 from .forms import RADIUS_CHOICES, ReportFilterForm
-from .models import Photo
+from .models import Photo, Report, Status
 from .public import poster_url, public_queryset, to_public
 from .search_plan import shown_plan
 from .sharing import cut, file_name, image_alt, share_context
@@ -56,6 +58,10 @@ def home(request):
 def detail(request, public_id: str):
     report = public_queryset().filter(public_id=public_id).first()
     if report is None:
+        if Report.objects.filter(public_id=public_id, status=Status.REVIEW).exists():
+            # Being checked after flags: say so (people scanning a poster must
+            # not think the animal is home), with nothing of the report.
+            return render(request, "reports/being_checked.html", status=404)
         raise Http404
     public = to_public(report, public_phone=public_phone(report))
     is_owner = ownership.has_cookie_access(request, public_id)
@@ -84,6 +90,8 @@ def detail(request, public_id: str):
             # A plain bool: whether the poster accepts messages through the site.
             "accepting": accepts_messages(report),
             "form": ContactForm(),
+            # The writer is on the other side of the report (messaging/advice.py).
+            "contact_safety": advice.safety_lines(Role.SENDER, report.report_type),
         },
     )
 
@@ -148,11 +156,18 @@ def short_code(request, code: str):
     """The short address typed from an image or a poster (reports/codes.py).
 
     One public report whose id starts with the code: redirect to it. Several:
-    list them. None: the same not-found page as any other missing address,
-    so nothing about hidden, checked or deleted reports shows.
+    list them (public ones only). None, but exactly one report being checked
+    after flags: the same "being checked" page as its full address, so a
+    neighbour who scans the poster does not read "removed" and stop looking.
+    Otherwise the general not-found page, so nothing about hidden or deleted
+    reports shows.
     """
     found = list(public_queryset().filter(public_id__startswith=code.lower())[: CODE_MATCHES + 1])
     if not found:
+        checked = Report.objects.filter(public_id__startswith=code.lower(), status=Status.REVIEW)
+        # Among public and checked reports together the checked one is the only match.
+        if checked[:2].count() == 1:
+            return render(request, "reports/being_checked.html", status=404)
         raise Http404
     if len(found) == 1:
         return redirect(to_public(found[0]).url)

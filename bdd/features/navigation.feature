@@ -22,6 +22,12 @@ Feature: Finding your way around
     Then the header marks "Oglasi" as the section he is in
     And the header marks no other section
 
+  Scenario: Every page's footer says where to write to the people who run the site
+    When Marko opens the home page
+    Then the footer links "kontakt@bdd.example.test" as an email address
+    When Marko opens a page that does not exist
+    Then the footer links "kontakt@bdd.example.test" as an email address
+
   Scenario: A page that does not exist offers the main ways on
     When Marko opens a page that does not exist
     Then he sees the heading "Ovdje nema oglasa"

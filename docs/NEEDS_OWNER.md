@@ -133,6 +133,44 @@ the second part.
     the new card should say the animal is home. The old message and the
     old Facebook post keep the old picture (expected); tapping them should
     show "kod kuće" at the top of the page.
+## Someone to write to, moderation emails and advice by role (5 December 2026): confirm or change
+
+Seen only in the BDD suite and its mail catcher on the Windows laptop.
+
+### Only you can settle
+
+- **The address in `CONTACT_EMAIL`.** The site refuses to start in
+  production without it; nothing was invented. It is shown in the footer,
+  on the privacy page, on the manage page of a hidden or checked report and
+  in every email that says "do not reply", so it will receive mail from
+  posters, writers and people who want their data deleted.
+- **CI "Django checks"** needs `CONTACT_EMAIL` too (any address, for
+  example `kontakt@example.invalid`), on top of the four variables below.
+  I may not edit `.github/`.
+- **The mailbox's archive has no end date.** People who only wrote
+  messages or flagged a report are told to write there to have them
+  deleted; how long those requests are kept is yours to decide, and the
+  privacy page does not say.
+- **"Pošalji mi moje poveznice" now also replaces conversation links.** A
+  request sends fresh links to the address's reports and to every open
+  conversation in which it is a confirmed participant; every older link
+  stops working. So anyone who knows the address can, within the same
+  limits as before, make the links in that person's older conversation
+  emails stop working (the new email still arrives). Lowering the limit is
+  still your call (problem 4 in `CLAUDE.md`).
+
+### Chosen for you
+
+1. **The owner of a report being checked, hidden or kept is emailed** only
+   at a confirmed address, with no owner link (a new one would end the
+   old) and nothing about who flagged or how many.
+2. **The advice by role.** Whoever writes about a found or spotted report
+   is treated as a likely owner and reads "never pay"; a page that names no
+   report (after sending a first message) shows only "never pass on SMS
+   codes".
+3. **Edit page photos.** When the details have an error, chosen photos are
+   not kept (a browser never sends files again); the page says to choose
+   them again.
 ## Scam safeguards after the user review (5 December 2026): confirm or change
 
 Your decisions on the scammer's and spammer's findings are built
@@ -198,9 +236,9 @@ the BDD suite on the Windows laptop: never with S3, never on a server.
 
 ### Only you can settle
 
-- **A contact address on the privacy page.** Another builder is bringing
-  it; the page has a marked place for it (a template comment at the end of
-  `reports/templates/reports/privacy.html`). Nothing invented meanwhile.
+- **A contact address on the privacy page.** Answered by the
+  `CONTACT_EMAIL` setting (section "Someone to write to" above); the
+  address itself is still yours to supply.
 - **The new report-text rules guess at honest sentences.** Each new rule
   was checked against the honest sentences in
   `reports/tests/test_public_text.py` only. Still not caught: words for
@@ -335,7 +373,9 @@ only in the BDD suite and the unit tests; never behind a real proxy.
 ### Still open
 
 - **Email a stranger can still cause**: up to 72 lost-link emails a day to
-  one poster (problem 1 below), and one notification per running
+  one poster (problem 1 below); since 5 December each request also replaces
+  the links to that address's confirmed conversations (section "Someone to
+  write to" above), and one notification per running
   conversation every 10 minutes to its poster. Counts in
   `docs/DECISIONS.md`.
 

@@ -147,6 +147,23 @@ def step_no_leaks_on_page(context):
     assert not leaks, f"Private details leak on {p.url}: {leaks}"
 
 
+@then("none of the private details appear on the page that says the report is being checked")
+def step_no_leaks_being_checked(context):
+    url = report(context).url
+    response = web.get(url)
+    assert response.status == 404, f"{url} answered {response.status}"
+    assert "Oglas na provjeri" in response.text, f"{url} is not the being-checked page"
+    leaks = _leaks(context, response.text)
+    assert not leaks, f"Private details leak on the being-checked page {url}: {leaks}"
+
+
+@then('none of the private details appear in the email "{subject:Q}" to Ana')
+def step_no_leaks_in_email_to_ana(context, subject):
+    email = context.mailbox.wait_for(person(context, "Ana").email, subject=subject)[-1]
+    leaks = _leaks(context, email.subject + "\n" + email.body)
+    assert not leaks, f"Private details leak in the email {subject!r}: {leaks}"
+
+
 @then("none of the private details appear on the page {who:Person} sees")
 def step_no_leaks_on_persons_page(context, who):
     # For answers to a form, which have no address of their own to fetch again.
@@ -299,6 +316,12 @@ def step_public_no_message_photo(context):
 def step_privacy_page_says(context, text):
     main = visitor(context).page.locator("main")
     expect(main).to_contain_text(text)
+
+
+@then('the privacy page links "{address:Q}" as an email address')
+def step_privacy_page_mailto(context, address):
+    links = visitor(context).page.locator(f'main a[href="mailto:{address}"]')
+    expect(links.first).to_have_text(address)
 
 
 def _stored_message_photo_names() -> list[str]:

@@ -150,3 +150,9 @@ def step_site_page(context):
     assert p.evaluate("() => document.documentElement.lang") == "hr"
     expect(p.get_by_role("navigation", name="Glavna navigacija")).to_be_visible()
     expect(p.locator("footer")).to_be_visible()
+
+
+@then('the footer links "{address:Q}" as an email address')
+def step_footer_mailto(context, address):
+    link = page(context, "he").locator(f'footer a[href="mailto:{address}"]')
+    expect(link).to_have_text(address)

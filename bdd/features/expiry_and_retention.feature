@@ -40,8 +40,8 @@ Feature: Expiry and retention
     And the daily clean-up runs with contact details kept for 0 days after a report ends
     And Ana asks for new links for her own address
     And Ivo asks for new links for his own address
-    Then Ivo receives an email "Poveznice za upravljanje tvojim oglasima"
-    And Ana has received no email "Poveznice za upravljanje tvojim oglasima"
+    Then Ivo receives an email "Tvoje poveznice"
+    And Ana has received no email "Tvoje poveznice"
     And a visitor sees that "Mrkva" is resolved
     And Ana's manage page of "Mrkva" offers no way to extend the report
     And Ana's edit page of "Mrkva" shows no microchip number
@@ -65,8 +65,8 @@ Feature: Expiry and retention
     And the daily clean-up runs with contact details kept for 0 days after a report ends
     And Ana asks for new links for her own address
     And Ivo asks for new links for his own address
-    Then Ivo receives an email "Poveznice za upravljanje tvojim oglasima"
-    And Ana has received no email "Poveznice za upravljanje tvojim oglasima"
+    Then Ivo receives an email "Tvoje poveznice"
+    And Ana has received no email "Tvoje poveznice"
     And the photo files of "Mrkva" are no longer served
 
   @short_expiry
@@ -76,7 +76,7 @@ Feature: Expiry and retention
     And Marko has written "Vidio sam Mrkvu." to the poster
     When the report's active period has passed
     And Ivo, Petra and Luka each flag the report from a connection of their own
-    Then the report's public page no longer exists
+    Then the report's public page says it is being checked and shows nothing of the report
     And Ana's manage page says "Na provjeri"
     When the daily clean-up runs with conversations kept for 0 days after a report ends
     Then Marko's conversation link no longer opens the conversation

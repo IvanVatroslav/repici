@@ -26,30 +26,27 @@
   {% if not photos %}<p class="help">{% translate "This sighting has no photo. You can add one." %}</p>
   {% elif photos|length == 1 and photos_required %}<p class="help">{% translate "The report needs at least one photo, so the last one cannot be removed." %}</p>{% endif %}
   {% if free_slots > 0 %}
-  <form method="post" action="{{ urls.photos }}" enctype="multipart/form-data" novalidate data-submit-once data-sending="{% translate 'Sending...' %}">{% csrf_token %}
-    <input type="hidden" name="action" value="add">
+    {# Part of the edit form below (form="report-edit"): "Save changes" sends the photos with the details, so neither is lost. #}
     <div class="field{% if photo_form.photos.errors %} has-error{% endif %}">
       <div class="photo-drop">
       <label for="id_add_photos">{% blocktranslate count n=free_slots %}Add a photo (you can add {{ n }} more){% plural %}Add photos (you can add {{ n }} more){% endblocktranslate %}</label>
-      <p class="help" id="add_photos_help">{% translate "Photos from your phone are fine. A clear photo of the whole animal helps most." %}</p>
-      <input type="file" name="photos" id="id_add_photos" accept="{{ photo_accept }}" multiple aria-describedby="add_photos_help" data-max="{{ free_slots }}"{% if photo_form.photos.errors %} aria-invalid="true"{% endif %}>
+      <p class="help" id="add_photos_help">{% translate "Photos from your phone are fine. A clear photo of the whole animal helps most." %} {% translate "They are added when you save the changes." %}</p>
+      <input type="file" name="photos" id="id_add_photos" form="report-edit" accept="{{ photo_accept }}" multiple aria-describedby="add_photos_help" data-max="{{ free_slots }}"{% if photo_form.photos.errors %} aria-invalid="true"{% endif %}>
       {# The native picker's own button speaks the browser's language and looks foreign; this label opens it (site.css hides the input only where it can). #}
       <label class="button button-secondary photo-pick" for="id_add_photos" aria-hidden="true">{% translate "Choose photos" %}</label>
       </div>
       <p class="help" id="photo-count" aria-live="polite" data-selected="{% translate 'Photos selected: {n}' %}" data-too-many="{% translate 'Too many photos. You can add at most {n}.' %}"></p>
       <div class="previews" id="photo-previews"></div>
       {% if photo_form.photos.errors %}<div class="errors" role="alert">{{ photo_form.photos.errors }}</div>{% endif %}
+      {% if photos_dropped %}<p class="help">{% translate "Photos need to be added again: the form does not keep them when something is missing." %}</p>{% endif %}
     </div>
-    {# Outlined: "Save changes" below is the page's filled button. js/photo-input.js shows it only once photos are chosen. #}
-    <p data-shown-after-choice><button type="submit" class="button">{% translate "Upload photos" %}</button></p>
-  </form>
   {% else %}
   <p class="help">{% translate "To add another photo, remove one first." %}</p>
   {% endif %}
 </section>
 
 {% include "reports/_error_summary.html" %}
-<form method="post" class="report-form" novalidate>
+<form method="post" class="report-form" id="report-edit" enctype="multipart/form-data" novalidate data-submit-once data-sending="{% translate 'Sending...' %}">
   {% csrf_token %}
   <section class="form-section">
     <h2>{% translate "Where" %}</h2>

@@ -74,7 +74,7 @@
 </section>
 
 {# Under the messages: open while there is only the first message, folded once the conversation is under way. #}
-{% if thread.messages|length > 1 %}{% include "messaging/_safety_banner.html" with folded=True %}{% else %}{% include "messaging/_safety_banner.html" with folded=True open_now=True %}{% endif %}
+{% if thread.messages|length > 1 %}{% include "messaging/_safety_banner.html" with safety=thread.safety folded=True %}{% else %}{% include "messaging/_safety_banner.html" with safety=thread.safety folded=True open_now=True %}{% endif %}
 
 {% if thread.is_open %}
 <form method="post" enctype="multipart/form-data" class="narrow-form reply-form" novalidate>{% csrf_token %}

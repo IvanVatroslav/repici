@@ -10,14 +10,14 @@
 </header>
 {% if report.is_public %}<p><a href="{% url 'reports:detail' report.public_id %}">{% translate "See the public page" %}</a></p>{% endif %}
 {% if report.status == "hidden" %}
-  <p class="notice">{% translate "A moderator has hidden this report. It is not visible to others. You can still delete it." %}</p>
+  <p class="notice">{% translate "A moderator has hidden this report. It is not visible to others. You can still delete it." %} {% translate "Think this is a mistake? Write to us at" %} <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a>.</p>
 {% elif report.status == "review" and held_by_site %}
   {# Held by the site's own checks (flags/screening.py): never which report or which words. #}
-  <p class="notice">{% translate "We are checking this report before others can see it. It has not been deleted: your report, photos and messages are kept, and you do not need to do anything." %}</p>
+  <p class="notice">{% translate "We are checking this report before others can see it. It has not been deleted: your report, photos and messages are kept, and you do not need to do anything." %} {% translate "Think this is a mistake? Write to us at" %} <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a>.</p>
 {% elif report.status == "review" %}
   {# Flagged by several visitors (flags/): say plainly that nothing is lost. #}
   {% if report.said_resolved_in_review %}<p class="notice">{% translate "You marked this report as resolved and we have noted it. If the check finds nothing wrong, it will show as resolved." %}</p>{% endif %}
-  <p class="notice">{% translate "We are checking this report because several visitors marked it as suspicious. Until a moderator has looked at it, others cannot see it. It has not been deleted: your report, photos and messages are kept, and you do not need to do anything." %}</p>
+  <p class="notice">{% translate "We are checking this report because several visitors marked it as suspicious. Until a moderator has looked at it, others cannot see it. It has not been deleted: your report, photos and messages are kept, and you do not need to do anything." %} {% translate "Think this is a mistake? Write to us at" %} <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a>.</p>
 {% endif %}
 {% if ask_confirm %}
 {# Opened through the emailed link, address not confirmed yet: the page's one lavender tile (contacts/confirmation.py). #}
