@@ -66,7 +66,7 @@ def step_this_source_lacks(context, text):
 @then("her browser has asked nothing from another site except map tiles")
 def step_nothing_outside(context):
     someone = person(context, "she")
-    someone.page.wait_for_load_state("networkidle")
+    someone.wait_until_settled()
     # Map tiles are the only thing from another site a report page may show.
     # Which addresses they have is read from the page's own map settings
     # (the "map-config" JSON the map script uses), not from the app's code.

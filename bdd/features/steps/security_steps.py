@@ -96,7 +96,7 @@ def step_no_violation(context):
 def step_tiles_asked(context):
     someone = person(context, "she")
     expect(someone.page.locator("img.leaflet-tile").first).to_be_attached()
-    someone.page.wait_for_load_state("networkidle")
+    someone.wait_until_settled()
     tiles = [url for kind, url in someone.outside_requests if kind == "image"]
     assert tiles, "The map asked for no tile: the policy, or something else, stopped it"
     loaded = someone.page.locator("img.leaflet-tile-loaded").count()
@@ -233,18 +233,19 @@ def step_admin_save(context, who):
 
 @when("{who:Person} looks through the administration's lists and forms")
 def step_admin_tour(context, who):
-    p = page(context, who)
+    someone = person(context, who)
+    p = someone.page
     context.admin_policies = {}
     for address in ADMIN_PAGES:
         response = p.goto(context.base_url + address)
         assert response.status == 200, f"{address} answered {response.status}"
         context.admin_policies[address] = response.headers.get("content-security-policy")
-        p.wait_for_load_state("networkidle")
+        someone.wait_until_settled()
     # Forms with date, time and choose-many widgets, opened from their lists.
     for address in ("/admin/contacts/postercontact/", "/admin/auth/user/"):
         p.goto(context.base_url + address)
         ui.click_and_wait(p, p.locator("#result_list tbody tr th a").first)
-        p.wait_for_load_state("networkidle")
+        someone.wait_until_settled()
         for calendar in p.locator("a[id^=calendarlink]").all()[:1]:
             calendar.click()
             expect(p.locator(".calendarbox").first).to_be_visible()

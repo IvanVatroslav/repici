@@ -7,6 +7,8 @@ import urllib.request
 from dataclasses import dataclass, field
 
 URL_RE = re.compile(r"https?://\S+")
+# A link to a conversation: (conversation id, token).
+THREAD_LINK = re.compile(r"/razgovor/([A-Za-z0-9]+)/([\w-]+)/$")
 
 
 @dataclass(frozen=True)

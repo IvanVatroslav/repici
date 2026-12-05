@@ -5,27 +5,12 @@ import os
 from behave import given, then, when
 from playwright.sync_api import expect
 from support import nearby_finds, ui
-from support.scenario import page, person, remember_report, report
+from support.scenario import page, person, post_as, report
 
 
 def grouping_interval() -> int:
     # These emails are grouped by the alerts' interval (alerts/nearby.py).
     return int(os.environ.get("ALERT_MIN_INTERVAL_SECONDS", "3600"))
-
-
-def _post(context, who, kind, species, **fields):
-    someone = person(context, who)
-    fields.setdefault("email", someone.email)
-    posted = ui.post_report(
-        someone.page,
-        context.photo_dir,
-        context.base_url,
-        kind=kind,
-        species=species,
-        poster=someone.name,
-        **fields,
-    )
-    return remember_report(context, posted)
 
 
 def _posted_by(context, who):
@@ -48,7 +33,7 @@ def _posted_by(context, who):
     "asking to hear about finds nearby"
 )
 def step_posted_asking(context, who, species, name, place):
-    _post(context, who, "lost", species, name=name, place=place, nearby_finds=True)
+    post_as(context, who, "lost", species, name=name, place=place, nearby_finds=True)
 
 
 @given(
@@ -56,7 +41,7 @@ def step_posted_asking(context, who, species, name, place):
     "without asking to hear about finds nearby"
 )
 def step_posted_not_asking(context, who, species, name, place):
-    _post(context, who, "lost", species, name=name, place=place)
+    post_as(context, who, "lost", species, name=name, place=place)
 
 
 @given('{who:Person} has opened the private link to "{name:Q}"')
@@ -104,12 +89,12 @@ def step_edit_off(context, who, name):
     "{who:Person} posts a {kind:Kind} {species:Species} report at {place} without naming the area"
 )
 def step_posts_without_area(context, who, kind, species, place):
-    _post(context, who, kind, species, place=place, area="")
+    post_as(context, who, kind, species, place=place, area="")
 
 
 @when("{who:Person} posts a {kind:Kind} {species:Species} report from {days:N} days ago in {place}")
 def step_posts_days_ago(context, who, kind, species, days, place):
-    _post(context, who, kind, species, place=place, when=f"{days} days ago")
+    post_as(context, who, kind, species, place=place, when=f"{days} days ago")
 
 
 # --- The emails ---------------------------------------------------------------------------

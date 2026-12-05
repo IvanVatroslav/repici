@@ -366,6 +366,22 @@ def visible_text(page: Page) -> str:
     return page.locator("body").inner_text()
 
 
+# The site's lavender, as the browser reports it: the one tile on a page and
+# the selected chips.
+TINT = "rgb(243, 238, 251)"
+
+
+def lavender_tiles(page: Page) -> list[str]:
+    """The texts of the lavender tiles in the page's main part (not its pills)."""
+    return page.locator("main").evaluate(
+        """(main, tint) => [...main.querySelectorAll('*')]
+            .filter(el => getComputedStyle(el).backgroundColor === tint
+                && parseFloat(getComputedStyle(el).borderTopLeftRadius) < 100)
+            .map(el => el.innerText)""",
+        TINT,
+    )
+
+
 # The HTTP status of the document the page shows (Navigation Timing).
 DOCUMENT_STATUS = "performance.getEntriesByType('navigation')[0]?.responseStatus ?? 0"
 
@@ -384,6 +400,26 @@ def wait_for_page_without_error(page: Page) -> None:
         raise AssertionError(
             f"{page.url} is an error page (HTTP {status}): {visible_text(page)[:400]}"
         )
+
+
+MESSAGE_CONSENT = "Slažem se da se moja poruka i e-mail adresa spremaju"
+
+
+def send_contact_form(
+    page: Page, report_url: str, message: str, *, email: str, first_name: str = "", photo=None
+) -> None:
+    """Write to a report's poster with the form on the report page and send
+    it. ``photo`` is the path of a file to attach; without ``first_name`` the
+    name field stays empty."""
+    page.goto(report_url)
+    page.get_by_label("Tvoja poruka").fill(message)
+    if photo:
+        page.get_by_label("Fotografija (nije obavezno)").set_input_files(str(photo))
+    page.get_by_label("Tvoja e-mail adresa").fill(email)
+    if first_name:
+        page.get_by_label("Tvoje ime").fill(first_name)
+    page.get_by_label(MESSAGE_CONSENT).check()
+    click_and_wait(page, page.get_by_role("button", name="Pošalji poruku"))
 
 
 def save_edit(page: Page) -> None:

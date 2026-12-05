@@ -154,18 +154,15 @@ def step_ana_manage_not_says(context, text):
 
 def _write(context, who, message, label=None, photo=None):
     someone = person(context, who)
-    p = someone.page
-    p.goto(report(context, label).url)
-    p.get_by_label("Tvoja poruka").fill(message)
-    if photo:
-        p.get_by_label("Fotografija (nije obavezno)").set_input_files(
-            str(photos.make(photo, context.photo_dir))
-        )
-    p.get_by_label("Tvoja e-mail adresa").fill(someone.email)
-    p.get_by_label("Tvoje ime").fill(someone.first_name)
-    p.get_by_label("Slažem se da se moja poruka i e-mail adresa spremaju").check()
-    ui.click_and_wait(p, p.get_by_role("button", name="Pošalji poruku"))
-    return p
+    ui.send_contact_form(
+        someone.page,
+        report(context, label).url,
+        message,
+        email=someone.email,
+        first_name=someone.first_name,
+        photo=photos.make(photo, context.photo_dir) if photo else None,
+    )
+    return someone.page
 
 
 @given('{who:Person} has written "{message:Q}" to the poster')

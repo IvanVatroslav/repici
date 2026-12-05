@@ -99,7 +99,7 @@ def step_tap_choice(context, who, option):
 @then('the chosen choice "{option:Q}" is tinted, not filled')
 def step_choice_tinted(context, option):
     label = page(context, "he").locator(".choices-type label", has_text=option)
-    expect(label).to_have_css("background-color", TINT)
+    expect(label).to_have_css("background-color", ui.TINT)
     expect(label).to_have_css("border-top-color", ACCENT)
     # The same weight as the other chips, so the chosen one does not grow.
     expect(label).to_have_css("font-weight", "600")
@@ -299,7 +299,6 @@ def step_card_no_photo(context, title, text):
 
 
 HEADING_COLOUR = "rgb(35, 19, 92)"
-TINT = "rgb(243, 238, 251)"
 ACCENT = "rgb(91, 42, 165)"
 
 
