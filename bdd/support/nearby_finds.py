@@ -10,7 +10,7 @@ SUBJECT_BY_SPECIES = {
     "other": "Netko je u blizini prijavio životinju",
 }
 STOP_LINK = "/obavijesti/u-blizini/odjava/"
-STOP_QUESTION = "Zaustaviti e-mailove o prijavama u blizini?"
+STOP_QUESTION = "Zaustaviti e-mailove o oglasima u blizini?"
 STOP_BUTTON = "Da, zaustavi te e-mailove"
 STOPPED = "Ti e-mailovi su zaustavljeni"
 

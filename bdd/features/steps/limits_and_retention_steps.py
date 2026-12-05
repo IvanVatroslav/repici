@@ -1,6 +1,7 @@
 """Steps for the spam limits, report expiry and the retention clean-up."""
 
 import os
+import re
 import time
 from urllib.parse import urljoin
 
@@ -147,9 +148,9 @@ def step_extend(context, who):
 def step_mark_resolved(context, who, label):
     p = page(context, who)
     p.goto(report(context, label).manage_url)
-    ui.click_and_wait(p, p.get_by_role("button", name="Označi kao riješeno"))
+    ui.click_and_wait(p, p.get_by_role("button", name="Označi oglas kao riješen"))
     ui.click_and_wait(p, p.get_by_role("button", name="Kod kuće je"))
-    expect(p.locator(".messages")).to_contain_text("Označeno kao riješeno.")
+    expect(p.locator(".messages")).to_contain_text("Drago nam je da je kod kuće!")
 
 
 @when("the daily clean-up runs with {what} kept for {days:N} days after a report ends")
@@ -202,7 +203,7 @@ def step_ivo_link_ok(context, label):
 def step_visitor_resolved(context, label):
     p = visitor(context).page
     p.goto(report(context, label).url)
-    expect(p.locator(".report-detail .badges")).to_contain_text("Riješen")
+    expect(p.locator(".report-detail .badges")).to_contain_text(re.compile("Kod kuće|Zatvoren"))
 
 
 @then('{who:Person}\'s manage page of "{label:Q}" offers no way to extend the report')

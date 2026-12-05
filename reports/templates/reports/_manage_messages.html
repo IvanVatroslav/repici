@@ -6,7 +6,7 @@
     <form method="post" action="{{ urls.contact_setting }}" class="inline-form">{% csrf_token %}
       {% if accepts_messages and contact_required %}
         <p>{% translate "People can write to you through the form on the report page. They never see your email address." %}</p>
-        <p class="help">{% translate "For lost and found reports the contact form stays on while the report is active, because being contacted is the point of the post. If you no longer need messages, mark the report as resolved or delete it." %}</p>
+        <p class="help">{% translate "While the report is active, people can write to you. No more messages wanted? Mark the report as resolved or delete it." %}</p>
       {% elif accepts_messages %}
         <p>{% translate "People can write to you through the form on the report page. They never see your email address." %}</p>
         <input type="hidden" name="allow" value="0"><button type="submit" class="button button-secondary">{% translate "Turn off the contact form" %}</button>

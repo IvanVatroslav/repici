@@ -118,7 +118,7 @@ Feature: Limits against spam
     And Marko writes "Opet ja, o Mrkvi." to the poster of "Mrkva"
     And Marko tries to write "Vidio sam i Rexa." to the poster of "Rex"
     Then Marko is told "Previše poruka"
-    And Marko receives an email "Nova poveznica na tvoj razgovor"
+    And Marko receives an email "Poruka s tvojom e-mail adresom nije poslana"
     And Marko has received exactly 2 emails
 
   Scenario: Starting conversations is limited per connection
@@ -200,4 +200,4 @@ Feature: Limits against spam
     And Luka moves to a connection of his own
     And Luka writes "Vidio sam je i ja." to the poster
     Then Luka receives an email "Otvori da dobiješ odgovor o oglasu"
-    And Marko has received exactly 1 email "Nova poveznica na tvoj razgovor"
+    And Marko has received exactly 1 email "Poruka s tvojom e-mail adresom nije poslana"

@@ -15,9 +15,8 @@ BLOCKED_CONTENT_MESSAGE = _(
     "You can write a phone number if you want to arrange a meeting."
 )
 AUTHORITY_NAME_MESSAGE = _(
-    "Write your own first name. A name that sounds like a vet, a shelter, the "
-    "police, an association or the people who run this site is not accepted, "
-    "because nobody here checks who is one."
+    "Write your own first name. Names of offices and organisations are not "
+    "accepted, because we cannot check who is writing."
 )
 MIXED_ALPHABETS_MESSAGE = _("Write your first name in one alphabet.")
 
@@ -104,7 +103,7 @@ class ContactForm(ErrorSummaryMixin, HoneypotMixin, MessagePhotoMixin):
             "I agree that my message and email address are stored to pass messages "
             "between me and the person who posted the report."
         ),
-        error_messages={"required": _("We can only pass on your message with your consent.")},
+        error_messages={"required": _("Tick that you agree, so that we can pass on your message.")},
     )
     # Honeypot: hidden from people, often filled by bots (same as posting).
     website = forms.CharField(label=_("Leave this field empty"), required=False)

@@ -160,10 +160,10 @@ Feature: Contact through the site
     When Marko sends the contact form without filling it in
     Then the list of errors at the top has the focus
     And the list of errors at the top reads:
-      | error                                                    |
-      | Napiši poruku.                                           |
-      | Upiši svoju e-mail adresu.                               |
-      | Tvoju poruku možemo proslijediti samo uz tvoj pristanak. |
+      | error                                                          |
+      | Napiši poruku.                                                 |
+      | Upiši svoju e-mail adresu.                                     |
+      | Označi da se slažeš, da bismo mogli proslijediti tvoju poruku. |
     When he follows the error "Upiši svoju e-mail adresu."
     Then the field "Tvoja e-mail adresa" has the focus
 
@@ -250,7 +250,7 @@ Feature: Contact through the site
     And Ana opens the conversation from her manage page
     And Ana presses "Označi oglas kao riješen"
     And Ana presses "Kod kuće je"
-    Then Ana is told "Označeno kao riješeno."
+    Then Ana is told "Drago nam je da je kod kuće!"
     And a visitor sees the report is resolved
     And a visitor of the report page is told "Ovaj oglas više nije aktivan"
     And the report page offers no contact form
@@ -276,7 +276,7 @@ Feature: Contact through the site
     Given Ana has confirmed her email address
     When Marko writes "Prva poruka." to the poster
     And Marko writes "Druga poruka, prije nego što sam otvorio e-mail." to the poster
-    Then Marko is told "Ako je ovo tvoja prva poruka o ovom oglasu ili opet pišeš iz preglednika iz kojeg si poslao/la prvu, poruku smo proslijedili."
+    Then Marko is told "Druga poruka iz ovog preglednika ide u isti razgovor"
     And Ana's manage page lists 1 conversation
     When Ana opens the conversation from her manage page
     Then Ana sees the message "Druga poruka, prije nego što sam otvorio e-mail." from "Marko"
@@ -284,7 +284,7 @@ Feature: Contact through the site
     When Marko opens the conversation link from his email
     And Ana replies "Hvala, obje su stigle."
     Then Marko receives an email "Nova poruka o oglasu" containing "Hvala, obje su stigle."
-    And Marko has received no email "Nova poveznica na tvoj razgovor"
+    And Marko has received no email "Poruka s tvojom e-mail adresom nije poslana"
 
   Scenario: The browser that started a conversation cannot read it without the emailed link
     # Typing an address proves nothing about whose it is, so that browser may
@@ -341,7 +341,7 @@ Feature: Contact through the site
 
   Scenario Outline: The name "<name>" is refused, because it poses as an office
     When Marko tries to write "Imam tvog mačka, javi se." to the poster under the name "<name>"
-    Then his message is refused with "Upiši svoje ime. Ime koje zvuči kao veterinar, sklonište, policija, udruga ili ljudi koji vode ovu stranicu ne prihvaćamo"
+    Then his message is refused with "Upiši osobno ime. Nazive ustanova ne prihvaćamo"
     And Ana's manage page lists no conversations
 
     Examples:
@@ -414,7 +414,7 @@ Feature: Contact through the site
   Scenario: Knowing a finder's address is not enough to write in his name
     When Marko writes "Vidio sam Mrkvu kod tržnice." to the poster
     And someone else writes "Ja sam Marko, javi mi se na drugi broj." to the poster with Marko's address
-    Then Marko receives an email "Nova poveznica na tvoj razgovor"
+    Then Marko receives an email "Poruka s tvojom e-mail adresom nije poslana"
     And that email does not contain "javi mi se na drugi broj"
     And Ana's manage page lists 1 conversation
     When Ana opens the conversation from her manage page
@@ -425,7 +425,7 @@ Feature: Contact through the site
     When Marko writes "Vidio sam Mrkvu kod tržnice." to the poster
     And Marko uses a different browser
     And Marko writes "Ne mogu naći prvu poruku." to the poster
-    And Marko opens the conversation link from the email "Nova poveznica na tvoj razgovor"
+    And Marko opens the conversation link from the email "Poruka s tvojom e-mail adresom nije poslana"
     Then Marko sees "Vidio sam Mrkvu kod tržnice."
     And Marko does not see "Ne mogu naći prvu poruku."
     When Marko replies "Evo me opet."

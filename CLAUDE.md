@@ -547,7 +547,7 @@ browser (`core/in_app.py`, by User-Agent) the posting form, the edit page
 and the image pages say how to open them in the browser, with `Vary:
 User-Agent`; the QR codes hold the full address in capitals at level Q,
 and "Pokaži QR kod" shows one on the report page, sightings included;
-the resolve button reads "Označi kao riješeno" and opens the choice of
+the resolve button reads "Označi oglas kao riješen" and opens the choice of
 ending; a resolved report's manage page leads with "Javi i tamo gdje si
 dijelio/la" (`_share_update.html`) and offers reactivation; an outlined
 "Podijeli" pill beside "Napiši poruku"; an expired lost report links to
@@ -591,8 +591,8 @@ environment that made them.
   are outlined: white, a thin line and a 4px left rule in their colour.
   Destructive actions come last, in a quiet grey outline; on the delete and
   "not my report" confirmations "Odustani" is the filled button. Nothing is
-  green but the "Pronađen" chip and success notices ("Ljubimac je doma" is
-  an outlined button). In a conversation your own messages are the stronger
+  green but the "Pronađen" chip and success notices ("Kod kuće je" is an
+  outlined button). In a conversation your own messages are the stronger
   tint with a violet left rule, not filled violet; the page opens at the
   newest message, and the safety advice sits under the messages, open with
   the first message and folded after. On the manage page the search plan
@@ -646,7 +646,7 @@ environment that made them.
   switch sits right under the h1 on both pages. On a phone the map is 56%
   of the screen, fitted to its places, and its filters fold under it; the
   list's type chips fit one row and a tap shows the result; the other
-  filters and their outlined "Prikaži" fold under "Filtri" (open on a desk).
+  filters and their outlined "Primijeni" fold under "Filtri" (open on a desk).
 - Every form lists all its errors at the top as links to their fields
   (`reports/_error_summary.html`, focused after a failed send), and a sent
   form's button is disabled and says "Šaljem..." (`static/js/submit-once.js`).

@@ -19,7 +19,7 @@ from . import wording
 from .districts import district_name, public_area
 from .donations import Donation, donation_or_none
 from .links import FundraiserLink, VideoLink, fundraiser_or_none, video_or_none
-from .models import FUNDRAISER_TYPES, Photo, Report, ReportType, Status
+from .models import FUNDRAISER_TYPES, Outcome, Photo, Report, ReportType, Status
 
 # Columns a public query may load. Exact location, microchip number, secret
 # mark and moderation notes are deliberately absent.
@@ -250,6 +250,14 @@ def _known_label(report: Report, name: str) -> str:
     return str(getattr(report, f"get_{name}_display")())
 
 
+def _status_label(status: str, outcome: str) -> str:
+    """A resolved report's chip says how it ended ("Kod kuće" or "Zatvoren"),
+    so one that was only closed never reads as home."""
+    if status == Status.RESOLVED and outcome:
+        return str(Outcome(outcome).label)
+    return str(Status(status).label)
+
+
 def to_public(report: Report, public_phone: PublicPhone | None = None) -> PublicReport:
     """The public representation of ``report``.
 
@@ -277,7 +285,7 @@ def to_public(report: Report, public_phone: PublicPhone | None = None) -> Public
         species=report.species,
         species_label=str(report.get_species_display()),
         status=status,
-        status_label=str(Status(status).label),
+        status_label=_status_label(status, report.outcome),
         name=report.name,
         description=report.description,
         sex_label=_known_label(report, "sex"),

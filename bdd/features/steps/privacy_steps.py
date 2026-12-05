@@ -371,7 +371,7 @@ def step_no_media_address(context):
 @then("none of the private details appear in the reminder")
 def step_no_leaks_in_reminder(context):
     email = context.last_email
-    assert email is not None and email.subject.startswith(reminders.SUBJECT)
+    assert email is not None and reminders.SUBJECT in email.subject
     leaks = _leaks(context, email.text)
     assert not leaks, f"Private details leak in the reminder email: {leaks}"
 

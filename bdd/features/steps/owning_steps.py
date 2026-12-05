@@ -9,7 +9,7 @@ from support import photos, ui, web
 from support.scenario import own_report, page, person, report, split_list, visitor
 
 MANAGE_TITLE = "Upravljanje oglasom"
-OWNER_ACTIONS = ("Uredi podatke", "Označi kao riješeno", "Obriši oglas i moje podatke")
+OWNER_ACTIONS = ("Uredi podatke", "Označi oglas kao riješen", "Obriši oglas i moje podatke")
 
 
 @when("{who:Person} opens the manage page of her report")
@@ -92,9 +92,12 @@ def step_still_active(context):
 def step_resolved(context):
     p = visitor(context).page
     p.goto(report(context).url)
-    expect(p.locator(".report-detail .badges")).to_contain_text("Riješen")
-    # A lost report says the animal is home, any other that it is closed (sharing.feature).
-    expect(p.locator(".status-band")).to_contain_text(re.compile("je kod kuće|je zatvoren"))
+    # A lost report says the animal is home, any other that it is closed (sharing.feature),
+    # and the status chip says the same.
+    band = p.locator(".status-band")
+    expect(band).to_contain_text(re.compile("je kod kuće|je zatvoren"))
+    chip = "Kod kuće" if "kod kuće" in band.inner_text() else "Zatvoren"
+    expect(p.locator(".report-detail .badges")).to_contain_text(chip)
 
 
 @then("the report's photos are no longer served")
