@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django.contrib.gis",
     "django.contrib.postgres",
+    "django.contrib.sitemaps",
     "csp",
     "axes",
     "core",
@@ -67,6 +68,9 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Outermost but one: every answer below it, error pages included, says
+    # noindex unless its view opened it (core/search_engines.py).
+    "core.search_engines.NoIndexMiddleware",
     # Before WhiteNoise, so static files (an SVG opened on its own) carry
     # the two policies too.
     "csp.middleware.CSPMiddleware",
@@ -557,6 +561,10 @@ DONATION_URL = _site_donation.url
 DONATION_IBAN = _site_donation.iban
 DONATION_RECIPIENT = _site_donation.recipient
 SUPPORT_PAGE_VISIBLE = _site_donation.is_offered
+
+# The about and home pages say how many pets their owners marked home
+# (reports/home_count.py), only from this many on.
+HOME_COUNT_SHOWN_FROM = env_int("HOME_COUNT_SHOWN_FROM", 5)
 
 SILENCED_SYSTEM_CHECKS = env_list("DJANGO_SILENCED_CHECKS", [])
 

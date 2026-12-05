@@ -24,13 +24,14 @@ from django.views.decorators.vary import vary_on_headers
 from adapters.maps import map_config, tile_source
 from contacts.disclosure import public_phone
 from core.links import absolute
+from core.search_engines import mark_indexable, open_to_search_engines
 from core.site_donation import host_of
 from messaging import advice
 from messaging.forms import ContactForm
 from messaging.models import Role
 from messaging.services import accepts_messages
 
-from . import codes, ownership, share_card, wording
+from . import codes, home_count, ownership, share_card, wording
 from .donations import grouped
 from .forms import RADIUS_CHOICES, ReportFilterForm
 from .models import Photo, Report, Status
@@ -48,12 +49,15 @@ SHARE_IMAGE_MAX_AGE = 600
 
 
 @require_safe
+@open_to_search_engines
 def home(request):
     # Reports with a photo first: the strip is the home page's picture of the site.
     with_photo = Exists(Photo.objects.filter(report=OuterRef("pk")))
     latest = public_queryset().currently_active().order_by(with_photo.desc(), "-event_at", "-id")
     recent = [to_public(r) for r in latest[:6]]
-    return render(request, "reports/home.html", {"recent": recent})
+    return render(
+        request, "reports/home.html", {"recent": recent, "home_count": home_count.shown_total()}
+    )
 
 
 @require_safe
@@ -75,7 +79,7 @@ def detail(request, public_id: str):
     # Just posted (views_post.create tags its message): sharing goes first.
     posted_lines = [str(m) for m in messages.get_messages(request) if "posted" in m.extra_tags]
     just_posted = is_owner and bool(posted_lines)
-    return render(
+    response = render(
         request,
         "reports/detail.html",
         {
@@ -101,6 +105,11 @@ def detail(request, public_id: str):
             "contact_safety": advice.safety_lines(Role.SENDER, report.report_type),
         },
     )
+    # Being found is what an active report is for; an ended one is history
+    # (core/search_engines.py). Never a staff preview: it is not public.
+    if public.is_active and not staff_preview:
+        mark_indexable(request, response)
+    return response
 
 
 @require_safe
@@ -234,6 +243,7 @@ def _filtered(request):
 
 
 @require_safe
+@open_to_search_engines
 def report_list(request):
     form, qs = _filtered(request)
     page = Paginator(qs, 24).get_page(request.GET.get("stranica"))
@@ -255,6 +265,7 @@ def report_list(request):
 
 
 @require_safe
+@open_to_search_engines
 def report_map(request):
     form, _qs = _filtered(request)
     return render(
@@ -272,6 +283,7 @@ def report_geojson(request):
 
 
 @require_safe
+@open_to_search_engines
 def privacy(request):
     return render(
         request,
@@ -292,11 +304,13 @@ def privacy(request):
 
 
 @require_safe
+@open_to_search_engines
 def about(request):
-    return render(request, "reports/about.html")
+    return render(request, "reports/about.html", {"home_count": home_count.shown_total()})
 
 
 @require_safe
+@open_to_search_engines
 def support(request):
     """Donations to the person who runs the site; a 404 until DONATION_* are set."""
     if not settings.SUPPORT_PAGE_VISIBLE:

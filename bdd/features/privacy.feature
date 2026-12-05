@@ -55,6 +55,8 @@ Feature: Privacy on public pages
       | the page after asking for alerts    |
       | the flag page                       |
       | the page after flagging             |
+      | the sitemap                         |
+      | the robots file                     |
 
   Scenario: A report being checked after flags shows nothing of itself, and the owner's emails about it nothing private
     Given Ana has confirmed her email address

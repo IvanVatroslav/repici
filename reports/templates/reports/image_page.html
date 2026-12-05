@@ -1,6 +1,5 @@
 {% extends "base.html" %}{% load i18n static %}
 {% block title %}{% if kind == "prica" %}{% translate "Picture for a story" %}{% else %}{% translate "Picture for a post" %}{% endif %}: {{ report.title }} · {{ SITE_NAME }}{% endblock %}
-{% block head %}<meta name="robots" content="noindex">{% endblock %}
 {% block wrap %}wrap wrap-reading{% endblock %}
 {% block content %}
 {# Layer 6 of sharing: a download that does nothing (in-app browsers) is never a dead end, because the picture is on the page to press and hold. #}

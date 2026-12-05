@@ -27,6 +27,7 @@
   {% else %}
     <p class="empty">{% translate "There are no active reports yet." %}</p>
   {% endif %}
+  {% if home_count %}<p class="home-count">{% include "reports/_home_count.html" %}</p>{% endif %}
 </section>
 <div class="quiet-links">
 {% if PLACES_VISIBLE %}<p class="quiet-link"><a href="{% url 'places:emergency' %}">{% translate "Emergency: vets and shelters" %}</a><br><span class="muted">{% translate "Who is open now, with the number to call." %}</span></p>{% endif %}

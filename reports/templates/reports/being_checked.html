@@ -1,7 +1,6 @@
 {% extends "base.html" %}{% load i18n %}
 {# A report being checked after flags (flags/): nothing of the report on this page, not even in its head. #}
 {% block title %}{% translate "Report being checked" %} · {{ SITE_NAME }}{% endblock %}
-{% block head %}<meta name="robots" content="noindex">{% endblock %}
 {% block content %}
 <section class="not-found">
   <h1>{% translate "Report being checked" %}</h1>

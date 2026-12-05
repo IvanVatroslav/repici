@@ -112,6 +112,23 @@ Feature: Screenshot tour
     When the moderator opens the list of places in the administration
     Then the tour saves the moderator's page as "23-admin-places"
 
+  Scenario: Taking the screenshots of the count of pets back home
+    # Two confirmed owners say their pets are home: the threshold of this suite.
+    Given Ana has posted a lost cat report named "Mrkva"
+    And Ana has confirmed her email address
+    And Ivo has posted a lost dog report named "Rex"
+    And Ivo has confirmed his email address
+    When Ana opens the manage page of "Mrkva"
+    And she presses "Označi oglas kao riješen"
+    And she presses "Kod kuće je"
+    And Ivo opens the manage page of "Rex"
+    And he presses "Označi oglas kao riješen"
+    And he presses "Kod kuće je"
+    And Marko opens the about page
+    Then the tour saves Marko's page as "13d-about-home-count"
+    When Marko opens the home page
+    Then the tour saves Marko's page as "01c-home-count"
+
   @short_expiry
   Scenario: Taking the screenshot of a reminder link's page
     # On the instance whose reminders come seconds after posting (bdd/run.py).

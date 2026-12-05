@@ -12,6 +12,7 @@ from django.views.decorators.http import require_http_methods
 from adapters.maps import map_config
 from core import ratelimit
 from core.net import client_network
+from core.search_engines import open_to_search_engines
 from messaging.models import normalise_email
 
 from . import links, services
@@ -25,6 +26,7 @@ from .models import (
 
 
 @require_http_methods(["GET", "POST"])
+@open_to_search_engines  # the empty form only (core/search_engines.py)
 def signup(request):
     window = settings.ALERT_SIGNUP_WINDOW
     if request.method == "POST":

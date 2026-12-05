@@ -32,7 +32,7 @@ from jobs.models import Job
 from messaging.models import BlockedEmail, Conversation
 from operations.models import OperatorNotice
 from places.models import CuratedPlace
-from reports.models import Report
+from reports.models import HomeTally, Report
 
 GUARD = "ALLOW_DATA_RESET"
 WAIT_SECONDS = 30
@@ -68,6 +68,7 @@ def reset_everything() -> int:
                 AlertSubscription.objects.all().delete()
                 BlockedEmail.objects.all().delete()
                 Report.objects.all().delete()  # photos, contacts, match candidates
+                HomeTally.objects.all().delete()  # outlives reports on purpose
                 CuratedPlace.objects.all().delete()  # and their opening hours
                 Job.objects.all().delete()
                 Session.objects.all().delete()

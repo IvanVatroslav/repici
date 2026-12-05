@@ -15,7 +15,7 @@ from django.utils.translation import gettext as _
 
 from core import ratelimit
 from messaging.services import close_for_hidden_reports
-from reports import photo_names
+from reports import home_count, photo_names
 from reports import services as report_services
 from reports.models import NOT_PUBLIC_STATUSES, Report, Status
 from reports.retention import ended_before
@@ -199,6 +199,7 @@ def keep_reports(reports) -> int:
                 report.save(update_fields=["status", "updated_at"])
                 report_services.tell_owner(report.pk, report_services.KEPT)
                 restored += 1
+        home_count.settle([r.pk for r in locked])
     return restored
 
 
@@ -223,6 +224,7 @@ def hide_reports(reports) -> int:
             taken_down_at=Coalesce("taken_down_at", Value(now)),
         )
         close_for_hidden_reports(ids)
+        home_count.settle(ids)
         for report_id in newly_hidden:
             report_services.tell_owner(report_id, report_services.HIDDEN)
         # Addresses handed out before stop working, once this is committed.
@@ -254,7 +256,9 @@ def purge_old_flags(now=None) -> int:
     ended = Report.objects.filter(ended_before(cutoff))
     with transaction.atomic():
         checked = ended.filter(status=Status.REVIEW)
-        photo_names.renew_after_commit(list(checked.values_list("pk", flat=True)))
+        checked_ids = list(checked.values_list("pk", flat=True))
+        photo_names.renew_after_commit(checked_ids)
         checked.update(status=Status.HIDDEN, updated_at=now, hidden_at=now)
+        home_count.settle(checked_ids)
         deleted, _ = ReportFlag.objects.filter(report__in=ended.values("pk")).delete()
     return deleted

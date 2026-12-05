@@ -28,6 +28,7 @@ from django.utils import timezone
 
 from alerts import nearby
 from messaging.models import Participant, Role
+from reports import home_count
 
 from .models import PosterContact
 
@@ -48,6 +49,8 @@ def confirm_poster(contact: PosterContact) -> bool:
     contact.email_confirmed_at = timezone.now()
     contact.save(update_fields=["email_confirmed_at", "updated_at"])
     nearby.queue_finds_from_before_confirmation(contact.report)
+    # A report ended as home before its address was confirmed counts now.
+    home_count.settle([contact.report_id])
     return True
 
 

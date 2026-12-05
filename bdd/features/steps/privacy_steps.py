@@ -127,12 +127,23 @@ def _public_url(context, name: str) -> str:
         "the page after flagging": f"{base}/sumnjiv-oglas/hvala/",
         "the emergency page": f"{base}{curated.EMERGENCY_PATH}",
         "the page of vets and shelters": f"{base}{curated.LIST_PATH}",
+        "the sitemap": f"{base}/sitemap.xml",
+        "the robots file": f"{base}/robots.txt",
     }[name]
+
+
+SOURCE_ONLY = ("the sitemap", "the robots file")
 
 
 @when("a visitor opens {public_page}")
 def step_visitor_opens(context, public_page):
     url = _public_url(context, public_page)
+    context.checked_url = url
+    # Files, not pages: Chromium's own XML viewer would style the sitemap
+    # inline, which the site's policy refuses. Only their source is checked.
+    context.source_only = public_page in SOURCE_ONLY
+    if context.source_only:
+        return
     p = visitor(context).page
     p.goto(url)
     if public_page == "the map page":
@@ -145,6 +156,12 @@ def step_visitor_opens(context, public_page):
 
 @then("none of the private details appear on the page or in its source")
 def step_no_leaks_on_page(context):
+    if getattr(context, "source_only", False):
+        source = web.get(context.checked_url)
+        assert source.status == 200, f"{context.checked_url} answered {source.status}"
+        leaks = _leaks(context, source.text)
+        assert not leaks, f"Private details leak in {context.checked_url}: {leaks}"
+        return
     p = visitor(context).page
     rendered = p.content() + "\n" + ui.visible_text(p)
     source = web.get(p.url)

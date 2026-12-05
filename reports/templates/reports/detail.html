@@ -2,7 +2,7 @@
 {% block title %}{% if report.name %}{{ report.headline }}: {{ report.name }}{% else %}{{ report.title }}{% if report.area_name %} · {{ report.area_name }}{% endif %}{% endif %} · {{ SITE_NAME }}{% endblock %}
 {% block description %}{{ page_description }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
-  {% if staff_preview %}{# Staff only, a report visitors cannot see: no index, no link preview. #}<meta name="robots" content="noindex">{% else %}
+  {% if staff_preview %}{# Staff only, a report visitors cannot see: no link preview (and the X-Robots-Tag header says noindex, core/search_engines.py). #}{% else %}
   {# The link preview (reports/sharing.py): title at most 60 characters, description 110, a 1200x630 picture whose address changes with it. #}
   <link rel="canonical" href="{{ share_url }}">
   <meta property="og:type" content="article">

@@ -14,7 +14,7 @@ from flags import services as flag_services
 from flags.admin import ReportFlagInline, hide_after_confirming
 from messaging.services import close_for_hidden_reports
 
-from . import photo_names, services
+from . import home_count, photo_names, services
 from .models import NOT_PUBLIC_STATUSES, MatchCandidate, Outcome, Photo, Report, Status
 
 
@@ -150,6 +150,8 @@ class ReportAdmin(admin.ModelAdmin):
             close_for_hidden_reports([obj.pk])
             services.tell_owner(obj.pk, services.HIDDEN)
             photo_names.renew_after_commit([obj.pk])
+        # Whatever the moderator saved (a status set by hand included).
+        home_count.settle([obj.pk])
 
     def delete_model(self, request, obj):
         obj.delete_with_files()

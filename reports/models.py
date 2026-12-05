@@ -248,6 +248,11 @@ class Report(models.Model):
     reminder_links_run = models.PositiveIntegerField(
         _("reminder links run"), default=0, editable=False
     )
+    # The month (its first day) whose HomeTally counts this report as home,
+    # or empty: what makes "once per report" true (reports/home_count.py).
+    home_counted_in = models.DateField(
+        _("counted as home in"), null=True, blank=True, editable=False
+    )
     extension_count = models.PositiveSmallIntegerField(_("extensions"), default=0)
     moderation_note = models.TextField(_("moderation note"), blank=True)
 
@@ -396,6 +401,23 @@ class Report(models.Model):
         self.delete()  # cascades to photos, contact, match candidates
         for name in names:
             delete_quietly(name)
+
+
+class HomeTally(models.Model):
+    """How many reports were counted as home in one month (reports/home_count.py).
+    No report id and nothing about anyone, so it outlives the reports that
+    retention deletes."""
+
+    month = models.DateField(_("month"), unique=True)
+    count = models.PositiveIntegerField(_("count"), default=0)
+
+    class Meta:
+        verbose_name = _("pets home in a month")
+        verbose_name_plural = _("pets home by month")
+        ordering = ["-month"]
+
+    def __str__(self):
+        return f"{self.month:%Y-%m}: {self.count}"
 
 
 def photo_upload_path(public_id: str, suffix: str = "") -> str:

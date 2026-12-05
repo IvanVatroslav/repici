@@ -12,6 +12,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_safe
 
 from adapters.maps import map_config
+from core.search_engines import open_to_search_engines
 
 from .filters import KIND_CHOICES, PlaceFilter
 from .public import public_places
@@ -23,6 +24,7 @@ def _visible_or_404() -> None:
 
 
 @require_safe
+@open_to_search_engines
 def emergency(request):
     _visible_or_404()
     now = timezone.localtime()
@@ -35,6 +37,7 @@ def _filtered(request, now):
 
 
 @require_safe
+@open_to_search_engines
 def place_list(request):
     _visible_or_404()
     now = timezone.localtime()

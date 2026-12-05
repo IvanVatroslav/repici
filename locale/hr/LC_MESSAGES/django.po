@@ -5357,3 +5357,23 @@ msgstr "Poruka greške i pojedinosti zahtjeva nalaze se samo u zapisniku posluž
 
 msgid "The same error is emailed at most once an hour."
 msgstr "Ista se greška šalje e-mailom najviše jednom na sat."
+msgid "%(count)s pet is back home, as its owner told us when closing the report."
+msgid_plural "%(count)s pets are back home, as their owners told us when closing their reports."
+msgstr[0] "%(count)s ljubimac ponovno je kod kuće, kako nam je javio vlasnik kad je zatvorio oglas."
+msgstr[1] "%(count)s ljubimca ponovno su kod kuće, kako su nam javili vlasnici kad su zatvorili oglase."
+msgstr[2] "%(count)s ljubimaca ponovno je kod kuće, kako su nam javili vlasnici kad su zatvorili oglase."
+
+msgid "counted as home in"
+msgstr "ubrojen kao kod kuće u"
+
+msgid "month"
+msgstr "mjesec"
+
+msgid "count"
+msgstr "broj"
+
+msgid "pets home in a month"
+msgstr "ljubimci kod kuće u mjesecu"
+
+msgid "pets home by month"
+msgstr "ljubimci kod kuće po mjesecima"
