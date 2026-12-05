@@ -2,7 +2,7 @@
 
 {% if report_label %}{% blocktranslate %}there is a new message about the report "{{ report_label }}".{% endblocktranslate %}{% else %}{% translate "there is a new message in your conversation." %}{% endif %}
 {% if report_in_review %}
-{% translate "We are checking this report because visitors marked it as suspicious. Until a moderator has looked at it, be extra careful: never pay anything and never pass on a code you received by SMS." %}
+{% translate "We are checking this report. Until a moderator has looked at it, be extra careful: never pay anything and never pass on a code you received by SMS." %}
 {% endif %}{% for m in messages %}
 --- {{ m.author }}, {{ m.created_at|date:"j. n. Y. H:i" }}
 {{ m.body }}

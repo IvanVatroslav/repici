@@ -9,7 +9,7 @@
   <p class="notice">{% translate "The report was deleted, so this conversation is closed." %}</p>
 {% endif %}
 {% if thread.report_in_review %}
-  <p class="notice notice-warn">{% translate "We are checking this report because visitors marked it as suspicious. Until a moderator has looked at it, be extra careful: never pay anything and never pass on a code you received by SMS." %}</p>
+  <p class="notice notice-warn">{% translate "We are checking this report. Until a moderator has looked at it, be extra careful: never pay anything and never pass on a code you received by SMS." %}</p>
 {% endif %}
 
 {% include "messaging/_safety_banner.html" %}

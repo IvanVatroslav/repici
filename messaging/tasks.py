@@ -56,7 +56,8 @@ def _ask_secret_mark(participant: Participant) -> bool:
 
 
 def _report_in_review(participant: Participant) -> bool:
-    """Whether the email should say the report is being checked after flags.
+    """Whether the email should say the report is being checked (after
+    visitors' flags or the site's own checks, flags/screening.py).
 
     Only to the person who wrote about the report, never to its poster, and
     only while it waits for a moderator: keeping it ends the warning.

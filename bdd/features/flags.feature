@@ -158,9 +158,9 @@ Feature: Telling the moderators about a suspicious report
     And Ana opens the conversation from the manage page of her report
     Then Ana does not see "Ovaj oglas provjeravamo"
     When Ana replies "Još je nestala, hvala."
-    Then Marko receives an email "Nova poruka o oglasu" containing "Ovaj oglas provjeravamo jer su ga posjetitelji označili kao sumnjiv. Dok ga moderator ne pregleda, budi posebno na oprezu: nikome ništa ne plaćaj i nikome ne šalji kod koji ti je stigao SMS-om."
+    Then Marko receives an email "Nova poruka o oglasu" containing "Ovaj oglas provjeravamo. Dok ga moderator ne pregleda, budi posebno na oprezu: nikome ništa ne plaćaj i nikome ne šalji kod koji ti je stigao SMS-om."
     When Marko opens the conversation link from his email
-    Then Marko sees "Ovaj oglas provjeravamo jer su ga posjetitelji označili kao sumnjiv."
+    Then Marko sees "Ovaj oglas provjeravamo. Dok ga moderator ne pregleda, budi posebno na oprezu"
     And Marko sees the message "Još je nestala, hvala." from "Osoba koja je objavila oglas"
     When the moderator signs in to the administration
     And he opens the flags waiting for a decision

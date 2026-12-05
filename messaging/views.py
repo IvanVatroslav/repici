@@ -132,8 +132,8 @@ class ThreadView:
     me_verified: bool
     report: PublicReport | None
     report_gone: bool
-    # The other side of a report that visitors flagged and a moderator has
-    # not looked at yet (flags/): the page warns them (docs/ARCHITECTURE.md).
+    # The other side of a report being checked (flags/), after visitors' flags
+    # or the site's own checks: the page warns them (docs/ARCHITECTURE.md).
     report_in_review: bool
     secret_mark: str
     can_resolve: bool
