@@ -31,9 +31,19 @@ def _headers(message) -> dict[str, str]:
 
 
 def get(url: str, headers: dict[str, str] | None = None) -> Response:
-    req = urllib.request.Request(
-        url, headers={"Accept-Language": "hr", **header(SHARED_ADDRESS), **(headers or {})}
-    )
+    return _send(urllib.request.Request(url, headers=_request_headers(headers)))
+
+
+def post_without_token(url: str, headers: dict[str, str] | None = None) -> Response:
+    """A form sent without the CSRF cookie and token, as after a stale page."""
+    return _send(urllib.request.Request(url, data=b"email=x", headers=_request_headers(headers)))
+
+
+def _request_headers(headers: dict[str, str] | None) -> dict[str, str]:
+    return {"Accept-Language": "hr", **header(SHARED_ADDRESS), **(headers or {})}
+
+
+def _send(req: urllib.request.Request) -> Response:
     try:
         with urllib.request.urlopen(req, timeout=15) as r:
             return Response(

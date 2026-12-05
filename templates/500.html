@@ -1,5 +1,5 @@
-{% load static %}<!doctype html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Greška</title>
-{# Kept apart from base.html and without translations or context, so it renders whatever went wrong; without the stylesheet it is still plain readable text. #}
+{% load i18n static %}{% get_current_language as language %}<!doctype html><html lang="{{ language }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% translate "Error" %}</title>
+{# Kept apart from base.html and without context, so it renders whatever went wrong: the language is the one the request's address activated (the catalogues are files, no database or session), Croatian when the failure came before that. Without the stylesheet it is still plain readable text. #}
 <link rel="stylesheet" href="{% static 'css/site.css' %}"></head>
 <body class="error-page">
-<h1>Nešto je pošlo po zlu</h1><p>Pokušaj ponovno za nekoliko minuta.</p></body></html>
+<h1>{% translate "Something went wrong" %}</h1><p>{% translate "Please try again in a few minutes." %}</p></body></html>

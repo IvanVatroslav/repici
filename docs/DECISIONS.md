@@ -1074,10 +1074,10 @@ below were decided by the orchestrator and wait for the owner
 
 The owner decided on 5 December 2026: the whole site in Croatian and
 English, with a language switch. The rules below are the orchestrator's
-and wait for the owner (`docs/NEEDS_OWNER.md`). Built so far: the
-addresses, the switch, the suggestion line, alternates, dates, the
-catalogues and sharing (`docs/ARCHITECTURE.md`, "Languages").
-catalogues and the emails (`docs/ARCHITECTURE.md`, "Languages").
+and wait for the owner (`docs/NEEDS_OWNER.md`). Built: the addresses, the
+switch, the suggestion line, alternates, dates, the catalogues, the
+emails, sharing, the English copy of every page and the English journey
+with its crawl (`docs/ARCHITECTURE.md`, "Languages").
 
 - **Addresses (D1).** Croatian stays at today's addresses, so every link,
   QR code and short code keeps working. English lives under `/en/`. The
@@ -1114,7 +1114,6 @@ catalogues and the emails (`docs/ARCHITECTURE.md`, "Languages").
   images and the link preview follow their address's language. The
   English set's picture is fetched for the share sheet when the folded
   "In English" line comes into view, like the first set's.
-  line to an English reader. `/en/<code>` opens the English page.
 - **Emails (D5).** In the recipient's stored language: `Report.language`
   for the owner, `AlertSubscription.language`, `Participant.language` for
   the person who wrote (the poster's side of a conversation reads the
@@ -1136,7 +1135,24 @@ catalogues and the emails (`docs/ARCHITECTURE.md`, "Languages").
   "this pet" and "it" ("Seen this pet? Get in touch:", "Please do not
   chase it."), never "him" or "her" from the Croatian noun; the colour
   list drops Croatian's "colour:" ("Rex, black, white"); the share
-  image's green band says "BACK HOME".
+  image's green band says "BACK HOME". The pages' English (slice E,
+  `locale/en` "Slice E: pages") says "email", never "e-mail"; "text
+  message", never "SMS"; "premium-rate number" for a special tariff; "pet
+  passport" for the Croatian "knjižica"; examples a British reader knows
+  (`name@example.com`, a foreign number with "+44"), and the map's dots
+  read L, F and S. Where the English msgid lists less than the rules check
+  (the chat apps), the English text says "such as". A Croatian page does
+  not change by one character.
+- **Croatian on purpose (D16).** On an English page, text that is Croatian
+  on purpose carries `lang="hr"`: the Croatian share set's texts, the
+  switch to Croatian and the Croatian suggestion line. District and place
+  names do not: they are names, like "Maksimir" in an English sentence.
+- **The English privacy page (D17)** says what the Croatian one says,
+  section for section, and adds one line at its top, in English only: it
+  is a translation, and where the two differ the Croatian text applies.
+- **The failure page (D18).** `templates/500.html` takes the language the
+  request's address activated, through the catalogues (files, no database,
+  session or context processor); a failure before that is in Croatian.
 - **Dates (D9).** One helper (`core/dates.py`) whose format strings are
   translated msgids: Croatian exactly as before, English with the month's
   name ("4 Dec 2026", "4 Dec at 19:11"), never a bare "4. 12.", which
@@ -1149,7 +1165,8 @@ catalogues and the emails (`docs/ARCHITECTURE.md`, "Languages").
   compiles both languages and runs before `make run`, `make test` and
   every BDD target; the Dockerfile compiles both.
 - **Tests (D13).** One `english.feature` journey and one crawl over the
-  `/en/` pages and English emails (later slices), `languages.feature` for
+  `/en/` pages and English emails (`bdd/support/english.py`:
+  `croatian_on_page`, `crawl`), `languages.feature` for
   the addresses, switch and line, one unit test over the catalogues, and
   `/en/` twins in the privacy address list. The Croatian suite stays as it
   is.

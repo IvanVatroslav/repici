@@ -78,6 +78,21 @@ Feature: Screenshot tour
     When Ana scrolls to the look-alikes
     Then the tour saves Ana's page as "09b-manage-lookalikes"
 
+  Scenario: Taking the screenshots of the English pages
+    # 375 px wide, the narrowest phone the design is checked at.
+    When Emma opens the English form for a lost report with "Add more details" open
+    Then the tour saves Emma's page as "30-en-form-lost" at 375 px wide
+    When Emma posts a lost cat report named "Biscuit" on the English site
+    Then the tour saves Emma's page as "31-en-report-page" at 375 px wide
+    When she opens the private link from the email about her report
+    Then the tour saves Emma's page as "32-en-manage-page" at 375 px wide
+    When Luka writes "I think I saw your cat by the bakery." to Emma from the English report page
+    Then Luka receives the link to his conversation, in English
+    When Luka opens the link to his conversation from that email
+    Then the tour saves Luka's page as "33-en-conversation" at 375 px wide
+    When Emma opens the English privacy page
+    Then the tour saves Emma's page as "34-en-privacy" at 375 px wide
+
   Scenario: Saving the share images
     # The images themselves, as served: a short name, a long name with
     # Croatian letters and a long area, and a found report without a name.

@@ -278,8 +278,8 @@ def step_reminder_link(context, which):
 # --- Conversations -------------------------------------------------------------------
 
 
-@when('{who:Person} writes "{message:Q}" to Ana from the {language} report page')
-def step_write(context, who, message, language):
+@when('{who:Person} writes "{message:Q}" to {owner:Person} from the {language} report page')
+def step_write(context, who, message, owner, language):
     someone = person(context, who)
     prefix = {"English": "/en", "Croatian": ""}[language]
     p = someone.page
@@ -292,6 +292,7 @@ def step_write(context, who, message, language):
 
 
 @then("{who:Person} receives the link to her conversation, in English")
+@then("{who:Person} receives the link to his conversation, in English")
 def step_sender_link_english(context, who):
     _assert_english(context, _wait(context, who, "/en/razgovor/", "with a conversation link"))
 
@@ -304,7 +305,15 @@ def step_sender_link_croatian(context, who):
 
 @then("{who:Person} receives the email about a new message, in Croatian")
 def step_new_message_croatian(context, who):
-    email = _wait(context, who, "/razgovor/", "about a new message")
+    # By its subject too: the link to the person's own conversation has the same address.
+    subject = CROATIAN_SUBJECT["a new message"]
+    email = context.mailbox.wait_until(
+        person(context, who).email,
+        lambda m: "/razgovor/" in m.body and subject in m.subject,
+        "about a new message",
+        timeout=GROUPED_TIMEOUT,
+    )
+    context.last_email = email
     _assert_croatian(context, email, CROATIAN_SUBJECT["a new message"])
 
 
@@ -315,6 +324,7 @@ def step_new_message_english(context, who, text):
 
 
 @when("{who:Person} opens the link to her conversation from that email")
+@when("{who:Person} opens the link to his conversation from that email")
 def step_open_conversation(context, who):
     email = _wait(context, who, "/en/razgovor/", "with a conversation link")
     _open_english(person(context, who).page, email.link_containing("/en/razgovor/"))
