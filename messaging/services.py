@@ -2,9 +2,10 @@
 
 The verification rule (see docs/ARCHITECTURE.md):
 
-* A poster's address is verified when their emailed owner link is opened
-  (PosterContact.email_confirmed_at). A sender's address is verified when
-  their emailed conversation link is opened (Participant.email_verified_at).
+* A poster's address is verified (PosterContact.email_confirmed_at) and a
+  sender's (Participant.email_verified_at) only by contacts/confirmation.py:
+  an emailed link opened in the browser that posted the report or started
+  the conversation, or the confirmation button on the page a link opens.
 * Starting a conversation sends the sender exactly one email, with the link to
   the conversation. The only other email an unverified sender can get is a
   fresh copy of that link, when the contact form is used again with the
@@ -13,8 +14,9 @@ The verification rule (see docs/ARCHITECTURE.md):
 * The contact form adds a message to an existing conversation only from a
   browser that has opened that conversation's private link, or from the
   browser that started it (messaging/starters.py). From any other browser
-  the message is dropped and the address is sent a fresh link, so knowing
-  someone's address is not enough to write in their name.
+  the message is dropped and the address is sent a fresh link (once per
+  browser), so knowing someone's address is not enough to write in their
+  name.
 * New-message notifications go only to verified addresses, at most one per
   conversation and recipient per MESSAGE_NOTIFY_INTERVAL_SECONDS.
 * The one exception (the owner's decision of 4 December 2026): a poster who
@@ -45,6 +47,7 @@ from .models import (
     BlockedEmail,
     ClosedBy,
     Conversation,
+    ConversationStatus,
     FirstMessageNotice,
     Message,
     Participant,
@@ -238,6 +241,35 @@ def _spend_start_allowance(ip: str, key: str) -> None:
     _record_start(ip, key)
 
 
+def _spend_decoy_allowance(decoy: str) -> None:
+    """The per-conversation message limit of add_message, for a decoy entry.
+
+    A browser writing again under a decoy meets the same hourly limit at the
+    same count as a starter writing again into its conversation.
+    """
+    if ratelimit.is_limited(
+        "msg-decoy", decoy, settings.MESSAGE_RATE_LIMIT, settings.MESSAGE_RATE_WINDOW
+    ):
+        raise RateLimited
+    ratelimit.record("msg-decoy", decoy, settings.MESSAGE_RATE_WINDOW)
+
+
+def _answer_without_storing(ip: str, key: str, decoy: str, started: frozenset[str]) -> bool:
+    """Spend what a stored message would spend, store nothing. True on a first try.
+
+    The first time this browser sends this report and address, that is the
+    daily start allowance, as for a first message. After that the browser
+    holds the decoy and is treated like a starter writing again: only the
+    hourly per-conversation limit, and nothing is sent to anyone.
+    """
+    if decoy in started:
+        _spend_decoy_allowance(decoy)
+        return False
+    _spend_start_allowance(ip, key)
+    ratelimit.record("msg-decoy", decoy, settings.MESSAGE_RATE_WINDOW)
+    return True
+
+
 def start_or_continue(
     report: Report,
     *,
@@ -246,6 +278,7 @@ def start_or_continue(
     body: str,
     ip: str,
     language: str,
+    decoy: str,
     remembered: frozenset[str] = frozenset(),
     started: frozenset[str] = frozenset(),
     photo: ProcessedPhoto | None = None,
@@ -257,23 +290,31 @@ def start_or_continue(
     browser known to that conversation: one that opened its private link
     (``remembered``, the participant ids from the conversation cookie) or
     the one that started it (``started``, from the starter cookie).
-    Otherwise the message is not stored and the address is sent a fresh
-    link to the conversation.
+    Otherwise the message is not stored and, the first time this browser
+    tries (it does not hold ``decoy`` yet), the address is sent a fresh link
+    to the conversation.
+
+    The limits and answers are the same for an address that posted the
+    report, one that has written about it and a fresh one, so the form
+    cannot tell them apart (docs/ARCHITECTURE.md, "Starting").
     """
     if not accepts_messages(report):
         raise NotAccepting
     if BlockedEmail.is_blocked(email):
         raise Blocked
+    if safety.blocked_reasons(body.strip()):
+        # Before anything else, so a refused message reads the same on every path.
+        raise BlockedContent
     key = email_hash(email)
     contact = PosterContact.objects.get(report_id=report.pk)
     if email_hash(contact.email) == key:
         # Writing to your own report. Do nothing, and look the same as a
-        # first message (limits included) so the form cannot be used to test
-        # who posted a report.
-        _spend_start_allowance(ip, key)
+        # message from an unknown browser (limits included).
+        _answer_without_storing(ip, key, decoy, started)
         return StartResult(None, False)
 
     created = False
+    first_try = False
     with transaction.atomic():
         conversation = (
             Conversation.objects.select_for_update().filter(report=report, sender_key=key).first()
@@ -316,12 +357,11 @@ def start_or_continue(
         else:
             # Same address, unknown browser: this may be the sender on another
             # device, or someone else who knows the address. Store nothing.
-            # The same limits as for a first message, so the answer never
-            # tells whether this address has written about the report.
-            _spend_start_allowance(ip, key)
+            first_try = _answer_without_storing(ip, key, decoy, started)
 
     if not known:
-        enqueue("messaging.resend_sender_link", participant_id=sender.pk)
+        if first_try:
+            enqueue("messaging.resend_sender_link", participant_id=sender.pk)
         return StartResult(None, False)
     if created:
         # The first email a sender gets: the link to the thread.
@@ -332,6 +372,16 @@ def start_or_continue(
 
 def close(conversation: Conversation, by: str) -> None:
     conversation.close(by)
+
+
+def close_for_hidden_reports(report_ids: list[int]) -> int:
+    """Close the open conversations of reports a moderator hid, as closed by a
+    moderator. Every path that hides a report calls this (flags/services.py,
+    reports/admin.py), so a hidden scam report cannot go on writing to the
+    people it reached. Returns how many were closed."""
+    return Conversation.objects.filter(
+        report_id__in=report_ids, status=ConversationStatus.OPEN
+    ).update(status=ConversationStatus.CLOSED, closed_at=timezone.now(), closed_by=ClosedBy.ADMIN)
 
 
 def block_sender(conversation: Conversation, note: str = "") -> None:

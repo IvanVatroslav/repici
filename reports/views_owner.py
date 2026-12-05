@@ -14,7 +14,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from adapters import vision
 from adapters.maps import map_config
 from alerts import nearby
-from contacts import disclosure, phones
+from contacts import confirmation, disclosure, phones
 from contacts.models import PosterContact
 from core import ratelimit
 from core.net import client_network
@@ -49,9 +49,14 @@ def owner_required(view):
         if token:
             contact = PosterContact.objects.filter(report=report).first()
             token_ok = contact is not None and contact.token_matches(token)
-            if token_ok and contact.email_confirmed_at is None:
-                contact.email_confirmed_at = timezone.now()
-                contact.save(update_fields=["email_confirmed_at", "updated_at"])
+            # The link alone never confirms (contacts/confirmation.py): only in
+            # the browser that posted the report, or with the page's button.
+            if confirmation.link_confirms(
+                link_ok=token_ok,
+                from_first_browser=ownership.posted_here(request, public_id),
+                pressed_button=False,
+            ):
+                confirmation.confirm_poster(contact)
         if not token_ok and not ownership.has_cookie_access(request, public_id):
             return render(request, "reports/no_access.html", {"public_id": public_id}, status=403)
         request.owner_token = token if token_ok else None
@@ -90,6 +95,7 @@ def _ctx(request, report, **extra):
                 "extend",
                 "delete",
                 "dismiss_lookalike",
+                "confirm_address",
             )
         },
     }
@@ -141,7 +147,11 @@ def manage(request, report):
             can_resolve=services.can_resolve(report),
             expiry_days=settings.REPORT_EXPIRY_DAYS,
             has_contact=contact is not None,
+            # Unconfirmed: the page's one lavender tile. Opened through the
+            # emailed link it asks "is this your report?"; through the
+            # cookie alone it asks the poster to open that link.
             email_step=bool(contact and not contact.email_confirmed_at),
+            ask_confirm=bool(request.owner_token and contact and not contact.email_confirmed_at),
             accepts_messages=bool(contact and contact.consent_contact),
             phone_shown=disclosure.phone_to_show(report.effective_status, contact) is not None,
             phone_waiting=disclosure.phone_waits_for_confirmation(contact),
@@ -152,6 +162,27 @@ def manage(request, report):
             lookalikes=_lookalikes(report),
         ),
     )
+
+
+@require_POST
+@owner_required
+def confirm_address(request, report):
+    """ "Yes, this is my report": the button on the page the emailed link opens.
+
+    Only with the link's token in the address: the browser that holds just
+    the ownership cookie may be the one that typed somebody else's address.
+    """
+    contact = PosterContact.objects.filter(report=report).first()
+    if confirmation.link_confirms(
+        link_ok=request.owner_token is not None and contact is not None,
+        from_first_browser=False,
+        pressed_button=True,
+    ):
+        confirmation.confirm_poster(contact)
+        messages.success(
+            request, _("Thank you. Your email address is confirmed and the report is yours.")
+        )
+    return redirect(ownership.owner_url("manage", report.public_id, request.owner_token))
 
 
 @require_POST

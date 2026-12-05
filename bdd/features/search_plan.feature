@@ -62,7 +62,7 @@ Feature: A search plan and reminders for a lost pet
     Then she is told "Označeno kao riješeno. Drago nam je!"
     And a visitor sees the report is resolved
     Given Marko has posted a lost cat report named "Crnka"
-    When Marko opens the private link from the email "Tvoj oglas je objavljen"
+    When Marko opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas"
     And Marko receives the first reminder
     Then Ana has received exactly 1 email "Kako ide potraga?"
 
@@ -99,7 +99,7 @@ Feature: A search plan and reminders for a lost pet
     When Ana marks "Mrkva" as resolved
     Given Ivo has posted a lost dog report named "Rex"
     And Marko has posted a lost cat report named "Crnka"
-    When Marko opens the private link from the email "Tvoj oglas je objavljen"
+    When Marko opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas"
     Then Marko receives 2 reminders
     And Ana has received no email "Kako ide potraga?"
     And Ivo has received no email "Kako ide potraga?"

@@ -369,6 +369,7 @@ def _set_show_phone(context, shown: bool):
     ui.save_edit(p)
 
 
+@given("Ana chooses to show her phone number on the report")
 @when("Ana chooses to show her phone number on the report")
 def step_show_phone(context):
     _set_show_phone(context, True)

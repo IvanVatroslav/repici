@@ -56,6 +56,42 @@ def forget(request, response, public_id: str) -> None:
     _write(response, [i for i in owned_ids(request) if i != public_id])
 
 
+# The browser that posted a report. Set only by the posting form, never by
+# opening a link, and it grants nothing but this: the emailed link opened in
+# this browser confirms the poster's address at once (contacts/confirmation.py).
+# The ownership cookie above cannot serve: opening the link sets it too, so a
+# mail scanner that keeps cookies would confirm on its second visit.
+POSTED_COOKIE_NAME = "posted_reports"
+POSTED_COOKIE_SALT = "reports.posted.v1"
+
+
+def _posted_ids(request) -> list[str]:
+    raw = request.get_signed_cookie(
+        POSTED_COOKIE_NAME,
+        default="",
+        salt=POSTED_COOKIE_SALT,
+        max_age=settings.OWNER_COOKIE_MAX_AGE,
+    )
+    return [item for item in raw.split(",") if item]
+
+
+def posted_here(request, public_id: str) -> bool:
+    return public_id in _posted_ids(request)
+
+
+def remember_posted(request, response, public_id: str) -> None:
+    ids = [public_id] + [i for i in _posted_ids(request) if i != public_id]
+    response.set_signed_cookie(
+        POSTED_COOKIE_NAME,
+        ",".join(ids[: settings.OWNER_COOKIE_MAX_ITEMS]),
+        salt=POSTED_COOKIE_SALT,
+        max_age=settings.OWNER_COOKIE_MAX_AGE,
+        httponly=True,
+        samesite="Lax",
+        secure=settings.SESSION_COOKIE_SECURE,
+    )
+
+
 def owner_url(name: str, public_id: str, token: str | None = None) -> str:
     """Reverse an owner URL, keeping the magic-link token in the path if present."""
     if token:

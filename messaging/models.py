@@ -205,20 +205,10 @@ class Participant(models.Model):
 
     @property
     def is_verified(self) -> bool:
+        """Whether the address is confirmed; only contacts/confirmation.py sets it."""
         if self.role == Role.POSTER:
             return bool(self.contact_id and self.contact.email_confirmed_at)
         return self.email_verified_at is not None
-
-    def mark_verified(self) -> None:
-        """Opening an emailed link proves the address works."""
-        now = timezone.now()
-        if self.role == Role.POSTER:
-            if self.contact_id and self.contact.email_confirmed_at is None:
-                self.contact.email_confirmed_at = now
-                self.contact.save(update_fields=["email_confirmed_at", "updated_at"])
-        elif self.email_verified_at is None:
-            self.email_verified_at = now
-            self.save(update_fields=["email_verified_at"])
 
     def new_token(self) -> str:
         """A fresh link token, set on this object but not saved: the caller
@@ -269,7 +259,7 @@ class Message(models.Model):
 class FirstMessageNotice(models.Model):
     """The one email an unconfirmed poster gets about messages, per report.
 
-    A poster who never opened their emailed link is told once that someone
+    A poster who never confirmed their address is told once that someone
     wrote (messaging/tasks.py). The row is what makes it once: it is created
     in the transaction that sends the email, and the report can have one.
     """

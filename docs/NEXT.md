@@ -120,8 +120,8 @@ scenario in `privacy.feature`):
   (`reports.send_nudge`, delays from `NUDGE_DELAYS_SECONDS`), each with the
   plan steps for that point and two signed links, "still looking" (extend)
   and "home" (resolve), that open a confirmation page; the POST changes the
-  report. Sent only while the report is active and only to an address
-  confirmed by opening the private link.
+  report. Sent only while the report is active and only to a confirmed
+  address (`docs/ARCHITECTURE.md`, "Confirming an address").
 
 Not verified: the plan's wording has not been read by anyone who rescues
 cats or by a vet; nobody has checked that "the Dumovec shelter" is how

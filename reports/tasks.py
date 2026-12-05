@@ -78,8 +78,8 @@ def send_nudge(report_id: int, number: int) -> None:
     Sent only while the report is active (not resolved, expired, hidden,
     being checked after flags (``review``) or deleted) and only to a
     confirmed address; a reminder that falls due while the report is being
-    checked is skipped for good: an address whose owner has not
-    opened a private link gets the "report published" email and one notice
+    checked is skipped for good. An address whose owner has not confirmed
+    it (contacts/confirmation.py) gets the "report published" email and one notice
     of a first message (messaging.send_first_message_notice), nothing else.
     """
     with transaction.atomic():

@@ -8,11 +8,11 @@ maps). No accounts. Croatian UI through Django's translation system.
 
 | Path | What it holds |
 |---|---|
-| `core/` | Project package: settings (all from env), URLs, WSGI/ASGI, `env.py` helpers, `net.py` (client IP behind proxies), `ratelimit.py` (cache-based; each counter's window opens at its first hit and every counter has an explicit lifetime), `links.py` (full addresses from `SITE_URL`, signed action links), `forms.py` (the honeypot check), `characters.py` (plain 0 to 9 digits, dropping invisible format characters; shared by reports and messaging). |
+| `core/` | Project package: settings (all from env), URLs, `converters.py` (the path converters for ids, see "Addresses"), WSGI/ASGI, `env.py` helpers, `net.py` (client IP behind proxies), `ratelimit.py` (cache-based; each counter's window opens at its first hit and every counter has an explicit lifetime), `links.py` (full addresses from `SITE_URL`, signed action links), `forms.py` (the honeypot check), `characters.py` (plain 0 to 9 digits, dropping invisible format characters; shared by reports and messaging). |
 | `adapters/` | The only code that knows about outside services: `storage.py` (filesystem or any S3 API), `email.py` (Django email backend), `maps.py` (tile URL and attribution), `vision.py` (the matching models: download, checksums, detect-crop-embed on CPU with onnxruntime, the fake and off embedders). |
 | `jobs/` | Postgres-backed job queue: `Job` model, `queue.py` (`@task`, `@periodic`, `enqueue`), `run_worker` command. |
 | `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), the 1080x1350 share image (`share_card.py`, Figtree TTF in `fonts/`), geo helpers (`geo.py`), the city district of a point (`districts.py`, boundaries in `data/`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), look-alike matching (`matching.py`), video and fundraiser links (`links.py`), donation IBANs (`donations.py`), background tasks (`tasks.py`), admin. |
-| `contacts/` | `PosterContact`: email, phone, consents, owner token hash. The privacy boundary. `retention.py` deletes old contact records. |
+| `contacts/` | `PosterContact`: email, phone, consents, owner token hash. The privacy boundary. `confirmation.py` decides and records when an address is confirmed (see "Confirming an address"). `retention.py` deletes old contact records. |
 | `alerts/` | Radius alerts: `AlertSubscription` and `PendingAlert`, sign-up, confirm and stop pages (`views.py`), matching and grouping (`services.py`), jobs (`tasks.py`), the signed stop links (`links.py`), admin. Emails to owners of lost reports about finds nearby (`nearby.py`, `NearbyFindsSubscription`, `PendingNearbyFind`). |
 | `flags/` | "Sumnjiv oglas? Javi nam": `ReportFlag`, the form and thank-you page (`views.py`), the keyed hash of a visitor's network (`network.py`), the hide rule (`decision.py`), storing, hiding, keeping and retention (`services.py`, `tasks.py`), the moderators' list (`admin.py`). |
 | `messaging/` | Contact through the site: conversations, participants, messages, the email blocklist. Rules and writes (`services.py`), scam rules (`safety.py`), page access (`access.py`), views, notification and retention jobs (`tasks.py`), admin. |
@@ -147,8 +147,8 @@ version, vector)` table.
    is read, so an older row of a refused kind is never shown.
    `contacts/disclosure.py` is the only
    way public code gets the number: an active report whose poster opted in
-   and confirmed their email (`PosterContact.email_confirmed_at`, set when
-   they open the private link) gets a `PublicPhone` (display form and a `tel:` value built only from
+   and confirmed their email (`PosterContact.email_confirmed_at`, see
+   "Confirming an address") gets a `PublicPhone` (display form and a `tel:` value built only from
    `+`, digits and `-`), everything else gets `None`. Only the report page
    and the poster view ask for it; cards, lists, the map data, the share
    image, link previews, sharing texts and emails are built without it.
@@ -260,6 +260,57 @@ report posted with it gets a fresh link (same response whether or not the
 address is known; rate limited per IP and per address). This is also the
 "delete my data" path.
 
+A third cookie, `posted_reports` (signed, salt `reports.posted.v1`,
+HttpOnly, SameSite=Lax, 1 year), is set only by the posting form, never by
+opening a link, and grants nothing but one thing: the emailed link opened
+in that browser confirms the address ("Confirming an address").
+
+## Confirming an address
+
+`contacts/confirmation.py`; the owner's decision of 5 December 2026, why in
+`docs/DECISIONS.md`. A confirmed address is what everything below depends
+on: the opted-in public phone, reminders, emails about finds nearby, emails
+about every new message, and no "nepotvrđena adresa" label on a sender's
+messages. They all read `PosterContact.email_confirmed_at` (poster) or
+`Participant.email_verified_at` (sender), and only `confirm_poster` and
+`confirm_participant` write them. Anything that must happen at the moment a
+poster's address becomes confirmed belongs in `confirm_poster`, which every
+path calls.
+
+The rule, the same for every emailed link that can confirm (the email after
+posting, the lost-link email, the one notice about a first message, both
+sides' conversation links): the link alone never confirms, because mail
+gateways open links by themselves and people click once to see what a
+strange email is. An address is confirmed only when
+
+- the link is opened in the browser that posted the report (the
+  `posted_reports` cookie) or wrote the first message of the conversation
+  (the `started_conversations` cookie, `messaging/starters.py`), or
+- the person presses the button on the page the link opens: a POST with the
+  CSRF token, to the address that still carries the link's token.
+
+A button pressed on a page opened through a cookie alone confirms nothing:
+that browser may be the one that typed somebody else's address. Any other
+GET of the link opens the page as before (the link is the key) and confirms
+nothing. While the address is unconfirmed, the page the link opens has one
+lavender tile:
+
+- the manage page and the poster's conversation page: "Je li ovo tvoj
+  oglas?" with "Da, ovo je moj oglas" (`potvrdi/` under the owner link, or
+  the `confirm_address` action of the conversation page) and, last and
+  quiet, "Nije moj oglas": on the manage page a link to the usual delete
+  page, on the conversation page a confirmation page
+  (`messaging/templates/messaging/not_mine.html`) whose button deletes the report. Deleting it
+  stops every email about it;
+- the sender's conversation page: "Je li prva poruka u ovom razgovoru
+  tvoja?" with "Da, poruka je moja". No "not mine" button: the person need
+  not do anything, nothing is emailed to an unconfirmed sender.
+
+The manage page opened through the cookie alone keeps the tile that asks
+the poster to open the emailed link. Alert subscriptions follow the same
+rule ("Radius alerts", "Double opt-in"): their link opens a page, the
+button confirms.
+
 ## Contact through the site
 
 `messaging/` lets someone write to the person who posted a report without
@@ -294,10 +345,21 @@ are written on the site.
   case, so the form does not reveal whether an address
   has written about a report. Writing to your own report does nothing and
   looks like a success, so the form cannot reveal who posted a report. A
-  first message, a fresh link and writing to your own report all go through
-  the same daily limits per connection (`CONTACT_START_IP_LIMIT`) and per
-  address (`CONTACT_START_EMAIL_LIMIT`) and get the same "too many" page
-  over them, so not even a refusal tells these cases apart.
+  message with a link or an IBAN is refused before anything else, on every
+  path. The limits are the same for an address that posted the report, one
+  that has written about it and a fresh one, sent again and again from one
+  browser: the first send of a report and address from a browser spends
+  the daily limits per connection (`CONTACT_START_IP_LIMIT`) and per
+  address (`CONTACT_START_EMAIL_LIMIT`), as a first message does; every
+  later send from that browser spends only the hourly per-conversation
+  limit (`MESSAGE_RATE_LIMIT`), as a starter writing again does (for a
+  decoy entry, a counter of its own). Over either, the same "too many"
+  page (429). A fresh link is emailed to a finder only on the first such
+  send from a browser, not on every try. What still differs, and is not
+  visible to the person filling in the form: the emails the site sends (a
+  real message reaches the poster, a fresh link reaches the finder), the
+  work done for a stored message, and the per-address daily counter, which
+  the address's own first messages about any report spend too.
 - **Access** (`messaging/access.py`): a participant's emailed link
   `/razgovor/<id>/<token>/`; a signed `conversations` cookie set when such a
   link is opened (it keeps working after newer emails rotate the token); for
@@ -316,29 +378,35 @@ are written on the site.
   nothing an address has to earn. It does not open `/razgovor/<id>/`: the
   poster's replies may carry a phone number, a street or a photo meant for
   the owner of the address, and the address may be mistyped or somebody
-  else's. It does not serve message photos, does not confirm the address,
-  and brings no notification emails. It also does not show the starter
+  else's. It does not serve message photos and brings no notification
+  emails. It confirms the address only together with the emailed link: the
+  link opened in this browser ("Confirming an address"). It also does not show the starter
   their own earlier messages: the conversation page is the only place
   messages are shown, and they are in the first email. What it costs: an
   impostor who started a conversation in someone's name can add to it from
   that browser, as they could write the first message; the real owner of
   the address has the emailed link and can close or report it. Every answer
-  of the form sets the cookie, with a decoy entry (an HMAC of report and
-  address, shaped like an id) when no conversation was started or continued
-  by this browser, so neither the cookie's presence nor its length tells
-  "first message", "own report" and "fresh link" apart.
-- **Verification rule**: a poster's address is verified when their owner
-  magic link or a conversation link is opened
-  (`PosterContact.email_confirmed_at`); a sender's when
-  their conversation link is opened (`Participant.email_verified_at`).
+  of the form sets the cookie, with a decoy entry when no conversation was
+  started or continued by this browser, so neither the cookie's presence
+  nor its length tells "first message", "own report" and "fresh link"
+  apart. The decoy is an HMAC of a random key of this browser (kept in the
+  same cookie, value `<key>|<entry>,<entry>,...`), the report and the
+  address, shaped like an id: two browsers never get the same decoy, so
+  comparing them tells nothing either. A browser that holds the decoy for a
+  report and address is treated like a starter writing again (limits
+  above).
+- **Verification rule**: "Confirming an address" above: an owner link or a
+  conversation link opened in the browser that posted the report or wrote
+  the first message, or the confirmation button on the page a link opens
+  (`PosterContact.email_confirmed_at`, `Participant.email_verified_at`).
   Starting a conversation sends the sender exactly one email, with the link
   (`messaging.send_sender_link`); an unverified sender can otherwise get only
   a fresh copy of it. An unverified poster's messages are stored and listed
   on the manage page, which asks them to confirm their address, and they
   get one email about messages: when the first message about a report
   arrives, `messaging.send_first_message_notice` tells them that someone
-  wrote, with the link to that conversation (opening it confirms the
-  address) and nothing of the message or its sender, because the address
+  wrote, with the link to that conversation (whose page asks "Je li ovo
+  tvoj oglas?") and nothing of the message or its sender, because the address
   may be mistyped. Once per report, ever: the `FirstMessageNotice` row is
   created in the transaction that sends the email, so a refused send is
   retried by the job and a second writer or a second message sends nothing.
@@ -379,7 +447,7 @@ are written on the site.
   the thread.
 - **Unconfirmed senders** (`messaging/risk.py`, pure checks with unit
   tests): keyword lists lose, so the signal is the address. Every message
-  of a sender who has not opened their emailed link carries the badge
+  of a sender who has not confirmed their address carries the badge
   "nepotvrđena adresa" on the recipient's conversation page, and the
   conversation's card on the manage page carries it too. Such a message
   that gives a phone number (`phonenumbers.PhoneNumberMatcher`, Croatia as
@@ -402,6 +470,18 @@ are written on the site.
 - **Deleted reports**: a `pre_delete` signal closes the report's
   conversations and records `report_gone_at`; the foreign key becomes NULL
   and the messages are kept for the retention period for abuse handling.
+- **Hidden reports**: every path that hides a report (the admin's hide
+  action on reports, the hide action in the list of flags, setting the
+  status to hidden on the report's own admin page) closes its open
+  conversations as closed by a moderator
+  (`messaging.services.close_for_hidden_reports`), so neither side can
+  write and both pages say "Moderator je zatvorio ovaj razgovor". Putting
+  the report back does not reopen them. While a report is being checked
+  after flags (`review`), its conversations stay open, but the conversation
+  page of the person who wrote, and every new-message email to them, say
+  that visitors marked the report as suspicious and repeat the money and
+  code warning; when a moderator keeps the report, the notice goes. The
+  poster's side shows nothing of it (their manage page already says so).
 
 ## Search plan and reminders
 
@@ -449,7 +529,9 @@ only; no web push yet.
   confirmed can add another place, which needs its own confirmation.
 - **Double opt-in**: `alerts.send_confirmation` sends the one email an
   unconfirmed subscription ever gets (token stored hashed). Its link opens
-  a page; the button on it confirms (mail scanners open links).
+  a page; the button on it confirms (mail scanners open links). The same
+  rule as "Confirming an address", without the first-browser shortcut: the
+  sign-up form sets no cookie.
 - **Matching**: `reports.services.create_report` queues
   `alerts.match_report` for every new report. It takes confirmed
   subscriptions whose circle contains the report's `public_location`
@@ -685,7 +767,8 @@ default): when off, `/hitno/`, `/veterinari/` and
   first, with the report, its status, the reason, the note and how many
   open flags the report has; filters by state, reason and report status;
   search by report id. "Sakrij oglase iz odabranih dojava" hides the
-  reports and marks their open flags accepted. "Odbaci dojave i zadrži
+  reports, marks their open flags accepted and closes their conversations
+  ("Contact through the site", "Hidden reports"). "Odbaci dojave i zadrži
   oglase" dismisses every flag of the reports and puts a hidden or checked
   report back (resolved if its owner had resolved it, else active). A
   report with a dismissed flag has been cleared: later flags are stored
@@ -955,12 +1038,25 @@ pure logic" below). Pieces:
   IBANs (`FUNDRAISING=1`); the short-expiry instance keeps the production
   defaults (both off), which `matching.feature` and `links.feature` use to
   check the switches.
+- Shards (`bdd/shards.py`, `BDD_SHARDS`, default 4): unless the arguments
+  name features or scenarios, `run.py` lists the selected scenarios with
+  behave's dry run, deals the feature files out by their earlier times
+  (`bdd/artifacts/scenario-seconds.json`), runs `collectstatic` once and
+  starts itself once per shard with its own database `<BDD_DB_NAME>_<n>`,
+  ports, mail catcher, media and artifacts folder. Only the shard with the
+  `@matching` files loads the models; shards keep no idle database
+  connections (`DATABASE_CONN_MAX_AGE=0`). A shard that ends without
+  behave's report, or Ctrl-C, stops every shard by its process tree.
 - `bdd/features/environment.py`: one Chrome (Playwright) for the run; before
-  each scenario `manage.py reset_data` (refuses unless `ALLOW_DATA_RESET=1`;
-  waits for a running job, locks the queue, deletes reports, conversations,
-  jobs, sessions, rate-limit counters, admin login lockouts and stored
-  photos, keeps admin users)
-  and an empty mailbox; each person gets their own browser context (phone
+  each scenario a reset through `manage.py reset_data --listen`, one process
+  `run.py` starts per environment, answering on a local port (refuses unless
+  `ALLOW_DATA_RESET=1`; waits for a running job, locks the queue, deletes
+  reports, conversations, jobs, sessions, rate-limit counters, admin login
+  lockouts and stored photos, keeps admin users; on any failure it answers
+  with the reason and exits, and the run aborts); against an outside
+  instance `BDD_MANAGE reset_data` instead;
+  and an empty mailbox; after each scenario its time and its steps' times
+  go to `timings.jsonl`, and `run.py` prints the slowest at the end; each person gets their own browser context (phone
   viewport, Europe/Zagreb, hr-HR); requests to other hosts (map tiles) are
   answered with a blank image or refused, and recorded per person, so
   scenarios can check what a page asked other sites for (`links.feature`);
@@ -974,7 +1070,11 @@ pure logic" below). Pieces:
   `MESSAGE_RETENTION_DAYS=0` or `CONTACT_RETENTION_DAYS=0` in its
   environment. Absence of an email is checked after a later email from the
   same single worker has arrived (jobs run in order; photo embedding, which
-  waits for every other due job, keeps its own order).
+  waits for every other due job, keeps its own order): "has received no
+  email" first sends a marker, an alert sign-up from a browser, connection
+  and address of its own, and waits for its confirmation (`marker.py`).
+  "Does not see" first waits for the page to load and fails on an empty
+  tab, a browser error page or a 5xx answer.
 
 ## Unit tests of pure logic
 
@@ -988,6 +1088,10 @@ boundary file), `sharing.py`, `search_plan.py`,
 data and money tiles, `to_public` dropping the phone of a report that is
 not active, `Report.effective_status`, `public_text.py`;
 `contacts/phones.py` and the phone rule of `disclosure.py`;
+`messaging/safety.py` and `normalise_email`; the starter cookie's value
+and decoys (`messaging/starters.py`); when a link confirms an address
+(`contacts/confirmation.py`, `link_confirms`); `core/links.py`, `env.py`,
+`net.py`; the alert species filter, radius label and unsubscribe token; the
 `messaging/safety.py` and `normalise_email`; `core/links.py`, `env.py`,
 `net.py`; the alert species filter, radius label and unsubscribe token; the
 job queue's retry backoff and what becomes of a job whose worker died; the flag hide rule, the status a kept report
@@ -1005,6 +1109,20 @@ models.
 
 ## Request limits
 
+Django checks file count; photos are checked one by one (`PHOTO_MAX_BYTES`,
+minimum side, pixel count, allowed formats). The reverse proxy in front of the
+app should cap request bodies at about `REPORT_MAX_PHOTOS x PHOTO_MAX_BYTES`
+plus margin (around 70 MB with the defaults).
+
+## Addresses
+
+Every id in an address goes through a path converter registered in
+`core/converters.py` (Django's `register_converter`), which accepts only the
+alphabet and length the code makes: `report_id` (10 characters of
+`PUBLIC_ID_ALPHABET`), `conversation_id` and `subscription_id` (16), and
+`message_id` (1 to 18 digits). Anything else, a NUL byte included, is a 404
+before a query runs. Tokens stay `<str:...>`: they are compared as hashes
+or signatures and never reach a query.
 - `core.uploads.UploadRateLimitMiddleware` counts every POST that carries
   files against `UPLOAD_POST_RATE_LIMIT` (60 an hour) per connection,
   before any view decodes a photo and whether the form is then accepted or
