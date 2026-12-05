@@ -595,7 +595,12 @@ worktree, with `make bdd-tour` (9), `make test` (517), `make lint` and
 `make check`. Then `9d171e3` (752 passed, 0 failed, 9 skipped, 717 s;
 dates outside cards that break only between their parts), while a design
 reviewer ran its own instance, with `make bdd-tour` (9), `make test`
-(517), `make lint` and `make check`. An
+(517), `make lint` and `make check`. Then `78b1739` (758 passed, 0
+failed, 9 skipped, 766 s; the third reviewer's five fixes: help 8px under
+buttons, the IBAN's own line, one chip height, the manage page's
+conversations at the column's edge, date dots), while one builder worked
+in its own worktree, with `make bdd-tour` (9), `make test` (517), `make
+lint` and `make check`. An
 earlier run of
 `e0aa500`, while three builders' suites shared the laptop, had 437 passed
 and 116 failed: every failure was a 10-second browser timeout, none an
