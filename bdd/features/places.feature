@@ -267,3 +267,21 @@ Feature: Vets and shelters for emergencies
     When Ivo opens his report page where the pages are switched off
     Then he sees "Tvoj plan potrage"
     And he sees no link to the emergency page
+
+  Scenario: The vets pages keep their controls in place between the languages and their places in line with the tile
+    Given the moderator has added these places:
+      | name                      | hours           |
+      | Izmišljena ambulanta Šapa | round the clock |
+      | Probna ambulanta Brk      | round the clock |
+    When Marko measures the controls of the vets page at phone and desk widths, in Croatian and in English
+    Then each control has the same row, column and size in both languages
+    When Marko measures the controls of the emergency page at phone and desk widths, in Croatian and in English
+    Then each control has the same row, column and size in both languages
+    When Marko measures the kind chips of the vets page at phone and desk widths, in Croatian and in English
+    Then they are three of one width on one row
+    When Marko chooses each chip of the vets page in turn at 375 and 1280 px, in Croatian and in English
+    Then no chip changes its size, its place or its weight
+    When Marko measures the right edges of the emergency page at 1280 px
+    Then every place ends where the tile above them ends
+    When Marko measures the right edges of the vets page at 1280 px
+    Then every place ends where the tile above them ends

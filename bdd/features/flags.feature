@@ -106,7 +106,7 @@ Feature: Telling the moderators about a suspicious report
     And Ana opens the manage page of "Mrkva"
     And she presses "Označi oglas kao riješen"
     And she presses "Kod kuće je"
-    And she presses "Ipak nije kod kuće: ponovno aktiviraj oglas"
+    And she presses "Ponovno aktiviraj oglas"
     Then she is told "Ovaj oglas smo već provjeravali, pa ga provjeravamo ponovno prije nego što ga drugi vide."
     Given Ana has posted a lost cat report named "Crnka"
     And Ana has posted a lost cat report named "Pahulja"
@@ -214,7 +214,7 @@ Feature: Telling the moderators about a suspicious report
     And he keeps the reports of all the listed flags
     Then a visitor sees the report is resolved
     When Ana opens the manage page of "Mrkva"
-    And she presses "Ipak nije kod kuće: ponovno aktiviraj oglas"
+    And she presses "Ponovno aktiviraj oglas"
     Then she is told "Ovaj oglas smo već provjeravali, pa ga provjeravamo ponovno prije nego što ga drugi vide."
     And the report's public page says it is being checked and shows nothing of the report
     When the moderator opens the flags waiting for a decision

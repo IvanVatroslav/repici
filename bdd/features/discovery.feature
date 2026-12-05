@@ -104,7 +104,7 @@ Feature: Being found by search engines, and the count of pets back home
     And he presses "Kod kuće je"
     Then the about page says "2 ljubimca ponovno su kod kuće"
     When Ana opens the manage page of "Mrkva"
-    And she presses "Ipak nije kod kuće: ponovno aktiviraj oglas"
+    And she presses "Ponovno aktiviraj oglas"
     Then neither the about page nor the home page counts pets back home
     When Ana opens the manage page of "Mrkva"
     And she presses "Označi oglas kao riješen"

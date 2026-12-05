@@ -321,7 +321,7 @@ Feature: Posters and sharing
     When Ana opens the manage page of her report
     And she presses "Označi oglas kao riješen"
     And she presses "Kod kuće je"
-    And she presses "Ipak nije kod kuće: ponovno aktiviraj oglas"
+    And she presses "Ponovno aktiviraj oglas"
     Then she is told "Oglas je ponovno aktivan. Razgovori, poveznice i otisnuti kod rade kao prije."
     And she does not see "Javi i tamo gdje si dijelio/la"
     And a visitor sees the report is still active

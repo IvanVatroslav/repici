@@ -120,3 +120,78 @@ Feature: The pages hold their shape on every screen and in both languages
     And Ana chooses to show her phone number on the report
     When Marko measures the action row of the report page of "Luna" in Croatian and in English at 375 and 1280 px
     Then its 3 buttons have the same place and size in both languages
+
+  # The same kind of thing looks and stands the same everywhere: in both
+  # languages, chosen or not, on every page.
+
+  Scenario Outline: The controls of <page> keep their row, column and size in both languages
+    When Marko measures the controls of <page> at phone and desk widths, in Croatian and in English
+    Then each control has the same row, column and size in both languages
+
+    Examples:
+      | page                    |
+      | the image page          |
+      | the alerts page         |
+      | the flag form           |
+      | the form for a lost pet |
+
+  Scenario Outline: A chosen chip of <page> keeps its size, its place and its weight
+    When Marko chooses each chip of <page> in turn at 375 and 1280 px, in Croatian and in English
+    Then no chip changes its size, its place or its weight
+
+    Examples:
+      | page                    |
+      | the form for a lost pet |
+      | the alerts page         |
+      | the flag form           |
+      | the list of reports     |
+
+  Scenario: A chip shows the pointer the same way on the list and on a form
+    When Marko points at a type chip of the list and at a colour chip of the form for a lost pet
+    Then both chips draw their border in violet under the pointer
+
+  Scenario: The pills of the ending choice and of a manage page after coming home are one line
+    When Ana opens the manage page of her report
+    And she presses "Označi oglas kao riješen"
+    And Ana measures the pills of the page that asks how the search ended at every width from 320 to 450 px, in Croatian and in English
+    Then every pill on it is one line, exactly its height, with its content inside its border
+    When she presses "Kod kuće je"
+    And Ana measures the pills of the manage page at every width from 320 to 450 px, in Croatian and in English
+    Then every pill on it is one line, exactly its height, with its content inside its border
+
+  Scenario: Notices are outlined and tiles have one heading style
+    When Marko looks at the notices and tiles of the report page at 375 px, in Croatian and in English
+    Then every notice is white with a thin line and a 4 px left rule, and every tile's heading is an h2 of 20/28
+    When Marko looks at the notices and tiles of the alerts page at 375 px, in Croatian and in English
+    Then every notice is white with a thin line and a 4 px left rule, and every tile's heading is an h2 of 20/28
+    When Ana opens the manage page of her report
+    And she presses "Označi oglas kao riješen"
+    And she presses "Kod kuće je"
+    And Marko looks at the notices and tiles of the report page at 375 px, in Croatian and in English
+    Then every notice is white with a thin line and a 4 px left rule, and every tile's heading is an h2 of 20/28
+
+  Scenario: The share block is one system on the report page and on the manage page
+    When Marko measures the share block of the report page at 375 and 1280 px, in Croatian and in English
+    And Ana measures the share block of the manage page at 375 and 1280 px, in Croatian and in English
+    Then each set of it says each way once, in one order, its rows' words on one line and evenly spaced, its "Podijeli" as wide as the app pills, the group steps help text with room above, and no two rules closer than 24 px
+
+  Scenario: A card's date never leaves its dot at the end or the start of a line
+    When Marko reads the dates on the cards of the list at every phone width, in Croatian and in English
+    Then no line of a date starts or ends with a dot
+
+  Scenario: The line under the report page's map is on the spacing scale
+    When Marko measures the line under the map of the report page at 375 and 1280 px, in Croatian and in English
+    Then it starts a step of the spacing scale under the map
+
+  Scenario: Small links are large enough to tap
+    When Marko taps around the brand, the contact address and the report's place at 320 and 330 px, in Croatian and in English
+    Then each is reached 21 px from its middle in every direction
+
+  Scenario: No link of the footer takes two lines
+    When Marko reads the footer's links at every width from 320 to 480 px, in Croatian and in English
+    Then every link's label is one line
+
+  Scenario: The h1 stands in one place, a report without a photo included
+    Given Ivo has posted a spotted cat report without a photo
+    When Marko finds the h1 of the about page, a page that does not exist and the report page at 375 and 1280 px, in Croatian and in English
+    Then each h1 starts where the list's does, and the report's date comes right after its title

@@ -114,7 +114,7 @@ Feature: A report of an animal found or seen no longer alive
     And Ivo has confirmed his email address
     When Ana opens the manage page of "Mrkva"
     And she presses "Označi oglas kao riješen"
-    And she presses "Ljubimac je pronađen, ali više nije živ"
+    And she presses "Ljubimac više nije živ"
     Then the report page of "Mrkva" says quietly "Mrkva je pronađena, ali više nije živa."
     When Ivo opens the manage page of "Rex"
     And he presses "Označi oglas kao riješen"
