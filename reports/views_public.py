@@ -17,6 +17,7 @@ from django.db.models import Exists, OuterRef
 from django.http import Http404, HttpResponse, HttpResponseNotModified, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_GET, require_safe
 from django.views.decorators.vary import vary_on_headers
@@ -37,7 +38,7 @@ from .donations import grouped
 from .forms import RADIUS_CHOICES, ReportFilterForm
 from .models import Photo, Report, Status
 from .public import poster_url, public_queryset, staff_preview_queryset, to_public
-from .search_plan import shown_plan
+from .search_plan import current_stage, shown_plan
 from .sharing import cut, file_name, image_alt, offered, share_context
 
 GEOJSON_LIMIT = 500
@@ -87,6 +88,9 @@ def detail(request, public_id: str):
     # Just posted (views_post.create tags its message): sharing goes first.
     posted_lines = [str(m) for m in messages.get_messages(request) if "posted" in m.extra_tags]
     just_posted = is_owner and bool(posted_lines)
+    # The owner of an active lost cat or dog report sees the search plan,
+    # opened at today's part as on the manage page.
+    plan = shown_plan(public.status, public.report_type, public.species) if is_owner else None
     page_sharing = share_context(public)
     # The share block is shown on an active report only (detail.html).
     share_local, share_english = (
@@ -106,11 +110,9 @@ def detail(request, public_id: str):
             "staff_preview": staff_preview,
             "just_posted": just_posted,
             "posted_lines": posted_lines,
-            # The owner of an active lost cat or dog report sees the search plan,
-            # the finder of an active found report what to do now.
-            "plan": (
-                shown_plan(public.status, public.report_type, public.species) if is_owner else None
-            ),
+            # The finder of an active found report sees what to do now.
+            "plan": plan,
+            "plan_stage": plan and current_stage(plan, (timezone.now() - report.created_at).days),
             "finder_steps": is_owner and public.is_active and _has_finder_steps(public),
             "poster_url": poster,
             "map_config": map_config(),

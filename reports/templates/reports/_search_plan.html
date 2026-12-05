@@ -1,4 +1,4 @@
-{% load i18n %}{# With plan_stage (the manage page) only the part for today is open; the rest folds under "Cijeli plan". #}<section class="{% if not tile_taken %}next-step {% endif %}plan" aria-labelledby="plan-title">
+{% load i18n %}{# With plan_stage (the manage page and the owner's own view of the report page) only the part for today is open; the rest folds under "Cijeli plan". #}<section class="{% if not tile_taken %}next-step {% endif %}plan" aria-labelledby="plan-title">
   <h2 class="next-title" id="plan-title">{% translate "Your search plan" %}</h2>
   <p class="plan-intro">{% if plan.species == "cat" %}{% translate "Take it one step at a time, starting close to home." %}{% else %}{% translate "Take it one step at a time, and start wide: dogs can travel far." %}{% endif %}</p>
   {% if plan_stage %}
