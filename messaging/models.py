@@ -89,32 +89,48 @@ class ClosedBy(models.TextChoices):
 
 class Conversation(models.Model):
     public_id = models.CharField(
-        max_length=CONVERSATION_ID_LENGTH, unique=True, default=new_conversation_id, editable=False
+        _("public id"),
+        max_length=CONVERSATION_ID_LENGTH,
+        unique=True,
+        default=new_conversation_id,
+        editable=False,
     )
     # SET_NULL: when a report is deleted its conversations are closed and kept
     # for MESSAGE_RETENTION_DAYS (abuse handling), then purged.
     report = models.ForeignKey(
-        Report, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+        Report,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("report"),
     )
     # email_hash() of the sender, for "one conversation per report and sender".
-    sender_key = models.CharField(max_length=64)
+    sender_key = models.CharField(_("sender key"), max_length=64)
     status = models.CharField(
-        max_length=10, choices=ConversationStatus.choices, default=ConversationStatus.OPEN
+        _("status"),
+        max_length=10,
+        choices=ConversationStatus.choices,
+        default=ConversationStatus.OPEN,
     )
-    closed_at = models.DateTimeField(null=True, blank=True)
-    closed_by = models.CharField(max_length=10, choices=ClosedBy.choices, blank=True)
-    report_gone_at = models.DateTimeField(null=True, blank=True)
+    closed_at = models.DateTimeField(_("closed"), null=True, blank=True)
+    closed_by = models.CharField(
+        _("closed by"), max_length=10, choices=ClosedBy.choices, blank=True
+    )
+    report_gone_at = models.DateTimeField(_("report deleted"), null=True, blank=True)
 
     is_flagged = models.BooleanField(_("reported by a participant"), default=False)
-    flagged_at = models.DateTimeField(null=True, blank=True)
-    flagged_by = models.CharField(max_length=10, choices=Role.choices, blank=True)
-    flag_reason = models.TextField(blank=True, max_length=1000)
+    flagged_at = models.DateTimeField(_("reported"), null=True, blank=True)
+    flagged_by = models.CharField(_("reported by"), max_length=10, choices=Role.choices, blank=True)
+    flag_reason = models.TextField(_("reason given"), blank=True, max_length=1000)
     has_risky = models.BooleanField(_("has risky messages"), default=False)
 
-    created_at = models.DateTimeField(auto_now_add=True)
-    last_message_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(_("started"), auto_now_add=True)
+    last_message_at = models.DateTimeField(_("last message"), null=True, blank=True)
 
     class Meta:
+        verbose_name = _("conversation")
+        verbose_name_plural = _("conversations")
         ordering = ["-last_message_at", "-id"]
         constraints = [
             models.UniqueConstraint(
@@ -154,35 +170,49 @@ class Participant(models.Model):
     """One side of a conversation. Exactly one poster and one sender per conversation."""
 
     public_id = models.CharField(
-        max_length=CONVERSATION_ID_LENGTH, unique=True, default=new_conversation_id, editable=False
+        _("public id"),
+        max_length=CONVERSATION_ID_LENGTH,
+        unique=True,
+        default=new_conversation_id,
+        editable=False,
     )
     conversation = models.ForeignKey(
-        Conversation, on_delete=models.CASCADE, related_name="participants"
+        Conversation,
+        on_delete=models.CASCADE,
+        related_name="participants",
+        verbose_name=_("conversation"),
     )
-    role = models.CharField(max_length=10, choices=Role.choices)
+    role = models.CharField(_("role"), max_length=10, choices=Role.choices)
     # Poster only: the report's contact record (its address and verification).
     contact = models.ForeignKey(
-        PosterContact, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+        PosterContact,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("poster's contact details"),
     )
     # Sender only: the address as typed, its verification and an optional name.
-    email = models.EmailField(max_length=254, blank=True)
-    email_verified_at = models.DateTimeField(null=True, blank=True)
-    first_name = models.CharField(max_length=40, blank=True)
-    language = models.CharField(max_length=8, default="hr")
-    consent_at = models.DateTimeField(null=True, blank=True)
+    email = models.EmailField(_("email address"), max_length=254, blank=True)
+    email_verified_at = models.DateTimeField(_("email address confirmed"), null=True, blank=True)
+    first_name = models.CharField(_("first name"), max_length=40, blank=True)
+    language = models.CharField(_("language"), max_length=8, default="hr")
+    consent_at = models.DateTimeField(_("agreed on"), null=True, blank=True)
 
-    token_hash = models.CharField(max_length=64, blank=True, db_index=True)
-    link_sent_at = models.DateTimeField(null=True, blank=True)
-    last_seen_at = models.DateTimeField(null=True, blank=True)
+    token_hash = models.CharField(_("link hash"), max_length=64, blank=True, db_index=True)
+    link_sent_at = models.DateTimeField(_("last link sent"), null=True, blank=True)
+    last_seen_at = models.DateTimeField(_("last seen"), null=True, blank=True)
 
     # Coalesced notifications: at most one email per MESSAGE_NOTIFY_INTERVAL.
-    notify_due_at = models.DateTimeField(null=True, blank=True, db_index=True)
-    last_notified_at = models.DateTimeField(null=True, blank=True)
-    last_notified_message_id = models.BigIntegerField(default=0)
+    notify_due_at = models.DateTimeField(_("email due"), null=True, blank=True, db_index=True)
+    last_notified_at = models.DateTimeField(_("last emailed"), null=True, blank=True)
+    last_notified_message_id = models.BigIntegerField(_("last message emailed"), default=0)
 
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(_("created"), auto_now_add=True)
 
     class Meta:
+        verbose_name = _("participant")
+        verbose_name_plural = _("participants")
         constraints = [
             models.UniqueConstraint(
                 fields=["conversation", "role"], name="participant_one_per_role"
@@ -232,25 +262,35 @@ class Participant(models.Model):
 
 class Message(models.Model):
     conversation = models.ForeignKey(
-        Conversation, on_delete=models.CASCADE, related_name="messages"
+        Conversation,
+        on_delete=models.CASCADE,
+        related_name="messages",
+        verbose_name=_("conversation"),
     )
-    author_role = models.CharField(max_length=10, choices=Role.choices)
-    body = models.TextField(max_length=2000)
+    author_role = models.CharField(_("written by"), max_length=10, choices=Role.choices)
+    body = models.TextField(_("message text"), max_length=2000)
     # Categories from messaging.safety.RISK_RULES found in the body.
-    risk_categories = ArrayField(models.CharField(max_length=20), default=list, blank=True)
-    is_risky = models.BooleanField(default=False)
+    risk_categories = ArrayField(
+        models.CharField(max_length=20),
+        verbose_name=_("risk categories"),
+        default=list,
+        blank=True,
+    )
+    is_risky = models.BooleanField(_("risky"), default=False)
     # Sent from the report page's contact form (as opposed to the private
     # conversation page). Anyone who knows the sender's address can do that.
-    via_contact_form = models.BooleanField(default=False)
+    via_contact_form = models.BooleanField(_("sent from the contact form"), default=False)
     # One optional photo, processed like a report photo (re-encoded, no
     # metadata), kept in the private storage. Its file is deleted with the
     # row (messaging/signals.py).
-    photo = models.FileField(max_length=200, blank=True, storage=private_storage)
-    photo_width = models.PositiveIntegerField(null=True, blank=True)
-    photo_height = models.PositiveIntegerField(null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    photo = models.FileField(_("photo"), max_length=200, blank=True, storage=private_storage)
+    photo_width = models.PositiveIntegerField(_("photo width"), null=True, blank=True)
+    photo_height = models.PositiveIntegerField(_("photo height"), null=True, blank=True)
+    created_at = models.DateTimeField(_("sent"), auto_now_add=True)
 
     class Meta:
+        verbose_name = _("message")
+        verbose_name_plural = _("messages")
         ordering = ["created_at", "id"]
         indexes = [models.Index(fields=["is_risky"])]
 
@@ -281,9 +321,9 @@ class BlockedEmail(models.Model):
     Only the SHA-256 of the normalised address is stored (see email_hash()).
     """
 
-    email_hash = models.CharField(max_length=64, unique=True)
-    note = models.CharField(max_length=200, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    email_hash = models.CharField(_("address hash"), max_length=64, unique=True)
+    note = models.CharField(_("note"), max_length=200, blank=True)
+    created_at = models.DateTimeField(_("created"), auto_now_add=True)
 
     class Meta:
         verbose_name = _("blocked email address")
