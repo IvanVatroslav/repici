@@ -807,10 +807,10 @@ at `ab3092e` and later: `make test` (485), `make lint`, `make check`,
 `make bdd` without `@tour` and `@matching` (586 passed, 19 skipped, two
 shards, 1018 s) and `make bdd-tour` (5) passed; every new scenario and
 unit test was seen failing against broken code. Looked at in Chrome at
-375, 768 and 1280 px (home page, both languages). Not done yet: emails in
-the recipient's language, sharing texts, images and the poster in
-English, the English wording fixes and privacy text, `templates/500.html`,
-the English journey and the crawl. Never seen: the Dockerfile's changed
+375, 768 and 1280 px (home page, both languages). Not done yet (the
+emails and the sharing came later, below): the English wording fixes and
+privacy text, `templates/500.html`, the English journey and the crawl.
+Never seen: the Dockerfile's changed
 compile step, a real search engine reading the alternates.
 
 Added on 5 December 2026 (English slice C, branch
@@ -832,6 +832,7 @@ lint`, `make check` ("No changes detected"), `make bdd` without @tour and
 test was seen failing against broken code. Looked at in headless Chrome
 at 375 px (the block folded and open, the poster, the share image).
 Never seen: a real phone or app, a native British reader of the texts.
+
 Added on 5 December 2026 (branch `worktree-agent-a7ca7ee0e5a469236`,
 English slice B, emails), not yet reviewed by the owner: every email to a
 visitor is built and sent inside one `translation.override` in the
