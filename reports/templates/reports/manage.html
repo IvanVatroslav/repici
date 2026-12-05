@@ -34,7 +34,8 @@
   <p><a href="{% url 'reports:link_request' %}">{% translate "Send me a new link" %}</a></p>
 </section>
 {% endif %}
-{% if sharing %}{% include "reports/_share.html" with public_id=report.public_id first=True %}{% endif %}
+{# "Podijeli" is the filled button while sharing is the thing to do; the confirm question outranks it. #}
+{% if sharing %}{% include "reports/_share.html" with public_id=report.public_id first=True lead=sharing_leads %}{% endif %}
 
 {% if report.status != "hidden" or can_resolve or can_extend %}
 <ul class="actions manage-actions">

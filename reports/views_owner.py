@@ -129,6 +129,7 @@ def manage(request, report):
     sharing.pop("poster_url", None)  # the manage page has its own, also for the plan
     plan = shown_plan(report.effective_status, report.report_type, report.species)
     conversations = owner_summaries(report, _("The person who wrote to you"))
+    ask_confirm = bool(request.owner_token and contact and not contact.email_confirmed_at)
     return render(
         request,
         "reports/manage.html",
@@ -149,7 +150,10 @@ def manage(request, report):
             # emailed link it asks "is this your report?"; through the
             # cookie alone it asks the poster to open that link.
             email_step=bool(contact and not contact.email_confirmed_at),
-            ask_confirm=bool(request.owner_token and contact and not contact.email_confirmed_at),
+            ask_confirm=ask_confirm,
+            # The page's filled button is "Podijeli" while sharing is offered,
+            # unless the "is this your report?" question is asked.
+            sharing_leads=bool(sharing) and not ask_confirm,
             accepts_messages=bool(contact and contact.consent_contact),
             phone_shown=disclosure.phone_to_show(report.effective_status, contact) is not None,
             phone_waiting=disclosure.phone_waits_for_confirmation(contact),

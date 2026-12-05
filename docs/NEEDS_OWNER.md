@@ -39,6 +39,12 @@ never on a real phone.
    0, days 1 and 2, days 3 to 6, then later; dogs: day 0, then later) and
    folds the rest under "Cijeli plan". The safety advice in a conversation
    moved under the messages: open while there is one message, folded after.
+10. **"Podijeli" is the filled button for the poster**, on the page right
+    after posting and on the manage page of an active report ("Uredi
+    podatke" stays outlined); where the phone has no share sheet nothing
+    there is filled. While the manage page asks "Je li ovo tvoj oglas?",
+    that question's button stays the filled one. On the public report page
+    "Napiši poruku" stays filled and "Podijeli" outlined.
 
 ### Still open
 

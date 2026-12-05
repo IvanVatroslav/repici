@@ -11,7 +11,7 @@
         <input type="hidden" name="allow" value="0"><button type="submit" class="button button-secondary">{% translate "Turn off the contact form" %}</button>
       {% else %}
         <p>{% translate "The contact form on your report page is off, so nobody can write to you through the site." %}</p>
-        <input type="hidden" name="allow" value="1"><button type="submit" class="button button-primary">{% translate "Let people contact me through the site" %}</button>
+        <input type="hidden" name="allow" value="1"><button type="submit" class="button{% if not sharing_leads %} button-primary{% endif %}">{% translate "Let people contact me through the site" %}</button>
       {% endif %}
     </form>
   {% endif %}

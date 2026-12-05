@@ -29,7 +29,7 @@
 </section>
 {% endif %}
 {% include "reports/_status_band.html" %}
-{% if just_posted and report.status == "active" %}{% include "reports/_share.html" with public_id=report.public_id first=True %}{% endif %}
+{% if just_posted and report.status == "active" %}{% include "reports/_share.html" with public_id=report.public_id first=True lead=True %}{% endif %}
 {# One reading order for every width: photos, the facts, the contact, the rest. On a desk (site.css) the photos and the contact form the left column. #}
 <article class="report-detail{% if report.photos %} has-photos{% endif %}">
   {% if report.photos %}

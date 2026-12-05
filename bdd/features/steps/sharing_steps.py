@@ -93,6 +93,46 @@ def _share_block(context, who):
     return page(context, who).locator("section.spread")
 
 
+# The visible links and buttons in the page's main content whose background is
+# the action violet: what a person sees as filled.
+FILLED_BUTTONS = """() => {
+  const probe = document.createElement("span");
+  probe.style.color = getComputedStyle(document.documentElement).getPropertyValue("--accent");
+  document.body.appendChild(probe);
+  const violet = getComputedStyle(probe).color;
+  probe.remove();
+  return [...document.querySelectorAll("main a, main button")]
+    .filter(e => e.getClientRects().length && getComputedStyle(e).backgroundColor === violet)
+    .map(e => e.textContent.trim());
+}"""
+
+
+def _filled_buttons(context, who) -> list[str]:
+    p = page(context, who)
+    # share.js (deferred) shows the share sheet's button before "load".
+    p.wait_for_load_state("load")
+    return p.evaluate(FILLED_BUTTONS)
+
+
+@then('the one filled button on {who:Person}\'s page is "{label:Q}"')
+def step_one_filled_button(context, who, label):
+    filled = _filled_buttons(context, who)
+    assert filled == [label], f"The filled buttons are {filled}, not only {label!r}"
+
+
+@then('on {who:Person}\'s page "{filled:Q}" is filled and "{outlined:Q}" is not')
+def step_filled_not(context, who, filled, outlined):
+    expect(page(context, who).get_by_role("button", name=outlined, exact=True)).to_be_visible()
+    shown = _filled_buttons(context, who)
+    assert filled in shown and outlined not in shown, f"The filled buttons are {shown}"
+
+
+@then("nothing on {who:Person}'s page is a filled button")
+def step_no_filled_button(context, who):
+    filled = _filled_buttons(context, who)
+    assert filled == [], f"Filled buttons: {filled}"
+
+
 # --- The poster -----------------------------------------------------------------------
 
 

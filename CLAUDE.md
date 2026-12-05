@@ -472,7 +472,10 @@ skill before changing the look; the owner asked for it.
   newest message, and the safety advice sits under the messages, open with
   the first message and folded after. On the manage page the search plan
   shows only today's part ("Cijeli plan" folds the rest), and unread
-  messages come before it. On a phone a form's filled
+  messages come before it. Right after posting and on the manage page of an
+  active report the share sheet's "Podijeli" is the filled button (none
+  without a share sheet); on the public report page it is "Napiši poruku".
+  On a phone a form's filled
   button runs the full width. On /hitno/ and /veterinari/ only the first
   place's "Nazovi" is filled.
 - Round is for things you press: buttons and chips are pills, 48px tall,
