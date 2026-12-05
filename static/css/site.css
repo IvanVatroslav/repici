@@ -414,7 +414,7 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 .req { color: var(--danger); margin-left: .2em; font-weight: 600; }
 
 input[type="text"], input[type="email"], input[type="url"], input[type="tel"], input[type="number"],
-input[type="date"], input[type="time"], input:not([type]), select, textarea {
+input[type="date"], input[type="time"], input[type="search"], input:not([type]), select, textarea {
   width: 100%; min-height: var(--tap); padding: .65rem .9rem;
   font: inherit; font-weight: 400; color: var(--ink); background: #fff;
   border: 1px solid var(--field-line); border-radius: var(--r-sm);
@@ -639,6 +639,41 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .place-pin-open { background: var(--head); }
 .legend-place-open, .legend-place-other { border-radius: 2px; border: 2px solid var(--head); outline: 0; background: var(--page); }
 .legend-place-open { background: var(--head); }
+
+/* First aid (firstaid/): the vet tile first, then the search, the kinds as
+   jump links and the entries as plain rows. The urgency chip says it in
+   words; its tint only repeats it (red for "now", lavender for "today"). */
+.call-first .call-first-aid { margin-top: .75rem; }
+.aid-vet-first { margin-top: 1rem; }
+.aid-vet-first p { margin: 0 0 .75rem; }
+.aid-rules { margin: 1rem 0 0; padding-left: 1.35rem; font-weight: 700; color: var(--head); }
+.aid-search { margin: 1.5rem 0 0; max-width: 34rem; }
+.aid-search-label { display: block; font-weight: 700; margin: 0 0 .35rem; }
+.aid-search-row { display: flex; gap: .5rem; }
+.aid-search-row input { flex: 1; min-width: 0; }
+.aid-search-row .button { flex: none; }
+.aid-kinds { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.25rem 0 0; }
+.aid-kind { display: inline-flex; align-items: center; min-height: var(--tap); padding: .3rem 1rem; border-radius: 999px; border: 1px solid var(--field-line); font-weight: 600; text-decoration: none; color: var(--ink); }
+.aid-kind:hover { background: var(--tint); }
+.aid-group h2, .aid-found h2 { margin: 2rem 0 .5rem; }
+.aid-found p { max-width: 34rem; }
+.aid-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); max-width: 40rem; }
+.aid-row { border-bottom: 1px solid var(--line); }
+.aid-row-link { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; min-height: var(--tap); padding: .75rem 0; text-decoration: none; color: var(--ink); }
+.aid-row-link:hover .aid-row-name { text-decoration: underline; }
+.aid-row-name { font-weight: 700; color: var(--accent); }
+.aid-row-meta, .aid-meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: var(--font-size-14); line-height: 1.25rem; color: var(--muted); }
+.aid-meta { margin: .25rem 0 0; }
+.aid-urgency { font-weight: 700; }
+.aid-urgency-vet_now { background: var(--danger-soft); color: var(--danger); }
+.aid-urgency-watch { background: var(--page); border: 1px solid var(--line); }
+.aid-back { margin: 1rem 0 0; font-size: var(--font-size-14); line-height: 1.25rem; }
+.aid-list { padding-left: 1.35rem; max-width: 34rem; }
+.aid-list li { margin: .35rem 0; }
+.aid-sources { padding-left: 1.35rem; }
+.aid-sources a { display: inline-flex; align-items: center; min-height: var(--tap); overflow-wrap: anywhere; }
+.aid-read, .aid-not-treatment { color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; max-width: 34rem; }
+.aid-not-treatment { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 
 /* Notices ---------------------------------------------------------------- */
 

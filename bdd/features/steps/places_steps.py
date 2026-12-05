@@ -352,7 +352,8 @@ def step_main_links(context, text):
 def step_hero_line_links(context, question, text):
     p = page(context, "he")
     line = p.locator(".hero .entry-choices + p")
-    expect(line).to_have_text(f"{question} {text}")
+    # The first-aid link may follow (firstaid.feature); the emergency one comes first.
+    expect(line).to_have_text(re.compile(rf"^{re.escape(question)} {re.escape(text)}( · .+)?$"))
     expect(_emergency_links(line).filter(has_text=text)).to_have_count(1)
 
 

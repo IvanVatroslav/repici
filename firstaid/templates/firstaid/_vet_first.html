@@ -1,0 +1,11 @@
+{% load i18n %}{# The page's one lavender tile: reach a vet first. The link to the vets on duty is the page's one filled button; without the places list, a plain sentence. #}
+<section class="next-step aid-vet-first" aria-labelledby="aid-vet-first-title">
+  <h2 class="next-title" id="aid-vet-first-title">{% translate "Call a vet first" %}</h2>
+  <p>{% translate "On the phone a vet tells you whether to come at once and what to do on the way." %}</p>
+  {% if PLACES_VISIBLE %}<p><a class="button button-primary" href="{% url 'places:emergency' %}">{% translate "Vets on duty" %}</a></p>{% else %}<p><strong>{% translate "Call your vet." %}</strong></p>{% endif %}
+  {% if rules %}<ul class="aid-rules">
+    <li>{% translate "Do not make your pet vomit unless a vet tells you to." %}</li>
+    <li>{% translate "Do not give it any human medicine." %}</li>
+    <li>{% translate "Do not wait and see: signs can come hours later." %}</li>
+  </ul>{% endif %}
+</section>

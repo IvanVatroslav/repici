@@ -31,10 +31,10 @@ Feature: Finding your way around
   Scenario: The footer puts the basics first, in three labelled groups
     When Marko opens the home page
     Then the footer's navigation has these groups, in this order:
-      | group      | links                                                                          |
-      | Oglasi     | Objavi oglas, Svi oglasi, Karta                                                |
-      | Pomoć      | Hitno: veterinari i skloništa, Obavijesti e-mailom, Pošalji mi moje poveznice |
-      | O stranici | O nama, Podrži stranicu, Privatnost, kontakt@bdd.example.test                  |
+      | group      | links                                                                                              |
+      | Oglasi     | Objavi oglas, Svi oglasi, Karta                                                                    |
+      | Pomoć      | Hitno: veterinari i skloništa, Prva pomoć i otrovi, Obavijesti e-mailom, Pošalji mi moje poveznice |
+      | O stranici | O nama, Podrži stranicu, Privatnost, kontakt@bdd.example.test                                      |
 
   Scenario: A page that does not exist offers the main ways on
     When Marko opens a page that does not exist

@@ -5653,6 +5653,251 @@ msgid ""
 msgstr ""
 "Novost: %(died)s (%(what)s, %(area)s). Hvala svima koji su dijelili i "
 "tražili, oglas više ne treba dijeliti."
+# First aid (firstaid/)
+msgid "First aid"
+msgstr "Prva pomoć"
+
+msgid "Poisons"
+msgstr "Otrovi"
+
+msgid "Injuries and illness"
+msgstr "Ozljede i bolesti"
+
+msgid "A found injured animal"
+msgstr "Pronađena ozlijeđena životinja"
+
+msgid "Prevention"
+msgstr "Prevencija"
+
+msgid "Go to a vet now"
+msgstr "Odmah veterinaru"
+
+msgid "Call a vet today"
+msgstr "Nazovi veterinara danas"
+
+msgid "Watch, and call a vet if it changes"
+msgstr "Prati i nazovi veterinara ako se stanje promijeni"
+
+msgid "The date cannot be in the future."
+msgstr "Datum ne može biti u budućnosti."
+
+#, python-format
+msgid "Each line must be one web address: %(line)s"
+msgstr "Svaki redak mora biti jedna web adresa: %(line)s"
+
+msgid "Never shown. Only searched: other names, misspellings, how people say it."
+msgstr ""
+"Nikad se ne prikazuje. Samo se pretražuje: drugi nazivi, pogreške u pisanju, "
+"kako to ljudi kažu."
+
+msgid ""
+"The end of the page's address, without Croatian letters: /prva-pomoc/"
+"<address>/."
+msgstr "Kraj adrese stranice, bez hrvatskih slova: /prva-pomoc/<adresa>/."
+
+msgid "animal"
+msgstr "životinja"
+
+msgid "how urgent"
+msgstr "koliko je hitno"
+
+msgid "name (Croatian)"
+msgstr "naziv (hrvatski)"
+
+msgid "one line (Croatian)"
+msgstr "jedan redak (hrvatski)"
+
+msgid "do (Croatian), one item per line"
+msgstr "učini (hrvatski), jedna stavka u retku"
+
+msgid "do not (Croatian), one item per line"
+msgstr "nemoj (hrvatski), jedna stavka u retku"
+
+msgid "how fast (Croatian), one item per line"
+msgstr "koliko brzo (hrvatski), jedna stavka u retku"
+
+msgid "bring or tell the vet (Croatian), one item per line"
+msgstr "ponesi ili reci veterinaru (hrvatski), jedna stavka u retku"
+
+msgid "words people type for it (Croatian)"
+msgstr "riječi koje ljudi upisuju (hrvatski)"
+
+msgid "name (English)"
+msgstr "naziv (engleski)"
+
+msgid "one line (English)"
+msgstr "jedan redak (engleski)"
+
+msgid "do (English), one item per line"
+msgstr "učini (engleski), jedna stavka u retku"
+
+msgid "do not (English), one item per line"
+msgstr "nemoj (engleski), jedna stavka u retku"
+
+msgid "how fast (English), one item per line"
+msgstr "koliko brzo (engleski), jedna stavka u retku"
+
+msgid "bring or tell the vet (English), one item per line"
+msgstr "ponesi ili reci veterinaru (engleski), jedna stavka u retku"
+
+msgid "words people type for it (English)"
+msgstr "riječi koje ljudi upisuju (engleski)"
+
+msgid "sources"
+msgstr "izvori"
+
+msgid "Public, under \"Sources\". One web address per line."
+msgstr "Javno, pod „Izvori”. Jedna web adresa u retku."
+
+msgid "note for the editor and the vet"
+msgstr "bilješka za urednika i veterinara"
+
+msgid ""
+"Internal. Never shown on the site: open questions, what was left out and why."
+msgstr ""
+"Interno. Nikad se ne prikazuje na stranici: otvorena pitanja, što je "
+"izostavljeno i zašto."
+
+msgid "read by a vet on"
+msgstr "veterinar pročitao"
+
+msgid ""
+"The day a vet read this entry, in every language it has, and agreed with it."
+msgstr ""
+"Dan kad je veterinar pročitao ovaj unos, na svakom jeziku koji ima, i složio "
+"se s njim."
+
+msgid ""
+"Only published entries are shown on the site. Needs the date a vet read it."
+msgstr ""
+"Na stranici se prikazuju samo objavljeni unosi. Treba datum kad ga je "
+"veterinar pročitao."
+
+msgid "first-aid entry"
+msgstr "unos prve pomoći"
+
+msgid "first-aid entries"
+msgstr "unosi prve pomoći"
+
+msgid ""
+"An entry can be published only after a vet has read it. Fill in the date "
+"first."
+msgstr "Unos se može objaviti tek kad ga veterinar pročita. Prvo upiši datum."
+
+msgid "Fill in the Croatian name, line and \"do\" before publishing."
+msgstr "Prije objave ispuni hrvatski naziv, redak i „učini”."
+
+msgid "Croatian"
+msgstr "Hrvatski"
+
+msgid "English"
+msgstr "Engleski"
+
+msgid "Sources and review"
+msgstr "Izvori i provjera"
+
+msgid "First aid and poisons"
+msgstr "Prva pomoć i otrovi"
+
+msgid "Call a vet first"
+msgstr "Prvo nazovi veterinara"
+
+msgid ""
+"On the phone a vet tells you whether to come at once and what to do on the "
+"way."
+msgstr ""
+"Veterinar će ti preko telefona reći trebaš li odmah doći i što raditi usput."
+
+msgid "Call your vet."
+msgstr "Nazovi svog veterinara."
+
+msgid "Do not make your pet vomit unless a vet tells you to."
+msgstr "Ne izazivaj povraćanje, osim ako ti veterinar to kaže."
+
+msgid "Do not give it any human medicine."
+msgstr "Ne daj mu nikakav lijek za ljude."
+
+msgid "Do not wait and see: signs can come hours later."
+msgstr "Ne čekaj da vidiš što će biti: znakovi mogu doći satima kasnije."
+
+msgid "What happened? For example: dog ate chocolate"
+msgstr "Što se dogodilo? Na primjer: pas pojeo čokoladu"
+
+msgid "Search"
+msgstr "Traži"
+
+#, python-format
+msgid "%(counter)s entry found"
+msgid_plural "%(counter)s entries found"
+msgstr[0] "Pronađen %(counter)s unos"
+msgstr[1] "Pronađena %(counter)s unosa"
+msgstr[2] "Pronađeno %(counter)s unosa"
+
+#, python-format
+msgid "%(counter)s entry for “%(query)s”"
+msgid_plural "%(counter)s entries for “%(query)s”"
+msgstr[0] "%(counter)s unos za „%(query)s”"
+msgstr[1] "%(counter)s unosa za „%(query)s”"
+msgstr[2] "%(counter)s unosa za „%(query)s”"
+
+#, python-format
+msgid "Nothing found for “%(query)s”"
+msgstr "Ništa nije pronađeno za „%(query)s”"
+
+msgid ""
+"Do not wait: call a vet and say what happened. Everything we have is listed "
+"below."
+msgstr ""
+"Ne čekaj: nazovi veterinara i reci što se dogodilo. Sve što imamo popisano "
+"je ispod."
+
+msgid "Kinds"
+msgstr "Vrste"
+
+msgid "No entry has been read by a vet yet."
+msgstr "Veterinar još nije pročitao nijedan unos."
+
+#, python-format
+msgid ""
+"This is first aid until you reach a vet, not treatment. %(SITE_NAME)s is not "
+"a veterinary service."
+msgstr ""
+"Ovo je prva pomoć dok ne stigneš do veterinara, a ne liječenje. "
+"%(SITE_NAME)s nije veterinarska služba."
+
+msgid "Do"
+msgstr "Učini"
+
+msgid "Do not"
+msgstr "Nemoj"
+
+msgid "How fast"
+msgstr "Koliko brzo"
+
+msgid "Bring or tell the vet"
+msgstr "Ponesi ili reci veterinaru"
+
+msgid "Sources"
+msgstr "Izvori"
+
+#, python-format
+msgid "Read by a vet on %(date)s."
+msgstr "Veterinar je ovo pročitao %(date)s."
+
+msgid "First aid and poisons: what to do on the way"
+msgstr "Prva pomoć i otrovi: što raditi usput"
+
+msgid "First-aid search"
+msgstr "Pretraživanje prve pomoći"
+
+msgid ""
+"The site does not save or log what you type into the first-aid search. The "
+"words are part of the page's address, so your browser's history keeps them, "
+"as with any search."
+msgstr ""
+"Stranica ne sprema i ne bilježi što upišeš u pretraživanje prve pomoći. "
+"Riječi su dio adrese stranice, pa ih pamti povijest tvog preglednika, kao "
+"kod svakog pretraživanja."
 # The footer's three groups (templates/base.html)
 msgid "Footer links"
 msgstr "Poveznice u podnožju"

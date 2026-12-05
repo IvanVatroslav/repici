@@ -7,7 +7,18 @@ from urllib.parse import urljoin
 
 from behave import given, then, when
 from playwright.sync_api import expect
-from support import admin, alerts, curated, marker, nearby_finds, photos, reminders, ui, web
+from support import (
+    admin,
+    alerts,
+    curated,
+    first_aid,
+    marker,
+    nearby_finds,
+    photos,
+    reminders,
+    ui,
+    web,
+)
 from support import leaks as leak_check
 from support import sharing as share_block
 from support.geo import distance_m, public_point
@@ -136,6 +147,9 @@ def _public_url(context, name: str) -> str:
         "the page of vets and shelters": f"{base}{curated.LIST_PATH}",
         "the sitemap": f"{base}/sitemap.xml",
         "the robots file": f"{base}/robots.txt",
+        "the first-aid list": f"{base}{first_aid.LIST_PATH}",
+        "the first-aid search for chocolate": f"{base}{first_aid.LIST_PATH}?q=cokolada",
+        "the first-aid entry about chocolate": f"{base}{first_aid.entry_path('cokolada')}",
     }[name]
 
 

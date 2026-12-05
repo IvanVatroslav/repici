@@ -1,0 +1,1193 @@
+[
+  {
+    "slug": "cokolada",
+    "kind": "poison",
+    "animal": "dog",
+    "urgency": "vet_now",
+    "sources": [
+      "https://www.merckvetmanual.com/toxicology/food-hazards/chocolate-toxicosis-in-animals",
+      "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+    ],
+    "editor_note": "Left out: the amounts from Merck (about 20, 40 to 50 and 60+ mg/kg of methylxanthines; mg per gram for each kind of chocolate). The notes have them only as a fetch tool's paraphrase.\nLeft out: induced vomiting \"only early, about 2 hours\" (Merck): the vet's decision, not the owner's.\nOpen: Merck gives no figures for cats, so the entry says dogs. Caffeine has no amount in either source.",
+    "hr": {
+      "name": "Čokolada, kava i kofein",
+      "summary": "Opasno za pse. Što je čokolada tamnija, to je opasnija.",
+      "do": ["Odmah nazovi veterinara, i ako se pas čini dobro.", "Ponesi omot ili ga fotografiraj."],
+      "dont": ["Ne izazivaj povraćanje kod kuće.", "Ne daj mu aktivni ugljen ni lijekove za ljude.", "Ne čekaj da se pojave znakovi."],
+      "how_fast": ["Znakovi obično dođu 6 do 12 sati kasnije i mogu trajati do tri dana.", "Kava i kofein djeluju kao čokolada."],
+      "tell_vet": ["Koja čokolada: tamna, mliječna, za kuhanje ili kakao.", "Koliko je pojeo i kada.", "Koliko pas teži."],
+      "words": "cokolada cokoladu cokolade kakao kava kave kofein praline bombon kolac torta keks desert slatkis"
+    },
+    "en": {
+      "name": "Chocolate, coffee and caffeine",
+      "summary": "Dangerous for dogs. The darker the chocolate, the worse.",
+      "do": ["Call a vet now, even if your dog seems fine.", "Bring the wrapper or take a photo of it."],
+      "dont": ["Do not make your dog sick at home.", "Do not give charcoal or any human medicine.", "Do not wait for signs."],
+      "how_fast": ["Signs usually start 6 to 12 hours later and can last up to three days.", "Coffee and caffeine act like chocolate."],
+      "tell_vet": ["Which chocolate: dark, milk, baking or cocoa.", "How much and when.", "Your dog's weight."],
+      "words": "chocolate cocoa coffee caffeine brownie cake biscuit sweets candy dessert"
+    }
+  },
+  {
+    "slug": "ksilitol",
+    "kind": "poison",
+    "animal": "dog",
+    "urgency": "vet_now",
+    "sources": [
+      "https://www.petpoisonhelpline.com/poison/xylitol/",
+      "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+    ],
+    "editor_note": "Open: no source in the notes says anything about cats; the entry says dogs.\nOpen: the Croatian names under which xylitol is sold (\"brezov šećer\", peanut butter with xylitol) are in the search words only; please confirm.",
+    "hr": {
+      "name": "Ksilitol (brezov šećer)",
+      "summary": "Zaslađivač koji se zove i brezov šećer. Vrlo opasan za pse.",
+      "do": ["Odmah nazovi veterinara i kreni.", "Ponesi pakiranje: na njemu piše ksilitol."],
+      "dont": ["Ne čekaj da se pojave znakovi."],
+      "how_fast": ["Šećer u krvi može pasti za 10 do 15 minuta.", "Jetra može otkazati za 12 do 24 sata."],
+      "tell_vet": ["Što je pojeo, koliko i kada.", "Koliko pas teži."],
+      "words": "ksilitol xylitol brezov secer zasladivac kikiriki maslac"
+    },
+    "en": {
+      "name": "Xylitol (birch sugar)",
+      "summary": "A sweetener also called birch sugar. Very dangerous for dogs.",
+      "do": ["Call a vet now and set off.", "Bring the packet: xylitol is on the label."],
+      "dont": ["Do not wait for signs."],
+      "how_fast": ["Blood sugar can drop within 10 to 15 minutes.", "The liver can fail within 12 to 24 hours."],
+      "tell_vet": ["What your dog ate, how much and when.", "Your dog's weight."],
+      "words": "xylitol birch sugar sweetener peanut butter"
+    }
+  },
+  {
+    "slug": "grozde-i-grozdice",
+    "kind": "poison",
+    "animal": "dog",
+    "urgency": "vet_now",
+    "sources": [
+      "https://www.vet.cornell.edu/departments-centers-and-institutes/riney-canine-health-center/canine-health-information/grape-and-raisin-toxicity",
+      "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"
+    ],
+    "editor_note": "Open: Cornell covers dogs only; nothing on cats.",
+    "hr": {
+      "name": "Grožđe i grožđice",
+      "summary": "Mogu oštetiti bubrege psa. Nije poznata količina koja je sigurna.",
+      "do": ["Odmah nazovi veterinara, i ako je pojeo samo nekoliko bobica.", "Kreni i ako je prošlo nekoliko sati. Veterinar i tada može pomoći."],
+      "dont": ["Ne izazivaj povraćanje kod kuće.", "Ne čekaj da se pojave znakovi."],
+      "how_fast": ["Znakovi dođu 6 do 24 sata kasnije.", "Bubrezi mogu otkazati u jedan do tri dana.", "Prve pretrage krvi mogu biti uredne."],
+      "tell_vet": ["Koliko je pojeo i kada.", "Koliko pas teži."],
+      "words": "grozde grozda grozdice grozdica suho grozde sultanije ribizle kolac sa grozdicama"
+    },
+    "en": {
+      "name": "Grapes and raisins",
+      "summary": "Can damage a dog's kidneys. No amount is known to be safe.",
+      "do": ["Call a vet now, even if your dog ate only a few.", "Go even if hours have passed. The vet can still help."],
+      "dont": ["Do not make your dog sick at home.", "Do not wait for signs."],
+      "how_fast": ["Signs start 6 to 24 hours later.", "The kidneys can fail over one to three days.", "Early blood tests can look normal."],
+      "tell_vet": ["How many and when.", "Your dog's weight."],
+      "words": "grape grapes raisin raisins sultanas currants fruit cake"
+    }
+  },
+  {
+    "slug": "luk-i-cesnjak",
+    "kind": "poison",
+    "animal": "both",
+    "urgency": "vet_today",
+    "sources": ["https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"],
+    "editor_note": "Left out: leek. The ASPCA names onions, garlic and chives, not leek; say \"the onion family\" only if you agree.\nOpen: no amount and no time in the source. The urgency \"call a vet today\" is the builder's guess; please set it.",
+    "hr": {
+      "name": "Luk, češnjak i vlasac",
+      "summary": "Oštećuju crvene krvne stanice. Mačke su osjetljivije od pasa.",
+      "do": ["Nazovi veterinara i reci koliko je pojeo.", "Ponesi ostatak jela ili ga fotografiraj."],
+      "dont": ["Ne izazivaj povraćanje kod kuće.", "Ne daj mu lijekove za ljude."],
+      "how_fast": ["Za pse ovisi o količini. Mačke su osjetljivije."],
+      "tell_vet": ["Što je pojeo, koliko i kada.", "Je li to bilo jelo s lukom ili češnjakom."],
+      "words": "luk luka crveni luk cesnjak cesnjaka cesnjak u prahu vlasac mladi luk umak juha"
+    },
+    "en": {
+      "name": "Onion, garlic and chives",
+      "summary": "They damage red blood cells. Cats are more sensitive than dogs.",
+      "do": ["Call a vet and say how much your pet ate.", "Bring what is left of the food, or a photo."],
+      "dont": ["Do not make your pet sick at home.", "Do not give any human medicine."],
+      "how_fast": ["For dogs it depends on the amount. Cats are more sensitive."],
+      "tell_vet": ["What your pet ate, how much and when.", "Whether it was a dish cooked with onion or garlic."],
+      "words": "onion onions garlic chives spring onion garlic powder gravy soup"
+    }
+  },
+  {
+    "slug": "alkohol-i-tijesto",
+    "kind": "poison",
+    "animal": "both",
+    "urgency": "vet_now",
+    "sources": ["https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"],
+    "editor_note": "Open: the ASPCA does not name the species; the entry says both.",
+    "hr": {
+      "name": "Alkohol i sirovo tijesto s kvascem",
+      "summary": "Alkohol se brzo upija. Sirovo tijesto naraste u želucu i stvara alkohol.",
+      "do": ["Odmah nazovi veterinara i kreni."],
+      "dont": ["Ne izazivaj povraćanje kod kuće.", "Ne čekaj da se pojave znakovi."],
+      "how_fast": ["Alkohol djeluje brzo.", "Tijesto u želucu raste: trbuh može bolno nateći i želudac se može zaokrenuti."],
+      "tell_vet": ["Što je popio ili pojeo, koliko i kada."],
+      "words": "alkohol pivo vino rakija liker koktel tijesto kvasac sirovo tijesto kruh pizza tijesto"
+    },
+    "en": {
+      "name": "Alcohol and raw yeast dough",
+      "summary": "Alcohol is absorbed fast. Raw dough rises in the stomach and makes alcohol.",
+      "do": ["Call a vet now and set off."],
+      "dont": ["Do not make your pet sick at home.", "Do not wait for signs."],
+      "how_fast": ["Alcohol acts fast.", "Dough keeps rising: the belly can swell painfully and the stomach can twist."],
+      "tell_vet": ["What your pet drank or ate, how much and when."],
+      "words": "alcohol beer wine spirits liqueur cocktail dough yeast raw dough bread pizza"
+    }
+  },
+  {
+    "slug": "makadamija",
+    "kind": "poison",
+    "animal": "dog",
+    "urgency": "vet_today",
+    "sources": ["https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets"],
+    "editor_note": "Open: the ASPCA covers dogs only.\nOpen: the urgency \"call a vet today\" is the builder's guess from \"recovery in 24 to 72 hours\"; please set it.",
+    "hr": {
+      "name": "Makadamija orasi",
+      "summary": "Psu mogu izazvati slabost, teturanje, povraćanje, drhtanje i vrućicu.",
+      "do": ["Nazovi veterinara i reci koliko je pojeo.", "Ponesi pakiranje."],
+      "dont": ["Ne izazivaj povraćanje kod kuće."],
+      "how_fast": ["Znakovi obično dođu unutar 12 sati.", "Pas se obično oporavi za jedan do tri dana."],
+      "tell_vet": ["Koliko je pojeo i kada."],
+      "words": "makadamija makadamije macadamia orasi orah orasasti plodovi"
+    },
+    "en": {
+      "name": "Macadamia nuts",
+      "summary": "Can make a dog weak and wobbly, sick, shaky and feverish.",
+      "do": ["Call a vet and say how many your dog ate.", "Bring the packet."],
+      "dont": ["Do not make your dog sick at home."],
+      "how_fast": ["Signs usually start within 12 hours.", "Dogs usually recover in one to three days."],
+      "tell_vet": ["How many and when."],
+      "words": "macadamia macadamias nuts nut"
+    }
+  },
+  {
+    "slug": "paracetamol",
+    "kind": "poison",
+    "animal": "both",
+    "urgency": "vet_now",
+    "sources": [
+      "https://www.merckvetmanual.com/special-pet-topics/poisoning/poisoning-from-human-over-the-counter-drugs",
+      "https://www.cats.org.uk/poisoning",
+      "https://www.rspca.org.uk/adviceandwelfare/pets/cats/health/poisoning"
+    ],
+    "editor_note": "Left out: \"as little as one tablet could be fatal\" for a cat (Cats Protection): an amount, known only as a fetch tool's paraphrase. The public text says \"a small amount\".\nOpen: which painkillers are sold over the counter in Croatia.",
+    "hr": {
+      "name": "Paracetamol",
+      "summary": "Lijek protiv bolova i vrućice. Za mačke je i mala količina smrtonosna.",
+      "do": ["Odmah nazovi veterinara i kreni. Rano liječenje je važno.", "Ponesi kutiju lijeka."],
+      "dont": ["Nikad ne daj ljubimcu paracetamol ni drugi lijek za ljude.", "Ne izazivaj povraćanje kod kuće."],
+      "how_fast": ["Kod mačke: smeđe ili blatnjave desni, ubrzano disanje, slabost, otečeno lice ili šape, žuta koža.", "Psu treba veća količina, ali i ponovljene doze štete."],
+      "tell_vet": ["Koji lijek, koliko tableta i kada.", "Koliko životinja teži."],
+      "words": "paracetamol lijek protiv bolova tableta tablete lijek za temperaturu sirup za djecu"
+    },
+    "en": {
+      "name": "Paracetamol",
+      "summary": "A pain and fever medicine. Even a small amount can kill a cat.",
+      "do": ["Call a vet now and set off. Early treatment matters.", "Bring the box."],
+      "dont": ["Never give your pet paracetamol or any human medicine.", "Do not make your pet sick at home."],
+      "how_fast": ["In cats: brown or muddy gums, fast breathing, weakness, a swollen face or paws, yellow skin.", "Dogs need a larger amount, but repeated doses also harm."],
+      "tell_vet": ["Which medicine, how many tablets and when.", "Your pet's weight."],
+      "words": "paracetamol acetaminophen painkiller tablet tablets pill pills fever medicine"
+    }
+  },
+  {
+    "slug": "lijekovi-protiv-bolova",
+    "kind": "poison",
+    "animal": "both",
+    "urgency": "vet_now",
+    "sources": [
+      "https://www.merckvetmanual.com/special-pet-topics/poisoning/poisoning-from-human-over-the-counter-drugs",
+      "https://www.cats.org.uk/poisoning",
+      "https://www.merckvetmanual.com/toxicology/toxicosis-from-human-topical-agents/toxicosis-in-animals-from-human-topical-agents"
+    ],
+    "editor_note": "Left out: \"cats are affected at about half the dog dose\" (Merck): an amount.\nOpen: which of these are sold over the counter in Croatia.",
+    "hr": {
+      "name": "Ibuprofen, aspirin i drugi lijekovi protiv bolova",
+      "summary": "Lijekovi protiv bolova za ljude, i gelovi, mogu oštetiti želudac i bubrege psa i mačke.",
+      "do": ["Odmah nazovi veterinara i kreni.", "Ponesi kutiju ili tubu."],
+      "dont": ["Nikad ne daj ljubimcu lijek za ljude, ni protiv bolova.", "Ne izazivaj povraćanje kod kuće."],
+      "how_fast": ["Iznenadno povraćanje, proljev i bol u trbuhu.", "Oštećenje bubrega ili želuca može doći kasnije.", "Mačke su osjetljivije od pasa."],
+      "tell_vet": ["Koji lijek, koliko i kada.", "Koliko životinja teži."],
+      "words": "ibuprofen aspirin naproksen diklofenak lijek protiv bolova analgetik tableta tablete gel protiv bolova protuupalni"
+    },
+    "en": {
+      "name": "Ibuprofen, aspirin and other painkillers",
+      "summary": "Human painkillers, gels too, can harm a dog's or cat's stomach and kidneys.",
+      "do": ["Call a vet now and set off.", "Bring the box or the tube."],
+      "dont": ["Never give your pet a human medicine, painkillers included.", "Do not make your pet sick at home."],
+      "how_fast": ["Sudden vomiting, diarrhoea and belly pain.", "Kidney or stomach damage can follow later.", "Cats are more sensitive than dogs."],
+      "tell_vet": ["Which medicine, how much and when.", "Your pet's weight."],
+      "words": "ibuprofen aspirin naproxen diclofenac painkiller painkillers nsaid anti inflammatory gel tablet pill"
+    }
+  },
+  {
+    "slug": "minoksidil",
+    "kind": "poison",
+    "animal": "cat",
+    "urgency": "vet_now",
+    "sources": [
+      "https://www.aspca.org/news/minoxidil-and-pets-what-you-need-know",
+      "https://www.cats.org.uk/poisoning",
+      "https://www.merckvetmanual.com/toxicology/toxicosis-from-human-topical-agents/toxicosis-in-animals-from-human-topical-agents"
+    ],
+    "editor_note": "Left out: \"about 13% of cats with signs died\" (a JAAHA study, snippet only).\nLeft out: the related ingredients in hair and beard products named in the notes (Aminexil, Nanoxidil, Neoxyl): brand-like names.\nOpen: ASPCA says signs up to 12 hours later, Merck says heart signs can be delayed 12 to 24 hours. The public text says \"up to a day\"; please choose.",
+    "hr": {
+      "name": "Minoksidil (sredstvo protiv opadanja kose)",
+      "summary": "Za mačke je i vrlo mala količina opasna po život, i s kose ili jastuka.",
+      "do": ["Odmah nazovi veterinara i kreni, i ako se mačka čini dobro.", "Ponesi bočicu ili je fotografiraj."],
+      "dont": ["Ne čekaj da se pojave znakovi.", "Ne puštaj mačku na jastuk, posteljinu ili odjeću nekoga tko koristi minoksidil."],
+      "how_fast": ["Znakovi mogu doći brzo ili tek kasnije, do jednog dana.", "Liječenje srca i disanja može trajati nekoliko dana."],
+      "tell_vet": ["Je li mačka lizala proizvod, kosu, jastuk ili odjeću.", "Kada se to moglo dogoditi."],
+      "words": "minoksidil minoxidil sredstvo protiv opadanja kose losion za kosu tonik za kosu brada pjena za kosu celavost"
+    },
+    "en": {
+      "name": "Minoxidil (hair loss treatment)",
+      "summary": "Even a tiny amount can kill a cat, also from hair or a pillow.",
+      "do": ["Call a vet now and set off, even if your cat seems fine.", "Bring the bottle or take a photo of it."],
+      "dont": ["Do not wait for signs.", "Keep your cat off the pillow, bedding or clothes of anyone who uses minoxidil."],
+      "how_fast": ["Signs can come quickly or later, up to a day.", "Treating the heart and breathing can take several days."],
+      "tell_vet": ["Whether your cat licked the product, hair, a pillow or clothes.", "When it could have happened."],
+      "words": "minoxidil hair loss hair regrowth hair tonic beard foam scalp baldness"
+    }
+  },
+  {
+    "slug": "sredstva-protiv-buha-za-pse",
+    "kind": "poison",
+    "animal": "cat",
+    "urgency": "vet_now",
+    "sources": [
+      "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/permethrin-toxicity-in-cats",
+      "https://www.rspca.org.uk/adviceandwelfare/pets/cats/health/poisoning",
+      "https://www.cats.org.uk/poisoning"
+    ],
+    "editor_note": "Left out: keep cats from a treated dog for \"72 hours\" (PDSA, tool quote). The public text says \"keep them apart\" (RSPCA).\nLeft out: \"left untreated, permethrin poisoning is usually fatal\" (PDSA, tool quote); kept the urgency instead.\nOpen: which flea and tick products sold in Croatia contain permethrin, so the page could name the ingredient's sources without brands.",
+    "hr": {
+      "name": "Sredstvo protiv buha za pse na mački (permetrin)",
+      "summary": "Kapi i ogrlice za pse s permetrinom vrlo su otrovne za mačke.",
+      "do": ["Odmah nazovi veterinara.", "Ako mačka dopušta, odmah operi mjesto mlakom vodom i malo tekućine za suđe.", "Ponesi pakiranje sredstva."],
+      "dont": ["Nikad ne stavljaj sredstvo za pse na mačku.", "Ne puštaj mačku do psa koji je upravo tretiran."],
+      "how_fast": ["Drhtanje, trzanje, slinjenje i teturanje.", "Obično za nekoliko sati, ali i do 36 sati kasnije."],
+      "tell_vet": ["Koje sredstvo, kada je stavljeno i koliko.", "Je li mačka bila uz tretiranog psa."],
+      "words": "permetrin permethrin kapi protiv buha ampula spot on ogrlica protiv krpelja sredstvo za buhe buhe krpelji drhti trza se trzanje"
+    },
+    "en": {
+      "name": "Dog flea treatment on a cat (permethrin)",
+      "summary": "Dog spot-on drops and collars with permethrin are very poisonous to cats.",
+      "do": ["Call a vet now.", "If your cat lets you, wash the spot at once with warm water and a little washing-up liquid.", "Bring the packet."],
+      "dont": ["Never put a dog product on a cat.", "Keep your cat away from a freshly treated dog."],
+      "how_fast": ["Shaking, twitching, drooling and wobbling.", "Usually within a few hours, but up to 36 hours later."],
+      "tell_vet": ["Which product, when and how much.", "Whether your cat was close to a treated dog."],
+      "words": "permethrin flea drops spot on flea treatment tick collar flea collar fleas ticks twitching shaking"
+    }
+  },
+  {
+    "slug": "ljiljani",
+    "kind": "poison",
+    "animal": "cat",
+    "urgency": "vet_now",
+    "sources": [
+      "https://www.fda.gov/AnimalVeterinary/ResourcesforYou/AnimalHealthLiteracy/ucm206751.htm",
+      "https://www.aspca.org/news/which-lilies-are-toxic-pets",
+      "https://www.cats.org.uk/poisoning",
+      "https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/poisons"
+    ],
+    "editor_note": "Left out: \"generally irreversible or often fatal if treatment starts after about 18 hours\" (FDA, ASPCA): kept as \"every hour counts\".\nLeft out: lily of the valley (dangerous to both, heart rhythm) and peace and calla lilies (mouth irritation): another plant, better as its own entry once you agree.",
+    "hr": {
+      "name": "Ljiljani",
+      "summary": "Za mačke je otrovan cijeli ljiljan: cvijet, list, pelud i voda iz vaze.",
+      "do": ["Odmah nazovi veterinara i kreni. Svaki sat je važan.", "Ponesi cvijet ili ga fotografiraj."],
+      "dont": ["Ne čekaj da se pojave znakovi.", "Ne izazivaj povraćanje kod kuće."],
+      "how_fast": ["Prvi znakovi u nekoliko sati: manje se kreće, slini, povraća, ne jede.", "Bubrezi se oštećuju za 12 do 24 sata."],
+      "tell_vet": ["Koji cvijet i koji dio je jela ili lizala.", "Kada se to moglo dogoditi."],
+      "words": "ljiljan ljiljani ljiljana lilium lilija lilije cvijet buket vaza pelud dnevni ljiljan"
+    },
+    "en": {
+      "name": "Lilies",
+      "summary": "Every part of a lily is poisonous to cats: flower, leaf, pollen and vase water.",
+      "do": ["Call a vet now and set off. Every hour counts.", "Bring the flower or a photo."],
+      "dont": ["Do not wait for signs.", "Do not make your cat sick at home."],
+      "how_fast": ["First signs within hours: less active, drooling, vomiting, not eating.", "Kidney damage follows within 12 to 24 hours."],
+      "tell_vet": ["Which flower and which part your cat ate or licked.", "When it could have happened."],
+      "words": "lily lilies lilium daylily daylilies flower flowers bouquet vase pollen"
+    }
+  },
+  {
+    "slug": "antifriz",
+    "kind": "poison",
+    "animal": "both",
+    "urgency": "vet_now",
+    "sources": [
+      "https://www.petpoisonhelpline.com/poison/antifreeze/",
+      "https://www.cats.org.uk/poisoning",
+      "https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/poisons"
+    ],
+    "editor_note": "Open: no source gives a time for the first signs.",
+    "hr": {
+      "name": "Antifriz",
+      "summary": "Antifriz s etilen-glikolom i u maloj količini može ubiti ako liječenje kasni.",
+      "do": ["Odmah nazovi veterinara i kreni.", "Ponesi bocu: nema svaki antifriz etilen-glikol."],
+      "dont": ["Ne čekaj da se pojave znakovi.", "Ne izazivaj povraćanje kod kuće."],
+      "how_fast": ["Oštećuje bubrege. Liječenje mora početi što prije."],
+      "tell_vet": ["Je li pio ili lizao antifriz ili je hodao kroz lokvu.", "Kada se to moglo dogoditi."],
+      "words": "antifriz antifriza etilen glikol etilenglikol tekucina za hladnjak auto lokva garaza"
+    },
+    "en": {
+      "name": "Antifreeze",
+      "summary": "Antifreeze with ethylene glycol can kill in small amounts if treatment is late.",
+      "do": ["Call a vet now and set off.", "Bring the bottle: not every antifreeze contains ethylene glycol."],
+      "dont": ["Do not wait for signs.", "Do not make your pet sick at home."],
+      "how_fast": ["It damages the kidneys. Treatment must start as soon as possible."],
+      "tell_vet": ["Whether your pet drank or licked it, or walked through a puddle.", "When it could have happened."],
+      "words": "antifreeze ethylene glycol coolant radiator car puddle garage"
+    }
+  },
+  {
+    "slug": "otrov-za-glodavce",
+    "kind": "poison",
+    "animal": "both",
+    "urgency": "vet_now",
+    "sources": [
+      "https://www.petpoisonhelpline.com/poison/mouse-and-rat-poison/",
+      "https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/poisons"
+    ],
+    "editor_note": "Open: no source in the notes covers a pet that ate a poisoned mouse.\nOpen: the notes give no time frame, only \"can be delayed\".",
+    "hr": {
+      "name": "Otrov za štakore i miševe",
+      "summary": "Postoji više vrsta s različitim djelovanjem. Boja ne govori koja je.",
+      "do": ["Odmah nazovi veterinara i kreni.", "Ponesi pakiranje: veterinaru treba djelatna tvar s etikete."],
+      "dont": ["Ne čekaj da se pojave znakovi.", "Ne izazivaj povraćanje kod kuće."],
+      "how_fast": ["Znakovi mogu doći tek kasnije."],
+      "tell_vet": ["Naziv djelatne tvari i postotak s etikete.", "Koliko je pojeo i kada."],
+      "words": "otrov za stakore otrov za miseve otrov za glodavce mamac mamci deratizacija rodenticid zrnca otrov pojeo otrov"
+    },
+    "en": {
+      "name": "Rat and mouse poison",
+      "summary": "There are several kinds that act differently. The colour does not tell you which.",
+      "do": ["Call a vet now and set off.", "Bring the packet: the vet needs the active ingredient from the label."],
+      "dont": ["Do not wait for signs.", "Do not make your pet sick at home."],
+      "how_fast": ["Signs can come later."],
+      "tell_vet": ["The active ingredient and its percentage from the label.", "How much and when."],
+      "words": "rat poison mouse poison rodenticide bait pellets pest control poisoned"
+    }
+  },
+  {
+    "slug": "puzomor",
+    "kind": "poison",
+    "animal": "cat",
+    "urgency": "vet_now",
+    "sources": ["https://www.rspca.org.uk/adviceandwelfare/pets/cats/health/poisoning"],
+    "editor_note": "Open: the RSPCA lists metaldehyde only as a common cat poison, with no signs or times. Merck's metaldehyde page and the VCA list of tremor causes were snippet only. Please add the signs, and whether dogs belong here.",
+    "hr": {
+      "name": "Sredstvo protiv puževa (metaldehid)",
+      "summary": "Česti otrov za mačke u vrtovima.",
+      "do": ["Odmah nazovi veterinara.", "Ponesi pakiranje."],
+      "dont": ["Ne izazivaj povraćanje kod kuće.", "Ne čekaj da se pojave znakovi."],
+      "how_fast": ["Ne čekaj da vidiš kako će reagirati: nazovi odmah."],
+      "tell_vet": ["Naziv sredstva i djelatna tvar s etikete.", "Kada se to moglo dogoditi."],
+      "words": "puzomor sredstvo protiv puzeva puzevi pelete metaldehid vrt vrtni otrov"
+    },
+    "en": {
+      "name": "Slug pellets (metaldehyde)",
+      "summary": "A common garden poison for cats.",
+      "do": ["Call a vet now.", "Bring the packet."],
+      "dont": ["Do not make your cat sick at home.", "Do not wait for signs."],
+      "how_fast": ["Do not wait to see how your cat reacts: call now."],
+      "tell_vet": ["The product's name and active ingredient from the label.", "When it could have happened."],
+      "words": "slug pellets snail bait metaldehyde slugs snails garden poison"
+    }
+  },
+  {
+    "slug": "ulja",
+    "kind": "poison",
+    "animal": "cat",
+    "urgency": "vet_today",
+    "sources": ["https://www.cats.org.uk/poisoning"],
+    "editor_note": "Open: Cats Protection gives no signs, amounts or times, and says nothing about dogs. The urgency \"call a vet today\" is the builder's guess; please set it.",
+    "hr": {
+      "name": "Eterična ulja",
+      "summary": "Većina eteričnih ulja otrovna je za mačke, posebno nerazrijeđena.",
+      "do": ["Nazovi veterinara i reci koje ulje i koliko.", "Ponesi bočicu."],
+      "dont": ["Ne mazi mačku uljem i ne stavljaj ga na nju.", "Ne izazivaj povraćanje kod kuće."],
+      "how_fast": ["Izvor ne navodi vrijeme. Ne čekaj da se pojave znakovi."],
+      "tell_vet": ["Koje ulje, je li bilo razrijeđeno i kako je došlo do mačke."],
+      "words": "ulje ulja etericno ulje eterična aromaterapija difuzor cajevac cajevca lavanda metvica eukaliptus citrusi klincic cimet bor"
+    },
+    "en": {
+      "name": "Essential oils",
+      "summary": "Most essential oils are poisonous to cats, especially undiluted.",
+      "do": ["Call a vet and say which oil and how much.", "Bring the bottle."],
+      "dont": ["Do not put any oil on your cat.", "Do not make your cat sick at home."],
+      "how_fast": ["The source gives no time. Do not wait for signs."],
+      "tell_vet": ["Which oil, whether it was diluted and how your cat got it."],
+      "words": "essential oil oils aromatherapy diffuser tea tree lavender peppermint eucalyptus citrus clove cinnamon pine"
+    }
+  },
+  {
+    "slug": "nikotin",
+    "kind": "poison",
+    "animal": "both",
+    "urgency": "vet_now",
+    "sources": ["https://vcahospitals.com/know-your-pet/e-cigarettes-and-pet-safety"],
+    "editor_note": "Left out: \"do not induce vomiting\" for nicotine (PPH and VCA, snippet only). The list page's general rule still says it; please confirm for this entry.\nLeft out: the strength of e-liquid compared with a cigarette (VCA): an amount.\nOpen: nicotine pouches, patches and cigarette butts were not read.",
+    "hr": {
+      "name": "Nikotin i tekućine za e-cigarete",
+      "summary": "Progutana tekućina za e-cigarete je pravi hitan slučaj.",
+      "do": ["Odmah kreni u najbližu ambulantu.", "Ponesi patronu ili bočicu."],
+      "dont": ["Ne liječi kod kuće, ni kad je količina mala."],
+      "how_fast": ["Znakovi za 15 do 30 minuta: povraćanje, slinjenje, proljev, nemir, drhtanje, napadaji, nepravilan rad srca."],
+      "tell_vet": ["Što je žvakao ili progutao i kada."],
+      "words": "nikotin e cigareta e cigarete vape vejp tekucina za e cigarete patrona punjenje cigareta cigarete opusak duhan"
+    },
+    "en": {
+      "name": "Nicotine and e-cigarette liquid",
+      "summary": "Swallowed e-cigarette liquid is a real emergency.",
+      "do": ["Go to the nearest vet now.", "Bring the cartridge or bottle."],
+      "dont": ["Do not treat it at home, even when the amount is small."],
+      "how_fast": ["Signs within 15 to 30 minutes: vomiting, drooling, diarrhoea, agitation, shaking, seizures, an uneven heartbeat."],
+      "tell_vet": ["What your pet chewed or swallowed, and when."],
+      "words": "nicotine e cigarette vape vaping e liquid refill cartridge cigarette cigarettes tobacco"
+    }
+  },
+  {
+    "slug": "kanabis",
+    "kind": "poison",
+    "animal": "both",
+    "urgency": "vet_now",
+    "sources": ["https://vcahospitals.com/know-your-pet/marijuana-intoxication-in-dogs-and-cats"],
+    "editor_note": "Left out: signs \"30 minutes to a few hours\" and very rare deaths from butter or concentrates (Merck, PPH, snippet only).\nOpen: the notes suggest \"vet the same day, at once if drowsy, wobbly or any seizure\". The entry says \"go now\"; please choose.",
+    "hr": {
+      "name": "Kanabis",
+      "summary": "Kanabis i hrana s kanabisom omamljuju psa i mačku.",
+      "do": ["Odvedi ljubimca veterinaru ako je mogao doći do kanabisa.", "Reci veterinaru sve što je bilo u hrani: kolač može sadržavati i kanabis i čokoladu."],
+      "dont": ["Ne pokušavaj ga natjerati da povrati: kanabis sprečava povraćanje."],
+      "how_fast": ["Teturanje, spor ili brz rad srca, sporo disanje.", "U teškim slučajevima drhtanje, napadaji ili koma."],
+      "tell_vet": ["Što je pojeo, koliko i kada.", "Sve ostalo što je bilo u hrani."],
+      "words": "kanabis marihuana trava dzoint joint hasis thc kolac s travom brownie zapetljan omamljen tetura"
+    },
+    "en": {
+      "name": "Cannabis",
+      "summary": "Cannabis and food made with it make dogs and cats drowsy and unsteady.",
+      "do": ["Take your pet to a vet if it could have got cannabis.", "Tell the vet everything in the food: a brownie can hold cannabis and chocolate."],
+      "dont": ["Do not try to make your pet sick: cannabis stops vomiting."],
+      "how_fast": ["Wobbling, a slow or fast heartbeat, slow breathing.", "In severe cases shaking, seizures or coma."],
+      "tell_vet": ["What your pet ate, how much and when.", "Everything else that was in the food."],
+      "words": "cannabis marijuana weed joint hash thc edible edibles pot brownie stoned wobbly"
+    }
+  },
+  {
+    "slug": "deterdzenti",
+    "kind": "poison",
+    "animal": "both",
+    "urgency": "vet_now",
+    "sources": [
+      "https://vcahospitals.com/know-your-pet/pet-peeves-laundry-and-dishwasher-pods",
+      "https://www.merckvetmanual.com/toxicology/toxicoses-from-household-hazards/toxicoses-from-household-cleaners-and-personal-care-products-in-animals"
+    ],
+    "editor_note": "Left out: milk or broth for stomach irritation (Merck, as guidance to vets). The notes say sources differ on milk; the public text says nothing by mouth unless the vet says so.\nLeft out: rinsing eyes 10 to 20 minutes with saline (Merck): a clinic step.\nOpen: fumes from concentrated chlorine can cause fluid in the lungs 12 to 24 hours later (Merck). Add if you agree.",
+    "hr": {
+      "name": "Deterdženti, kapsule za pranje i sredstva za čišćenje",
+      "summary": "Kapsule pucaju kad ih ljubimac zagrize. Pjena može ući u pluća.",
+      "do": ["Nazovi veterinara odmah ako je progutao kapsulu ili njezin sadržaj.", "Ispiri kožu i krzno čistom vodom dok ne nestane osjećaj sapuna.", "Ispiri usta vodom, a oči obilno vodom, pa idi veterinaru."],
+      "dont": ["Ne izazivaj povraćanje.", "Ne daj mu mlijeko ni ništa drugo na usta, osim ako veterinar ne kaže."],
+      "how_fast": ["Slinjenje, povraćanje, trljanje usta ili očiju, kašalj, gušenje, otežano disanje.", "Nema protuotrova."],
+      "tell_vet": ["Koje sredstvo, s pakiranjem ili fotografijom.", "Je li ga progutao, lizao ili mu je dospjelo u oči."],
+      "words": "deterdzent kapsula kapsule za pranje kapsula za perilicu tablete za perilicu posuda omeksivac varikina izbjeljivac klor sredstvo za ciscenje sapun pjena"
+    },
+    "en": {
+      "name": "Detergents, laundry pods and cleaners",
+      "summary": "Pods burst when chewed. The foam can get into the lungs.",
+      "do": ["Call a vet now if your pet swallowed a pod or what was in it.", "Rinse skin and fur with clean water until it no longer feels soapy.", "Rinse the mouth with water and the eyes with plenty of water, then see a vet."],
+      "dont": ["Do not make your pet sick.", "Do not give milk or anything else by mouth unless the vet says so."],
+      "how_fast": ["Drooling, vomiting, rubbing the mouth or eyes, coughing, gagging, trouble breathing.", "There is no antidote."],
+      "tell_vet": ["Which product, with the packet or a photo.", "Whether your pet swallowed it, licked it or got it in the eyes."],
+      "words": "detergent laundry pod pods dishwasher tablet capsule bleach chlorine cleaner cleaning product soap foam fabric softener"
+    }
+  },
+  {
+    "slug": "baterije",
+    "kind": "poison",
+    "animal": "dog",
+    "urgency": "vet_now",
+    "sources": ["https://www.petpoisonhelpline.com/poison/batteries/"],
+    "editor_note": "Left out: flush the mouth for 15 to 20 minutes with lukewarm water (PPH, snippet only).\nLeft out: vomiting may be tried only for a whole battery, a vet decision (Merck, snippet only).\nOpen: the page is mainly about dogs; cats are not covered.",
+    "hr": {
+      "name": "Baterije (i gumbaste)",
+      "summary": "Progutana baterija može izgorjeti jednjak ili crijevo.",
+      "do": ["Odmah idi veterinaru.", "Reci kada je baterija progutana."],
+      "dont": ["Ne izazivaj povraćanje."],
+      "how_fast": ["Slinjenje, bol u ustima, grebanje šapom po ustima.", "Rane u ustima mogu se vidjeti tek nakon nekoliko sati."],
+      "tell_vet": ["Koja baterija ili uređaj, i kada.", "Ponesi sličnu bateriju ili pakiranje."],
+      "words": "baterija baterije gumbasta baterija litijska baterija daljinski upravljac sat igracka progutao bateriju"
+    },
+    "en": {
+      "name": "Batteries (button batteries too)",
+      "summary": "A swallowed battery can burn the gullet or the gut.",
+      "do": ["Go to a vet now.", "Say when the battery was swallowed."],
+      "dont": ["Do not make your dog sick."],
+      "how_fast": ["Drooling, a sore mouth, pawing at the mouth.", "Ulcers in the mouth may show only hours later."],
+      "tell_vet": ["Which battery or device, and when.", "Bring a battery like it, or the packet."],
+      "words": "battery batteries button battery coin cell lithium remote control watch toy"
+    }
+  },
+  {
+    "slug": "kreme-i-flasteri",
+    "kind": "poison",
+    "animal": "both",
+    "urgency": "vet_now",
+    "sources": [
+      "https://www.merckvetmanual.com/toxicology/toxicosis-from-human-topical-agents/toxicosis-in-animals-from-human-topical-agents",
+      "https://vcahospitals.com/know-your-pet/vitamin-d-poisoning-in-dogs",
+      "https://www.petpoisonhelpline.com/poison/5-fluorouracil/",
+      "https://www.merckvetmanual.com/special-pet-topics/poisoning/poisoning-from-human-over-the-counter-drugs"
+    ],
+    "editor_note": "Left out: calcipotriene \"40-60 mcg/kg\" and estrogen \"1 mg/kg or more\" (Merck): amounts.\nLeft out: zinc oxide (vomiting, diarrhoea, liver and kidney damage within 2 to 4 hours, Merck OTC page): could be its own line if you agree.\nLeft out: lidocaine signs in under 15 minutes, cats more sensitive; fentanyl patches (Merck). Kept only as \"any cream, gel or patch\".\nOpen: vitamin D creams are covered for dogs only.",
+    "hr": {
+      "name": "Kreme, gelovi i flasteri za ljude",
+      "summary": "Kreme za psorijazu s vitaminom D i krema s fluorouracilom opasne su i kad ih ljubimac samo poliže.",
+      "do": ["Odmah nazovi veterinara ako je ljubimac lizao ili progutao bilo koju kremu, gel ili flaster.", "Ponesi tubu ili kutiju."],
+      "dont": ["Ne čekaj da se pojave znakovi."],
+      "how_fast": ["Fluorouracil: jako povraćanje za 30 minuta do 6 sati, oštećenje koštane srži do dva tjedna kasnije.", "Vitamin D: znakovi tek za 12 do 36 sati, a moguće je zatajenje bubrega.", "Rano liječenje smanjuje opasnost."],
+      "tell_vet": ["Naziv kreme i djelatne tvari s tube.", "Je li lizao kremu s kože, iz tube ili progutao flaster.", "Kada se to dogodilo."],
+      "words": "krema kreme gel flaster mast krema za psorijazu kalcipotriol vitamin d fluorouracil 5 fu krema za kozu estrogen hormonska krema lidokain fentanil polizao kremu"
+    },
+    "en": {
+      "name": "Human creams, gels and patches",
+      "summary": "Psoriasis creams with vitamin D and fluorouracil cream are dangerous even if only licked.",
+      "do": ["Call a vet now if your pet licked or swallowed any cream, gel or patch.", "Bring the tube or the box."],
+      "dont": ["Do not wait for signs."],
+      "how_fast": ["Fluorouracil: heavy vomiting within 30 minutes to 6 hours, bone marrow damage up to two weeks later.", "Vitamin D: signs only after 12 to 36 hours, and the kidneys can fail.", "Early treatment lowers the risk."],
+      "tell_vet": ["The cream's name and active ingredient from the tube.", "Whether your pet licked it off skin, from the tube, or swallowed a patch.", "When it happened."],
+      "words": "cream creams gel patch ointment psoriasis calcipotriol calcipotriene vitamin d fluorouracil 5 fu skin cream estrogen hormone cream lidocaine fentanyl licked cream"
+    }
+  },
+  {
+    "slug": "sol",
+    "kind": "poison",
+    "animal": "both",
+    "urgency": "vet_now",
+    "sources": [
+      "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets",
+      "https://www.rspca.org.uk/adviceandwelfare/pets/cats/health/poisoning",
+      "https://www.rspca.org.uk/adviceandwelfare/pets/dogs/health/poisoning"
+    ],
+    "editor_note": "Open: no amount or time in the sources. The urgency \"go now\" is the builder's guess; please set it.",
+    "hr": {
+      "name": "Sol i sol za posipanje",
+      "summary": "Previše soli izaziva žeđ, povraćanje, grčeve i oštećenje bubrega.",
+      "do": ["Nazovi veterinara i reci koliko je soli mogao pojesti."],
+      "dont": ["Nikad ne daj slanu vodu da bi ga natjerao na povraćanje."],
+      "how_fast": ["Žeđ, povraćanje, grčevi."],
+      "tell_vet": ["Koliko je soli mogao pojesti ili polizati i kada."],
+      "words": "sol soli sol za posipanje posipanje cesta zima slana voda tijesto za modeliranje"
+    },
+    "en": {
+      "name": "Salt and road salt",
+      "summary": "Too much salt causes thirst, vomiting, fits and kidney damage.",
+      "do": ["Call a vet and say how much salt your pet could have eaten."],
+      "dont": ["Never give salt water to make your pet sick."],
+      "how_fast": ["Thirst, vomiting, fits."],
+      "tell_vet": ["How much salt your pet could have eaten or licked, and when."],
+      "words": "salt road salt rock salt grit salt water play dough winter"
+    }
+  },
+  {
+    "slug": "udario-ga-auto",
+    "kind": "emergency",
+    "animal": "both",
+    "urgency": "vet_now",
+    "sources": [
+      "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/road-traffic-accidents-rta",
+      "https://www.merckvetmanual.com/special-pet-topics/emergencies/what-to-do-in-a-dog-or-cat-emergency",
+      "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/other-veterinary-advice/how-to-safely-move-an-injured-pet"
+    ],
+    "editor_note": "Nothing left out.",
+    "hr": {
+      "name": "Udario ga je auto",
+      "summary": "Idi veterinaru i ako se životinja čini neozlijeđena: unutarnje ozljede se ne vide.",
+      "do": ["Prvo pazi na promet, na sebe i na životinju.", "Provjeri krvari li jako i diše li.", "Pokrij je kaputom ili dekom da joj bude toplo.", "Nazovi veterinara da znaju da dolaziš, i kreni odmah.", "Glavu, vrat i leđa drži što mirnije."],
+      "dont": ["Ne misli da nije ozlijeđena.", "Ne stavljaj brnjicu ako teško diše ili ima ozljedu lica.", "Ne gubi vrijeme tražeći slomljene kosti."],
+      "how_fast": ["Odmah. Unutarnje krvarenje: slabost, blijede desni, hladne šape ili uši, natečen trbuh."],
+      "tell_vet": ["Kada se to dogodilo i što si vidio.", "Diše li i krvari li."],
+      "words": "auto automobil promet prometna nesreca udaren udario pregazen pregazio cesta ulica motor bicikl udario ga auto"
+    },
+    "en": {
+      "name": "Hit by a car",
+      "summary": "See a vet even if the animal seems unhurt: internal injuries do not show.",
+      "do": ["First mind the traffic, yourself and the animal.", "Check for heavy bleeding and breathing.", "Keep it warm with a coat or blanket.", "Call a vet to say you are coming, and go now.", "Keep the head, neck and back as still as you can."],
+      "dont": ["Do not assume it is unhurt.", "Do not muzzle it if it struggles to breathe or has a face injury.", "Do not lose time looking for broken bones."],
+      "how_fast": ["Now. Internal bleeding: weakness, pale gums, cold paws or ears, a swollen belly."],
+      "tell_vet": ["When it happened and what you saw.", "Whether it is breathing and bleeding."],
+      "words": "car hit by a car road accident traffic run over struck road street motorbike bike"
+    }
+  },
+  {
+    "slug": "pad-s-visine",
+    "kind": "emergency",
+    "animal": "cat",
+    "urgency": "vet_now",
+    "sources": [
+      "https://icatcare.org/articles/high-rise-cats",
+      "https://www.merckvetmanual.com/special-pet-topics/emergencies/what-to-do-in-a-dog-or-cat-emergency"
+    ],
+    "editor_note": "Left out: \"a fall from more than one storey should be checked\" (Blue Cross, snippet only). The page gives no heights.\nOpen: is \"balcony or window\" fine, given the source says \"falls from a height\"?",
+    "hr": {
+      "name": "Pad s balkona ili prozora",
+      "summary": "Mačka koja je pala s visine može imati unutarnje ozljede i kad se čini dobro.",
+      "do": ["Drži mačku mirno i na toplom.", "Nazovi veterinara i kreni."],
+      "dont": ["Ne čekaj da vidiš je li dobro."],
+      "how_fast": ["Pad s visine obično traži hitno liječenje. Što je pad viši, to su ozljede obično teže."],
+      "tell_vet": ["S kojeg kata je pala i kada.", "Kako se ponaša od pada."],
+      "words": "pad pala pao balkon balkona prozor prozora visina kat zgrada skocila pala s balkona"
+    },
+    "en": {
+      "name": "Fall from a balcony or window",
+      "summary": "A cat that fell from a height can have internal injuries even when it seems fine.",
+      "do": ["Keep the cat quiet and warm.", "Call a vet and go."],
+      "dont": ["Do not wait to see whether it is all right."],
+      "how_fast": ["Falls from a height usually need emergency treatment. The higher the fall, the worse the injuries tend to be."],
+      "tell_vet": ["Which floor it fell from, and when.", "How it has behaved since."],
+      "words": "fall fell fallen balcony window height floor storey high rise jumped"
+    }
+  },
+  {
+    "slug": "krvarenje",
+    "kind": "emergency",
+    "animal": "both",
+    "urgency": "vet_now",
+    "sources": [
+      "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/medications/first-aid-for-bleeding",
+      "https://www.merckvetmanual.com/special-pet-topics/emergencies/what-to-do-in-a-dog-or-cat-emergency"
+    ],
+    "editor_note": "Left out: tourniquets. The PDSA page does not cover them.",
+    "hr": {
+      "name": "Jako krvarenje",
+      "summary": "Čvrsto pritisni ranu i odmah nazovi veterinara.",
+      "do": ["Čvrsto pritisni ranu čistom krpom ili zavojem.", "Ako se natopi, stavi još jedan sloj preko.", "Nazovi veterinara i kreni.", "Predmet zaboden u tijelo ostavi gdje je i pridrži ga da se ne miče."],
+      "dont": ["Ne diži zavoj da pogledaš: tako se ugrušak raspada.", "Ne izvlači zaboden predmet.", "Ne diraj grubo ozlijeđeno mjesto kad je nosiš."],
+      "how_fast": ["Odmah, ako krvarenje ne staje.", "Unutarnje krvarenje: slabost ili kolaps, blijede desni, hladne šape, uši ili rep, modrice, otežano disanje, natečen trbuh."],
+      "tell_vet": ["Gdje krvari i otkada.", "Što ga je ozlijedilo."],
+      "words": "krv krvari krvarenje rana porezotina posjekao staklo ozljeda krvari sapa zaboden predmet ubod"
+    },
+    "en": {
+      "name": "Heavy bleeding",
+      "summary": "Press hard on the wound and call a vet now.",
+      "do": ["Press firmly on the wound with a clean cloth or bandage.", "If it soaks through, add another layer on top.", "Call a vet and go.", "Leave an object stuck in the body where it is and hold it still."],
+      "dont": ["Do not lift the dressing to look: that breaks the clot.", "Do not pull out a stuck object.", "Do not handle the injury roughly when you carry the animal."],
+      "how_fast": ["Now, if the bleeding does not stop.", "Internal bleeding: weakness or collapse, pale gums, cold paws, ears or tail, bruising, trouble breathing, a swollen belly."],
+      "tell_vet": ["Where it bleeds and since when.", "What injured it."],
+      "words": "blood bleeding bleeds wound cut glass injury paw stuck object stab"
+    }
+  },
+  {
+    "slug": "toplinski-udar",
+    "kind": "emergency",
+    "animal": "both",
+    "urgency": "vet_now",
+    "sources": [
+      "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/other-veterinary-advice/first-aid-for-heatstroke",
+      "https://www.merckvetmanual.com/special-pet-topics/emergencies/what-to-do-in-a-dog-or-cat-emergency",
+      "https://vcahospitals.com/know-your-pet/heat-stroke-in-dogs"
+    ],
+    "editor_note": "Left out, because the sources disagree: ice (PDSA an ice pack in a towel between the thighs; VCA no ice packs; RVC avoid ice-cold, snippet only), cold-water immersion (RVC yes for young healthy dogs, snippet; Merck no), and water on the head (VCA yes; PDSA and RVC no). Please write the one sentence you want.\nLeft out: breaking a car window to free a dog: a legal question for the owner.\nLeft out: rubbing alcohol \"no longer recommended\" (VCA): add to \"do not\" if you agree.",
+    "hr": {
+      "name": "Toplinski udar (pas u vrućem autu)",
+      "summary": "Opasno po život. Počni hladiti odmah i hladi i na putu do veterinara.",
+      "do": ["Odnesi ga u hlad ili hladnu prostoriju.", "Odmah ga polij prohladnom vodom po tijelu i stavi ga na propuh ili pred ventilator.", "Ponudi mu hladnu vodu, ali ga ne tjeraj da pije.", "Nazovi veterinara i nastavi hladiti na putu."],
+      "dont": ["Ne lij vodu u usta ni u nos.", "Ne pokrivaj ga mokrim ručnikom i ne grli ga: to zadržava toplinu.", "Ne tjeraj ga da pije."],
+      "how_fast": ["Odmah. Idi veterinaru i ako se oporavi."],
+      "tell_vet": ["Koliko je dugo bio na vrućini i gdje.", "Kako si ga hladio."],
+      "words": "toplinski udar vrucina vruce sunce sunčanica suncanica auto vruci auto zatvoren u autu pregrijan pregrijavanje dahće dahce ljeto"
+    },
+    "en": {
+      "name": "Heatstroke (a dog in a hot car)",
+      "summary": "Life-threatening. Start cooling now and keep cooling on the way to the vet.",
+      "do": ["Move it to shade or a cool room.", "Pour cool water over its body now, and give it moving air or a fan.", "Offer cold water to drink, but do not force it.", "Call a vet and keep cooling on the way."],
+      "dont": ["Do not pour water into the mouth or nose.", "Do not cover it with a wet towel or cuddle it: that keeps the heat in.", "Do not force it to drink."],
+      "how_fast": ["Now. See a vet even if it recovers."],
+      "tell_vet": ["How long it was in the heat, and where.", "How you cooled it."],
+      "words": "heatstroke heat stroke hot car overheating overheated sun summer panting hot weather"
+    }
+  },
+  {
+    "slug": "gusenje",
+    "kind": "emergency",
+    "animal": "both",
+    "urgency": "vet_now",
+    "sources": ["https://www.merckvetmanual.com/special-pet-topics/emergencies/what-to-do-in-a-dog-or-cat-emergency"],
+    "editor_note": "Left out: Merck's back thumps between the shoulder blades and quick squeezes on both sides of the rib cage. The page should not teach a technique a vet has not chosen; please write it if you want it.\nOpen: nothing for cats or for holding a small dog.",
+    "hr": {
+      "name": "Gušenje",
+      "summary": "Kašlje, guši se, grebe šapom po ustima, slini. Odmah nazovi veterinara.",
+      "do": ["Odmah nazovi veterinara: reći će ti što učiniti dok dođeš.", "Kreni prema ambulanti."],
+      "dont": ["Ne guraj prste u usta: može te ugristi i gurnuti predmet dublje."],
+      "how_fast": ["Odmah."],
+      "tell_vet": ["Što je mogao progutati.", "Diše li."],
+      "words": "gusi se gusenje kasalj kaslje zapelo u grlu kost u grlu predmet u grlu grebe usta guši se"
+    },
+    "en": {
+      "name": "Choking",
+      "summary": "Coughing, gagging, pawing at the mouth, drooling. Call a vet now.",
+      "do": ["Call a vet now: they will tell you what to do on the way.", "Head for the clinic."],
+      "dont": ["Do not reach into the mouth: you may be bitten and push the object deeper."],
+      "how_fast": ["Now."],
+      "tell_vet": ["What it may have swallowed.", "Whether it is breathing."],
+      "words": "choking choke chokes gagging coughing stuck in throat bone in throat pawing at mouth"
+    }
+  },
+  {
+    "slug": "napadaj",
+    "kind": "emergency",
+    "animal": "both",
+    "urgency": "vet_now",
+    "sources": [
+      "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/other-veterinary-advice/first-aid-for-fitsseizures-in-pets",
+      "https://www.vet.cornell.edu/departments-centers-and-institutes/riney-canine-health-center/canine-health-topics/managing-seizures"
+    ],
+    "editor_note": "Left out, because the sources disagree: when a seizure is an emergency. PDSA says call straight away if it lasts more than two minutes or there is more than one in 24 hours; Cornell (dogs) says more than five minutes; Blue Cross (cats, snippet only) five minutes or a cluster. The notes' suggestion: \"call a vet now if it lasts more than two minutes or comes back the same day\". Please choose.\nOpen: \"do not drive during the seizure unless the vet says so\" (PDSA) is kept.",
+    "hr": {
+      "name": "Napadaj, grčevi i drhtanje",
+      "summary": "Ostani miran, makni predmete i mjeri vrijeme. Kad prođe, nazovi veterinara.",
+      "do": ["Makni ga s kauča ili kreveta na pod i ukloni predmete oko njega.", "Priguši svjetlo i drži sobu prohladnom.", "Mjeri koliko traje i, ako možeš, snimi ga mobitelom.", "Kad prođe, nazovi veterinara, i ako se čini dobro."],
+      "dont": ["Ne stavljaj ruke blizu usta: ugrist će te.", "Ne drži ga silom.", "Ne viči, ne tresi ga i ne pokrivaj ga.", "Ne vozi ga dok napadaj traje, osim ako veterinar ne kaže."],
+      "how_fast": ["Prvi napadaj treba pregled što prije.", "Nakon napadaja može biti smeten ili čak agresivan."],
+      "tell_vet": ["Koliko je trajao i koliko ih je bilo.", "Snimku, ako je imaš.", "Je li mogao pojesti nešto otrovno."],
+      "words": "napadaj napadaji epilepsija epilepticni grcevi grc drhti drhtanje trese se trzanje konvulzije pada u nesvijest pjena na ustima"
+    },
+    "en": {
+      "name": "Seizures, fits and tremors",
+      "summary": "Stay calm, clear the space and time it. When it ends, call a vet.",
+      "do": ["Move it from a sofa or bed to the floor and clear things away.", "Dim the lights and keep the room cool.", "Time it and, if you can, film it.", "When it ends, call a vet, even if your pet seems fine."],
+      "dont": ["Do not put your hands near the mouth: you will be bitten.", "Do not hold it down.", "Do not shout, shake it or wrap it up.", "Do not drive during the seizure unless the vet says so."],
+      "how_fast": ["A first seizure needs a check as soon as possible.", "Afterwards it may be confused or even aggressive."],
+      "tell_vet": ["How long it lasted and how many there were.", "The video, if you have one.", "Whether it could have eaten something poisonous."],
+      "words": "seizure seizures fit fits epilepsy convulsions tremor tremors trembling shaking twitching foaming"
+    }
+  },
+  {
+    "slug": "opekline",
+    "kind": "emergency",
+    "animal": "both",
+    "urgency": "vet_now",
+    "sources": [
+      "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/medications/first-aid-for-burns",
+      "https://www.merckvetmanual.com/special-pet-topics/emergencies/what-to-do-in-a-dog-or-cat-emergency"
+    ],
+    "editor_note": "Left out: \"no butter or oil\". No source says it; \"no cream\" covers it only in spirit. Add if you agree.",
+    "hr": {
+      "name": "Opekline",
+      "summary": "Hladi opeklinu vodom najmanje 10 do 20 minuta i idi veterinaru.",
+      "do": ["Makni životinju od izvora topline.", "Hladi opeklinu tekućom ili stajaćom vodom najmanje 10 do 20 minuta.", "Kemijsku opeklinu prvo ispiri vodom.", "Ostatak tijela drži na toplom dekom koja ne dira opeklinu.", "Za put opeklinu labavo pokrij prozirnom folijom za hranu."],
+      "dont": ["Ne stavljaj kremu ni mast.", "Ne stavljaj led ni ledenu vodu."],
+      "how_fast": ["Svaka opeklina treba veterinara.", "Odmah: velika, duboka, kemijska ili električna opeklina, opeklina lica ili dišnih puteva."],
+      "tell_vet": ["Čime se opekao i kada.", "Koliko si dugo hladio."],
+      "words": "opeklina opekline opekao opekla vruca voda vrelo stednjak pecnica kemikalija kiselina lug oparen oparila"
+    },
+    "en": {
+      "name": "Burns",
+      "summary": "Cool the burn with water for at least 10 to 20 minutes and see a vet.",
+      "do": ["Move the animal away from the heat.", "Cool the burn with running or standing water for at least 10 to 20 minutes.", "Rinse a chemical burn with water first.", "Keep the rest of the body warm with a blanket that does not touch the burn.", "For the trip, cover the burn loosely with cling film."],
+      "dont": ["Do not put cream or ointment on it.", "Do not use ice or iced water."],
+      "how_fast": ["Every burn needs a vet.", "At once: a large, deep, chemical or electrical burn, or one on the face or airway."],
+      "tell_vet": ["What burned it and when.", "How long you cooled it."],
+      "words": "burn burns burned burnt scald scalded hot water cooker oven chemical acid"
+    }
+  },
+  {
+    "slug": "strujni-udar",
+    "kind": "emergency",
+    "animal": "both",
+    "urgency": "vet_now",
+    "sources": ["https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/other-veterinary-advice/first-aid-for-an-electric-shock-in-pets"],
+    "editor_note": "Nothing left out. CPR steps are not taught; the text sends the reader to the vet's phone (see \"Ne diše ili se srušio\").",
+    "hr": {
+      "name": "Strujni udar",
+      "summary": "Prvo isključi struju. Svaka životinja koju je udarila struja treba pregled.",
+      "do": ["Isključi struju ili glavni osigurač prije nego što je dotakneš.", "Ako ne možeš, odmakni je suhim drvenim predmetom.", "Kad je sigurno, provjeri diše li i kuca li srce.", "Potraži opekline, i u ustima.", "Zamotaj je da joj bude toplo i nazovi veterinara."],
+      "dont": ["Ne diraj je dok je u dodiru sa strujom.", "Ne koristi ništa metalno.", "Pazi ako je mokro."],
+      "how_fast": ["Pregled treba svaka životinja koju je udarila struja, i ako se čini dobro."],
+      "tell_vet": ["Što je grizao ili dodirnuo.", "Diše li i ima li opekline."],
+      "words": "struja strujni udar kabel kabl zagrizao kabel utičnica uticnica produzni kabel punjac elektricni udar"
+    },
+    "en": {
+      "name": "Electric shock",
+      "summary": "Switch the power off first. Every shocked animal needs a vet check.",
+      "do": ["Switch off the power or the main fuse before you touch it.", "If you cannot, move it with a dry wooden object.", "Once it is safe, check breathing and heartbeat.", "Look for burns, inside the mouth too.", "Wrap it up warm and call a vet."],
+      "dont": ["Do not touch it while it is still in contact with the power.", "Do not use anything metal.", "Take care if it is wet."],
+      "how_fast": ["Every shocked animal needs a check, even if it seems fine."],
+      "tell_vet": ["What it chewed or touched.", "Whether it is breathing and has burns."],
+      "words": "electric shock electrocuted cable wire chewed cable socket plug charger extension lead"
+    }
+  },
+  {
+    "slug": "ugriz",
+    "kind": "emergency",
+    "animal": "both",
+    "urgency": "vet_today",
+    "sources": ["https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/medications/first-aid-for-bite-wounds"],
+    "editor_note": "Left out: \"a teaspoon of salt per pint of cooled boiled water\" (PDSA, described for dogs): an amount. The text says \"lukewarm salted water\" only; please give the amount or drop the line.\nOpen: cat fight wounds and abscesses are not covered by the page.",
+    "hr": {
+      "name": "Ugriz i rana od tučnjave",
+      "summary": "Ugrizi izgledaju manji nego što jesu i često se inficiraju. Veterinaru isti dan.",
+      "do": ["Provjeri ima li još ozljeda.", "Mali ugriz koji jako ne krvari ispiri mlakom, prokuhanom i posoljenom vodom.", "Ako jako krvari, pritisni ranu i idi veterinaru.", "Ako nedostaje koža, pokrij ranu čistim suhim zavojem i idi veterinaru."],
+      "dont": ["Ne misli da je bezazleno jer je malo."],
+      "how_fast": ["Isti dan."],
+      "tell_vet": ["Tko ga je ugrizao i kada.", "Gdje su rane."],
+      "words": "ugriz ugrizao ugrizla ugrizen tucnjava tukao potukao rana od zuba pas ga ugrizao macka ga ogrebla ogrebotina apsces"
+    },
+    "en": {
+      "name": "Bites and fight wounds",
+      "summary": "Bites look smaller than they are and often get infected. See a vet the same day.",
+      "do": ["Check for other injuries.", "Rinse a small bite that is not bleeding much with lukewarm salted, boiled and cooled water.", "If it bleeds heavily, press on it and see a vet.", "If skin is missing, cover it with a clean dry dressing and see a vet."],
+      "dont": ["Do not treat it as minor because it looks small."],
+      "how_fast": ["The same day."],
+      "tell_vet": ["What bit it, and when.", "Where the wounds are."],
+      "words": "bite bitten bites fight fought wound teeth scratch scratched abscess dog bite cat fight"
+    }
+  },
+  {
+    "slug": "ubod-i-oteklina",
+    "kind": "emergency",
+    "animal": "both",
+    "urgency": "watch",
+    "sources": [
+      "https://www.pdsa.org.uk/pet-help-and-advice/looking-after-your-pet/all-pets/sting-and-bite-advice",
+      "https://vcahospitals.com/know-your-pet/first-aid-for-insect-stings-in-dogs"
+    ],
+    "editor_note": "Left out: \"for 10 minutes\" for the cold cloth (VCA, tool quote).\nLeft out: a sting inside the mouth is especially risky (PDSA, snippet only).\nOpen: VCA is about dogs; the cat pages were snippet only. The urgency is \"watch\" for a sting and \"now\" for a swelling face; please check the wording.",
+    "hr": {
+      "name": "Ubod pčele ili ose i oteklina lica",
+      "summary": "Oteklina lica, vrata ili grla znači: odmah veterinaru.",
+      "do": ["Ako je žalac ostao, sastruži ga rubom kartice.", "Stavi hladnu mokru krpu ili led umotan u krpu, ako to dopušta."],
+      "dont": ["Ne vadi žalac pincetom ni prstima: istisneš još otrova.", "Ne daj mu lijek protiv alergije prije nego što pitaš veterinara."],
+      "how_fast": ["Reakcija obično dođe unutar 20 minuta.", "Odmah veterinaru: oteklina lica, vrata ili grla, otežano disanje, jako slinjenje, kolaps, povraćanje."],
+      "tell_vet": ["Kada je uboden i gdje.", "Kakvi su znakovi i kako se mijenjaju."],
+      "words": "ubod pcela pcele osa ose stršljen strsljen uboden ubola ga osa oteklina otekao otekla otekla njuska oteklo lice alergija zalac"
+    },
+    "en": {
+      "name": "Bee or wasp sting and a swollen face",
+      "summary": "A swollen face, neck or throat means a vet now.",
+      "do": ["If the sting is still there, scrape it off with the edge of a card.", "Hold a cold damp cloth or ice wrapped in a cloth on it, if your pet lets you."],
+      "dont": ["Do not pull the sting out with tweezers or fingers: that squeezes in more venom.", "Do not give an allergy tablet before asking a vet."],
+      "how_fast": ["A reaction usually starts within 20 minutes.", "A vet now: a swollen face, neck or throat, trouble breathing, heavy drooling, collapse, vomiting."],
+      "tell_vet": ["When and where it was stung.", "What signs you see and how they change."],
+      "words": "sting stung bee wasp hornet swelling swollen face swollen muzzle allergic reaction allergy hives"
+    }
+  },
+  {
+    "slug": "ugriz-zmije",
+    "kind": "emergency",
+    "animal": "both",
+    "urgency": "vet_now",
+    "sources": [
+      "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/snake-bites-in-dogs",
+      "https://www.merckvetmanual.com/special-pet-topics/poisoning/snakebite"
+    ],
+    "editor_note": "Left out, because the sources disagree: a cold pack on the bite (PDSA's bite-wound page says yes; PDSA's snake page does not mention it; Merck says no).\nLeft out: antivenom \"most effective within 6 hours\" and \"in the first 2 hours untreated animals usually die\" (Merck, about American snakes).\nOpen: the horned viper (poskok) and the common viper in Croatia; local antivenom advice.",
+    "hr": {
+      "name": "Ugriz zmije",
+      "summary": "Pravi hitan slučaj. Drži životinju mirno i odmah idi veterinaru.",
+      "do": ["Ostani miran i drži životinju što mirnije.", "Nazovi veterinara da znaju da dolaziš.", "Dovezi auto do nje ili je nosi, da ne hoda."],
+      "dont": ["Ne traži, ne diraj i ne ubijaj zmiju.", "Ne previjaj ugriz i ne stavljaj podvez.", "Ne reži, ne isisavaj i ne stavljaj ništa vruće.", "Ne čekaj da vidiš što će biti."],
+      "how_fast": ["Znakovi dođu za nekoliko minuta do sat vremena."],
+      "tell_vet": ["Kada i gdje je ugrizena.", "Kako je zmija izgledala, ako si vidio."],
+      "words": "zmija zmije ugriz zmije ugrizla ga zmija poskok riđovka ridovka otrovnica guja"
+    },
+    "en": {
+      "name": "Snake bite",
+      "summary": "A real emergency. Keep the animal still and see a vet now.",
+      "do": ["Stay calm and keep the animal as still as you can.", "Call a vet to say you are coming.", "Bring the car to it or carry it, so it does not walk."],
+      "dont": ["Do not look for, touch or kill the snake.", "Do not bandage the bite or use a tourniquet.", "Do not cut, suck or put anything hot on it.", "Do not wait to see what happens."],
+      "how_fast": ["Signs come within minutes to an hour."],
+      "tell_vet": ["When and where it was bitten.", "What the snake looked like, if you saw it."],
+      "words": "snake snakes snake bite bitten by a snake viper adder venom venomous"
+    }
+  },
+  {
+    "slug": "krpelj",
+    "kind": "emergency",
+    "animal": "both",
+    "urgency": "watch",
+    "sources": [
+      "https://pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/how-to-remove-a-tick-from-a-dog-or-cat",
+      "https://www.esccap.org/uploads/docs/cgqtqpf1_0720_ESCCAP_GL3__English_v19_1p.pdf"
+    ],
+    "editor_note": "Left out: babesiosis and other tick-borne disease in Croatia. ESCCAP does not name Croatia for Babesia canis; no Croatian source was read. Please give one sentence and how fast a sick dog needs a vet.\nLeft out: gloves and careful disposal (snippet only; ESCCAP says only \"careful disposal\").",
+    "hr": {
+      "name": "Krpelj",
+      "summary": "Izvadi ga što prije alatom za krpelje i prati ljubimca.",
+      "do": ["Podvuci alat za krpelje pod krpelja, što bliže koži.", "Okreći u jednom smjeru i ne povlači prema gore.", "Bez alata: pinceta ili kartica.", "Ranu očisti mlakom slanom vodom i prati ljubimca."],
+      "dont": ["Ne čupaj, ne gnječi i ne stišći krpelja.", "Ne stavljaj ulje, alkohol ni eter."],
+      "how_fast": ["Veterinaru: ako je dio krpelja ostao u koži, ako se rana upali ili ako je ljubimac potišten i ne jede."],
+      "tell_vet": ["Kada si izvadio krpelja.", "Što primjećuješ od tada."],
+      "words": "krpelj krpelja krpelji ugriz krpelja vadenje krpelja izvaditi krpelja kvacica za krpelje"
+    },
+    "en": {
+      "name": "Tick",
+      "summary": "Take it out soon with a tick tool and watch your pet.",
+      "do": ["Slide a tick tool under the tick, as close to the skin as you can.", "Twist in one direction without pulling up.", "No tool: tweezers or a card.", "Clean the spot with warm salty water and watch your pet."],
+      "dont": ["Do not pull, crush or squeeze the tick.", "Do not use oil, alcohol or ether."],
+      "how_fast": ["See a vet if part of the tick stays in the skin, the spot gets infected, or your pet is dull or off its food."],
+      "tell_vet": ["When you took the tick out.", "What you have noticed since."],
+      "words": "tick ticks tick bite remove a tick tick tool tick remover"
+    }
+  },
+  {
+    "slug": "otezano-disanje",
+    "kind": "emergency",
+    "animal": "cat",
+    "urgency": "vet_now",
+    "sources": [
+      "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/symptoms/breathing-problems-in-cats",
+      "https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/dyspnea-difficulty-breathing"
+    ],
+    "editor_note": "Nothing left out.",
+    "hr": {
+      "name": "Mačka diše na usta ili teško diše",
+      "summary": "Mačke gotovo uvijek dišu na nos. Disanje na usta ili dahtanje znači: odmah veterinaru.",
+      "do": ["Drži mačku mirno: stres pogoršava disanje.", "Nazovi veterinara i kreni."],
+      "dont": ["Ne čekaj da prođe.", "Ne pokušavaj to riješiti kod kuće."],
+      "how_fast": ["Odmah. Vrućina ili jak stres također izazivaju dahtanje, ali savjet je isti.", "Ako prestane disati, nazovi veterinara: reći će ti što raditi."],
+      "tell_vet": ["Otkad tako diše.", "Je li bila na vrućini, pod stresom ili ozlijeđena."],
+      "words": "disanje dise na usta otvorena usta dahce dahtanje tesko dise ne moze disati gusi se brzo dise kratak dah"
+    },
+    "en": {
+      "name": "A cat breathing with its mouth open or struggling to breathe",
+      "summary": "Cats nearly always breathe through the nose. Open-mouth breathing or panting means a vet now.",
+      "do": ["Keep your cat calm: stress makes it worse.", "Call a vet and go."],
+      "dont": ["Do not wait for it to pass.", "Do not try to fix it at home."],
+      "how_fast": ["Now. Heat or great stress can also cause panting, but the advice is the same.", "If breathing stops, call a vet: they will tell you what to do."],
+      "tell_vet": ["Since when it breathes like this.", "Whether it was hot, stressed or injured."],
+      "words": "breathing breathe open mouth mouth breathing panting pants struggling to breathe short of breath fast breathing"
+    }
+  },
+  {
+    "slug": "ne-moze-mokriti",
+    "kind": "emergency",
+    "animal": "cat",
+    "urgency": "vet_now",
+    "sources": ["https://icatcare.org/articles/urethral-obstruction-in-cats"],
+    "editor_note": "Left out: \"male\". International Cat Care's text, as quoted, does not say \"male\"; only snippets did. Add it if you agree.\nLeft out: \"do not mistake it for constipation\" (snippet only).",
+    "hr": {
+      "name": "Mačka pokušava mokriti, a ne ide",
+      "summary": "Hitan slučaj. Bez liječenja može biti smrtonosno za dva do tri dana.",
+      "do": ["Odmah nazovi veterinara i kreni."],
+      "dont": ["Ne čekaj da prođe samo."],
+      "how_fast": ["Ponovno odlazi mokriti, a ništa ne izlazi; plače ili ga boli dok pokušava; mokri izvan posude.", "Liže se oko spolovila, povraća, ne jede, potišten je.", "Bez liječenja bubrezi mogu otkazati."],
+      "tell_vet": ["Otkad pokušava i je li išta izašlo.", "Kada je zadnji put normalno mokrio."],
+      "words": "mokrenje mokri ne moze mokriti ne mokri piski piskiti urin pijesak posuda za pijesak macak se napinje napinje se zatvor mjehur"
+    },
+    "en": {
+      "name": "A cat straining to pee with nothing coming out",
+      "summary": "An emergency. Untreated, it can kill within two to three days.",
+      "do": ["Call a vet now and go."],
+      "dont": ["Do not wait for it to pass."],
+      "how_fast": ["Keeps trying to pee and nothing comes; cries or is in pain while trying; pees outside the tray.", "Licks its genitals, vomits, will not eat, seems low.", "Untreated, the kidneys can fail."],
+      "tell_vet": ["Since when it has been trying, and whether anything came out.", "When it last peed normally."],
+      "words": "pee peeing urinate urinating straining litter tray litter box blocked bladder cannot pee crying in tray constipated"
+    }
+  },
+  {
+    "slug": "napuhnut-trbuh",
+    "kind": "emergency",
+    "animal": "dog",
+    "urgency": "vet_now",
+    "sources": ["https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/gdv-gastric-dilatation-volvulus-in-dogs"],
+    "editor_note": "Left out: \"hard\" belly. The PDSA says \"swollen\" only.\nLeft out: about 15% of dogs do not survive despite treatment (PDSA).\nOpen: the breeds at risk are kept as \"large, deep-chested dogs\" without names.",
+    "hr": {
+      "name": "Napuhan trbuh i pas pokušava povratiti",
+      "summary": "Zaokret želuca kod velikih pasa. Znakovi se brzo pogoršavaju: odmah veterinaru.",
+      "do": ["Odmah nazovi veterinara i kreni."],
+      "dont": ["Nikad ne čekaj da vidiš hoće li proći."],
+      "how_fast": ["Pokušava povratiti, a ništa ne izlazi ili samo malo pjene.", "Natečen trbuh (ne vidi se uvijek), nemir, slinjenje, blijede desni, otežano disanje, kolaps.", "Najčešće kod velikih pasa dubokih prsa, srednje i starije dobi."],
+      "tell_vet": ["Kada je zadnji put jeo.", "Otkad ima znakove."],
+      "words": "napuhnut napuhan trbuh nadut trbuh zaokret zeluca torzija zeluca pokusava povratiti povracanje bez povracanja pjena veliki pas"
+    },
+    "en": {
+      "name": "A swollen belly and a dog retching with nothing coming up",
+      "summary": "A twisted stomach in large dogs. It gets worse fast: a vet now.",
+      "do": ["Call a vet now and go."],
+      "dont": ["Never wait to see whether it improves."],
+      "how_fast": ["Retching with nothing or only a little foam coming up.", "A swollen belly (not always visible), restlessness, drooling, pale gums, trouble breathing, collapse.", "Most often in large, deep-chested, middle-aged and older dogs."],
+      "tell_vet": ["When it last ate.", "Since when it has had signs."],
+      "words": "bloat bloated swollen belly twisted stomach gdv retching dry heaving foam large dog"
+    }
+  },
+  {
+    "slug": "ne-dise",
+    "kind": "emergency",
+    "animal": "both",
+    "urgency": "vet_now",
+    "sources": [
+      "https://www.merckvetmanual.com/special-pet-topics/emergencies/what-to-do-in-a-dog-or-cat-emergency",
+      "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/other-veterinary-advice/first-aid-for-an-electric-shock-in-pets"
+    ],
+    "editor_note": "Left out: \"100 to 120 compressions a minute\" and \"do not waste time on a pulse check\" (Merck, snippet only), hand position and breaths: the page does not teach CPR, it sends the reader to a vet's phone.",
+    "hr": {
+      "name": "Ne diše ili se srušio",
+      "summary": "Nazovi veterinara: preko telefona će te voditi kroz masažu srca.",
+      "do": ["Provjeri diše li i kuca li srce.", "Nazovi veterinara i radi točno što ti kaže, dok životinja ne prodiše ili ne stigne pomoć.", "Neka netko drugi vozi."],
+      "dont": ["Ne gubi vrijeme: zovi odmah."],
+      "how_fast": ["Odmah."],
+      "tell_vet": ["Što se dogodilo prije nego što se srušio.", "Diše li sada."],
+      "words": "ne dise ne disi srusio se srusila kolaps onesvijestio nesvijest bez svijesti masaza srca ozivljavanje cpr umire mrtav"
+    },
+    "en": {
+      "name": "Not breathing or collapsed",
+      "summary": "Call a vet: they will guide you through chest compressions on the phone.",
+      "do": ["Check for breathing and a heartbeat.", "Call a vet and do exactly what they say until your pet breathes or help arrives.", "Let someone else drive."],
+      "dont": ["Do not lose time: call now."],
+      "how_fast": ["Now."],
+      "tell_vet": ["What happened before it collapsed.", "Whether it is breathing now."],
+      "words": "not breathing collapsed collapse unconscious fainted passed out cpr chest compressions dying"
+    }
+  },
+  {
+    "slug": "pothladenost",
+    "kind": "emergency",
+    "animal": "both",
+    "urgency": "vet_today",
+    "sources": ["https://www.merckvetmanual.com/special-pet-topics/emergencies/what-to-do-in-a-dog-or-cat-emergency"],
+    "editor_note": "Open: the urgency \"call a vet today\" is the builder's guess; Merck says only \"see a vet\".",
+    "hr": {
+      "name": "Pothlađenost i smrzotine",
+      "summary": "Mokru i hladnu životinju osuši, zamotaj i polako ugrij.",
+      "do": ["Osuši je i zamotaj u deku.", "Stavi uz nju boce s toplom, ne vrućom vodom.", "Smrzotine grij polako.", "Odvedi je veterinaru."],
+      "dont": ["Ne trljaj smrznuta mjesta i ne trljaj ih snijegom.", "Ne koristi jako vruću vodu."],
+      "how_fast": ["Drhtanje nije pouzdan znak: i kad ne drhti, može biti pothlađena."],
+      "tell_vet": ["Koliko je dugo bila na hladnom ili mokra."],
+      "words": "hladno hladnoca pothladen pothladena pothladenost smrznut smrzotine snijeg zima mokar promrzao drhti od hladnoce"
+    },
+    "en": {
+      "name": "Cold, wet and frostbite",
+      "summary": "Dry a wet, cold animal, wrap it up and warm it slowly.",
+      "do": ["Dry it and wrap it in a blanket.", "Put bottles of warm, not hot, water next to it.", "Warm frostbitten parts slowly.", "Take it to a vet."],
+      "dont": ["Do not rub frostbitten parts or rub them with snow.", "Do not use very hot water."],
+      "how_fast": ["Shivering is not a reliable sign: it can be too cold without shivering."],
+      "tell_vet": ["How long it was cold or wet."],
+      "words": "cold hypothermia frostbite frozen freezing snow winter wet shivering"
+    }
+  },
+  {
+    "slug": "prijelom",
+    "kind": "emergency",
+    "animal": "both",
+    "urgency": "vet_now",
+    "sources": [
+      "https://www.merckvetmanual.com/special-pet-topics/emergencies/what-to-do-in-a-dog-or-cat-emergency",
+      "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/other-veterinary-advice/how-to-safely-move-an-injured-pet"
+    ],
+    "editor_note": "Left out: splinting. No source in the notes covers it.",
+    "hr": {
+      "name": "Slomljena noga ili ozljeda leđa",
+      "summary": "Šapa koja se ne miče ili sumnja na prijelom: miruj i odmah veterinaru.",
+      "do": ["Drži glavu, vrat i leđa što mirnije.", "Prenesi je na čvrstu dasku, debeli karton ili presavijenu deku.", "Nazovi veterinara i kreni."],
+      "dont": ["Ne tjeraj je da hoda."],
+      "how_fast": ["Odmah."],
+      "tell_vet": ["Kako se ozlijedila i kada."],
+      "words": "prijelom slomljena noga slomio nogu slomljena sapa sepa sepa ne staje na nogu ozljeda ledja kraljeznica ne moze hodati"
+    },
+    "en": {
+      "name": "Broken leg or back injury",
+      "summary": "A leg that will not move or a possible break: keep still and see a vet now.",
+      "do": ["Keep the head, neck and back as still as you can.", "Slide it onto a firm board, thick cardboard or a folded blanket.", "Call a vet and go."],
+      "dont": ["Do not make it walk."],
+      "how_fast": ["Now."],
+      "tell_vet": ["How it got hurt, and when."],
+      "words": "broken leg fracture broken bone limping lame not using leg back injury spine cannot walk"
+    }
+  },
+  {
+    "slug": "pronasao-sam-ozlijedenu-zivotinju",
+    "kind": "found_injured",
+    "animal": "both",
+    "urgency": "vet_now",
+    "sources": [
+      "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/other-veterinary-advice/how-to-safely-move-an-injured-pet",
+      "https://www.merckvetmanual.com/special-pet-topics/emergencies/what-to-do-in-a-dog-or-cat-emergency",
+      "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/road-traffic-accidents-rta",
+      "https://www.zakon.hr/z/257/zakon-o-za%C5%A1titi-%C5%BEivotinja"
+    ],
+    "editor_note": "Left out: \"pets over about 15 kg need two people\" (PDSA, tool paraphrase): the text says \"a big dog\".\nLeft out: food and water for an injured stray: no source; \"do not feed\" only if you agree.\nLeft out: who to call in Zagreb and who pays (Dumovec info centre 01/2008-354 daily 8 to 19, 112 after hours, the Zoo's field team, the city veterinary office): numbers come from the places list once you have checked them.\nOpen: who pays a finder's vet bill (the Animal Protection Act does not say), whether any vet or the shelter reads a chip free, and the Constitutional Court's 2024 change to Art. 62.",
+    "hr": {
+      "name": "Našao/la si ozlijeđenu životinju",
+      "summary": "Prvo tvoja sigurnost, pa mirno i toplo do veterinara.",
+      "do": ["Prvo pogledaj promet i pazi na sebe.", "Govori tiho. Uplašena i ozlijeđena životinja može ugristi ili ogrepsti.", "Mačku zamotaj u ručnik i stavi u tamnu kutiju s rupama za zrak.", "Krpa preko glave i očiju može je smiriti.", "Velikog psa ne nosi sam: podvuci ga na deku ili dasku i nosite ga za četiri kuta.", "Drži je na toplom i nazovi veterinara."],
+      "dont": ["Ne stavljaj brnjicu ako teško diše, ima ozljedu lica ili prsa, ili je kratke njuške.", "Nikad ne ostavljaj psa s brnjicom samog.", "Ako izgleda da su vrat ili leđa ozlijeđeni, ne podiži je bez čvrste podloge."],
+      "how_fast": ["Odmah. U roku od tri dana javi skloništu, osim ako je životinja već kod vlasnika."],
+      "tell_vet": ["Gdje i kada si je našao/la.", "Što si vidio/la."],
+      "words": "nasao nasla pronasao pronasla ozlijedenu ozlijedena macka na cesti pas na cesti lutalica ranjena zivotinja nadena udarena macka ozlijeden pas pomoc zivotinji sklonište skloniste"
+    },
+    "en": {
+      "name": "You found an injured animal",
+      "summary": "Your own safety first, then calm and warm to a vet.",
+      "do": ["Check the traffic first and keep yourself safe.", "Speak softly. A frightened, hurt animal may bite or scratch.", "Wrap a cat in a towel and put it in a dark box with air holes.", "A cloth over the head and eyes can calm it.", "Do not carry a big dog alone: slide it onto a blanket or board and carry it by the four corners.", "Keep it warm and call a vet."],
+      "dont": ["Do not muzzle it if it struggles to breathe, has a face or chest injury, or a short nose.", "Never leave a muzzled dog alone.", "If the neck or back looks hurt, do not lift it without something firm under it."],
+      "how_fast": ["Now. Within three days, tell a shelter, unless the animal is back with its owner."],
+      "tell_vet": ["Where and when you found it.", "What you saw."],
+      "words": "found injured hurt animal stray cat on the road dog on the road wounded animal rescue help an animal shelter"
+    }
+  },
+  {
+    "slug": "vatromet",
+    "kind": "prevention",
+    "animal": "both",
+    "urgency": "watch",
+    "sources": ["https://www.rspca.org.uk/adviceandwelfare/fireworks/pets"],
+    "editor_note": "Open: an ID tag on the collar (Blue Cross, snippet only) is not in the text. The RSPCA asks for a microchip only.",
+    "hr": {
+      "name": "Vatromet i Nova godina",
+      "summary": "Od straha ljubimci bježe. Pripremi kuću prije nego što počne.",
+      "do": ["Mačku drži unutra, posebno kad padne mrak.", "Zatvori sve prozore i vrata, i mačja vrata.", "Psa šetaj dok je dan i pazi da ne može pobjeći na iznenadnu buku.", "Daj mu skrovište do kojeg uvijek može doći.", "Pazi da ima mikročip, za slučaj da pobjegne."],
+      "dont": ["Ne puštaj ga van dok traje vatromet."],
+      "how_fast": [],
+      "tell_vet": [],
+      "words": "vatromet petarde petarda nova godina docek buka strah boji se pucnjava praskanje silvestrovo"
+    },
+    "en": {
+      "name": "Fireworks and New Year",
+      "summary": "Frightened pets bolt. Get the house ready before it starts.",
+      "do": ["Keep your cat indoors, especially after dark.", "Close all windows and doors, and block the cat flap.", "Walk your dog in daylight and make sure it cannot escape at a sudden bang.", "Give it a safe den it can reach at all times.", "Make sure it is microchipped, in case it bolts."],
+      "dont": ["Do not let it out while the fireworks last."],
+      "how_fast": [],
+      "tell_vet": [],
+      "words": "fireworks firecrackers bangers new year new years eve noise fear scared frightened bonfire night"
+    }
+  },
+  {
+    "slug": "dobre-namjere",
+    "kind": "prevention",
+    "animal": "both",
+    "urgency": "watch",
+    "sources": [
+      "https://www.rspca.org.uk/adviceandwelfare/pets/cats/health/poisoning",
+      "https://www.rspca.org.uk/adviceandwelfare/pets/dogs/health/poisoning",
+      "https://www.merckvetmanual.com/special-pet-topics/poisoning/poisoning-from-human-over-the-counter-drugs",
+      "https://www.aspca.org/pet-care/animal-poison-control/people-foods-avoid-feeding-your-pets",
+      "https://www.esccap.org/uploads/docs/cgqtqpf1_0720_ESCCAP_GL3__English_v19_1p.pdf",
+      "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/medications/first-aid-for-burns"
+    ],
+    "editor_note": "Left out: \"milk for cats\". No source in the notes is about cats and milk; the ASPCA says dairy gives pets diarrhoea, and Merck mentions dilute milk only as vet guidance. The text keeps the diarrhoea line only.\nLeft out: butter on a burn and flame on a tick: no source.",
+    "hr": {
+      "name": "Što šteti, i kad je iz dobre namjere",
+      "summary": "Ovo ljudi daju da pomognu, a ljubimcu šteti.",
+      "do": ["Kad nisi siguran/na, nazovi veterinara prije nego što išta daš."],
+      "dont": ["Ne daj lijekove za ljude: paracetamol i ibuprofen posebno su opasni za mačke.", "Ne daj slanu vodu i ne izazivaj povraćanje.", "Ne daj kosti, ni kuhane ni sirove: mogu ozlijediti ili začepiti crijeva.", "Ne daj sirovo meso i jaja: bakterije.", "Ne daj mlijeko: ljubimcima izaziva proljev.", "Ne stavljaj sredstvo za pse na mačku.", "Ne stavljaj ulje, alkohol ni eter na krpelja.", "Ne stavljaj kremu ni led na opeklinu."],
+      "how_fast": [],
+      "tell_vet": [],
+      "words": "dobra namjera kucni lijek kucni lijekovi savjet mlijeko kost kosti sirovo meso jaje jaja slana voda izazvati povracanje"
+    },
+    "en": {
+      "name": "What harms, even with good intentions",
+      "summary": "Things people give to help that harm a pet.",
+      "do": ["When you are not sure, call a vet before you give anything."],
+      "dont": ["Do not give human medicine: paracetamol and ibuprofen are especially dangerous for cats.", "Do not give salt water or make your pet sick.", "Do not give bones, cooked or raw: they can injure or block the gut.", "Do not give raw meat or eggs: bacteria.", "Do not give milk: it gives pets diarrhoea.", "Do not put a dog product on a cat.", "Do not put oil, alcohol or ether on a tick.", "Do not put cream or ice on a burn."],
+      "how_fast": [],
+      "tell_vet": [],
+      "words": "good intentions home remedy remedies advice milk bone bones raw meat egg eggs salt water make it sick"
+    }
+  }
+]

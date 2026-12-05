@@ -413,6 +413,24 @@ Feature: Privacy on public pages
     Then none of the private details appear in it
     And the map data names "Izmišljena ambulanta Šapa" but neither who checked it nor the unpublished place
 
+  Scenario Outline: <first-aid page> shows nothing private, no editor's note, no hidden search words and no draft
+    # An entry's note for the editor and its "words people type" never
+    # reach a page; neither does an entry a vet has not read.
+    Given a vet has read and published the first-aid entry "cokolada"
+    And the first-aid drafts are loaded
+    When a visitor opens <first-aid page>
+    Then none of the private details appear on the page or in its source
+    And the page's source has neither the editor's note nor the hidden search words of "cokolada", nor the draft "ljiljani"
+
+    Examples:
+      | first-aid page                              |
+      | the first-aid list                          |
+      | the first-aid search for chocolate          |
+      | the first-aid entry about chocolate         |
+      | the English first-aid list                  |
+      | the English first-aid search for chocolate  |
+      | the English first-aid entry about chocolate |
+
   Scenario: Fresh links go to each stored spelling of an address with only its own reports
     # The database compares addresses without case, and with some locales it
     # also takes a dotless "ı" for an "i". Links never go to another stored

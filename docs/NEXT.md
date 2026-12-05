@@ -347,7 +347,9 @@ built unless its line says so.
    to do in the first minutes when a pet is hurt or poisoned or when
    someone finds an injured animal, what never to do, and the common
    poisons (chocolate, minoxidil on cats and the like), always pointing to
-   a vet. Not built. The owner's choice of 5 December 2026: entries we
+   a vet. Built on 5 December 2026 and switched off (`FIRST_AID_VISIBLE`,
+   `docs/ARCHITECTURE.md`, "First aid and poisons"), with unpublished
+   drafts waiting for a vet's read. The owner's choice of 5 December 2026: entries we
    write and keep ourselves and add to over time, each with its own
    address, and a fast search that finds an entry by its words and by
    the words people type for it. Every entry needs a source from a
