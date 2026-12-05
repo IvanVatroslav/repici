@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "The form could not be sent" %} · {{ SITE_NAME }}{% endblock %}
+{# Django's CSRF failure view renders this template (CSRF_FAILURE_TEMPLATE_NAME) in place of its own English page. Most often the form was open too long, or cookies are off. #}
+{% block content %}
+<h1>{% translate "The form could not be sent" %}</h1>
+<p class="lead">{% translate "The page with the form was open for a long time, or your browser does not accept cookies from this site." %}</p>
+<p>{% translate "Go back, reload the page with the form and send it again. What you wrote may need to be entered again." %}</p>
+<p><a class="button button-primary" href="{% url 'reports:home' %}">{% translate "Go to the home page" %}</a></p>
+{% endblock %}
