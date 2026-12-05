@@ -9,6 +9,7 @@ from support.scenario import page, person, report, split_list, visitor
 
 
 @when("the moderator signs in to the administration")
+@given("the moderator has signed in to the administration")
 def step_admin_login(context):
     p = page(context, "the moderator")
     admin.sign_in(p, context.base_url, context.cfg.admin_user, context.cfg.admin_password)

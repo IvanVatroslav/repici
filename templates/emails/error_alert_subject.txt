@@ -1,0 +1,1 @@
+{% load i18n %}{% translate "Error on the site" %}: {{ subject }} · {{ site_name }}

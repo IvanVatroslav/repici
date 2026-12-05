@@ -98,6 +98,10 @@ APP_SETTINGS = {
     "DEFAULT_FROM_EMAIL": "noreply@bdd.example.test",
     # Required when DJANGO_DEBUG is off; plainly not a real mailbox.
     "CONTACT_EMAIL": "kontakt@bdd.example.test",
+    # The moderator's address in bdd/support/people.py. The interval is short
+    # so a scenario sees grouping and a decision taken before it ends.
+    "OPERATOR_EMAIL": "operater@bdd.example.test",
+    "OPERATOR_EMAIL_INTERVAL_SECONDS": "20",
     "MESSAGE_NOTIFY_INTERVAL_SECONDS": "8",
     "CONTACT_START_IP_LIMIT": "3",
     "CONTACT_START_EMAIL_LIMIT": "2",

@@ -26,6 +26,7 @@ from django.utils.translation import gettext_lazy as _
 
 from adapters.storage import private_storage
 from contacts.models import PosterContact, hash_token
+from operations.notice import tell_operator
 from reports.models import PUBLIC_ID_ALPHABET, Report
 
 CONVERSATION_ID_LENGTH = 16
@@ -203,6 +204,7 @@ class Conversation(models.Model):
             else:
                 return
             row.save(update_fields=FLAG_FIELDS)
+            tell_operator()
         for name in FLAG_FIELDS:
             setattr(self, name, getattr(row, name))
 

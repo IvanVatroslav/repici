@@ -5297,3 +5297,63 @@ msgstr "Nikad ne tražimo novac u poruci, e-mailu ni oglasu. Donacije primamo sa
 
 msgid "You can help without money too: share a report, or print its poster and put it up."
 msgstr "Možeš pomoći i bez novca: podijeli oglas ili isprintaj njegov plakat i objesi ga."
+
+msgid "Running the site"
+msgstr "Vođenje stranice"
+
+msgid "email due at"
+msgstr "e-mail na redu u"
+
+msgid "last email sent"
+msgstr "zadnji e-mail poslan"
+
+msgid "last thing to wait"
+msgstr "zadnje što je počelo čekati"
+
+msgid "email to the operator"
+msgstr "e-mail osobi koja vodi stranicu"
+
+msgid "emails to the operator"
+msgstr "e-mailovi osobi koja vodi stranicu"
+
+msgid "periodic tasks last run"
+msgstr "periodični zadaci zadnji put pokrenuti"
+
+msgid "worker heartbeat"
+msgstr "znak života pozadinskog procesa"
+
+msgid "worker heartbeats"
+msgstr "znakovi života pozadinskog procesa"
+
+msgid "A decision waits for you"
+msgstr "Čeka te odluka"
+
+msgid "Something on the site waits for a moderator's decision."
+msgstr "Na stranici nešto čeka odluku moderatora."
+
+msgid "Messages held for a moderator are in the reported conversations."
+msgstr "Poruke koje čekaju moderatora nalaze se u prijavljenim razgovorima."
+
+msgid "The numbers are those at the moment this email was sent. Things that start to wait soon after go into the next such email."
+msgstr "Brojevi su oni iz trenutka slanja ovog e-maila. Ono što počne čekati malo poslije dolazi u sljedećem takvom e-mailu."
+
+msgid "Error on the site"
+msgstr "Greška na stranici"
+
+msgid "Something broke on the site."
+msgstr "Nešto se na stranici pokvarilo."
+
+msgid "Error"
+msgstr "Greška"
+
+msgid "Traceback (innermost last):"
+msgstr "Trag poziva (najdublji posljednji):"
+
+msgid "(none)"
+msgstr "(nema)"
+
+msgid "The error's message and the request's details are only in the server log."
+msgstr "Poruka greške i pojedinosti zahtjeva nalaze se samo u zapisniku poslužitelja."
+
+msgid "The same error is emailed at most once an hour."
+msgstr "Ista se greška šalje e-mailom najviše jednom na sat."
