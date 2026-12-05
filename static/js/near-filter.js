@@ -25,18 +25,24 @@
     });
   }
   var el = document.getElementById("near-map");
-  if (!el || !window.L) return;
-  var cfg = JSON.parse(document.getElementById("map-config").textContent);
+  if (!el || !window.siteMap) return;
   var map = null, marker = null;
+  // The posting form's pin (site.css .picker-pin), not Leaflet's blue one. It
+  // only shows the chosen place: the map itself is what takes taps.
+  var pinIcon = L.divIcon({ className: "picker-pin", iconSize: [32, 40], iconAnchor: [16, 40] });
+  function pin(at) {
+    if (marker) marker.setLatLng(at);
+    else marker = L.marker(at, { icon: pinIcon, interactive: false, keyboard: false }).addTo(map);
+  }
   function init() {
     if (map) return;
-    var start = lat.value ? [parseFloat(lat.value), parseFloat(lng.value)] : cfg.center;
-    map = L.map(el, { scrollWheelZoom: false }).setView(start, lat.value ? 14 : cfg.zoom);
-    L.tileLayer(cfg.tileUrl, { maxZoom: cfg.maxZoom, attribution: cfg.attribution }).addTo(map);
-    if (lat.value) marker = L.marker(start).addTo(map);
+    var made = siteMap(el, { scrollWheelZoom: false });
+    var start = lat.value ? [parseFloat(lat.value), parseFloat(lng.value)] : made.config.center;
+    map = made.map.setView(start, lat.value ? 14 : made.config.zoom);
+    if (lat.value) pin(start);
     map.on("click", function (e) {
       choose(e.latlng.lat, e.latlng.lng);
-      if (marker) marker.setLatLng(e.latlng); else marker = L.marker(e.latlng).addTo(map);
+      pin(e.latlng);
     });
   }
   var details = el.closest("details");

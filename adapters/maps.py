@@ -11,15 +11,23 @@ from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
+from django.utils.translation import gettext
 
 
 def map_config() -> dict:
+    """What static/js/map-base.js needs to draw a map, the words of Leaflet's
+    own controls in the visitor's language included."""
     return {
         "tileUrl": settings.MAP_TILE_URL,
         "attribution": settings.MAP_TILE_ATTRIBUTION,
         "center": [settings.MAP_DEFAULT_LAT, settings.MAP_DEFAULT_LNG],
         "zoom": settings.MAP_DEFAULT_ZOOM,
         "maxZoom": settings.MAP_MAX_ZOOM,
+        "labels": {
+            "zoomIn": gettext("Zoom in"),
+            "zoomOut": gettext("Zoom out"),
+            "close": gettext("Close"),
+        },
     }
 
 
