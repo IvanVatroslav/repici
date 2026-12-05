@@ -164,8 +164,6 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 .button:active { transform: translateY(1px); }
 .button-primary { background: var(--accent); color: var(--on-accent); }
 .button-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: var(--on-accent); }
-.button-good { background: var(--page); border-color: var(--found); color: var(--found); }
-.button-good:hover { background: var(--good-soft); }
 .button-danger { background: var(--page); border-color: var(--danger); color: var(--danger); }
 .button-danger:hover { background: var(--danger-soft); }
 /* Destructive and rare: a thin grey outline until hovered. */
