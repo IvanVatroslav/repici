@@ -548,13 +548,14 @@ are written on the site.
   built.
 - **Names** (`messaging/risk.py`, `poses_as_authority`, `mixes_alphabets`):
   the sender's first name is refused when a word in it starts with an
-  office's stem (`AUTHORITY_STEMS`: veterinar, "vet." with its dot,
-  ambulant, sklonište, azil, polic before a police ending, mup, redar,
+  office's stem (`AUTHORITY_STEMS`: veterin, and "vet", "dr" and "skl" as
+  whole words with or without a dot, ambulant, sklonište, azil, polic before a police ending, mup, redar,
   udruga, admin, moder, podršk, služb, dumovec and the site's name in any
   grammatical case; case, diacritics and Cyrillic or Greek look-alike
   letters ignored), or when it mixes Latin letters with another alphabet
-  ("Mаrko" with a Cyrillic "а"). Iveta, Svetlana, Veton, Admir, Polona,
-  Polić, Modrić, Redžep and Repić pass (unit tests). Known misses: an office
+  ("Mаrko" with a Cyrillic "а"). Iveta, Svetlana, Veton, Drago, Dragica,
+  Andrea, Admir, Polona, Polić, Modrić, Redžep and Repić pass (unit
+  tests); "Vet" or "Dr" alone is refused. Known misses: an office
   in words the list lacks ("Ured za životinje"), a name in another
   language.
 - **Photos**: one optional photo per message, on the contact form and in

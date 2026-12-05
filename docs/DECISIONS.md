@@ -865,6 +865,11 @@ finding.
   `process_view`, after the CSRF check, and only for the views in
   `core.uploads.FILE_VIEWS`. The size cap of the upload handler stays
   where it was. The admin is no longer counted: it needs a staff sign-in.
+- **More office names are refused.** "Veterina Zagreb", "Vet Ana", "Dr vet
+  med Horvat" and "Skl. za životinje" passed. The stems are now "veterin",
+  and "vet", "dr" and "skl" as whole words. Honest names checked in the
+  unit tests: Iveta, Svetlana, Veton, Drago, Dragica, Andrea. "Vet" alone,
+  accepted before as a possible nickname, is now refused.
 
 ## Hosting plan (nothing is deployed yet)
 

@@ -255,8 +255,9 @@ its mail catcher on the Windows laptop, never on a screen or a phone.
   although a scam: a fee in other words, a code asked for over two
   messages, text in another language. Refused names now include any word
   starting with "admin", "moder", "podršk", "služb", "redar", "ambulant",
-  "vet." with a dot, "mup" as a word: a person named that way must write
-  another name.
+  "veterin", and "vet", "dr", "skl" and "mup" as words (since review 5):
+  a person named that way must write another name, and "Dr. Ana" must
+  drop the title.
 - **The site's name in a report's text counts only with a capital
   letter.** "Repići" also means "little tails": "mačak s kratkim repićem"
   would otherwise be refused. A scammer writing "repića podrška" in small
