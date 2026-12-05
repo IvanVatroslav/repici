@@ -4,6 +4,24 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Map tiles in production (5 December 2026): only you can settle
+
+- **Choose a tile provider before launch.** The maps load their images
+  from OpenStreetMap's own tile server (`MAP_TILE_URL`). It is free and run
+  on donations; its policy
+  (https://operations.osmfoundation.org/policies/tiles/) lets it block or
+  withdraw access at any time and says services that seek donations should
+  be especially aware of that, so the fundraiser links could count against
+  us. Since today the tiles send the site's address as their Referer, as
+  that policy requires (before, they sent none). Kinds of alternative, none
+  checked or recommended: a commercial tile provider with a free tier or a
+  paid plan (an OSM-based one keeps the same look and credit), tiles you
+  host yourself (a tile server, or a single file of vector tiles served by
+  the site, which needs a different map script), or a public body's map
+  service. A new provider needs its address in `MAP_TILE_URL`, its credit
+  in `MAP_TILE_ATTRIBUTION`, and possibly its key, and the privacy page
+  then names its host by itself.
+
 ## Left open at the end of 5 December 2026: read, then decide
 
 Found by the reviews and the last runs. Nothing here was changed unless

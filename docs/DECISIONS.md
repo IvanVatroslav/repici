@@ -217,6 +217,18 @@ pypi.org on 4 December 2026.
   does not support the database cache and would bring back the fixed
   `incr()` bug), signing, image handling, the honeypot, environment
   parsing and the job queue (moving to procrastinate is a later task).
+- **Map tiles send the site's origin as their referrer** (5 December
+  2026). OpenStreetMap's tile policy
+  (https://operations.osmfoundation.org/policies/tiles/, read that day)
+  requires a valid Referer from web pages, forbids a Referrer-Policy that
+  stops it, and may block referer-stripping traffic without notice; the
+  site's `same-origin` policy sent none. Only the tile images get
+  `strict-origin-when-cross-origin` (Leaflet's `referrerPolicy` option),
+  as the video frame already did; the site-wide policy stays. Not `origin`:
+  that would also send the origin from an HTTPS page to an HTTP tile
+  server. Not `unsafe-url` or a looser site-wide policy: the path can hold
+  a report's id or a private link. A self-hosted tile server on the site's
+  own origin would see the full address, which it sees anyway.
 
 ## Privacy fixes after the security review (5 December 2026)
 

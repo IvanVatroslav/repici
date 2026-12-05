@@ -1378,8 +1378,13 @@ in `CLAUDE.md`), and by no scenario.
   tasks are plain functions registered with `@task`. `JOBS_RUN_INLINE=1` runs
   tasks in-process (tiny deployments).
 - **Maps**: `MAP_TILE_URL` and `MAP_TILE_ATTRIBUTION`. Leaflet is vendored so
-  no CDN is contacted. OpenStreetMap's public tiles suit low traffic only; for
-  real traffic use a tile provider or self-hosted tiles. No geocoder is used.
+  no CDN is contacted. Every map is made by `siteMap()` in
+  `static/js/map-base.js`, which loads the tiles with the site's origin as
+  their referrer ("Security headers and lockout"). OpenStreetMap's public
+  tiles suit low traffic only, and its policy lets it withdraw access at any
+  time, especially from sites that seek donations; for real traffic use a
+  tile provider or self-hosted tiles (`docs/NEEDS_OWNER.md`). No geocoder is
+  used.
 - **Rate limiting** uses Django's cache (database cache by default, no extra
   service). Every counter sets its own lifetime, because the database
   cache's `incr()` would otherwise reset it to the cache's five-minute
@@ -1442,6 +1447,15 @@ why these in `docs/DECISIONS.md`.
   through `json_script`, which browsers do not run. The admin's map widget
   for the exact pin needed a CDN and an inline script, so the pin is a text
   field there (`reports/admin.py`).
+- **Referrer-Policy** (`SECURE_REFERRER_POLICY = "same-origin"`): no
+  request to another site names the page it came from. Two exceptions set
+  `strict-origin-when-cross-origin` on their own element, so they send the
+  site's origin and never the path (a path can hold a report's id or a
+  private link): the video player's frame (YouTube refuses to play without
+  a referrer) and the map tiles (`referrerPolicy` on Leaflet's tile layer in
+  `static/js/map-base.js`, the one place every map's tiles are loaded):
+  OpenStreetMap's tile policy requires a Referer and may block traffic
+  without one. The privacy page says what the tile server learns.
 - **Permissions-Policy** (django-permissions-policy): `geolocation`,
   `clipboard-write` and `web-share` for the site itself ("use my
   location", the copy buttons, the phone's share sheet); `autoplay`, `encrypted-media`, `fullscreen` and
@@ -1476,7 +1490,7 @@ why these in `docs/DECISIONS.md`.
   runs pip-audit over the three pinned requirements files.
 - **Checked by** `bdd/features/security.feature` (the two headers on public
   pages, maps, previews, the poster and the admin working under the policy,
-  the lockout) and by every other scenario: `bdd/features/environment.py`
+  the tiles' Referer on a report page and the reports map, the lockout) and by every other scenario: `bdd/features/environment.py`
   fails a scenario in which any page was stopped by the policy.
 
 ## Live test environment (BDD)
