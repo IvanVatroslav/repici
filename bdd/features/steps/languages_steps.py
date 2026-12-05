@@ -93,6 +93,7 @@ DESK_WIDTHS = [600, 768, 1024, 1280]
 SWEPT_PAGES = {"the home page": "/", "the list of reports": "/oglasi/", "the map": "/oglasi/karta/"}
 HEADER_HEIGHT_MAX = 66
 TAP_HEIGHT_MIN = 44
+BRAND_GAP_MIN = 12
 
 # The chrome's measures. The header's parts keep their whole box. In the
 # footer, whose words may differ in width, every text line and link keeps
@@ -109,19 +110,35 @@ CHROME = """async () => {
     const b = el.getBoundingClientRect();
     return {"left edge": b.left - footer.left, "top": b.top - footer.top}; });
   const box = s => document.querySelector(s).getBoundingClientRect();
+  const textBox = s => {
+    const range = document.createRange();
+    range.selectNodeContents(document.querySelector(s).firstChild);
+    return range.getBoundingClientRect(); };
   const parts = [box('header .brand'), box('header nav'), box('header .language-switch')];
   const targets = [...document.querySelectorAll('header .nav a, header .language-switch')];
+  const inner = document.querySelector('.header-inner');
+  const margin = parseFloat(getComputedStyle(inner).paddingRight);
+  const gapAfterBrand = textBox('header .nav a').left - box('header .brand').right;
+  const address = document.querySelector('footer a[href^="mailto:"]');
+  const addressLine = parseFloat(getComputedStyle(address).lineHeight);
   return {
     places: {"the brand": whole('header .brand'), "a navigation item": whole('header .nav a'),
              "the language switch": whole('header .language-switch'),
+             "the gap after the brand": [{"width": gapAfterBrand}],
              "the footer": [{"height": footer.height}],
              "a footer line or link": placed('footer p, footer li, footer a')},
     documentWidth: document.documentElement.scrollWidth,
-    margin: parseFloat(getComputedStyle(document.querySelector('.header-inner')).paddingRight),
+    margin,
     switchRight: box('header .language-switch').right,
+    brandLeft: box('header .brand').left,
+    headingLeft: box('main h1').left,
+    switchTextRight: textBox('header .language-switch').right,
+    contentRight: inner.getBoundingClientRect().right - margin,
+    gapAfterBrand,
     oneLine: Math.max(...parts.map(r => r.top)) < Math.min(...parts.map(r => r.bottom)),
     headerHeight: document.querySelector('header').offsetHeight,
     lowestTarget: Math.min(...targets.map(a => a.getBoundingClientRect().height)),
+    addressLines: Math.round(address.getBoundingClientRect().height / addressLine),
   };
 }"""
 
@@ -137,6 +154,20 @@ def _misfits(found: dict, width: int) -> list[str]:
         wrong.append(f"the header is not one line ({found['headerHeight']} px)")
     if found["lowestTarget"] < TAP_HEIGHT_MIN:
         wrong.append(f"a tap target is {found['lowestTarget']:.1f} px tall")
+    if abs(found["brandLeft"] - found["headingLeft"]) > 1:
+        wrong.append(
+            f"the brand starts at {found['brandLeft']:.1f}, the h1 at {found['headingLeft']:.1f}"
+        )
+    if abs(found["switchTextRight"] - found["contentRight"]) > 1:
+        wrong.append(
+            f"the switch's code ends at {found['switchTextRight']:.1f}, "
+            f"the content at {found['contentRight']:.1f}"
+        )
+    if found["gapAfterBrand"] < BRAND_GAP_MIN:
+        wrong.append(f"the first item starts {found['gapAfterBrand']:.1f} px after the brand")
+    # The suite's CONTACT_EMAIL has 24 characters (bdd/run.py): never broken.
+    if found["addressLines"] != 1:
+        wrong.append(f"the contact address takes {found['addressLines']} lines")
     return wrong
 
 
@@ -184,8 +215,9 @@ def step_sweep(context, who):
 
 @then(
     "at every width the header is one line inside its margins on a page no wider "
-    "than the screen, its tap targets are at least 44 px tall, and nothing in the "
-    "header or the footer moves between the languages"
+    "than the screen, lined up with the page's content and its first item at least "
+    "12 px from the brand, its tap targets are at least 44 px tall, the contact address "
+    "is one line, and nothing in the header or the footer moves between the languages"
 )
 def step_sweep_clean(context):
     problems = context.sweep_problems

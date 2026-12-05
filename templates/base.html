@@ -22,7 +22,7 @@
   <a class="skip-link" href="#main">{% translate "Skip to content" %}</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="{% url 'reports:home' %}"><img class="brand-mark" src="{% static 'img/mark.svg' %}" alt="" width="28" height="28">{{ SITE_NAME }}</a>
+      <a class="brand" href="{% url 'reports:home' %}"><img class="brand-mark" src="{% static 'img/mark.svg' %}" alt="" width="28" height="28"><span class="brand-name">{{ SITE_NAME }}</span></a>
       {# The section you are in: "page" on the section's own page, "true" on a page inside it. #}
       {# data-twin: the label in the other language, whose width each item reserves (site.css), so nothing moves when the language changes. #}
       {% with here=request.resolver_match.view_name twin=LANGUAGE_LINKS.switch_code %}
