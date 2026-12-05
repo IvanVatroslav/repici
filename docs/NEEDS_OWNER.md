@@ -7,9 +7,8 @@ Newest section first. Remove an item once it is answered.
 ## First-aid page (5 December 2026, your idea): only you can settle
 
 Not built yet (`docs/NEXT.md`, approved list, item 5). Decided for you,
-say if you want otherwise: hidden behind a setting until item 1 is done;
-the question box you asked for answers only with the vet-read entries and
-the vets on duty, never with text it writes itself.
+say if you want otherwise: nothing is shown until item 1 is done. The
+question box or chatbot is in the backlog, as you said (`docs/NEXT.md`).
 
 1. **A vet must read it before it is shown.** The text is gathered from
    veterinary bodies and poison centres, each line with its source, but
@@ -22,14 +21,6 @@ the vets on duty, never with text it writes itself.
 3. **What the page promises.** It will say it is first aid until you reach
    a vet, not treatment, and that the site is not a veterinary service.
    Have this line read with the privacy page's legal read.
-4. **How the question box understands a sentence** (asked on 5 December
-   2026, not answered yet). (a) Word and synonym lists first, and a small
-   language model on our own server only if a set of test sentences shows
-   too many misses: free, private, more memory if the model comes. (b) An
-   outside AI service that only picks entries: understands best, but the
-   sentence leaves the site, and it needs a key, a spending cap and a
-   line on the privacy page. (c) A chatbot that writes its own answers:
-   advised against, because no vet can read what it will say.
 
 ## Croatian and English (5 December 2026): confirm
 
