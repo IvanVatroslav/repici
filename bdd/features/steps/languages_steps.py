@@ -85,6 +85,49 @@ def step_one_language_link(context, code, name):
     expect(p.get_by_role("link", name=name, exact=True)).to_have_count(1)
 
 
+# The chrome's boxes: [left, top, width, height] each, the footer's by left edge only.
+CHROME_BOXES = """async () => {
+  await document.fonts.ready;
+  const boxes = s => [...document.querySelectorAll(s)].map(el => {
+    const b = el.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; });
+  return {"the brand": boxes('header .brand'), "a navigation item": boxes('header .nav a'),
+          "the language switch": boxes('header .language-switch'),
+          "the footer's brand block": boxes('footer .footer-about').map(b => b.slice(0, 1)),
+          "a footer group": boxes('footer .footer-group').map(b => b.slice(0, 1))};
+}"""
+WHAT = ("left edge", "top", "width", "height")
+
+
+@when(
+    "{who:Person} measures the list of reports in Croatian and in English "
+    "on a screen {width:N} px wide"
+)
+def step_measure_both(context, who, width):
+    p = page(context, who)
+    p.set_viewport_size({"width": width, "height": 800})
+    context.chrome = {}
+    for language, prefix in (("Croatian", ""), ("English", "/en")):
+        p.goto(f"{context.base_url}{prefix}/oglasi/")
+        context.chrome[language] = p.evaluate(CHROME_BOXES)
+
+
+@then(
+    "the brand, each navigation item, the language switch and the footer's "
+    "groups sit within 1 px of the same place in both"
+)
+def step_chrome_still(context):
+    croatian, english = context.chrome["Croatian"], context.chrome["English"]
+    moved = []
+    for part, boxes in croatian.items():
+        assert boxes and len(boxes) == len(english[part]), f"{part}: {boxes} and {english[part]}"
+        for number, (here, there) in enumerate(zip(boxes, english[part], strict=True), start=1):
+            # The footer's boxes carry only their left edge.
+            for what, a, b in zip(WHAT, here, there, strict=False):
+                if abs(a - b) > 1:
+                    moved.append(f"{part} {number}: {what} {a:.1f} in Croatian, {b:.1f} in English")
+    assert not moved, "Moved between languages: " + "; ".join(moved)
+
+
 @then("the header's brand, navigation and language switch sit on one line")
 def step_header_one_line(context):
     p = page(context, "he")
