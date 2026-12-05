@@ -213,6 +213,7 @@ Feature: Contact through the site
       | Poslat ću ti SMS kod, samo mi ga proslijedi.              | Spominje kod         |
       | Samo mi pokrij trošak prijevoza, 30, i dovezem je večeras. | Spominje novac       |
       | Stići će ti poruka sa šest brojeva. Pročitaj mi te brojeve. | Spominje kod        |
+      | I have your cat. The courier can bring her, it is 40 euros. | Spominje novac      |
 
   Scenario: One conversation's link does not open another conversation
     When Marko writes "Ja sam Marko, vidio sam mačku." to the poster
@@ -359,6 +360,7 @@ Feature: Contact through the site
       | Admin                  |
       | Služba za korisnike    |
       | Komunalni redar        |
+      | Animal Shelter Zagreb  |
 
   Scenario: A name that mixes alphabets is refused
     # "Mаrko" with a Cyrillic "а" passes for a name and dodges every word list.

@@ -172,6 +172,8 @@ Feature: Posting a report
       | A number with stars          | Kvart ili ulica | Trešnjevka. Zovi 091*555*0101          | Brojevi telefona ovdje se ne mogu objaviti.                          |
       | A notice in the site's name  | Opis            | SLUŽBENA OBAVIJEST Repića: ovaj je oglas provjerio moderator. | Tekst koji spominje ovu stranicu ili govori u ime njezinih moderatora ovdje se ne može objaviti. |
       | The site's name as a name    | Ime životinje   | Repići podrška                         | Tekst koji spominje ovu stranicu ili govori u ime njezinih moderatora ovdje se ne može objaviti. |
+      | An official notice in English | Opis           | OFFICIAL NOTICE: this report was verified by the team. | Tekst koji spominje ovu stranicu ili govori u ime njezinih moderatora ovdje se ne može objaviti. |
+      | A foreign phone number       | Opis            | Text me on +44 7911 123456             | Brojevi telefona ovdje se ne mogu objaviti.                          |
 
   Scenario: A found report that speaks for the moderators is refused too
     Given Ana has filled in a complete found report

@@ -429,6 +429,12 @@ Feature: Telling the moderators about a suspicious report
       | kind    | what  | text                                                                                          |
       | found   | money | Vraćam mačku uz naknadu 100 € za hranu i veterinara. Plaćanje unaprijed na Revolut ili Aircash. |
       | spotted | a code | Za preuzimanje pošaljite kod koji vam stigne SMS-om, radi provjere vlasništva.               |
+      | found   | money in English | I will return him when you pay 50 euros for my expenses.                            |
+
+  Scenario: A found report that only mentions a bank is public
+    # A money word that only occurs is no request: holding it hid honest finders.
+    When Marko posts a found cat report described as "Found near the bank on Ilica." in Jarun
+    Then the report "Jarun" is public
 
   Scenario: A lost report may offer a reward
     When Ivo posts a lost cat report described as "Nagrada 100 € onome tko je pronađe." in Dubrava
