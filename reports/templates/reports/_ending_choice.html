@@ -7,8 +7,9 @@
       <button type="submit" class="button button-primary button-block">{% translate "It is home" %}</button>
       <p class="help">{% translate "The report's page, its pictures and link previews will say it is home." %}</p>
     {% elif outcome == "died" %}
-      <button type="submit" class="button button-secondary button-block">{% translate "My pet was found, but is no longer alive" %}</button>
-      <p class="help">{% translate "The report's page, its pictures and link previews will say so quietly. It is not counted among the pets that came home." %}</p>
+      {# A short label, one line on a 320px phone in both languages; what happened is said in full under it. #}
+      <button type="submit" class="button button-secondary button-block">{% translate "My pet is no longer alive" %}</button>
+      <p class="help">{% translate "Your pet was found, but is no longer alive." %} {% translate "The report's page, its pictures and link previews will say so quietly. It is not counted among the pets that came home." %}</p>
     {% else %}
       <button type="submit" class="button {% if forloop.first %}button-primary{% else %}button-secondary{% endif %} button-block">{% translate "Close the report" %}</button>
       <p class="help">{% if forloop.first %}{% translate "The report's page, its pictures and link previews will say only that it is closed." %}{% else %}{% translate "For any other ending. The report's page, its pictures and link previews will say only that it is closed." %}{% endif %}</p>

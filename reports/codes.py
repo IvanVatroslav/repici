@@ -33,6 +33,21 @@ def is_code(text: str) -> bool:
     return _CODE.fullmatch(text) is not None
 
 
+# What a person may have meant as a code, mistyped letters and digits
+# included: one segment of letters and digits of a code's length.
+_TYPED = re.compile(rf"[A-Za-z0-9]{{{SHORTEST},{PUBLIC_ID_LENGTH}}}")
+
+
+def looks_like_code(path: str) -> bool:
+    """Whether a page that was not found was probably a mistyped code, so the
+    404 page says which letters codes leave out: "/QD7JMO", "/en/qd7jm8/",
+    never "/o-nama/x" or "/nepostoji-xyz"."""
+    segments = [part for part in path.split("/") if part]
+    if segments[:1] == ["en"]:
+        segments = segments[1:]
+    return len(segments) == 1 and _TYPED.fullmatch(segments[0]) is not None
+
+
 def may_say_being_checked(code: str) -> bool:
     """Whether a code with no public match may answer "being checked": only
     the code as printed or the complete id (the QR code holds it). Any other

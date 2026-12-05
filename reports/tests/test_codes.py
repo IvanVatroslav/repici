@@ -66,3 +66,10 @@ class CodeTests(SimpleTestCase):
         qr = codes.qr_code("qd7jm85nwv")
         self.assertEqual(codes.qr_address("qd7jm85nwv"), "HTTPS://REPICI.HR/QD7JM85NWV")
         self.assertEqual((qr.mode, qr.error, qr.version), ("alphanumeric", "Q", 2))
+
+    def test_only_an_address_that_looks_like_a_code_gets_the_code_hint(self):
+        """The 404's "no O, I or L" line helps a mistyped code and confuses anyone else."""
+        for path in ("/QD7JMO", "/qd7jm8/", "/en/QD7J01/", "/qd7jm85nwv"):
+            self.assertTrue(codes.looks_like_code(path), path)
+        for path in ("/nepostoji-xyz/", "/o-nama/x/", "/en/", "/", "/abc/", "/en/oglas/qd7jm8/"):
+            self.assertFalse(codes.looks_like_code(path), path)

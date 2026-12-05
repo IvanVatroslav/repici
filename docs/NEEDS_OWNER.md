@@ -4,6 +4,23 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Third design review (5 December 2026): read two labels
+
+Two pill labels took two lines on a phone. They are shorter now, and the
+rest of the sentence moved to a line under the button. Please read them as
+a native speaker; the second is read by someone whose pet died.
+
+1. The page that asks how the search ended, a lost report's way of ending
+   with a dead animal. Button: "Ljubimac više nije živ" ("My pet is no
+   longer alive"). The line under it now starts "Tvoj ljubimac je
+   pronađen, ali više nije živ." ("Your pet was found, but is no longer
+   alive.") before the sentence that was already there. Before: one
+   button, "Ljubimac je pronađen, ali više nije živ".
+2. The manage page of a report that came home. Button: "Ponovno aktiviraj
+   oglas" ("Make the report active again"), the same as after any other
+   ending, with "Ako ipak nije kod kuće." ("If it is not home after
+   all.") under it. Before: "Ipak nije kod kuće: ponovno aktiviraj oglas".
+
 ## Second design review (5 December 2026): one question for you
 
 A design reviewer used the site in a browser after the layout fixes, in

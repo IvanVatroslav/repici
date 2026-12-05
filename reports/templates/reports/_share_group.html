@@ -1,5 +1,5 @@
-{% load i18n %}{# The text for a neighbourhood's Facebook group: the steps, then its copy button on a line of its own, the same in both languages (reports/_share_set.html). #}
+{% load i18n %}{# The text for a neighbourhood's Facebook group: the steps as help text, then its copy button on a line of its own, the same in both languages (reports/_share_set.html). #}
     <li class="spread-group">
-      <p class="spread-steps">{% translate "For your neighbourhood's group: 1. Copy the text for the group. 2. Open the group and paste it. Facebook adds the picture from the link itself." %}</p>
+      <p class="help spread-steps">{% translate "For your neighbourhood's group: 1. Copy the text for the group. 2. Open the group and paste it. Facebook adds the picture from the link itself." %}</p>
       <button type="button" class="link-action" data-share-copy="{{ prefix }}-group" data-copied="{% translate 'Text copied' %}" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M9 4h10v12H9zM5 8v12h10"/></svg><span>{% translate "Copy the text for the group" %}</span></button>
     </li>

@@ -54,7 +54,9 @@
   {% endif %}
   {% if can_reactivate %}
   <li><form method="post" action="{{ urls.reactivate }}">{% csrf_token %}
-    <button type="submit" class="button">{% if ending == "home" %}{% translate "Not home after all: make the report active again" %}{% else %}{% translate "Make the report active again" %}{% endif %}</button>
+    {# A short label that is one line on a 320px phone in both languages; the rest is the help line. #}
+    <button type="submit" class="button">{% translate "Make the report active again" %}</button>
+    {% if ending == "home" %}<p class="help">{% translate "If it is not home after all." %}</p>{% endif %}
   </form></li>
   {% endif %}
   {% if can_extend %}

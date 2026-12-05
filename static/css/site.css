@@ -171,6 +171,8 @@ summary:hover { text-decoration: underline; text-decoration-thickness: 2px; text
 .brand-mark { display: block; flex: none; }
 .site-header nav { margin-left: auto; }
 .nav { list-style: none; display: flex; margin: 0; padding: 0; }
+/* Flex items, not inline boxes: the reserving lines above a label must not move it off the line's middle. */
+.nav > li { display: flex; }
 .nav a, .language-switch {
   display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 .5rem;
   color: var(--ink); font-weight: 400; font-size: var(--font-size-14); text-decoration: none; white-space: nowrap;
@@ -184,8 +186,13 @@ summary:hover { text-decoration: underline; text-decoration-thickness: 2px; text
    column; screen readers skip it (visibility: hidden). */
 /* Each label is centred in its column: of left or centred, centred gives the
    more even gaps between the labels in both languages. */
+/* Both labels are reserved in bold (data-label is the shown one, data-twin
+   the other language's), the weight of the section you are in, so the
+   header is the same on every page: the current item does not widen its
+   column. */
 .nav a { flex-direction: column; justify-content: center; align-items: center; padding: 0 .625rem; }
-.nav a::after, .nav-full::after, .nav-short::after { content: attr(data-twin); height: 0; overflow: hidden; visibility: hidden; }
+.nav a::before, .nav-full::before, .nav-short::before { content: attr(data-label); font-weight: 700; height: 0; overflow: hidden; visibility: hidden; }
+.nav a::after, .nav-full::after, .nav-short::after { content: attr(data-twin); font-weight: 700; height: 0; overflow: hidden; visibility: hidden; }
 /* The first item's short form, for narrow screens, reserves the wider of its
    own two forms; it is only seen (aria-hidden), the full label is heard. */
 .nav-full, .nav-short { display: flex; flex-direction: column; align-items: center; }
@@ -221,6 +228,10 @@ summary:hover { text-decoration: underline; text-decoration-thickness: 2px; text
 @media (max-width: 21.24rem) {
   .brand-name { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .brand-mark { width: 24px; height: 24px; }
+  /* The mark alone is 24px: its tap target is 44px all round, drawn by a
+     layer that moves nothing. */
+  .brand { position: relative; }
+  .brand::after { content: ""; position: absolute; inset: -10px; }
 }
 
 main { padding-bottom: var(--space-32); min-height: 60vh; }
@@ -233,7 +244,13 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 .footer-about p + p { min-height: 2.5rem; }
 .footer-brand { display: flex; align-items: center; gap: .35rem; font-size: var(--font-size-20); font-weight: 800; letter-spacing: -.03em; color: var(--accent); }
 /* Three groups, the basics first: two columns on a phone, one row on a desk. */
-.footer-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem 1.5rem; margin-top: 1rem; }
+/* One column up to 360px; then two, the first as wide as its longest link
+   ("Post a report") and the second the rest, wide enough that no link of
+   either language takes two lines, so the rows keep one rhythm. */
+.footer-nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem 1.5rem; margin-top: 1rem; }
+@media (min-width: 22.5rem) {
+  .footer-nav { grid-template-columns: 6.5rem minmax(0, 1fr); }
+}
 .footer-label { margin: 0 0 .25rem; color: var(--head); font-weight: 700; }
 .footer-links { list-style: none; margin: 0; padding: 0; }
 .footer-links a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); font-weight: 400; }
@@ -243,7 +260,10 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
    the widest desk track, so an address of up to 30 characters stays whole;
    only a longer one breaks, inside its track, never past it. */
 .footer-group:last-child { grid-column: 1 / -1; }
-.footer-links .footer-write a { display: block; min-height: 0; }
+.footer-links .footer-write a { display: block; min-height: 0; position: relative; }
+/* The address is one 20px line: its tap target reaches 44px over the
+   padding around it, without moving anything. */
+.footer-links .footer-write a::after { content: ""; position: absolute; inset: -12px 0; }
 
 /* Buttons: pills, 48px tall, bold. One filled violet button per decision;
    everything else is the outlined one. */
@@ -324,7 +344,8 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 .quiet-link .muted { display: block; }
 
 .error-page { max-width: 40rem; margin: 2rem auto; padding: 0 1.25rem; }
-.not-found { padding: .5rem 0 1rem; }
+/* No padding above: the h1 starts where every page's h1 does. */
+.not-found { padding: 0 0 1rem; }
 .not-found .lead { margin-bottom: 1.5rem; }
 .not-found-more { margin: 1.25rem 0 0; }
 .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; }
@@ -358,6 +379,14 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 .card-meta { margin: .25rem 0 0; font-size: var(--font-size-12); line-height: 1.25rem; color: var(--muted); }
 .card-area { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nowrap { white-space: nowrap; }
+/* "prije 2 sata · 4. 12. u 19:11": each part on one line, the dot drawn
+   before each and clipped at a line's start (the parts sit one dot-width to
+   the left of the clipping box), so when both do not fit one line they
+   stand on two without the dot. */
+.card-when { display: block; overflow: hidden; }
+.card-when-parts { display: flex; flex-wrap: wrap; margin-left: -1em; }
+.card-when-parts > span { white-space: nowrap; }
+.card-when-parts > span::before { content: "\00B7" / ""; display: inline-block; width: 1em; text-align: center; }
 /* The type chip is filled in its own colour; white on each passes AA. */
 .kind { font-weight: 700; color: #fff; }
 .card-chips .kind-lost { background: var(--lost); }
@@ -461,7 +490,11 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 /* Not links, so not violet: the heading colour. Only the place is a link (to the map). */
 .detail-when { margin: .5rem 0 0; font-size: var(--font-size-20); line-height: 1.75rem; font-weight: 700; color: var(--head); }
 .detail-when-label { display: block; font-size: var(--font-size-14); line-height: 1.25rem; font-weight: 400; color: var(--muted); }
-.detail-where { display: block; width: fit-content; color: var(--head); font-weight: 700; }
+/* One 28px line; its tap target reaches 44px over the space around it. */
+.detail-where { position: relative; display: block; width: fit-content; color: var(--head); font-weight: 700; }
+.detail-where::after { content: ""; position: absolute; inset: -8px 0; }
+/* When it was posted and until when it stays: under the map, on the spacing scale. */
+.detail-posted { margin: var(--space-8) 0 0; }
 .description { margin: .5rem 0 0; overflow-wrap: anywhere; }
 
 /* A video from another site: a pill that becomes the player when pressed
@@ -533,48 +566,46 @@ input[type="file"]::file-selector-button:hover { background: var(--tint); }
 .photo-drop-small > label:not(.photo-pick) { font-size: var(--font-size-16); line-height: 1.5rem; }
 .has-error .photo-drop { border-color: var(--danger); background: var(--danger-soft); }
 
-/* Choice chips (species, colours, collar, sex...). */
-.choices ul, .choices > div { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .45rem; }
-.choices li, .choices > div > div { margin: 0; }
-.choices label {
-  display: inline-flex; align-items: center; gap: .5rem; min-height: var(--tap);
-  padding: .3rem 1rem .3rem .75rem; border-radius: 999px;
-  background: var(--page); border: 1px solid var(--field-line); cursor: pointer; font-weight: 400;
+/* Choice chips: one system for every radio and tick pill on the site (the
+   animal, its colours, sex, size, age, collar, coat pattern, the alerts'
+   animals, the flag form's reasons, the vets filters). Equal tracks, never
+   the labels' width, so a chip has the same row, column and size in both
+   languages: two to a row on a phone (tracks of at least 8rem, which fit
+   twice on 320px) and three in a form's column from 30rem (at least 10rem);
+   each chip fills its track. The box sits unseen under the whole chip and
+   the label is 14/20 semibold, chosen or not, so a chosen chip never grows:
+   choosing only tints it and thickens its border (by 1px, taken from the
+   padding). A label too long for its track takes two lines inside the
+   chip's 48px, never more. Browsers without :has() keep the visible radio
+   or box and its own focus ring. */
+.choices ul, .choices > div {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr)); gap: .5rem;
 }
-.choices input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--accent); }
-/* A chosen chip is tinted, never filled: the one filled thing on a page is
-   its main button. Browsers without :has() keep the visible radio or box
-   and its own focus ring. */
+@media (min-width: 30rem) {
+  .choices ul, .choices > div { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
+}
+.choices li, .choices > div > div { margin: 0; min-width: 0; }
+.choices label {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: .375rem;
+  width: 100%; height: var(--tap); padding: .125rem .75rem; border-radius: 999px;
+  background: var(--page); border: 1px solid var(--field-line); cursor: pointer;
+  font-size: var(--font-size-14); line-height: 1.25rem; font-weight: 600; text-align: center; text-wrap: balance;
+}
+.choices label:hover { border-color: var(--accent); }
+.choices input { flex: none; width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--accent); }
 @supports selector(:has(*)) {
-  .choices label:has(input:checked) { background: var(--tint); border: 2px solid var(--accent); padding: calc(.3rem - 1px) calc(1rem - 1px) calc(.3rem - 1px) calc(.75rem - 1px); font-weight: 700; }
+  .choices input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  /* A chosen chip is tinted, never filled: the one filled thing on a page is its main button. */
+  .choices label:has(input:checked) { background: var(--tint); border: 2px solid var(--accent); padding: calc(.125rem - 1px) calc(.75rem - 1px); }
   /* The ring goes round the whole chip. */
   .choices input:focus-visible { outline: none; }
   .choices label:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
 }
+/* Sentences, not words (the flag form's reasons): one to a row, the width of a reading column. */
+.choices-reason > div { grid-template-columns: minmax(0, 1fr); max-width: 30rem; }
+.choices-colours label { text-align: left; }
 
-/* The animal and its colours, one system: equal tracks shared by both
-   groups, so two to a row on a phone (tracks of at least 8rem, which fit
-   twice on 320px) and three in the form's column from 30rem (at least
-   10rem); each chip fills its track, so both edges line up. As on the
-   list's type chips the box sits unseen under the whole chip and the label
-   is 14/20 semibold, chosen or not, so a chosen chip never grows. A label
-   too long for its track ("Riđa / narančasta" below about 370px) takes two
-   lines inside the chip's 48px, beside its swatch, never more. */
-.choices-species > div, .choices-colours > div {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr)); gap: .5rem;
-}
-@media (min-width: 30rem) {
-  .choices-species > div, .choices-colours > div { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
-}
-.choices-species label, .choices-colours label {
-  position: relative; width: 100%; height: var(--tap); justify-content: center; gap: .375rem;
-  padding: .125rem .75rem; font-size: var(--font-size-14); line-height: 1.25rem; font-weight: 600;
-  text-align: left; text-wrap: balance;
-}
-@supports selector(:has(*)) {
-  .choices-species input, .choices-colours input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-  .choices-species label:has(input:checked), .choices-colours label:has(input:checked) { padding: calc(.125rem - 1px) calc(.75rem - 1px); font-weight: 600; }
-}
 /* Colour chips carry a swatch before the word, so "Riđa" is never a guess. */
 .choices-colours label::after { content: ""; flex: none; width: 1rem; height: 1rem; border-radius: 50%; outline: 1px solid var(--field-line); order: -1; }
 .choices-colours label:has(input[value="black"])::after { background: #1b1b1b; }
@@ -653,17 +684,14 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
   display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.1fr);
   gap: .25rem; max-width: 24rem;
 }
-/* The same weight chosen or not, so a chosen chip never grows. */
-.filters .choices-type label {
-  position: relative; display: flex; justify-content: center; width: 100%; white-space: nowrap;
-  padding: .3rem .25rem; font-size: var(--font-size-14); line-height: 1.25rem; font-weight: 600;
-}
-/* The radio covers its chip: still a real radio to click, tab to and read.
-   Only where :has() shows which chip is chosen. */
+/* The type chips are the site's choice chips (above), narrower: a little
+   padding, one line, so four fit a 320px phone. */
+.filters .choices-type label { padding: .125rem .25rem; white-space: nowrap; }
 @supports selector(:has(*)) {
-  .filters .choices-type input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-  .filters .choices-type label:has(input:checked) { padding: calc(.3rem - 1px) calc(.25rem - 1px); font-weight: 600; }
+  .filters .choices-type label:has(input:checked) { padding: calc(.125rem - 1px) calc(.25rem - 1px); }
 }
+/* The vets page's three kinds of place: three tracks of their own. */
+.place-filters .choices-type > div { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .filters-more { border-top: 1px solid var(--line); }
 .filters-submit { margin: .75rem 0 1.25rem; }
 /* Near a place: what to do, the place (your location or the small map),
@@ -746,7 +774,8 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
 .call-first p { margin-bottom: 0; }
 .places-snapshot { margin: 1rem 0 0; color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
 .places { list-style: none; margin: .75rem 0 0; padding: 0; border-top: 1px solid var(--line); }
-.place { padding: 1.25rem 0 1.5rem; border-bottom: 1px solid var(--line); }
+/* As wide as the tile above it: one right edge, not the reading measure of a list item. */
+.place { max-width: none; padding: 1.25rem 0 1.5rem; border-bottom: 1px solid var(--line); }
 .place-name { margin: 0; font-size: var(--font-size-20); line-height: 1.75rem; overflow-wrap: anywhere; }
 .place-chips { margin: .4rem 0 0; display: flex; flex-wrap: wrap; gap: .35rem; }
 .chip-round { background: var(--head); color: #fff; font-weight: 700; }
@@ -754,7 +783,8 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
 .place-open .place-state { color: var(--found); }
 .place-address, .place-note { margin: .15rem 0 0; }
 .place-note { color: var(--muted); }
-.place-actions { margin: 1rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+/* One button to a row, of one width, so "Upute" never moves when "Nazovi 091..." becomes "Call 091...". */
+.place-actions { margin: 1rem 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; max-width: 24rem; }
 .place-checked { margin: .75rem 0 0; color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
 .place-filters { margin-top: 1.5rem; margin-bottom: 0; border-bottom: 0; }
 .place-filters + .places { margin-top: 0; }
@@ -898,8 +928,9 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
 .spread { margin: 2.5rem 0 0; padding: 1.5rem 0 0; border-top: 1px solid var(--line); }
 .spread h2 { margin-top: 0; }
 .spread-first { margin-top: 1rem; padding-top: 0; border-top: 0; }
-.spread-sheet { margin: 1.25rem 0 0; }
-.spread-sheet .button { min-width: 12rem; }
+.spread-sheet { margin: 1rem 0 0; }
+/* As wide as the app pills under it: the block's width, up to theirs. */
+.spread-sheet .button { width: 100%; max-width: 32rem; }
 /* WhatsApp, Viber and Facebook: outlined pills, the brand's colour only in
    its small mark. Three equal tracks in one row where the block is wide
    enough for "Facebook" whole in each (three pills of about 7.1rem and two
@@ -908,7 +939,7 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
    screen, so the report page, the poster's pages and the update block
    behave alike. */
 .spread { container-type: inline-size; }
-.spread-main { list-style: none; padding: 0; margin: 1.25rem 0 .5rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; max-width: 32rem; }
+.spread-main { list-style: none; padding: 0; margin: 1rem 0 .5rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; max-width: 32rem; }
 @container (min-width: 23rem) {
   .spread-main { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -917,23 +948,33 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
 .spread-whatsapp .spread-brand { color: #1f7a4d; }
 .spread-viber .spread-brand { color: #7360f2; }
 .spread-facebook .spread-brand { color: #1877f2; }
-.spread-steps { max-width: 40rem; margin: .5rem 0 0; }
+/* The group's steps: help text, apart from the row above it. The room stays
+   inside the group's row, so the rows of the list stand evenly. */
+.spread-group { display: flow-root; }
+.spread-group .spread-steps { margin: 1rem 0 .5rem; }
 .spread-after { max-width: 40rem; padding: .6rem .9rem; border: 1px solid var(--line); border-radius: var(--r); }
 /* The copy buttons and links of a level: one per line, 48px tall. */
 .spread-actions { list-style: none; padding: 0; margin: 0 0 .5rem; max-width: 40rem; }
-.spread-actions > li { max-width: none; }
-.spread-group { margin: 0 0 .5rem; }
+.spread-actions > li { max-width: none; margin: 0; }
+/* Every row of a list that has icons starts its words on one line: a row
+   without an icon keeps the icon's room (22px and the 8px gap). */
+@supports selector(:has(*)) {
+  .spread-actions:has(svg) .link-action:not(:has(svg))::before { content: ""; flex: none; width: 22px; }
+}
 /* The one fold, and the folds inside it, between thin lines. */
 .spread-fold, .spread-instagram, .spread-qr, .spread-english { margin: 1rem 0 0; max-width: 40rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.spread-fold > .spread-actions { margin-top: .25rem; }
+.spread-fold > .spread-actions { margin-top: 0; }
 .spread-fold .spread-instagram, .spread-fold .spread-qr { border-bottom: 0; margin-top: .5rem; }
 .spread-fold .spread-qr + .spread-copy, .spread-fold .spread-instagram + .spread-copy { margin-top: 1rem; }
 .spread-fold > .spread-copy:last-child { margin-bottom: 1rem; }
+/* Two folds one after the other share one rule. */
+.spread-fold + .spread-english { margin-top: 0; border-top: 0; }
+.spread-english .spread-fold { border-bottom: 0; }
 .spread-qr-code svg { display: block; width: 12rem; max-width: 100%; height: auto; }
 /* An English page offers the Croatian set first under its own heading, and
    the English set folded under it, so the block does not double on a phone
    (docs/DECISIONS.md, D6). */
-.spread-language { margin: 1.25rem 0 0; }
+.spread-language { margin: 1.5rem 0 0; }
 .spread-language + .help { margin: .25rem 0 0; }
 .spread-english > .help { margin: 0; }
 /* While the copy buttons work the fields are not needed; a field whose copy
@@ -948,15 +989,17 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
 .image-kinds { list-style: none; padding: 0; margin: 1rem 0; display: flex; flex-wrap: wrap; gap: .5rem; }
 .image-kinds [aria-current] { background: var(--tint); border: 2px solid var(--accent); font-weight: 700; }
 .image-page-picture { display: block; width: 100%; max-width: 30rem; height: auto; border-radius: var(--r); border: 1px solid var(--line); }
-.image-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0; }
+/* One button to a row, as wide as the picture, in both languages. */
+.image-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; max-width: 30rem; margin: 1rem 0; }
 
 /* How a report ended, first on its page: old shares still say "missing". */
-.status-band { margin: 0 0 1rem; padding: .9rem 1.15rem; border-radius: var(--r); border: 2px solid var(--muted); }
+/* A notice like the others: white, a thin line and a 4px left rule in its colour (grey, green or red). */
+.status-band { margin: 0 0 1rem; padding: .8rem 1.15rem; border-radius: var(--r); background: var(--page); border: 1px solid var(--field-line); border-left-width: 4px; }
 .status-band p { margin: .25rem 0 0; }
 .status-band .status-band-title { margin: 0; font-size: var(--font-size-20); line-height: 1.75rem; font-weight: 700; color: var(--head); }
-.status-band-good { background: var(--good-soft); border-color: var(--found); }
+.status-band-good { border-color: var(--found); }
 /* A moderator looking at a report visitors cannot see (views_public.detail). */
-.status-band-staff { background: var(--danger-soft); border-color: var(--danger); }
+.status-band-staff { border-color: var(--danger); }
 
 /* The poster is paper, not a screen: black on white so it survives a cheap
    printer, one sheet of A4, the photo and the code as large as they can be. */
@@ -1024,6 +1067,8 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
   .cards-strip .card { flex-basis: 15rem; }
   .gallery { margin: 0; border-radius: var(--r); }
   .report-detail { padding-top: 1.5rem; }
+  /* Without photos the title is first: it starts where every page's h1 does. */
+  .report-detail > .detail-main:first-child > .detail-head { margin-top: 0; }
   .entry-choices { max-width: 26rem; }
 }
 @media (min-width: 48rem) {

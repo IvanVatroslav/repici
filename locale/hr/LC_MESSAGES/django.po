@@ -5216,8 +5216,8 @@ msgid "Text for the places you shared in"
 msgstr "Tekst za mjesta gdje si dijelio/la"
 
 #: sharing
-msgid "Not home after all: make the report active again"
-msgstr "Ipak nije kod kuće: ponovno aktiviraj oglas"
+msgid "If it is not home after all."
+msgstr "Ako ipak nije kod kuće."
 
 #: sharing
 msgid "Make the report active again"
@@ -5630,8 +5630,11 @@ msgstr "Ostavi oglas otvorenim: vlasnik možda još traži."
 msgid "Thank you to everyone who shared and searched."
 msgstr "Hvala svima koji su dijelili i tražili."
 
-msgid "My pet was found, but is no longer alive"
-msgstr "Ljubimac je pronađen, ali više nije živ"
+msgid "My pet is no longer alive"
+msgstr "Ljubimac više nije živ"
+
+msgid "Your pet was found, but is no longer alive."
+msgstr "Tvoj ljubimac je pronađen, ali više nije živ."
 
 msgid ""
 "The report's page, its pictures and link previews will say so quietly. It "

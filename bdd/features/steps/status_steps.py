@@ -10,7 +10,7 @@ from support import admin, reminders
 from support.scenario import page, person, report
 
 MANAGE_TITLE = "Upravljanje oglasom"
-# "Ponovno aktiviraj oglas", or "Ipak nije kod kuće: ponovno aktiviraj oglas" after "home".
+# "Ponovno aktiviraj oglas", after any ending ("Ako ipak nije kod kuće." under it after "home").
 REACTIVATE = re.compile("ponovno aktiviraj oglas", re.IGNORECASE)
 
 

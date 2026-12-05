@@ -47,13 +47,28 @@ def _twin_paths(request) -> dict[str, str] | None:
     return paths
 
 
+def unresolved_twin(path: str, page_language: str) -> str:
+    """The same address in the other language for a page that did not
+    resolve (a 404): the other language's prefix added or taken away, so the
+    switch on a not-found page leads to the other language's not-found page."""
+    default = settings.LANGUAGE_CODE
+    if page_language == default:
+        return f"/{other_language(default)}{path}"
+    # Never "//host": a path of several slashes would make a link to another site.
+    return "/" + path.removeprefix(f"/{page_language}/").lstrip("/")
+
+
 def language_links(request) -> dict:
     """What base.html needs for the switch, the alternates, the canonical
     link and ``og:locale``."""
     page_language = translation.get_language()
     other = other_language(page_language)
     paths = _twin_paths(request)
-    if paths is None:
+    if request.resolver_match is None and getattr(request, "language_twin", True):
+        # A not-found page: the same address in the other language, which is
+        # that language's not-found page. Nothing of the query is repeated.
+        switch_url = unresolved_twin(request.path, page_language)
+    elif paths is None:
         # No twin: the switch leads to the other language's home page.
         with translation.override(other):
             switch_url = reverse("reports:home")

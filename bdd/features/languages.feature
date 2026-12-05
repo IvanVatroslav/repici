@@ -62,3 +62,16 @@ Feature: The site in Croatian and in English
     Then the sitemap lists the English page of "Mrkva" with its Croatian page as the alternate
     And search engines may index the English page of "Mrkva"
     And search engines are asked not to index Ana's English manage page
+
+  Scenario: The header is the same on every page
+    When Marko measures the header on six pages at 375 and 1280 px, in Croatian and in English
+    Then every item of the header has the same place and size on every page, within half a pixel
+
+  Scenario: A page that does not exist switches to the same address in the other language
+    When Marko opens the address "/nema-ovakve-stranice/"
+    Then the language switch leads to "/en/nema-ovakve-stranice/"
+    And the page does not say "U kodu nema slova O, I i L"
+    When he follows "English"
+    Then the language switch leads to "/nema-ovakve-stranice/"
+    When he opens the address "/QD7JMO"
+    Then the page says "U kodu nema slova O, I i L"
