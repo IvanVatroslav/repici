@@ -6,6 +6,7 @@ from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
+from django.views.decorators.vary import vary_on_headers
 
 from adapters.maps import map_config
 from core import ratelimit
@@ -59,6 +60,7 @@ def _held(request, report):
 
 
 @require_http_methods(["GET", "POST"])
+@vary_on_headers("User-Agent")  # templates/_in_app_line.html
 def create(request, type_slug: str):
     report_type = TYPE_SLUGS.get(type_slug)
     if report_type is None:

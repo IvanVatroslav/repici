@@ -282,6 +282,35 @@ Feature: Posters and sharing
     And the preview's description begins "Oglas o nestaloj mački"
     And the preview's picture and the share image carry the green band of a closed report
 
+  Scenario: A neighbour can scan the code of a sighting from the screen, or type its short address
+    Given Ana has posted a spotted cat report
+    When Marko opens the report page
+    Then Marko is shown a QR code that holds the address of the report page
+    And Marko sees the report's short address
+
+  # --- Inside an app's own browser ----------------------------------------------
+
+  Scenario: Inside an app's own browser, the posting form and the picture page say how to open them in the browser
+    Given Marko opens the site inside Instagram's app
+    When Marko opens the form for a spotted report
+    Then Marko sees "Stranica ti je otvorena unutar aplikacije (Instagram, Facebook, Viber…)."
+    And Marko sees "Kopiraj adresu stranice"
+    And the answer to "/prijava/viden/" depends on the browser it was asked from
+    When Marko opens the report page
+    Then Marko does not see "otvorena unutar aplikacije"
+    When Marko follows "Slika za objavu"
+    Then Marko sees "Stranica ti je otvorena unutar aplikacije"
+
+  Scenario: Inside an app's own browser, the edit page with its photo field says it too
+    Given Ana opens the site inside Facebook's app
+    When Ana opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas"
+    And she follows "Uredi podatke"
+    Then she sees "Stranica ti je otvorena unutar aplikacije"
+
+  Scenario: In the phone's own browser, the posting form says nothing about apps
+    When Marko opens the form for a spotted report
+    Then Marko does not see "otvorena unutar aplikacije"
+
   Scenario: A found report can only be closed, never marked home
     Given Marko has posted a found cat report
     When Marko opens the manage page of the report

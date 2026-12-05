@@ -137,18 +137,49 @@ def step_poster_one_page(context):
     assert pages == 1, f"The poster prints on {pages} A4 pages"
 
 
+# How each place draws its code, as the app does (reports/codes.py).
+QR_DRAWINGS = {
+    ".poster-qr": {"border": 4, "omitsize": True},
+    ".spread-qr-code": {"border": 4, "scale": 8, "light": "#fff"},
+}
+
+
+def _check_qr(context, who, where):
+    """The page's code must be the QR code of the report's full address in
+    capitals (fewer, bigger modules), and that address must open the report.
+    The suite encodes the address itself and compares the drawn modules."""
+    p = page(context, who)
+    drawn = p.locator(f"{where} svg path").evaluate_all("ps => ps.map(p => p.getAttribute('d'))")
+    the_report = report(context)
+    address = f"{context.base_url}/{the_report.public_id}".upper()
+    expected = segno.make(address, error="q").svg_inline(**QR_DRAWINGS[where])
+    assert drawn == re.findall(r'\sd="([^"]+)"', expected), (
+        f"The QR code at {where} is not the code of {address}"
+    )
+    opened = web.get(address)  # follows the redirect, as a phone's camera app does
+    assert opened.status == 200, f"{address} answered {opened.status}"
+    assert f'rel="canonical" href="{the_report.url}"' in opened.body.decode(), (
+        f"{address} did not open {the_report.url}"
+    )
+
+
 @then("the QR code on the poster holds the address of the report page")
 def step_poster_qr(context):
-    """The page's code must be the QR code of the report's address. The suite
-    encodes the address itself and compares the drawn modules."""
-    p = page(context, "he")
-    drawn = p.locator(".poster-qr svg path").get_attribute("d")
-    expected = segno.make(report(context).url, error="m").svg_inline(border=2, omitsize=True)
-    expected_path = re.search(r'\sd="([^"]+)"', expected).group(1)
-    assert drawn == expected_path, (
-        "The QR code on the poster is not the code of the report page's address "
-        f"{report(context).url}"
-    )
+    _check_qr(context, "he", ".poster-qr")
+
+
+@then("{who:Person} sees the report's short address")
+def step_sees_short_address(context, who):
+    typed = f"{urlparse(context.base_url).netloc}/{report(context).public_id[:6].upper()}"
+    expect(page(context, who).locator(".spread-qr")).to_contain_text(f"Ili neka upiše: {typed}")
+
+
+@then("{who:Person} is shown a QR code that holds the address of the report page")
+def step_screen_qr(context, who):
+    p = page(context, who)
+    p.get_by_text("Pokaži QR kod").click()
+    expect(p.locator(".spread-qr-code svg")).to_be_visible()
+    _check_qr(context, who, ".spread-qr-code")
 
 
 @when("{who:Person} opens the poster page")

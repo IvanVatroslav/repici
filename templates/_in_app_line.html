@@ -1,0 +1,7 @@
+{% load i18n static %}{# Inside an app's own browser (core/in_app.py) only, where picking a photo or downloading may not work. Its view sends "Vary: User-Agent". #}
+{% if IN_APP_BROWSER %}
+<p class="notice in-app-line">{% translate "This page is open inside an app (Instagram, Facebook, Viber…). If choosing a photo or downloading does not work, open it in your browser: the menu with three dots, then “Open in browser”." %}
+  <button type="button" class="button button-secondary" data-copy="{{ request.build_absolute_uri }}" data-copied="{% translate 'Address copied' %}" data-failed="{% translate 'Could not copy. Copy the address from the menu.' %}" hidden>{% translate "Copy the page's address" %}</button>
+</p>
+<script src="{% static 'js/copy-text.js' %}" defer></script>
+{% endif %}

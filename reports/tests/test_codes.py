@@ -43,3 +43,10 @@ class CodeTests(SimpleTestCase):
         self.assertEqual(codes.printed("qd7jm85nwv"), "QD7JM8")
         self.assertEqual(codes.short_url("qd7jm85nwv"), "https://repici.example/QD7JM8")
         self.assertEqual(codes.typed_address("qd7jm85nwv"), "repici.example/QD7JM8")
+
+    @override_settings(SITE_URL="https://repici.hr")
+    def test_the_qr_code_holds_the_full_id_in_capitals_for_bigger_modules(self):
+        """A lower-case address needs byte mode: smaller modules that a phone misreads from afar."""
+        qr = codes.qr_code("qd7jm85nwv")
+        self.assertEqual(codes.qr_address("qd7jm85nwv"), "HTTPS://REPICI.HR/QD7JM85NWV")
+        self.assertEqual((qr.mode, qr.error, qr.version), ("alphanumeric", "Q", 2))

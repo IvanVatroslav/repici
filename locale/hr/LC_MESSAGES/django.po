@@ -4491,3 +4491,28 @@ msgstr "Na stranici piše da je tvoj ljubimac kod kuće, kako si nam javio/la."
 #: sharing
 msgid "It shows that the report is closed, as you told us."
 msgstr "Na stranici piše da je oglas zatvoren, kako si nam javio/la."
+
+#: sharing
+msgid "This page is open inside an app (Instagram, Facebook, Viber…). If choosing a photo or downloading does not work, open it in your browser: the menu with three dots, then “Open in browser”."
+msgstr "Stranica ti je otvorena unutar aplikacije (Instagram, Facebook, Viber…). Ako odabir fotografije ili preuzimanje ne rade, otvori je u pregledniku: izbornik s tri točkice, pa „Otvori u pregledniku“."
+
+#: sharing
+msgid "Address copied"
+msgstr "Adresa je kopirana"
+
+#: sharing
+msgid "Could not copy. Copy the address from the menu."
+msgstr "Kopiranje nije uspjelo. Kopiraj adresu iz izbornika."
+
+#: sharing
+msgid "Copy the page's address"
+msgstr "Kopiraj adresu stranice"
+
+#: sharing
+msgid "Show the QR code"
+msgstr "Pokaži QR kod"
+
+#: sharing
+#, python-format
+msgid "Let your neighbour point their phone's camera at the code. Or they can type: %(typed_address)s"
+msgstr "Neka susjed usmjeri kameru mobitela na kod. Ili neka upiše: %(typed_address)s"

@@ -48,6 +48,13 @@
     {% include "reports/_share_field.html" with field_id="share-caption" label=_("Caption for Instagram") value=caption_text rows=8 %}
   </details>
 
+  {# Layer 7: for a neighbour standing next to you. The code holds the report's full address (reports/codes.py). #}
+  <details class="spread-qr" data-share-qr>
+    <summary>{% translate "Show the QR code" %}</summary>
+    <div class="spread-qr-code" role="img" aria-label="{% translate 'QR code that opens the report page' %}">{{ qr_svg }}</div>
+    <p>{% blocktranslate %}Let your neighbour point their phone's camera at the code. Or they can type: {{ typed_address }}{% endblocktranslate %}</p>
+  </details>
+
   {# Layer 5: the texts themselves, selected when focused. Hidden while the copy buttons work; one is shown, focused and selected when copying it fails. #}
   {% include "reports/_share_field.html" with field_id="share-link" label=_("Link to this report") value=short_url single=True %}
   {% include "reports/_share_field.html" with field_id="share-message" label=_("Text for a message") value=message_text rows=4 %}

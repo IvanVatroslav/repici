@@ -21,6 +21,7 @@ from urllib.parse import quote
 from django.template.defaultfilters import slugify
 from django.urls import reverse
 from django.utils import dateformat, timezone
+from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 
 from core.links import absolute
@@ -340,6 +341,12 @@ def share_context(report: PublicReport) -> dict:
         "story_page_url": reverse("reports:story_page", args=[public_id]),
         "image_file_name": file_name(report),
         "story_file_name": file_name(report, share_card.STORY),
+        # Shown on screen for a neighbour's camera, sightings included. Our own
+        # address drawn by segno: no user text reaches this markup. Drawn on
+        # white at 8 px a module, about 260 px wide, so it needs no stylesheet.
+        "qr_svg": mark_safe(  # noqa: S308
+            codes.qr_code(public_id).svg_inline(border=4, scale=8, light="#fff")
+        ),
         "can_poster": bool(poster),
         "poster_url": poster,
         "preview_title": preview_title(report),

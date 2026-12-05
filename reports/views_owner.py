@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.vary import vary_on_headers
 
 from adapters import vision
 from adapters.maps import map_config
@@ -297,6 +298,7 @@ def _add_chosen_photos(request, report, photo_form) -> None:
 
 
 @require_http_methods(["GET", "POST"])
+@vary_on_headers("User-Agent")  # templates/_in_app_line.html
 @owner_required
 def edit(request, report):
     """One form: the details and any photos chosen are saved together, so

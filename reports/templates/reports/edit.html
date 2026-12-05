@@ -4,6 +4,7 @@
 {% block content %}
 <h1>{% translate "Edit the report" %}</h1>
 <p><a href="{{ urls.manage }}">{% translate "Back" %}</a></p>
+{% include "_in_app_line.html" %}
 <section class="form-section report-form" id="photos" aria-labelledby="photos-title">
   <h2 id="photos-title">{% translate "Photos" %}</h2>
   <p class="help">{% blocktranslate count n=max_photos %}A report can have up to {{ n }} photo. The first one is shown in lists and on the map.{% plural %}A report can have up to {{ n }} photos. The first one is shown in lists and on the map.{% endblocktranslate %}</p>
