@@ -37,6 +37,8 @@ changed. The Croatian was written by the builder, not a native speaker.
    screen (at about 811 px), so a visitor sees no way to write without
    scrolling. Shorter photo, a button over the photo, or leave it?
 
+## Design and accessibility fixes, first batch (5 December 2026): confirm or change
+
 A reviewer measured the site at 320, 375, 768 and 1280 px; your coordinator
 decided each item. Looked at in headless Chrome at 375, 768 and 1280 px,
 never on a real phone.
