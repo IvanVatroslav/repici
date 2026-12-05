@@ -286,7 +286,13 @@ address is known; rate limited per IP and per address). The form is called
 "Pošalji mi moje poveznice": the same email also carries a fresh link to
 every open conversation in which the address is a confirmed participant,
 on either side (`messaging.services.confirmed_open_conversations`), at most
-`LINKS_PER_EMAIL` (20) of each. Every link is a new token, so the links in
+`LINKS_PER_EMAIL` (20) of each. The database's case-insensitive match is
+only a first net: a row stays only when its stored address is the typed
+one under `messaging.models.normalise_email`, and each stored address gets
+its own email with only its own links (`contacts/recipients.py`; ASCII
+addresses that differ only in case count as one). An ICU database takes a
+dotless "ı" for an "i", so without this a look-alike address got another
+person's links. Every link is a new token, so the links in
 older emails stop working, and the email says so. The page a stale
 conversation link opens offers this form. It is also the "delete my data"
 path for posters; people who only wrote or flagged write to

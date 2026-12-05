@@ -33,6 +33,7 @@ The verification rule (see docs/ARCHITECTURE.md):
 import logging
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from itertools import islice
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
@@ -40,6 +41,7 @@ from django.db.models import Count, Q
 from django.utils import timezone
 
 from adapters.storage import delete_private_quietly, save_private_bytes
+from contacts import recipients
 from contacts.models import PosterContact
 from core import ratelimit
 from jobs import grouped
@@ -493,11 +495,19 @@ def confirmed_open_conversations(address: str, limit: int) -> list[Participant]:
         contact__email__iexact=address,
         contact__email_confirmed_at__isnull=False,
     )
-    return list(
+    candidates = (
         Participant.objects.filter(as_sender | as_poster)
         .filter(conversation__status=ConversationStatus.OPEN, conversation__report__isnull=False)
         .select_related("conversation__report", "contact")
-        .order_by("-conversation__last_message_at", "-conversation_id")[:limit]
+        .order_by("-conversation__last_message_at", "-conversation_id")
+    )
+    # The database's case-insensitive match is only a first net: an ICU
+    # database matches a dotless "ı" to "i" (contacts/recipients.py).
+    return list(
+        islice(
+            (p for p in candidates.iterator() if recipients.is_typed_address(address, p.address)),
+            limit,
+        )
     )
 
 

@@ -7,12 +7,12 @@ from urllib.parse import urljoin
 
 from behave import given, then, when
 from playwright.sync_api import expect
-from support import alerts, curated, nearby_finds, photos, reminders, ui, web
+from support import alerts, curated, marker, nearby_finds, photos, reminders, ui, web
 from support import leaks as leak_check
 from support import sharing as share_block
 from support.geo import distance_m, public_point
 from support.places import PLACES
-from support.scenario import person, remember_report, report, split_list, visitor
+from support.scenario import page, person, remember_report, report, split_list, visitor
 
 
 def _leaks(context, text: str) -> list[str]:
@@ -643,3 +643,67 @@ def _no_addresses(context, recipients, others) -> None:
             text = email.subject + email.body + " ".join(email.links)
             leaked = [a for a in addresses if a in text]
             assert not leaked, f"An email to {name} ({email.subject!r}) carries {leaked}"
+
+
+# --- "Send me my links" and look-alike addresses ---------------------------------
+
+
+def _mailbox_address(address: str) -> str:
+    """How the mail server sees an address: the domain in its ASCII (IDNA) form."""
+    local, _at, domain = address.rpartition("@")
+    return f"{local}@{domain.encode('idna').decode('ascii')}"
+
+
+# Browsers rewrite the domain of an email field to ASCII (IDNA) before
+# sending; a script posting the form does not.
+SEND_EMAIL_AS_TYPED = """
+document.addEventListener("DOMContentLoaded", () => {
+  for (const field of document.querySelectorAll('input[type="email"]')) field.type = "text";
+});
+"""
+
+
+@given("{who:Person}'s browser sends email addresses as typed")
+def step_send_as_typed(context, who):
+    page(context, who).add_init_script(SEND_EMAIL_AS_TYPED)
+
+
+@given('{who:Person} has posted a lost cat report named "{name:Q}" with the address "{address:Q}"')
+def step_posted_with_address(context, who, name, address):
+    someone = person(context, who)
+    posted = ui.post_report(
+        someone.page,
+        context.photo_dir,
+        context.base_url,
+        kind="lost",
+        species="cat",
+        poster=someone.name,
+        name=name,
+        email=address,
+    )
+    remember_report(context, posted)
+
+
+@then(
+    '"{address:Q}" receives two emails "{subject:Q}", one naming only "{first:Q}" '
+    'and one naming only "{second:Q}"'
+)
+def step_two_link_emails(context, address, subject, first, second):
+    # The mailbox compares addresses without case, so the two spellings are
+    # told apart by what each email lists.
+    address = _mailbox_address(address)
+    context.mailbox.wait_for(address, subject=subject, count=2)
+    marker.wait_for_worker(context)
+    emails = [m for m in context.mailbox.to(address) if subject in m.subject]
+    named = sorted((first in m.body, second in m.body) for m in emails)
+    assert named == [(False, True), (True, False)], (
+        f"Expected one email naming only {first!r} and one naming only {second!r}, "
+        f"got {[m.body for m in emails]}"
+    )
+
+
+@then('no email "{subject:Q}" went to "{address:Q}"')
+def step_no_email_to(context, subject, address):
+    marker.wait_for_worker(context)
+    emails = [m for m in context.mailbox.to(_mailbox_address(address)) if subject in m.subject]
+    assert not emails, f"{address} should not have received {subject!r}: {[m.body for m in emails]}"

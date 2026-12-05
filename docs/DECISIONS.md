@@ -833,6 +833,26 @@ The owner's decisions on the review's group G.
   variables: every "do not reply" email and the deletion route for people
   without a private link need somewhere to write.
 
+## Security review 5: links, same photos, uploads, oracles, names (5 December 2026)
+
+A reviewer attacked a running copy over HTTP; the coordinator decided each
+finding.
+
+- **Links go only to their own stored address.** The lost-link email took
+  every report and conversation the database matched without case and sent
+  them all to the newest row's address. Where the database compares by
+  Unicode rules, "gmaıl.com" (dotless i) matched "gmail.com", and the
+  look-alike got the victim's owner link. Now the database match is only a
+  first net: rows stay when their stored address is the typed one under
+  `normalise_email`, and each stored address gets one email with its own
+  rows (`contacts/recipients.py`). The grouping key is the exact stored
+  address, or its lower case only when the address is ASCII, because
+  Python's `lower()` folds the Kelvin sign onto "k" and Django's validator
+  lets "İ", "ı", "ſ" and the Kelvin sign through. The other lossy
+  comparisons (`email_hash` for limits, the blocklist, the conversation's
+  sender key, writing to your own report, alert subscriptions) decide only
+  whether to count, refuse or skip; none chooses a recipient.
+
 ## Hosting plan (nothing is deployed yet)
 
 The app is containers plus Postgres, so it can run anywhere. The planned

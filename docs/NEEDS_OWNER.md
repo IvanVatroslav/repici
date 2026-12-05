@@ -4,6 +4,23 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Security review 5: links, same photos, uploads, names (5 December 2026): confirm or change
+
+Fixes of a reviewer who attacked a running copy over HTTP, decided by your
+coordinator (`docs/DECISIONS.md`, "Security review 5: links, same photos,
+uploads, oracles, names"). Seen only in the
+BDD suite, the unit tests and the reviewer's scripts on the Windows laptop.
+
+### Only you can settle
+
+- **Which locale the production database is created with matters less
+  now.** "Pošalji mi moje poveznice" sent one person's fresh links to a
+  look-alike address ("gmaıl.com" with a dotless i) on a database that
+  compares by Unicode rules (an ICU locale; probably glibc UTF-8 in the
+  Docker image). Now each stored address gets only its own links. The
+  proof (the reviewer's script before and after) was made on an ICU
+  database on Windows, never on the Docker image.
+
 ## Design and accessibility fixes, first batch (5 December 2026): confirm or change
 
 A reviewer measured the site at 320, 375, 768 and 1280 px; your coordinator
