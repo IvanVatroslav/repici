@@ -7,7 +7,7 @@
 
 {% include "reports/_error_summary.html" %}
 
-<form method="post" enctype="multipart/form-data" class="report-form" novalidate>
+<form method="post" enctype="multipart/form-data" class="report-form" novalidate data-submit-once data-sending="{% translate 'Sending...' %}">
   {% csrf_token %}
   <section class="form-section">
     <h2>{% translate "Photos" %}</h2>
@@ -15,7 +15,7 @@
       <div class="photo-drop">
       <label for="{{ form.photos.id_for_label }}">{% if form.photos_required %}{% blocktranslate %}Add 1 to {{ max_photos }} photos{% endblocktranslate %}<span class="req" aria-hidden="true">*</span>{% else %}{% blocktranslate %}Add up to {{ max_photos }} photos (optional){% endblocktranslate %}{% endif %}</label>
       <p class="help" id="photos_help">{% translate "Photos from your phone are fine. A clear photo of the whole animal helps most." %}{% if not form.photos_required %} {% translate "No photo? You can post the sighting without one." %}{% endif %}</p>
-      <input type="file" name="photos" id="{{ form.photos.id_for_label }}" accept="{{ photo_accept }}" multiple{% if form.photos_required %} required{% endif %} aria-describedby="photos_help" data-max="{{ max_photos }}">
+      <input type="file" name="photos" id="{{ form.photos.id_for_label }}" accept="{{ photo_accept }}" multiple{% if form.photos_required %} required{% endif %} aria-describedby="photos_help" data-max="{{ max_photos }}"{% if form.photos.errors %} aria-invalid="true"{% endif %}>
       {# The native picker's own button speaks the browser's language and looks foreign; this label opens it (site.css hides the input only where it can). #}
       <label class="button button-secondary photo-pick" for="{{ form.photos.id_for_label }}" aria-hidden="true">{% translate "Choose photos" %}</label>
       </div>
@@ -50,7 +50,7 @@
     {% include "reports/_field.html" with field=form.email %}
     <div class="field checkbox-field{% if form.consent_publish.errors %} has-error{% endif %}">
       {{ form.consent_publish }} <label for="{{ form.consent_publish.id_for_label }}">{{ form.consent_publish.label }}<span class="req" aria-hidden="true">*</span></label>
-      <p class="help"><a href="{% url 'reports:privacy' %}" target="_blank" rel="noopener">{% translate "What we store and for how long" %}</a></p>
+      <p class="help"><a class="link-alone" href="{% url 'reports:privacy' %}" target="_blank" rel="noopener">{% translate "What we store and for how long" %}</a></p>
       {% if form.consent_publish.errors %}<div class="errors" role="alert">{{ form.consent_publish.errors }}</div>{% endif %}
     </div>
     <div class="field checkbox-field{% if form.consent_contact.errors %} has-error{% endif %}">
@@ -83,8 +83,10 @@
 {% block scripts %}
 {{ map_config|json_script:"map-config" }}
 <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/map-base.js' %}"></script>
 <script src="{% static 'js/exif-gps.js' %}"></script>
 <script src="{% static 'js/location-picker.js' %}"></script>
 <script src="{% static 'js/photo-input.js' %}"></script>
 <script src="{% static 'js/error-summary.js' %}"></script>
+<script src="{% static 'js/submit-once.js' %}"></script>
 {% endblock %}

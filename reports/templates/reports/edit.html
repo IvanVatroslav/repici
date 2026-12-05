@@ -3,21 +3,22 @@
 {% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
 {% block content %}
 <h1>{% translate "Edit the report" %}</h1>
-<p><a href="{{ urls.manage }}">{% translate "Back" %}</a></p>
+<p><a class="link-alone" href="{{ urls.manage }}">{% translate "Back" %}</a></p>
 <section class="form-section report-form" id="photos" aria-labelledby="photos-title">
   <h2 id="photos-title">{% translate "Photos" %}</h2>
   <p class="help">{% blocktranslate count n=max_photos %}A report can have up to {{ n }} photo. The first one is shown in lists and on the map.{% plural %}A report can have up to {{ n }} photos. The first one is shown in lists and on the map.{% endblocktranslate %}</p>
+  {# Three thumbnails to a row; the first carries a small "Prva" chip, and each one's actions are words under it, not pills. #}
   <ul class="photo-manage">
     {% for photo in photos %}
     <li>
       <img src="{{ photo.thumbnail.url }}" alt="{% blocktranslate with n=forloop.counter %}Photo {{ n }}{% endblocktranslate %}" width="160" height="160">
-      {% if forloop.first %}<p class="badge">{% translate "Shown first" %}</p>{% else %}
+      {% if forloop.first %}<p class="chip photo-first">{% translate "First" context "the photo shown first" %}</p>{% else %}
       <form method="post" action="{{ urls.photos }}">{% csrf_token %}<input type="hidden" name="action" value="cover"><input type="hidden" name="photo" value="{{ photo.pk }}">
-        <button type="submit" class="button button-secondary">{% translate "Show first" %}</button></form>
+        <button type="submit" class="photo-action">{% translate "Show first" %}</button></form>
       {% endif %}
       {% if photos|length > 1 or not photos_required %}
       <form method="post" action="{{ urls.photos }}">{% csrf_token %}<input type="hidden" name="action" value="remove"><input type="hidden" name="photo" value="{{ photo.pk }}">
-        <button type="submit" class="button button-danger button-quiet">{% translate "Remove" %}</button></form>
+        <button type="submit" class="photo-action photo-action-remove">{% translate "Remove" %}</button></form>
       {% endif %}
     </li>
     {% endfor %}
@@ -25,13 +26,13 @@
   {% if not photos %}<p class="help">{% translate "This sighting has no photo. You can add one." %}</p>
   {% elif photos|length == 1 and photos_required %}<p class="help">{% translate "The report needs at least one photo, so the last one cannot be removed." %}</p>{% endif %}
   {% if free_slots > 0 %}
-  <form method="post" action="{{ urls.photos }}" enctype="multipart/form-data" novalidate>{% csrf_token %}
+  <form method="post" action="{{ urls.photos }}" enctype="multipart/form-data" novalidate data-submit-once data-sending="{% translate 'Sending...' %}">{% csrf_token %}
     <input type="hidden" name="action" value="add">
     <div class="field{% if photo_form.photos.errors %} has-error{% endif %}">
       <div class="photo-drop">
       <label for="id_add_photos">{% blocktranslate count n=free_slots %}Add a photo (you can add {{ n }} more){% plural %}Add photos (you can add {{ n }} more){% endblocktranslate %}</label>
       <p class="help" id="add_photos_help">{% translate "Photos from your phone are fine. A clear photo of the whole animal helps most." %}</p>
-      <input type="file" name="photos" id="id_add_photos" accept="{{ photo_accept }}" multiple aria-describedby="add_photos_help" data-max="{{ free_slots }}">
+      <input type="file" name="photos" id="id_add_photos" accept="{{ photo_accept }}" multiple aria-describedby="add_photos_help" data-max="{{ free_slots }}"{% if photo_form.photos.errors %} aria-invalid="true"{% endif %}>
       {# The native picker's own button speaks the browser's language and looks foreign; this label opens it (site.css hides the input only where it can). #}
       <label class="button button-secondary photo-pick" for="id_add_photos" aria-hidden="true">{% translate "Choose photos" %}</label>
       </div>
@@ -39,7 +40,8 @@
       <div class="previews" id="photo-previews"></div>
       {% if photo_form.photos.errors %}<div class="errors" role="alert">{{ photo_form.photos.errors }}</div>{% endif %}
     </div>
-    <p><button type="submit" class="button button-primary">{% translate "Upload photos" %}</button></p>
+    {# Outlined: "Save changes" below is the page's filled button. js/photo-input.js shows it only once photos are chosen. #}
+    <p data-shown-after-choice><button type="submit" class="button">{% translate "Upload photos" %}</button></p>
   </form>
   {% else %}
   <p class="help">{% translate "To add another photo, remove one first." %}</p>
@@ -87,7 +89,9 @@
 {% block scripts %}
 {{ map_config|json_script:"map-config" }}
 <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/map-base.js' %}"></script>
 <script src="{% static 'js/location-picker.js' %}"></script>
 <script src="{% static 'js/photo-input.js' %}"></script>
 <script src="{% static 'js/error-summary.js' %}"></script>
+<script src="{% static 'js/submit-once.js' %}"></script>
 {% endblock %}

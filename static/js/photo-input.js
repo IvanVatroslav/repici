@@ -7,9 +7,13 @@
   var previews = document.getElementById("photo-previews");
   var count = document.getElementById("photo-count");
   var max = parseInt(input.dataset.max || "6", 10);
+  // The edit page's "Učitaj fotografije": shown only once there is something to upload.
+  var upload = input.form && input.form.querySelector("[data-shown-after-choice]");
+  if (upload) upload.hidden = true;
 
   input.addEventListener("change", function () {
     var files = Array.prototype.slice.call(input.files || []);
+    if (upload) upload.hidden = files.length === 0;
     previews.innerHTML = "";
     if (files.length > max) {
       count.textContent = count.dataset.tooMany.replace("{n}", max);
