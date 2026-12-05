@@ -1,12 +1,11 @@
 Feature: The site in Croatian and in English
   Croatian pages keep their addresses; each has an English twin under /en/.
   The address is the language: nothing is remembered and nothing
-  redirects. Every page links to its twin in the footer (and in the header
-  from 48rem up), names both as alternates and itself as canonical. A
-  Croatian page offers its English twin in one line to a browser that
-  prefers English, and an English page offers its Croatian twin to a
-  browser that prefers Croatian. Printed addresses and QR codes carry no
-  /en/ and open the Croatian page. The administration stays Croatian.
+  redirects. Every page links to its twin from one switch at the far right
+  of the header, on every screen, and names both as alternates and itself
+  as canonical. Nothing else offers the other language, whatever language
+  the browser prefers. Printed addresses and QR codes carry no /en/ and
+  open the Croatian page. The administration stays Croatian.
 
   Background:
     Given Ana has posted a lost cat report named "Mrkva"
@@ -14,7 +13,7 @@ Feature: The site in Croatian and in English
   Scenario: The English home page is in English
     When a visitor opens the English home page
     Then the page is in English and its navigation reads "Post a report", "Reports" and "Map"
-    And its footer links to the Croatian home page, named "Hrvatski"
+    And its header offers the Croatian home page as "HR", named "Hrvatski"
 
   Scenario: The switch leads to the same report in the other language and back
     When Marko opens the report page of "Mrkva"
@@ -24,16 +23,29 @@ Feature: The site in Croatian and in English
     When he follows "Hrvatski"
     Then he is on the Croatian page of "Mrkva"
 
+  Scenario Outline: Every page has one language switch, in the header, on one line with the navigation
+    When Marko opens the <language> report page of "Mrkva" on a screen <width> px wide
+    Then the page has one link to the other language, "<code>" in the header, named "<name>"
+    And the header's brand, navigation and language switch sit on one line
+
+    Examples:
+      | language | width | code | name     |
+      | Croatian | 320   | EN   | English  |
+      | Croatian | 375   | EN   | English  |
+      | Croatian | 1280  | EN   | English  |
+      | English  | 320   | HR   | Hrvatski |
+      | English  | 375   | HR   | Hrvatski |
+      | English  | 1280  | HR   | Hrvatski |
+
+  Scenario: Whatever language the browser prefers, the switch is the only link to the other language
+    Then a browser that prefers English finds one link to the other language on the Croatian page of "Mrkva"
+    And a browser that prefers Croatian finds one link to the other language on the Croatian page of "Mrkva"
+    And a browser that prefers Croatian finds one link to the other language on the English page of "Mrkva"
+    And a browser that prefers English finds one link to the other language on the English page of "Mrkva"
+
   Scenario: A short address opens the report in the language of its address
     Then the short address of "Mrkva" under /en/ opens its English page
     And the printed short address of "Mrkva" opens its Croatian page
-
-  Scenario: A browser that prefers the other language is offered the twin in one line
-    Then a browser that prefers English sees on the Croatian page of "Mrkva" one line in English that links to its English page
-    And a browser that prefers Croatian sees no such line on the Croatian page of "Mrkva"
-    And a browser that prefers Croatian sees on the English page of "Mrkva" one line in Croatian that links to its Croatian page
-    And a browser that prefers English sees no such line on the English page of "Mrkva"
-    And both pages of "Mrkva" say they vary with the browser's language
 
   Scenario: Both pages of a report name each other as alternates and themselves as canonical
     Then the Croatian and the English page of "Mrkva" name both addresses as alternates, the Croatian one as the default, and themselves as canonical
