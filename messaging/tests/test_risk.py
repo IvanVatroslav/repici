@@ -50,6 +50,40 @@ class LeavingTheSiteTests(SimpleTestCase):
             with self.subTest(text=text):
                 self.assertEqual(risk.leaving_site_signs(text), (risk.OTHER_APP,))
 
+    def test_more_chat_apps_and_dm_wording_are_found_in_both_languages(self):
+        """ "Message me on Instagram" or "DM me" leads off the site like WhatsApp does."""
+        for text in (
+            "Message me on Instagram",
+            "javi se na Instagramu",
+            "insta je ista",
+            "add me on Discord",
+            "Snapchat me",
+            "WeChat: ask for Li",
+            "write me on Signal",
+            "piši preko Signala",
+            "Threema only",
+            "call me on Skype",
+            "iMessage me",
+            "DM me",
+            "it's in my DMs",
+            "javi se u DM",
+            "piši mi u inbox",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(risk.leaving_site_signs(text), (risk.OTHER_APP,))
+
+    def test_words_like_those_apps_are_not_found(self):
+        """ "Kod dm-a" is a drugstore and "we chat" is ordinary English, not an app."""
+        for text in (
+            "Vidio sam je kod dm-a u Ilici.",
+            "Bila je u dm-u na Kvatriću.",
+            "We chat with the neighbours every evening.",
+            "Treba instalirati ogradu.",
+            "There is no signal in the park.",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(risk.leaving_site_signs(text), ())
+
     def test_the_reviewers_message_shows_both_signs(self):
         """The message that arrived with no warning on 4 December 2026."""
         self.assertEqual(risk.leaving_site_signs(REVIEWERS_MESSAGE), (risk.PHONE, risk.OTHER_APP))
@@ -160,6 +194,37 @@ class AuthorityNameTests(SimpleTestCase):
         ):
             with self.subTest(name=name):
                 self.assertTrue(risk.poses_as_authority(name, "Repići"))
+
+    def test_an_english_name_that_claims_an_office_is_refused(self):
+        """ "Animal Shelter Zagreb" above a message makes an English scam look official."""
+        for name in (
+            "Animal Shelter Zagreb",
+            "Pet Clinic",
+            "Vet Hospital",
+            "Cat Rescue",
+            "Animal Control",
+            "Official",
+            "Site Support",
+            "Customer Service",
+            "Staff",
+            "Rescue Team",
+            "Animal Charity",
+            "Paws Foundation",
+            "Dog Warden",
+            "City Council",
+            "Municipality of Zagreb",
+            "City Office",
+            "Police",
+            "Humane Society",
+        ):
+            with self.subTest(name=name):
+                self.assertTrue(risk.poses_as_authority(name, "Repići"))
+
+    def test_english_names_that_begin_like_an_office_are_accepted(self):
+        """Refusing Teamo or Staffan would stop honest finders at the form."""
+        for name in ("Teamo", "Staffan", "Charlotte", "Cory Doctorow", "Clinton", "Sheltie"):
+            with self.subTest(name=name):
+                self.assertFalse(risk.poses_as_authority(name, "Repići"))
 
     def test_the_sites_own_name_is_refused_whatever_it_is(self):
         """The name comes from SITE_NAME; a message "from Repići" would read as ours."""
