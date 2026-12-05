@@ -11,7 +11,9 @@ from dataclasses import dataclass
 from datetime import date
 from urllib.parse import urlsplit
 
-from .models import LANGUAGES, FirstAidEntry, Kind, lines
+from django.utils.translation import gettext_lazy as _
+
+from .models import LANGUAGES, FirstAidEntry, Kind, Urgency, lines
 from .search import Document
 
 # Columns a public query may load. editor_note is deliberately absent.
@@ -31,6 +33,19 @@ PUBLIC_FIELDS = (
 )
 # The order of the kinds on the list page.
 KIND_ORDER = (Kind.POISON, Kind.EMERGENCY, Kind.FOUND_INJURED, Kind.PREVENTION)
+# The chip in lists and under an entry's title: one or two words of one
+# pattern, so the chips line up (the admin keeps the model's longer labels).
+URGENCY_CHIP = {
+    Urgency.VET_NOW: _("Vet now"),
+    Urgency.VET_TODAY: _("Vet today"),
+    Urgency.WATCH: _("Watch closely"),
+}
+# The sentence under an entry's title, where there is room for it.
+URGENCY_ADVICE = {
+    Urgency.VET_NOW: _("Go to a vet now."),
+    Urgency.VET_TODAY: _("Call a vet today."),
+    Urgency.WATCH: _("Watch your pet, and call a vet if anything changes."),
+}
 
 
 @dataclass(frozen=True)
@@ -54,6 +69,7 @@ class PublicEntry:
     animal_label: str
     urgency: str
     urgency_label: str
+    urgency_advice: str
     name: str
     summary: str
     do: tuple[str, ...]
@@ -72,7 +88,8 @@ def to_public(entry: FirstAidEntry, language: str) -> PublicEntry:
         animal=entry.animal,
         animal_label=str(entry.get_animal_display()),
         urgency=entry.urgency,
-        urgency_label=str(entry.get_urgency_display()),
+        urgency_label=str(URGENCY_CHIP[entry.urgency]),
+        urgency_advice=str(URGENCY_ADVICE[entry.urgency]),
         name=entry.text("name", language).strip(),
         summary=entry.text("summary", language).strip(),
         do=tuple(lines(entry.text("do", language))),
