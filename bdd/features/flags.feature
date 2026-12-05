@@ -297,3 +297,17 @@ Feature: Telling the moderators about a suspicious report
     Then the report "Jarun" is not public
     When Marko opens the manage page of "Jarun"
     Then he sees "Ovaj oglas provjeravamo prije nego što ga drugi vide."
+
+  Scenario: A confirmed owner whose report the site holds is told by email, a new poster only on the manage page
+    # At posting the address is not confirmed yet, so no email then.
+    When Marko posts a found cat report described as "Vraćam mačku uz naknadu 100 € za hranu i veterinara. Plaćanje unaprijed na Revolut ili Aircash." in Jarun
+    Then Marko is told the report will be checked before others see it
+    And Marko has received no email "Provjeravamo tvoj oglas"
+    Given Marko has posted a found cat report in Dubrava
+    And Marko has confirmed his email address
+    When Marko opens the manage page of "Dubrava"
+    And he follows "Uredi podatke"
+    And he fills in "Opis" with "Mačka je kod mene. Za povrat uplati 50 eura na račun."
+    And he presses "Spremi promjene"
+    Then Marko receives an email "Provjeravamo tvoj oglas" containing "Dok ga moderator ne pregleda, drugi ga ne vide."
+    And that email does not contain "posjetitelj"

@@ -277,6 +277,7 @@ def step_flag(context, who, reason):
 
 @given("Ana has confirmed her email address")
 @given("Ivo has confirmed his email address")
+@given("Marko has confirmed his email address")
 def step_ana_confirmed(context):
     # The poster of the latest report, in the browser that posted it.
     poster = person(context, report(context).poster)

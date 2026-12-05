@@ -85,8 +85,9 @@ def hold_for_review(report: Report, reason: str, note: str = "") -> bool:
             return False
         ReportFlag.objects.create(report=locked, reason=reason, note=note)
         if locked.is_public:
-            locked.status = Status.REVIEW
-            locked.save(update_fields=["status", "updated_at"])
+            # Tells the owner too, at a confirmed address only: at posting
+            # it is not confirmed yet, so only the manage page says it.
+            report_services.put_in_review(locked)
     report.status = locked.status
     report.taken_down_at = locked.taken_down_at
     return True

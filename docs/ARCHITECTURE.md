@@ -980,10 +980,14 @@ or in a real link preview.
 - **The owner is told by email** (`reports.services.tell_owner`, job
   `reports.send_moderation_notice`), only at a confirmed address: when the
   report goes to `review` (`reports.services.put_in_review`, the one place
-  that sets the status, so any later cause sends it too), when a moderator
+  that sets the status: visitors' flags and the site's own holds below),
+  when a moderator
   hides it (the hide action or the report's admin page) and when a
   moderator keeps it. The email never says who flagged or how many did,
-  and carries no owner link (a new one would end the old ones).
+  and carries no owner link (a new one would end the old ones). A report
+  the site holds at posting gets no email (its address is not confirmed
+  yet, and confirming later sends none): its poster is told on the page
+  after posting and on the manage page.
 - **The site's own flags** (`flags/screening.py`, `services.hold_for_review`,
   since 5 December 2026): the site writes a flag itself, with no network
   key, and sends the report to `review` at once, when a report gets a photo
