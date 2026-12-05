@@ -35,7 +35,7 @@ Feature: Browsing reports
   Scenario: On a phone the type is a row of chips and the other filters are folded away
     When Marko opens the list of reports
     Then the type filter is a row of choices "Sve, Nestali, Pronađeni, Viđeni"
-    And the four choices fit on one row and "Filtri" shares a row with "4 oglasa"
+    And the four choices fit on one row and "4 oglasa" shares a row with "Prikaži na karti"
     When he taps the choice "Nestali"
     Then he sees only these reports: Mrkva, Rex
     And the chosen choice "Nestali" is tinted, not filled

@@ -15,11 +15,13 @@ Feature: Sharing from an English page
 
   Scenario: The English report page offers the Croatian set first and the English set folded under it
     When Marko opens the English report page
+    And he opens the section "More ways to share"
     Then the share block says "In Croatian" before its first set
     And the first set's text for a message is in Croatian, labelled "Text for a message (in Croatian)", and ends with the report's short address
     And the first set's pictures and poster are the Croatian ones, labelled as Croatian
     And the English set is folded under "In English"
     When he opens "In English"
+    And he opens the section "More ways to share"
     Then the English set's text for a message begins "LOST CAT, Trešnjevka, Zagreb. Mrkva, ginger. Last seen" and ends with the report's short address under /en/
     And the English set's pictures and poster are the English ones
 

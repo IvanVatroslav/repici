@@ -45,6 +45,8 @@ def _from_row(context, row) -> curated.Place:
         fields["checked_days_ago"] = _days_ago(row["checked"])
     if "published" in row.headings:
         fields["is_published"] = row["published"] == "yes"
+    if "address" in row.headings:
+        fields["address"] = row["address"]
     if "note" in row.headings:
         fields["hours_note"] = row["note"]
     return curated.numbered(_next_index(context), row["name"], **fields)

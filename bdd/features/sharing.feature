@@ -30,6 +30,7 @@ Feature: Posters and sharing
 
   Scenario: The poster shows the animal and a code that leads to the report page
     When Marko opens the report page
+    And Marko opens the section "Više načina dijeljenja"
     And Marko follows "Ispiši plakat"
     Then Marko sees "NESTALA MAČKA"
     And Marko sees "Mrkva"
@@ -50,6 +51,7 @@ Feature: Posters and sharing
   Scenario: A found report has a poster that asks for the owner
     Given Ivo has posted a found dog report
     When Marko opens the report page
+    And Marko opens the section "Više načina dijeljenja"
     And Marko follows "Ispiši plakat"
     Then Marko sees "Je li ovo vaša životinja?"
 
@@ -126,6 +128,7 @@ Feature: Posters and sharing
 
   Scenario: WhatsApp, Telegram and email get the ready texts and the short address
     When Marko opens the report page
+    And Marko opens the section "Više načina dijeljenja"
     Then the WhatsApp link carries the text for a message, ending with the report's short address
     And the text for a message begins "NESTALA MAČKA, Trešnjevka, Zagreb. Mrkva, riđa / narančasta. Zadnji put viđena "
     And the Telegram link carries the report's short address
@@ -182,6 +185,7 @@ Feature: Posters and sharing
   Scenario: Without JavaScript every way to share that needs no script is on the page
     Given Marko's browser has JavaScript switched off
     When Marko opens the report page
+    And Marko opens the section "Više načina dijeljenja"
     Then the page offers the links "WhatsApp, Viber, Facebook, Telegram, E-mail, Slika za objavu, Ispiši plakat"
     And the page shows the fields "Poveznica na ovaj oglas, Tekst za poruku, Tekst za Facebook grupu"
     And the page offers no "Podijeli" button
@@ -190,6 +194,7 @@ Feature: Posters and sharing
 
   Scenario: "Slika za objavu" opens a page with the picture and what to do when downloads do nothing
     When Marko opens the report page
+    And Marko opens the section "Više načina dijeljenja"
     And Marko follows "Slika za objavu"
     Then he sees the heading "Slika za objavu"
     And the page shows the report's share image
@@ -203,6 +208,7 @@ Feature: Posters and sharing
 
   Scenario: The Instagram section gives a caption with the address to type
     When Marko opens the report page
+    And Marko opens the section "Više načina dijeljenja"
     And Marko opens the section "Instagram"
     Then Marko sees "Instagram ne dopušta dijeljenje izravno s web-stranice, zato ide ručno."
     And Marko sees "U priči otvori naljepnice, odaberi „Poveznica“ i zalijepi je."
@@ -338,6 +344,7 @@ Feature: Posters and sharing
   Scenario: A neighbour can scan the code of a sighting from the screen, or type its short address
     Given Ana has posted a spotted cat report
     When Marko opens the report page
+    And Marko opens the section "Više načina dijeljenja"
     Then Marko is shown a QR code that holds the address of the report page
     And Marko sees the report's short address
 
@@ -351,7 +358,8 @@ Feature: Posters and sharing
     And the answer to "/prijava/viden/" depends on the browser it was asked from
     When Marko opens the report page
     Then Marko does not see "otvorena unutar aplikacije"
-    When Marko follows "Slika za objavu"
+    When Marko opens the section "Više načina dijeljenja"
+    And Marko follows "Slika za objavu"
     Then Marko sees "Stranica ti je otvorena unutar aplikacije"
 
   Scenario: Inside an app's own browser, the edit page points to the emailed link, not to its own address

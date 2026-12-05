@@ -583,7 +583,14 @@ def step_download_link(context, label, width, height, name):
 
 @when('{who:Person} opens the section "{name:Q}"')
 def step_open_section(context, who, name):
-    page(context, who).locator("summary", has_text=name).click()
+    """Opens every closed section of that name the visitor can see: an English
+    page has one in each language's set."""
+    summaries = page(context, who).locator("summary", has_text=name)
+    expect(summaries.first).to_be_visible()
+    for summary in summaries.all():
+        is_closed = summary.evaluate("s => !s.parentElement.open")
+        if summary.is_visible() and is_closed:
+            summary.click()
 
 
 def _caption(context) -> str:
