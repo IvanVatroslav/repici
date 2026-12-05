@@ -600,7 +600,10 @@ failed, 9 skipped, 766 s; the third reviewer's five fixes: help 8px under
 buttons, the IBAN's own line, one chip height, the manage page's
 conversations at the column's edge, date dots), while one builder worked
 in its own worktree, with `make bdd-tour` (9), `make test` (517), `make
-lint` and `make check`. An
+lint` and `make check`. Then `bb36f21` (762 passed, 0 failed, 9 skipped,
+717 s; one rule after the share block and the manage page's delete rule
+at the column's edge), with no other suite on the laptop, with `make
+bdd-tour` (9), `make test` (517), `make lint` and `make check`. An
 earlier run of
 `e0aa500`, while three builders' suites shared the laptop, had 437 passed
 and 116 failed: every failure was a 10-second browser timeout, none an
