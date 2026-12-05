@@ -4,6 +4,42 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Design and accessibility fixes, first batch (5 December 2026): confirm or change
+
+A reviewer measured the site at 320, 375, 768 and 1280 px; your coordinator
+decided each item. Looked at in headless Chrome at 375, 768 and 1280 px,
+never on a real phone.
+
+### Chosen for you
+
+1. **Photos are shown whole, not cropped**, on the soft tint, so a tall photo
+   has bands beside it. Markings on legs and tail identify an animal; the
+   bare file is still not linked.
+2. **"Napiši poruku" is the report page's filled button**, and the contact
+   form's "Pošalji poruku" stays filled too (one per form).
+3. **The type chips' arrow keys no longer reload the page**; Space, Enter
+   or a tap does. Someone used to arrows reloading will see nothing happen
+   until they press Space.
+4. **Only the first vet's "Nazovi" is filled** on /hitno/ and /veterinari/.
+   The first place is the first in the list's own order, not the nearest.
+5. **The owner's notice on the report page is "Ovo je tvoj oglas.
+   Upravljaj oglasom"** (the link is the last two words) instead of a link
+   with the whole sentence "Ovo je tvoj oglas. Uredi ga, označi kao riješen
+   ili obriši".
+6. **The home page shows 4 latest reports on a desk**, as a grid; the fifth
+   and sixth are left out there (still in the strip on a phone).
+7. **Leaflet's own link and flag are gone from the map credit**; the
+   OpenStreetMap credit stays, as its licence requires.
+8. **"Provjeri e-mail" after a message** is one bold sentence, with the
+   cases under "Zašto e-mail?". Still word for word the same for every case.
+
+### Still open
+
+- **The poster and the share image** (R13, R14) wait for the sharing
+  design.
+- **The native "Choose file" button on the contact form** shows the
+  browser's language (English in the test browser).
+
 ## The visitor's address, limits and uploads (5 December 2026): confirm or change
 
 Fixes of the 5 December security review, decided by your coordinator
