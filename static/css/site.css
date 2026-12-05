@@ -130,6 +130,8 @@ h3 { font-size: var(--font-size-16); line-height: 1.5rem; margin: var(--space-8)
 .lead { font-size: var(--font-size-16); color: var(--ink); max-width: 34rem; }
 .muted, .help { color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
 .help { margin: .15rem 0 .5rem; max-width: 30rem; }
+/* A help line under a button, or under the map's legend, stands 8px under it. */
+.button + .help, .map-legend + .help { margin-top: var(--space-8); }
 
 /* Links come in three styles and disclosures in one, on every public page:
    - a link inside a sentence: violet, semibold, underlined (the plain `a`);
@@ -296,8 +298,10 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 /* Report type, species and status: small pills. The type carries its
    colour; the rest are lavender. */
 
+/* Every chip has a 1px border, transparent unless a chip colours it, so
+   all are one height (24px: the padding gives the border its pixel). */
 .badge, .chip {
-  display: inline-block; padding: .125rem .75rem; border-radius: 999px;
+  display: inline-block; padding: calc(.125rem - 1px) calc(.75rem - 1px); border: 1px solid transparent; border-radius: 999px;
   font-size: var(--font-size-12); line-height: 1.25rem; font-weight: 400; background: var(--tint); color: var(--ink);
 }
 .badge-lost { background: var(--danger-soft); color: var(--lost); }
@@ -374,7 +378,7 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
   margin: 0; font-size: var(--font-size-20); line-height: 1.75rem; font-weight: 700; color: var(--head); overflow-wrap: anywhere;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
 }
-.card-photo-none .chip { border: 1px solid var(--line); }
+.card-photo-none .chip { border-color: var(--line); }
 .card-chips { position: absolute; top: .5rem; left: .5rem; right: .5rem; margin: 0; display: flex; flex-wrap: wrap; gap: .25rem; }
 .card-chips .chip { background: var(--page); }
 .card-body { padding: .75rem .75rem 1rem; }
@@ -382,14 +386,17 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 .card-meta { margin: .25rem 0 0; font-size: var(--font-size-12); line-height: 1.25rem; color: var(--muted); }
 .card-area { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nowrap { white-space: nowrap; }
-/* "prije 2 sata · 4. 12. u 19:11": each part on one line, the dot drawn
-   before each and clipped at a line's start (the parts sit one dot-width to
-   the left of the clipping box), so when both do not fit one line they
-   stand on two without the dot. */
-.card-when { display: block; overflow: hidden; }
-.card-when-parts { display: flex; flex-wrap: wrap; margin-left: -1em; }
-.card-when-parts > span { white-space: nowrap; }
-.card-when-parts > span::before { content: "\00B7" / ""; display: inline-block; width: 1em; text-align: center; }
+/* Every date, on a card or not ("prije 2 sata · 4. 12. u 19:11", with a
+   message's author or a count before it, templates/_when.html): each part
+   on one line, the dot drawn before each and clipped at a line's start
+   (the parts sit one dot-width to the left of the clipping box), so no
+   line starts or ends with a dot and the dot shows wherever the parts
+   share a line. A <time> inside lends its two parts. */
+.date-line { display: block; overflow: hidden; }
+.date-parts { display: flex; flex-wrap: wrap; margin-left: -1em; }
+.date-parts > time { display: contents; }
+.date-parts > :not(time), .date-parts > time > span { white-space: nowrap; }
+.date-parts > :not(time)::before, .date-parts > time > span::before { content: "\00B7" / ""; display: inline-block; width: 1em; text-align: center; }
 /* The type chip is filled in its own colour; white on each passes AA. */
 .kind { font-weight: 700; color: #fff; }
 .card-chips .kind-lost { background: var(--lost); }
@@ -518,8 +525,9 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 .donation > div { padding: .5rem 0; border-bottom: 1px solid var(--line); }
 .donation dt { color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
 .donation dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
-.iban { font-variant-numeric: tabular-nums; letter-spacing: .02em; user-select: all; }
-.donation .button { margin-top: .5rem; }
+/* The number on its own line, "Kopiraj IBAN" 8px under it, at every width. */
+.iban { display: block; font-variant-numeric: tabular-nums; letter-spacing: .02em; user-select: all; }
+.donation .button { margin-top: var(--space-8); }
 
 /* Writing to someone: after the map on a phone, under the photos on a desk. */
 .detail-contact { border-top: 1px solid var(--line); margin-top: var(--space-32); padding-top: 1.5rem; }
@@ -845,7 +853,7 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
   .aid-row-name { grid-column: auto; }
 }
 .aid-urgency-vet_now { background: var(--danger-soft); color: var(--danger); }
-.aid-urgency-watch { background: var(--page); border: 1px solid var(--line); }
+.aid-urgency-watch { background: var(--page); border-color: var(--line); }
 .aid-back { margin: 1rem 0 0; font-size: var(--font-size-14); line-height: 1.25rem; }
 .aid-list { padding-left: 1.35rem; max-width: 34rem; }
 .aid-list li { margin: var(--space-8) 0; }
@@ -914,8 +922,6 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
    stays for actions, and a focus ring shows on the bubble. */
 .msg-mine { background: var(--tint); border-left: 4px solid var(--accent); margin-right: 0; margin-left: 2.5rem; }
 .msg-meta { color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
-/* A date outside a card (templates/_when.html): neither part breaks inside itself. */
-.when > span { white-space: nowrap; }
 .msg-body { margin: .3rem 0; overflow-wrap: anywhere; }
 .msg-risk { background: var(--danger-soft); color: var(--ink); border-radius: var(--r-sm); padding: .5rem .85rem; margin: .25rem 0 .5rem; }
 .msg-risk p { margin: .25rem 0; }
@@ -923,9 +929,10 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
 .badge-unverified { background: var(--danger-soft); font-weight: 700; }
 .msg-photo { display: block; margin: .4rem 0; }
 .msg-photo img { display: block; max-width: 100%; height: auto; border-radius: var(--r-sm); }
-.conversations { list-style: none; padding: 0; display: grid; gap: var(--space-8); max-width: 40rem; }
-.conversations li { border: 1px solid var(--line); border-radius: var(--r); padding: .75rem 1.15rem; }
-.conversations .button + .help { display: block; margin-top: .4rem; }
+/* As wide as the column, like the tile; the words inside keep the reading width. */
+.conversations { list-style: none; padding: 0; display: grid; gap: var(--space-8); }
+.conversations li { max-width: none; border: 1px solid var(--line); border-radius: var(--r); padding: .75rem 1.15rem; }
+.conversations .button + .help { display: block; }
 .manage-head h1 { margin-bottom: 0; }
 .manage-delete { margin: 3rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 /* "Sumnjiv oglas? Javi nam": rare, so small and grey at the end of the report. */

@@ -1,1 +1,1 @@
-{% load report_tags dates %}{# "prije 3 dana · 5. 12. u 21:57": each part whole; the line breaks only after the dot (a no-break space before it). #}<time class="when" datetime="{{ moment|date:'c' }}"><span>{{ moment|ago }}</span>&nbsp;· <span>{{ moment|day_at_time }}</span></time>
+{% load report_tags dates %}{# "prije 3 dana · 5. 12. u 21:57": two parts for a .date-parts box (site.css), which draws the dots. #}<time datetime="{{ moment|date:'c' }}"><span>{{ moment|ago }}</span> <span>{{ moment|day_at_time }}</span></time>
