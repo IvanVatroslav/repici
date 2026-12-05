@@ -20,7 +20,7 @@ maps). No accounts. Croatian UI through Django's translation system.
 | `contacts/` | `PosterContact`: email, phone, consents, owner token hash. The privacy boundary. `confirmation.py` decides and records when an address is confirmed (see "Confirming an address"). `retention.py` deletes old contact records. |
 | `alerts/` | Radius alerts: `AlertSubscription` and `PendingAlert`, sign-up, confirm and stop pages (`views.py`), matching and grouping (`services.py`), jobs (`tasks.py`), the signed stop links (`links.py`), admin. Emails to owners of lost reports about finds nearby (`nearby.py`, `NearbyFindsSubscription`, `PendingNearbyFind`). |
 | `flags/` | "Sumnjiv oglas? Javi nam": `ReportFlag`, the form and thank-you page (`views.py`), the keyed hash of a visitor's network (`network.py`), the hide rule (`decision.py`), storing, hiding, keeping and retention (`services.py`, `tasks.py`), the moderators' list (`admin.py`). |
-| `messaging/` | Contact through the site: conversations, participants, messages, the email blocklist. Rules and writes (`services.py`), scam rules (`safety.py`), page access (`access.py`), views, notification and retention jobs (`tasks.py`), admin. |
+| `messaging/` | Contact through the site: conversations, participants, messages, the email blocklist. Rules and writes (`services.py`), scam rules (`safety.py`), the safety advice by reader (`advice.py`), page access (`access.py`), views, notification and retention jobs (`tasks.py`), admin. |
 | `places/` | Vets and shelters that staff keep by hand: `CuratedPlace` and `CuratedHours`, whether a place is open now (`opening.py`, pure), the public data builder (`public.py`), GET filters (`filters.py`), the emergency page and the page with the map (`views.py`), admin. |
 | `templates/`, `reports/templates/` | Base layout, emails, report pages. |
 | `static/` | `css/site.css`, small JS files, vendored Leaflet. |
@@ -280,8 +280,15 @@ Two independent paths (`reports/ownership.py`, `reports/views_owner.py`):
 Either is enough for edit, resolve, extend and delete. A lost link and lost
 cookie are recovered at `/izgubljena-poveznica/`: enter the email and every
 report posted with it gets a fresh link (same response whether or not the
-address is known; rate limited per IP and per address). This is also the
-"delete my data" path.
+address is known; rate limited per IP and per address). The form is called
+"Pošalji mi moje poveznice": the same email also carries a fresh link to
+every open conversation in which the address is a confirmed participant,
+on either side (`messaging.services.confirmed_open_conversations`), at most
+`LINKS_PER_EMAIL` (20) of each. Every link is a new token, so the links in
+older emails stop working, and the email says so. The page a stale
+conversation link opens offers this form. It is also the "delete my data"
+path for posters; people who only wrote or flagged write to
+`CONTACT_EMAIL` (the privacy page says so).
 
 A third cookie, `posted_reports` (signed, salt `reports.posted.v1`,
 HttpOnly, SameSite=Lax, 1 year), is set only by the posting form, never by
@@ -455,8 +462,14 @@ are written on the site.
   `JOBS_RUN_INLINE=1` delays are ignored, so a coalesced email waits for the
   sweep: run the worker (or `run_worker --once` from cron).
 - **Safeguards** (`messaging/safety.py`, `services.py`): a permanent banner
-  (never pay, never pass on SMS codes, ask for a fresh photo) on the form, the
-  thread and every email; links and IBAN-like strings refused with a Croatian
+  on the form, the thread and every email, chosen by who reads it
+  (`messaging/advice.py`): the owner of a lost animal, and whoever writes
+  about a found or spotted report, reads "never pay", never pass on SMS
+  codes, ask for a fresh photo; the poster of a found report reads "ask for
+  older photos or the booklet and about something your photos do not show",
+  do not take money, no SMS codes; a person who writes about a lost report,
+  the poster of a sighting and alert subscribers read do not take money and
+  no SMS codes; a page that names no report only the SMS line; links and IBAN-like strings refused with a Croatian
   explanation (phone numbers and email addresses are allowed; fullwidth
   letters, digits and dots are read as the plain ones, invisible format
   characters are dropped, an IBAN may be grouped with spaces, line breaks,
@@ -977,6 +990,25 @@ or in a real link preview.
   "home" button. Kept, it becomes `resolved`; hidden, `hidden`; if nobody
   decides, it is hidden when its flags are purged. They cannot extend it.
   `FLAGS_TO_HIDE=0` turns hiding off.
+- **The page of a report being checked**: `/oglas/<id>/` answers 404 with
+  its own page, "Ovaj oglas privremeno provjeravamo. Pokušaj ponovno
+  kasnije." (`reports/templates/reports/being_checked.html`, `noindex`), with nothing of the
+  report, not even in the page's head: people who scan a poster must not
+  conclude the animal is home. The short address `/<KOD>` does the same
+  when its only match among public and checked reports is checked. The
+  poster and the share image stay a plain 404; hidden and deleted reports
+  get the general not-found page.
+- **The owner is told by email** (`reports.services.tell_owner`, job
+  `reports.send_moderation_notice`), only at a confirmed address: when the
+  report goes to `review` (`reports.services.put_in_review`, the one place
+  that sets the status: visitors' flags and the site's own holds below),
+  when a moderator
+  hides it (the hide action or the report's admin page) and when a
+  moderator keeps it. The email never says who flagged or how many did,
+  and carries no owner link (a new one would end the old ones). A report
+  the site holds at posting gets no email (its address is not confirmed
+  yet, and confirming later sends none): its poster is told on the page
+  after posting and on the manage page.
 - **The site's own flags** (`flags/screening.py`, `services.hold_for_review`,
   since 5 December 2026): the site writes a flag itself, with no network
   key, and sends the report to `review` at once, when a report gets a photo
@@ -1008,16 +1040,19 @@ or in a real link preview.
   report with a dismissed flag has been cleared: later flags are stored
   and listed but never hide it again. The report's own admin page lists
   its flags, and its hide and restore actions do the same to the flags.
-  Moderators learn of flags from this list only; no email is sent.
+  Moderators learn of flags from this list only; no email is sent to them.
 - **Privacy**: the form shows the report's public title and nothing else
-  of it; `privacy.feature` checks the form and the thank-you page.
+  of it; `privacy.feature` checks the form, the thank-you page, the page of
+  a report being checked and the owner's emails about it. The thank-you
+  page says only that a moderator will look, not how many flags hide a
+  report.
 
 ## Look-alike matching
 
 `reports/matching.py` and `adapters/vision.py`; why these models in
 `docs/DECISIONS.md`, their licences in `THIRD_PARTY_NOTICES.md`.
 
-- **Embedding**: every stored photo (posting, or added on the edit page)
+- **Embedding**: every stored photo (posting, or added with "Spremi promjene" on the edit page, which saves the details and the chosen photos in one form)
   queues `reports.embed_photo`. The worker opens the stored image through
   the storage API (so S3 works too), finds the best cat or dog box with
   RF-DETR Small (`dog` only for dog reports, `cat` only for cats, either
@@ -1266,7 +1301,12 @@ why these in `docs/DECISIONS.md`.
 - **Required in production**: with `DJANGO_DEBUG=0` the settings refuse to
   load unless `DJANGO_BEHIND_TLS_PROXY`, `DJANGO_SSL_REDIRECT`,
   `DJANGO_HSTS_SECONDS` and `NUM_PROXIES` are set, so a forgotten variable
-  cannot quietly mean "no HTTPS" or "no proxy". `make deploy-check` runs
+  cannot quietly mean "no HTTPS" or "no proxy". They also refuse to load
+  without `CONTACT_EMAIL`, the address people write to about the site: the
+  footer, the privacy page, the manage page of a hidden or checked report
+  and every email that says "do not reply" show it (with debug on it is
+  `kontakt@localhost`; the BDD instance uses `kontakt@bdd.example.test`).
+  `make deploy-check` runs
   `manage.py check --deploy` with production-like values; `make audit`
   runs pip-audit over the three pinned requirements files.
 - **Checked by** `bdd/features/security.feature` (the two headers on public

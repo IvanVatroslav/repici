@@ -111,4 +111,5 @@ def step_add_photo_of(context, who, label):
     p.goto(own_report(context, who).manage_url)
     ui.click_and_wait(p, p.get_by_role("link", name="Uredi podatke"))
     ui.add_photos(p, context.photo_dir, [report(context, label).photos[0]])
-    ui.click_and_wait(p, p.get_by_role("button", name="Učitaj fotografije"))
+    # Photos are saved with the details, by the edit form's one button.
+    ui.click_and_wait(p, p.get_by_role("button", name="Spremi promjene"))

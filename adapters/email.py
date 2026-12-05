@@ -26,7 +26,12 @@ def send_templated(
     header cannot be used to inject another one.
     """
     extra = {"Auto-Submitted": "auto-generated", **(headers or {})}
-    ctx = {"site_name": settings.SITE_NAME, "site_url": settings.SITE_URL}
+    ctx = {
+        "site_name": settings.SITE_NAME,
+        "site_url": settings.SITE_URL,
+        # Named by every email that says "do not reply" (emails/_write_to_us.txt).
+        "contact_email": settings.CONTACT_EMAIL,
+    }
     ctx.update(context or {})
     subject = " ".join(render_to_string(subject_template, ctx).split())
     body = render_to_string(body_template, ctx)

@@ -1,0 +1,17 @@
+{% load i18n %}{% autoescape off %}{% translate "Hello," %}
+
+{% if notice == "review" %}{% blocktranslate %}we are checking your report "{{ label }}". Until a moderator has looked at it, others cannot see it.{% endblocktranslate %}
+
+{% translate "It has not been deleted: your report, photos and messages are kept, and you do not need to do anything. You can still edit it on your management page." %}
+
+{% blocktranslate %}Think this is a mistake? Write to us at {{ contact_email }}.{% endblocktranslate %}
+{% elif notice == "hidden" %}{% blocktranslate %}a moderator has hidden your report "{{ label }}". Others can no longer see it, and its conversations are closed. You can still delete it on your management page.{% endblocktranslate %}
+
+{% blocktranslate %}Think this is a mistake? Write to us at {{ contact_email }}.{% endblocktranslate %}
+{% else %}{% blocktranslate %}a moderator has looked at your report "{{ label }}" and it is back on the site:{% endblocktranslate %}
+{{ public_url }}
+{% endif %}
+{% translate "Do not reply to this email." %}
+{% if notice == "kept" %}{% include "emails/_write_to_us.txt" %}{% endif %}
+{{ site_name }}
+{% endautoescape %}

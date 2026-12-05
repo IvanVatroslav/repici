@@ -478,6 +478,28 @@ def _shown_to_poster(conversation: Conversation):
     return conversation.messages.filter(author_role=Role.SENDER, held=False)
 
 
+def confirmed_open_conversations(address: str, limit: int) -> list[Participant]:
+    """The participants, on either side, through which ``address`` takes part
+    in open conversations about existing reports, newest first, for the
+    "send me my links" email. Only where the address is confirmed: an
+    unconfirmed one may have been typed by somebody else."""
+    address = address.strip()
+    if BlockedEmail.is_blocked(address):
+        return []
+    as_sender = Q(role=Role.SENDER, email__iexact=address, email_verified_at__isnull=False)
+    as_poster = Q(
+        role=Role.POSTER,
+        contact__email__iexact=address,
+        contact__email_confirmed_at__isnull=False,
+    )
+    return list(
+        Participant.objects.filter(as_sender | as_poster)
+        .filter(conversation__status=ConversationStatus.OPEN, conversation__report__isnull=False)
+        .select_related("conversation__report", "contact")
+        .order_by("-conversation__last_message_at", "-conversation_id")[:limit]
+    )
+
+
 def owner_summaries(report: Report, other_label_default: str) -> list[ConversationSummary]:
     conversations = (
         Conversation.objects.filter(report=report)

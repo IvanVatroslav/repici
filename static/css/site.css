@@ -189,6 +189,8 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 /* Equal rows: the three choices are the same size at every width, even when one wraps. */
 .entry-choices { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: 1fr; gap: .75rem; }
 .entry-choices .button { width: 100%; height: 100%; }
+/* One line under the three buttons for an injured animal: a link, not a tile. */
+.hero-urgent { margin: 1rem 0 0; font-weight: 700; color: var(--head); }
 .hero-note { font-size: .875rem; line-height: 1.375rem; color: var(--muted); margin: 1.25rem 0 0; max-width: 26rem; }
 
 .recent { margin-top: 1rem; }
@@ -274,6 +276,9 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
   content: ""; position: absolute; left: 0; top: .2em;
   width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--page); border: 2px solid var(--accent);
 }
+/* The finder's "what now?": advice, so plain bullets that do not look tickable. */
+.advice-list { margin: .3rem 0 0; padding-left: 1.35rem; }
+.advice-list li { margin: .55rem 0; }
 .plan > .help { margin-top: 1.25rem; }
 .plan > .button { margin-top: 1rem; }
 

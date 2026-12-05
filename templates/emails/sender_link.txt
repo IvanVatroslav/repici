@@ -11,6 +11,7 @@
 {% endif %}
 {% include "emails/_safety.txt" %}
 {% translate "Do not reply to this email; replies are written on the site. If you did not write this message, ignore this email and we will not write to you again." %}
+{% include "emails/_write_to_us.txt" %}
 
 {{ site_name }}
 {% endautoescape %}

@@ -80,7 +80,7 @@ Feature: A search plan and reminders for a lost pet
     When she opens the "home" link from the reminder
     And she presses "Kod kuće je"
     Then she is told "Hvala što si javio/la. Oglas još provjeravamo, pa se neće prikazivati dok provjera ne završi."
-    And the report's public page no longer exists
+    And the report's public page says it is being checked and shows nothing of the report
     Given Luka has posted a lost cat report named "Crnka"
     When Luka opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas"
     Then Luka receives 2 reminders

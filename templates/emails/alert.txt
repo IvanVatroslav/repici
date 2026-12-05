@@ -9,8 +9,7 @@
 {% endwith %}{% endfor %}
 {% translate "If you recognise an animal, open its page and write to the person who posted it." %}
 
-{% translate "Stay safe: never pay anyone who says they found your pet before you see the animal, and never pass on codes you get by SMS." %}
-
+{% include "emails/_safety.txt" %}
 {% translate "You get this email because you asked for alerts and confirmed them. Stop them with one click:" %}
 {{ unsubscribe_url }}
 

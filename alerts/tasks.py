@@ -8,6 +8,7 @@ from adapters.email import send_templated
 from core.links import absolute
 from jobs import grouped
 from jobs.queue import enqueue, periodic, task
+from messaging import advice
 from reports.models import Report
 from reports.public import public_queryset, to_public
 
@@ -79,6 +80,8 @@ def _email_alert(subscription: AlertSubscription, pending: list, now) -> list[st
                     "reports": [{"report": r, "url": absolute(r.url)} for r in reports],
                     "radius": subscription.radius_label,
                     "unsubscribe_url": unsubscribe_url,
+                    # Subscribers are never told "never pay": they may find an animal.
+                    "safety": advice.LINES[advice.HELPER],
                 },
                 # Mail apps show their own "unsubscribe" for this; it opens
                 # the same confirmation page as the link in the text. No
@@ -159,6 +162,7 @@ def _email_nearby_finds(subscription: NearbyFindsSubscription, pending: list, no
                     "species": lost.species,
                     "lost_title": lost.title,
                     "stop_url": stop_url,
+                    "safety": advice.LINES[advice.OWNER],
                 },
                 # The same stop page as the link in the text (see send_alert).
                 headers={"List-Unsubscribe": f"<{stop_url}>"},

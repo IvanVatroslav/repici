@@ -12,7 +12,7 @@
   <p class="notice notice-warn">{% translate "We are checking this report. Until a moderator has looked at it, be extra careful: never pay anything and never pass on a code you received by SMS." %}</p>
 {% endif %}
 
-{% include "messaging/_safety_banner.html" %}
+{% include "messaging/_safety_banner.html" with safety=thread.safety %}
 
 {% if thread.ask_confirm %}
 {# Opened through the emailed link, address not confirmed yet: the page's one lavender tile (contacts/confirmation.py). #}

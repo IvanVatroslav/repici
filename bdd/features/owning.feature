@@ -68,11 +68,11 @@ Feature: Owning a report without an account
   Scenario: Getting fresh links after losing the email and the browser
     Given Ana uses a different browser
     When she opens the home page
-    And she follows "Uredi ili obriši moj oglas"
+    And she follows "Pošalji mi moje poveznice"
     And she fills in "Tvoja e-mail adresa" with her email address
     And she presses "Pošalji poveznice"
     Then she is told "Provjeri e-mail"
-    And she receives an email "Poveznice za upravljanje tvojim oglasima" containing "Mrkva"
+    And she receives an email "Tvoje poveznice" containing "Mrkva"
     When she opens the link for "Mrkva" from that email
     Then she sees the manage page of her report
     And the private link from the first email no longer opens the manage page
@@ -81,13 +81,37 @@ Feature: Owning a report without an account
     When a stranger asks for new links for "nitko.nepoznat@example.test"
     Then he is told "Provjeri e-mail"
     When Ana asks for new links for her own address
-    Then she receives an email "Poveznice za upravljanje tvojim oglasima"
+    Then she receives an email "Tvoje poveznice"
     And nobody else has been sent links
 
   Scenario: Adding photos
     When Ana adds the photos "black-cat-2.jpg, white-cat-3.jpg" on the edit page
     Then she is told "Fotografije su dodane."
     And the report page shows 3 photos
+
+  Scenario: One save keeps both the typed details and the chosen photos
+    # The edit page used to have two buttons, and each threw the other half away.
+    When Ana opens the manage page of her report
+    And she follows "Uredi podatke"
+    And she fills in "Opis" with "Ima crvenu ogrlicu sa zvoncem."
+    And she chooses the photo "black-cat-2.jpg" on the edit page
+    And she presses "Spremi promjene"
+    Then she is told "Promjene su spremljene."
+    And she is told "Fotografije su dodane."
+    And the report page shows 2 photos
+    And the report page shows "Ima crvenu ogrlicu sa zvoncem."
+
+  Scenario: A refused photo keeps what was typed, and nothing is saved
+    Given Ana has added the photos "red-2.jpg, green-3.jpg, blue-4.jpg, yellow-5.jpg" on the edit page
+    When Ana opens the manage page of her report
+    And she follows "Uredi podatke"
+    And she fills in "Opis" with "Ima crvenu ogrlicu sa zvoncem."
+    And she chooses the photos "purple-6.jpg, white-7.jpg" on the edit page
+    And she presses "Spremi promjene"
+    Then the edit page says "Možeš dodati najviše 1 fotografiju."
+    And the field "Opis" on the edit page still holds "Ima crvenu ogrlicu sa zvoncem."
+    And the report page shows 5 photos
+    And the report page does not show "Ima crvenu ogrlicu sa zvoncem."
 
   Scenario: Choosing which photo is shown first
     Given Ana has added the photo "black-cat-2.jpg" on the edit page
