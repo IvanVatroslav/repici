@@ -561,6 +561,22 @@ the "Napiši poruku" and "Podijeli" row starts at the bottom edge of the
 first screen. Never seen: a real app's browser, a QR code scanned by a
 phone, the update shared from a phone.
 
+Cleaned up on 5 December 2026 (branch
+`worktree-agent-a1eb25f21231e6a7f`), test code only, no application
+change: step helpers that parallel builders had written twice now live
+once in `bdd/support/` (a connection of one's own, the lavender tint and
+tiles, the conversation-link pattern, an admin action on every row, the
+contact form, posting as a person), districts uses the robot's preview
+step, four `networkidle` waits are `Person.wait_until_settled()`, and the
+runner shares its process-group option and Windows tree kill. Every
+changed step was seen failing against a broken helper. On native Windows
+at `b6b864d`: `make test` (400), `make lint`, `make check` and `make bdd`
+(525 passed, 5 skipped, four shards) passed; after merging
+`review-fixes` at `47a7869`, `make test`, `make lint`, `make check`,
+`flags.feature` with `districts.feature` (`BDD_SHARDS=1`, 44) and `make
+bdd-tour` (5) passed, and a two-shard run whose shard lost its behave
+stopped both shards and left no process behind.
+
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
 
