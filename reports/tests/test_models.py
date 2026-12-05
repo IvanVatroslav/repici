@@ -37,3 +37,13 @@ class EffectiveStatusTests(SimpleTestCase):
             with self.subTest(status=status):
                 report = Report(status=status, expires_at=NOW - timedelta(days=30))
                 self.assertEqual(report.effective_status, status)
+
+
+class OutcomeTests(SimpleTestCase):
+    def test_only_a_lost_report_can_end_home(self):
+        """A found or spotted report printed "KOD KUĆE" would say the wrong animal is home."""
+        from reports.services import outcomes_for
+
+        self.assertEqual(outcomes_for("lost"), ("home", "closed"))
+        self.assertEqual(outcomes_for("found"), ("closed",))
+        self.assertEqual(outcomes_for("spotted"), ("closed",))

@@ -8,7 +8,7 @@ from flags import services as flag_services
 from flags.admin import ReportFlagInline
 from messaging.services import close_for_hidden_reports
 
-from .models import NOT_PUBLIC_STATUSES, MatchCandidate, Photo, Report, Status
+from .models import NOT_PUBLIC_STATUSES, MatchCandidate, Outcome, Photo, Report, Status
 
 
 def _thumb(photo, size=80):
@@ -127,7 +127,7 @@ class ReportAdmin(admin.ModelAdmin):
     @admin.action(description=_("Mark selected reports as resolved"))
     def mark_resolved(self, request, queryset):
         for report in queryset:
-            report.resolve()
+            report.resolve(Outcome.CLOSED)
 
 
 @admin.register(MatchCandidate)

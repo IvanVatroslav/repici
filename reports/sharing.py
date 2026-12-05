@@ -222,9 +222,40 @@ def _closed_description(report: PublicReport) -> str:
     }
 
 
+def _home_description(report: PublicReport) -> str:
+    return _("%(home)s (%(area)s). Thanks to everyone who shared and searched!") % {
+        "home": wording.home_title(report.name, report.species, report.sex),
+        "area": area(report),
+    }
+
+
+def update_text(report: PublicReport) -> str:
+    """For the places the owner shared in: the report ended, stop sharing.
+    "NOVOST: Mrkva je kod kuće! (nestala mačka, Trešnjevka, Zagreb) ..."."""
+    if report.ending == "home":
+        text = _(
+            "UPDATE: %(home)s! (%(what)s, %(area)s) Thanks to everyone who shared "
+            "and searched, there is no need to share it any more."
+        ) % {
+            "home": wording.home_title(report.name, report.species, report.sex),
+            "what": _lower_first(report.headline),
+            "area": area(report),
+        }
+    elif report.ending == "closed":
+        text = _(
+            "UPDATE: the report is closed (%(what)s, %(area)s). Thanks to everyone "
+            "who shared, there is no need to share it any more."
+        ) % {"what": _what(report), "area": area(report)}
+    else:
+        raise ValueError(f"Report {report.public_id} has not ended: {report.status}")
+    return f"{text} {codes.short_url(report.public_id)}"
+
+
 def preview_description(report: PublicReport) -> str:
     """The link preview's description, at most 110 characters."""
-    if report.ending in ("home", "closed"):
+    if report.ending == "home":
+        return cut(_home_description(report), DESCRIPTION_LIMIT)
+    if report.ending == "closed":
         return cut(_closed_description(report), DESCRIPTION_LIMIT)
     if report.ending == "expired":
         return _("The report expired on %(date)s and may be out of date.") % {

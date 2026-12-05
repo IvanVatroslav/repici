@@ -75,6 +75,15 @@ class Status(models.TextChoices):
 NOT_PUBLIC_STATUSES = (Status.HIDDEN, Status.REVIEW)
 
 
+class Outcome(models.TextChoices):
+    """How a resolved report ended, as its owner said. Only a lost report
+    can end "home"; "closed" says nothing about the animal, so the page, the
+    pictures and the previews never print "home" over a sad ending."""
+
+    HOME = "home", _("Home")
+    CLOSED = "closed", _("Closed")
+
+
 class Sex(models.TextChoices):
     UNKNOWN = "unknown", _("Don't know")
     MALE = "male", _("Male")
@@ -210,6 +219,8 @@ class Report(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     expires_at = models.DateTimeField()
     resolved_at = models.DateTimeField(null=True, blank=True)
+    # How it ended (Outcome), set with resolved_at; empty while it has not.
+    outcome = models.CharField(max_length=10, choices=Outcome.choices, blank=True)
     # When the report went off public pages (hidden, or being checked after
     # flags); empty while it is public. Retention counts from it as well as
     # from the report's dates (reports/retention.py), so a report waiting for
@@ -248,11 +259,17 @@ class Report(models.Model):
             self.taken_down_at = None
         elif self.taken_down_at is None:
             self.taken_down_at = timezone.now()
+        # A status set by hand in the admin has no outcome: the neutral one,
+        # which never claims the animal is home. Back to active, it has none.
+        if self.status == Status.RESOLVED and not self.outcome:
+            self.outcome = Outcome.CLOSED
+        elif self.status in (Status.ACTIVE, Status.EXPIRED):
+            self.outcome = ""
         update_fields = kwargs.get("update_fields")
         if update_fields is not None and "location" in update_fields:
             update_fields = kwargs["update_fields"] = {*update_fields, "public_location"}
         if update_fields is not None and "status" in update_fields:
-            kwargs["update_fields"] = {*update_fields, "taken_down_at"}
+            kwargs["update_fields"] = {*update_fields, "taken_down_at", "outcome"}
         super().save(*args, **kwargs)
 
     def clean(self):
@@ -305,15 +322,27 @@ class Report(models.Model):
         off public pages, and a moderator's "keep" makes it resolved."""
         return self.status == Status.REVIEW and self.resolved_at is not None
 
-    def resolve(self) -> None:
-        """Mark it resolved. A report being checked keeps its status (it must
-        stay off public pages until a moderator decides); ``resolved_at``
-        records the owner's word, and keeping the report makes it resolved
-        (flags/decision.py, ``restored_status``)."""
+    def resolve(self, outcome: str) -> None:
+        """Mark it resolved with ``outcome``. A report being checked keeps its
+        status (it must stay off public pages until a moderator decides);
+        ``resolved_at`` and ``outcome`` record the owner's word, and keeping
+        the report makes it resolved (flags/decision.py, ``restored_status``)."""
         self.resolved_at = timezone.now()
+        self.outcome = Outcome(outcome)
         if self.status != Status.REVIEW:
             self.status = Status.RESOLVED
-        self.save(update_fields=["status", "resolved_at", "updated_at"])
+        self.save(update_fields=["status", "resolved_at", "outcome", "updated_at"])
+
+    def reactivate(self) -> None:
+        """Make a resolved report active again, with its conversations, links
+        and printed code as they were, and at least a full expiry period
+        ahead. ``resolved_at`` is cleared, so retention no longer counts from it."""
+        self.status = Status.ACTIVE
+        self.resolved_at = None
+        self.expires_at = max(
+            self.expires_at, timezone.now() + timedelta(days=settings.REPORT_EXPIRY_DAYS)
+        )
+        self.save(update_fields=["status", "resolved_at", "expires_at", "updated_at"])
 
     def delete_with_files(self) -> None:
         """Delete the report, its photos (rows and files) and its contact record."""

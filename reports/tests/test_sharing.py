@@ -112,7 +112,9 @@ class ShareTextTests(SimpleTestCase):
         self.assertEqual(
             sharing.share_context(ACTIVE_LOST_CAT)["poster_url"], "/oglas/abc234defg/plakat/"
         )
-        resolved = sharing.share_context(replace(ACTIVE_LOST_CAT, status="resolved"))
+        resolved = sharing.share_context(
+            replace(ACTIVE_LOST_CAT, status="resolved", outcome="home")
+        )
         self.assertEqual((resolved["can_poster"], resolved["poster_url"]), (False, ""))
 
 
@@ -133,7 +135,11 @@ class PreviewTests(SimpleTestCase):
         long = replace(
             ACTIVE_LOST_CAT, name=LONG_NAME, area_name=LONG_AREA, colour_labels=["Siva"] * 12
         )
-        for report in (long, replace(long, status="resolved"), replace(long, status="expired")):
+        for report in (
+            long,
+            replace(long, status="resolved", outcome="home"),
+            replace(long, status="expired"),
+        ):
             self.assertLessEqual(len(sharing.preview_title(report)), 60, report.status)
             self.assertLessEqual(len(sharing.preview_description(report)), 110, report.status)
         self.assertTrue(
@@ -143,15 +149,42 @@ class PreviewTests(SimpleTestCase):
 
     def test_a_resolved_lost_report_previews_as_home(self):
         """An old share that still says "NESTALA" sends people out looking for nothing."""
-        home = replace(ACTIVE_LOST_CAT, status="resolved")
+        home = replace(ACTIVE_LOST_CAT, status="resolved", outcome="home")
         self.assertEqual(sharing.preview_title(home), "Mrvica je kod kuće")
         self.assertEqual(
             sharing.preview_description(home),
+            "Mrvica je kod kuće (Trešnjevka, Zagreb). Hvala svima koji su dijelili i tražili!",
+        )
+        closed = replace(ACTIVE_LOST_CAT, status="resolved", outcome="closed", report_type="found")
+        self.assertEqual(sharing.preview_title(closed), "Oglas je zatvoren: pronađena mačka Mrvica")
+
+    def test_a_lost_report_closed_without_coming_home_never_says_home(self):
+        """ "Kod kuće" over a sad ending hurts the owner and misleads the neighbours."""
+        closed = replace(ACTIVE_LOST_CAT, status="resolved", outcome="closed")
+        self.assertEqual(sharing.preview_title(closed), "Oglas je zatvoren: nestala mačka Mrvica")
+        self.assertEqual(
+            sharing.preview_description(closed),
             "Oglas o nestaloj mački (Trešnjevka, Zagreb) je zatvoren. "
             "Hvala svima koji su dijelili.",
         )
-        closed = replace(ACTIVE_LOST_CAT, status="resolved", report_type="found")
-        self.assertEqual(sharing.preview_title(closed), "Oglas je zatvoren: pronađena mačka Mrvica")
+        self.assertNotIn("kuć", sharing.update_text(closed))
+
+    def test_the_update_text_tells_the_places_shared_in_to_stop_sharing(self):
+        """A group that never hears the end keeps a lost-cat post going for weeks."""
+        home = replace(ACTIVE_LOST_CAT, status="resolved", outcome="home")
+        self.assertEqual(
+            sharing.update_text(home),
+            "NOVOST: Mrvica je kod kuće! (nestala mačka, Trešnjevka, Zagreb) Hvala svima koji "
+            f"su dijelili i tražili, oglas više ne treba dijeliti. {SHORT}",
+        )
+        closed = replace(ACTIVE_LOST_CAT, status="resolved", outcome="closed")
+        self.assertEqual(
+            sharing.update_text(closed),
+            "NOVOST: oglas je zatvoren (nestala mačka Mrvica, Trešnjevka, Zagreb). Hvala svima "
+            f"koji su dijelili, oglas više ne treba dijeliti. {SHORT}",
+        )
+        with self.assertRaises(ValueError):
+            sharing.update_text(ACTIVE_LOST_CAT)
 
     def test_an_expired_report_says_so_with_the_date(self):
         """An expired report may be stale; the preview must not look like a fresh alarm."""

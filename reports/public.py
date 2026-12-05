@@ -44,6 +44,7 @@ PUBLIC_FIELDS = (
     "updated_at",
     "expires_at",
     "resolved_at",
+    "outcome",
     # Public on purpose: links the poster chose to show (reports/links.py).
     "video_url",
     "fundraiser_url",
@@ -121,6 +122,8 @@ class PublicReport:
     public_phone: PublicPhone | None = None
     # When the poster marked it resolved: said on the page of a resolved report.
     resolved_at: datetime | None = None
+    # How a resolved report ended (reports.models.Outcome); empty otherwise.
+    outcome: str = ""
 
     # Parsed once per object: templates ask for these more than once.
     @cached_property
@@ -171,11 +174,10 @@ class PublicReport:
     @property
     def ending(self) -> str:
         """How a report that is no longer active ended, for its page, previews
-        and images: "home" (a resolved lost report: the only way to resolve one
-        today is "Ljubimac je doma"), "closed" (a resolved found or spotted
-        report), "expired", or "" while it is active."""
+        and images: "home" or "closed" (as its owner said, reports.models.Outcome),
+        "expired", or "" while it is active."""
         if self.status == Status.RESOLVED:
-            return "home" if self.report_type == ReportType.LOST else "closed"
+            return self.outcome
         if self.status == Status.EXPIRED:
             return "expired"
         return ""
@@ -293,4 +295,5 @@ def to_public(report: Report, public_phone: PublicPhone | None = None) -> Public
         sex=report.sex,
         public_phone=public_phone if status == Status.ACTIVE else None,
         resolved_at=report.resolved_at if status == Status.RESOLVED else None,
+        outcome=report.outcome if status == Status.RESOLVED else "",
     )

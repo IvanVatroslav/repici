@@ -102,7 +102,7 @@ class MoneyOnlyWhileActiveTests(SimpleTestCase):
 
     def test_the_video_stays_on_a_finished_report(self):
         """A video is not a request for money; the archive entry keeps it."""
-        finished = replace(ACTIVE_LOST_CAT, status="resolved")
+        finished = replace(ACTIVE_LOST_CAT, status="resolved", outcome="home")
         self.assertEqual(finished.video.url, "https://www.instagram.com/reel/DAbc123xyz_/")
 
 
