@@ -85,47 +85,113 @@ def step_one_language_link(context, code, name):
     expect(p.get_by_role("link", name=name, exact=True)).to_have_count(1)
 
 
-# The chrome's boxes: [left, top, width, height] each, the footer's by left edge only.
-CHROME_BOXES = """async () => {
+# Widths the sweep visits: every 10 px of a phone, the common phones, then
+# a tablet and desks. The phone widths run in a browser that behaves as a
+# phone, whose viewport grows to fit content wider than the screen.
+PHONE_WIDTHS = sorted({*range(320, 481, 10), 360, 375, 384, 390, 393, 412, 414, 428, 430})
+DESK_WIDTHS = [600, 768, 1024, 1280]
+SWEPT_PAGES = {"the home page": "/", "the list of reports": "/oglasi/", "the map": "/oglasi/karta/"}
+HEADER_HEIGHT_MAX = 66
+TAP_HEIGHT_MIN = 44
+
+# The chrome's measures. The header's parts keep their whole box. In the
+# footer, whose words may differ in width, every text line and link keeps
+# its left edge and top (from the footer's own box), and the footer its
+# height. Then what the header must be at any width: inside the screen and
+# its side margin, one line, every tap target tall enough.
+CHROME = """async () => {
   await document.fonts.ready;
-  const boxes = s => [...document.querySelectorAll(s)].map(el => {
-    const b = el.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; });
-  return {"the brand": boxes('header .brand'), "a navigation item": boxes('header .nav a'),
-          "the language switch": boxes('header .language-switch'),
-          "the footer's brand block": boxes('footer .footer-about').map(b => b.slice(0, 1)),
-          "a footer group": boxes('footer .footer-group').map(b => b.slice(0, 1))};
+  const whole = s => [...document.querySelectorAll(s)].map(el => {
+    const b = el.getBoundingClientRect();
+    return {"left edge": b.left, "top": b.top, "width": b.width, "height": b.height}; });
+  const footer = document.querySelector('footer').getBoundingClientRect();
+  const placed = s => [...document.querySelectorAll(s)].map(el => {
+    const b = el.getBoundingClientRect();
+    return {"left edge": b.left - footer.left, "top": b.top - footer.top}; });
+  const box = s => document.querySelector(s).getBoundingClientRect();
+  const parts = [box('header .brand'), box('header nav'), box('header .language-switch')];
+  const targets = [...document.querySelectorAll('header .nav a, header .language-switch')];
+  return {
+    places: {"the brand": whole('header .brand'), "a navigation item": whole('header .nav a'),
+             "the language switch": whole('header .language-switch'),
+             "the footer": [{"height": footer.height}],
+             "a footer line or link": placed('footer p, footer li, footer a')},
+    documentWidth: document.documentElement.scrollWidth,
+    margin: parseFloat(getComputedStyle(document.querySelector('.header-inner')).paddingRight),
+    switchRight: box('header .language-switch').right,
+    oneLine: Math.max(...parts.map(r => r.top)) < Math.min(...parts.map(r => r.bottom)),
+    headerHeight: document.querySelector('header').offsetHeight,
+    lowestTarget: Math.min(...targets.map(a => a.getBoundingClientRect().height)),
+  };
 }"""
-WHAT = ("left edge", "top", "width", "height")
+
+
+def _misfits(found: dict, width: int) -> list[str]:
+    """What is wrong with the header at this width, in words."""
+    wrong = []
+    if found["documentWidth"] > width:
+        wrong.append(f"the page is {found['documentWidth']} px wide")
+    if found["switchRight"] > width - found["margin"] + 0.5:
+        wrong.append(f"the switch ends at {found['switchRight']:.1f}, past the margin")
+    if not found["oneLine"] or found["headerHeight"] > HEADER_HEIGHT_MAX:
+        wrong.append(f"the header is not one line ({found['headerHeight']} px)")
+    if found["lowestTarget"] < TAP_HEIGHT_MIN:
+        wrong.append(f"a tap target is {found['lowestTarget']:.1f} px tall")
+    return wrong
+
+
+def _moved(croatian: dict, english: dict) -> list[str]:
+    """What sits more than 1 px apart in the two languages."""
+    moved = []
+    for part, boxes in croatian.items():
+        if len(boxes) != len(english[part]):
+            moved.append(f"{part}: {len(boxes)} in Croatian, {len(english[part])} in English")
+            continue
+        for number, (here, there) in enumerate(zip(boxes, english[part], strict=True), start=1):
+            moved += [
+                f"{part} {number}: {what} {value:.1f}/{there[what]:.1f}"
+                for what, value in here.items()
+                if abs(value - there[what]) > 1
+            ]
+    return moved
 
 
 @when(
-    "{who:Person} measures the list of reports in Croatian and in English "
-    "on a screen {width:N} px wide"
+    "{who:Person} opens the home page, the list of reports and the map in Croatian "
+    "and in English at every width from 320 to 1280 px"
 )
-def step_measure_both(context, who, width):
-    p = page(context, who)
-    p.set_viewport_size({"width": width, "height": 800})
-    context.chrome = {}
-    for language, prefix in (("Croatian", ""), ("English", "/en")):
-        p.goto(f"{context.base_url}{prefix}/oglasi/")
-        context.chrome[language] = p.evaluate(CHROME_BOXES)
+def step_sweep(context, who):
+    someone = person(context, who)
+    problems = context.sweep_problems = {}
+    for widths, phone in ((PHONE_WIDTHS, True), (DESK_WIDTHS, False)):
+        viewport = {"width": widths[0], "height": 800}
+        p = context.cast.new_browser(someone, viewport=viewport, phone=phone)
+        for width in widths:
+            p.set_viewport_size({"width": width, "height": 800})
+            for name, path in SWEPT_PAGES.items():
+                found = {}
+                for language, prefix in (("Croatian", ""), ("English", "/en")):
+                    p.goto(f"{context.base_url}{prefix}{path}")
+                    found[language] = p.evaluate(CHROME)
+                    for wrong in _misfits(found[language], width):
+                        problems.setdefault(width, []).append(f"{name} in {language}: {wrong}")
+                moved = _moved(found["Croatian"]["places"], found["English"]["places"])
+                if moved:
+                    problems.setdefault(width, []).append(
+                        f"{name} moves between languages: " + "; ".join(moved[:4])
+                    )
 
 
 @then(
-    "the brand, each navigation item, the language switch and the footer's "
-    "groups sit within 1 px of the same place in both"
+    "at every width the header is one line inside its margins on a page no wider "
+    "than the screen, its tap targets are at least 44 px tall, and nothing in the "
+    "header or the footer moves between the languages"
 )
-def step_chrome_still(context):
-    croatian, english = context.chrome["Croatian"], context.chrome["English"]
-    moved = []
-    for part, boxes in croatian.items():
-        assert boxes and len(boxes) == len(english[part]), f"{part}: {boxes} and {english[part]}"
-        for number, (here, there) in enumerate(zip(boxes, english[part], strict=True), start=1):
-            # The footer's boxes carry only their left edge.
-            for what, a, b in zip(WHAT, here, there, strict=False):
-                if abs(a - b) > 1:
-                    moved.append(f"{part} {number}: {what} {a:.1f} in Croatian, {b:.1f} in English")
-    assert not moved, "Moved between languages: " + "; ".join(moved)
+def step_sweep_clean(context):
+    problems = context.sweep_problems
+    assert not problems, f"Wrong at {sorted(problems)} px: " + " | ".join(
+        f"{width}: {'; '.join(found[:3])}" for width, found in sorted(problems.items())
+    )
 
 
 @then("the header's brand, navigation and language switch sit on one line")

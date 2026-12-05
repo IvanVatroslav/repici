@@ -38,16 +38,9 @@ Feature: The site in Croatian and in English
       | English  | 375   | HR   | Hrvatski |
       | English  | 1280  | HR   | Hrvatski |
 
-  Scenario Outline: The header and the footer stay where they are when the language changes
-    When Marko measures the list of reports in Croatian and in English on a screen <width> px wide
-    Then the brand, each navigation item, the language switch and the footer's groups sit within 1 px of the same place in both
-
-    Examples:
-      | width |
-      | 320   |
-      | 375   |
-      | 768   |
-      | 1280  |
+  Scenario: The header fits and the chrome stays where it is at every width, in both languages
+    When Marko opens the home page, the list of reports and the map in Croatian and in English at every width from 320 to 1280 px
+    Then at every width the header is one line inside its margins on a page no wider than the screen, its tap targets are at least 44 px tall, and nothing in the header or the footer moves between the languages
 
   Scenario: Whatever language the browser prefers, the switch is the only link to the other language
     Then a browser that prefers English finds one link to the other language on the Croatian page of "Mrkva"
