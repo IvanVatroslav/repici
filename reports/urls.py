@@ -73,5 +73,7 @@ urlpatterns = [
     path("izgubljena-poveznica/", views_owner.link_request, name="link_request"),
     path("izgubljena-poveznica/poslano/", views_owner.link_request_done, name="link_request_done"),
     path("privatnost/", views_public.privacy, name="privacy"),
+    path("o-nama/", views_public.about, name="about"),
+    path("podrzi/", views_public.support, name="support"),
     # The short address "/QD7JM8" is the site's last route, in core/urls.py.
 ]

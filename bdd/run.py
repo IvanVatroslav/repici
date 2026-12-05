@@ -21,7 +21,8 @@ environment, runs behave against it and tears everything down again:
    fundraiser links and donation IBANs are off there (FUNDRAISING=0, the
    production default), which links.feature uses to check that switch, and
    the vets and shelters pages are off there (PLACES_VISIBLE=0, the
-   production default), which places.feature uses the same way;
+   production default), which places.feature uses the same way, and so is
+   the support page (no DONATION_* set), which about.feature uses;
 6. the reset helper (`manage.py reset_data --listen`), which empties the
    site whenever behave asks before a scenario;
 7. behave, with the addresses of all of the above in its environment.
@@ -132,6 +133,12 @@ APP_SETTINGS = {
     "FUNDRAISING": "1",
     # The vets and shelters pages are off by default too; the same pattern.
     "PLACES_VISIBLE": "1",
+    # The support page (/podrzi/) is hidden unless these are set; set here
+    # with made-up values (a bank code no Lithuanian bank has), unset on the
+    # second instance (about.feature).
+    "DONATION_URL": "https://example.org/repici/doniraj",
+    "DONATION_IBAN": "LT529999900000004242",
+    "DONATION_RECIPIENT": "Ivo Izmišljeni",
 }
 SHORT_EXPIRY_DAYS = "0.0003"  # about 26 seconds
 # Reminders on the short-expiry instance: all four before the report expires,
@@ -460,6 +467,9 @@ def local(args: list[str]) -> int:
             "MATCHES_VISIBLE_TO_OWNERS": "0",
             "FUNDRAISING": "0",
             "PLACES_VISIBLE": "0",
+            "DONATION_URL": "",
+            "DONATION_IBAN": "",
+            "DONATION_RECIPIENT": "",
             "SITE_URL": short_url,
         }
         procs.append(

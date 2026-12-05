@@ -5200,3 +5200,85 @@ msgstr "Stranica ti je otvorena unutar aplikacije (Instagram, Facebook, Viber…
 #: sharing
 msgid "Can't find the e-mail?"
 msgstr "Ne možeš naći e-mail?"
+
+msgid "About"
+msgstr "O nama"
+
+#, python-format
+msgid "%(SITE_NAME)s: a site that helps lost pets in Zagreb get home."
+msgstr "%(SITE_NAME)s: stranica koja pomaže izgubljenim ljubimcima u Zagrebu da se vrate kući."
+
+msgid "Here you can post a lost, found or spotted animal with photos and a place on the map, and look through what others have posted. Cats come first, and dogs are here too."
+msgstr "Ovdje možeš objaviti nestalu, pronađenu ili viđenu životinju, s fotografijama i mjestom na karti, i pregledati što su objavili drugi. Mačke su na prvom mjestu, a tu su i psi."
+
+msgid "The person who found an animal and its owner write to each other through the site, without seeing each other's email address or phone number."
+msgstr "Osoba koja je pronašla životinju i njezin vlasnik dopisuju se preko stranice, a da ne vide e-mail adresu ni broj telefona jedno drugoga."
+
+msgid "Free, and it stays free"
+msgstr "Besplatno, i tako ostaje"
+
+msgid "Everything needed to get a pet home is free and stays free: posting a report, searching the list and the map, writing to each other, email alerts, the poster and the share images. No ads."
+msgstr "Sve što treba da se ljubimac vrati kući besplatno je i ostaje besplatno: objava oglasa, pretraživanje popisa i karte, dopisivanje, obavijesti e-mailom, plakat i slike za dijeljenje. Bez reklama."
+
+msgid "If we ever add something that costs us money to offer, it will be an extra. None of the above will go behind a payment."
+msgstr "Ako ikad dodamo nešto što nas košta novca, bit će to dodatak. Ništa od gore navedenog neće se naplaćivati."
+
+#, python-format
+msgid "What we keep about you, and for how long, is on the <a href=\"%(privacy_url)s\">privacy page</a>."
+msgstr "Što o tebi čuvamo i koliko dugo piše na <a href=\"%(privacy_url)s\">stranici o privatnosti</a>."
+
+msgid "Who is behind it"
+msgstr "Tko stoji iza stranice"
+
+msgid "There is no company and no association behind the site. One person builds and runs it."
+msgstr "Iza stranice ne stoji ni tvrtka ni udruga. Izrađuje je i vodi jedna osoba."
+
+msgid "What it costs"
+msgstr "Što košta"
+
+msgid "Running the site costs money: a server, a domain and sending email. The person who runs it pays for them."
+msgstr "Stranica ima troškove: poslužitelj, domena i slanje e-mailova. Plaća ih osoba koja je vodi."
+
+#, python-format
+msgid "If you want to help with these costs, see <a href=\"%(support_url)s\">how to support the site</a>."
+msgstr "Ako želiš pomoći s tim troškovima, pogledaj <a href=\"%(support_url)s\">kako podržati stranicu</a>."
+
+msgid "Support the site"
+msgstr "Podrži stranicu"
+
+msgid "The site is free and has no ads. Donations pay for the server, the domain, sending email and the time of the person who runs it."
+msgstr "Stranica je besplatna i nema reklama. Donacije plaćaju poslužitelj, domenu, slanje e-mailova i vrijeme osobe koja je vodi."
+
+msgid "The site is not a registered charity or association. A donation goes to the person who runs it. You get no receipt for tax purposes."
+msgstr "Stranica nije registrirana humanitarna organizacija ni udruga. Donacija ide osobi koja vodi stranicu. Za donaciju ne dobivaš potvrdu za porezne svrhe."
+
+msgid "A donation buys nothing: no badge, no priority, nothing changes for your report. Everything stays free for everyone."
+msgstr "Donacijom ne kupuješ ništa: ni oznaku, ni prednost, za tvoj se oglas ništa ne mijenja. Sve ostaje besplatno za sve."
+
+msgid "How to donate"
+msgstr "Kako donirati"
+
+msgid "Donate"
+msgstr "Doniraj"
+
+#, python-format
+msgid "Opens %(host)s."
+msgstr "Vodi na %(host)s."
+
+msgid "Or pay into this account:"
+msgstr "Ili uplati na ovaj račun:"
+
+msgid "Recipient"
+msgstr "Primatelj"
+
+msgid "Payment description"
+msgstr "Opis plaćanja"
+
+msgid "Donation"
+msgstr "Donacija"
+
+msgid "We never ask for money in a message, an email or a report. This page is the only place where the site takes donations."
+msgstr "Nikad ne tražimo novac u poruci, e-mailu ni oglasu. Donacije primamo samo na ovoj stranici."
+
+msgid "You can help without money too: share a report, or print its poster and put it up."
+msgstr "Možeš pomoći i bez novca: podijeli oglas ili isprintaj njegov plakat i objesi ga."
