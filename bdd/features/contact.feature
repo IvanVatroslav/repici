@@ -50,7 +50,9 @@ Feature: Contact through the site
   Scenario: The poster cannot miss that she must open the link to hear about every message
     # The rule itself is above: but for one short notice, emails about messages
     # go only to a confirmed address. These are the three places that say so.
-    Then Ana is told "Oglas je objavljen. Još jedan važan korak: otvori e-mail koji smo ti upravo poslali i dodirni prvu poveznicu u njemu. Otad ti javljamo e-mailom svaki put kad ti netko napiše poruku. Dok to ne učiniš, dobit ćeš samo jedan kratki e-mail, kad stigne prva poruka. Ne vidiš ga? Pogledaj u neželjenu poštu."
+    Then right after posting the page is headed "Oglas je objavljen" and says first, in bold, "Otvori e-mail koji smo ti upravo poslali i dodirni prvu poveznicu u njemu."
+    And Ana is told "Otad ti javljamo e-mailom svaki put kad ti netko napiše poruku. Dok to ne učiniš, dobit ćeš samo jedan kratki e-mail, kad stigne prva poruka."
+    And Ana is told "Ne vidiš e-mail? Pogledaj u neželjenu poštu."
     And Ana receives an email "Još jedan korak: potvrdi e-mail za svoj oglas"
     And the email "Još jedan korak: potvrdi e-mail za svoj oglas" to Ana begins with "Dodirni ovu poveznicu. Nakon toga ti javljamo e-mailom svaku novu poruku."
     # Whoever taps the first link must land where she confirms, not on the public page.
@@ -92,6 +94,20 @@ Feature: Contact through the site
     When Marko replies "Iza zgrade na Ozaljskoj."
     Then Ana sees the message "Iza zgrade na Ozaljskoj." from "Marko"
     And Ana sees the message "Hvala! Koje dvorište?" from "Ti"
+
+  Scenario: A conversation opens at its newest message, with the safety advice under the messages
+    Given Ana has confirmed her email address
+    When Marko writes "Vidio sam riđeg mačka u dvorištu." to the poster
+    And Ana opens the conversation from her manage page
+    Then the safety advice under the messages is open
+    When Ana replies "Hvala! Koje dvorište?"
+    And Ana replies "Možeš li poslati fotografiju?"
+    And Ana replies "Jesi li ga vidio i jutros?"
+    And Marko opens the conversation link from his email
+    Then the newest message "Jesi li ga vidio i jutros?" is on the first screen
+    And the safety advice under the messages is folded
+    When Ana opens the conversation from her manage page
+    Then the newest message "Jesi li ga vidio i jutros?" is on the first screen
 
   Scenario: Neither side sees the other's address, and the finder never sees the poster's phone or secret mark
     Given Ana's phone number is "098 765 4321"
@@ -229,7 +245,7 @@ Feature: Contact through the site
   Scenario: Marking the report resolved from the conversation
     When Marko writes "Mrkva je kod mene, dođi po nju." to the poster
     And Ana opens the conversation from her manage page
-    And Ana presses "Moj je ljubimac doma: označi oglas kao riješen"
+    And Ana presses "Ljubimac je doma"
     Then Ana is told "Označeno kao riješeno."
     And a visitor sees the report is resolved
     And a visitor of the report page is told "Ovaj oglas više nije aktivan"
