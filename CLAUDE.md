@@ -784,6 +784,31 @@ tour's new count scenario passed (5 tour scenarios). Every new scenario
 and unit test was seen failing against broken code. Never seen: a real
 search engine reading the sitemap or the header, the count on real data.
 
+Added on 5 December 2026 (branch `worktree-agent-ac4ae4a366403e7a5`,
+English slice 0, the foundation), not yet reviewed by the owner: English
+under `/en/` with Croatian at today's addresses (`core/urls.py`,
+`i18n_patterns` without a Croatian prefix; the admin, media, health,
+sitemap and robots outside it); a switch to the same page in the other
+language in the footer and, from 48rem, the header; `hreflang`
+alternates with `x-default`, a canonical and `og:locale` per language;
+one outlined line offering the twin to a browser that prefers the other
+language, with `Vary: Accept-Language` (`core/languages.py`); dates from
+`core/dates.py`, whose formats are msgids (Croatian unchanged, English "4
+Dec at 19:11"; share image `LAYOUT_VERSION` 7); a sparse hand-kept
+`locale/en`; a sitemap in both languages; `make compilemessages` for both
+languages before `run`, `test` and every BDD target. A report being
+checked leaves out its twin links (`leave_out_twin`), which
+`privacy.feature` caught. On native Windows after merging `review-fixes`
+at `ab3092e` and later: `make test` (485), `make lint`, `make check`,
+`make bdd` without `@tour` and `@matching` (586 passed, 19 skipped, two
+shards, 1018 s) and `make bdd-tour` (5) passed; every new scenario and
+unit test was seen failing against broken code. Looked at in Chrome at
+375, 768 and 1280 px (home page, both languages). Not done yet: emails in
+the recipient's language, sharing texts, images and the poster in
+English, the English wording fixes and privacy text, `templates/500.html`,
+the English journey and the crawl. Never seen: the Dockerfile's changed
+compile step, a real search engine reading the alternates.
+
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
 
