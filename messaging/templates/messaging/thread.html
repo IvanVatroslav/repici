@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n static report_tags %}
 {% block title %}{% translate "Conversation" %} · {{ SITE_NAME }}{% endblock %}
 {% block head %}<meta name="robots" content="noindex">{% endblock %}
 {% block content %}
@@ -12,7 +12,6 @@
   <p class="notice notice-warn">{% translate "We are checking this report. Until a moderator has looked at it, be extra careful: never pay anything and never pass on a code you received by SMS." %}</p>
 {% endif %}
 
-{% include "messaging/_safety_banner.html" with safety=thread.safety %}
 
 {% if thread.ask_confirm %}
 {# Opened through the emailed link, address not confirmed yet: the page's one lavender tile (contacts/confirmation.py). #}
@@ -52,9 +51,10 @@
   {% translate "Email addresses are never shown here. Phone numbers appear only if someone writes theirs in a message." %}
 </p>
 
-<section class="thread" aria-label="{% translate 'Messages' %}">
+{# The page opens at the newest message (js/thread-latest.js), unless it asks to confirm the address first. #}
+<section class="thread" aria-label="{% translate 'Messages' %}"{% if not thread.ask_confirm %} data-open-at-latest{% endif %}>
   {% for m in thread.messages %}
-  <article class="msg{% if m.mine %} msg-mine{% endif %}">
+  <article class="msg{% if m.mine %} msg-mine{% endif %}"{% if forloop.last %} id="latest"{% endif %}>
     {% if m.show_risk %}
     <div class="msg-risk" role="alert">
       <strong>{% translate "Be careful with this message." %}</strong>
@@ -63,7 +63,7 @@
       {% include "messaging/_leaving_site.html" with signs=m.leaving_site %}
     </div>
     {% endif %}
-    <header class="msg-meta"><strong>{{ m.author }}</strong> · <time datetime="{{ m.created_at|date:'c' }}">{{ m.created_at|date:"j. n. Y. H:i" }}</time></header>
+    <header class="msg-meta"><strong>{{ m.author }}</strong> · <time datetime="{{ m.created_at|date:'c' }}">{{ m.created_at|ago }} · {{ m.created_at|date:"j. n." }} {% translate "at" context "a date at a time" %} {{ m.created_at|date:"H:i" }}</time></header>
     <p class="msg-body">{{ m.body|linebreaksbr }}</p>
     {% if m.photo_url %}<a class="msg-photo" href="{{ m.photo_url }}"><img src="{{ m.photo_url }}" alt="{% translate 'Photo sent with the message' %}"{% if m.photo_width %} width="{{ m.photo_width }}" height="{{ m.photo_height }}"{% endif %} loading="lazy"></a>{% endif %}
     {% if m.via_contact_form_note %}<p class="help">{% translate "Sent from the report page's contact form with the same email address, not from this private page." %}</p>{% endif %}
@@ -72,6 +72,9 @@
   <p class="empty">{% translate "No messages yet." %}</p>
   {% endfor %}
 </section>
+
+{# Under the messages: open while there is only the first message, folded once the conversation is under way. #}
+{% if thread.messages|length > 1 %}{% include "messaging/_safety_banner.html" with safety=thread.safety folded=True %}{% else %}{% include "messaging/_safety_banner.html" with safety=thread.safety folded=True open_now=True %}{% endif %}
 
 {% if thread.is_open %}
 <form method="post" enctype="multipart/form-data" class="narrow-form reply-form" novalidate>{% csrf_token %}
@@ -87,7 +90,7 @@
 <ul class="actions">
   {% if thread.can_resolve %}
   <li><form method="post">{% csrf_token %}<input type="hidden" name="action" value="resolve">
-    <button type="submit" class="button button-good">{% translate "Mark the report as resolved" %}</button>
+    <button type="submit" class="button">{% translate "Mark the report as resolved" %}</button>
   </form></li>
   {% endif %}
   {% if thread.is_open %}
@@ -111,3 +114,4 @@
   </li>
 </ul>
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/thread-latest.js' %}"></script>{% endblock %}

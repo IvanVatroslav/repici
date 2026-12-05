@@ -2,6 +2,7 @@
 {% block title %}{% if report.name %}{{ report.headline }}: {{ report.name }}{% else %}{{ report.title }}{% if report.area_name %} · {{ report.area_name }}{% endif %}{% endif %} · {{ SITE_NAME }}{% endblock %}
 {% block description %}{{ page_description }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
+  {% if staff_preview %}{# Staff only, a report visitors cannot see: no index, no link preview. #}<meta name="robots" content="noindex">{% else %}
   {# The link preview (reports/sharing.py): title at most 60 characters, description 110, a 1200x630 picture whose address changes with it. #}
   <link rel="canonical" href="{{ share_url }}">
   <meta property="og:type" content="article">
@@ -15,25 +16,41 @@
   <meta property="og:image:width" content="{{ preview_image_width }}">
   <meta property="og:image:height" content="{{ preview_image_height }}">
   <meta property="og:image:alt" content="{{ preview_image_alt }}">
-  <meta name="twitter:card" content="summary_large_image">{% endblock %}
+  <meta name="twitter:card" content="summary_large_image">{% endif %}{% endblock %}
 {% block wrap %}wrap{% if not report.photos %} wrap-reading{% endif %}{% endblock %}
 {% block content %}
+{% if staff_preview %}
+<div class="status-band status-band-staff" role="status" id="staff-preview">
+  <p class="status-band-title">{% translate "Staff only: this report is not publicly visible." %}</p>
+  <p>{% blocktranslate with status=report.status_label %}Status: {{ status }}. Visitors do not see this page; it shows what they saw.{% endblocktranslate %}</p>
+</div>
+{% endif %}
+{% if just_posted %}
+{# Right after posting the page's heading says so, then the one step that matters, then sharing; the report's own title is an h2 below. #}
+<section class="posted" aria-labelledby="posted-title">
+  <h1 id="posted-title">{% translate "Your report is published" %}</h1>
+  <div class="notice notice-good" role="status">
+    {% for line in posted_lines %}<p>{% if forloop.first %}<strong>{{ line }}</strong>{% else %}{{ line }}{% endif %}</p>{% endfor %}
+    <p>{% translate "Can't see the email? Look in your spam folder." %}</p>
+  </div>
+</section>
+{% endif %}
 {% include "reports/_status_band.html" %}
-{% if just_posted and report.status == "active" %}{% include "reports/_share.html" with public_id=report.public_id first=True %}{% endif %}
+{% if just_posted and report.status == "active" %}{% include "reports/_share.html" with public_id=report.public_id first=True lead=True %}{% endif %}
 {# One reading order for every width: photos, the facts, the contact, the rest. On a desk (site.css) the photos and the contact form the left column. #}
 <article class="report-detail{% if report.photos %} has-photos{% endif %}">
   {% if report.photos %}
   {# On a phone a strip of whole photos to swipe; no link opens the bare file. #}
   <div class="gallery" tabindex="0" role="group" aria-label="{% translate 'Photos' %}">
     {% for p in report.photos %}
-      <figure class="gallery-slide"><img src="{{ p.url }}" srcset="{{ p.thumb_url }} 480w, {{ p.url }} {{ p.width }}w" sizes="(min-width: 60rem) 30rem, 100vw" width="{{ p.width }}" height="{{ p.height }}" alt="{% blocktranslate with n=forloop.counter %}Photo {{ n }}{% endblocktranslate %}"{% if not forloop.first %} loading="lazy"{% endif %}>{% if report.photos|length > 1 %}<figcaption class="gallery-count" aria-hidden="true">{{ forloop.counter }} / {{ report.photos|length }}</figcaption>{% endif %}</figure>
+      <figure class="gallery-slide"><img src="{{ p.url }}" srcset="{{ p.thumb_url }} 480w, {{ p.url }} {{ p.width }}w" sizes="(min-width: 60rem) 30rem, 100vw" width="{{ p.width }}" height="{{ p.height }}" alt="{% blocktranslate with n=forloop.counter total=report.photos|length h=report.headline %}Photo {{ n }} of {{ total }}: {{ h }}{% endblocktranslate %}{% if report.name %} {{ report.name }}{% endif %}"{% if not forloop.first %} loading="lazy"{% endif %}>{% if report.photos|length > 1 %}<figcaption class="gallery-count" aria-hidden="true">{{ forloop.counter }} / {{ report.photos|length }}</figcaption>{% endif %}</figure>
     {% endfor %}
   </div>
   {% endif %}
 
   <div class="detail-main">
   <header class="detail-head">
-    <h1>{{ report.title }}</h1>
+    {% if just_posted %}<h2 class="detail-title">{{ report.title }}</h2>{% else %}<h1>{{ report.title }}</h1>{% endif %}
     {% if not report.photos %}<p class="detail-nophoto">{% translate "No photo" %}</p>{% endif %}
     {# When and where: the two things a neighbour needs first, right under the name. #}
     <p class="detail-when"><span class="detail-when-label">{{ report.event_label }}</span>
@@ -53,7 +70,7 @@
   {% elif finder_steps %}
     {% include "reports/_finder_steps.html" with manage_link=True %}
   {% elif is_owner %}
-    <p class="notice"><a href="{% url 'reports:owner:manage' report.public_id %}">{% translate "This is your report. Edit, resolve or delete it" %}</a></p>
+    <p class="notice">{% translate "This is your report." %} <a href="{% url 'reports:owner:manage' report.public_id %}">{% translate "Manage the report" %}</a></p>
   {% elif report.status == "active" and accepting %}
     <div class="next-step">
       {% if report.report_type == "lost" %}
@@ -66,13 +83,13 @@
       {% else %}
         <p class="next-title">{% translate "Is this your animal?" %}</p>
         <ol>
-          <li>{% translate "Compare the photos and details with your own photos." %}</li>
+          <li>{% if report.photos %}{% translate "Compare the photos and details with your own photos." %}{% else %}{% translate "Compare the description with what you know about your pet." %}{% endif %}</li>
           <li>{% translate "Write a message and describe something only you would know." %}</li>
           <li>{% translate "Never pay anyone to get an animal back." %}</li>
         </ol>
       {% endif %}
       <p class="next-actions">
-        <a class="button" href="#contact">{% translate "Write a message" %}</a>
+        <a class="button button-primary" href="#contact">{% translate "Write a message" %}</a>
         {% if report.public_phone %}<a class="button" href="{{ report.public_phone.href }}">{% translate "Call" %}</a>{% endif %}
       </p>
     </div>
@@ -107,7 +124,9 @@
       <p class="help">{% translate "Never pay anyone and never pass on codes you get by SMS." %}</p>
     </section>
   {% endif %}
-  {% include "messaging/_contact_block.html" %}
+  {# A resolved or expired report cannot be written to: no question asked above that sentence. #}
+  {% if report.status == "active" or is_owner %}{% include "messaging/_contact_block.html" %}
+  {% else %}<p class="muted" id="contact">{% translate "This report is no longer active, so it cannot be contacted through the site." %}</p>{% endif %}
   </div>
 
   <div class="detail-more">
@@ -140,14 +159,17 @@
   </section>
   {% endif %}{% endwith %}
 
-  {% if not is_owner %}<p class="flag-link"><a href="{% url 'flags:flag' report.public_id %}">{% translate "Suspicious report? Tell us" %}</a></p>{% endif %}
+  {% if not is_owner %}<p class="flag-link"><a class="link-alone" href="{% url 'flags:flag' report.public_id %}">{% translate "Suspicious report? Tell us" %}</a></p>{% endif %}
   </div>
 </article>
 {% endblock %}
 {% block scripts %}
 {{ map_config|json_script:"map-config" }}
 <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/map-base.js' %}"></script>
 <script src="{% static 'js/report-map.js' %}"></script>
 {% if report.video.embed_url %}<script src="{% static 'js/video-embed.js' %}"></script>{% endif %}
 {% if report.donation or report.status == "active" %}<script src="{% static 'js/copy-text.js' %}"></script>{% endif %}
+{# The contact form (messaging/_contact_block.html) is marked data-submit-once. #}
+<script src="{% static 'js/submit-once.js' %}"></script>
 {% endblock %}

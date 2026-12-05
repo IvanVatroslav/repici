@@ -223,6 +223,22 @@ def shown_plan(status: str, report_type: str, species: str) -> Plan | None:
     return plan_for(report_type, species)
 
 
+# The day each part of the plan starts, counted from the day of posting (0).
+STAGE_STARTS = {
+    "cat": ((0, "today"), (1, "days_2_3"), (3, "days_4_7"), (7, "later")),
+    "dog": ((0, "today"), (1, "later")),
+}
+
+
+def current_stage(plan: Plan, days_since_posting: int) -> Group:
+    """The part of the plan an owner should be doing now; the manage page
+    shows it and folds the rest."""
+    key = next(
+        k for start, k in reversed(STAGE_STARTS[plan.species]) if days_since_posting >= start
+    )
+    return plan.group(key)
+
+
 # Reminder number (1-based) -> which part of the plan the email repeats.
 NUDGE_GROUPS = {
     "cat": {1: "days_2_3", 2: "days_4_7", 3: "later", 4: "later"},

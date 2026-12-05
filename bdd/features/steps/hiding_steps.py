@@ -2,7 +2,7 @@
 conversations."""
 
 from behave import when
-from support import ui
+from support import admin, ui
 from support.scenario import page, report
 
 
@@ -13,6 +13,7 @@ def step_hide_from_flags(context, who):
     p.locator("#action-toggle").check()
     p.get_by_label("Akcija").select_option(label="Sakrij oglase iz odabranih dojava")
     ui.click_and_wait(p, p.get_by_role("button", name="Idi"))
+    admin.confirm_hiding(p)
 
 
 @when('{who:Person} sets the status of the report to "{status:Q}" on the report\'s own page')

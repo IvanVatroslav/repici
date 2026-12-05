@@ -52,6 +52,13 @@ def step_write(context, who, message, photo=None):
         )
 
 
+@when("{who:Person} sends the contact form without filling it in")
+def step_send_empty(context, who):
+    p = page(context, who)
+    p.goto(report(context).url)
+    ui.click_and_wait(p, p.get_by_role("button", name="Pošalji poruku"))
+
+
 @when('someone else writes "{message:Q}" to the poster with {who:Person}\'s address')
 def step_impostor_writes(context, message, who):
     """Another browser, the same address. They are shown what anyone is shown."""
@@ -143,7 +150,7 @@ def step_open_thread_from_that(context, who):
 def _open_manage(context, who):
     p = page(context, who)
     p.goto(report(context).url)
-    ui.click_and_wait(p, p.get_by_role("link", name="Ovo je tvoj oglas"))
+    ui.click_and_wait(p, p.get_by_role("link", name="Upravljaj oglasom"))
     return p
 
 
@@ -503,3 +510,25 @@ def step_marko_never_sees_phone(context):
 @then('nothing Marko was shown or emailed contains the secret mark "{mark:Q}"')
 def step_marko_never_sees_mark(context, mark):
     _check_nothing_contains(context, "Marko", [mark], "the secret mark")
+
+
+@then('the newest message "{text:Q}" is on the first screen')
+def step_newest_on_screen(context, text):
+    p = page(context, "she")
+    newest = p.locator("section.thread article.msg").last
+    expect(newest).to_contain_text(text)
+    top = newest.evaluate("el => el.getBoundingClientRect().top")
+    assert 0 <= top < p.viewport_size["height"], f"The newest message starts at {top} px"
+
+
+@then("the safety advice under the messages is {state}")
+def step_safety_under(context, state):
+    p = page(context, "she")
+    advice = p.locator("details.safety-fold")
+    expect(advice).to_have_count(1)
+    below = p.evaluate(
+        "() => !!(document.querySelector('section.thread').compareDocumentPosition("
+        "document.querySelector('details.safety-fold')) & Node.DOCUMENT_POSITION_FOLLOWING)"
+    )
+    assert below, "The safety advice is not under the messages"
+    assert advice.evaluate("d => d.open") == (state == "open"), f"The advice is not {state}"

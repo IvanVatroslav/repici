@@ -2,7 +2,9 @@
 flag, the same way as about a reported conversation: no email is sent."""
 
 from django.contrib import admin, messages
+from django.contrib.admin import helpers
 from django.db.models import Count, Q
+from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
@@ -11,6 +13,34 @@ from reports.models import Report
 
 from . import services
 from .models import FlagStatus, ReportFlag
+
+
+def hide_after_confirming(model_admin, request, queryset, reports):
+    """Hide ``reports`` once the moderator said yes on a page of their own,
+    in the manner of the admin's delete confirmation; until then show it.
+
+    ``queryset`` is what the action was run on (reports or flags), so the
+    page can send the same selection back. Used by every hide action.
+    """
+    if request.POST.get("post") == "yes":
+        n = services.hide_reports(reports)
+        model_admin.message_user(request, _("%(n)d report(s) hidden.") % {"n": n}, messages.SUCCESS)
+        return None
+    return TemplateResponse(
+        request,
+        "admin/hide_reports_confirmation.html",
+        {
+            **model_admin.admin_site.each_context(request),
+            "title": _("Hide these reports?"),
+            "subtitle": None,
+            "opts": model_admin.model._meta,
+            "reports": list(reports),
+            "queryset": queryset,
+            "action": request.POST["action"],
+            "action_checkbox_name": helpers.ACTION_CHECKBOX_NAME,
+            "media": model_admin.media,
+        },
+    )
 
 
 class StateFilter(admin.SimpleListFilter):
@@ -96,8 +126,7 @@ class ReportFlagAdmin(admin.ModelAdmin):
 
     @admin.action(description=_("Hide the reports of the selected flags"))
     def hide_reports(self, request, queryset):
-        n = services.hide_reports(self._reports(queryset))
-        self.message_user(request, _("%(n)d report(s) hidden.") % {"n": n}, messages.SUCCESS)
+        return hide_after_confirming(self, request, queryset, self._reports(queryset))
 
     @admin.action(description=_("Dismiss the flags and keep the reports"))
     def keep_reports(self, request, queryset):

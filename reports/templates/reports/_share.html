@@ -5,7 +5,7 @@
 
   {# Layers 1 and 2: the phone's own share sheet, with the picture when it takes files. #}
   <div class="spread-sheet" data-share-sheet hidden>
-    <button type="button" class="button" data-share-button>{% translate "Share" context "share sheet button" %}</button>
+    <button type="button" class="button{% if lead %} button-primary{% endif %}" data-share-button>{% translate "Share" context "share sheet button" %}</button>
     <p class="help">{% translate "Opens your phone's menu: WhatsApp, Viber, Instagram, Messenger, SMS." %}</p>
     <p class="spread-after" data-share-after hidden>{% translate "If the app did not take the text, copy it and paste it with the picture." %} <button type="button" class="spread-inline" data-share-copy="share-message" data-copied="{% translate 'Text copied' %}" hidden>{% translate "Copy the text" %}</button></p>
     <p class="spread-after" data-share-failed role="status" hidden>{% translate "Sharing the picture did not work. Press “Share” once more: we will share the text and the link." %}</p>

@@ -1,11 +1,16 @@
 from django import forms
 from django.contrib import admin, messages
 from django.contrib.gis.db import models as gis_models
-from django.utils.html import format_html
+from django.db.models import Q
+from django.db.models.functions import Lower
+from django.urls import reverse
+from django.utils.html import format_html, format_html_join
 from django.utils.translation import gettext_lazy as _
 
+from contacts.models import PosterContact
+from flags import screening
 from flags import services as flag_services
-from flags.admin import ReportFlagInline
+from flags.admin import ReportFlagInline, hide_after_confirming
 from messaging.services import close_for_hidden_reports
 
 from . import services
@@ -49,6 +54,7 @@ class ReportAdmin(admin.ModelAdmin):
         "event_at",
         "created_at",
         "expires_at",
+        "same_photo",
     )
     list_display_links = ("cover", "public_id")
     list_filter = ("status", "report_type", "species", "created_at", "language")
@@ -70,6 +76,7 @@ class ReportAdmin(admin.ModelAdmin):
         "created_at",
         "updated_at",
         "extension_count",
+        "same_photo",
     )
     # The pin as text: Django's map widget needs a CDN and an inline script.
     formfield_overrides = {
@@ -82,8 +89,41 @@ class ReportAdmin(admin.ModelAdmin):
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related("photos")
 
+    def get_search_results(self, request, queryset, search_term):
+        # The poster's address is kept in contacts, apart from the report:
+        # a whole address finds its reports, case ignored, through the
+        # lower(email) index. The list never shows the address.
+        if "@" not in search_term:
+            return super().get_search_results(request, queryset, search_term)
+        posted = (
+            PosterContact.objects.alias(address=Lower("email"))
+            .filter(address=search_term.strip().lower())
+            .values("report_id")
+        )
+        return queryset.filter(pk__in=posted), False
+
     def save_model(self, request, obj, form, change):
+        previous = form.initial.get("status")
+        kept = (
+            change
+            and "status" in form.changed_data
+            and previous in NOT_PUBLIC_STATUSES
+            and obj.status == Status.ACTIVE
+        )
+        if kept:
+            # "Aktivan" on a hidden or checked report is the restore action:
+            # flags/services.keep_reports decides what it becomes.
+            obj.status = previous
         super().save_model(request, obj, form, change)
+        if kept:
+            flag_services.keep_reports([obj])
+            obj.refresh_from_db(fields=["status", "taken_down_at", "updated_at"])
+            if obj.status != Status.ACTIVE:
+                self.message_user(
+                    request,
+                    _("Its owner had marked it resolved, so it is resolved now."),
+                    messages.WARNING,
+                )
         if "status" in form.changed_data and obj.status == Status.HIDDEN:
             # Hidden by hand on the report's page: the same as the hide action.
             close_for_hidden_reports([obj.pk])
@@ -101,11 +141,39 @@ class ReportAdmin(admin.ModelAdmin):
         photos = list(obj.photos.all())
         return _thumb(photos[0] if photos else None)
 
+    @admin.display(description=_("Same photo as"))
+    def same_photo(self, obj):
+        """Other reports with a photo of the same bytes (sha256) or the same
+        dHash, as links: twenty copies of one fake show as one group.
+
+        The same relation as the site's "same photo" flag
+        (flags.screening.photo_twin), which names only the first public
+        twin of a new report; this lists every one, in any status, for
+        reports posted before that rule too."""
+        photos = list(obj.photos.all())
+        if not photos:
+            return "-"
+        same = Q(photos__sha256__in={p.sha256 for p in photos}) | Q(
+            photos__phash__in={p.phash for p in photos if p.phash != screening.BLANK_PHASH}
+        )
+        others = (
+            Report.objects.filter(same)
+            .exclude(pk=obj.pk)
+            .distinct()
+            .only("public_id", "created_at")
+            .order_by("-created_at")
+        )
+        links = format_html_join(
+            ", ",
+            '<a href="{}">{}</a>',
+            ((reverse("admin:reports_report_change", args=[r.pk]), r.public_id) for r in others),
+        )
+        return links or "-"
+
     @admin.action(description=_("Hide selected reports (moderation)"))
     def hide_reports(self, request, queryset):
         # Also marks the reports' open flags as accepted (flags/services.py).
-        n = flag_services.hide_reports(queryset)
-        self.message_user(request, _("%(n)d report(s) hidden.") % {"n": n}, messages.SUCCESS)
+        return hide_after_confirming(self, request, queryset, queryset)
 
     @admin.action(
         description=_("Put selected hidden or checked reports back and dismiss their flags")

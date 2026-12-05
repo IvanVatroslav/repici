@@ -5,7 +5,7 @@ from urllib.parse import urljoin
 from behave import given, then, when
 from playwright.sync_api import expect
 from support import admin, photos, ui, web
-from support.scenario import page, person, report, visitor
+from support.scenario import page, person, report, split_list, visitor
 
 
 @when("the moderator signs in to the administration")
@@ -14,9 +14,111 @@ def step_admin_login(context):
     admin.sign_in(p, context.base_url, context.cfg.admin_user, context.cfg.admin_password)
 
 
+@then('the front page of the administration says "{text:Q}"')
+def step_front_page_says(context, text):
+    p = page(context, "the moderator")
+    p.goto(context.base_url + "/admin/")
+    expect(p.locator("#waiting-decisions")).to_contain_text(text)
+
+
+@then("the front page of the administration lists {names}")
+def step_front_page_lists(context, names):
+    p = page(context, "the moderator")
+    p.goto(context.base_url + "/admin/")
+    models = p.locator("#content-main th[scope=row] a")
+    for name in split_list(names):
+        expect(models.filter(has_text=name).first).to_have_text(name)
+
+
+@then('the list of reports offers the action "{action:Q}"')
+def step_offers_action(context, action):
+    p = page(context, "the moderator")
+    p.goto(context.base_url + "/admin/reports/report/")
+    expect(p.get_by_label("Akcija").locator("option", has_text=action)).to_have_count(1)
+
+
+@when('{who:Person} follows "{text:Q}" on the front page of the administration')
+def step_follow_front_page(context, who, text):
+    p = page(context, who)
+    p.goto(context.base_url + "/admin/")
+    ui.click_and_wait(p, p.locator("#waiting-decisions a").filter(has_text=text))
+
+
+@when("{who:Person} searches the reports for {owner:Person}'s email address written in capitals")
+def step_search_by_email(context, who, owner):
+    # The owner is looked up without making her the "she" of later steps.
+    address = context.cast.get(owner).email.upper()
+    p = page(context, who)
+    p.goto(context.base_url + "/admin/reports/report/")
+    p.locator("#searchbar").fill(address)
+    ui.click_and_wait(p, p.locator('#changelist-search input[type="submit"]'))
+
+
+@then(
+    '{who:Person} sees the reports "{first:Q}" and "{second:Q}" in the list, and no email address'
+)
+def step_sees_two_reports(context, who, first, second):
+    p = page(context, who)
+    rows = p.locator("#result_list tbody tr")
+    expect(rows).to_have_count(2)
+    for label in (first, second):
+        expect(admin.row_of(p, report(context, label).public_id)).to_have_count(1)
+    assert "@" not in p.locator("#result_list").inner_text(), "The list shows an email address"
+
+
+def _same_photo_cell(context, label):
+    p = page(context, "the moderator")
+    p.goto(context.base_url + "/admin/reports/report/")
+    return admin.row_of(p, report(context, label).public_id).locator("td.field-same_photo")
+
+
+@then('in the list of reports "{label:Q}" has the same photo as "{other:Q}"')
+def step_same_photo(context, label, other):
+    cell = _same_photo_cell(context, label)
+    expect(cell.get_by_role("link")).to_have_text([report(context, other).public_id])
+
+
+@then('in the list of reports "{label:Q}" has the same photo as no other report')
+def step_no_same_photo(context, label):
+    expect(_same_photo_cell(context, label)).to_have_text("-")
+
+
+@when("{who:Person} follows the link to the report with the same photo")
+def step_follow_same_photo(context, who):
+    p = page(context, who)
+    ui.click_and_wait(p, p.locator(".field-same_photo a").first)
+
+
+@then('{who:Person} is on the page of the report "{label:Q}" in the administration')
+def step_on_admin_page(context, who, label):
+    p = page(context, who)
+    expect(p.locator("#content")).to_contain_text(report(context, label).public_id)
+    expect(p.locator("#id_name")).to_have_value(label)
+
+
 @when('{who:Person} hides the report "{label:Q}"')
-def step_hide(context, who, label):
+@when("{who:Person} hides the report")
+def step_hide(context, who, label=None):
     admin.hide_report(page(context, who), context.base_url, report(context, label).public_id)
+
+
+@when("{who:Person} opens the report's public page")
+def step_open_public_page(context, who):
+    p = page(context, who)
+    response = p.goto(report(context).url)
+    assert response.status == 200, f"The report's page answered {response.status}"
+
+
+@then('{who:Person} sees the banner for staff "{text:Q}"')
+def step_staff_banner(context, who, text):
+    expect(page(context, who).locator("#staff-preview")).to_contain_text(text)
+
+
+@then("the page asks search engines not to index it and offers no link preview")
+def step_noindex(context):
+    p = page(context, "the moderator")
+    expect(p.locator('meta[name="robots"][content="noindex"]')).to_have_count(1)
+    expect(p.locator('meta[property^="og:"]')).to_have_count(0)
 
 
 @then("the report is in no list, not even the one with resolved and expired reports")
@@ -145,6 +247,21 @@ def step_only_marko(context, who):
 def step_open_marko_admin(context, who):
     p = page(context, who)
     ui.click_and_wait(p, p.get_by_role("link", name=context.conversations["Marko"]))
+
+
+@when("{who:Person} finds Marko's conversation in the administration")
+def step_find_marko_admin(context, who):
+    p = page(context, who)
+    conversation = context.conversations["Marko"]
+    p.goto(f"{context.base_url}/admin/messaging/conversation/?q={conversation}")
+    ui.click_and_wait(p, p.get_by_role("link", name=conversation))
+
+
+@then('the message "{body:Q}" warns of "{warnings:Q}"')
+def step_message_warns(context, body, warnings):
+    p = page(context, "the moderator")
+    row = p.locator("tr").filter(has=p.locator("td.field-body", has_text=body))
+    expect(row.locator("td.field-page_warnings")).to_have_text(warnings)
 
 
 @then("{who:Person} sees a {colour:w} photo among the messages")

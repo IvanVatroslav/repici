@@ -202,7 +202,7 @@ Feature: Privacy on public pages
     When Ana chooses to show her phone number on the report
     And a visitor opens the report page
     Then the report page offers to call "091 778 1234"
-    And the tile of what to do offers "Nazovi" beside "Napiši poruku"
+    And the tile of what to do offers "Nazovi" under "Napiši poruku", on one line each
     And nothing private but the phone number appears on the page or in its source
     When a visitor opens the poster page
     Then the poster says "Nazovite 091 778 1234"
@@ -262,6 +262,17 @@ Feature: Privacy on public pages
     And the moderator signs in to the administration
     And the moderator hides Ana's report
     Then the phone number is on no public page and not on the poster
+
+  Scenario: A moderator's view of a hidden report shows nothing private either
+    # Staff may open the page of a report visitors cannot see; it is built
+    # from the public report alone, the shown phone number included.
+    Given Ana has confirmed her email address
+    When Ana chooses to show her phone number on the report
+    And the moderator signs in to the administration
+    And the moderator hides Ana's report
+    And the moderator opens the report's public page
+    Then the moderator sees the banner for staff "Samo za moderatore"
+    And none of the private details appear on the page the moderator sees
 
   @short_expiry
   Scenario: A shown phone number goes away when the report expires

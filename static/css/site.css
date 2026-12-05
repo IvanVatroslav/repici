@@ -16,8 +16,17 @@
   - Round is for things you press. Buttons and chips are pills; tiles, cards,
     photos and fields have an 8px corner.
   - Type is plain: 16/24 regular for reading, bold for headings and values,
-    nothing thin and nothing huge (28px on a phone, 36px on a desk).
+    nothing thin and nothing huge (h1 28px on a phone, 36px from a tablet
+    up). At or under 24px only the five sizes in :root (12, 14, 16, 20, 24);
+    small text is 14/20; h2 is 24/32 on a page and 20/28 inside a tile or
+    a box. Reading text stops at 34rem, help text at 30rem.
   - Rows of facts are separated by hairlines, label left, value right.
+  - Notices, the error summary included, are outlined: white, a thin line
+    and a thick left rule in their colour. Never filled.
+  - Photos on the report page are shown whole in their frame, never cropped.
+  - On a phone a form's one filled button runs the width of the screen.
+  - Leaflet's own look is redrawn: our pin, zoom bar, popup and credit, its
+    controls in Croatian (static/js/map-base.js).
 
   Figtree (variable, SIL OFL 1.1), self-hosted in static/fonts/.
 */
@@ -66,6 +75,13 @@
   --tap: 48px;
   --r-sm: 8px;
   --r: 8px;
+
+  /* The only type sizes at or under 24px. Small text is always 14/20. */
+  --font-size-12: .75rem;
+  --font-size-14: .875rem;
+  --font-size-16: 1rem;
+  --font-size-20: 1.25rem;
+  --font-size-24: 1.5rem;
 }
 
 /* Base ------------------------------------------------------------------- */
@@ -76,7 +92,7 @@ body {
   margin: 0;
   font-family: var(--text);
   font-weight: 400;
-  font-size: 1rem;
+  font-size: var(--font-size-16);
   line-height: 1.5;
   color: var(--ink);
   background: var(--page);
@@ -84,38 +100,41 @@ body {
 img { max-width: 100%; height: auto; }
 a { color: var(--accent); font-weight: 600; text-underline-offset: .25em; }
 a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 p { margin: .5rem 0; }
 strong, b, dt, legend { font-weight: 700; }
 
 h1, h2, h3 { color: var(--head); font-weight: 700; letter-spacing: -.015em; text-wrap: balance; }
 h1 { font-size: 1.75rem; line-height: 2.25rem; margin: 1.5rem 0 .5rem; }
-h2 { font-size: 1.5rem; line-height: 2rem; margin: 2.5rem 0 .5rem; }
-h3 { font-size: 1rem; line-height: 1.5rem; margin: .25rem 0; }
+/* 24/32 on a page; 20/28 inside a tile, a box or a list item. */
+h2 { font-size: var(--font-size-24); line-height: 2rem; margin: 2.5rem 0 .5rem; }
+h3 { font-size: var(--font-size-16); line-height: 1.5rem; margin: .25rem 0; }
 
 .wrap { max-width: 70rem; margin: 0 auto; padding: 0 1.5rem; }
 /* Forms and text pages: one reading column, centred on a wide screen. */
 .wrap-reading { max-width: 44rem; }
-/* Reading text stops at about 68 characters on a wide screen. No
-   specificity, so any narrower rule wins. */
-:where(.wrap) :where(p, li, dd) { max-width: 68ch; }
+/* Reading text stops at about 68 characters (Figtree runs narrow, so 68ch
+   would give 80 to 95). No specificity, so any narrower rule wins. */
+:where(.wrap) :where(p, li, dd) { max-width: 34rem; }
 .skip-link { position: absolute; left: -999px; top: 0; background: var(--tint); padding: .5rem 1rem; z-index: 1000; }
 .skip-link:focus { left: 1rem; }
 
-.lead { font-size: 1rem; color: var(--ink); max-width: 38rem; }
-.muted, .help { color: var(--muted); font-size: .875rem; line-height: 1.375rem; }
-.help { margin: .15rem 0 .5rem; max-width: 38rem; }
+.lead { font-size: var(--font-size-16); color: var(--ink); max-width: 34rem; }
+.muted, .help { color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
+.help { margin: .15rem 0 .5rem; max-width: 30rem; }
+/* A link alone on its line: tall enough to hit with a thumb. */
+.link-alone { display: inline-block; padding-block: .75rem; }
 
 /* Header and footer ------------------------------------------------------- */
 
 .site-header { background: var(--page); border-bottom: 1px solid var(--line); }
 .header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .75rem; min-height: 4rem; }
-.brand { display: inline-flex; align-items: center; gap: .4rem; font-size: 1.5rem; font-weight: 800; letter-spacing: -.04em; color: var(--accent); text-decoration: none; line-height: var(--tap); }
+.brand { display: inline-flex; align-items: center; gap: .4rem; font-size: var(--font-size-24); font-weight: 800; letter-spacing: -.04em; color: var(--accent); text-decoration: none; line-height: var(--tap); }
 .brand-mark { display: block; flex: none; }
 .nav { list-style: none; display: flex; flex-wrap: wrap; margin: 0 -.5rem 0 0; padding: 0; }
 .nav a {
   display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 .5rem;
-  color: var(--ink); font-weight: 400; font-size: .875rem; text-decoration: none;
+  color: var(--ink); font-weight: 400; font-size: var(--font-size-14); text-decoration: none;
 }
 .nav a:hover { color: var(--accent); text-decoration: underline; }
 /* The section you are in: violet, bold and underlined, never a coloured bar. */
@@ -124,10 +143,10 @@ h3 { font-size: 1rem; line-height: 1.5rem; margin: .25rem 0; }
 main { padding-bottom: 4rem; min-height: 60vh; }
 main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 
-.site-footer { color: var(--muted); font-size: .875rem; line-height: 1.375rem; border-top: 1px solid var(--line); padding: 2rem 0 1.5rem; }
+.site-footer { color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; border-top: 1px solid var(--line); padding: 2rem 0 1.5rem; }
 .footer-inner { display: grid; gap: .5rem 3rem; }
 .footer-about p { margin: 0 0 .25rem; max-width: 30rem; }
-.footer-brand { display: flex; align-items: center; gap: .35rem; font-size: 1.125rem; font-weight: 800; letter-spacing: -.03em; color: var(--accent); }
+.footer-brand { display: flex; align-items: center; gap: .35rem; font-size: var(--font-size-20); font-weight: 800; letter-spacing: -.03em; color: var(--accent); }
 .footer-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 .footer-links a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--ink); font-weight: 400; }
 
@@ -142,10 +161,9 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
   background: var(--page); color: var(--accent);
 }
 .button:hover { background: var(--tint); }
+.button:active { transform: translateY(1px); }
 .button-primary { background: var(--accent); color: var(--on-accent); }
 .button-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: var(--on-accent); }
-.button-good { background: var(--page); border-color: var(--found); color: var(--found); }
-.button-good:hover { background: var(--good-soft); }
 .button-danger { background: var(--page); border-color: var(--danger); color: var(--danger); }
 .button-danger:hover { background: var(--danger-soft); }
 /* Destructive and rare: a thin grey outline until hovered. */
@@ -160,7 +178,7 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 
 .badge, .chip {
   display: inline-block; padding: .125rem .75rem; border-radius: 999px;
-  font-size: .75rem; line-height: 1.25rem; font-weight: 400; background: var(--tint); color: var(--ink);
+  font-size: var(--font-size-12); line-height: 1.25rem; font-weight: 400; background: var(--tint); color: var(--ink);
 }
 .badge-lost { background: var(--danger-soft); color: var(--lost); }
 .badges { margin: .75rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -191,9 +209,14 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 .entry-choices .button { width: 100%; height: 100%; }
 /* One line under the three buttons for an injured animal: a link, not a tile. */
 .hero-urgent { margin: 1rem 0 0; font-weight: 700; color: var(--head); }
-.hero-note { font-size: .875rem; line-height: 1.375rem; color: var(--muted); margin: 1.25rem 0 0; max-width: 26rem; }
+.hero-note { font-size: var(--font-size-14); line-height: 1.25rem; color: var(--muted); margin: 1.25rem 0 0; max-width: 26rem; }
 
 .recent { margin-top: 1rem; }
+/* The quiet links under the latest reports: one under the other on a phone,
+   side by side across the page from a tablet up (below). */
+.quiet-links { margin: 2.5rem 0 0; border-top: 1px solid var(--line); }
+.quiet-links .quiet-link { margin: 0; padding: 1.25rem 0; }
+.quiet-links .quiet-link + .quiet-link { border-top: 1px solid var(--line); }
 
 .error-page { max-width: 40rem; margin: 2rem auto; padding: 0 1.25rem; }
 .not-found { padding: .5rem 0 1rem; }
@@ -211,20 +234,25 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 /* The photo, not the card, clips its corners, so the focus ring around the
    whole card is never cut off. */
 .card { min-width: 0; background: var(--page); border: 1px solid var(--line); border-radius: var(--r); }
+.card:hover { border-color: var(--accent); }
 .card-link { display: block; height: 100%; color: inherit; text-decoration: none; font-weight: 400; }
 .card-link:hover .card-title { text-decoration: underline; text-decoration-thickness: 2px; }
 .card-link:focus-visible { outline-offset: 3px; border-radius: var(--r); }
 .card-photo { position: relative; aspect-ratio: 1; background: var(--tint); overflow: hidden; border-radius: calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0; }
 .card-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-/* No photo: white with a thin line under it, the place large in the heading colour. */
-.card-photo-none { display: flex; align-items: flex-end; background: var(--page); border-bottom: 1px solid var(--line); }
-.card-place { margin: 0; padding: 2.75rem .75rem .75rem; font-size: 1.25rem; line-height: 1.75rem; font-weight: 700; color: var(--head); overflow-wrap: anywhere; }
+/* No photo: the soft tint, the place large in the heading colour, at most
+   three lines so a long place never runs under the chip. */
+.card-photo-none { display: flex; align-items: flex-end; padding: 2.75rem .75rem .75rem; background: var(--tint-soft); border-bottom: 1px solid var(--line); }
+.card-place {
+  margin: 0; font-size: var(--font-size-20); line-height: 1.75rem; font-weight: 700; color: var(--head); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+}
 .card-photo-none .chip { border: 1px solid var(--line); }
 .card-chips { position: absolute; top: .5rem; left: .5rem; right: .5rem; margin: 0; display: flex; flex-wrap: wrap; gap: .25rem; }
 .card-chips .chip { background: var(--page); }
 .card-body { padding: .75rem .75rem 1rem; }
 .card-title { margin: 0; overflow-wrap: anywhere; }
-.card-meta { margin: .25rem 0 0; font-size: .75rem; line-height: 1.25rem; color: var(--muted); }
+.card-meta { margin: .25rem 0 0; font-size: var(--font-size-12); line-height: 1.25rem; color: var(--muted); }
 /* The type chip is filled in its own colour; white on each passes AA. */
 .kind { font-weight: 700; color: #fff; }
 .card-chips .kind-lost { background: var(--lost); }
@@ -245,30 +273,38 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 /* One column on a phone and for a report without photos (centred on a
    desk); a report with photos gets two columns on a desk (below). */
 .report-detail { max-width: 40rem; margin: 0 auto; }
-/* On a phone the photos are a strip of whole 4:3 photos, edge to edge, that
-   snaps one photo at a time; each says which it is ("1 / 3"). */
+/* On a phone the photos are a strip of 4:3 frames, edge to edge, that snaps
+   one photo at a time; each says which it is ("1 / 3"). The whole photo is
+   shown in its frame, never cropped: markings on the legs and tail tell one
+   animal from another, and there is no link to the bare file. */
 .gallery { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -1.5rem; scrollbar-width: none; }
 .gallery::-webkit-scrollbar { display: none; }
 .gallery-slide { position: relative; flex: 0 0 100%; margin: 0; scroll-snap-align: start; aspect-ratio: 4 / 3; background: var(--tint-soft); }
-.gallery-slide img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.gallery-count { position: absolute; right: .75rem; bottom: .75rem; padding: 0 .6rem; border-radius: 999px; background: var(--page); color: var(--ink); font-size: .75rem; line-height: 1.5rem; font-weight: 700; }
+.gallery-slide img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.gallery-count { position: absolute; right: .75rem; bottom: .75rem; padding: 0 .6rem; border-radius: 999px; background: var(--page); color: var(--ink); font-size: var(--font-size-12); line-height: 1.5rem; font-weight: 700; }
 /* A report without a photo starts with its title; a muted line says so. */
-.detail-nophoto { margin: .25rem 0 0; color: var(--muted); font-size: .875rem; }
+.detail-nophoto { margin: .25rem 0 0; color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
 .detail-head { margin: 1.5rem 0 0; }
-.detail-head h1 { margin: 0; font-size: 2.25rem; line-height: 2.75rem; }
+.detail-head h1 { margin: 0; }
+/* Right after posting the title is an h2 under "Oglas je objavljen", drawn like the h1. */
+.detail-head .detail-title { margin: 0; font-size: 1.75rem; line-height: 2.25rem; }
+.posted { margin-bottom: 1.5rem; }
+.posted h1 { margin-bottom: .75rem; }
 
 .next-step { background: var(--tint); border-radius: var(--r); padding: 1.25rem 1rem; margin: 1.5rem 0 .5rem; }
 .next-title { margin: 0 0 .25rem; font-weight: 700; color: var(--head); }
 .next-step ol { margin: 0 0 1.25rem; padding-left: 1.35rem; }
 .next-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0; }
 .next-actions .button { flex: 1 1 8rem; }
+/* A heading inside a tile or a box is a size smaller than one on the page. */
+.next-step h2, .notice h2, .safety-banner h2, .errors-box h2 { font-size: var(--font-size-20); line-height: 1.75rem; }
 .next-step li { margin: .35rem 0; padding-left: .2rem; }
 .next-step li::marker { font-weight: 700; color: var(--accent); }
 
 /* The search plan for a lost pet: the lavender "what to do next" tile as a
    checklist, one empty circle per step. */
 .plan { max-width: 40rem; }
-.plan h3 { margin: 1.25rem 0 .1rem; font-size: 1rem; color: var(--accent); }
+.plan h3 { margin: 1.25rem 0 .1rem; font-size: var(--font-size-16); color: var(--accent); }
 .plan-intro { margin: 0 0 .25rem; }
 .checklist { list-style: none; padding: 0; margin: .3rem 0 0; }
 .checklist li { position: relative; padding-left: 2rem; margin: .55rem 0; }
@@ -287,17 +323,17 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 .lookalikes { margin-top: 2.5rem; }
 .lookalikes .cards { margin-top: 1.25rem; }
 .lookalike form { margin-top: .6rem; }
-.lookalike .button { width: 100%; padding: .6rem .8rem; font-size: .92rem; }
+.lookalike .button { width: 100%; padding: .6rem .8rem; font-size: var(--font-size-14); }
 .lookalikes-state { color: var(--muted); }
 
 .facts { margin: 1.5rem 0 0; }
 .facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--line); }
-.facts dt { color: var(--muted); font-weight: 400; font-size: .875rem; white-space: nowrap; }
+.facts dt { color: var(--muted); font-weight: 400; font-size: var(--font-size-14); line-height: 1.25rem; white-space: nowrap; }
 .facts dd { margin: 0; font-weight: 700; text-align: right; }
 /* When and where, right under the name: the two things a neighbour needs first. */
 /* Not links, so not violet: the heading colour. Only the place is a link (to the map). */
-.detail-when { margin: .5rem 0 0; font-size: 1.125rem; line-height: 1.625rem; font-weight: 700; color: var(--head); }
-.detail-when-label { display: block; font-size: .875rem; line-height: 1.375rem; font-weight: 400; color: var(--muted); }
+.detail-when { margin: .5rem 0 0; font-size: var(--font-size-20); line-height: 1.75rem; font-weight: 700; color: var(--head); }
+.detail-when-label { display: block; font-size: var(--font-size-14); line-height: 1.25rem; font-weight: 400; color: var(--muted); }
 .detail-where { display: block; width: fit-content; color: var(--head); font-weight: 700; }
 .description { margin: .5rem 0 0; overflow-wrap: anywhere; }
 
@@ -313,7 +349,7 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 .fundraiser-warning { margin-bottom: 0; }
 .donation { margin: .5rem 0 0; }
 .donation > div { padding: .5rem 0; border-bottom: 1px solid var(--line); }
-.donation dt { color: var(--muted); font-size: .875rem; }
+.donation dt { color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
 .donation dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .iban { font-variant-numeric: tabular-nums; letter-spacing: .02em; user-select: all; }
 .donation .button { margin-top: .5rem; }
@@ -345,9 +381,9 @@ textarea { min-height: 7.5rem; }
    inside, so it works without JavaScript and with every screen reader. */
 .photo-drop { border: 2px dashed var(--field-line); border-radius: var(--r); padding: 1.25rem 1rem; }
 .photo-drop:hover { border-color: var(--accent); }
-.photo-drop > label { display: block; font-size: 1.125rem; line-height: 1.625rem; font-weight: 700; color: var(--head); }
+.photo-drop > label:not(.photo-pick) { display: block; font-size: var(--font-size-20); line-height: 1.75rem; font-weight: 700; color: var(--head); }
 .photo-drop .help { margin-bottom: .75rem; }
-input[type="file"] { display: block; width: 100%; font: inherit; font-size: .875rem; color: var(--muted); cursor: pointer; }
+input[type="file"] { display: block; width: 100%; font: inherit; font-size: var(--font-size-14); line-height: 1.25rem; color: var(--muted); cursor: pointer; }
 input[type="file"]::file-selector-button {
   margin: 0 .75rem 0 0; min-height: var(--tap); padding: .5rem 1.25rem;
   font: inherit; font-weight: 700; color: var(--accent); background: var(--page);
@@ -401,12 +437,17 @@ input[type="file"]::file-selector-button:hover { background: var(--tint); }
 .checkbox-field { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .7rem; }
 .checkbox-field input { width: 1.5rem; height: 1.5rem; margin-top: .1rem; flex: none; accent-color: var(--accent); }
 .checkbox-field label { flex: 1; font-weight: 400; }
-.checkbox-field .help, .checkbox-field .errors { flex-basis: 100%; padding-left: 2.2rem; margin: 0; }
+/* Always on their own line under the label: a narrower help would fit beside it. */
+.checkbox-field .help, .checkbox-field .errors { flex-basis: 100%; max-width: none; padding-left: 2.2rem; margin: 0; }
 
 .row { display: grid; gap: 0 .75rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); align-items: end; }
 .errors, .errorlist { color: var(--danger); font-weight: 500; }
-.errorlist { padding-left: 1.2rem; margin: .25rem 0; }
-.errors-box { background: var(--danger-soft); border-radius: var(--r); padding: .75rem 1.15rem; margin: .5rem 0 1.25rem; max-width: 40rem; }
+/* A field's errors are plain red sentences, not a list with bullets. */
+ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
+/* The summary of a form's errors is a notice like the others (below):
+   outlined in red with a thick left rule. */
+.errors-box { background: var(--page); border: 1px solid var(--danger); border-left-width: 4px; border-radius: var(--r); padding: .75rem 1.15rem; margin: .5rem 0 1.25rem; max-width: 40rem; }
+.errors-box ul { margin: .25rem 0 0; padding-left: 1.2rem; }
 .has-error input, .has-error select, .has-error textarea { border-color: var(--danger); }
 .has-error > label, .has-error > legend { color: var(--danger); }
 .hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
@@ -421,11 +462,11 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .more-details > summary::-webkit-details-marker { display: none; }
 .more-details > summary::before {
   content: "+"; grid-row: span 2; width: 2.5rem; height: 2.5rem; border-radius: 50%;
-  display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-size: 1.4rem; font-weight: 400;
+  display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-size: var(--font-size-24); font-weight: 400;
 }
 .more-details[open] > summary::before { content: "\2212"; }
-.more-title { font-size: 1.15rem; font-weight: 600; color: var(--accent); }
-.more-hint { font-weight: 400; color: var(--muted); font-size: .9rem; }
+.more-title { font-size: var(--font-size-20); line-height: 1.75rem; font-weight: 600; color: var(--accent); }
+.more-hint { font-weight: 400; color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
 .more-body { padding: 0 1.1rem 1.1rem; }
 
 /* Filters ---------------------------------------------------------------- */
@@ -437,12 +478,17 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .filters .row { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
 .filters .choices-type > div { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: -.35rem; padding: .35rem; }
 .filters .choices-type > div { gap: .375rem; }
-.filters .choices-type label { position: relative; white-space: nowrap; padding: .3rem .75rem; }
+/* The same weight chosen or not, so a chosen chip never grows. */
+.filters .choices-type label { position: relative; white-space: nowrap; padding: .3rem .75rem; font-weight: 600; }
 /* The radio covers its chip: still a real radio to click, tab to and read.
    Only where :has() shows which chip is chosen. */
 @supports selector(:has(*)) {
   .filters .choices-type input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-  .filters .choices-type label:has(input:checked) { padding: calc(.3rem - 1px) calc(.75rem - 1px); }
+  .filters .choices-type label:has(input:checked) { padding: calc(.3rem - 1px) calc(.75rem - 1px); font-weight: 600; }
+}
+/* Narrower than any phone in use, but the chips must never be cut off. */
+@media (max-width: 22rem) {
+  .filters .choices-type > div { flex-wrap: wrap; }
 }
 /* "Filtri" and the number of results share a row on a phone. */
 .filters-bar { position: relative; }
@@ -454,9 +500,11 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .filters-more > summary { list-style: none; }
 .filters-more > summary::-webkit-details-marker { display: none; }
 .filters-submit { margin: .75rem 0 1.25rem; }
-.page-links { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; }
-.page-link-quiet { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 .25rem; font-size: .95rem; }
-.quiet-link { margin: 2.5rem 0 0; padding: 1.25rem 0 0; border-top: 1px solid var(--line); }
+/* The list or map switch and the alert link: one row under the heading. On
+   a phone the link's words wrap beside the button. */
+.page-links { display: flex; align-items: center; gap: 1rem; margin: 0 0 1rem; }
+.page-links .button { flex: none; }
+.page-link-quiet { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 .25rem; font-size: var(--font-size-14); line-height: 1.25rem; }
 
 /* Maps ------------------------------------------------------------------- */
 
@@ -471,7 +519,7 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .map-large { height: 70vh; min-height: 22rem; }
 /* Quiet grey streets, so the coloured places and circles stand out. */
 .map .leaflet-tile-pane { filter: grayscale(.9) contrast(.85) brightness(1.06); }
-.map-legend { list-style: none; margin: .75rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; font-size: .875rem; }
+.map-legend { list-style: none; margin: .75rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; font-size: var(--font-size-14); line-height: 1.25rem; }
 .map-legend li { display: inline-flex; align-items: center; gap: .4rem; }
 /* A place on the reports map: a 30px dot with a white ring and the type's
    letter, inside a 44px target (js/reports-map.js). The legend repeats it. */
@@ -479,28 +527,42 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .map-dot span, .legend-swatch {
   display: grid; place-items: center; width: 1.875rem; height: 1.875rem; border-radius: 50%;
   border: 2px solid #fff; outline: 1px solid rgba(0, 0, 0, .25);
-  color: #fff; font-size: .875rem; font-weight: 800; line-height: 1;
+  color: #fff; font-size: var(--font-size-14); font-weight: 800; line-height: 1;
 }
-.legend-swatch { width: 1.5rem; height: 1.5rem; font-size: .75rem; }
+.legend-swatch { width: 1.5rem; height: 1.5rem; font-size: var(--font-size-12); }
 .map-dot-lost span, .legend-lost { background: var(--lost); }
 .map-dot-found span, .legend-found { background: var(--found); }
 .map-dot-spotted span, .legend-spotted { background: var(--spotted); }
-/* Leaflet's popup and zoom buttons, redrawn: a thin line, an 8px corner, no shadow. */
+/* Leaflet's popup, zoom buttons and credit, redrawn: a thin line, an 8px
+   corner, no shadow, our type. ".map.leaflet-container" outranks
+   leaflet.css, which loads after this file. */
 .map .leaflet-popup-content-wrapper { border-radius: var(--r); border: 1px solid var(--line); box-shadow: none; padding: 0; overflow: hidden; }
 .map .leaflet-popup-tip { box-shadow: none; border: 1px solid var(--line); }
-.map .leaflet-popup-content { margin: 0; font: inherit; font-size: .875rem; line-height: 1.375rem; }
-.map .leaflet-container a.leaflet-popup-close-button, .map a.leaflet-popup-close-button { width: 2rem; height: 2rem; font-size: 1.5rem; line-height: 2rem; color: var(--ink); background: var(--page); border-radius: 0 0 0 var(--r); }
+.map .leaflet-popup-content { margin: 0; font: inherit; font-size: var(--font-size-14); line-height: 1.25rem; }
+/* The close button: a 44px target over the popup's corner. */
+.map.leaflet-container a.leaflet-popup-close-button { width: 2.75rem; height: 2.75rem; font: 400 var(--font-size-24)/2.75rem var(--text); color: var(--ink); background: var(--page); border-radius: 0 var(--r) 0 var(--r); }
+.map.leaflet-container a.leaflet-popup-close-button:hover { color: var(--accent); }
+.map.leaflet-container a.leaflet-popup-close-button:focus-visible { outline-offset: -3px; }
+.map.leaflet-container .leaflet-control-attribution { font: var(--font-size-12)/1rem var(--text); color: var(--muted); background: rgba(255, 255, 255, .85); }
+.map.leaflet-container .leaflet-control-attribution a { color: var(--accent); font-weight: 600; }
 .map-popup, .leaflet-container a.map-popup { display: block; color: var(--accent); font-weight: 700; text-decoration: none; }
 .map-popup img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .map-popup-text { display: block; padding: .625rem .875rem .75rem; }
 .map-popup:hover strong { text-decoration: underline; }
 .map-popup-area { color: var(--muted); font-weight: 400; }
-.map .leaflet-bar { border: 1px solid var(--line); border-radius: var(--r); box-shadow: none; overflow: hidden; }
-.map .leaflet-bar a { width: 2.75rem; height: 2.75rem; line-height: 2.75rem; color: var(--accent); font: 700 1.25rem/2.75rem var(--text); }
-.map .leaflet-bar a:hover { background: var(--tint); }
-.map-page .page-links { margin-top: 1rem; }
-/* The reports map fills most of a phone's screen, right under the heading. */
-.map-page .map-large { height: 72svh; min-height: 20rem; }
+.map.leaflet-container .leaflet-bar { border: 1px solid var(--line); border-radius: var(--r); box-shadow: none; overflow: hidden; }
+.map.leaflet-container .leaflet-bar a { width: 2.75rem; height: 2.75rem; color: var(--accent); font: 700 var(--font-size-20)/2.75rem var(--text); }
+.map.leaflet-container .leaflet-bar a:hover { background: var(--tint); }
+/* Drawn inside the button: the bar hides what overflows it. */
+.map.leaflet-container .leaflet-bar a:focus-visible { outline-offset: -3px; }
+/* The reports map: right under the switch to the list, with room above and
+   below it on a phone for a thumb to scroll the page past it. */
+.map-page .map-large { height: 56svh; min-height: 20rem; }
+/* The place picker takes every touch (to drag the pin): on a phone it
+   leaves part of the screen for scrolling. */
+@media (max-width: 30rem) {
+  .map-picker { height: 16.25rem; }
+}
 
 /* Vets and shelters (places/) -------------------------------------------- */
 
@@ -508,12 +570,11 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
    there is nothing to look at, only a number to call. The call button is the
    row's one filled button. */
 .places-page, .places-main { max-width: 40rem; }
-.call-first-title { font-size: 1.25rem; line-height: 1.75rem; }
 .call-first p { margin-bottom: 0; }
-.places-snapshot { margin: 1rem 0 0; color: var(--muted); font-size: .875rem; }
+.places-snapshot { margin: 1rem 0 0; color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
 .places { list-style: none; margin: .75rem 0 0; padding: 0; border-top: 1px solid var(--line); }
 .place { padding: 1.25rem 0 1.5rem; border-bottom: 1px solid var(--line); }
-.place-name { margin: 0; font-size: 1.25rem; line-height: 1.75rem; overflow-wrap: anywhere; }
+.place-name { margin: 0; font-size: var(--font-size-20); line-height: 1.75rem; overflow-wrap: anywhere; }
 .place-chips { margin: .4rem 0 0; display: flex; flex-wrap: wrap; gap: .35rem; }
 .chip-round { background: var(--head); color: #fff; font-weight: 700; }
 .place-state { margin: .75rem 0 0; font-weight: 700; }
@@ -521,13 +582,14 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .place-address, .place-note { margin: .15rem 0 0; }
 .place-note { color: var(--muted); }
 .place-actions { margin: 1rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
-.place-checked { margin: .75rem 0 0; color: var(--muted); font-size: .875rem; line-height: 1.375rem; }
+.place-checked { margin: .75rem 0 0; color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
 .place-filters { margin-top: 1.5rem; margin-bottom: 0; border-bottom: 0; }
 .place-filters + .places { margin-top: 0; }
 .places-map-block { margin: 1.5rem 0 0; }
 .map-places { height: 20rem; }
 /* Squares in the headings' indigo: filled when open now, outlined when
    closed or not confirmed. The reports map has coloured circles. */
+/* 32px squares (js/places-map.js), large enough to tap. */
 .place-pin { box-sizing: border-box; border: 3px solid var(--head); border-radius: 2px; background: var(--page); outline: 2px solid #fff; cursor: pointer; }
 .place-pin-open { background: var(--head); }
 .legend-place-open, .legend-place-other { border-radius: 2px; border: 2px solid var(--head); outline: 0; background: var(--page); }
@@ -540,40 +602,53 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .messages { margin: .75rem 0 1rem; }
-/* Notices are outlined; only the green and red ones are filled. */
-.message, .notice { padding: .8rem 1.15rem; border-radius: var(--r); border: 1px solid var(--line); max-width: 40rem; margin: .75rem 0; }
-.message-success, .notice-good { background: var(--good-soft); border-color: var(--good-soft); }
-.message-error, .notice-warn { background: var(--danger-soft); border-color: var(--danger-soft); }
+/* Notices are outlined, never filled: white, a thin line and a thick left
+   rule in the notice's colour (grey, green or red). */
+.message, .notice { padding: .8rem 1.15rem; border-radius: var(--r); background: var(--page); border: 1px solid var(--field-line); border-left-width: 4px; max-width: 40rem; margin: .75rem 0; }
+.message-success, .notice-good { border-color: var(--found); }
+.message-error, .notice-warn { border-color: var(--danger); }
 .empty { padding: 1.75rem 1.25rem; text-align: center; border: 1px dashed var(--field-line); border-radius: var(--r); color: var(--muted); }
 .actions { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; gap: .65rem; max-width: 30rem; }
 .actions .button { width: 100%; }
 .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; justify-content: center; margin: 2rem 0; }
 
-/* Photo management on the edit page */
-/* Each photo is an outlined card: the square thumbnail with its own
-   controls under it, so "Remove" is never mistaken for the next photo's. */
-.photo-manage { list-style: none; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
-.photo-manage li { display: flex; flex-direction: column; gap: .5rem; padding: .5rem; border: 1px solid var(--line); border-radius: var(--r); }
-.photo-manage img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: calc(var(--r) - 3px); }
+/* Photo management on the edit page: three square thumbnails to a row, each
+   with its actions as words right under it, so "Ukloni" is never taken for
+   the next photo's. The first photo carries a small "Prva" chip. */
+.photo-manage { list-style: none; padding: 0; display: grid; gap: 1rem .75rem; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 30rem; }
+.photo-manage li { position: relative; display: flex; flex-direction: column; }
+.photo-manage img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--r); margin-bottom: .25rem; }
 .photo-manage form { margin: 0; }
-.photo-manage .button { width: 100%; padding-left: .75rem; padding-right: .75rem; }
-.photo-manage .badge { align-self: stretch; margin: 0; display: flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 0; border-radius: 0; background: none; color: var(--accent); font-size: .875rem; font-weight: 700; }
-.photo-manage li > :last-child { margin-top: auto; }
+.photo-first { position: absolute; top: .375rem; left: .375rem; margin: 0; background: var(--page); font-weight: 700; }
+.photo-action {
+  display: flex; align-items: center; width: 100%; min-height: 2.5rem; padding: 0;
+  font: inherit; font-size: var(--font-size-14); line-height: 1.25rem; font-weight: 600; text-align: left;
+  color: var(--accent); background: none; border: 0; text-decoration: underline; text-underline-offset: .25em; cursor: pointer;
+}
+.photo-action:hover { text-decoration-thickness: 2px; }
+.photo-action-remove { color: var(--danger); }
+/* "Ukloni" on one line across the row, whether or not "Prikaži prvu" is above it. */
+.photo-manage li > form:last-child { margin-top: auto; }
 
 /* Messaging -------------------------------------------------------------- */
 
 .safety-banner { border: 1px solid var(--line); border-radius: var(--r); padding: 1rem 1.2rem; margin: 1.25rem 0; max-width: 40rem; }
-.safety-banner h2 { font-size: 1rem; margin: 0 0 .25rem; }
-.safety-banner ul { margin: 0; padding-left: 1.15rem; font-size: .95rem; }
+.safety-banner h2 { margin: 0 0 .25rem; }
+.safety-banner ul { margin: 0; padding-left: 1.15rem; }
 .safety-banner li { margin: .35rem 0; }
+/* Folded on the conversation page: the heading is what you press. */
+.safety-fold summary { display: flex; align-items: center; min-height: var(--tap); cursor: pointer; color: var(--accent); }
+.safety-fold summary h2 { margin: 0; color: inherit; }
+.safety-fold[open] summary { margin-bottom: .25rem; }
 /* The thread's one tile: the owner's secret mark reminder. */
-.notice-owner { margin: 1rem 0; background: var(--tint); border-color: var(--tint); }
-.notice-owner h2 { font-size: 1.1rem; margin: .2rem 0; }
+.notice-owner { margin: 1rem 0; background: var(--tint); border-color: var(--tint); border-left-width: 1px; }
+.notice-owner h2 { margin: .2rem 0; }
 .thread { display: grid; gap: .65rem; margin: 1.25rem 0; max-width: 40rem; }
-.msg { background: var(--tint-soft); border-radius: var(--r) var(--r) var(--r) 6px; padding: .65rem 1.1rem; margin-right: 2.5rem; }
-.msg-mine { background: var(--accent); color: var(--on-accent); border-radius: var(--r) var(--r) 6px var(--r); margin-right: 0; margin-left: 2.5rem; }
-.msg-mine .msg-meta, .msg-mine .help { color: var(--on-accent-muted); }
-.msg-meta { color: var(--muted); font-size: .85rem; }
+.msg { background: var(--tint-soft); border-radius: var(--r); padding: .65rem 1.1rem; margin-right: 2.5rem; }
+/* Your own messages: the stronger tint and a violet rule on the left. Violet
+   stays for actions, and a focus ring shows on the bubble. */
+.msg-mine { background: var(--tint); border-left: 4px solid var(--accent); margin-right: 0; margin-left: 2.5rem; }
+.msg-meta { color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
 .msg-body { margin: .3rem 0; overflow-wrap: anywhere; }
 .msg-risk { background: var(--danger-soft); color: var(--ink); border-radius: var(--r-sm); padding: .5rem .85rem; margin: .25rem 0 .5rem; }
 .msg-risk p { margin: .25rem 0; }
@@ -587,7 +662,7 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .manage-head h1 { margin-bottom: 0; }
 .manage-delete { margin: 3rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 /* "Sumnjiv oglas? Javi nam": rare, so small and grey at the end of the report. */
-.flag-link { margin: 2rem 0 0; font-size: .875rem; }
+.flag-link { margin: 2rem 0 0; font-size: var(--font-size-14); line-height: 1.25rem; }
 .flag-link a { color: var(--muted); }
 
 /* Sharing and the printable poster ---------------------------------------- */
@@ -605,7 +680,7 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
    only in its small mark. */
 .spread-main { list-style: none; padding: 0; margin: 1.25rem 0 .5rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; max-width: 32rem; }
 /* Three pills side by side on a 375 px phone: little padding, a size smaller. */
-.spread-main .button { width: 100%; padding-left: .25rem; padding-right: .25rem; gap: .3rem; font-size: .9375rem; }
+.spread-main .button { width: 100%; padding-left: .25rem; padding-right: .25rem; gap: .3rem; font-size: var(--font-size-14); }
 .spread-brand { flex: none; }
 .spread-whatsapp .spread-brand { color: #1f7a4d; }
 .spread-viber .spread-brand { color: #7360f2; }
@@ -617,17 +692,17 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .spread-more { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0 .75rem; max-width: 28rem; }
 .spread-link {
   display: flex; align-items: center; gap: .6rem; width: 100%; min-height: var(--tap); padding: .25rem 0;
-  font: inherit; font-size: .875rem; line-height: 1.25rem; font-weight: 600; color: var(--accent); text-align: left;
+  font: inherit; font-size: var(--font-size-14); line-height: 1.25rem; font-weight: 600; color: var(--accent); text-align: left;
   background: none; border: 0; cursor: pointer; text-decoration: none;
 }
 .spread-link svg { flex: none; }
-.spread-link:hover span { text-decoration: underline; }
+.spread-link:hover, .spread-link:hover span { text-decoration: underline; }
 .spread-instagram { margin: 0 0 1rem; max-width: 40rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .spread-instagram summary { min-height: var(--tap); display: flex; align-items: center; font-weight: 700; color: var(--accent); cursor: pointer; }
 /* While the copy buttons work the fields are not needed; a field whose copy
    was refused comes back, focused and selected (js/share.js). */
 .spread.can-copy .spread-copy:not(.is-shown) { display: none; }
-.spread-copy { display: block; font-size: .95rem; color: var(--muted); max-width: 40rem; }
+.spread-copy { display: block; font-size: var(--font-size-14); line-height: 1.25rem; color: var(--muted); max-width: 40rem; }
 .spread-copy input, .spread-copy textarea { display: block; width: 100%; margin-top: .3rem; }
 .spread-copy + .spread-copy { margin-top: 1rem; }
 .spread-failed { margin: .4rem 0 0; color: var(--head); font-weight: 600; }
@@ -641,8 +716,10 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 /* How a report ended, first on its page: old shares still say "missing". */
 .status-band { margin: 0 0 1rem; padding: .9rem 1.15rem; border-radius: var(--r); border: 2px solid var(--muted); }
 .status-band p { margin: .25rem 0 0; }
-.status-band .status-band-title { margin: 0; font-size: 1.25rem; line-height: 1.75rem; font-weight: 700; color: var(--head); }
+.status-band .status-band-title { margin: 0; font-size: var(--font-size-20); line-height: 1.75rem; font-weight: 700; color: var(--head); }
 .status-band-good { background: var(--good-soft); border-color: var(--found); }
+/* A moderator looking at a report visitors cannot see (views_public.detail). */
+.status-band-staff { background: var(--danger-soft); border-color: var(--danger); }
 
 /* The poster is paper, not a screen: black on white so it survives a cheap
    printer, one sheet of A4, the photo and the code as large as they can be. */
@@ -694,6 +771,17 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
   .poster-lost .poster-kind, .poster-found .poster-kind { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
+/* A phone ---------------------------------------------------------------- */
+
+@media (max-width: 30rem) {
+  /* A form's one filled button runs the width of the phone, on every form. */
+  form .button-primary, .not-found .button-primary { width: 100%; }
+  /* Two actions one under the other, so neither label wraps. */
+  .next-actions { flex-direction: column; }
+  .next-actions .button { flex: none; width: 100%; }
+  .card-place { font-size: var(--font-size-16); line-height: 1.5rem; }
+}
+
 /* Wider screens ---------------------------------------------------------- */
 
 @media (min-width: 40rem) {
@@ -706,13 +794,26 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 }
 @media (min-width: 48rem) {
   .wrap { padding: 0 2rem; }
-  h1 { font-size: 2.25rem; line-height: 2.75rem; }
-  .nav a { font-size: 1rem; padding: 0 .75rem; }
+  h1, .detail-head .detail-title { font-size: 2.25rem; line-height: 2.75rem; }
+  .nav a { font-size: var(--font-size-16); padding: 0 .75rem; }
   .footer-inner { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
   .footer-links { flex-direction: column; }
   .footer-links a { min-height: 2.25rem; }
   .recent { margin-top: 3rem; }
   .button-large { width: auto; padding-left: 2.5rem; padding-right: 2.5rem; }
+  /* From a tablet up the photos are a grid a mouse can reach, not a strip
+     with no scrollbar: the first photo wide, the rest two to a row. */
+  .has-photos .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; overflow: visible; border-radius: 0; }
+  .has-photos .gallery-slide { border-radius: var(--r); overflow: hidden; }
+  .has-photos .gallery-slide:first-child { grid-column: 1 / -1; }
+  .has-photos .gallery-count { display: none; }
+  /* The quiet links side by side, across the whole page. */
+  .quiet-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
+  .quiet-links .quiet-link + .quiet-link { border-top: 0; }
+}
+/* A tablet: the three choices on the home page side by side, under the photo. */
+@media (min-width: 48rem) and (max-width: 59.999rem) {
+  .entry-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; }
 }
 
 /* A desk has room for the photos beside the words. */
@@ -729,7 +830,11 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
   }
   .hero-body { width: 100%; margin-top: 0; padding-top: 3rem; padding-bottom: 3rem; }
   .hero h1, .hero-lead, .hero-note { max-width: 26rem; }
-  .hero h1 { font-size: 2.75rem; line-height: 3.25rem; }
+  /* The latest reports: the four newest as a grid a mouse can reach, not a
+     strip that hides the rest past its edge. */
+  .cards-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; margin: 0; padding: 0; }
+  .cards-strip::after { display: none; }
+  .cards-strip .card:nth-child(n+5) { display: none; }
   .list-layout { display: grid; grid-template-columns: 18rem minmax(0, 1fr); gap: 2rem; align-items: start; }
   .list-layout .filters { margin: 0; }
   .filters .choices-type > div { flex-wrap: wrap; overflow: visible; }
@@ -752,10 +857,6 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
   .report-detail.has-photos { max-width: none; display: flow-root; }
   .has-photos .gallery, .has-photos .detail-contact { float: left; clear: left; width: 42%; }
   .has-photos .detail-main, .has-photos .detail-more { float: right; clear: right; width: calc(58% - 3rem); }
-  .has-photos .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; overflow: visible; border-radius: 0; }
-  .has-photos .gallery-slide { border-radius: var(--r); overflow: hidden; }
-  .has-photos .gallery-slide:first-child { grid-column: 1 / -1; }
-  .has-photos .gallery-count { display: none; }
   .has-photos .detail-head { margin-top: 0; }
   .has-photos .detail-contact { margin-top: 2rem; }
 }

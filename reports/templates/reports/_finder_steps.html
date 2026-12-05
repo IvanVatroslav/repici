@@ -8,5 +8,5 @@
     <li>{% translate "Tell the Dumovec shelter (the city shelter for Zagreb) that the animal is with you: whoever finds an animal has to report it to the shelter within a few days." %}</li>
     <li>{% translate "Before you hand the animal over, ask the person for older photos of it or for its health booklet." %}</li>
   </ul>
-  {% if manage_link %}<a class="button button-primary button-block" href="{% url 'reports:owner:manage' report.public_id %}">{% translate "This is your report. Edit, resolve or delete it" %}</a>{% endif %}
+  {% if manage_link %}<a class="button{% if not just_posted %} button-primary{% endif %} button-block" href="{% url 'reports:owner:manage' report.public_id %}">{% translate "Manage the report" %}</a>{% endif %}
 </section>

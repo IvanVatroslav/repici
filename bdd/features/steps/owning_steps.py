@@ -17,7 +17,7 @@ OWNER_ACTIONS = ("Uredi podatke", "Označi kao riješeno", "Obriši oglas i moje
 def step_open_manage(context, who):
     p = page(context, who)
     p.goto(report(context).url)
-    ui.click_and_wait(p, p.get_by_role("link", name="Ovo je tvoj oglas"))
+    ui.click_and_wait(p, p.get_by_role("link", name="Upravljaj oglasom"))
 
 
 @then("{who:Person} sees the manage page of her report")
@@ -162,7 +162,7 @@ def _open_edit(context, who):
     own = own_report(context, who)
     if f"/oglas/{own.public_id}/" not in p.url or "/uredi/" not in p.url:
         p.goto(own.url)
-        ui.click_and_wait(p, p.get_by_role("link", name="Ovo je tvoj oglas"))
+        ui.click_and_wait(p, p.get_by_role("link", name="Upravljaj oglasom"))
         ui.click_and_wait(p, p.get_by_role("link", name="Uredi podatke"))
     return p
 
@@ -320,3 +320,9 @@ def step_one_email_tile(context, title):
     edit = p.get_by_role("link", name="Uredi podatke")
     colour = edit.evaluate("el => getComputedStyle(el).backgroundColor")
     assert colour == "rgb(255, 255, 255)", f'"Uredi podatke" should be outlined; it is {colour}'
+
+
+@then("next to extending it the manage page says when the report expired")
+def step_says_expired(context):
+    note = page(context, "she").locator(".manage-actions .help").first
+    expect(note).to_have_text(re.compile(r"^Istekao \d{1,2}\. \d{1,2}\. \d{4}\.$"))

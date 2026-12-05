@@ -1,8 +1,11 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n static %}
 {% block title %}{% translate "Contact the poster" %} · {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <h1>{% translate "Contact the poster" %}</h1>
 <p><a href="{{ report.url }}">{{ report.headline }}{% if report.name %}: {{ report.name }}{% endif %}{% if report.area_name %} · {{ report.area_name }}{% endif %}</a></p>
-{% if form.errors and not form.non_field_errors %}<div class="errors errors-box" role="alert"><p>{% translate "Please check the fields marked below." %}</p></div>{% endif %}
 {% include "messaging/_contact_block.html" %}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/error-summary.js' %}"></script>
+<script src="{% static 'js/submit-once.js' %}"></script>
 {% endblock %}

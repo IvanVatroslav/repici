@@ -93,6 +93,46 @@ def _share_block(context, who):
     return page(context, who).locator("section.spread")
 
 
+# The visible links and buttons in the page's main content whose background is
+# the action violet: what a person sees as filled.
+FILLED_BUTTONS = """() => {
+  const probe = document.createElement("span");
+  probe.style.color = getComputedStyle(document.documentElement).getPropertyValue("--accent");
+  document.body.appendChild(probe);
+  const violet = getComputedStyle(probe).color;
+  probe.remove();
+  return [...document.querySelectorAll("main a, main button")]
+    .filter(e => e.getClientRects().length && getComputedStyle(e).backgroundColor === violet)
+    .map(e => e.textContent.trim());
+}"""
+
+
+def _filled_buttons(context, who) -> list[str]:
+    p = page(context, who)
+    # share.js (deferred) shows the share sheet's button before "load".
+    p.wait_for_load_state("load")
+    return p.evaluate(FILLED_BUTTONS)
+
+
+@then('the one filled button on {who:Person}\'s page is "{label:Q}"')
+def step_one_filled_button(context, who, label):
+    filled = _filled_buttons(context, who)
+    assert filled == [label], f"The filled buttons are {filled}, not only {label!r}"
+
+
+@then('on {who:Person}\'s page "{filled:Q}" is filled and "{outlined:Q}" is not')
+def step_filled_not(context, who, filled, outlined):
+    expect(page(context, who).get_by_role("button", name=outlined, exact=True)).to_be_visible()
+    shown = _filled_buttons(context, who)
+    assert filled in shown and outlined not in shown, f"The filled buttons are {shown}"
+
+
+@then("nothing on {who:Person}'s page is a filled button")
+def step_no_filled_button(context, who):
+    filled = _filled_buttons(context, who)
+    assert filled == [], f"Filled buttons: {filled}"
+
+
 # --- The poster -----------------------------------------------------------------------
 
 
@@ -474,14 +514,10 @@ def step_fields_shown(context, labels):
 def step_image_page_picture(context):
     picture = page(context, "he").locator(".image-page-picture")
     expect(picture).to_be_visible()
-    # The first picture a fresh app draws takes a moment: wait for it to load.
-    width = picture.evaluate(
-        """img => img.complete ? img.naturalWidth : new Promise(done => {
-            img.addEventListener("load", () => done(img.naturalWidth));
-            img.addEventListener("error", () => done(0));
-        })"""
+    # The server draws the picture on the first request: wait for it, as a person would.
+    page(context, "he").wait_for_function(
+        "img => img.complete && img.naturalWidth === 1080", arg=picture.element_handle()
     )
-    assert width == 1080, f"Not loaded: natural width {width}"
 
 
 @then('the "{label:Q}" link downloads a {width:N} by {height:N} picture called "{name:Q}"')
@@ -738,18 +774,29 @@ def step_share_image_gone(context):
     assert response.status == 404, f"Expected 404 for the share image, got {response.status}"
 
 
+@then('right after posting the page is headed "{heading:Q}" and says first, in bold, "{text:Q}"')
+def step_posted_heading(context, heading, text):
+    p = page(context, "she")
+    expect(p.get_by_role("heading", level=1)).to_have_text(heading)
+    posted = p.locator("section.posted")
+    expect(posted.locator(".notice p").first.locator("strong")).to_have_text(text)
+    # The heading comes first on the page: nothing, not sharing either, above it.
+    first = p.evaluate("() => document.querySelector('main h1, main h2').textContent.trim()")
+    assert first == heading, f"The first heading on the page is {first!r}"
+
+
 # --- Where sharing is offered ------------------------------------------------------------
 
 
 @then("the sharing links come right after the notice that {who:Person}'s report is published")
 def step_sharing_first(context, who):
     p = page(context, who)
-    notice = p.locator(".messages")
-    expect(notice).to_contain_text("Oglas je objavljen.")
+    notice = p.locator("section.posted")
+    expect(notice).to_contain_text("Oglas je objavljen")
     # Nothing but the sharing section stands between the notice and the report.
     order = p.evaluate(
         """() => {
-            const notice = document.querySelector('.messages');
+            const notice = document.querySelector('section.posted');
             const spread = document.querySelector('section.spread');
             const photo = document.querySelector('.gallery, .photo-none, .report-detail');
             const after = (a, b) =>

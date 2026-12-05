@@ -14,7 +14,7 @@ def store_how_reports_ended(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("reports", "0006_report_taken_down_at"),
+        ("reports", "0007_verbose_names"),
     ]
 
     operations = [
@@ -25,6 +25,7 @@ class Migration(migrations.Migration):
                 blank=True,
                 choices=[("home", "Home"), ("closed", "Closed")],
                 max_length=10,
+                verbose_name="how it ended",
             ),
         ),
         migrations.RunPython(store_how_reports_ended, migrations.RunPython.noop),

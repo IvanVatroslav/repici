@@ -28,6 +28,10 @@ Feature: Telling the moderators about a suspicious report
   Scenario: A flag needs a reason
     When Marko sends the flag form without choosing a reason
     Then Marko is told "Odaberi što nije u redu s oglasom."
+    And the list of errors at the top has the focus
+    And the list of errors at the top reads:
+      | error                              |
+      | Odaberi što nije u redu s oglasom. |
     When the moderator signs in to the administration
     And he opens the flags waiting for a decision
     Then he sees 0 flags in the list
@@ -162,6 +166,40 @@ Feature: Telling the moderators about a suspicious report
     Then a visitor sees the report is still active
     When the moderator opens the flags waiting for a decision
     Then he sees 3 flags in the list
+
+  Scenario: Saving "Aktivan" on the report's own page keeps a report that was being checked
+    Given Ana has confirmed her email address
+    And Marko, Ivo and Petra each flag the report from a connection of their own
+    When the moderator signs in to the administration
+    And the moderator sets the status of the report to "Aktivan" on the report's own page
+    Then a visitor sees the report is still active
+    # The same decision as the list's action, so the same email.
+    And Ana receives an email "Tvoj oglas je opet na stranici" containing "i on je opet na stranici"
+    When the moderator opens the flags waiting for a decision
+    Then he sees 0 flags in the list
+    When Marko, Ivo and Petra each flag the report from a connection of their own
+    Then a visitor sees the report is still active
+    When the moderator opens the flags waiting for a decision
+    Then he sees 3 flags in the list
+
+  Scenario: Saving "Aktivan" on the page of a report its owner marked resolved while it was being checked makes it resolved
+    Given Marko, Ivo and Petra each flag the report from a connection of their own
+    When Ana marks "Mrkva" as resolved while it is being checked
+    And the moderator signs in to the administration
+    And the moderator sets the status of the report to "Aktivan" on the report's own page
+    Then he is told "Vlasnik ga je bio označio kao riješen, pa je sada riješen."
+    And a visitor sees the report is resolved
+
+  Scenario: Hiding from the list of flags asks first, and going back changes nothing
+    Given Marko flags the report as "Prijevara ili traženje novca"
+    When the moderator signs in to the administration
+    And he opens the flags waiting for a decision
+    And he runs the hide action on all the listed flags
+    Then he is asked "Sakriti ove oglase?" about the report "Mrkva"
+    When he answers "Ne, vrati me natrag"
+    Then a visitor sees the report is still active
+    When the moderator opens the flags waiting for a decision
+    Then he sees 1 flag in the list
 
   Scenario: The moderator hides a flagged report for good
     Given Marko flags the report as "Prijevara ili traženje novca" and adds "Slika je ukradena s drugog oglasa."

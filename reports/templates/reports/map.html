@@ -3,9 +3,10 @@
 {% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
 {% block wrap %}wrap{% endblock %}
 {% block content %}
-{# On a phone the map comes right under the heading and fills most of the screen; the filters are folded under it. #}
+{# The switch to the list sits under the heading, as on the list; then the map, with room on a phone to scroll past it; the filters are folded under it. #}
 <div class="map-page">
 <h1>{% translate "Map of reports" %}</h1>
+<p class="page-links"><a class="button button-secondary" href="{% url 'reports:list' %}{% if query %}?{{ query }}{% endif %}">{% translate "Show as a list" %}</a></p>
 {% translate "N" context "map letter for lost" as letter_lost %}{% translate "P" context "map letter for found" as letter_found %}{% translate "V" context "map letter for spotted" as letter_spotted %}
 <div class="map map-large" id="reports-map" data-geojson="{% url 'reports:geojson' %}{% if query %}?{{ query }}{% endif %}" data-letter-lost="{{ letter_lost }}" data-letter-found="{{ letter_found }}" data-letter-spotted="{{ letter_spotted }}" role="region" aria-label="{% translate 'Map of reports' %}"></div>
 {# The same colours and letters as the places (js/reports-map.js). #}
@@ -18,12 +19,12 @@
 <p class="empty" id="map-empty" hidden>{% translate "No reports match these filters." %}</p>
 <noscript><p>{% translate "The map needs JavaScript. The list of reports works without it." %}</p></noscript>
 {% include "reports/_filters.html" with fold_all=True %}
-<p class="page-links"><a class="button button-secondary" href="{% url 'reports:list' %}{% if query %}?{{ query }}{% endif %}">{% translate "Show as a list" %}</a></p>
 </div>
 {% endblock %}
 {% block scripts %}
 {{ map_config|json_script:"map-config" }}
 <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/map-base.js' %}"></script>
 <script src="{% static 'js/near-filter.js' %}"></script>
 <script src="{% static 'js/reports-map.js' %}"></script>
 <script src="{% static 'js/filter-chips.js' %}"></script>

@@ -34,6 +34,15 @@ Feature: Finding your way around
     And Marko sees "Oglas je uklonjen ili adresa nije točna."
     And he sees the choices "Nestao mi je ljubimac, Pronašao/la sam životinju, Vidio/la sam životinju, Pogledaj sve oglase"
 
+  Scenario: A form whose security cookie is gone gets a page in Croatian that says what to do
+    When Marko opens the home page
+    And he follows "Pošalji mi moje poveznice"
+    And he fills in "Tvoja e-mail adresa" with "marko@example.test"
+    And Marko's browser forgets the site's cookies
+    And he presses "Pošalji poveznice"
+    Then he sees the heading "Obrazac nije poslan"
+    And the page is in Croatian, with the site's header and footer
+
   Scenario: The keyboard focus on a report card is not cut off
     Given Ana has posted a lost cat report named "Mrkva"
     When Marko opens the home page

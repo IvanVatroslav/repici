@@ -2,24 +2,29 @@ from django import forms
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 
-from core.forms import HoneypotMixin
+from core.forms import ErrorSummaryMixin, HoneypotMixin
 from reports.geo import make_point
 
 from .models import DEFAULT_RADIUS_CATS, RADIUS_CHOICES, SpeciesFilter, radius_label
 
 
-class AlertSignupForm(HoneypotMixin, forms.Form):
+class AlertSignupForm(ErrorSummaryMixin, HoneypotMixin, forms.Form):
+    # The only errors about the whole form are about the place on the map.
+    summary_form_anchor = "picker-map"
+
     species = forms.ChoiceField(
         label=_("Which animals"),
         choices=SpeciesFilter.choices,
         initial=SpeciesFilter.CATS,
         widget=forms.RadioSelect,
+        error_messages={"required": _("Choose which animals.")},
     )
     radius = forms.TypedChoiceField(
         label=_("How far from that place"),
         choices=[(m, radius_label(m)) for m in RADIUS_CHOICES],
         coerce=int,
         initial=DEFAULT_RADIUS_CATS,
+        error_messages={"required": _("Choose how far from the place.")},
         help_text=_("Cats usually stay close to home, dogs can go much further."),
     )
     lat = forms.FloatField(
@@ -40,6 +45,10 @@ class AlertSignupForm(HoneypotMixin, forms.Form):
         label=_("Your email"),
         help_text=_("We send the alerts here. Never shown to anyone."),
         widget=forms.EmailInput(attrs={"autocomplete": "email"}),
+        error_messages={
+            "required": _("Enter your email address."),
+            "invalid": _("Enter a whole email address, such as ime@primjer.hr."),
+        },
     )
     consent = forms.BooleanField(
         label=_("Send me emails about new reports near this place."),

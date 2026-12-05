@@ -5,12 +5,11 @@
   "use strict";
   var block = document.getElementById("places-map-block");
   var el = document.getElementById("places-map");
-  if (!block || !el || !window.L) return;
+  if (!block || !el || !window.siteMap) return;
   block.hidden = false;
   document.getElementById("places-map-missing").hidden = true;
-  var cfg = JSON.parse(document.getElementById("map-config").textContent);
-  var map = L.map(el).setView(cfg.center, cfg.zoom);
-  L.tileLayer(cfg.tileUrl, { maxZoom: cfg.maxZoom, attribution: cfg.attribution }).addTo(map);
+  var made = siteMap(el);
+  var map = made.map.setView(made.config.center, made.config.zoom);
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -19,7 +18,8 @@
   function pin(isOpen) {
     return L.divIcon({
       className: "place-pin " + (isOpen ? "place-pin-open" : "place-pin-other"),
-      iconSize: [22, 22]
+      // 32 px: large enough to tap.
+      iconSize: [32, 32]
     });
   }
   function popup(p) {

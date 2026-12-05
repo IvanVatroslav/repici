@@ -4,6 +4,79 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Design and accessibility fixes, first batch (5 December 2026): confirm or change
+
+A reviewer measured the site at 320, 375, 768 and 1280 px; your coordinator
+decided each item. Looked at in headless Chrome at 375, 768 and 1280 px,
+never on a real phone.
+
+### Chosen for you
+
+1. **Photos are shown whole, not cropped**, on the soft tint, so a tall photo
+   has bands beside it. Markings on legs and tail identify an animal; the
+   bare file is still not linked.
+2. **"Napiši poruku" is the report page's filled button**, and the contact
+   form's "Pošalji poruku" stays filled too (one per form).
+3. **The type chips' arrow keys no longer reload the page**; Space, Enter
+   or a tap does. Someone used to arrows reloading will see nothing happen
+   until they press Space.
+4. **Only the first vet's "Nazovi" is filled** on /hitno/ and /veterinari/.
+   The first place is the first in the list's own order, not the nearest.
+5. **The owner's notice on the report page is "Ovo je tvoj oglas.
+   Upravljaj oglasom"** (the link is the last two words) instead of a link
+   with the whole sentence "Ovo je tvoj oglas. Uredi ga, označi kao riješen
+   ili obriši".
+6. **The home page shows 4 latest reports on a desk**, as a grid; the fifth
+   and sixth are left out there (still in the strip on a phone).
+7. **Leaflet's own link and flag are gone from the map credit**; the
+   OpenStreetMap credit stays, as its licence requires.
+8. **"Provjeri e-mail" after a message** is one bold sentence, with the
+   cases under "Zašto e-mail?". Still word for word the same for every case.
+9. **Second batch.** The resolve button is shortened to "Ljubimac je doma"
+   (outlined, no longer green). Your own messages in a conversation are
+   lavender with a violet left rule instead of filled violet. The manage
+   page opens the search plan at the part for the days since posting (day
+   0, days 1 and 2, days 3 to 6, then later; dogs: day 0, then later) and
+   folds the rest under "Cijeli plan". The safety advice in a conversation
+   moved under the messages: open while there is one message, folded after.
+10. **"Podijeli" is the filled button for the poster**, on the page right
+    after posting and on the manage page of an active report ("Uredi
+    podatke" stays outlined); where the phone has no share sheet nothing
+    there is filled. While the manage page asks "Je li ovo tvoj oglas?",
+    that question's button stays the filled one. On the public report page
+    "Napiši poruku" stays filled and "Podijeli" outlined.
+
+### Still open
+
+- **The poster and the share image** (R13, R14) wait for the sharing
+  design.
+- **The native "Choose file" button on the contact form** shows the
+  browser's language (English in the test browser).
+## The moderators' admin (5 December 2026): confirm or change
+
+Built from your decisions on U16 to U18 (`docs/DECISIONS.md`, "The
+moderators' admin"). Seen only by the suite's headless browser and in its
+failure screenshots: no moderator has used it on a screen.
+
+1. **Saving "Riješen" or "Istekao" on the page of a report being checked**
+   changes only the status: its flags stay open, and since it is public
+   again, more flags can send it back to "Na provjeri". Only "Aktivan" is
+   the keep decision, as you decided. Say if the other public statuses
+   should keep it too.
+2. **Setting "Sakriven" on the report's own page** hides at once and does
+   not mark its open flags accepted (the hide actions do). It is not a
+   one-click action, so it got no confirmation page.
+3. **The admin's own sentences now read "Izbriši odabrano: oglasi",
+   "Odaberi za izmjenu: oglas", "Spremljeno: oglas „…”"**, with "ti". The
+   site header still says "Django administracija" and the axes section
+   "Axes": neither was asked for.
+4. **"Ista fotografija kao" lists every match**, so twenty copies of one
+   photo show nineteen links on each row. A cap with "and N more" is easy if
+   it gets in the way.
+5. **Staff see a hidden report's page as an ended report** (no contact
+   form, since it is not active) with the "Sumnjiv oglas?" link, whose form
+   answers 404 as for visitors.
+
 ## Sharing in layers, part 1 (5 December 2026): confirm or change
 
 Built from the sharing audit's design (`docs/ARCHITECTURE.md`, "Sharing";
