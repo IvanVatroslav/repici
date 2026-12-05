@@ -367,7 +367,7 @@ theirs to reverse.
 The tester posted twenty copies of a fake "found" report with an owner's own
 photo in two minutes, and found reports that asked for money, codes, or
 spoke as the site's moderators. The owner decided: a report whose photo has
-the sha256 or perceptual hash of a photo on another public report, and a
+the sha256 or perceptual hash of a photo on another active report, and a
 found or spotted report whose public text has the message rules' money or
 code wording, go to "Na provjeri" with a flag the site writes itself, in
 the moderators' existing list, with its reason in plain words. Lost reports
@@ -517,9 +517,10 @@ owner's coordinator decided the fixes.
   `core.ratelimit.v1`) of the scope and identifier, no longer a truncated
   SHA-256 of the address, which anyone with the cache table could undo for
   IPv4 by trying every address.
-- **Uploads.** (a) Every POST that carries files (posting, editing, the
-  contact form, the admin too) counts against `UPLOAD_POST_RATE_LIMIT` (60
-  an hour) per connection before any photo is decoded, refused forms
+- **Uploads.** (a) Every POST that carries files to a view that takes
+  them (posting, editing, the contact form, a reply; since review 5 only
+  after the CSRF check, see below) counts against `UPLOAD_POST_RATE_LIMIT`
+  (60 an hour) per connection before any photo is decoded, refused forms
   included (`core.uploads.UploadRateLimitMiddleware`); before, a form
   refused for another reason was never counted, and a 6 kB palette PNG of
   7070 by 7070 pixels costs half a second of CPU. JPEGs are decoded reduced
@@ -866,6 +867,50 @@ decided the fixes.
   delete the old) rather than a private store for hidden reports keeps one
   public store and one way to serve photos. A report being checked keeps
   its names, so one a moderator keeps is back at once.
+## Security review 5: links, same photos, uploads, oracles, names (5 December 2026)
+
+A reviewer attacked a running copy over HTTP; the coordinator decided each
+finding.
+
+- **Links go only to their own stored address.** The lost-link email took
+  every report and conversation the database matched without case and sent
+  them all to the newest row's address. Where the database compares by
+  Unicode rules, "gmaıl.com" (dotless i) matched "gmail.com", and the
+  look-alike got the victim's owner link. Now the database match is only a
+  first net: rows stay when their stored address is the typed one under
+  `normalise_email`, and each stored address gets one email with its own
+  rows (`contacts/recipients.py`). The grouping key is the exact stored
+  address, or its lower case only when the address is ASCII, because
+  Python's `lower()` folds the Kelvin sign onto "k" and Django's validator
+  lets "İ", "ı", "ſ" and the Kelvin sign through. The other lossy
+  comparisons (`email_hash` for limits, the blocklist, the conversation's
+  sender key, writing to your own report, alert subscriptions) decide only
+  whether to count, refuse or skip; none chooses a recipient.
+- **Only active reports count for the same photo.** Resolved and expired
+  reports counted, so an owner who reposted her photo after resolving was
+  held. No exemption for the same email address: the address on a new
+  report is typed and unproven, so anyone who knows an owner's address
+  could copy her photo unheld. Cost: one person with two active reports
+  that share a photo has the second held until a moderator looks.
+- **Only posts a view takes count as uploads.** Sixty one-byte posts with
+  no token to an address that does not exist used up the upload hour for
+  everyone behind that address. The middleware now counts in
+  `process_view`, after the CSRF check, and only for the views in
+  `core.uploads.FILE_VIEWS`. The size cap of the upload handler stays
+  where it was. The admin is no longer counted: it needs a staff sign-in.
+- **More office names are refused.** "Veterina Zagreb", "Vet Ana", "Dr vet
+  med Horvat" and "Skl. za životinje" passed. The stems are now "veterin",
+  and "vet", "dr" and "skl" as whole words. Honest names checked in the
+  unit tests: Iveta, Svetlana, Veton, Drago, Dragica, Andrea. "Vet" alone,
+  accepted before as a possible nickname, is now refused.
+- **Two oracles closed.** The manage address without a valid link or
+  cookie answered 403 for a report in any status and 404 for none, so an
+  outsider could tell a hidden report from a deleted one; now it answers
+  the 403 "no access" page for every well-formed id, which helps people
+  with an old link. The short address answered "being checked" for any
+  start of a checked report's id from four letters, so the id could be
+  walked letter by letter (131 requests); now only the six printed letters
+  and the complete id (the QR code holds it) say so.
 
 ## Hosting plan (nothing is deployed yet)
 

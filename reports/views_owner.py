@@ -4,7 +4,6 @@ import functools
 
 from django.conf import settings
 from django.contrib import messages
-from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -40,13 +39,21 @@ from .sharing import share_context, update_context
 
 
 def owner_required(view):
-    """Resolve the report and check the token or cookie. Hidden reports stay manageable."""
+    """Resolve the report and check the token or cookie. Hidden reports stay manageable.
+
+    Without access the answer is the same "no access" page for every
+    well-formed id, whether a report has it or not, so an outsider cannot
+    tell a hidden report from a deleted one.
+    """
+
+    def no_access(request, public_id):
+        return render(request, "reports/no_access.html", {"public_id": public_id}, status=403)
 
     @functools.wraps(view)
     def wrapper(request, public_id: str, token: str | None = None):
         report = Report.objects.filter(public_id=public_id).first()
         if report is None:
-            raise Http404
+            return no_access(request, public_id)
         token_ok = False
         if token:
             contact = PosterContact.objects.filter(report=report).first()
@@ -60,7 +67,7 @@ def owner_required(view):
             ):
                 confirmation.confirm_poster(contact)
         if not token_ok and not ownership.has_cookie_access(request, public_id):
-            return render(request, "reports/no_access.html", {"public_id": public_id}, status=403)
+            return no_access(request, public_id)
         request.owner_token = token if token_ok else None
         response = view(request, report)
         if token_ok and report.pk is not None and response.status_code < 400:
