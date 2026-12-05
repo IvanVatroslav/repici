@@ -4,6 +4,70 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Paying for the site (5 December 2026): only you can settle
+
+From the funding research of 5 December 2026. The report is with you and
+is not in the repository. It is not legal or tax advice.
+
+1. **Before the support page is switched on, ask a tax adviser or the tax
+   office** how donations to a private person are declared. The closest
+   opinion found (2018) treats them as gifts taxed at 4%, paid by the one
+   who receives them; how many small online gifts are declared was not
+   found. Never call it a "humanitarna akcija": that law does not cover
+   animals or running costs, and an action without a permit is fined.
+2. **Which route to offer.** A bank account, GitHub Sponsors and Patreon
+   pay out to a private person in Croatia; Stripe's Croatian terms do not.
+3. **A licence** (also known problem 3 in `CLAUDE.md`). Apache-2.0 or MIT
+   would also open the free plans some services give open-source projects.
+4. **An association, your own or a partner.** Nearly every grant found
+   needs one, among them the City of Zagreb's animal-protection call (its
+   2027 deadline is probably early March, inferred from 2025 and 2026).
+   For hosting of under 200 EUR a year a grant is more paperwork than
+   money.
+5. **Naming who runs the site** is set aside (`docs/NEXT.md`, backlog).
+
+## Map tiles in production (5 December 2026): only you can settle
+
+- **Choose a tile provider before launch.** The maps load their images
+  from OpenStreetMap's own tile server (`MAP_TILE_URL`). It is free and run
+  on donations. Its policy
+  (https://operations.osmfoundation.org/policies/tiles/) lets it block or
+  withdraw access at any time. It tells services that seek donations to be
+  especially aware of that, so the fundraiser links could count against us. Since today the tiles send the site's address as their Referer, as
+  that policy requires (before, they sent none). Kinds of alternative, none
+  checked or recommended: a commercial tile provider with a free tier or a
+  paid plan (an OSM-based one keeps the same look and credit), tiles you
+  host yourself (a tile server, or a single file of vector tiles served by
+  the site, which needs a different map script), or a public body's map
+  service. A new provider needs its address in `MAP_TILE_URL`, its credit
+  in `MAP_TILE_ATTRIBUTION`, and possibly its key, and the privacy page
+  then names its host by itself.
+## About and support pages (5 December 2026): confirm or change
+
+Built from your asks (`docs/DECISIONS.md`, "About and support pages").
+`/o-nama/` is live in the footer; `/podrzi/` stays hidden until you set
+`DONATION_URL` or `DONATION_IBAN` with `DONATION_RECIPIENT`.
+
+1. **The promise, as the about page says it.** Confirm or reword:
+   "Sve što treba da se ljubimac vrati kući besplatno je i ostaje
+   besplatno: objava oglasa, pretraživanje popisa i karte, dopisivanje,
+   obavijesti e-mailom, plakat i slike za dijeljenje. Bez reklama." and
+   "Ako ikad dodamo nešto što nas košta novca, bit će to dodatak. Ništa od
+   gore navedenog neće se naplaćivati." It does not say "zauvijek" and
+   promises nothing about data (it links to the privacy page).
+2. **Your name.** Both pages say "jedna osoba" and name nobody. Say if they
+   should name you.
+3. **Which donation route to set up.** It depends on the research into
+   Croatian tax rules that is running separately. Until you choose, the
+   support page stays hidden. It says the site is not a registered charity
+   or association, that the donation goes to the person who runs it and
+   that there is no receipt for tax purposes; check that against the
+   research.
+4. **Publishing the costs.** Whether the pages should show the yearly
+   costs and the donations received.
+5. **The Croatian text** of both pages was written by a builder, not a
+   native speaker; please read it.
+
 ## Left open at the end of 5 December 2026: read, then decide
 
 Found by the reviews and the last runs. Nothing here was changed unless

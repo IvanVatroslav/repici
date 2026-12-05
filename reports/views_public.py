@@ -21,15 +21,17 @@ from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_GET, require_safe
 from django.views.decorators.vary import vary_on_headers
 
-from adapters.maps import map_config
+from adapters.maps import map_config, tile_source
 from contacts.disclosure import public_phone
 from core.links import absolute
+from core.site_donation import host_of
 from messaging import advice
 from messaging.forms import ContactForm
 from messaging.models import Role
 from messaging.services import accepts_messages
 
 from . import codes, ownership, share_card, wording
+from .donations import grouped
 from .forms import RADIUS_CHOICES, ReportFilterForm
 from .models import Photo, Report, Status
 from .public import poster_url, public_queryset, staff_preview_queryset, to_public
@@ -284,5 +286,29 @@ def privacy(request):
             "sign_in_days": settings.AXES_LOG_RETENTION_DAYS,
             "cookie_days": settings.OWNER_COOKIE_MAX_AGE // (24 * 3600),
             "fundraisers": settings.FUNDRAISING,
+            "tile_host": tile_source(settings.MAP_TILE_URL).split("://", 1)[1],
+        },
+    )
+
+
+@require_safe
+def about(request):
+    return render(request, "reports/about.html")
+
+
+@require_safe
+def support(request):
+    """Donations to the person who runs the site; a 404 until DONATION_* are set."""
+    if not settings.SUPPORT_PAGE_VISIBLE:
+        raise Http404
+    return render(
+        request,
+        "reports/support.html",
+        {
+            "donation_url": settings.DONATION_URL,
+            "donation_host": host_of(settings.DONATION_URL),
+            "donation_iban": settings.DONATION_IBAN,
+            "donation_iban_grouped": grouped(settings.DONATION_IBAN),
+            "donation_recipient": settings.DONATION_RECIPIENT,
         },
     )

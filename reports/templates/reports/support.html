@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load static i18n %}
+{% block title %}{% translate "Support the site" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1>{% translate "Support the site" %}</h1>
+<p>{% translate "The site is free and has no ads. Donations pay for the server, the domain, sending email and the time of the person who runs it." %}</p>
+<p class="notice">{% translate "The site is not a registered charity or association. A donation goes to the person who runs it. You get no receipt for tax purposes." %}</p>
+<p>{% translate "A donation buys nothing: no badge, no priority, nothing changes for your report. Everything stays free for everyone." %}</p>
+
+<section aria-labelledby="donate-title">
+  <h2 id="donate-title">{% translate "How to donate" %}</h2>
+  {% if donation_url %}
+  <p><a class="button button-primary button-large" href="{{ donation_url }}" rel="noopener noreferrer">{% translate "Donate" %}</a></p>
+  <p class="help">{% blocktranslate with host=donation_host %}Opens {{ host }}.{% endblocktranslate %}</p>
+  {% endif %}
+  {% if donation_iban %}
+  {% if donation_url %}<p>{% translate "Or pay into this account:" %}</p>{% endif %}
+  <dl class="donation">
+    <div><dt>{% translate "Recipient" %}</dt><dd>{{ donation_recipient }}</dd></div>
+    <div><dt>IBAN</dt><dd><span class="iban">{{ donation_iban_grouped }}</span>
+      {# Shown by js/copy-text.js; without JavaScript the number is selectable text. #}
+      <button type="button" class="button button-secondary" data-copy="{{ donation_iban }}" data-copied="{% translate 'Copied' %}" data-failed="{% translate 'Could not copy. Select the number and copy it.' %}" hidden>{% translate "Copy IBAN" %}</button></dd></div>
+    <div><dt>{% translate "Payment description" %}</dt><dd>{% translate "Donation" %}</dd></div>
+  </dl>
+  {% endif %}
+</section>
+
+<p>{% translate "We never ask for money in a message, an email or a report. This page is the only place where the site takes donations." %}</p>
+<p>{% translate "You can help without money too: share a report, or print its poster and put it up." %}</p>
+{% endblock %}
+{% block scripts %}{% if donation_iban %}<script src="{% static 'js/copy-text.js' %}"></script>{% endif %}{% endblock %}

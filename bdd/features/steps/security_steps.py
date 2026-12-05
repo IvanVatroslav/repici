@@ -2,6 +2,7 @@
 (security.feature). Headers are read from the answer the browser got."""
 
 import re
+from urllib.parse import urlsplit
 
 from behave import then, when
 from playwright.sync_api import expect
@@ -101,6 +102,26 @@ def step_tiles_asked(context):
     assert tiles, "The map asked for no tile: the policy, or something else, stopped it"
     loaded = someone.page.locator("img.leaflet-tile-loaded").count()
     assert loaded, "No map tile was shown"
+
+
+@then("every tile request named the site, and not the page, as where it came from")
+def step_tiles_referer(context):
+    """OpenStreetMap's tile policy asks for a Referer and may block requests
+    without one; the page's path must not go with it (it holds a report's id).
+    The header is the one the browser was about to send when the request was
+    stopped on its way out (Cast._route)."""
+    someone = person(context, "she")
+    page_address = urlsplit(someone.page.url)
+    assert page_address.path.strip("/"), f"The step needs a page with a path: {someone.page.url}"
+    origin = f"{page_address.scheme}://{page_address.netloc}/"
+    tiles = [
+        (url, referer)
+        for url, referer in someone.outside_referers
+        if re.search(r"/[0-9]+/[0-9]+/[0-9]+\.png$", url)
+    ]
+    assert tiles, "The map asked for no tile"
+    wrong = [(url, referer) for url, referer in tiles if referer != origin]
+    assert not wrong, f"Tiles should name {origin!r} as their referrer; these did not: {wrong[:3]}"
 
 
 @then("the popup shows the report's small photo")

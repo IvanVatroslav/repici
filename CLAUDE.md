@@ -660,6 +660,48 @@ the report's id and the file name, and any other error propagates
 cached for up to an hour. Unit tests cover the reading; no test covers the
 view's branch. Never seen: a broken file through the running app, S3.
 
+Fixed on 5 December 2026 (branch `worktree-agent-a4652730a323d1078`), not
+yet reviewed by the owner: the map tiles sent no Referer, because the
+site's `Referrer-Policy: same-origin` strips it, and OpenStreetMap's tile
+policy requires one and may block such traffic without notice. Leaflet's
+tile layer in `static/js/map-base.js`, through which every map on the site
+loads its tiles, now sets `referrerPolicy: "strict-origin-when-cross-origin"`:
+the tiles send the site's origin, never the page's path; the site-wide
+policy is unchanged. The privacy page now says what the tile server learns
+(the visitor's address, the part of the map, this site's address).
+`.env.example`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` and an owner
+item on choosing a tile provider (`docs/NEEDS_OWNER.md`) say the rest. The
+new `security.feature` scenarios read the Referer the browser was about to
+send when the suite stopped the tile request: no header before the fix,
+the full report address with `unsafe-url`, the origin after it. On native
+Windows: `make test` (423), `make lint`, `make check` ("No changes
+detected") passed; with `BDD_SHARDS=1`, alerts, browsing, districts,
+links, navigation, owning, places, posting, privacy and security passed
+(274 of 274), and flags, moderation and sharing passed (114 of 114). The whole suite and
+`make bdd-tour` were not run. Never seen: a real tile server answering,
+production, any browser but the suite's Chromium.
+Added on 5 December 2026 (branch `worktree-agent-a05f9205af0e500b2`), not
+yet reviewed by the owner: the about page `/o-nama/` (footer "O nama": what
+the site is for, the promise that what gets a pet home stays free with no
+ads in its one lavender tile, "jedna osoba" runs it, the costs,
+`CONTACT_EMAIL`) and the support page `/podrzi/` (footer "Podrži
+stranicu"), a 404 linked from nowhere until `DONATION_URL` or
+`DONATION_IBAN` with `DONATION_RECIPIENT` is set, checked at start-up by
+`core/site_donation.py` (any country's IBAN; separate from `FUNDRAISING`).
+It says the site is not a registered charity, shows "Doniraj" with the
+host it opens and the IBAN with "Kopiraj IBAN" (`copy-text.js`
+unchanged). `about.feature`, two privacy rows, two tour pictures and 8 unit
+tests; every scenario and unit test was seen failing against broken code.
+On native Windows after merging `review-fixes`: `make test` (431), `make
+lint`, `make check` ("No changes detected"), `make bdd` without @tour and
+@matching (537 passed, 0 failed, 18 skipped, four shards, 644 s) and `make
+bdd-tour` without @matching (4 passed) passed; @matching was not run (no
+model files in the worktree). Looked at in headless Chrome at 375 and 1280
+px; made without Anthropic's `frontend-design` skill, which is not
+installed here. Never seen: a real payment page or account, a phone, the
+Croatian read by a native speaker. Owner items are in
+`docs/NEEDS_OWNER.md`.
+
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
 
