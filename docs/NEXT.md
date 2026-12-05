@@ -285,3 +285,21 @@ the slices above.
   confirmed if spam to posters becomes a problem.
 - Decide whether a deleted report's conversations should really be kept for
   the retention period, or deleted at once with the report.
+
+## Asked for by the owner on 5 December 2026
+
+- An "about" page: what the site is for, that the important things stay
+  free, no ads. In work.
+- A page for donations towards the hosting and the owner's costs. In work.
+- The site in Croatian and English. Not started; what it covers is the
+  owner's to say.
+- Whether a grant (the EU, Croatia, a foundation) or free hosting can cover
+  the running costs. Being looked into; findings go to the owner, decisions
+  to `docs/NEEDS_OWNER.md`.
+
+## Backlog (ideas, not started)
+
+- A social page where people share pictures of their pets (the owner's
+  idea of 5 December 2026, set aside by the owner for now). Nothing is
+  designed. It would be the first public content that is not a report, so
+  it needs its own moderation, photo rules and privacy scenarios.
