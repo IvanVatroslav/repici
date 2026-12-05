@@ -114,8 +114,14 @@ def _named(report: PublicReport, name: str | None = None) -> str:
     return f"{report.headline} {name}" if name else report.headline
 
 
+def _type_words(report: PublicReport) -> str:
+    """The headline as a text's first words: in capitals, except for an
+    animal no longer alive, which is said plainly, never shouted."""
+    return report.headline if report.is_dead else report.headline.upper()
+
+
 def _first_line(report: PublicReport) -> str:
-    return f"{report.headline.upper()}, {area_in_brackets(report)}"
+    return f"{_type_words(report)}, {area_in_brackets(report)}"
 
 
 def _details_line(report: PublicReport) -> str:
@@ -126,7 +132,7 @@ def _details_line(report: PublicReport) -> str:
 def message_text(report: PublicReport, with_link: bool = True) -> str:
     """T1: "NESTALA MAČKA, Trešnjevka, Zagreb. Mrkva, riđa. Zadnji put viđena
     4. 12. oko 19:30. Ako je vidite, javite se ovdje: https://host/QD7JM8"."""
-    parts = [f"{report.headline.upper()}, {area(report)}.", _details_line(report)]
+    parts = [f"{_type_words(report)}, {area(report)}.", _details_line(report)]
     parts.append(wording.group_ask(report.report_type, report.species, report.sex))
     if with_link:
         parts.append(codes.short_url(report.public_id))
@@ -210,6 +216,8 @@ def preview_title(report: PublicReport) -> str:
     name = cut(report.name, TITLE_NAME_LIMIT)
     if report.ending == "home":
         title = wording.home_title(name, report.species, report.sex)
+    elif report.ending == "died":
+        title = wording.died_title(name, report.species, report.sex)
     elif report.ending == "closed":
         title = _("The report is closed: %(what)s") % {"what": _what(report)}
     elif report.ending == "expired":
@@ -224,7 +232,14 @@ def preview_title(report: PublicReport) -> str:
 
 def _closed_description(report: PublicReport) -> str:
     return _("The report about %(what)s (%(area)s) is closed. Thanks to everyone who shared.") % {
-        "what": wording.about(report.report_type, report.species, report.sex),
+        "what": wording.about(report.kind, report.species, report.sex),
+        "area": area(report),
+    }
+
+
+def _died_description(report: PublicReport) -> str:
+    return _("%(died)s (%(area)s). Thank you to everyone who shared and searched.") % {
+        "died": report.died_title,
         "area": area(report),
     }
 
@@ -245,6 +260,16 @@ def update_text(report: PublicReport, with_link: bool = True) -> str:
             "and searched, there is no need to share it any more."
         ) % {
             "home": wording.home_title(report.name, report.species, report.sex),
+            "what": _lower_first(report.headline),
+            "area": area(report),
+        }
+    elif report.ending == "died":
+        # Quiet: no capitals, no exclamation.
+        text = _(
+            "News: %(died)s (%(what)s, %(area)s). Thank you to everyone who shared "
+            "and searched, there is no need to share it any more."
+        ) % {
+            "died": report.died_title,
             "what": _lower_first(report.headline),
             "area": area(report),
         }
@@ -281,6 +306,8 @@ def preview_description(report: PublicReport) -> str:
     """The link preview's description, at most 110 characters."""
     if report.ending == "home":
         return cut(_home_description(report), DESCRIPTION_LIMIT)
+    if report.ending == "died":
+        return cut(_died_description(report), DESCRIPTION_LIMIT)
     if report.ending == "closed":
         return cut(_closed_description(report), DESCRIPTION_LIMIT)
     if report.ending == "expired":
@@ -350,7 +377,7 @@ def share_context(report: PublicReport) -> dict:
     viber = viber_text(report)
     group = group_text(report)
     subject = email_subject(report)
-    poster = poster_url(report.public_id, report.status, report.report_type)
+    poster = poster_url(report.public_id, report.status, report.report_type, is_dead=report.is_dead)
     public_id = report.public_id
     return {
         "share_url": absolute(report.url),

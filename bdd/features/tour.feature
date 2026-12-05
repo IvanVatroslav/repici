@@ -154,3 +154,35 @@ Feature: Screenshot tour
     Then the tour saves Ana's page as "15-reminder-home"
     When she opens the "still looking" link from the reminder
     Then the tour saves Ana's page as "16-reminder-still-looking"
+
+  Scenario: Taking the screenshots of a report of an animal found dead
+    When Ana opens the form for a found report
+    And Ana ticks "Životinja je, nažalost, uginula"
+    Then the tour saves Ana's page as "30-found-dead-form"
+    When Ana posts that a cat was found dead in Trešnjevka, with a photo
+    Then the tour saves Ana's page as "31-found-dead-finder-box"
+    When a visitor opens the report page
+    Then the tour saves "32-found-dead-folded"
+    When a visitor opens "Prikaži fotografiju"
+    Then the tour saves "33-found-dead-open"
+    When a visitor opens the home page
+    Then the tour saves "34-found-dead-card"
+
+  Scenario: Taking the screenshots of first aid
+    Given a vet has read and published all the first-aid drafts
+    When Marko opens the first-aid list
+    Then the tour saves Marko's page as "24-first-aid"
+    And the tour saves Marko's page as "24b-first-aid-768" at 768 px wide
+    And the tour saves Marko's page as "24c-first-aid-1280" at 1280 px wide
+    When Marko searches the first-aid list for "pas pojeo cokoladu"
+    Then the tour saves Marko's page as "25-first-aid-search"
+    And the tour saves Marko's page as "25b-first-aid-search-768" at 768 px wide
+    And the tour saves Marko's page as "25c-first-aid-search-1280" at 1280 px wide
+    When Marko searches the first-aid list for "nogomet"
+    Then the tour saves Marko's page as "26-first-aid-nothing"
+    And the tour saves Marko's page as "26b-first-aid-nothing-768" at 768 px wide
+    And the tour saves Marko's page as "26c-first-aid-nothing-1280" at 1280 px wide
+    When Marko opens the first-aid entry "cokolada"
+    Then the tour saves Marko's page as "27-first-aid-entry"
+    And the tour saves Marko's page as "27b-first-aid-entry-768" at 768 px wide
+    And the tour saves Marko's page as "27c-first-aid-entry-1280" at 1280 px wide

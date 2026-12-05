@@ -4,23 +4,156 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
-## First-aid page (5 December 2026, your idea): only you can settle
+## First aid and poisons (5 December 2026, your idea): only you can settle
 
-Not built yet (`docs/NEXT.md`, approved list, item 5). Decided for you,
-say if you want otherwise: nothing is shown until item 1 is done. The
-question box or chatbot is in the backlog, as you said (`docs/NEXT.md`).
+Built and switched off (`FIRST_AID_VISIBLE=0`; `docs/ARCHITECTURE.md`,
+"First aid and poisons"). 42 drafts wait unpublished, in Croatian and
+English, written from two research passes (UK and US veterinary bodies,
+the Croatian Animal Protection Act and Zagreb pages). The question box or
+chatbot stays in the backlog, as you said.
 
-1. **A vet must read it before it is shown.** The text is gathered from
-   veterinary bodies and poison centres, each line with its source, but
-   nobody here is a vet and a wrong line can cost an animal's life. Ask a
-   vet you trust, or the Veterinary Faculty, to read the Croatian page.
-2. **"Call a vet now" needs numbers.** The vets on duty list is still
-   empty and switched off (section "Vets and shelters for emergencies"
-   below). Until it is filled the first-aid page can only say "call your
-   vet".
-3. **What the page promises.** It will say it is first aid until you reach
-   a vet, not treatment, and that the site is not a veterinary service.
-   Have this line read with the privacy page's legal read.
+**How a vet reads and publishes.** Run `python manage.py load_first_aid`
+once on the server (it adds the drafts and never changes an entry that is
+already there). In the admin, "Unosi prve pomoći" lists them. With the vet,
+open each entry, read both languages and the "Bilješka za urednika i veterinara" box
+(what was left out and why, and the open questions), correct the text,
+fill in "Veterinar pročitao" and tick "Objavljeno". The
+admin refuses "Objavljeno" without that date. When enough entries are
+published, set `FIRST_AID_VISIBLE=1`. An entry shows in English only when
+its English name, summary and "do" are filled; empty them to keep an entry
+Croatian only.
+
+Decided for you, say if you want otherwise: one section with a search
+rather than two pages (poisons and first aid); no doses, amounts, phone
+numbers, clinic names or brands in any entry; "go to a vet now" is the
+default urgency where a source said "urgent" without a time; the page
+says it is first aid until a vet is reached, not treatment, and that the
+site is not a veterinary service (have this read with the privacy page).
+
+Facts only you or a Croatian vet can confirm (the research notes are not
+in the repository; this list stands on its own):
+
+1. **Every phone number**, before any number appears anywhere: the
+   Dumovec shelter's info centre (01/2008-354, daily 8 to 19, from a
+   January 2023 newspaper and search snippets), whether 112 passes an
+   injured animal to the shelter's field team after hours, the Zoo's
+   field team, a Zagreb 24-hour vet, whether the Veterinary Faculty's
+   "0-24" service takes animals that are not already its patients, the
+   city veterinary office, and the human Poison Control Centre (+385 1
+   2348 342, snippet only; it reportedly takes 10 to 20 animal calls a
+   year and tells owners to call a vet first). Numbers belong in the
+   places list, not in entries.
+2. **Who collects and who pays for an injured stray** in Zagreb, nights
+   and holidays included, and whether a finder pays the vet. The Animal
+   Protection Act (2017 text) says whoever injures an animal must help it
+   (Art. 7), local government pays when the injurer is unknown, the finder
+   must tell a shelter within three days (Art. 67), and local government
+   pays for strays' care in shelters (Arts. 62 to 63). It does not say who
+   pays a finder's vet bill. Does the Constitutional Court's 2024 change to
+   Art. 62 matter?
+3. **Free microchip reading** for a finder: no source says any vet or the
+   shelter does it free.
+4. **Time limits the sources disagree on**: a seizure is an emergency
+   after two minutes (PDSA) or five (Cornell, Blue Cross); minoxidil signs
+   up to 12 hours (ASPCA) or heart signs 12 to 24 hours (Merck).
+5. **Heatstroke cooling**: ice packs, cold-water immersion and water on
+   the head (PDSA, VCA, RVC and Merck disagree). The entry gives only what
+   they share; the vet writes the rest. Whether one may break a car
+   window to free a dog in Croatia is a legal question.
+6. **Snakes**: the horned viper (poskok) and the common viper, local
+   antivenom advice, and whether a cold pack belongs on a bite (PDSA yes,
+   Merck no).
+7. **Ticks**: whether babesiosis is common in continental Croatia, which
+   ticks, and how fast a sick dog needs a vet. No Croatian source was read.
+8. **Wording the sources did not quite say**: "male" cat straining to
+   urinate, a "hard" belly in bloat, a fall from "more than one storey",
+   "balcony or window", "the onion family" for leek, "no butter or oil" on
+   a burn, "do not feed milk to cats", "do not make it vomit" for
+   nicotine. Each is in the entry's note.
+9. **Croatian names and products**: the Croatian names people use for the
+   poisons (brezov šećer, kikiriki maslac s ksilitolom, antifriz, otrov za
+   štakore, pužomor are in the search words only); which flea and tick
+   products sold in Croatia contain permethrin; which painkillers are sold
+   over the counter here.
+10. **Amounts left out**: chocolate, paracetamol, painkiller, cream and
+    salt-water amounts were in the sources but read only through a
+    summarising tool; the entries say "a small amount" or nothing.
+11. **Outside sources**: whether the entries may link to UK and US pages
+    in English (they do now, as "Izvori"), and whether to name US or UK
+    poison lines (they charge, in English; the drafts do not).
+12. **Missing topics** the research did not cover well enough to draft:
+    pine processionary caterpillars, eye injuries, lily of the valley,
+    zinc oxide creams, cat fight abscesses, nicotine pouches and patches,
+    CPR and the choking technique (the entries send the reader to a vet's
+    phone instead).
+
+## An animal found dead (5 December 2026): read and confirm
+
+Built (`docs/NEXT.md`, approved list, item 4; `docs/DECISIONS.md`, "An
+animal found dead"). Decided for you, say if you want otherwise:
+
+1. **A tick on found and spotted reports**, not a new type: "Životinja je,
+   nažalost, uginula", in plain sight, off by default. Lost reports never
+   have it. Unticking it later makes an ordinary report again.
+2. **The words**: "Pronađena uginula mačka", "Viđen uginuli pas", the grey
+   chip "Uginula"/"Uginuo"; English "Cat found dead", "Dog seen dead".
+   Never in capitals or with "!". The asks in share texts stay as for a
+   found or seen animal ("Je li vaša? Javite se:").
+3. **Photos**: never on cards, the map, share pictures, link previews or a
+   poster; on the report page folded behind "Prikaži fotografiju". Photos
+   are optional for these reports. No poster at all (its address is a 404).
+4. **The owner's ending** "Ljubimac je pronađen, ali više nije živ": the
+   report ends quietly (grey band, no exclamation) and is never counted
+   among pets back home.
+5. **Kept**: the map dot keeps the type's colour and letter (P, V).
+
+Every new Croatian sentence a person in grief may read; please read them
+all (a native speaker's read, like the one of 4 December):
+
+- Form: "Životinja je, nažalost, uginula" and its help "Oglas će to jasno
+  reći, da vlasnik može prestati tražiti. Fotografije se prikazuju samo na
+  stranici oglasa, onima koji ih odluče pogledati, i fotografija nije
+  obavezna."; photos: "Ako je životinja uginula, fotografija nije
+  obavezna; vlasniku najviše pomaže fotografija šara ili ogrlice."
+- Titles and chips: "Pronađena uginula mačka", "Pronađen uginuli mačak",
+  "Pronađen uginuli pas", "Pronađena uginula životinja", "Viđena uginula
+  mačka", "Viđen uginuli mačak", "Viđen uginuli pas", "Viđena uginula
+  životinja"; "Uginula", "Uginuo"; in a closed report's preview "Oglas o
+  pronađenoj uginuloj mački (...) je zatvoren."
+- Report page: "Prikaži fotografiju" / "Prikaži fotografije", "Fotografije
+  mogu biti uznemirujuće. Mogu pomoći vlasniku da prepozna svog
+  ljubimca."
+- The finder's "Što sada?": "Ako ima ogrlicu ili pločicu, zapiši što na
+  njoj piše.", "Veterinar ili sklonište mogu očitati mikročip. Čip može
+  dovesti do vlasnika.", "Ostavi oglas otvorenim: vlasnik možda još
+  traži."
+- Finds-nearby email: "Žao nam je što ti ovo moramo reći: životinja iz
+  ovog oglasa više nije živa."
+- The owner's ending: the button "Ljubimac je pronađen, ali više nije
+  živ" with "Stranica oglasa, njegove slike i pregledi poveznice reći će
+  to jednostavno, bez slavlja. Ne ubraja se među ljubimce koji su se
+  vratili kući."; then "Jako nam je žao. Hvala što si nam javio/la."; the
+  band "Mrkva je pronađena, ali više nije živa." (and "Mačka je
+  pronađena, ali više nije živa", "Pas je pronađen, ali više nije živ"...)
+  with "Hvala svima koji su dijelili i tražili."; the status "Pronađena,
+  nije živa" / "Pronađen, nije živ" (the admin and the manage page say
+  "Ljubimac pronađen, nije živ"); the text for the places shared in
+  "Novost: Mrkva je pronađena, ali više nije živa (nestala mačka, ...).
+  Hvala svima koji su dijelili i tražili, oglas više ne treba dijeliti.";
+  the moderator's email "Na stranici piše da je tvoj ljubimac pronađen,
+  ali više nije živ, kako si nam javio/la."
+
+Only you can find out:
+
+6. **Whom to call in Zagreb about a dead animal in the street** (the city's
+   utility service, the shelter, the veterinary inspection?). Until you
+   know, the site names nobody and says nothing about who collects a body.
+7. **Whether vets and the Dumovec shelter read a chip for a finder of a
+   dead animal**, and whether they then tell the owner. The finder's box
+   says "a vet or the shelter can read a microchip", as the live-find box
+   already does; change it if that is not so.
+8. **Whether a law says what a finder must do** with a dead pet (report
+   it, not bury it). The site makes no legal claim.
 
 ## Croatian and English (5 December 2026): confirm
 

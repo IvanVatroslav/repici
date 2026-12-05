@@ -21,13 +21,13 @@ from .forms import ReportCreateForm
 from .geo import make_point
 from .images import ProcessedPhoto
 from .models import (
-    PHOTO_REQUIRED_TYPES,
     Outcome,
     Photo,
     Report,
     ReportType,
     Status,
     hidden_since_ended,
+    photo_required,
     photo_upload_path,
 )
 
@@ -130,7 +130,7 @@ def remove_photo(report: Report, photo_id: int) -> None:
         ids = _locked_photo_ids(report)
         if photo_id not in ids:
             raise PhotoRuleError("not a photo of this report")
-        if len(ids) <= 1 and report.report_type in PHOTO_REQUIRED_TYPES:
+        if len(ids) <= 1 and photo_required(report.report_type, report.is_dead):
             raise PhotoRuleError("last photo")
         photo = Photo.objects.get(pk=photo_id)
         names = [photo.image.name, photo.thumbnail.name]
@@ -275,7 +275,7 @@ def outcomes_for(report_type: str) -> tuple[str, ...]:
     """The ways a report of this type can end, the first the likeliest. Only
     a lost animal can be "home"; a found or spotted report just closes."""
     if report_type == ReportType.LOST:
-        return (Outcome.HOME, Outcome.CLOSED)
+        return (Outcome.HOME, Outcome.DIED, Outcome.CLOSED)
     return (Outcome.CLOSED,)
 
 
@@ -301,6 +301,8 @@ def resolved_message(report: Report) -> str:
         )
     if report.outcome == Outcome.HOME:
         return _("We are glad it is home! Thank you for letting us know.")
+    if report.outcome == Outcome.DIED:
+        return _("We are very sorry. Thank you for letting us know.")
     return _("The report is closed. Thank you for letting us know.")
 
 

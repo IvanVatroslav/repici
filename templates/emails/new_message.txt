@@ -12,7 +12,7 @@
 {% translate "The number in it has a special tariff (such as 060 or 064): a call can cost you a lot, and the money goes to whoever holds the number. Do not call it." %}{% endif %}{% if "phone" in m.signs %}
 {% translate "It gives a phone number." %}{% endif %}{% if "other_app" in m.signs %}
 {% translate "It asks you to move to another app (WhatsApp, Viber, Telegram, Signal or Messenger)." %}{% endif %}{% if "phone" in m.signs or "other_app" in m.signs %}
-{% translate "Most people who do this mean well, but away from this site nobody can warn you. Before you call or write there, ask here for a photo of the animal taken today. Never pay in advance." %}{% endif %}
+{% if c.no_longer_alive %}{% translate "Most people who do this mean well, but away from this site nobody can warn you. Never pay anyone anything." %}{% else %}{% translate "Most people who do this mean well, but away from this site nobody can warn you. Before you call or write there, ask here for a photo of the animal taken today. Never pay in advance." %}{% endif %}{% endif %}
 {% endif %}{% endfor %}---
 {% translate "Read and reply on the private page (the link replaces the one in earlier emails):" %}
 {{ c.thread_url }}

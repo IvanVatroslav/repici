@@ -337,12 +337,19 @@ built unless its line says so.
    never seen by a real search engine.
 3. The English version (above).
 4. A report for an animal found dead, so an owner can stop searching.
-   Needs care with photos, wording, cards and emails.
+   Needs care with photos, wording, cards and emails. Built on 5 December
+   2026 (`docs/ARCHITECTURE.md`, "Animals no longer alive"): a tick on
+   found and spotted reports, its photos only behind a press on its page,
+   no poster, and an owner's ending "found, but no longer alive". Never
+   seen on a phone or by a person in grief; the Croatian sentences wait
+   for the owner's read (`docs/NEEDS_OWNER.md`).
 5. A first-aid page (the owner's idea of 5 December 2026, evening): what
    to do in the first minutes when a pet is hurt or poisoned or when
    someone finds an injured animal, what never to do, and the common
    poisons (chocolate, minoxidil on cats and the like), always pointing to
-   a vet. Not built. The owner's choice of 5 December 2026: entries we
+   a vet. Built on 5 December 2026 and switched off (`FIRST_AID_VISIBLE`,
+   `docs/ARCHITECTURE.md`, "First aid and poisons"), with unpublished
+   drafts waiting for a vet's read. The owner's choice of 5 December 2026: entries we
    write and keep ourselves and add to over time, each with its own
    address, and a fast search that finds an entry by its words and by
    the words people type for it. Every entry needs a source from a

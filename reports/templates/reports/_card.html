@@ -4,7 +4,7 @@
     {# Without a photo the place, large, stands where the photo would be. #}
     <div class="card-photo{% if not r.cover %} card-photo-none{% endif %}">
       {% if r.cover %}<img class="card-img" src="{{ r.cover.thumb_url }}" alt="{% blocktranslate with h=r.headline %}Photo: {{ h }}{% endblocktranslate %}" loading="lazy">{% else %}<p class="card-place">{{ r.area_name|default:_("No photo") }}</p>{% endif %}
-      <p class="card-chips"><span class="chip kind kind-{{ r.report_type }}">{{ r.chip_label }}</span>{% if not r.is_active %} <span class="chip">{{ r.status_label }}</span>{% endif %}</p>
+      <p class="card-chips"><span class="chip kind kind-{{ r.chip_colour }}">{{ r.chip_label }}</span>{% if not r.is_active %} <span class="chip">{{ r.status_label }}</span>{% endif %}</p>
     </div>
     <div class="card-body">
       <h3 class="card-title">{{ r.title }}</h3>

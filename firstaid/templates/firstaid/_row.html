@@ -1,0 +1,7 @@
+{% load i18n %}{# One entry in a list. "entry" is a firstaid.public.PublicEntry. #}
+<li class="aid-row">
+  <a class="aid-row-link" href="{% url 'firstaid:detail' entry.slug %}">
+    <span class="aid-row-name">{{ entry.name }}</span>
+    <span class="aid-row-meta"><span class="aid-animal">{{ entry.animal_label }}</span> <span class="chip aid-urgency aid-urgency-{{ entry.urgency }}">{{ entry.urgency_label }}</span></span>
+  </a>
+</li>

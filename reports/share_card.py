@@ -68,7 +68,7 @@ TYPE_COLOURS = {
     ReportType.SPOTTED: "#7a5200",
 }
 # The band of a report that is no longer active, by PublicReport.ending.
-ENDING_COLOURS = {"home": GOOD, "closed": GOOD, "expired": MUTED}
+ENDING_COLOURS = {"home": GOOD, "died": MUTED, "closed": GOOD, "expired": MUTED}
 
 MARGIN = 56
 INNER = WIDTH - 2 * MARGIN
@@ -213,21 +213,34 @@ def _description_lines(text: str, font: ImageFont.FreeTypeFont, max_lines: int) 
     return [_clip(line, font, INNER) for line in lines]
 
 
-def ending_words(ending: str) -> str:
-    """The band's words for a report that is no longer active, in capitals."""
+def ending_words(report: PublicReport) -> str:
+    """The band's words for a report that is no longer active, in capitals;
+    a pet found no longer alive is said quietly, in its own words."""
+    if report.ending == "died":
+        return report.status_label
     return {
         "home": pgettext("share image band", "Home"),
         "closed": pgettext("share image band", "The report is closed"),
         "expired": pgettext("share image band", "The report has expired"),
-    }[ending].upper()
+    }[report.ending].upper()
 
 
-def _short_ending_words(ending: str) -> str:
+def _short_ending_words(report: PublicReport) -> str:
+    if report.ending == "died":
+        return report.status_label
     return {
         "home": pgettext("share image band", "Home"),
         "closed": pgettext("preview band", "Closed"),
         "expired": pgettext("preview band", "Expired"),
-    }[ending].upper()
+    }[report.ending].upper()
+
+
+def _type_words(report: PublicReport) -> tuple[str, str]:
+    """The headline as the image's type line and its colour: an animal no
+    longer alive in plain grey words, never in capitals or the found green."""
+    if report.is_dead:
+        return report.headline, MUTED
+    return report.headline.upper(), TYPE_COLOURS.get(report.report_type)
 
 
 def etag(report: PublicReport, kind: str = POST) -> str:
@@ -241,6 +254,7 @@ def etag(report: PublicReport, kind: str = POST) -> str:
         settings.SITE_URL,
         report.public_id,
         report.report_type,
+        str(report.is_dead),
         report.status,
         report.ending,
         report.name,
@@ -289,14 +303,8 @@ def _text_block(report: PublicReport, title_sizes: range, max_title_lines: int, 
     rows = []
     if report.is_active:
         type_font = _font(56, 700)
-        rows.append(
-            (
-                _clip(report.headline.upper(), type_font, width),
-                type_font,
-                TYPE_COLOURS.get(report.report_type),
-                TYPE_STEP,
-            )
-        )
+        words, colour = _type_words(report)
+        rows.append((_clip(words, type_font, width), type_font, colour, TYPE_STEP))
     else:
         # The red "NESTALA MAČKA" would contradict the green band: a grey line instead.
         since_font = _font(40, 500)
@@ -355,7 +363,7 @@ def _band(draw, report: PublicReport, top: int, height: int) -> None:
         line = wording.call_to_action(report.report_type, report.species, report.sex)
         line_font = _font(44, 700)
     else:
-        line = ending_words(report.ending)
+        line = ending_words(report)
         line_font = _font(56, 800)
     draw.text(
         (MARGIN + pad, top + 30),
@@ -451,7 +459,7 @@ def _draw_story(report: PublicReport, cover: Image.Image | None) -> Image.Image:
         band_font = _font(60, 800)
         draw.text(
             (centre_x, y - band_h // 2),
-            _clip(ending_words(report.ending), band_font, INNER - 80),
+            _clip(ending_words(report), band_font, INNER - 80),
             font=band_font,
             fill=ON_ACCENT,
             anchor="mm",
@@ -497,11 +505,9 @@ def _draw_preview(report: PublicReport, cover: Image.Image | None) -> Image.Imag
     else:
         margin = 64
         head_font = _font(72, 800)
+        words, colour = _type_words(report)
         draw.text(
-            (margin, 90),
-            _clip(report.headline.upper(), head_font, width - 2 * margin),
-            font=head_font,
-            fill=TYPE_COLOURS.get(report.report_type),
+            (margin, 90), _clip(words, head_font, width - 2 * margin), font=head_font, fill=colour
         )
         where_font, where = _fit(
             report.area_name or CITY, 700, range(64, 39, -4), width - 2 * margin, 2
@@ -519,7 +525,7 @@ def _draw_preview(report: PublicReport, cover: Image.Image | None) -> Image.Imag
         band_font = _font(64, 800)
         draw.text(
             (width // 2, height - band_h // 2),
-            _short_ending_words(report.ending),
+            _short_ending_words(report),
             font=band_font,
             fill=ON_ACCENT,
             anchor="mm",

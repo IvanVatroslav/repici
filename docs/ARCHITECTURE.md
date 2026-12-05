@@ -19,6 +19,7 @@ system ("Languages").
 | `messaging/` | Contact through the site: conversations, participants, messages, the email blocklist. Rules and writes (`services.py`), scam rules (`safety.py`), the safety advice by reader (`advice.py`), page access (`access.py`), views, notification and retention jobs (`tasks.py`), admin. |
 | `operations/` | For the person who runs the site (`OPERATOR_EMAIL`): the "something waits for you" email (`notice.py`, `tasks.py`), the counts it shares with the admin's front page (`waiting.py`), error alerts (`error_alerts.py`, a logging handler), the health address (`views.py`, verdict in `health.py`) and the worker's heartbeat. See "Telling the person who runs the site". |
 | `places/` | Vets and shelters that staff keep by hand: `CuratedPlace` and `CuratedHours`, whether a place is open now (`opening.py`, pure), the public data builder (`public.py`), GET filters (`filters.py`), the emergency page and the page with the map (`views.py`), admin. |
+| `firstaid/` | First aid and poisons, kept by staff and read by a vet: `FirstAidEntry`, the public data builder (`public.py`), the search (`search.py`, pure), the list and entry pages (`views.py`), the sitemap (`sitemaps.py`), the drafts (`data/drafts.json`) and their loader (`load_first_aid`), admin. See "First aid and poisons". |
 | `templates/`, `reports/templates/` | Base layout, emails, report pages. |
 | `static/` | `css/site.css`, small JS files, vendored Leaflet. |
 | `locale/hr/` | Croatian catalogue. Source strings (msgids) are English. It also translates the Django admin's sentences that carry a model's name (in a form where the name stays in the nominative: "Izbriši odabrano: oglasi") and django-axes' names, which win over their own catalogues; `core/admin_wording.py` marks those msgids so `make messages` keeps them. Every model and field a moderator sees has a `verbose_name`. |
@@ -497,7 +498,8 @@ are written on the site.
   older photos or the booklet and about something your photos do not show",
   do not take money, no SMS codes; a person who writes about a lost report,
   the poster of a sighting and alert subscribers read do not take money and
-  no SMS codes; a page that names no report only the SMS line; links and IBAN-like strings refused with a Croatian
+  no SMS codes; a page that names no report only the SMS line; on a
+  report of an animal no longer alive, see "Animals no longer alive"; links and IBAN-like strings refused with a Croatian
   explanation (phone numbers and email addresses are allowed; fullwidth
   letters, digits and dots are read as the plain ones, invisible format
   characters are dropped, an IBAN may be grouped with spaces, line breaks,
@@ -815,6 +817,79 @@ default): when off, `/hitno/`, `/veterinari/` and
   "Provjera" column says "Istekla: nazovi ponovno" or the day the check
   stops counting.
 
+## First aid and poisons
+
+`firstaid/`; why in `docs/DECISIONS.md`, "First aid". Behind
+`FIRST_AID_VISIBLE` (off by default): when off, `/prva-pomoc/` and
+`/prva-pomoc/<slug>/` answer 404, the sitemap lists neither and no template
+links to them (the `FIRST_AID_VISIBLE` context variable). English is the
+same under `/en/`; the path words stay Croatian.
+
+- **Data.** `FirstAidEntry`, kept in the admin: `slug` (the address), kind
+  (poison, injury or illness, a found injured animal, prevention), animal
+  (cat, dog, both), urgency (vet now, call a vet today, watch), and per
+  language (`_hr`, `_en`) the name, one summary line, "do", "do not", "how
+  fast", "bring or tell the vet" (plain text, one item per line, escaped
+  like any template text) and "words people type" (searched, never shown).
+  Plus `sources` (one address per line, validated), `editor_note`
+  (internal), `vet_read_on` (never in the future) and `is_published`.
+- **A vet first.** `clean()` refuses `is_published` without `vet_read_on`
+  or without the Croatian name, line and "do"; a check constraint
+  (`firstaid_published_needs_vet_read`) refuses the first even past the
+  admin. An entry exists in a language only when that language's name,
+  line and "do" are filled (`has_language`).
+- **Public boundary.** Templates get only `firstaid.public.PublicEntry`
+  objects, built field by field from published entries
+  (`published_section`, `published_entry`). `editor_note` is never loaded;
+  the words people type go only to the search's `Document`.
+- **The drafts.** `firstaid/data/drafts.json` holds the unpublished
+  drafts, both languages, with sources and an `editor_note` that lists
+  what was left out for the vet. `manage.py load_first_aid [--file PATH]`
+  adds the entries whose slug the database does not have and leaves every
+  existing one as it is; each is validated like the admin does, so a file
+  cannot publish without a vet's date. A command, not a data migration:
+  the drafts are content the editor may delete, and a migration would
+  bring them back into every new database.
+- **The search** (`firstaid/search.py`, pure, unit-tested with a table of
+  75 phrases and 8 that must find nothing in `firstaid/tests/test_search.py`).
+  It reads the page language's name, words people type and summary of
+  every published entry (the list loads them all anyway). Words are
+  folded (case, Croatian letters, "đ" and "dj"); filler words and the
+  verbs people put round the thing are dropped; a named animal is kept
+  aside and halves the score of an entry about only the other animal.
+  A typed word matches a word of the entry exactly (1), with a shared
+  start of all but its last two letters (0.9, endings and plurals) or,
+  from five letters, at `difflib` ratio 0.8 or more (0.75, a typo). A
+  word's best match counts three times in the name, two and a half times
+  in the words people type and once in the summary; an entry needs 1 in
+  all, and at least 0.3 of the best entry's score, to be found. Standard
+  library only.
+- **Pages.** `/prva-pomoc/` (`firstaid:list`): the lavender "Prvo nazovi
+  veterinara" tile with the link to `/hitno/` as the one filled button
+  when `PLACES_VISIBLE` is on (otherwise "Nazovi svog veterinara.") and the
+  three rules, then the search form (GET, `?q=`), the kinds as jump links
+  and the entries as rows (name, animal, urgency). With `?q=` the page
+  shows what was found; when nothing is found it says so and shows the
+  whole list under it. `static/js/first-aid-search.js` fetches the same
+  address while you type, swaps `#aid-results`, replaces the address and
+  puts the count in the polite `#aid-status`; without it the button opens
+  the page. `/prva-pomoc/<slug>/` (`firstaid:detail`): urgency and animal,
+  the summary, the same tile without the rules, "Učini", "Nemoj", "Koliko
+  brzo", "Ponesi ili reci veterinaru", "Izvori" (the host of each address,
+  `rel="noopener noreferrer nofollow"`), "read by a vet on" through
+  `core/dates.py`, and the line that this is first aid, not treatment.
+- **Languages.** An entry without English answers 404 under `/en/`, and
+  its Croatian page calls `leave_out_twin`, so it has no English alternate
+  and the switch leads to the English home page. The sitemap lists each
+  entry only in the languages it has (`FirstAidPages` in
+  `firstaid/sitemaps.py`, `get_languages_for_item`).
+- **Links.** The footer, the home page's line about an injured animal
+  ("Prva pomoć") and the "Always call before you go" tile on `/hitno/` and
+  `/veterinari/`.
+- **Nothing typed is stored.** The phrase lives only in the address; the
+  app writes no access log (gunicorn runs without one) and Django logs
+  only the path of a 404.
+
 ## About and support pages
 
 Why in `docs/DECISIONS.md`. Two plain pages in `reports/views_public.py`,
@@ -846,6 +921,60 @@ linked from the footer, with no tables and no script of their own.
   `ngettext` through `blocktranslate count`), only from
   `HOME_COUNT_SHOWN_FROM`; see "Search engines and the count of pets home".
 
+## Animals no longer alive
+
+Why in `docs/DECISIONS.md`, "An animal found dead". Tested by
+`bdd/features/found_dead.feature` and a scenario in `privacy.feature`.
+
+- **Not a report type.** Found and spotted reports have one column,
+  `Report.is_dead` (`reports/migrations/0012_report_is_dead.py`), ticked
+  on the posting form and the edit page in plain sight
+  (`reports/templates/reports/_dead_field.html`), off by default.
+  `Report.save` clears it on a lost report. `PublicReport.is_dead` copies it.
+- **Words.** `wording.kind(report_type, is_dead)` gives `found_dead` or
+  `spotted_dead`; `headline`, `chip`, `title` and `about` take the kind
+  ("Pronađena uginula mačka", "Cat found dead", chip "Uginula"). The asks
+  in share texts and on the share image stay those of the report type.
+  Share texts and the image's type line say the headline without
+  capitals; the chip is grey (`PublicReport.chip_colour`, `kind-dead`,
+  `badge-dead`), never the found green. The map's dot keeps its type's
+  colour and letter.
+- **Photos.** `PublicReport.cover` is None for such a report, so cards,
+  the map data (`thumb`), the share images, the link preview and the
+  look-alike cards draw their no-photo forms. Only the report page shows
+  `photos`, inside `<details id="photo-fold">` with a line saying they may
+  be upsetting, every image `loading="lazy"`; the page is one reading
+  column. Photos are optional (`models.photo_required`), and the last one
+  can be removed. Unticking on the edit page makes an ordinary report
+  again, without asking for a photo.
+- **No poster.** `poster_url(..., is_dead=True)` is "", and the poster's
+  address answers 404, not a redirect.
+- **The finder's "Što sada?"** (`_finder_steps.html`) shows three lines
+  for such a report, found or spotted: what a collar or tag says, a vet or
+  the shelter can read a chip, keep the report open.
+- **Emails.** Alerts and finds nearby include them; the item's own line
+  is the headline. In the finds-nearby email such an item opens with
+  "Žao nam je što ti ovo moramo reći: životinja iz ovog oglasa više nije
+  živa." Subjects are unchanged (no capitals, no exclamation).
+- **The owner's ending.** `Outcome.DIED` ("died"): resolved, never home,
+  so never counted (`home_count.counts_as_home` needs `home`). Its status
+  label agrees with the animal (`wording.died_chip`, "Pronađena, nije
+  živa"); the page's band is the plain grey one with `wording.died_title`
+  ("Mrkva je pronađena, ali više nije živa."), the share images' band is
+  grey in the same words, and the "tell them there too" text starts
+  "Novost:" with no exclamation (`sharing.update_text`).
+- **Safety advice.** `advice.safety_lines` takes the report's kind: whoever
+  writes about such a report reads "never pay anyone for news of your
+  pet" and the SMS line, its poster "do not take money for what you tell
+  the owner" and the SMS line; nobody is told to ask for a fresh photo,
+  to meet, or to check a claimant. A finds-nearby email with such an item
+  carries the first pair. The report page's "Je li ovo tvoja životinja?"
+  box compares the description and keeps "never pay, never pass on SMS
+  codes"; a message's "Oprezno" box, on the page and in the email, leaves
+  out "ask for a photo taken today".
+- Unchanged: flags, screening, expiry, retention, the sitemap, matching and
+  the list's filters.
+
 ## Search engines and the count of pets home
 
 Why in `docs/DECISIONS.md`. Tested by `bdd/features/discovery.feature`;
@@ -856,15 +985,18 @@ Why in `docs/DECISIONS.md`. Tested by `bdd/features/discovery.feature`;
   view did not open. Views open themselves with `@open_to_search_engines`
   (a 200 at a plain GET address) or `mark_indexable(request, response)`:
   the home page, the list, the map, the three posting forms, the alerts
-  form, about, privacy, support, and `/hitno/` and `/veterinari/` (both
-  404 unless `PLACES_VISIBLE`). The report page opens itself only while
+  form, about, privacy, support, `/hitno/` and `/veterinari/` (both
+  404 unless `PLACES_VISIBLE`), and `/prva-pomoc/` and each published
+  entry (404 unless `FIRST_AID_VISIBLE`; a search, `?q=`, is not a plain
+  address and says noindex). The report page opens itself only while
   the report is active and never for a staff preview. No template carries
   a robots meta tag. A new view is noindex until it opts in.
 - **`/robots.txt`** (`robots_txt`): `Disallow: /admin/` and the sitemap's
   address from `SITE_URL`.
 - **`/sitemap.xml`** (`reports/sitemaps.py`, `django.contrib.sitemaps`):
-  `StaticPages` (the pages above, support and the vets pages only when on)
-  and `ActiveReports` (`public_queryset().currently_active()`, read as
+  `StaticPages` (the pages above, support and the vets pages only when on),
+  `FirstAidPages` (`firstaid/sitemaps.py`, added in `core/urls.py`; see
+  "First aid and poisons") and `ActiveReports` (`public_queryset().currently_active()`, read as
   `(public_id, updated_at)` pairs, `lastmod` from `updated_at`). Both take
   scheme and host from `SITE_URL`, never from the request's Host header.
   One page holds 50,000 addresses (Django's limit); past that
@@ -1498,7 +1630,8 @@ its date decides again. Its owner can mark it resolved meanwhile.
 button on the manage page and on the conversation page, and a reminder's
 "home" link, open a page that asks how the search ended
 (`reports/templates/reports/_ending_choice.html`). A lost report ends
-"Kod kuće je" or "Zatvori oglas"; a found or spotted one only closes
+"Kod kuće je", "Ljubimac je pronađen, ali više nije živ" (`died`, see
+"Animals no longer alive") or "Zatvori oglas"; a found or spotted one only closes
 (`services.outcomes_for`). The choice is stored in `Report.outcome` with
 `resolved_at`. It decides the page's band, the pictures and the link
 preview (`PublicReport.ending`), so "KOD KUĆE" is never printed over a sad

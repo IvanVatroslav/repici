@@ -4033,6 +4033,18 @@ msgstr "Prije predaje zatraži starije fotografije ili knjižicu i pitaj za neš
 msgid "Do not ask for or accept money for returning an animal."
 msgstr "Ne traži i ne primaj novac za vraćanje životinje."
 
+msgid "Never pay anyone for news of your pet, whatever reason they give."
+msgstr "Nikad nikome ne plaćaj za vijesti o svom ljubimcu, bez obzira na razlog."
+
+msgid "Do not ask for or accept money for what you tell the owner."
+msgstr "Ne traži i ne primaj novac za ono što javiš vlasniku."
+
+msgid "It mentions money, payment or gift cards. Never pay anyone, whatever reason they give."
+msgstr "Spominje novac, plaćanje ili poklon-kartice. Nikad nikome ne plaćaj, bez obzira na razlog."
+
+msgid "Most people who do this mean well, but away from this site nobody can warn you. Never pay anyone anything."
+msgstr "Većina ljudi koji to napišu misli dobro, ali izvan ove stranice nitko te ne može upozoriti. Nikad nikome ništa ne plaćaj."
+
 msgid "This person cannot be written to through the site."
 msgstr "Ovoj osobi nije moguće pisati preko stranice."
 
@@ -5438,6 +5450,454 @@ msgstr ""
 "Ovo je prijevod. Ako se razlikuje od <a href=\"%(croatian_url)s\" "
 "hreflang=\"hr\">hrvatskog teksta</a>, vrijedi hrvatski tekst."
 
+# Found dead
+
+msgctxt "headline, female or unknown cat"
+msgid "Cat found dead"
+msgstr "Pronađena uginula mačka"
+
+msgctxt "headline, male cat"
+msgid "Cat found dead"
+msgstr "Pronađen uginuli mačak"
+
+msgctxt "headline"
+msgid "Dog found dead"
+msgstr "Pronađen uginuli pas"
+
+msgctxt "headline"
+msgid "Animal found dead"
+msgstr "Pronađena uginula životinja"
+
+msgctxt "headline, female or unknown cat"
+msgid "Cat seen dead"
+msgstr "Viđena uginula mačka"
+
+msgctxt "headline, male cat"
+msgid "Cat seen dead"
+msgstr "Viđen uginuli mačak"
+
+msgctxt "headline"
+msgid "Dog seen dead"
+msgstr "Viđen uginuli pas"
+
+msgctxt "headline"
+msgid "Animal seen dead"
+msgstr "Viđena uginula životinja"
+
+msgctxt "type chip, feminine"
+msgid "Found dead"
+msgstr "Uginula"
+
+msgctxt "type chip, feminine"
+msgid "Seen dead"
+msgstr "Uginula"
+
+msgctxt "type chip, masculine"
+msgid "Found dead"
+msgstr "Uginuo"
+
+msgctxt "type chip, masculine"
+msgid "Seen dead"
+msgstr "Uginuo"
+
+msgctxt "about, female or unknown cat"
+msgid "a cat found dead"
+msgstr "pronađenoj uginuloj mački"
+
+msgctxt "about, male cat"
+msgid "a cat found dead"
+msgstr "pronađenom uginulom mačku"
+
+msgctxt "about"
+msgid "a dog found dead"
+msgstr "pronađenom uginulom psu"
+
+msgctxt "about"
+msgid "an animal found dead"
+msgstr "pronađenoj uginuloj životinji"
+
+msgctxt "about, female or unknown cat"
+msgid "a cat seen dead"
+msgstr "viđenoj uginuloj mački"
+
+msgctxt "about, male cat"
+msgid "a cat seen dead"
+msgstr "viđenom uginulom mačku"
+
+msgctxt "about"
+msgid "a dog seen dead"
+msgstr "viđenom uginulom psu"
+
+msgctxt "about"
+msgid "an animal seen dead"
+msgstr "viđenoj uginuloj životinji"
+
+#, python-format
+msgctxt "died, feminine"
+msgid "%(name)s was found, but is no longer alive"
+msgstr "%(name)s je pronađena, ali više nije živa"
+
+#, python-format
+msgctxt "died, masculine"
+msgid "%(name)s was found, but is no longer alive"
+msgstr "%(name)s je pronađen, ali više nije živ"
+
+msgctxt "died, female or unknown cat"
+msgid "The cat was found, but is no longer alive"
+msgstr "Mačka je pronađena, ali više nije živa"
+
+msgctxt "died, male cat"
+msgid "The cat was found, but is no longer alive"
+msgstr "Mačak je pronađen, ali više nije živ"
+
+msgctxt "died, dog"
+msgid "The dog was found, but is no longer alive"
+msgstr "Pas je pronađen, ali više nije živ"
+
+msgctxt "died, animal"
+msgid "The animal was found, but is no longer alive"
+msgstr "Životinja je pronađena, ali više nije živa"
+
+msgctxt "status, feminine"
+msgid "Found, not alive"
+msgstr "Pronađena, nije živa"
+
+msgctxt "status, masculine"
+msgid "Found, not alive"
+msgstr "Pronađen, nije živ"
+
+msgid "Found, not alive"
+msgstr "Ljubimac pronađen, nije živ"
+
+msgid "no longer alive"
+msgstr "životinja nije živa"
+
+msgid "The animal has, sadly, died"
+msgstr "Životinja je, nažalost, uginula"
+
+msgid ""
+"The report will say so plainly, so an owner can stop searching. Its photos "
+"are shown only on its own page, to those who choose to see them, and a "
+"photo is not required."
+msgstr ""
+"Oglas će to jasno reći, da vlasnik može prestati tražiti. Fotografije se "
+"prikazuju samo na stranici oglasa, onima koji ih odluče pogledati, i "
+"fotografija nije obavezna."
+
+msgid ""
+"If the animal has died, a photo is not required; a photo of its markings or "
+"collar helps an owner most."
+msgstr ""
+"Ako je životinja uginula, fotografija nije obavezna; vlasniku najviše pomaže "
+"fotografija šara ili ogrlice."
+
+msgid "This report has no photo. You can add one."
+msgstr "Ovaj oglas nema fotografiju. Možeš je dodati."
+
+msgid "Show the photo"
+msgid_plural "Show the photos"
+msgstr[0] "Prikaži fotografiju"
+msgstr[1] "Prikaži fotografije"
+msgstr[2] "Prikaži fotografije"
+
+msgid ""
+"The photos may be upsetting. They can help an owner recognise their pet."
+msgstr ""
+"Fotografije mogu biti uznemirujuće. Mogu pomoći vlasniku da prepozna svog "
+"ljubimca."
+
+msgid "If it has a collar or a tag, write down what it says."
+msgstr "Ako ima ogrlicu ili pločicu, zapiši što na njoj piše."
+
+msgid "A vet or the shelter can read a microchip. A chip can lead to the owner."
+msgstr "Veterinar ili sklonište mogu očitati mikročip. Čip može dovesti do vlasnika."
+
+msgid "Keep the report open: an owner may still be searching."
+msgstr "Ostavi oglas otvorenim: vlasnik možda još traži."
+
+msgid "Thank you to everyone who shared and searched."
+msgstr "Hvala svima koji su dijelili i tražili."
+
+msgid "My pet was found, but is no longer alive"
+msgstr "Ljubimac je pronađen, ali više nije živ"
+
+msgid ""
+"The report's page, its pictures and link previews will say so quietly. It "
+"is not counted among the pets that came home."
+msgstr ""
+"Stranica oglasa, njegove slike i pregledi poveznice reći će to jednostavno, "
+"bez slavlja. Ne ubraja se među ljubimce koji su se vratili kući."
+
+msgid ""
+"It shows that your pet was found but is no longer alive, as you told us."
+msgstr ""
+"Na stranici piše da je tvoj ljubimac pronađen, ali više nije živ, kako si "
+"nam javio/la."
+
+msgid ""
+"We are sorry to have to tell you this: the animal in this report is no "
+"longer alive."
+msgstr "Žao nam je što ti ovo moramo reći: životinja iz ovog oglasa više nije živa."
+
+msgid "We are very sorry. Thank you for letting us know."
+msgstr "Jako nam je žao. Hvala što si nam javio/la."
+
+#, python-format
+msgid "%(died)s (%(area)s). Thank you to everyone who shared and searched."
+msgstr "%(died)s (%(area)s). Hvala svima koji su dijelili i tražili."
+
+#, python-format
+msgid ""
+"News: %(died)s (%(what)s, %(area)s). Thank you to everyone who shared and "
+"searched, there is no need to share it any more."
+msgstr ""
+"Novost: %(died)s (%(what)s, %(area)s). Hvala svima koji su dijelili i "
+"tražili, oglas više ne treba dijeliti."
+# First aid (firstaid/)
+msgid "First aid"
+msgstr "Prva pomoć"
+
+msgid "Poisons"
+msgstr "Otrovi"
+
+msgid "Injuries and illness"
+msgstr "Ozljede i bolesti"
+
+msgid "A found injured animal"
+msgstr "Pronađena ozlijeđena životinja"
+
+msgid "Prevention"
+msgstr "Prevencija"
+
+msgid "Go to a vet now"
+msgstr "Odmah veterinaru"
+
+msgid "Call a vet today"
+msgstr "Nazovi veterinara danas"
+
+msgid "Watch, and call a vet if it changes"
+msgstr "Prati i nazovi veterinara ako se stanje promijeni"
+
+msgid "The date cannot be in the future."
+msgstr "Datum ne može biti u budućnosti."
+
+#, python-format
+msgid "Each line must be one web address: %(line)s"
+msgstr "Svaki redak mora biti jedna web adresa: %(line)s"
+
+msgid "Never shown. Only searched: other names, misspellings, how people say it."
+msgstr ""
+"Nikad se ne prikazuje. Samo se pretražuje: drugi nazivi, pogreške u pisanju, "
+"kako to ljudi kažu."
+
+msgid ""
+"The end of the page's address, without Croatian letters: /prva-pomoc/"
+"<address>/."
+msgstr "Kraj adrese stranice, bez hrvatskih slova: /prva-pomoc/<adresa>/."
+
+msgid "animal"
+msgstr "životinja"
+
+msgid "how urgent"
+msgstr "koliko je hitno"
+
+msgid "name (Croatian)"
+msgstr "naziv (hrvatski)"
+
+msgid "one line (Croatian)"
+msgstr "jedan redak (hrvatski)"
+
+msgid "do (Croatian), one item per line"
+msgstr "učini (hrvatski), jedna stavka u retku"
+
+msgid "do not (Croatian), one item per line"
+msgstr "nemoj (hrvatski), jedna stavka u retku"
+
+msgid "how fast (Croatian), one item per line"
+msgstr "koliko brzo (hrvatski), jedna stavka u retku"
+
+msgid "bring or tell the vet (Croatian), one item per line"
+msgstr "ponesi ili reci veterinaru (hrvatski), jedna stavka u retku"
+
+msgid "words people type for it (Croatian)"
+msgstr "riječi koje ljudi upisuju (hrvatski)"
+
+msgid "name (English)"
+msgstr "naziv (engleski)"
+
+msgid "one line (English)"
+msgstr "jedan redak (engleski)"
+
+msgid "do (English), one item per line"
+msgstr "učini (engleski), jedna stavka u retku"
+
+msgid "do not (English), one item per line"
+msgstr "nemoj (engleski), jedna stavka u retku"
+
+msgid "how fast (English), one item per line"
+msgstr "koliko brzo (engleski), jedna stavka u retku"
+
+msgid "bring or tell the vet (English), one item per line"
+msgstr "ponesi ili reci veterinaru (engleski), jedna stavka u retku"
+
+msgid "words people type for it (English)"
+msgstr "riječi koje ljudi upisuju (engleski)"
+
+msgid "sources"
+msgstr "izvori"
+
+msgid "Public, under \"Sources\". One web address per line."
+msgstr "Javno, pod „Izvori”. Jedna web adresa u retku."
+
+msgid "note for the editor and the vet"
+msgstr "bilješka za urednika i veterinara"
+
+msgid ""
+"Internal. Never shown on the site: open questions, what was left out and why."
+msgstr ""
+"Interno. Nikad se ne prikazuje na stranici: otvorena pitanja, što je "
+"izostavljeno i zašto."
+
+msgid "read by a vet on"
+msgstr "veterinar pročitao"
+
+msgid ""
+"The day a vet read this entry, in every language it has, and agreed with it."
+msgstr ""
+"Dan kad je veterinar pročitao ovaj unos, na svakom jeziku koji ima, i složio "
+"se s njim."
+
+msgid ""
+"Only published entries are shown on the site. Needs the date a vet read it."
+msgstr ""
+"Na stranici se prikazuju samo objavljeni unosi. Treba datum kad ga je "
+"veterinar pročitao."
+
+msgid "first-aid entry"
+msgstr "unos prve pomoći"
+
+msgid "first-aid entries"
+msgstr "unosi prve pomoći"
+
+msgid ""
+"An entry can be published only after a vet has read it. Fill in the date "
+"first."
+msgstr "Unos se može objaviti tek kad ga veterinar pročita. Prvo upiši datum."
+
+msgid "Fill in the Croatian name, line and \"do\" before publishing."
+msgstr "Prije objave ispuni hrvatski naziv, redak i „učini”."
+
+msgid "Croatian"
+msgstr "Hrvatski"
+
+msgid "English"
+msgstr "Engleski"
+
+msgid "Sources and review"
+msgstr "Izvori i provjera"
+
+msgid "First aid and poisons"
+msgstr "Prva pomoć i otrovi"
+
+msgid "Call a vet first"
+msgstr "Prvo nazovi veterinara"
+
+msgid ""
+"On the phone a vet tells you whether to come at once and what to do on the "
+"way."
+msgstr ""
+"Veterinar će ti preko telefona reći trebaš li odmah doći i što raditi usput."
+
+msgid "Call your vet."
+msgstr "Nazovi svog veterinara."
+
+msgid "Do not make your pet vomit unless a vet tells you to."
+msgstr "Ne izazivaj povraćanje, osim ako ti veterinar to kaže."
+
+msgid "Do not give it any human medicine."
+msgstr "Ne daj mu nikakav lijek za ljude."
+
+msgid "Do not wait and see: signs can come hours later."
+msgstr "Ne čekaj da vidiš što će biti: znakovi mogu doći satima kasnije."
+
+msgid "What happened? For example: dog ate chocolate"
+msgstr "Što se dogodilo? Na primjer: pas pojeo čokoladu"
+
+msgid "Search"
+msgstr "Traži"
+
+#, python-format
+msgid "%(counter)s entry found"
+msgid_plural "%(counter)s entries found"
+msgstr[0] "Pronađen %(counter)s unos"
+msgstr[1] "Pronađena %(counter)s unosa"
+msgstr[2] "Pronađeno %(counter)s unosa"
+
+#, python-format
+msgid "%(counter)s entry for “%(query)s”"
+msgid_plural "%(counter)s entries for “%(query)s”"
+msgstr[0] "%(counter)s unos za „%(query)s”"
+msgstr[1] "%(counter)s unosa za „%(query)s”"
+msgstr[2] "%(counter)s unosa za „%(query)s”"
+
+#, python-format
+msgid "Nothing found for “%(query)s”"
+msgstr "Ništa nije pronađeno za „%(query)s”"
+
+msgid ""
+"Do not wait: call a vet and say what happened. Everything we have is listed "
+"below."
+msgstr ""
+"Ne čekaj: nazovi veterinara i reci što se dogodilo. Sve što imamo popisano "
+"je ispod."
+
+msgid "Kinds"
+msgstr "Vrste"
+
+msgid "No entry has been read by a vet yet."
+msgstr "Veterinar još nije pročitao nijedan unos."
+
+#, python-format
+msgid ""
+"This is first aid until you reach a vet, not treatment. %(SITE_NAME)s is not "
+"a veterinary service."
+msgstr ""
+"Ovo je prva pomoć dok ne stigneš do veterinara, a ne liječenje. "
+"%(SITE_NAME)s nije veterinarska služba."
+
+msgid "Do"
+msgstr "Učini"
+
+msgid "Do not"
+msgstr "Nemoj"
+
+msgid "How fast"
+msgstr "Koliko brzo"
+
+msgid "Bring or tell the vet"
+msgstr "Ponesi ili reci veterinaru"
+
+msgid "Sources"
+msgstr "Izvori"
+
+#, python-format
+msgid "Read by a vet on %(date)s."
+msgstr "Veterinar je ovo pročitao %(date)s."
+
+msgid "First aid and poisons: what to do on the way"
+msgstr "Prva pomoć i otrovi: što raditi usput"
+
+msgid "First-aid search"
+msgstr "Pretraživanje prve pomoći"
+
+msgid ""
+"The site does not save or log what you type into the first-aid search. The "
+"words are part of the page's address, so your browser's history keeps them, "
+"as with any search."
+msgstr ""
+"Stranica ne sprema i ne bilježi što upišeš u pretraživanje prve pomoći. "
+"Riječi su dio adrese stranice, pa ih pamti povijest tvog preglednika, kao "
+"kod svakog pretraživanja."
 # The footer's three groups (templates/base.html)
 msgid "Footer links"
 msgstr "Poveznice u podnožju"

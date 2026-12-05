@@ -44,9 +44,27 @@ class OutcomeTests(SimpleTestCase):
         """A found or spotted report printed "KOD KUĆE" would say the wrong animal is home."""
         from reports.services import outcomes_for
 
-        self.assertEqual(outcomes_for("lost"), ("home", "closed"))
+        self.assertEqual(outcomes_for("lost"), ("home", "died", "closed"))
         self.assertEqual(outcomes_for("found"), ("closed",))
         self.assertEqual(outcomes_for("spotted"), ("closed",))
+
+    def test_an_owner_can_say_the_pet_was_found_no_longer_alive(self):
+        """Without it an owner whose pet died could only close the report or call it home."""
+        from reports.services import outcomes_for
+
+        self.assertIn("died", outcomes_for("lost"))
+        self.assertNotIn("died", outcomes_for("found"))
+
+
+class PhotoRequiredTests(SimpleTestCase):
+    def test_a_found_animal_no_longer_alive_needs_no_photo(self):
+        """Nobody must be made to photograph a dead animal to post the report."""
+        from reports.models import photo_required
+
+        self.assertTrue(photo_required("found", False))
+        self.assertFalse(photo_required("found", True))
+        self.assertTrue(photo_required("lost", False))
+        self.assertFalse(photo_required("spotted", False))
 
 
 class HiddenSinceEndedTests(SimpleTestCase):

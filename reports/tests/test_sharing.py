@@ -256,3 +256,29 @@ class PreviewTests(SimpleTestCase):
         """ "Trešnjevka,…" looks broken; the cut ends on a word."""
         self.assertEqual(sharing.cut("Jarun, Trešnjevka - jug", 10), "Jarun…")
         self.assertEqual(sharing.cut("kratko", 10), "kratko")
+
+
+@override_settings(SITE_URL="https://repici.example", TIME_ZONE="Europe/Zagreb")
+class NoLongerAliveShareTests(SimpleTestCase):
+    def test_a_dead_animal_is_named_plainly_and_never_shouted(self):
+        """ "PRONAĐENA UGINULA MAČKA" in capitals in a neighbour's chat reads as a headline."""
+        dead = replace(ACTIVE_LOST_CAT, report_type="found", is_dead=True)
+        message = sharing.message_text(dead)
+        self.assertTrue(message.startswith("Pronađena uginula mačka, Trešnjevka, Zagreb."))
+        self.assertNotIn("UGINULA", sharing.group_text(dead))
+        self.assertEqual(
+            sharing.email_subject(dead), "Pronađena uginula mačka Mrvica, Trešnjevka (Zagreb)"
+        )
+
+    def test_a_pet_found_no_longer_alive_ends_quietly(self):
+        """An owner's sad news posted as "NOVOST: ...!" would read as a celebration."""
+        died = replace(ACTIVE_LOST_CAT, status="resolved", outcome="died")
+        self.assertEqual(sharing.preview_title(died), "Mrvica je pronađena, ali više nije živa")
+        self.assertEqual(
+            sharing.update_text(died),
+            "Novost: Mrvica je pronađena, ali više nije živa (nestala mačka, Trešnjevka, "
+            "Zagreb). Hvala svima koji su dijelili i tražili, oglas više ne treba dijeliti. "
+            f"{SHORT}",
+        )
+        self.assertNotIn("!", sharing.preview_description(died))
+        self.assertNotIn("kuć", sharing.update_text(died))

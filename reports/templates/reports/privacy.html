@@ -35,6 +35,8 @@
 <p>{% blocktranslate %}The site sets only cookies it needs to work, no tracking or advertising ones: “csrftoken” protects forms against forgery (about a year); “owned_reports” remembers the reports posted from this browser or opened in it with a private link, “posted_reports” the reports posted from it, “conversations” the conversations opened in it and “started_conversations” the ones started from it ({{ cookie_days }} days each). Moderators signing in to the administration also get a session cookie.{% endblocktranslate %}</p>
 <h2>{% translate "Maps" %}</h2>
 <p>{% blocktranslate %}The map images come from another server, {{ tile_host }}, which your browser asks for them directly. That server learns your network address, which part of the map you are looking at and the address of this site, but not which page or report you are on.{% endblocktranslate %}</p>
+{% if FIRST_AID_VISIBLE %}<h2>{% translate "First-aid search" %}</h2>
+<p>{% translate "The site does not save or log what you type into the first-aid search. The words are part of the page's address, so your browser's history keeps them, as with any search." %}</p>{% endif %}
 <h2>{% translate "Where the data is kept" %}</h2>
 <p>{% translate "On servers in the European Union." %}</p>
 <h2>{% translate "How long" %}</h2>

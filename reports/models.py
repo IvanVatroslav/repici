@@ -64,6 +64,16 @@ FUNDRAISER_TYPES = (ReportType.LOST, ReportType.FOUND)
 # time for a picture, so it may be posted without one.
 PHOTO_REQUIRED_TYPES = (ReportType.LOST, ReportType.FOUND)
 
+# Report types that may say the animal is no longer alive (Report.is_dead).
+DEAD_TYPES = (ReportType.FOUND, ReportType.SPOTTED)
+
+
+def photo_required(report_type: str, is_dead: bool) -> bool:
+    """Whether a report needs at least one photo: lost and found ones do,
+    unless the animal is no longer alive (nobody must be made to take that
+    picture)."""
+    return report_type in PHOTO_REQUIRED_TYPES and not is_dead
+
 
 class Species(models.TextChoices):
     CAT = "cat", _("Cat")
@@ -90,6 +100,8 @@ class Outcome(models.TextChoices):
     pictures and the previews never print "home" over a sad ending."""
 
     HOME = "home", _("Home")
+    # Found, but no longer alive: resolved, never counted as home.
+    DIED = "died", _("Found, not alive")
     CLOSED = "closed", _("Closed")
 
 
@@ -190,6 +202,9 @@ class Report(models.Model):
         _("age"), max_length=10, choices=AgeBand.choices, default=AgeBand.UNKNOWN
     )
     has_collar = models.BooleanField(_("collar"), null=True, blank=True)
+    # A found or spotted animal that is no longer alive: named so everywhere
+    # (reports/wording.py), its photos only on its own page behind a press.
+    is_dead = models.BooleanField(_("no longer alive"), default=False)
 
     # Public links (reports/links.py): checked by fixed rules, stored without
     # tracking query strings, never fetched by the server.
@@ -284,6 +299,8 @@ class Report(models.Model):
             self.expires_at = timezone.now() + timedelta(days=settings.REPORT_EXPIRY_DAYS)
         if self.report_type != ReportType.LOST:
             self.secret_mark = ""
+        if self.report_type not in DEAD_TYPES:
+            self.is_dead = False
         if self.is_public:
             self.taken_down_at = None
         elif self.taken_down_at is None:
@@ -310,14 +327,20 @@ class Report(models.Model):
     def headline(self) -> str:
         from . import wording
 
-        return wording.headline(self.report_type, self.species, self.sex)
+        return wording.headline(self.kind, self.species, self.sex)
+
+    @property
+    def kind(self) -> str:
+        from . import wording
+
+        return wording.kind(self.report_type, self.is_dead)
 
     @property
     def title(self) -> str:
         """The name, or "Pronađena mačka" for a report without one; never the place."""
         from . import wording
 
-        return wording.title(self.name, self.report_type, self.species, self.sex)
+        return wording.title(self.name, self.kind, self.species, self.sex)
 
     # --- lifecycle --------------------------------------------------------
     # extend, resolve and reactivate write the status from this instance, so

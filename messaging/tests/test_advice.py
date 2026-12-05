@@ -30,6 +30,17 @@ class SafetyLinesTests(SimpleTestCase):
             with self.subTest(lines=lines):
                 self.assertIn(advice.NO_SMS_CODES, lines)
 
+    def test_nobody_is_told_to_photograph_or_hand_over_an_animal_no_longer_alive(self):
+        """A fresh photo or a handover of a dead animal is impossible and cruel to read."""
+        living = {advice.FRESH_PHOTO, advice.CHECK_CLAIMANT, advice.NEVER_PAY, advice.NO_MONEY}
+        for role in ("poster", "sender"):
+            for report_kind in ("found_dead", "spotted_dead"):
+                with self.subTest(role=role, report_kind=report_kind):
+                    lines = advice.safety_lines(role, report_kind)
+                    self.assertFalse(living & set(lines))
+                    self.assertIn(advice.NO_SMS_CODES, lines)
+        self.assertIn(advice.NEVER_PAY_FOR_NEWS, advice.safety_lines("sender", "found_dead"))
+
     def test_an_unknown_role_or_type_fails_loudly(self):
         """A silent default would show somebody the wrong side's advice."""
         with self.assertRaises(ValueError):

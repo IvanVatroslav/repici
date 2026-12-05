@@ -118,6 +118,56 @@ especially for emergencies".
 - **Off until checked.** `PLACES_VISIBLE` stays off until the owner has
   phoned each place and a vet has read the wording.
 
+## First aid (built 5 December 2026, switched off)
+
+The owner asked for a page for people in a panic: first aid for their pet,
+always sending them to a vet, and the common poisons (chocolate for dogs,
+minoxidil for cats), with content we control and build over time, fast to
+search and to link. A chatbot or a sentence-understanding box is in the
+backlog, not here.
+
+- **A vet reads everything first.** An entry is published only with the
+  date a vet read it (`clean()` and a check constraint), and
+  `FIRST_AID_VISIBLE` stays off until the owner has entries read and
+  published (`docs/NEEDS_OWNER.md`, "First aid").
+- **Entries in the database, kept in the admin**, like the places list:
+  the owner and a vet edit text without a deploy. Drafts come from a data
+  file in the repository through `load_first_aid`, which only adds what is
+  missing. A data migration was the other way; it would bring a deleted
+  draft back into every new database.
+- **Drafts only from the research notes.** Every sentence traces to a line
+  of the two notes files (UK, US and EU sources; none of them Croatian
+  practice). Where the notes say a source was only a search snippet, a
+  number came from a summary, or the sources disagree (ice, the seizure
+  time limit, cooling a dog), the sentence is left out of the public text
+  and listed in the entry's note for the vet. No doses, no phone numbers,
+  no clinic names, no brands.
+- **One page per entry, a list with a search.** Each entry has its own
+  address to link and share; the list is read top to bottom by a person in
+  a panic, so a vet to call and the three rules every source agrees on
+  (do not make it vomit, no human medicine, do not wait and see) come
+  before the search.
+- **Search in Python, not in Postgres.** The brief preferred `unaccent`
+  and `pg_trgm`. Both can be created on the local Postgres 16 under
+  `.winenv/pgsql` (`pg_available_extensions` lists unaccent 1.1 and
+  pg_trgm 1.6; the BDD databases are created by the superuser `pet`), and
+  the `postgis/postgis:16-3.5` image is built on the official Postgres
+  image, which ships both as contrib extensions (known, not run: Docker has
+  never run here). Chosen anyway: a few dozen published entries are loaded
+  whole for the list page, so matching them in memory costs nothing; the
+  parts that make the search forgiving (dropping filler words, the animal
+  named, Croatian endings, "đ" typed as "dj") are code in either case; and
+  pure functions let the table of 83 phrases run as a unit test in a
+  second (owner's rule 1) instead of 83 page loads. Standard library
+  (`unicodedata`, `difflib`), no new dependency and no new extension.
+  Revisit if entries reach the hundreds.
+- **A search is not indexed.** The list and each entry are open to search
+  engines and in the sitemap in both languages; `?q=` says noindex like a
+  filtered list of reports. An entry without English text is not offered
+  in English at all.
+- **Nothing typed is kept.** The phrase is only in the address; no access
+  log is written by the app.
+
 ## Video and fundraiser links (built 4 December 2026)
 
 The owner asked for a video (an Instagram reel, for example) and a link to
@@ -1179,6 +1229,38 @@ with its crawl (`docs/ARCHITECTURE.md`, "Languages").
   header (the owner's decision of 5 December 2026, evening). It was a link
   in the footer of every page and in the header from 48rem, with the
   suggestion line for phones, where the header was thought to be full.
+
+## An animal found dead (5 December 2026)
+
+Approved item 4 (`docs/NEXT.md`). Decided for the owner; open questions in
+`docs/NEEDS_OWNER.md`. How it works: `docs/ARCHITECTURE.md`, "Animals no
+longer alive".
+
+- **A tick, not a report type.** A dead animal is still found or seen: the
+  list's filters, alerts, finds nearby, matching, flags and retention need
+  no new branch. One column, `is_dead`, on found and spotted reports only.
+- **Plain words.** "Pronađena uginula mačka", "Cat found dead": an owner
+  must understand at once; a euphemism ("preminula", "nije više s nama")
+  could be missed, a graphic word would hurt. "Uginuo/la" is the usual
+  Croatian word for an animal. Never in capitals, never with "!", never the
+  upbeat lines of a live find.
+- **No photo unless asked for.** A neighbour scrolling the home page, a
+  group sharing a post or a poster on a lamp post would otherwise show a
+  dead animal to people who did not choose to see it. The report page
+  folds its photos behind one press, with no script, because the photo of
+  a collar or a marking is what lets an owner recognise their pet. No
+  poster at all.
+- **The owner's own ending** "found, but no longer alive" (`died`): before
+  it, an owner whose pet died could only "close" the report, and its
+  pictures said only "closed". It is never counted as home. The band is
+  the plain grey one, and the share update starts "Novost:" without
+  capitals.
+- **Kept as they are**: the asks in share texts ("Je li vaša? Javite se:"),
+  the map's coloured dot and letter, and the subject lines (which name the
+  species, or the headline in plain letters).
+- **Unticking** makes an ordinary report again even without a photo: the
+  poster chose to post without one, and asking for one then would lose
+  the report's edits.
 
 ## Hosting plan (nothing is deployed yet)
 

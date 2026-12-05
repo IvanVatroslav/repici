@@ -37,6 +37,7 @@ PUBLIC_FIELDS = (
     "size",
     "age_band",
     "has_collar",
+    "is_dead",
     "event_at",
     "public_location",
     "area_name",
@@ -124,6 +125,11 @@ class PublicReport:
     resolved_at: datetime | None = None
     # How a resolved report ended (reports.models.Outcome); empty otherwise.
     outcome: str = ""
+    # A found or spotted animal that is no longer alive (Report.is_dead):
+    # ``cover`` is then None, so cards, the map, the share images, the link
+    # preview and the poster never show a photo; only the report page shows
+    # ``photos``, folded behind a press.
+    is_dead: bool = False
 
     # Parsed once per object: templates ask for these more than once.
     @cached_property
@@ -144,16 +150,25 @@ class PublicReport:
 
     # Words that agree with the animal (reports/wording.py).
     @property
+    def kind(self) -> str:
+        return wording.kind(self.report_type, self.is_dead)
+
+    @property
     def headline(self) -> str:
-        return wording.headline(self.report_type, self.species, self.sex)
+        return wording.headline(self.kind, self.species, self.sex)
 
     @property
     def chip_label(self) -> str:
-        return wording.chip(self.report_type, self.species, self.sex)
+        return wording.chip(self.kind, self.species, self.sex)
+
+    @property
+    def chip_colour(self) -> str:
+        """The type chip's colour class: grey "dead", never the found green."""
+        return "dead" if self.is_dead else self.report_type
 
     @property
     def title(self) -> str:
-        return wording.title(self.name, self.report_type, self.species, self.sex)
+        return wording.title(self.name, self.kind, self.species, self.sex)
 
     @property
     def seen_question(self) -> str:
@@ -161,7 +176,15 @@ class PublicReport:
 
     @property
     def cover(self) -> PublicPhoto | None:
+        """The photo shown off the report page; never for an animal that is
+        no longer alive."""
+        if self.is_dead:
+            return None
         return self.photos[0] if self.photos else None
+
+    @property
+    def died_title(self) -> str:
+        return wording.died_title(self.name, self.species, self.sex)
 
     @property
     def is_active(self) -> bool:
@@ -174,7 +197,7 @@ class PublicReport:
     @property
     def ending(self) -> str:
         """How a report that is no longer active ended, for its page, previews
-        and images: "home" or "closed" (as its owner said, reports.models.Outcome),
+        and images: "home", "died" or "closed" (as its owner said, reports.models.Outcome),
         "expired", or "" while it is active."""
         if self.status == Status.RESOLVED:
             return self.outcome
@@ -212,12 +235,16 @@ class PublicReport:
         return asdict(self)
 
 
-def poster_url(public_id: str, status: str, report_type: str) -> str:
+def poster_url(public_id: str, status: str, report_type: str, *, is_dead: bool) -> str:
     """The printable poster's address, or "" when there is none.
 
-    Posters are for active lost and found reports: the ones looking for a person.
+    Posters are for active lost and found reports: the ones looking for a
+    person. Never for an animal that is no longer alive: a poster on a
+    lamp post would show it to everyone passing.
     """
     if status != Status.ACTIVE or report_type not in (ReportType.LOST, ReportType.FOUND):
+        return ""
+    if is_dead:
         return ""
     return reverse("reports:poster", args=[public_id])
 
@@ -250,9 +277,12 @@ def _known_label(report: Report, name: str) -> str:
     return str(getattr(report, f"get_{name}_display")())
 
 
-def _status_label(status: str, outcome: str) -> str:
+def _status_label(report: Report, status: str) -> str:
     """A resolved report's chip says how it ended ("Kod kuće" or "Zatvoren"),
     so one that was only closed never reads as home."""
+    outcome = report.outcome
+    if status == Status.RESOLVED and outcome == Outcome.DIED:
+        return wording.died_chip(report.species, report.sex)
     if status == Status.RESOLVED and outcome:
         return str(Outcome(outcome).label)
     return str(Status(status).label)
@@ -285,7 +315,7 @@ def to_public(report: Report, public_phone: PublicPhone | None = None) -> Public
         species=report.species,
         species_label=str(report.get_species_display()),
         status=status,
-        status_label=_status_label(status, report.outcome),
+        status_label=_status_label(report, status),
         name=report.name,
         description=report.description,
         sex_label=_known_label(report, "sex"),
@@ -310,4 +340,5 @@ def to_public(report: Report, public_phone: PublicPhone | None = None) -> Public
         public_phone=public_phone if status == Status.ACTIVE else None,
         resolved_at=report.resolved_at if status == Status.RESOLVED else None,
         outcome=report.outcome if status == Status.RESOLVED else "",
+        is_dead=report.is_dead,
     )
