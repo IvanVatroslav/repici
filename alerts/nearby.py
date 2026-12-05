@@ -149,6 +149,34 @@ def queue_find(find: Report) -> int:
     return len(chosen)
 
 
+def queue_finds_from_before_confirmation(lost: Report) -> int:
+    """At the moment the owner confirms their address: queue the finds
+    posted since they asked to hear about them, which ``queue_find`` skipped
+    because the address was not confirmed yet. Finds already queued are
+    not queued twice."""
+    subscription = NearbyFindsSubscription.objects.filter(report=lost).first()
+    if subscription is None:
+        return 0
+    finds = (
+        Report.objects.currently_active()
+        .near(lost.public_location, settings.NEARBY_FINDS_RADIUS_M / 1000)
+        .filter(
+            report_type__in=FIND_TYPES,
+            species=lost.species,
+            created_at__gte=subscription.created_at,
+        )
+        .order_by("pk")
+    )
+    queued = 0
+    for find in finds:
+        if any(s.pk == subscription.pk for s in owners_to_tell(find)):
+            PendingNearbyFind.objects.get_or_create(subscription=subscription, report=find)
+            queued += 1
+    if queued:
+        schedule(subscription)
+    return queued
+
+
 def schedule(subscription: NearbyFindsSubscription) -> None:
     due = capped_due(
         services.due_after_interval(subscription.last_notified_at),

@@ -2,12 +2,14 @@ Feature: The owner of a lost pet hears about finds nearby
   The owner of a lost pet is the most motivated searcher. On the lost form,
   or later on the edit page, they can tick "Javi mi e-mailom kad netko u
   blizini prijavi pronađenu ili viđenu životinju iste vrste" (off unless
-  ticked). Once they have opened the private link from their email, each
-  found or spotted report of the same species within 2 km of their report's
-  approximate public place, dated no more than a week before the loss, is
-  emailed to them, several close together in one email. The email only says
-  that something was reported nearby, never that it is their pet. It stops
-  when they use its stop link or the report is no longer active, and nobody
+  ticked). Once they have confirmed their address, each found or spotted
+  report of the same species within 2 km of their report's approximate
+  public place, dated no more than a week before the loss, is emailed to
+  them, several close together in one email; finds posted after they ticked
+  the box but before they confirmed are emailed when they confirm. The
+  email only says that something was reported nearby, never that it is
+  their pet. It stops when they use its stop link, mark the report resolved
+  or the report is no longer active, and nobody
   is told about a report from their own address. The test instance groups
   these emails within 15 seconds, as it does alerts (see bdd/run.py).
 
@@ -67,13 +69,15 @@ Feature: The owner of a lost pet hears about finds nearby
     Then Ivo receives an email "Netko je u blizini prijavio mačku"
     And Petra has received no email about finds nearby
 
-  Scenario: Nothing before the owner opens the private link
+  Scenario: Nothing before the owner confirms; a find from before then comes once she does
     Given Petra has posted a lost cat report named "Mrkva" in Trešnjevka, asking to hear about finds nearby
     And Ivo has posted a lost cat report named "Bubi" in Trešnjevka, asking to hear about finds nearby
     And Ivo has opened the private link to "Bubi"
     When Ana posts a found cat report in Trešnjevka
     Then Ivo receives an email "Netko je u blizini prijavio mačku"
     And Petra has received no email about finds nearby
+    Given Petra has opened the private link to "Mrkva"
+    Then Petra receives an email about finds nearby linking to the report Ana posted
 
   Scenario: Nothing about a report from the owner's own address
     Given Petra has posted a lost cat report named "Mrkva" in Trešnjevka, asking to hear about finds nearby
@@ -161,6 +165,20 @@ Feature: The owner of a lost pet hears about finds nearby
     And Ivo has posted a lost cat report named "Bubi" in Trešnjevka, asking to hear about finds nearby
     And Ivo has opened the private link to "Bubi"
     When Petra marks "Mrkva" as resolved
+    And Ana posts a found cat report in Trešnjevka
+    Then Ivo receives an email "Netko je u blizini prijavio mačku"
+    And Petra has received no email about finds nearby
+
+  Scenario: Nothing once the owner said home while the report was being checked, even after the moderator kept it
+    Given Petra has posted a lost cat report named "Mrkva" in Trešnjevka, asking to hear about finds nearby
+    And Petra has opened the private link to "Mrkva"
+    And Ivo has posted a lost cat report named "Bubi" in Trešnjevka, asking to hear about finds nearby
+    And Ivo has opened the private link to "Bubi"
+    And Marko, Luka and Ana each flag the report "Mrkva" from a connection of their own
+    When Petra marks "Mrkva" as resolved while it is being checked
+    And the moderator signs in to the administration
+    And he opens the flags waiting for a decision
+    And he keeps the reports of all the listed flags
     And Ana posts a found cat report in Trešnjevka
     Then Ivo receives an email "Netko je u blizini prijavio mačku"
     And Petra has received no email about finds nearby
