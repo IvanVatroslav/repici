@@ -3854,6 +3854,126 @@ msgstr ""
 "(10.…, 172.16.…, 192.168.…, 127.0.0.1) ili adresa samog poslužitelja, "
 "NUM_PROXIES je premalen; vidi README."
 
+msgid "Send me my links"
+msgstr "Pošalji mi moje poveznice"
+
+msgid "Write to us:"
+msgstr "Piši nam:"
+
+msgid "Enter your email address. We will send you new private links to every report you posted with it, where you can edit it or delete it together with your data, and to every open conversation you confirmed with it."
+msgstr "Upiši svoju e-mail adresu. Poslat ćemo ti nove privatne poveznice na svaki oglas koji si objavio/la s njom, gdje ga možeš urediti ili obrisati zajedno sa svojim podacima, i na svaki otvoreni razgovor u kojem si je potvrdio/la."
+
+msgid "If we have reports or conversations for that address, we have sent the links. The email can take a few minutes; check the spam folder too. Links in older emails stop working once new ones are sent."
+msgstr "Ako za tu adresu imamo oglase ili razgovore, poslali smo poveznice. E-mail može stići za nekoliko minuta; pogledaj i mapu neželjene pošte. Poveznice iz ranijih e-mailova prestaju vrijediti kad pošaljemo nove."
+
+msgid "This link no longer works: every new email about a conversation replaces the link in the earlier ones, so ask for a fresh link with your email address."
+msgstr "Ova poveznica više ne vrijedi: svaki novi e-mail o razgovoru zamjenjuje poveznicu iz ranijih e-mailova, pa zatraži novu svojom e-mail adresom."
+
+#, python-format
+msgid "To write to the people who run the site: %(contact_email)s"
+msgstr "Za ljude koji vode stranicu: %(contact_email)s"
+
+msgid "We are checking your report"
+msgstr "Provjeravamo tvoj oglas"
+
+msgid "A moderator has hidden your report"
+msgstr "Moderator je sakrio tvoj oglas"
+
+msgid "Your report is back on the site"
+msgstr "Tvoj oglas je opet na stranici"
+
+#, python-format
+msgid "we are checking your report \"%(label)s\". Until a moderator has looked at it, others cannot see it."
+msgstr "provjeravamo tvoj oglas \"%(label)s\". Dok ga moderator ne pregleda, drugi ga ne vide."
+
+msgid "It has not been deleted: your report, photos and messages are kept, and you do not need to do anything. You can still edit it on your management page."
+msgstr "Oglas nije obrisan: tvoj oglas, fotografije i poruke su sačuvani i ne moraš ništa učiniti. I dalje ga možeš urediti na stranici za upravljanje oglasom."
+
+#, python-format
+msgid "Think this is a mistake? Write to us at %(contact_email)s."
+msgstr "Misliš da je greška? Javi nam na %(contact_email)s."
+
+#, python-format
+msgid "a moderator has hidden your report \"%(label)s\". Others can no longer see it, and its conversations are closed. You can still delete it on your management page."
+msgstr "moderator je sakrio tvoj oglas \"%(label)s\". Drugi ga više ne vide, a razgovori o njemu su zatvoreni. I dalje ga možeš obrisati na stranici za upravljanje oglasom."
+
+#, python-format
+msgid "a moderator has looked at your report \"%(label)s\" and it is back on the site:"
+msgstr "moderator je pregledao tvoj oglas \"%(label)s\" i on je opet na stranici:"
+
+msgid "Do not reply to this email."
+msgstr "Ne odgovaraj na ovu poruku."
+
+msgid "Report being checked"
+msgstr "Oglas na provjeri"
+
+msgid "We are checking this report for now. Try again later."
+msgstr "Ovaj oglas privremeno provjeravamo. Pokušaj ponovno kasnije."
+
+msgid "A moderator will look at the report."
+msgstr "Moderator će pogledati oglas."
+
+msgid "Think this is a mistake? Write to us at"
+msgstr "Misliš da je greška? Javi nam na"
+
+msgid "They are added when you save the changes."
+msgstr "Dodat ćemo ih kad spremiš promjene."
+
+msgid "Before you hand the animal over, ask for older photos or the pet's booklet, and ask about something your photos do not show."
+msgstr "Prije predaje zatraži starije fotografije ili knjižicu i pitaj za nešto što se na tvojim slikama ne vidi."
+
+msgid "Do not ask for or accept money for returning an animal."
+msgstr "Ne traži i ne primaj novac za vraćanje životinje."
+
+msgid "This person cannot be written to through the site."
+msgstr "Ovoj osobi nije moguće pisati preko stranice."
+
+msgid "Please share the report with people in the neighbourhood."
+msgstr "Podijeli oglas s ljudima iz susjedstva."
+
+msgid "you asked for your links. The links in our older emails no longer work: use these."
+msgstr "zatražio/la si svoje poveznice. Poveznice iz naših ranijih e-mailova više ne vrijede: koristi ove."
+
+msgid "Your reports. Each link lets you edit the report, mark it as resolved, extend it or delete it together with your data:"
+msgstr "Tvoji oglasi. Svakom poveznicom možeš urediti oglas, označiti ga kao riješen, produljiti ga ili ga obrisati zajedno sa svojim podacima:"
+
+msgid "Your conversations. Each link opens the conversation, where you read and write messages:"
+msgstr "Tvoji razgovori. Svaka poveznica otvara razgovor, gdje čitaš i pišeš poruke:"
+
+#, python-format
+msgid "About your report \"%(title)s\""
+msgstr "O tvom oglasu \"%(title)s\""
+
+#, python-format
+msgid "About the report \"%(title)s\""
+msgstr "O oglasu \"%(title)s\""
+
+msgid "Do not share these links: whoever has one can act in your name."
+msgstr "Ne dijeli ove poveznice: tko ima poveznicu, može djelovati u tvoje ime."
+
+msgid "Your links"
+msgstr "Tvoje poveznice"
+
+msgid "Tick it if you want the owner to be able to ask you where exactly you saw it."
+msgstr "Označi ako želiš da te vlasnik može pitati gdje si je točno vidio/la."
+
+msgid "Keep one detail to yourself."
+msgstr "Jedan detalj zadrži za sebe."
+
+msgid "Injured animal?"
+msgstr "Ozlijeđena životinja?"
+
+msgid "Vets on duty"
+msgstr "Dežurni veterinari"
+
+msgid "You only wrote messages about a report, or told us about one, and want that deleted? Write to us and say which report it was; for messages, write from the address you used."
+msgstr "Samo si pisao/la poruke o nekom oglasu ili nam ga prijavio/la, a želiš da to obrišemo? Piši nam i navedi o kojem je oglasu riječ; za poruke piši s adrese koju si koristio/la."
+
+msgid "Questions about your data or this site: write to"
+msgstr "Pitanja o tvojim podacima ili o stranici: piši na"
+
+msgid "Every report has a link “Suspicious report? Tell us”. If several visitors use it for the same report, the report is taken off public pages until a moderator has checked it; the person who posted it sees that on their “Manage your report” page and, if their address is confirmed, gets an email, as when a moderator hides the report or puts it back."
+msgstr "Svaki oglas ima poveznicu „Sumnjiv oglas? Javi nam”. Ako je za isti oglas upotrijebi više posjetitelja, oglas se sklanja s javnih stranica dok ga moderator ne provjeri; osoba koja ga je objavila to vidi na stranici „Upravljanje oglasom” i, ako je potvrdila svoju adresu, dobiva e-mail, kao i kad moderator sakrije oglas ili ga vrati."
 #: sharing
 msgctxt "short ask, feminine"
 msgid "If you see her, get in touch:"

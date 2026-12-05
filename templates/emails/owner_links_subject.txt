@@ -1,1 +1,1 @@
-{% load i18n %}{% translate "Links for managing your reports" %} · {{ site_name }}
+{% load i18n %}{% translate "Your links" %} · {{ site_name }}

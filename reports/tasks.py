@@ -12,14 +12,21 @@ from adapters.email import send_templated
 from contacts.models import PosterContact
 from core.links import absolute
 from jobs.queue import periodic, task
+from messaging import advice
+from messaging import services as messaging_services
+from messaging.models import Role
 
-from . import matching, nudges
+from . import matching, nudges, services
 from .models import Report, ReportType, Status
 from .ownership import owner_url
 from .search_plan import nudge_steps
 from .services import expire_due_reports
 
 logger = logging.getLogger(__name__)
+
+# At most this many report links and this many conversation links in one
+# "send me my links" email.
+LINKS_PER_EMAIL = 20
 
 
 @task("reports.send_owner_link")
@@ -40,18 +47,28 @@ def send_owner_link(report_id: int, reason: str = "created") -> None:
                 "manage_url": absolute(owner_url("manage", report.public_id, token)),
                 "public_url": absolute(reverse("reports:detail", args=[report.public_id])),
                 "expiry_days": settings.REPORT_EXPIRY_DAYS,
+                # A finder or a person who saw an animal is never told "never pay".
+                "safety": advice.safety_lines(Role.POSTER, report.report_type),
             },
         )
 
 
 @task("reports.send_owner_links_for_email")
 def send_owner_links_for_email(email: str) -> None:
+    """ "Send me my links": fresh links to every report posted with ``email``
+    and to every open conversation in which it is a confirmed participant.
+
+    Every link is a new token, so the links in older emails stop working
+    (the email says so). Nothing is sent to an address with neither; the
+    page answers the same either way.
+    """
     contacts = list(
         PosterContact.objects.select_related("report")
         .filter(email__iexact=email.strip())
-        .order_by("-report__created_at")[:20]
+        .order_by("-report__created_at")[:LINKS_PER_EMAIL]
     )
-    if not contacts:
+    participants = messaging_services.confirmed_open_conversations(email, LINKS_PER_EMAIL)
+    if not contacts and not participants:
         return  # do not reveal whether an address is known
     links = []
     for contact in contacts:
@@ -62,12 +79,55 @@ def send_owner_links_for_email(email: str) -> None:
                 "manage_url": absolute(owner_url("manage", contact.report.public_id, token)),
             }
         )
+    conversations = []
+    for participant in participants:
+        conversation = participant.conversation
+        token = participant.rotate_token()
+        conversations.append(
+            {
+                "title": conversation.report.title,
+                "is_own_report": participant.role == Role.POSTER,
+                "url": absolute(
+                    reverse("messaging:thread_token", args=[conversation.public_id, token])
+                ),
+            }
+        )
+    address = contacts[0].email if contacts else participants[0].address
     with translation.override(settings.LANGUAGE_CODE):
         send_templated(
-            contacts[0].email,
+            address,
             "emails/owner_links_subject.txt",
             "emails/owner_links.txt",
-            {"links": links},
+            {"links": links, "conversations": conversations},
+        )
+
+
+@task("reports.send_moderation_notice")
+def send_moderation_notice(report_id: int, notice: str) -> None:
+    """Tell the owner that their report is being checked, was hidden or was
+    kept (reports/services.py, ``tell_owner``).
+
+    Only to a confirmed address: an unconfirmed one may belong to somebody
+    who never posted the report. It never says who flagged the report or
+    how many did, and carries no link (a new owner link would make the one
+    in the owner's earlier emails stop working).
+    """
+    if notice not in services.MODERATION_NOTICES:
+        raise ValueError(f"Unknown moderation notice {notice!r} for report {report_id}")
+    contact = PosterContact.objects.select_related("report").filter(report_id=report_id).first()
+    if contact is None or contact.email_confirmed_at is None:
+        return  # report or contact gone, or the address was never confirmed
+    report = contact.report
+    with translation.override(report.language or settings.LANGUAGE_CODE):
+        send_templated(
+            contact.email,
+            "emails/moderation_notice_subject.txt",
+            "emails/moderation_notice.txt",
+            {
+                "notice": notice,
+                "label": report.title,
+                "public_url": absolute(reverse("reports:detail", args=[report.public_id])),
+            },
         )
 
 

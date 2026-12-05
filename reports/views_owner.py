@@ -144,10 +144,12 @@ def manage(request, report):
             can_resolve=services.can_resolve(report),
             expiry_days=settings.REPORT_EXPIRY_DAYS,
             has_contact=contact is not None,
+            is_active=active,
             # Unconfirmed: the page's one lavender tile. Opened through the
             # emailed link it asks "is this your report?"; through the
-            # cookie alone it asks the poster to open that link.
-            email_step=bool(contact and not contact.email_confirmed_at),
+            # cookie alone, and only while the report is active (it says
+            # messages will follow), it asks the poster to open that link.
+            email_step=bool(active and contact and not contact.email_confirmed_at),
             ask_confirm=bool(request.owner_token and contact and not contact.email_confirmed_at),
             accepts_messages=bool(contact and contact.consent_contact),
             phone_shown=disclosure.phone_to_show(report.effective_status, contact) is not None,
@@ -269,17 +271,46 @@ def _save_nearby(report, nearby_form) -> None:
         nearby.turn_off(report)
 
 
+def _photo_add_form(request, report):
+    """The photos chosen on the edit page, or None when none were chosen."""
+    if not request.FILES.getlist("photos"):
+        return None
+    free_slots = settings.REPORT_MAX_PHOTOS - report.photos.count()
+    return PhotoAddForm(request.POST, request.FILES, free_slots=free_slots)
+
+
+def _add_chosen_photos(request, report, photo_form) -> None:
+    """Store the photos chosen with "Save changes", within every photo rule."""
+    try:
+        added, skipped = services.add_photos(report, photo_form.processed_photos)
+    except services.PhotoRuleError:
+        messages.error(
+            request,
+            _("A report can have at most %(n)d photos.") % {"n": settings.REPORT_MAX_PHOTOS},
+        )
+        return
+    if added:
+        messages.success(request, _("Photos added."))
+    if skipped:
+        messages.info(request, _("Photos that were already in the report were skipped."))
+
+
 @require_http_methods(["GET", "POST"])
 @owner_required
 def edit(request, report):
+    """One form: the details and any photos chosen are saved together, so
+    neither half is lost when the other is sent."""
     contact = PosterContact.objects.filter(report=report).first()
+    photo_form = None
     if request.method == "POST":
         form = ReportDetailsForm(request.POST, instance=report, report_type=report.report_type)
         phone_form = _phone_form(contact, request.POST)
         phone_ok = phone_form is None or phone_form.is_valid()
         nearby_form = _nearby_form(report, request.POST)
         nearby_ok = nearby_form is None or nearby_form.is_valid()
-        if form.is_valid() and phone_ok and nearby_ok:
+        photo_form = _photo_add_form(request, report)
+        photos_ok = photo_form is None or photo_form.is_valid()
+        if form.is_valid() and phone_ok and nearby_ok and photos_ok:
             updated = form.save(commit=False)
             form.apply_to(updated)
             updated.save()
@@ -293,6 +324,8 @@ def edit(request, report):
             _save_nearby(updated, nearby_form)
             services.queue_matching(updated)
             messages.success(request, _("Changes saved."))
+            if photo_form is not None:
+                _add_chosen_photos(request, updated, photo_form)
             return redirect(ownership.owner_url("manage", report.public_id, request.owner_token))
         status = 400
     else:
@@ -300,23 +333,7 @@ def edit(request, report):
         phone_form = _phone_form(contact)
         nearby_form = _nearby_form(report)
         status = 200
-    return _render_edit(
-        request, report, form=form, phone_form=phone_form, nearby_form=nearby_form, status=status
-    )
-
-
-def _render_edit(
-    request, report, *, form=None, phone_form=None, nearby_form=None, photo_form=None, status=200
-):
     photos = list(report.photos.all())
-    if form is None:
-        form = ReportDetailsForm(instance=report, report_type=report.report_type)
-    if phone_form is None:
-        phone_form = _phone_form(PosterContact.objects.filter(report=report).first())
-    if nearby_form is None:
-        nearby_form = _nearby_form(report)
-    if photo_form is None:
-        photo_form = PhotoAddForm(free_slots=settings.REPORT_MAX_PHOTOS - len(photos))
     return render(
         request,
         "reports/edit.html",
@@ -326,13 +343,20 @@ def _render_edit(
             form=form,
             phone_form=phone_form,
             nearby_form=nearby_form,
-            # The phone's errors join the summary at the top of the edit page.
+            # The phone's and the photos' errors join the summary at the top.
             extra_errors=[
                 {"anchor": phone_form[name].id_for_label, "message": message}
                 for name in ("phone", "show_phone")
                 for message in (phone_form[name].errors if phone_form else [])
+            ]
+            + [
+                {"anchor": "id_add_photos", "message": message}
+                for message in (photo_form["photos"].errors if photo_form else [])
             ],
             photo_form=photo_form,
+            # A browser never sends chosen files again: after any error they
+            # must be chosen anew.
+            photos_dropped=photo_form is not None,
             photos=photos,
             photos_required=report.report_type in PHOTO_REQUIRED_TYPES,
             max_photos=settings.REPORT_MAX_PHOTOS,
@@ -356,30 +380,10 @@ def _photo_id(request) -> int | None:
 @require_POST
 @owner_required
 def photos(request, report):
-    """Add photos, remove one, or make one the cover. Posted from the edit page."""
+    """Remove a photo or make one the cover. Posted from the edit page; new
+    photos go with "Save changes" (``edit``)."""
     back = ownership.owner_url("edit", report.public_id, request.owner_token) + "#photos"
     action = request.POST.get("action")
-    if action == "add":
-        count = report.photos.count()
-        form = PhotoAddForm(
-            request.POST, request.FILES, free_slots=settings.REPORT_MAX_PHOTOS - count
-        )
-        if not form.is_valid():
-            return _render_edit(request, report, photo_form=form, status=400)
-        try:
-            added, skipped = services.add_photos(report, form.processed_photos)
-        except services.PhotoRuleError:
-            messages.error(
-                request,
-                _("A report can have at most %(n)d photos.") % {"n": settings.REPORT_MAX_PHOTOS},
-            )
-            return redirect(back)
-        if added:
-            messages.success(request, _("Photos added."))
-        if skipped:
-            messages.info(request, _("Photos that were already in the report were skipped."))
-        return redirect(back)
-
     photo_id = _photo_id(request)
     if action == "remove" and photo_id is not None:
         try:

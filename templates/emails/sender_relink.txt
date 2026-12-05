@@ -9,6 +9,7 @@
 
 {% include "emails/_safety.txt" %}
 {% translate "Do not reply to this email; replies are written on the site. If it was not you, you do not need to do anything: nothing was added to your conversation." %}
+{% include "emails/_write_to_us.txt" %}
 
 {{ site_name }}
 {% endautoescape %}

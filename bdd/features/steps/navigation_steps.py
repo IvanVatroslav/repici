@@ -1,6 +1,7 @@
 """Steps for the header, the page-not-found page and keyboard focus."""
 
 from behave import then, when
+from playwright.sync_api import expect
 from support.scenario import page
 
 # The link's look, compared between the current section and the others.
@@ -109,3 +110,9 @@ RING_CHECK = """() => {
 def step_ring_visible(context):
     result = page(context, "he").evaluate(RING_CHECK)
     assert result == "ok", result
+
+
+@then('the footer links "{address:Q}" as an email address')
+def step_footer_mailto(context, address):
+    link = page(context, "he").locator(f'footer a[href="mailto:{address}"]')
+    expect(link).to_have_text(address)

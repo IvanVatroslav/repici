@@ -13,8 +13,7 @@
 
 {% blocktranslate %}The report stays active for {{ expiry_days }} days. You can extend it with the same link.{% endblocktranslate %}
 
-{% translate "Stay safe: never pay anyone who says they found your pet before you see the animal, and never pass on codes you get by SMS." %}
-
+{% include "emails/_safety.txt" %}
 {% translate "Public page to share:" %}
 {{ public_url }}
 

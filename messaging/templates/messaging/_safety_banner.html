@@ -1,8 +1,7 @@
-{% load i18n %}<aside class="safety-banner" role="note" aria-labelledby="safety-title">
+{% load i18n %}{# The lines depend on who reads them (messaging/advice.py); the view passes "safety". #}<aside class="safety-banner" role="note" aria-labelledby="safety-title">
   <h2 id="safety-title">{% translate "Stay safe" %}</h2>
   <ul>
-    <li>{% translate "Never pay anyone to get your pet back, not even for transport, food or a vet." %}</li>
-    <li>{% translate "Never pass on a code you received by SMS, whoever asks and whatever the reason. Scammers use it to take over your accounts." %}</li>
-    <li>{% translate "Ask for a fresh photo of the animal, taken today, for example next to an object you name. Meet in a public place." %}</li>
+    {% for line in safety %}<li>{{ line }}</li>
+    {% endfor %}
   </ul>
 </aside>

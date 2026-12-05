@@ -240,13 +240,22 @@ Feature: Posting a report
     But she does not agree to be contacted through the site
     When she publishes the report
     Then she sees the public page of her report marked "Viđena"
-    And a visitor of the report page is told "ne želi da joj se piše preko stranice"
+    And a visitor of the report page is told "Ovoj osobi nije moguće pisati preko stranice."
     And the report page offers no contact form
 
   Scenario: The posting form says why being contacted is required
     When Ana opens the form for a lost report
     Then the form explains "Obavezno za oglase o nestalim i pronađenim životinjama"
     And the form explains "tvoja e-mail adresa nikad se nikome ne prikazuje"
+
+  Scenario: The sighting form says why someone might tick the contact box
+    When Ana opens the form for a spotted report
+    Then the form explains "Označi ako želiš da te vlasnik može pitati gdje si je točno vidio/la."
+
+  Scenario: The found form says to keep one detail back
+    # Whoever claims the animal can then be asked about it (the finder's advice).
+    When Ana opens the form for a found report
+    Then the form explains "Jedan detalj zadrži za sebe."
 
   Scenario Outline: The <kind> form asks for the essentials first and folds away the rest
     When Ana opens the form for a <kind> report

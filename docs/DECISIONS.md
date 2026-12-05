@@ -756,6 +756,32 @@ A review of the 4 December work found these; the owner decided each fix.
   `alerts.nearby.queue_finds_from_before_confirmation`), counting from when
   the box was ticked. Before, a find posted in that gap was never emailed.
 
+## After a user review: checked reports, links back, advice by role (5 December 2026)
+
+The owner's decisions on the review's group G.
+
+- **A report being checked says so, and only that.** Its page (and its
+  short address) answers 404 with "Ovaj oglas privremeno provjeravamo":
+  a neighbour who scans the poster must not read "removed" and stop
+  looking, and the page shows nothing a moderator has not looked at yet.
+  The poster and the share image stay a plain 404.
+- **The owner hears of moderation by email**, at a confirmed address only,
+  without who flagged or how many. The "being checked" email is sent where
+  the status is set, so a future automatic cause sends it too.
+- **The thank-you page for a flag no longer says that several flags take a
+  report down**: it told an attacker how to do it.
+- **Advice by role.** "Never pay" is for the person looking for their own
+  animal; a finder told "never pay" reads suspicion and learns nothing. The
+  poster of a found report is told how to check a claimant.
+- **One form on the edit page.** Two save buttons each threw away the
+  other half.
+- **"Pošalji mi moje poveznice" brings conversations back too**, only
+  where the address is confirmed: an unconfirmed address may have been
+  typed by somebody else.
+- **`CONTACT_EMAIL` is required in production**, like the proxy and HTTPS
+  variables: every "do not reply" email and the deletion route for people
+  without a private link need somewhere to write.
+
 ## Hosting plan (nothing is deployed yet)
 
 The app is containers plus Postgres, so it can run anywhere. The planned

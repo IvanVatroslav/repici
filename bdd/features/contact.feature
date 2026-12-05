@@ -224,7 +224,8 @@ Feature: Contact through the site
 
   Scenario: A spotted report whose poster did not agree to be contacted has no contact form
     Given Ana has posted a spotted cat report without agreeing to be contacted
-    Then a visitor of the report page is told "Osoba koja je objavila oglas ne želi da joj se piše preko stranice."
+    # Said without reproach: the box was optional for a sighting.
+    Then a visitor of the report page is told "Ovoj osobi nije moguće pisati preko stranice."
     And the report page offers no contact form
 
   Scenario: Writing again from the browser that opened the conversation continues it
@@ -432,3 +433,63 @@ Feature: Contact through the site
     And Ana then receives one email "Nova poruka o oglasu" with both "Druga: sjedi na zidu." and "Treća: sad je otišla prema parku."
     And that email does not contain "Prva: vidio sam mačku."
     And it arrived no sooner than the notification interval after the first one
+
+  Scenario: The safety advice is chosen by the reader's side of a lost report
+    # The owner of a lost pet is the one scammers ask for money. A finder is
+    # never asked to pay, so telling them "never pay" only reads as suspicion.
+    Given Ana has confirmed her email address
+    When Marko writes "Mislim da sam vidio Mrkvu kod tržnice." to the poster
+    Then Marko receives an email "Otvori da dobiješ odgovor o oglasu" containing "Ne traži i ne primaj novac za vraćanje životinje."
+    And that email does not contain "Nikad nikome ne plaćaj da ti vrati ljubimca"
+    And Ana receives an email "Nova poruka o oglasu" containing "Nikad nikome ne plaćaj da ti vrati ljubimca"
+    And that email does not contain "Ne traži i ne primaj novac"
+    When Marko opens the conversation link from his email
+    Then Marko sees "Ne traži i ne primaj novac za vraćanje životinje."
+    And Marko does not see "Nikad nikome ne plaćaj da ti vrati ljubimca"
+    When Ana opens the conversation from her manage page
+    Then Ana sees "Nikad nikome ne plaćaj da ti vrati ljubimca"
+
+  Scenario: The person who found an animal is told how to check whoever claims it
+    Given Ivo has posted a found cat report
+    And Ivo has confirmed his email address
+    When Marko writes "To je moja mačka, nestala je prošli tjedan." to the poster
+    Then Ivo receives an email "Nova poruka o oglasu" containing "Prije predaje zatraži starije fotografije ili knjižicu i pitaj za nešto što se na tvojim slikama ne vidi."
+    And that email does not contain "Nikad nikome ne plaćaj da ti vrati ljubimca"
+    When Ivo opens the conversation link from the email "Nova poruka o oglasu"
+    Then Ivo sees "Prije predaje zatraži starije fotografije ili knjižicu i pitaj za nešto što se na tvojim slikama ne vidi."
+    And Ivo does not see "Nikad nikome ne plaćaj da ti vrati ljubimca"
+    # The one who writes about a found animal is most likely its owner.
+    And Marko receives an email "Otvori da dobiješ odgovor o oglasu" containing "Nikad nikome ne plaćaj da ti vrati ljubimca"
+
+  Scenario: Every email that says not to reply names the address to write to
+    Given Ana has confirmed her email address
+    When Marko writes "Mislim da sam vidio Mrkvu kod tržnice." to the poster
+    Then Marko receives an email "Otvori da dobiješ odgovor o oglasu" containing "Za ljude koji vode stranicu: kontakt@bdd.example.test"
+    And Ana receives an email "Nova poruka o oglasu" containing "Za ljude koji vode stranicu: kontakt@bdd.example.test"
+
+  Scenario: Someone who wrote gets back to the conversation with "Pošalji mi moje poveznice"
+    When Marko writes "Vidio sam mačku kod tržnice." to the poster
+    And Marko opens the conversation link from his email
+    And Marko uses a different browser
+    And Marko asks for new links for his own address
+    Then Marko is told "Provjeri e-mail"
+    And Marko receives an email "Tvoje poveznice" containing "O oglasu"
+    And Marko receives an email "Tvoje poveznice" containing "Mrkva"
+    And Marko receives an email "Tvoje poveznice" containing "Poveznice iz naših ranijih e-mailova više ne vrijede"
+    When Marko opens the conversation link from that email
+    Then Marko sees the message "Vidio sam mačku kod tržnice." from "Ti"
+    And a stranger who opens Marko's first conversation link is told it no longer works
+
+  Scenario: "Pošalji mi moje poveznice" sends no link to a conversation the address has not confirmed
+    # The address may have been typed into the contact form by somebody else.
+    When Marko writes "Vidio sam mačku kod tržnice." to the poster
+    And Marko asks for new links for his own address
+    Then Marko is told "Provjeri e-mail"
+    And Marko has received no email "Tvoje poveznice"
+
+  Scenario: "Pošalji mi moje poveznice" brings a confirmed poster her conversations too
+    Given Ana has confirmed her email address
+    When Marko writes "Vidio sam mačku kod tržnice." to the poster
+    And Ana asks for new links for her own address
+    Then Ana receives an email "Tvoje poveznice" containing "O tvom oglasu"
+    And Ana receives an email "Tvoje poveznice" containing "/razgovor/"
