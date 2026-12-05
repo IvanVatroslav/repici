@@ -12,6 +12,7 @@
   <div class="poster-tools">
     <a href="{{ report.url }}">{% translate "Back to the report" %}</a>
     <button type="button" class="button button-primary" data-print hidden>{% translate "Print" %}</button>
+    <noscript><p>{% translate "To print, open the browser's menu and choose “Print”." %}</p></noscript>
     <p class="help">{% translate "One A4 page. Put it up where the animal was last seen: entrances, shops, tram stops, the vet." %}</p>
   </div>
   <main>
@@ -21,7 +22,7 @@
     {% if report.name %}<p class="poster-name">{{ report.name }}</p>{% endif %}
     {% if report.colour_labels %}<p class="poster-facts">{{ report.colour_labels|join:", " }}</p>{% endif %}
     <p class="poster-where">{{ report.event_label }}: {{ report.event_at|date:"j. n. Y." }}{% if report.area_name %}, {{ report.area_name }}{% endif %}</p>
-    {% if report.description %}<p class="poster-description">{{ report.description|truncatechars:240 }}</p>{% endif %}
+    {% if description %}<p class="poster-description">{{ description }}</p>{% endif %}
     <div class="poster-contact">
       <div class="poster-qr" role="img" aria-label="{% translate 'QR code that opens the report page' %}">{{ qr_svg }}</div>
       <div>

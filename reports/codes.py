@@ -1,0 +1,45 @@
+"""The short address of a report: ``host/QD7JM8``, typed from an image or a poster.
+
+A code is the start of a report's public id, printed as its first six
+characters in capitals. The id alphabet (reports.models.PUBLIC_ID_ALPHABET)
+has no 0, 1, i, l or o, so a code is easy to read aloud and to type, and no
+fixed page address of the site can be read as one: each has one of those
+letters, a slash or the wrong length (reports/tests/test_codes.py checks
+every URL pattern). Lookup ignores case and matches public reports whose id
+starts with the code (views_public.short_code). Nothing is stored: ids stay
+as they are.
+"""
+
+import re
+
+from core.links import absolute, display_address
+
+from .models import PUBLIC_ID_ALPHABET, PUBLIC_ID_LENGTH
+
+PRINTED_LENGTH = 6
+SHORTEST = 4
+# The route's pattern, both cases spelled out (Django anchors the pattern, so
+# an inline (?i) flag cannot be used).
+_LETTERS = PUBLIC_ID_ALPHABET + PUBLIC_ID_ALPHABET.upper()
+CODE_PATTERN = rf"[{re.escape(''.join(sorted(set(_LETTERS))))}]{{{SHORTEST},{PUBLIC_ID_LENGTH}}}"
+_CODE = re.compile(CODE_PATTERN)
+
+
+def is_code(text: str) -> bool:
+    """Whether ``text`` can be read as a report code."""
+    return _CODE.fullmatch(text) is not None
+
+
+def printed(public_id: str) -> str:
+    """The code as printed: "QD7JM8"."""
+    return public_id[:PRINTED_LENGTH].upper()
+
+
+def short_url(public_id: str) -> str:
+    """The full short address, for links: "https://example.hr/QD7JM8"."""
+    return absolute("/" + printed(public_id))
+
+
+def typed_address(public_id: str) -> str:
+    """What a person types from a picture: "example.hr/QD7JM8"."""
+    return display_address("/" + printed(public_id))

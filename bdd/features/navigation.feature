@@ -24,7 +24,8 @@ Feature: Finding your way around
 
   Scenario: A page that does not exist offers the main ways on
     When Marko opens a page that does not exist
-    Then he sees the heading "Stranica nije pronađena"
+    Then he sees the heading "Ovdje nema oglasa"
+    And Marko sees "Oglas je uklonjen ili adresa nije točna."
     And he sees the choices "Nestao mi je ljubimac, Pronašao/la sam životinju, Vidio/la sam životinju, Pogledaj sve oglase"
 
   Scenario: The keyboard focus on a report card is not cut off
