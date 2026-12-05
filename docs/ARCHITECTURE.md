@@ -89,11 +89,14 @@ maps). No accounts. Croatian UI through Django's translation system.
   `language`, and the notification state `notify_due_at`, `last_notified_at`,
   `last_notified_message_id`.
 - **Message**: `author_role`, `body` (max 2000), `risk_categories`,
-  `is_risky`, `via_contact_form`, `created_at`, and one optional `photo`
+  `is_risky`, `via_contact_form`, `held` (written by the other side after
+  one side reported the conversation), `created_at`, and one optional `photo`
   (a name in the private storage, `messages/<conversation>/<secret>.jpg`,
   never shown) with `photo_width` and `photo_height`.
 - **FirstMessageNotice**: one row per report (primary key) whose unconfirmed
   poster has been sent the one "someone wrote" email, `sent_at`.
+- **PosterDigest**: one row per report (primary key) for the grouped
+  new-message email to its poster: `notify_due_at`, `last_notified_at`.
 - **BlockedEmail**: `email_hash` (SHA-256 of the normalised address), `note`.
 
 - **AlertSubscription** (`alerts`): `public_id`, `email`, `email_hash`
@@ -288,8 +291,8 @@ in that browser confirms the address ("Confirming an address").
 `contacts/confirmation.py`; the owner's decision of 5 December 2026, why in
 `docs/DECISIONS.md`. A confirmed address is what everything below depends
 on: the opted-in public phone, reminders, emails about finds nearby, emails
-about every new message, and no "nepotvrđena adresa" label on a sender's
-messages. They all read `PosterContact.email_confirmed_at` (poster) or
+about every new message. It takes no warning away (5 December 2026,
+"Unconfirmed senders" below). They all read `PosterContact.email_confirmed_at` (poster) or
 `Participant.email_verified_at` (sender), and only `confirm_poster` and
 `confirm_participant` write them. Anything that must happen at the moment a
 poster's address becomes confirmed belongs in `confirm_poster`, which every
@@ -431,10 +434,14 @@ are written on the site.
   It is queued by `schedule_notification` like every other message email,
   behind the same contact-form limits. The owner's decision of 4 December
   2026; before it an unverified poster got nothing.
-- **Notifications** (`messaging.notify`): only to verified addresses, with
-  the new messages as plain text, the safety warning and a fresh link (each
-  email rotates the token). At most one per conversation and recipient per
-  `MESSAGE_NOTIFY_INTERVAL_SECONDS` (600): a new message sets
+- **Notifications** (`messaging.notify`, `messaging.notify_poster`): only to
+  verified addresses, with the new messages as plain text, the safety
+  warning and a fresh link (each email rotates the token). At most one per
+  recipient per `MESSAGE_NOTIFY_INTERVAL_SECONDS` (600): per conversation
+  for the person who wrote, per report for its poster (`PosterDigest`), so
+  any number of new conversations about one report reach its poster as one
+  email per interval, each conversation with its own section and link
+  (before 5 December 2026, 26 conversations sent 26 emails). A new message sets
   `notify_due_at` (now, or the end of the interval) unless one is pending,
   and queues a delayed job; a periodic sweep every minute picks up anything
   due. The job sends everything since `last_notified_message_id`, so
@@ -457,32 +464,62 @@ are written on the site.
   covered is listed in `blocked_reasons`); risky wording
   (money, payment services, gift cards, codes; Croatian and English, one
   editable list `RISK_RULES`) stored and shown to the recipient with an extra
-  warning; the owner of a LOST report with a secret mark sees a reminder to
-  ask for it; daily limits on new conversations per IP and per sender address
-  and an hourly limit per conversation (`core/ratelimit.py`); either side can
-  close or report a conversation; blocked addresses (hash of the normalised
-  address) get a neutral error. The poster can mark the report resolved from
-  the thread.
-- **Unconfirmed senders** (`messaging/risk.py`, pure checks with unit
-  tests): keyword lists lose, so the signal is the address. Every message
-  of a sender who has not confirmed their address carries the badge
-  "nepotvrđena adresa" on the recipient's conversation page, and the
-  conversation's card on the manage page carries it too. Such a message
-  that gives a phone number (`phonenumbers.PhoneNumberMatcher`, Croatia as
-  the default region) or names WhatsApp, Viber, Telegram, Signal or
-  Messenger gets the "Oprezno" box, the card gets the "Oprezno" badge and
-  the notification email one more line. The same message from a confirmed
-  sender gets none of it. Nothing is stored: the checks run when the page
-  or email is built, so the warning goes away when the sender confirms.
-  The sender's first name is refused when it poses as an office
-  (`AUTHORITY_STEMS`: veterinar, sklonište, azil, policija, udruga,
-  moderator, administrator and `SITE_NAME`; case and diacritics ignored).
+  warning. Since 5 December 2026 it also catches the fake finder's fees
+  ("pokrij trošak prijevoza", "treba mi za benzin", "šalješ mi pare") and an
+  SMS code asked for without the word ("poslat ću ti kod na mobitel",
+  "pročitaj mi te brojeve", "javi broj koji ti stigne u poruci"). Known
+  misses: any fee in other words ("daj mi nešto za trud"), a code asked for
+  in two messages, any language but Croatian and English. "Benzinska" (a
+  petrol station) and "kod broja 12" (a house number) stay unmarked, and the
+  unit tests hold a list of honest sentences that must pass. The owner of a
+  LOST report with a secret mark sees a reminder to ask for it; daily limits
+  on new conversations per IP, per sender address and per IP and report
+  (`CONTACT_START_REPORT_LIMIT`, 3) and an hourly limit per conversation
+  (`core/ratelimit.py`), all answered with the same "too many" page; either
+  side can close or report a conversation; blocked addresses (hash of the
+  normalised address) get a neutral error. The poster can mark the report
+  resolved from the thread.
+- **Held after a report**: once one side reports a conversation, the other
+  side's new messages are stored with `held` and are neither shown to nor
+  emailed to the one who reported it; their author sees them as sent.
+  The reporter's own messages go through. A moderator's "clear the report"
+  action (`services.clear_reports`) passes the held messages on as if just
+  written; blocking the sender or closing leaves them unseen. A moderator
+  changes "reported" only through these actions, so nothing stays held
+  without a report.
+- **Warnings by what a message says** (`messaging/risk.py`,
+  `warning_signs`, pure checks with unit tests): a message from the person
+  who wrote to the poster that gives a phone number
+  (`phonenumbers.PhoneNumberMatcher`, Croatia as the default region) or
+  names WhatsApp, Viber, Telegram, Signal or Messenger gets the "Oprezno"
+  box, worded as advice ("most people who do this mean well"); the card on
+  the manage page gets the "Oprezno" badge and the notification email the
+  same lines. A number of a special tariff (premium rate such as 060 or 064,
+  shared cost; anything `phonenumbers` does not call fixed line or mobile)
+  warns whoever writes it, the poster too. The poster's own number in a
+  reply earns nothing. Whether an address is confirmed plays no part any
+  more (the owner's rule of 4 December 2026 changed on 5 December,
+  `docs/DECISIONS.md`): a scammer confirmed with one click and lost his
+  warnings. Nothing is stored: the checks run when the page or email is
+  built.
+- **Names** (`messaging/risk.py`, `poses_as_authority`, `mixes_alphabets`):
+  the sender's first name is refused when a word in it starts with an
+  office's stem (`AUTHORITY_STEMS`: veterinar, "vet." with its dot,
+  ambulant, sklonište, azil, polic before a police ending, mup, redar,
+  udruga, admin, moder, podršk, služb, dumovec and the site's name in any
+  grammatical case; case, diacritics and Cyrillic or Greek look-alike
+  letters ignored), or when it mixes Latin letters with another alphabet
+  ("Mаrko" with a Cyrillic "а"). Iveta, Svetlana, Veton, Admir, Polona,
+  Polić, Modrić, Redžep and Repić pass (unit tests). Known misses: an office
+  in words the list lacks ("Ured za životinje"), a name in another
+  language.
 - **Photos**: one optional photo per message, on the contact form and in
   replies, both sides; see "Privacy boundary", point 8.
 - **Moderation**: the admin lists conversations with filters (reported,
   open/closed, risky), search (including message text and sender address),
   read-only participants and messages, and actions to close, block the
-  sender, and clear the flag. Moderators can read messages and see their
+  sender, and clear the report (which passes on held messages). Moderators
+  can read messages, held ones marked, and see their
   photos (through the same rights-checked view, never a storage address);
   the privacy page says so.
 - **Deleted reports**: a `pre_delete` signal closes the report's
@@ -495,10 +532,12 @@ are written on the site.
   (`messaging.services.close_for_hidden_reports`), so neither side can
   write and both pages say "Moderator je zatvorio ovaj razgovor". Putting
   the report back does not reopen them. While a report is being checked
-  after flags (`review`), its conversations stay open, but the conversation
-  page of the person who wrote, and every new-message email to them, say
-  that visitors marked the report as suspicious and repeat the money and
-  code warning; when a moderator keeps the report, the notice goes. The
+  (`review`, after visitors' flags or the site's own checks), its
+  conversations stay open, but the conversation page of the person who
+  wrote, and every new-message email to them, say that the report is being
+  checked and repeat the money and code warning (since 5 December 2026
+  without saying who raised it); when a moderator keeps the report, the
+  notice goes. The
   poster's side shows nothing of it (their manage page already says so).
 
 ## Search plan and reminders
@@ -754,6 +793,13 @@ default): when off, `/hitno/`, `/veterinari/` and
   "_" count as spaces and a letter glued to a number is set apart. Still
   not caught: a number without its leading 0, a letter for a digit, digits
   in words. Messages between two people keep their own, looser rules.
+  Every public field of every type also refuses text that poses as the
+  site (`poses_as_site`, since 5 December 2026): the site's name in any
+  grammatical case with a capital first letter (look-alike Cyrillic or
+  Greek letters read as Latin), "službena obavijest", "moderator",
+  "moderacija", "administrator". The capital is needed because "repić" is
+  a little tail ("mačak s kratkim repićem" passes); a scammer who writes
+  "repića podrška" in small letters is not caught by it.
   `reports/public_text.py` holds the rule; `ReportDetailsForm` applies it
   on posting and editing, with an error on the field that says what to
   remove and where the thing belongs (the video field, the IBAN field when
@@ -804,6 +850,26 @@ default): when off, `/hitno/`, `/veterinari/` and
   "home" button. Kept, it becomes `resolved`; hidden, `hidden`; if nobody
   decides, it is hidden when its flags are purged. They cannot extend it.
   `FLAGS_TO_HIDE=0` turns hiding off.
+- **The site's own flags** (`flags/screening.py`, `services.hold_for_review`,
+  since 5 December 2026): the site writes a flag itself, with no network
+  key, and sends the report to `review` at once, when a report gets a photo
+  whose sha256 or perceptual hash (`Photo.phash`, a difference hash taken
+  at posting; a uniform picture's hash does not count) is already on
+  another public report ("Ista fotografija kao u drugom oglasu", the note
+  names that report for the moderator), or when a found or spotted report's
+  name, description, area or account holder has the message rules' money,
+  payment, gift card or code wording ("Tekst traži novac ili kod"; lost
+  reports may offer a reward and are exempt). The photos are checked on
+  posting and when photos are added; the text on posting and editing. The
+  report's own photos never count, nor reports that are hidden, being
+  checked or ended. Its poster lands on the manage page, which says only
+  that it is being checked; the emails are those of any report. These
+  flags follow the visitors' rules: kept, hidden, purged with the report's
+  clean-ups; a report kept by a moderator is not held again for the same
+  reason (another reason holds it once). They do not count towards
+  `FLAGS_TO_HIDE`. Known misses: a photo cropped, mirrored or re-coloured
+  enough to change the difference hash, a copied photo posted before the
+  original, any money wording the message rules lack.
 - **Moderators** (admin, "Dojave o sumnjivim oglasima"): open flags newest
   first, with the report, its status, the reason, the note and how many
   open flags the report has; filters by state, reason and report status;
@@ -1178,7 +1244,10 @@ job queue's retry backoff and what becomes of a job whose worker died; the flag 
 `uploads.py`; what metadata of an upload reaches the stored JPEG
 (`reports/images.py`, on in-memory files); the alert species filter, radius label and unsubscribe token; the
 job queue's retry backoff; the flag hide rule, the status a kept report
-returns to, and the network key (`flags/decision.py`, `network.py`). The only stand-in is the clock.
+returns to, and the network key (`flags/decision.py`, `network.py`); the
+message warnings and names (`messaging/risk.py`), which messages are held
+after a report (`messaging.services.is_held`), the text rule of the site's
+own flags (`flags/screening.py`). The only stand-in is the clock.
 
 Left to the BDD suite on purpose: everything with a query or a request
 (views, forms, services, jobs, the privacy boundary as a whole), the rate

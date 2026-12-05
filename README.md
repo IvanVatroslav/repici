@@ -418,7 +418,11 @@ daily purge of finished jobs). Radius alerts are set with
 `ALERT_SIGNUP_EMAIL_LIMIT` and `ALERT_UNCONFIRMED_DAYS`; emails to owners of
 lost reports about finds nearby with `NEARBY_FINDS_RADIUS_M` and
 `NEARBY_FINDS_DAILY_LIMIT`; flags on reports with
-`FLAGS_TO_HIDE`, `FLAG_IP_LIMIT` and `FLAG_RETENTION_DAYS` (see `.env.example`).
+`FLAGS_TO_HIDE`, `FLAG_IP_LIMIT` and `FLAG_RETENTION_DAYS`; new conversations
+with `CONTACT_START_IP_LIMIT`, `CONTACT_START_EMAIL_LIMIT` and
+`CONTACT_START_REPORT_LIMIT` (3 a day per connection and report), and the
+grouping of message emails (also per report to its poster) with
+`MESSAGE_NOTIFY_INTERVAL_SECONDS` (see `.env.example`).
 Limits per connection and the flags' network count read the client address
 through `NUM_PROXIES`: set it to the number of reverse proxies in front of the app. Run one or more
 anywhere that can reach the database. `--once` drains due jobs and exits
