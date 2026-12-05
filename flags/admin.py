@@ -24,9 +24,7 @@ def hide_after_confirming(model_admin, request, queryset, reports):
     """
     if request.POST.get("post") == "yes":
         n = services.hide_reports(reports)
-        model_admin.message_user(
-            request, _("%(n)d report(s) hidden.") % {"n": n}, messages.SUCCESS
-        )
+        model_admin.message_user(request, _("%(n)d report(s) hidden.") % {"n": n}, messages.SUCCESS)
         return None
     return TemplateResponse(
         request,
