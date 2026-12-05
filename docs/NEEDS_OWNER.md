@@ -8,11 +8,10 @@ Newest section first. Remove an item once it is answered.
 
 - **Choose a tile provider before launch.** The maps load their images
   from OpenStreetMap's own tile server (`MAP_TILE_URL`). It is free and run
-  on donations; its policy
+  on donations. Its policy
   (https://operations.osmfoundation.org/policies/tiles/) lets it block or
-  withdraw access at any time and says services that seek donations should
-  be especially aware of that, so the fundraiser links could count against
-  us. Since today the tiles send the site's address as their Referer, as
+  withdraw access at any time. It tells services that seek donations to be
+  especially aware of that, so the fundraiser links could count against us. Since today the tiles send the site's address as their Referer, as
   that policy requires (before, they sent none). Kinds of alternative, none
   checked or recommended: a commercial tile provider with a free tier or a
   paid plan (an OSM-based one keeps the same look and credit), tiles you

@@ -1449,11 +1449,11 @@ why these in `docs/DECISIONS.md`.
   field there (`reports/admin.py`).
 - **Referrer-Policy** (`SECURE_REFERRER_POLICY = "same-origin"`): no
   request to another site names the page it came from. Two exceptions set
-  `strict-origin-when-cross-origin` on their own element, so they send the
-  site's origin and never the path (a path can hold a report's id or a
-  private link): the video player's frame (YouTube refuses to play without
-  a referrer) and the map tiles (`referrerPolicy` on Leaflet's tile layer in
-  `static/js/map-base.js`, the one place every map's tiles are loaded):
+  `strict-origin-when-cross-origin` on their own element. They send the
+  site's origin, never the path (a path can hold a report's id or a private
+  link). One is the video player's frame: YouTube refuses to play without a
+  referrer. The other is the map tiles (`referrerPolicy` on Leaflet's tile
+  layer in `static/js/map-base.js`, where every map's tiles are loaded):
   OpenStreetMap's tile policy requires a Referer and may block traffic
   without one. The privacy page says what the tile server learns.
 - **Permissions-Policy** (django-permissions-policy): `geolocation`,
