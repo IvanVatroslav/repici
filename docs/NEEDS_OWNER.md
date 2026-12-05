@@ -54,6 +54,7 @@ never on a real phone.
   design.
 - **The native "Choose file" button on the contact form** shows the
   browser's language (English in the test browser).
+
 ## The moderators' admin (5 December 2026): confirm or change
 
 Built from your decisions on U16 to U18 (`docs/DECISIONS.md`, "The
@@ -159,6 +160,7 @@ the second part.
     the new card should say the animal is home. The old message and the
     old Facebook post keep the old picture (expected); tapping them should
     show "kod kuće" at the top of the page.
+
 ## Someone to write to, moderation emails and advice by role (5 December 2026): confirm or change
 
 Seen only in the BDD suite and its mail catcher on the Windows laptop.
@@ -170,20 +172,12 @@ Seen only in the BDD suite and its mail catcher on the Windows laptop.
   on the privacy page, on the manage page of a hidden or checked report and
   in every email that says "do not reply", so it will receive mail from
   posters, writers and people who want their data deleted.
-- **CI "Django checks"** needs `CONTACT_EMAIL` too (any address, for
-  example `kontakt@example.invalid`), on top of the four variables below.
-  I may not edit `.github/`.
 - **The mailbox's archive has no end date.** People who only wrote
   messages or flagged a report are told to write there to have them
   deleted; how long those requests are kept is yours to decide, and the
   privacy page does not say.
-- **"Pošalji mi moje poveznice" now also replaces conversation links.** A
-  request sends fresh links to the address's reports and to every open
-  conversation in which it is a confirmed participant; every older link
-  stops working. So anyone who knows the address can, within the same
-  limits as before, make the links in that person's older conversation
-  emails stop working (the new email still arrives). Lowering the limit is
-  still your call (problem 4 in `CLAUDE.md`).
+- **"Pošalji mi moje poveznice" now also replaces conversation links**
+  (problem 1 under "Open problems that need a product decision").
 
 ### Chosen for you
 
@@ -197,6 +191,7 @@ Seen only in the BDD suite and its mail catcher on the Windows laptop.
 3. **Edit page photos.** When the details have an error, chosen photos are
    not kept (a browser never sends files again); the page says to choose
    them again.
+
 ## Scam safeguards after the user review (5 December 2026): confirm or change
 
 Your decisions on the scammer's and spammer's findings are built
@@ -255,6 +250,7 @@ Windows laptop.
    ever. Five is the jobs' `max_attempts`; nothing retries it later.
    `manage.py embed_photos` catches up a photo whose embedding was given
    up.
+
 ## Privacy fixes after the security review (5 December 2026): confirm or change
 
 Your decisions on the review are built (`docs/DECISIONS.md`). Seen only in
@@ -262,9 +258,6 @@ the BDD suite on the Windows laptop: never with S3, never on a server.
 
 ### Only you can settle
 
-- **A contact address on the privacy page.** Answered by the
-  `CONTACT_EMAIL` setting (section "Someone to write to" above); the
-  address itself is still yours to supply.
 - **The new report-text rules guess at honest sentences.** Each new rule
   was checked against the honest sentences in
   `reports/tests/test_public_text.py` only. Still not caught: words for
@@ -316,9 +309,7 @@ the BDD suite on the Windows laptop: never with S3, never on a server.
    (`AXES_LOG_RETENTION_DAYS`). The browser name is stored because axes
    keys its rows on it; it cannot be switched off. Successful sign-ins are
    no longer logged at all.
-7. **CI**: the "Django checks" step will also need `PRIVATE_MEDIA_ROOT` (or
-   `DJANGO_DEBUG=1`) once the four security variables are set. I may not
-   edit `.github/`.
+
 ## Security fixes: confirming an address, the contact form, hidden reports (5 December 2026): confirm or change
 
 Your four decisions after the security review are built
@@ -368,6 +359,7 @@ headless browser and mail catcher, never on a screen or a phone.
   nearby follow the new rule (they read the same field the phone and the
   message emails do, which scenarios check); a real mail gateway opening a
   link.
+
 ## The visitor's address, limits and uploads (5 December 2026): confirm or change
 
 Fixes of the 5 December security review, decided by your coordinator
@@ -399,10 +391,10 @@ only in the BDD suite and the unit tests; never behind a real proxy.
 ### Still open
 
 - **Email a stranger can still cause**: up to 72 lost-link emails a day to
-  one poster (problem 1 below); since 5 December each request also replaces
-  the links to that address's confirmed conversations (section "Someone to
-  write to" above), and one notification per running
-  conversation every 10 minutes to its poster. Counts in
+  one poster, each replacing their older links (problem 1 under "Open
+  problems that need a product decision"), and a stream of new-message
+  emails to a poster, at most one per report every
+  `MESSAGE_NOTIFY_INTERVAL_SECONDS` (10 minutes). Counts in
   `docs/DECISIONS.md`.
 
 ## Fixes after the design, user and engineering reviews (4 December 2026): confirm or change
@@ -415,9 +407,10 @@ never on a real phone.
 - **The home photo still needs replacing**: one calm cat in the right third,
   plain on the left and at the bottom, at least 1600x1000, with a licence
   that allows it (CC0 or your own).
-- **The mark** (`static/img/mark.svg`, the favicon `static/img/favicon.svg`)
-  was redrawn as a tapered tail curling forward. It reads as a tail at 28
-  and 64 px; at 16 px it is a violet hook. It may need a person's hand.
+- **The mark at 16 px** (`static/img/mark.svg`, the favicon
+  `static/img/favicon.svg`): you saw the redrawn tapered tail and approved
+  it on 5 December 2026. Only its smallest size is open: it reads as a tail
+  at 28 and 64 px, but at 16 px it is a violet hook.
 - **"Upiši koordinate ručno" is still shown** under every map. The reviewer
   asked to hide it unless the map fails to load; the BDD suite places pins
   to the metre through those two fields (the privacy scenarios depend on
@@ -440,6 +433,7 @@ never on a real phone.
    type colours are about equally dark.
 5. **Obsolete catalogue entries** (the `#~` block of `django.po`) were
    deleted: nothing used them.
+
 ## Finds near a lost report (4 December 2026): confirm or change
 
 Built as you approved ("Tell owners of nearby finds"), email only. Seen
@@ -468,7 +462,9 @@ only in the BDD mail catcher, with a 15-second grouping interval.
    One email can still list many fake finds.
 5. **Only finds posted after the tick.** Ticking it later does not send
    finds that were already there.
-6. **Confirmed owners only**, as with reminders.
+6. **Confirmed owners only**, as with reminders. Since 5 December 2026,
+   finds posted after the tick but before the owner confirmed are emailed
+   once they confirm.
 
 ## Security headers, admin lockout, dependency audit (4 December 2026): confirm or change
 
@@ -482,12 +478,11 @@ Seen only in headless Chrome on the Windows laptop.
 - **HSTS preload** (`DJANGO_HSTS_PRELOAD`, off): `make deploy-check` passes
   with Django's warning about it silenced. Joining the browsers' preload
   list covers every subdomain of the domain and takes months to undo.
-- **How long admin sign-ins are kept.** Answered on 5 December 2026: failed
-  attempts (address, browser, user name, time; anyone can make them, not
-  only staff) are deleted after 30 days, successful sign-ins are not
-  logged, and the privacy page says so (section above).
-- **CI will fail at "Django checks"** until its jobs set the four variables
-  below (for example all to 0). I may not edit `.github/`.
+- **CI will fail at "Translations compile"**, and then at "Django checks",
+  until those steps set the four variables below (for example all to 0),
+  `CONTACT_EMAIL` (any address, for example `kontakt@example.invalid`) and
+  `PRIVATE_MEDIA_ROOT`, or simply `DJANGO_DEBUG=1`. I may not edit
+  `.github/`.
 
 ### Chosen for you
 
@@ -514,10 +509,9 @@ Seen only in headless Chrome on the Windows laptop.
    sandboxed or not. Please open a report with a TikTok in your own browser.
 5. **Images from `data:` and `blob:` addresses are allowed** by the policy
    (Leaflet and the photo preview need them). Scripts and styles are not.
-6. **The dev server on port 8000** needs `manage.py migrate` (axes tables)
-   after this branch.
+6. **The dev server on port 8000** needs `manage.py migrate` before it runs
+   this code (axes, flags, places and newer migrations in other apps).
 
-## Phone kinds, links and IBANs in messages (4 December 2026): confirm or change
 ## Report text rules and the confirmed phone (4 December 2026): confirm or change
 
 The two protections approved after the fake-report review.
@@ -552,6 +546,8 @@ The two protections approved after the fake-report review.
    5 December section). Confirmation is per report: posting a second report
    with the same address needs its own confirmation.
 
+## Phone kinds, links and IBANs in messages (4 December 2026): confirm or change
+
 Fixes after the third review. Unit-tested; the new BDD scenarios in
 `posting.feature`, `contact.feature` and `links.feature` passed on native
 Windows later the same day, unchanged.
@@ -584,15 +580,17 @@ Windows later the same day, unchanged.
 5. **Still not blocked in messages**: look-alike letters of other
    alphabets, "example dot com", endings missing from the list, an IBAN
    with words between its groups (listed in `blocked_reasons`).
+
 ## Flagging a report and the raised limits (4 December 2026): confirm or change
 
 Built from your approval of the user review. Seen only in the BDD suite's
 headless Chrome and one phone-size screenshot of the form; nobody has
 used it on a phone or looked at the admin list on a real screen.
 
-1. **Someone must look at the flags.** Moderators hear about a flag only
-   from the admin list "Dojave o sumnjivim oglasima" (the same way as
-   about reported conversations; no email is sent). A report that three
+1. **Someone must look at the flags.** No email is sent to moderators:
+   they see flags in the admin list "Dojave o sumnjivim oglasima" and,
+   since 5 December 2026, as a count on the admin's front page, next to the
+   count of reported conversations. A report that three
    networks flagged stays off the site until a moderator opens that list.
    Decide who looks, and how often. An email to a moderators' address per
    flag, or per hidden report, was not built: say if you want it.
@@ -603,8 +601,9 @@ used it on a phone or looked at the admin list on a real screen.
 3. **A report a moderator kept is never hidden by flags again**, however
    many arrive later. They are still listed. If a kept report is later
    edited into a scam, only a moderator can hide it.
-4. **The poster is not emailed** when their report goes to "Na provjeri".
-   They see it on the manage page: "Provjeravamo ovaj oglas jer ga je više
+4. **The poster is emailed** when their report goes to "Na provjeri",
+   only at a confirmed address (since 5 December 2026; section "Someone to
+   write to"). They also see it on the manage page: "Provjeravamo ovaj oglas jer ga je više
    posjetitelja označilo kao sumnjiv. Dok ga moderator ne pogleda, drugi
    ga ne vide. Oglas nije obrisan: tvoj oglas, fotografije i poruke su
    sačuvani i ne moraš ništa učiniti." While it is being checked they can
@@ -627,16 +626,17 @@ used it on a phone or looked at the admin list on a real screen.
    with `NUM_PROXIES=0` every visitor has the proxy's address: all limits
    then apply to everybody together and no report is ever hidden by flags.
    Since 5 December 2026 the app logs an error when it sees such an
-   address, and refuses requests that do not fit a value set too high (see
-   the section of that day at the top).
+   address, and refuses requests that do not fit a value set too high
+   (section "The visitor's address, limits and uploads").
 8. **Wording**: link "Sumnjiv oglas? Javi nam"; reasons "Prijevara ili
    traženje novca", "Uvredljiv ili lažan sadržaj", "Nije oglas o
    životinji"; button "Pošalji moderatorima"; thank-you "Hvala što si nam
    javio/la"; moderators' word for a flag is "dojava". The link is not
    shown to the browser that posted the report.
+
 ## Vets and shelters for emergencies (4 December 2026): confirm or change
 
-Built on branch `worktree-agent-a0e365392c086651f`: `/hitno/` and
+Built: `/hitno/` and
 `/veterinari/` (`docs/ARCHITECTURE.md`, "Places"). Switched off
 (`PLACES_VISIBLE=0`) and the list is empty: no real clinic, address or
 number is in the repository.
@@ -674,13 +674,14 @@ number is in the repository.
   other lines are yours to change in `locale/hr/LC_MESSAGES/django.po`.
 - **Order**: 0-24 first, then open now, then the rest by name. Not by
   distance from the visitor: that needs their location.
+
 ## Messages: notice, second message, photos, warnings (4 December 2026)
 
 Your four decisions are built. These are the choices made inside them.
 
 1. **Private photos have their own storage** since 5 December 2026 (a
    folder outside the media folder, or a private bucket with S3; section
-   at the top). A message photo is served only by a page address that
+   "Privacy fixes after the security review"). A message photo is served only by a page address that
    checks the conversation's rights.
 2. **The browser that started a conversation can add messages, not read.**
    A finder who has not opened the emailed link can write again from the
@@ -692,13 +693,15 @@ Your four decisions are built. These are the choices made inside them.
    if the poster ignores it, a second finder sends nothing. One per
    conversation instead is a small change.
 4. **The warning looked at the address, not at the words.** Changed on
-   5 December 2026 (top section): it now looks at the words and who wrote
+   5 December 2026 (section "Scam safeguards after the user review"): it
+   now looks at the words and who wrote
    them, and the label "nepotvrđena adresa" is gone.
 5. **Refused names**: veterinar, sklonište, azil, policija, udruga,
    moderator, administrator and the site's name, anywhere in the name. A
    real vet who writes as "Veterinarska stanica X" is refused too and must
    use a personal name. So is any name with a word that starts with one of
-   these stems. The list grew on 5 December 2026 (top section).
+   these stems. The list grew on 5 December 2026 (section "Scam safeguards
+   after the user review").
 6. **One photo per message, same limits as report photos.** The photo's
    GPS is dropped, not kept.
 7. **Not seen by anybody**: the new pages and emails on a screen or a real
@@ -708,6 +711,7 @@ Your four decisions are built. These are the choices made inside them.
    after its conversation is deleted (only that its address answers 404).
 8. **The privacy page** has two new paragraphs (message photos, the one
    notice). It is still a draft for the lawyer.
+
 ## The district from the pin (4 December 2026): confirm or change
 
 Built from your decision (the 17 gradske četvrti, official names, the
@@ -733,16 +737,11 @@ City's own file). Details: `docs/ARCHITECTURE.md`, "Where a report is".
    if you read that as the portal's date.
 5. **Where the credit is shown.** A new "Izvori podataka" section at the
    end of the privacy page, and `THIRD_PARTY_NOTICES.md`. Not in the footer.
-6. **Two emails to the poster still name only what was typed**: the label
-   of a report without a name in the reminder emails (`reports/tasks.py`)
-   and in the list of links from "izgubljena poveznica"
-   (`reports/views_owner.py`). They use `Report.title`, not the public
-   report. Say if they should name the district too.
-7. **Not seen by a person.** The district on cards, the report page, the
+6. **Not seen by a person.** The district on cards, the report page, the
    poster and the share image was checked by the BDD suite as text; nobody
    has looked at how a long line ("Kod Cvjetnog placa, Gornji grad -
    Medveščak") wraps on a phone, on the poster or on the share image.
-8. **Known places were checked against the City's file and common
+7. **Known places were checked against the City's file and common
    knowledge** (Zrinjevac in Donji grad, lake Jarun in Trešnjevka - jug),
    not against the City's map viewer.
 
@@ -754,8 +753,8 @@ Built from the designer's and the engineer's review, on branch
 1. **Home photo**: the chickens behind the cat cannot be cropped out with
    `object-position`; they sit right behind its ears. Replace
    `static/img/hero-cat-*.jpg` with your own photo when you can.
-2. **Brand mark**: a violet tail curl drawn by hand (`static/img/mark.svg`),
-   also the favicon. A designer may draw a better one.
+2. **Brand mark**: redrawn and approved since (section "Fixes after the
+   design, user and engineering reviews").
 3. **One lavender tile per page**: kept for the "what to do" tile (the next
    step for visitors, the search plan or the finder's "Što sada?" for the
    poster) and the secret-mark reminder in a conversation. The contact form,
@@ -765,6 +764,9 @@ Built from the designer's and the engineer's review, on branch
    button are outlined; on the manage page "Uredi podatke" is the filled one
    and "Ljubimac je doma" is outlined in green (it was filled green).
    "Nazovi ..." stays filled. Deleting moved to the end of the manage page.
+   Changed on 5 December 2026: "Napiši poruku" is filled again, "Podijeli"
+   is the poster's filled button and "Ljubimac je doma" is no longer green
+   (section "Design and accessibility fixes, first batch").
 5. **Footer**: a new "Obavijesti e-poštom" link to the alerts page, next to
    the two links it had.
 6. **Filters on a phone**: the four type chips scroll sideways at 375 px
@@ -772,7 +774,7 @@ Built from the designer's and the engineer's review, on branch
    filters are shown open with CSS (`::details-content`); a browser without
    it (Firefox before 143, older Safari) shows "Filtri" closed there too.
 7. **The 500 page** now loads the site's stylesheet instead of its own
-   inline style (for the coming Content-Security-Policy). If the stylesheet
+   inline style (the Content-Security-Policy refuses it). If the stylesheet
    cannot be served, it is plain text, still readable.
 
 ## Review fixes (4 December 2026, branch `review-fixes`): confirm or change
@@ -793,7 +795,8 @@ optional for sightings") and three reviews.
   you have verified by hand.
 - One reviewer suggested fewer consent checkboxes and moving fields out of
   "Dodaj više detalja". Both are your settled decisions, so nothing was
-  changed.
+  changed then. The nearby-finds checkbox, added later that day, sits
+  outside the fold next to the consents.
 
 ### Chosen for you
 
@@ -831,7 +834,7 @@ optional for sightings") and three reviews.
    Apache, maintained, no network.
 8. **Video players**: YouTube's and Instagram's players run in a sandboxed
    frame (checked to load and play in Chrome on 4 December 2026). Facebook's
-   and TikTok's: see the section at the top.
+   and TikTok's: see "Security headers, admin lockout, dependency audit".
 
 ## Video, fundraiser links and donation IBANs (4 December 2026): confirm or change
 
@@ -886,7 +889,8 @@ paid service; IBANs because "usually people in Croatia just give IBAN").
    comes from `SITE_NAME`). The tile is headed "Prikupljanje novca".
 6. **The line under the video button:** "Video dolazi s Instagrama i
    učitava se tek kad pritisneš gumb." (and the same for the other sites).
-7. **Visitors can flag a report** since 4 December 2026 (top section).
+7. **Visitors can flag a report** since 4 December 2026 (section "Flagging
+   a report and the raised limits").
    Moderators can empty any of these fields on a report's admin page,
    remove all of them from many reports with the new "Ukloni video,
    poveznicu na prikupljanje novca i IBAN ..." action, or hide the report as
@@ -956,10 +960,11 @@ were chosen for you while rolling it out to the rest:
 
 1. **Contact form, same address from a new browser.** The message is dropped
    and the address gets a fresh link; the person retypes the message in the
-   conversation. The page after sending is now "Provjeri e-poštu" for
+   conversation. The page after sending is now "Provjeri e-mail" for
    everyone. (`docs/ARCHITECTURE.md`, "Starting".)
 2. **Who gets reminder emails.** Only owners who confirmed their address
-   (since 5 December 2026, see the top section) after opening the private link from
+   (since 5 December 2026, see "Security fixes: confirming an address")
+   after opening the private link from
    the first email. An owner who only uses the browser gets none. One
    condition in `reports/tasks.py` (`send_nudge`).
 3. **Reminder links.** Signed, valid 60 days, can only extend or resolve that
@@ -978,8 +983,11 @@ were chosen for you while rolling it out to the rest:
 
 ## Open problems that need a product decision
 
-1. **Lost-link form.** 3 requests per hour per address: up to 72 link emails
-   a day to a poster, and each request kills their older links.
+1. **Lost-link form** ("Pošalji mi moje poveznice"). 3 requests per hour
+   per address: up to 72 link emails a day to a poster, and each request
+   kills the older links to the address's reports and, since 5 December
+   2026, to every open conversation in which it is a confirmed participant
+   (the new email still arrives).
 2. **Contact form, a finder's address from a stranger's browser.** Since the
    message is dropped and a fresh link is emailed (decision 1 above), anyone
    who knows a finder's address and the report can, by filling in the form
@@ -1001,24 +1009,29 @@ were chosen for you while rolling it out to the rest:
    conversation. Nothing changed meanwhile.
 3. **Confirmed alert subscriptions have no time limit.** Kept until the stop
    link is used.
-4. **Messages to a poster are limited per IP only.** Many IPs can each start
-   a conversation with one poster.
+4. **There is no limit per poster.** New conversations are limited per
+   connection (60 a day, 3 a day about one report) and per sender address
+   (5 a day), so many connections and addresses can each start a
+   conversation with one poster.
 
 ## Things only you can do
 
 1. **Choose a LICENSE.**
-2. **Legal read of the privacy page** (it now also covers alerts, admin
-   sign-in records and the rate limiter's counters). It says the data is
-   kept "on servers in the European Union", which nothing deployed backs
-   yet.
-3. **Emergency vet page (slice 4):** needs phone-verified 0-24 numbers and a
-   vet's review. Not started.
-4. **Docker and CI:** there is no Docker on the Windows machine and GitHub
-   Actions is forbidden for now, so neither has been run or fixed.
+2. **Legal read of the privacy page** (it now also covers alerts, flags,
+   message photos, the data sources, admin sign-in records, the rate
+   limiter's counters and cookies). It says the data is kept "on servers in
+   the European Union", which nothing deployed backs yet.
+3. **Vets and shelters pages (slice 4):** built and switched off; they
+   need phone-verified numbers and a vet's review before
+   `PLACES_VISIBLE=1` (section "Vets and shelters for emergencies").
+4. **Docker and CI:** there is no Docker on the Windows machine, and Docker
+   has never been run. CI runs only by hand; it ran twice by accident on
+   push, failed both times, and has not been fixed or run since
+   (`CLAUDE.md`, known problem 1).
 5. **Real-world checks nobody has done:** the site on a real phone; the
    poster printed on paper and its QR code scanned; the share image posted to
    a social network; any email in a real inbox; a native speaker's read of
    the new Croatian texts; a run on Linux.
 6. **Photo matching (slice 5):** built, but needs your private evaluation
    photos (50 to 100 animals, photos from different days) before matches are
-   shown to anyone; see the section at the top.
+   shown to anyone; see "Photo matching (slice 5, 2 December 2026)".

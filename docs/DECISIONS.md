@@ -440,11 +440,12 @@ tell a moderator. The owner approved a flag link and automatic hiding.
   (home, phone, work), and people behind one mobile address count as one.
   The number is a setting; a moderator who looks at the list regularly is
   the real protection in both directions.
-- **Moderators hear about flags from the admin list only**, the same way
-  as about reported conversations. No email is sent.
+- **Moderators hear about flags from the admin only**, the same way as
+  about reported conversations: the list and (since 5 December 2026) a
+  count on the admin's front page. No email is sent.
 - **Retention** follows the other records: flags go `FLAG_RETENTION_DAYS`
-  (90) after the report is resolved or expires, and with the report when
-  it is deleted.
+  (90) after the report is resolved, expires or (since 5 December 2026)
+  goes off public pages, and with the report when it is deleted.
 
 ## Limits per connection (raised 4 December 2026)
 
@@ -555,6 +556,9 @@ address (480 of them through posting); now the first rows add up to about
 85 to one address (5 + 72 + 3 + 5), plus what conversations cause. The
 lost-link limit (item 4 of the known problems) and the notifications of
 running conversations were not changed here.
+
+## Messages: notice, second message, photo, warnings (4 December 2026)
+
 Four more decisions of 4 December 2026, after a user review:
 
 - **One notice to an unconfirmed poster.** A poster who never opened the
@@ -583,11 +587,17 @@ Four more decisions of 4 December 2026, after a user review:
   The same words from a confirmed sender get none: owners and finders do
   exchange numbers. Names that pose as an office (a vet, a shelter, the
   police, an association, the site itself) are refused, because nobody on
-  the site is verified as one.
+  the site is verified as one. (Replaced on 5 December 2026: the label is
+  gone and the warning goes by the message and its author, see "Warnings
+  depend on the message and its author".)
+
+## Report text and the confirmed phone (4 December 2026)
+
 After a review showed a fake report that published a stranger's number and
 an account number, the owner approved two more rules on 4 December 2026.
-The ticked number appears only once the poster has opened the private link
-from the posting email. That proves a working mailbox, not whose number
+The ticked number appears only once the poster has confirmed their address
+(since 5 December 2026 by the rules in "An emailed link alone no longer
+confirms an address"). That proves a working mailbox, not whose number
 it is: a throwaway address has a mailbox too (corrected on 5 December 2026,
 see "Privacy fixes after the security review"). And the report's own
 public text (name, description, area, the donation holder's name) refuses
@@ -596,13 +606,6 @@ otherwise skip the tick and the confirmation, and since 5 December email
 addresses and "@name" user names (`reports/public_text.py`, through the
 message rules and libphonenumber's matcher). Existing reports were not
 rewritten.
-from the posting email (since 5 December 2026: and confirmed, see "An
-emailed link alone no longer confirms an address"), so a throwaway address cannot publish anyone's
-number. And the report's own public text (name, description, area, the
-donation holder's name) refuses what messages refuse, links and IBANs,
-plus phone numbers, which would otherwise skip the tick and the
-confirmation (`reports/public_text.py`, through the message rules and
-libphonenumber's matcher). Existing reports were not rewritten.
 
 ## Words that agree with the animal
 
@@ -722,6 +725,7 @@ on 5 December 2026; each is the owner's to reverse (`docs/NEEDS_OWNER.md`).
   linking to posting a sighting with the contact form closed, the
   "Podijeli" pill in the first screen and which
   button is filled where.
+
 ## Grouped emails, the worker and reports being checked (5 December 2026)
 
 A review of the 4 December work found these; the owner decided each fix.
@@ -799,6 +803,7 @@ A reviewer played the moderator (U16 to U18); the owner decided each fix.
   after a colon, because "Izbrišite odabrane oglasi" cannot be fixed with
   a name alone. django-axes' model and field names are translated the same
   way; its app title "Axes" is not marked for translation and stays.
+
 ## After a user review: checked reports, links back, advice by role (5 December 2026)
 
 The owner's decisions on the review's group G.
@@ -845,14 +850,20 @@ so check current limits before setting any of this up.
 
 1. Lost, found and spotted reports with contact through the site (built).
 2. A design pass and the form shortening (done 1 December 2026).
-3. Poster and share image, radius alerts, the 7-day search plan and nudges.
+3. Poster and share image, radius alerts, the 7-day search plan and nudges
+   (built 2 December 2026).
 4. A static emergency page with phone-verified 24/7 clinics and a red-flag
-   checklist, no AI.
-5. The matching worker and "look-alikes nearby".
+   checklist, no AI (the pages are built and switched off, with an empty
+   list and no checklist; 4 December 2026).
+5. The matching worker and "look-alikes nearby" (built 2 December 2026,
+   not shown to owners yet).
 6. Found-stray flow and foster signup.
 7. A triage questionnaire, only after a veterinarian has reviewed it.
 8. Vet prices, clinic-published prices only.
 9. Adoption, built around what rescue associations need.
+
+Built outside this list: video and fundraiser links, flags, emails about
+finds nearby and the district from the pin (4 December 2026).
 
 Partners are contacted after there is something to show, not before.
 

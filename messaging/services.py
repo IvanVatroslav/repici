@@ -199,8 +199,9 @@ def clear_reports(conversations) -> int:
 def schedule_notification(recipient: Participant) -> None:
     """Queue a coalesced new-message email for a verified recipient.
 
-    If a notification is already pending for this recipient, the new message
-    is simply included in it. Otherwise the email is due now, or when the
+    If a notification is already pending (for the person who wrote, of this
+    conversation; for a poster, of any conversation about the report), the
+    new message goes out with it. Otherwise the email is due now, or when the
     interval since the last one has passed (jobs/grouped.py).
     """
     if not recipient.address:

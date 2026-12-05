@@ -291,7 +291,7 @@ class Report(models.Model):
 
     @property
     def title(self) -> str:
-        """The name, or "Pronađena mačka · Maksimir" for a report without one."""
+        """The name, or "Pronađena mačka" for a report without one; never the place."""
         from . import wording
 
         return wording.title(self.name, self.report_type, self.species, self.sex)

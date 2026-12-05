@@ -17,6 +17,8 @@ job queue. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
 
 ## Run with Docker (recommended)
 
+Not verified: the Dockerfile and `docker-compose.yml` have never been run.
+
 ```sh
 cp .env.example .env          # defaults work for local development
 docker compose up --build     # db + app (http://localhost:8000) + worker
@@ -250,7 +252,9 @@ minutes (4 shards of 5 to 5.5 minutes), `BDD_SHARDS=1` 15 minutes,
 `make bdd-quick` 4.5 minutes (300 of the 334 scenarios before the merge of
 10 more), and the data reset about 0.13 s. What is left is mostly waiting
 on purpose: a 30 s retry, a 26 s expiry, 10 to 20 s reminders, 15 s
-grouping, an 8 s lockout and an 8 s message interval.
+grouping, an 8 s lockout and an 8 s message interval. Later that day,
+four-shard runs of the merged `review-fixes` (374 to 515 scenarios) took
+432 to 873 s on the same busy laptop.
 
 One environment (`BDD_SHARDS=1`, or a run of named features) works like this.
 `make bdd` (`bdd/run.py`) builds the whole environment and tears it down:
@@ -330,7 +334,8 @@ after repeated wrong passwords (django-axes); see `docs/ARCHITECTURE.md`,
   and `NUM_PROXIES` are set. Behind one HTTPS proxy: `1`, `1`, a number of
   seconds (start with `3600`, later `31536000`) and `1`. It also refuses to
   start without `CONTACT_EMAIL`, the address people write to about the site
-  (footer, privacy page, manage page, every "do not reply" email).
+  (footer, privacy page, manage page, every "do not reply" email), and,
+  with the filesystem storage, without `PRIVATE_MEDIA_ROOT`.
 - `DJANGO_HSTS_INCLUDE_SUBDOMAINS` and `DJANGO_HSTS_PRELOAD` (both off).
 - `ADMIN_LOGIN_FAILURE_LIMIT` (5) and `ADMIN_LOGIN_COOLOFF_SECONDS` (900).
   `manage.py axes_reset` lifts every lockout. Only failed sign-ins are
@@ -339,7 +344,8 @@ after repeated wrong passwords (django-axes); see `docs/ARCHITECTURE.md`,
 - The policy's image sources follow `MAP_TILE_URL` and, with
   `STORAGE_BACKEND=s3`, `S3_PUBLIC_DOMAIN` (or `S3_ENDPOINT_URL`).
 
-After pulling this, run `manage.py migrate` (django-axes has tables).
+After pulling new code, run `manage.py migrate` (django-axes has tables of
+its own).
 
 ### Deploying behind a proxy
 
@@ -380,7 +386,8 @@ user-supplied spatial reference systems).
 
 `make help` lists them: `up`, `down`, `logs`, `migrate`, `superuser`, `run`,
 `worker`, `lint`, `fmt`, `check`, `audit`, `deploy-check`, `messages`,
-`compilemessages`, `models`, `test`, `bdd-install`, `bdd`, `bdd-tour`.
+`compilemessages`, `models`, `test`, `bdd-install`, `bdd`, `bdd-quick`,
+`bdd-tour`, and on Windows `win-db-init`, `win-db-start`, `win-db-stop`.
 
 ## Translations
 
@@ -413,9 +420,10 @@ translate the new entries, `make compilemessages`, and commit both `.po` and
 ## Background worker
 
 `python manage.py run_worker` processes queued jobs (owner and conversation
-emails, photo embedding and look-alike matching) and runs periodic tasks (hourly expiry, one-minute sweeps for
-coalesced message notifications and grouped alerts, hourly deletion of old
-admin sign-in attempts, daily retention of
+emails, photo embedding and look-alike matching) and runs periodic tasks
+(hourly expiry, one-minute sweeps for grouped message notifications,
+alerts and finds nearby, hourly deletion of expired rate-limit counters and
+of old admin sign-in attempts, daily retention of
 conversations, poster contact details, flags and unconfirmed alert subscriptions,
 daily purge of finished jobs). Radius alerts are set with
 `ALERT_MIN_INTERVAL_SECONDS`, `ALERT_SIGNUP_IP_LIMIT`,
@@ -428,6 +436,6 @@ with `CONTACT_START_IP_LIMIT`, `CONTACT_START_EMAIL_LIMIT` and
 grouping of message emails (also per report to its poster) with
 `MESSAGE_NOTIFY_INTERVAL_SECONDS` (see `.env.example`).
 Limits per connection and the flags' network count read the client address
-through `NUM_PROXIES`: set it to the number of reverse proxies in front of the app. Run one or more
-anywhere that can reach the database. `--once` drains due jobs and exits
+through `NUM_PROXIES`: set it to the number of reverse proxies in front of
+the app. Run one or more workers anywhere that can reach the database. `--once` drains due jobs and exits
 (usable from cron).
