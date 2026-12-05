@@ -19,8 +19,9 @@ CAST = {
     "Ivo": {"email": "ivo.susjed@example.test", "first_name": "Ivo"},
     "Petra": {"email": "petra.setac@example.test", "first_name": "Petra"},
     "Luka": {"email": "luka.biciklist@example.test", "first_name": "Luka"},
-    # Reads the site in English (/en/; bdd/support/english.py).
-    "Emma": {"email": "emma.reader@example.test", "first_name": "Emma"},
+    # Reads the site in English (/en/; bdd/support/english.py), in a browser
+    # that prefers English.
+    "Emma": {"email": "emma.reader@example.test", "first_name": "Emma", "locale": "en-GB"},
     "a stranger": {"email": "", "first_name": ""},
     # The app's OPERATOR_EMAIL (bdd/run.py): the moderator runs the site too.
     "the moderator": {"email": "operater@bdd.example.test", "first_name": ""},
@@ -143,7 +144,7 @@ class Cast:
         options = {"user_agent": user_agent} if user_agent else {}
         ctx = self.browser.new_context(
             viewport=viewport,
-            locale="hr-HR",
+            locale=CAST.get(person.name, {}).get("locale", "hr-HR"),
             timezone_id="Europe/Zagreb",
             is_mobile=viewport is PHONE,
             has_touch=viewport is PHONE,
