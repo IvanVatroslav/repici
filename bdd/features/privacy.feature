@@ -41,6 +41,9 @@ Feature: Privacy on public pages
       | the report page                     |
       | the contact page                    |
       | the poster page                     |
+      | the image page                      |
+      | the story image page                |
+      | the page the short address opens    |
       | the privacy page                    |
       | the alerts page                     |
       | the page after asking for alerts    |
@@ -91,13 +94,24 @@ Feature: Privacy on public pages
     And no email carries an attachment or a link to a message's photo
     And the public pages of the report show no photo from a conversation
 
-  Scenario: The share image carries no hidden data
-    # The share image is a picture, so the text checks above cannot read what
-    # is drawn on it: this checks only that the file has no metadata. What is
-    # drawn comes only from the public report (reports/share_card.py reads a
-    # PublicReport), and its address is checked in the report page's source.
+  Scenario: The share images carry no hidden data
+    # The share images are pictures, so the text checks above cannot read
+    # what is drawn on them: this checks only that the files have no
+    # metadata. What is drawn comes only from the public report
+    # (reports/share_card.py reads a PublicReport), and their addresses and
+    # download names are checked in the report page's source.
     When a visitor downloads the report's share image
     Then the share image carries no EXIF data or GPS coordinates
+    When a visitor downloads the report's story image
+    Then the share image carries no EXIF data or GPS coordinates
+    When a visitor downloads the report's preview image
+    Then the share image carries no EXIF data or GPS coordinates
+
+  Scenario: The texts handed to the share sheet and the short address carry nothing private
+    Given Marko's phone has a share sheet that takes pictures
+    When Marko opens the report page
+    And he presses "Podijeli" once the picture is ready
+    Then nothing Marko's share sheet got carries a private detail
 
   Scenario: Private details stay private after the owner edits the report
     When Ana opens the manage page of her report

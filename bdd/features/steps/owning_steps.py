@@ -1,6 +1,8 @@
 """Steps for managing a report: private links, the browser cookie, edits,
 photos, resolving, extending, deleting and asking for new links."""
 
+import re
+
 from behave import given, then, when
 from playwright.sync_api import expect
 from support import photos, ui, web
@@ -76,7 +78,8 @@ def step_resolved(context):
     p = visitor(context).page
     p.goto(report(context).url)
     expect(p.locator(".report-detail .badges")).to_contain_text("Riješen")
-    expect(p.locator("main")).to_contain_text("Ovaj oglas je riješen.")
+    # A lost report says the animal is home, any other that it is closed (sharing.feature).
+    expect(p.locator(".status-band")).to_contain_text(re.compile("je kod kuće|je zatvoren"))
 
 
 @then("the report's photos are no longer served")
