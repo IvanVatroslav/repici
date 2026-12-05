@@ -4,6 +4,31 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Who may change a report's status (5 December 2026): confirm or change
+
+Fixes of a security review of sharing part 2 (`docs/ARCHITECTURE.md`,
+"Lifecycle"); each decision was made for you.
+
+1. **A report that was checked once waits for a moderator after its owner
+   reactivates it.** Any flag on the report, in any state (a visitor's or
+   the site's own), sends the reactivated report to "Na provjeri" with the
+   site's flag "Ponovno aktiviran nakon provjere", every time. The cost:
+   an honest owner whose report was once flagged and kept, and whose cat
+   ran off again, waits for a moderator before the report is public. Since
+   moderators get no email (see "Someone to write to"), that wait lasts
+   until somebody opens the admin.
+2. **Only a moderator brings back a report hidden after it ended.** If
+   moderation hid a report at or after the moment its owner ended it (or
+   at any time, if the owner never ended it), the owner's "Ponovno
+   aktiviraj oglas" is gone, even after a moderator kept it as resolved.
+   A moderator does it by saving "Aktivan" on the report's admin page.
+3. **"Označi odabrane oglase kao riješene"** in the admin now skips hidden,
+   checked and already resolved reports and says how many it skipped.
+4. **"Aktivan" saved on a resolved report** in the admin is the owner's
+   reactivation: the day it ended is cleared, so the clean-up no longer
+   deletes the contact details of an active report. Without a contact
+   record it stays resolved and the admin says why.
+
 ## Wording pass (5 December 2026): confirm or change
 
 One pass over pages, emails and the catalogue; nothing a person does

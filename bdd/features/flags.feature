@@ -154,6 +154,38 @@ Feature: Telling the moderators about a suspicious report
     And Ana receives an email "Tvoj oglas je opet na stranici" containing "Na stranici piše da je oglas zatvoren, kako si nam javio/la."
     And that email does not contain "kod kuće"
 
+  Scenario: A report kept while it was ended is checked again when its owner makes it active
+    # The moderator kept a report that said "home": that check never saw it
+    # active, and a kept report is not taken down by flags again.
+    Given Ana has confirmed her email address
+    And Marko, Ivo and Petra each flag the report from a connection of their own
+    When Ana marks "Mrkva" as resolved while it is being checked
+    And the moderator signs in to the administration
+    And he opens the flags waiting for a decision
+    And he keeps the reports of all the listed flags
+    Then a visitor sees the report is resolved
+    When Ana opens the manage page of "Mrkva"
+    And she presses "Ipak nije kod kuće: ponovno aktiviraj oglas"
+    Then she is told "Ovaj oglas smo već provjeravali, pa ga provjeravamo ponovno prije nego što ga drugi vide."
+    And the report's public page says it is being checked and shows nothing of the report
+    When the moderator opens the flags waiting for a decision
+    Then he sees 1 flag in the list
+    And the flag gives the reason "Ponovno aktiviran nakon provjere"
+    When he keeps the reports of all the listed flags
+    Then a visitor sees the report is still active
+
+  Scenario: A report held for a copied photo and closed by its poster is checked again when it is made active
+    Given Ivo has posted a lost cat report named "Crnka"
+    When Marko posts a found cat report with the photo of "Mrkva" in Jarun
+    And Marko closes "Jarun" without saying it is home while it is being checked
+    And the moderator signs in to the administration
+    And he opens the flags waiting for a decision
+    And he keeps the reports of all the listed flags
+    Then the report "Jarun" is public
+    When Marko opens the manage page of "Jarun"
+    And he presses "Ponovno aktiviraj oglas"
+    Then the report "Jarun" is not public
+
   Scenario: A report the moderator kept stays up when it is flagged again
     Given Marko, Ivo and Petra each flag the report from a connection of their own
     When the moderator signs in to the administration

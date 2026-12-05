@@ -2,13 +2,16 @@
 reactivation, a moderator's "Aktivan" and "mark resolved" in the
 administration, and the reminder links after a report changed hands."""
 
+import re
+
 from behave import then, when
 from playwright.sync_api import expect
 from support import admin
 from support.scenario import page, report
 
 MANAGE_TITLE = "Upravljanje oglasom"
-REACTIVATE = ("Ponovno aktiviraj oglas", "Ipak nije doma: ponovno aktiviraj oglas")
+# "Ponovno aktiviraj oglas", or "Ipak nije kod kuće: ponovno aktiviraj oglas" after "home".
+REACTIVATE = re.compile("ponovno aktiviraj oglas", re.IGNORECASE)
 
 
 @then('{who:Person}\'s edit page of "{label:Q}" shows the microchip number "{number:Q}"')
@@ -30,8 +33,7 @@ def step_no_reactivation(context, who):
     p = page(context, who)
     p.goto(report(context).manage_url)
     expect(p.get_by_role("heading", level=1)).to_have_text(MANAGE_TITLE)
-    for name in REACTIVATE:
-        expect(p.get_by_role("button", name=name, exact=True)).to_have_count(0)
+    expect(p.get_by_role("button", name=REACTIVATE)).to_have_count(0)
 
 
 @when("{who:Person} sends the reactivation form of her report directly")
@@ -49,3 +51,9 @@ def step_send_reactivation(context, who):
         max_redirects=0,
     )
     assert response.status == 302, f"The owner's reactivation answered {response.status}"
+
+
+@then('the flag gives the reason "{reason:Q}"')
+def step_flag_reason(context, reason):
+    row = page(context, "the moderator").locator("#result_list tbody tr").first
+    expect(row.locator(".field-reason")).to_have_text(reason)

@@ -1064,7 +1064,9 @@ or in a real link preview.
   reason (another reason holds it once). They do not count towards
   `FLAGS_TO_HIDE`. Known misses: a photo cropped, mirrored or re-coloured
   enough to change the difference hash, a copied photo posted before the
-  original, any money wording the message rules lack.
+  original, any money wording the message rules lack. A third site's flag,
+  "Ponovno aktiviran nakon provjere", is written when an owner makes a
+  report that ever met a flag active again ("Lifecycle").
 - **Moderators** (admin, "Dojave o sumnjivim oglasima"): open flags newest
   first, with the report, its status, the reason, the note and how many
   open flags the report has; filters by state, reason and report status;
@@ -1234,7 +1236,14 @@ ending. Its owner may not reactivate a report that moderation hid at or
 after the moment it ended, or ever if nobody ended it
 (`Report.hidden_at`, set by every hide; `models.hidden_since_ended`),
 whatever a moderator did after the hide: only a moderator can make such
-a report active. Its conversations, links and printed
+a report active. A report that ever met a flag (any state, a visitor's
+or the site's own) does not go active by its owner's button: it goes to
+`review` with a flag the site writes itself, "Ponovno aktiviran nakon
+provjere" (`flags.services.hold_reactivated`, every time, even after a
+moderator kept it), and its owner reads that it is checked again before
+others see it. Flags are deleted `FLAG_RETENTION_DAYS` after the report
+ended; if that is set shorter than `CONTACT_RETENTION_DAYS`, a report
+can outlive its flags and then reactivate at once. Its conversations, links and printed
 code stay as they were; its outcome is cleared with the status.
 `resolved_at` is cleared, so retention no longer counts from it, and
 `expires_at` moves to at least a full expiry period ahead: the clock

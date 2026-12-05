@@ -458,13 +458,7 @@ def resolve(request, report):
 @owner_required
 def reactivate(request, report):
     if services.reactivate_report(report):
-        messages.success(
-            request,
-            _(
-                "The report is active again. "
-                "Its conversations, links and printed code work as before."
-            ),
-        )
+        messages.success(request, services.reactivated_message(report))
     return redirect(ownership.owner_url("manage", report.public_id, request.owner_token))
 
 

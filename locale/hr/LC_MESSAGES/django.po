@@ -670,6 +670,16 @@ msgstr ""
 msgid "last hidden"
 msgstr "zadnji put sakriven"
 
+msgid "Made active again after a check"
+msgstr "Ponovno aktiviran nakon provjere"
+
+msgid ""
+"This report was checked before, so we check it again before others can see "
+"it. Its conversations, links and printed code work as before."
+msgstr ""
+"Ovaj oglas smo već provjeravali, pa ga provjeravamo ponovno prije nego što "
+"ga drugi vide. Razgovori, poveznice i otisnuti kod rade kao prije."
+
 msgid "Photo A"
 msgstr "Fotografija A"
 

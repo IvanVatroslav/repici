@@ -317,15 +317,18 @@ def can_reactivate(report: Report) -> bool:
     )
 
 
-def _reactivate(report: Report, may) -> bool:
+def _reactivate(report: Report, may, then=None) -> bool:
     """Making a report active again, one code path (``Report.reactivate``) for
     the owner's button and a moderator's "Aktivan" in the admin; ``may``
-    decides on the locked row."""
+    decides on the locked row, ``then`` gets it afterwards, in the same
+    transaction."""
 
     def change(locked: Report) -> bool:
         if not may(locked):
             return False
         locked.reactivate()
+        if then is not None:
+            then(locked)
         return True
 
     done = change_status(report, change)
@@ -343,8 +346,22 @@ def reactivate_for_moderator(report: Report) -> bool:
 
 
 def reactivate_report(report: Report) -> bool:
-    """The owner's "Ponovno aktiviraj oglas". False if it cannot be."""
-    return _reactivate(report, can_reactivate)
+    """The owner's "Ponovno aktiviraj oglas". False if it cannot be. A
+    report that ever met a flag goes to "being checked" instead of active
+    (flags/services.py, ``hold_reactivated``); ``report.status`` says which."""
+    return _reactivate(report, can_reactivate, then=flag_services.hold_reactivated)
+
+
+def reactivated_message(report: Report) -> str:
+    """What the owner reads after making the report active again."""
+    if report.status == Status.REVIEW:
+        return _(
+            "This report was checked before, so we check it again before others "
+            "can see it. Its conversations, links and printed code work as before."
+        )
+    return _(
+        "The report is active again. Its conversations, links and printed code work as before."
+    )
 
 
 def expire_due_reports() -> int:

@@ -93,6 +93,21 @@ def hold_for_review(report: Report, reason: str, note: str = "") -> bool:
     return True
 
 
+def hold_reactivated(report: Report) -> bool:
+    """Its poster has just made ``report`` active again (reports.services,
+    on the row it locked): if it ever met a flag, in any state, the site's
+    or visitors', it goes back to "being checked" with a flag of the site's
+    own, so a moderator decides again. Returns whether it was held.
+
+    Every reactivation holds again, even one a moderator kept before: the
+    check that kept an ended report never saw it active again."""
+    if not ReportFlag.objects.filter(report=report).exists():
+        return False
+    ReportFlag.objects.create(report=report, reason=Reason.REACTIVATED)
+    report_services.put_in_review(report)
+    return True
+
+
 def screen_photos(report: Report, hashes: list[tuple[str, str]]) -> None:
     """Hold a report whose new photos, given as (sha256, phash), are already
     on another public report. Only new photos: a report kept by a moderator
