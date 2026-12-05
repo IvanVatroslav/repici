@@ -3789,3 +3789,22 @@ msgstr ""
 "Usporedi je sa svojom stvarnom javnom adresom. Ako je to privatna adresa "
 "(10.…, 172.16.…, 192.168.…, 127.0.0.1) ili adresa samog poslužitelja, "
 "NUM_PROXIES je premalen; vidi README."
+
+msgid "Your report is published"
+msgstr "Oglas je objavljen"
+
+msgid "Open the email we have just sent you and tap the first link in it."
+msgstr "Otvori e-mail koji smo ti upravo poslali i dodirni prvu poveznicu u njemu."
+
+msgid "From then on we email you whenever someone writes to you. Until you do, you get only one short email, when the first message arrives."
+msgstr "Otad ti javljamo e-mailom svaki put kad ti netko napiše poruku. Dok to ne učiniš, dobit ćeš samo jedan kratki e-mail, kad stigne prva poruka."
+
+msgid "My pet is home"
+msgstr "Ljubimac je doma"
+
+msgid "The whole plan"
+msgstr "Cijeli plan"
+
+#, python-format
+msgid "Expired on %(d)s."
+msgstr "Istekao %(d)s"
