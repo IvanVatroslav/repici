@@ -297,10 +297,6 @@ the slices above.
   `DONATION_RECIPIENT` is set. Left open: which donation route to set up,
   after the research into Croatian tax rules, and whether to publish the
   yearly costs and donations.
-- The site in Croatian and English. Not started; what it covers is the
-  owner's to say.
-  free, no ads. In work.
-- A page for donations towards the hosting and the owner's costs. In work.
 - The site in Croatian and English. The owner's answer of 5 December
   2026: the whole site (every page, form, email, poster and share image,
   with a language switch), as a slice of its own after the two pages
