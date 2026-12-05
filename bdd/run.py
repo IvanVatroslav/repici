@@ -22,7 +22,8 @@ environment, runs behave against it and tears everything down again:
    production default), which links.feature uses to check that switch, and
    the vets and shelters pages are off there (PLACES_VISIBLE=0, the
    production default), which places.feature uses the same way, and so is
-   the support page (no DONATION_* set), which about.feature uses;
+   the support page (no DONATION_* set), which about.feature uses, and the
+   first-aid section (FIRST_AID_VISIBLE=0), which firstaid.feature uses;
 6. the reset helper (`manage.py reset_data --listen`), which empties the
    site whenever behave asks before a scenario;
 7. behave, with the addresses of all of the above in its environment.
@@ -137,6 +138,8 @@ APP_SETTINGS = {
     "FUNDRAISING": "1",
     # The vets and shelters pages are off by default too; the same pattern.
     "PLACES_VISIBLE": "1",
+    # The first-aid section too (firstaid.feature).
+    "FIRST_AID_VISIBLE": "1",
     # The support page (/podrzi/) is hidden unless these are set; set here
     # with made-up values (a bank code no Lithuanian bank has), unset on the
     # second instance (about.feature).
@@ -474,6 +477,7 @@ def local(args: list[str]) -> int:
             "MATCHES_VISIBLE_TO_OWNERS": "0",
             "FUNDRAISING": "0",
             "PLACES_VISIBLE": "0",
+            "FIRST_AID_VISIBLE": "0",
             "DONATION_URL": "",
             "DONATION_IBAN": "",
             "DONATION_RECIPIENT": "",
