@@ -140,7 +140,13 @@ def execute(job: Job) -> None:
         if job.attempts >= job.max_attempts:
             job.status = Job.Status.FAILED
             job.finished_at = timezone.now()
-            logger.error("Job %s failed permanently", job)
+            # alert_source: emailed to OPERATOR_EMAIL (operations/error_alerts.py).
+            logger.error(
+                "Job %s failed permanently",
+                job,
+                exc_info=True,
+                extra={"alert_source": f"job {job.task}"},
+            )
         else:
             job.status = Job.Status.QUEUED
             job.run_after = timezone.now() + _backoff(job.attempts)
@@ -195,6 +201,7 @@ def requeue_stale() -> int:
                     job.task,
                     job.pk,
                     job.attempts,
+                    extra={"alert_source": f"job {job.task} (the worker stopped)"},
                 )
             job.save(update_fields=["status", "locked_at", "finished_at", "last_error"])
     return requeued

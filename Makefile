@@ -109,6 +109,7 @@ deploy-check: export DJANGO_HSTS_SECONDS = 31536000
 deploy-check: export DJANGO_HSTS_INCLUDE_SUBDOMAINS = 1
 deploy-check: export NUM_PROXIES = 1
 deploy-check: export CONTACT_EMAIL = kontakt@repici.example
+deploy-check: export OPERATOR_EMAIL = operater@repici.example
 # Message photos' folder, required with DJANGO_DEBUG=0 and filesystem storage.
 deploy-check: export PRIVATE_MEDIA_ROOT = $(CURDIR)/private-media
 # security.W021 (HSTS preload) is the owner's open decision, not a forgotten

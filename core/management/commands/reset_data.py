@@ -30,6 +30,7 @@ from adapters.storage import private_storage
 from alerts.models import AlertSubscription
 from jobs.models import Job
 from messaging.models import BlockedEmail, Conversation
+from operations.models import OperatorNotice
 from places.models import CuratedPlace
 from reports.models import Report
 
@@ -71,6 +72,10 @@ def reset_everything() -> int:
                 Job.objects.all().delete()
                 Session.objects.all().delete()
                 LogEntry.objects.all().delete()
+                # Its one row stays (operations/models.py); a pending email is forgotten.
+                OperatorNotice.objects.update(
+                    notify_due_at=None, last_sent_at=None, last_event_at=None
+                )
                 break
         if time.monotonic() > deadline:
             raise CommandError("A background job is still running; try again.")

@@ -1,5 +1,6 @@
-"""The moderators' list of flags. This list is how moderators hear about a
-flag, the same way as about a reported conversation: no email is sent."""
+"""The moderators' list of flags, where moderators decide about them. The
+person who runs the site is emailed only counts and a link here
+(operations/notice.py)."""
 
 from django.contrib import admin, messages
 from django.contrib.admin import helpers

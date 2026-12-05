@@ -14,6 +14,7 @@ from alerts import nearby
 from contacts.models import PosterContact
 from flags import services as flag_services
 from jobs.queue import enqueue
+from operations.notice import tell_operator
 
 from . import nudges
 from .forms import ReportCreateForm
@@ -388,8 +389,9 @@ def tell_owner(report_id: int, notice: str) -> None:
 
 def put_in_review(report: Report) -> None:
     """Take a public report off public pages until a moderator decides, and
-    tell its owner. The one place a report becomes "being checked", whatever
-    the cause, so every cause sends the same email.
+    tell its owner and the person who runs the site (operations/notice.py).
+    The one place a report becomes "being checked", whatever the cause, so
+    every cause sends the same emails.
 
     ``report`` must be the row the caller read with ``select_for_update`` in
     the transaction it is still in, like every status change
@@ -401,3 +403,4 @@ def put_in_review(report: Report) -> None:
     report.status = Status.REVIEW
     report.save(update_fields=["status", "updated_at"])
     tell_owner(report.pk, IN_REVIEW)
+    tell_operator()

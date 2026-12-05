@@ -1,0 +1,14 @@
+{% load i18n %}{% autoescape off %}{% translate "Something on the site waits for a moderator's decision." %}
+
+{% translate "Reports with open flags" %}: {{ flagged_reports }}
+{{ flags_url }}
+
+{% translate "Reported conversations" %}: {{ reported_conversations }}
+{{ conversations_url }}
+
+{% translate "Messages held for a moderator are in the reported conversations." %}
+{% translate "The numbers are those at the moment this email was sent. Things that start to wait soon after go into the next such email." %}
+
+{{ admin_url }}
+{{ site_name }}
+{% endautoescape %}
