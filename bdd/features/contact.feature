@@ -31,6 +31,7 @@ Feature: Contact through the site
     # Two more people write. Luka's link is queued after anything Ivo's
     # message could have caused, so once it is here a second notice would be too.
     When Ivo writes "I ja sam je vidio, kod škole." to the poster
+    And Luka moves to a connection of his own
     And Luka writes "Mislim da je kod mene u dvorištu." to the poster
     Then Luka receives an email "Otvori da dobiješ odgovor o oglasu"
     And Ana has received exactly 1 email "Netko ti je pisao o oglasu"

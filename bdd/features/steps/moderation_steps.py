@@ -110,6 +110,14 @@ def step_manage_of_none(context, who, label):
     expect(p.locator("ul.conversations > li")).to_have_count(0)
 
 
+@then('{who:Person}\'s manage page of "{label:Q}" lists {n:N} conversation')
+@then('{who:Person}\'s manage page of "{label:Q}" lists {n:N} conversations')
+def step_manage_of_count(context, who, label, n):
+    p = page(context, who)
+    p.goto(report(context, label).manage_url)
+    expect(p.locator("ul.conversations > li")).to_have_count(n)
+
+
 @when("{who:Person} opens the conversations that were reported")
 def step_open_flagged(context, who):
     p = page(context, who)

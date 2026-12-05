@@ -226,30 +226,38 @@ class StartResult:
     sender_id: str | None = None
 
 
-def _check_start_allowance(ip: str, key: str) -> None:
-    """Refuse when this connection or address has used up today's contact-form starts.
+def _check_start_allowance(ip: str, key: str, report_id: int) -> None:
+    """Refuse when this connection, this address, or this connection on this
+    report has used up today's contact-form starts.
 
     Every answer of the contact form that is not a message from the sender's
     own browser goes through these limits in the same way (a first message,
     a fresh link, writing to your own report), so a refusal never reveals
-    whether an address posted a report or has written about it.
+    whether an address posted a report or has written about it. The limit
+    per report keeps one connection with invented addresses from flooding
+    one owner (CONTACT_START_REPORT_LIMIT).
     """
     day = settings.CONTACT_START_WINDOW
-    if ratelimit.is_limited(
-        "contact-ip", ip, settings.CONTACT_START_IP_LIMIT, day
-    ) or ratelimit.is_limited("contact-email", key, settings.CONTACT_START_EMAIL_LIMIT, day):
+    if (
+        ratelimit.is_limited("contact-ip", ip, settings.CONTACT_START_IP_LIMIT, day)
+        or ratelimit.is_limited("contact-email", key, settings.CONTACT_START_EMAIL_LIMIT, day)
+        or ratelimit.is_limited(
+            "contact-report", f"{ip}:{report_id}", settings.CONTACT_START_REPORT_LIMIT, day
+        )
+    ):
         raise RateLimited
 
 
-def _record_start(ip: str, key: str) -> None:
+def _record_start(ip: str, key: str, report_id: int) -> None:
     day = settings.CONTACT_START_WINDOW
     ratelimit.record("contact-ip", ip, day)
     ratelimit.record("contact-email", key, day)
+    ratelimit.record("contact-report", f"{ip}:{report_id}", day)
 
 
-def _spend_start_allowance(ip: str, key: str) -> None:
-    _check_start_allowance(ip, key)
-    _record_start(ip, key)
+def _spend_start_allowance(ip: str, key: str, report_id: int) -> None:
+    _check_start_allowance(ip, key, report_id)
+    _record_start(ip, key, report_id)
 
 
 def _spend_decoy_allowance(decoy: str) -> None:
@@ -265,7 +273,9 @@ def _spend_decoy_allowance(decoy: str) -> None:
     ratelimit.record("msg-decoy", decoy, settings.MESSAGE_RATE_WINDOW)
 
 
-def _answer_without_storing(ip: str, key: str, decoy: str, started: frozenset[str]) -> bool:
+def _answer_without_storing(
+    ip: str, key: str, report_id: int, decoy: str, started: frozenset[str]
+) -> bool:
     """Spend what a stored message would spend, store nothing. True on a first try.
 
     The first time this browser sends this report and address, that is the
@@ -276,7 +286,7 @@ def _answer_without_storing(ip: str, key: str, decoy: str, started: frozenset[st
     if decoy in started:
         _spend_decoy_allowance(decoy)
         return False
-    _spend_start_allowance(ip, key)
+    _spend_start_allowance(ip, key, report_id)
     ratelimit.record("msg-decoy", decoy, settings.MESSAGE_RATE_WINDOW)
     return True
 
@@ -321,7 +331,7 @@ def start_or_continue(
     if email_hash(contact.email) == key:
         # Writing to your own report. Do nothing, and look the same as a
         # message from an unknown browser (limits included).
-        _answer_without_storing(ip, key, decoy, started)
+        _answer_without_storing(ip, key, report.pk, decoy, started)
         return StartResult(None, False)
 
     created = False
@@ -331,7 +341,7 @@ def start_or_continue(
             Conversation.objects.select_for_update().filter(report=report, sender_key=key).first()
         )
         if conversation is None:
-            _check_start_allowance(ip, key)
+            _check_start_allowance(ip, key, report.pk)
             try:
                 with transaction.atomic():
                     conversation = Conversation.objects.create(report=report, sender_key=key)
@@ -356,7 +366,7 @@ def start_or_continue(
                     language=(language or settings.LANGUAGE_CODE)[:8],
                     consent_at=timezone.now(),
                 )
-                _record_start(ip, key)
+                _record_start(ip, key, report.pk)
         sender = conversation.participants.get(role=Role.SENDER)
         opened_here = sender.public_id in remembered
         known = created or opened_here or sender.public_id in started
@@ -368,7 +378,7 @@ def start_or_continue(
         else:
             # Same address, unknown browser: this may be the sender on another
             # device, or someone else who knows the address. Store nothing.
-            first_try = _answer_without_storing(ip, key, decoy, started)
+            first_try = _answer_without_storing(ip, key, report.pk, decoy, started)
 
     if not known:
         if first_try:
