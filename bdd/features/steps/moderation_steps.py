@@ -79,8 +79,28 @@ def step_on_admin_page(context, who, label):
 
 
 @when('{who:Person} hides the report "{label:Q}"')
-def step_hide(context, who, label):
+@when("{who:Person} hides the report")
+def step_hide(context, who, label=None):
     admin.hide_report(page(context, who), context.base_url, report(context, label).public_id)
+
+
+@when("{who:Person} opens the report's public page")
+def step_open_public_page(context, who):
+    p = page(context, who)
+    response = p.goto(report(context).url)
+    assert response.status == 200, f"The report's page answered {response.status}"
+
+
+@then('{who:Person} sees the banner for staff "{text:Q}"')
+def step_staff_banner(context, who, text):
+    expect(page(context, who).locator("#staff-preview")).to_contain_text(text)
+
+
+@then("the page asks search engines not to index it and offers no link preview")
+def step_noindex(context):
+    p = page(context, "the moderator")
+    expect(p.locator('meta[name="robots"][content="noindex"]')).to_have_count(1)
+    expect(p.locator('meta[property^="og:"]')).to_have_count(0)
 
 
 @then("the report is in no list, not even the one with resolved and expired reports")

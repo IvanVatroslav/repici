@@ -30,7 +30,7 @@ from messaging.services import accepts_messages
 from . import codes, ownership, share_card, wording
 from .forms import RADIUS_CHOICES, ReportFilterForm
 from .models import Photo
-from .public import poster_url, public_queryset, to_public
+from .public import poster_url, public_queryset, staff_preview_queryset, to_public
 from .search_plan import shown_plan
 from .sharing import cut, file_name, image_alt, share_context
 
@@ -55,6 +55,10 @@ def home(request):
 @require_safe
 def detail(request, public_id: str):
     report = public_queryset().filter(public_id=public_id).first()
+    # Staff see a hidden or checked report as visitors saw it, under a banner.
+    staff_preview = report is None and request.user.has_perm("reports.view_report")
+    if staff_preview:
+        report = staff_preview_queryset().filter(public_id=public_id).first()
     if report is None:
         raise Http404
     public = to_public(report, public_phone=public_phone(report))
@@ -69,6 +73,7 @@ def detail(request, public_id: str):
             "report": public,
             **share_context(public),
             "is_owner": is_owner,
+            "staff_preview": staff_preview,
             "just_posted": just_posted,
             # The owner of an active lost cat or dog report sees the search plan,
             # the finder of an active found report what to do now.

@@ -124,7 +124,12 @@ version, vector)` table.
 2. **Public views never see model instances.** `reports/public.py` builds a
    frozen `PublicReport` dataclass from an explicit allow-list
    (`PUBLIC_FIELDS`) and the public queryset uses `.only(*PUBLIC_FIELDS)`.
-   A new model field stays private until someone adds it there.
+   A new model field stays private until someone adds it there. The one
+   page that also shows a report visitors cannot see (hidden or being
+   checked) is the report page for staff with the `reports.view_report`
+   permission: `staff_preview_queryset()` loads the same public columns in
+   any status, the page carries a red "Samo za moderatore" band with the
+   status, `noindex` and no link-preview tags. Everyone else still gets 404.
 3. **Exact pin never leaves the server.** Pages, maps and GeoJSON use
    `public_location`; the radius filter also runs on `public_location`, so
    repeated searches cannot triangulate the pin. The detail map draws a circle,

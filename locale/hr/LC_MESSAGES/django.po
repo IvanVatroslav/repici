@@ -3901,6 +3901,16 @@ msgstr "druga aplikacija, s nepotvrđene adrese"
 
 msgid "Warnings on the page"
 msgstr "Upozorenja na stranici"
+
+msgid "Staff only: this report is not publicly visible."
+msgstr "Samo za moderatore: ovaj oglas nije javno vidljiv."
+
+#, python-format
+msgid ""
+"Status: %(status)s. Visitors do not see this page; it shows what they saw."
+msgstr ""
+"Status: %(status)s. Posjetitelji ne vide ovu stranicu; ona pokazuje ono što "
+"su vidjeli."
 #: sharing
 msgctxt "short ask, feminine"
 msgid "If you see her, get in touch:"

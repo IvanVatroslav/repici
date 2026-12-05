@@ -638,6 +638,8 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .status-band p { margin: .25rem 0 0; }
 .status-band .status-band-title { margin: 0; font-size: 1.25rem; line-height: 1.75rem; font-weight: 700; color: var(--head); }
 .status-band-good { background: var(--good-soft); border-color: var(--found); }
+/* A moderator looking at a report visitors cannot see (views_public.detail). */
+.status-band-staff { background: var(--danger-soft); border-color: var(--danger); }
 
 /* The poster is paper, not a screen: black on white so it survives a cheap
    printer, one sheet of A4, the photo and the code as large as they can be. */

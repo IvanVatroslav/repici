@@ -19,6 +19,27 @@ Feature: Moderation
     And the report is not in the map data
     And Ana's manage page says "Moderator je sakrio ovaj oglas. Drugima nije vidljiv. I dalje ga možeš obrisati."
 
+  Scenario: A moderator sees a hidden report as visitors saw it, and visitors still do not
+    When the moderator signs in to the administration
+    And he hides the report "Mrkva"
+    And he opens the report's public page
+    Then he sees the banner for staff "Samo za moderatore: ovaj oglas nije javno vidljiv."
+    And he sees the banner for staff "Status: Sakriven."
+    And he sees "Mrkva"
+    And the page asks search engines not to index it and offers no link preview
+    And the report's public page no longer exists
+
+  Scenario: A report being checked also opens for a moderator, with its status
+    Given Marko, Ivo and Petra each flag the report from a connection of their own
+    When the moderator signs in to the administration
+    And he opens the report's public page
+    Then he sees the banner for staff "Status: Na provjeri."
+
+  Scenario: An active report shows the moderator no banner
+    When the moderator signs in to the administration
+    And he opens the report's public page
+    Then he does not see "Samo za moderatore"
+
   Scenario: Hiding a report asks first, and going back leaves it public
     When the moderator signs in to the administration
     And he runs the hide action on the report "Mrkva"
