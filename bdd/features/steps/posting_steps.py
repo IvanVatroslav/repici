@@ -153,7 +153,8 @@ def step_sees_public(context, who, badge):
     assert context.report is not None and context.report.public_id == public_id
     # A chip when the heading is the animal's name, otherwise the heading says it.
     badges = p.locator(".report-detail .badges .badge").all_inner_texts()
-    heading = p.get_by_role("heading", level=1).inner_text()
+    # Right after posting the title is the h2 under "Oglas je objavljen".
+    heading = p.locator(".detail-head").get_by_role("heading").first.inner_text()
     assert badge in badges or heading.startswith(badge + " "), (
         f"Expected the report to be marked {badge!r}; its heading is {heading!r}, "
         f"its badges: {badges}"

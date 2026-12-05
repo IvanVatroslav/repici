@@ -58,7 +58,8 @@ def detail(request, public_id: str):
     is_owner = ownership.has_cookie_access(request, public_id)
     poster = poster_url(public_id, public.status, public.report_type)
     # Just posted (views_post.create tags its message): sharing goes first.
-    just_posted = is_owner and any("posted" in m.extra_tags for m in messages.get_messages(request))
+    posted_lines = [str(m) for m in messages.get_messages(request) if "posted" in m.extra_tags]
+    just_posted = is_owner and bool(posted_lines)
     return render(
         request,
         "reports/detail.html",
@@ -70,6 +71,7 @@ def detail(request, public_id: str):
             "share_image_height": share_card.HEIGHT,
             "is_owner": is_owner,
             "just_posted": just_posted,
+            "posted_lines": posted_lines,
             # The owner of an active lost cat or dog report sees the search plan,
             # the finder of an active found report what to do now.
             "plan": (

@@ -14,6 +14,16 @@
   <meta name="twitter:card" content="summary_large_image">{% endblock %}
 {% block wrap %}wrap{% if not report.photos %} wrap-reading{% endif %}{% endblock %}
 {% block content %}
+{% if just_posted %}
+{# Right after posting the page's heading says so, then the one step that matters, then sharing; the report's own title is an h2 below. #}
+<section class="posted" aria-labelledby="posted-title">
+  <h1 id="posted-title">{% translate "Your report is published" %}</h1>
+  <div class="notice notice-good" role="status">
+    {% for line in posted_lines %}<p>{% if forloop.first %}<strong>{{ line }}</strong>{% else %}{{ line }}{% endif %}</p>{% endfor %}
+    <p>{% translate "Can't see the email? Look in your spam folder." %}</p>
+  </div>
+</section>
+{% endif %}
 {% if just_posted and report.status == "active" %}{% include "reports/_share.html" with public_id=report.public_id first=True %}{% endif %}
 {# One reading order for every width: photos, the facts, the contact, the rest. On a desk (site.css) the photos and the contact form the left column. #}
 <article class="report-detail{% if report.photos %} has-photos{% endif %}">
@@ -28,7 +38,7 @@
 
   <div class="detail-main">
   <header class="detail-head">
-    <h1>{{ report.title }}</h1>
+    {% if just_posted %}<h2 class="detail-title">{{ report.title }}</h2>{% else %}<h1>{{ report.title }}</h1>{% endif %}
     {% if not report.photos %}<p class="detail-nophoto">{% translate "No photo" %}</p>{% endif %}
     {# When and where: the two things a neighbour needs first, right under the name. #}
     <p class="detail-when"><span class="detail-when-label">{{ report.event_label }}</span>

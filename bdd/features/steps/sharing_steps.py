@@ -199,15 +199,26 @@ def step_share_image_gone(context):
     assert response.status == 404, f"Expected 404 for the share image, got {response.status}"
 
 
+@then('right after posting the page is headed "{heading:Q}" and says first, in bold, "{text:Q}"')
+def step_posted_heading(context, heading, text):
+    p = page(context, "she")
+    expect(p.get_by_role("heading", level=1)).to_have_text(heading)
+    posted = p.locator("section.posted")
+    expect(posted.locator(".notice p").first.locator("strong")).to_have_text(text)
+    # The heading comes first on the page: nothing, not sharing either, above it.
+    first = p.evaluate("() => document.querySelector('main h1, main h2').textContent.trim()")
+    assert first == heading, f"The first heading on the page is {first!r}"
+
+
 @then("the sharing links come right after the notice that {who:Person}'s report is published")
 def step_sharing_first(context, who):
     p = page(context, who)
-    notice = p.locator(".messages")
-    expect(notice).to_contain_text("Oglas je objavljen.")
+    notice = p.locator("section.posted")
+    expect(notice).to_contain_text("Oglas je objavljen")
     # Nothing but the sharing section stands between the notice and the report.
     order = p.evaluate(
         """() => {
-            const notice = document.querySelector('.messages');
+            const notice = document.querySelector('section.posted');
             const spread = document.querySelector('section.spread');
             const photo = document.querySelector('.gallery, .photo-none, .report-detail');
             const after = (a, b) =>

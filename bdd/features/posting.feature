@@ -20,7 +20,7 @@ Feature: Posting a report
     And she agrees to be contacted through the site
     And she publishes the report
     Then she sees the public page of her report marked "<badge>"
-    And she is told "Oglas je objavljen."
+    And she is told "Oglas je objavljen"
     And the report page shows "Riđi mačak, plašljiv."
     And the report page shows "Trešnjevka, kod tržnice"
     And she receives an email "Još jedan korak: potvrdi e-mail za svoj oglas" with her private link

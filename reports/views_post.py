@@ -62,20 +62,30 @@ def create(request, type_slug: str):
             ratelimit.record("post-email", address, POST_EMAIL_WINDOW)
             # Tagged "posted": the report page puts the sharing buttons and,
             # for a found report, the finder's next steps right under it.
-            published = _(
-                "Your report is published. One more important step: open the email we "
-                "have just sent you and tap the first link in it. From then on we email you "
-                "whenever someone writes to you. Until you do, you get only one short "
-                "email, when the first message arrives. Can't see it? Look in your "
-                "spam folder."
+            # The report page shows these under "Oglas je objavljen", the first in bold.
+            messages.success(
+                request,
+                _("Open the email we have just sent you and tap the first link in it."),
+                extra_tags="posted",
+            )
+            messages.success(
+                request,
+                _(
+                    "From then on we email you whenever someone writes to you. Until you "
+                    "do, you get only one short email, when the first message arrives."
+                ),
+                extra_tags="posted",
             )
             if form.cleaned_data["show_phone"]:
                 # contacts/disclosure.py shows the number only after that step.
-                published += " " + _(
-                    "Your phone number will appear on the report and the poster once you "
-                    "open the link."
+                messages.success(
+                    request,
+                    _(
+                        "Your phone number will appear on the report and the poster once "
+                        "you open the link."
+                    ),
+                    extra_tags="posted",
                 )
-            messages.success(request, published, extra_tags="posted")
             response = redirect("reports:detail", public_id=report.public_id)
             ownership.remember(request, response, report.public_id)
             ownership.remember_posted(request, response, report.public_id)

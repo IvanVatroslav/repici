@@ -45,7 +45,7 @@ Feature: Posters and sharing
 
   Scenario: A resolved report has no poster and no sharing links
     When Ana opens the manage page of her report
-    And she presses "Ljubimac je doma: označi kao riješeno"
+    And she presses "Ljubimac je doma"
     And Marko opens the report page
     Then Marko does not see "Ispiši plakat"
     And Marko does not see "WhatsApp"
