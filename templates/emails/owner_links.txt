@@ -1,10 +1,19 @@
 {% load i18n %}{% autoescape off %}{% translate "Hello," %}
 
-{% translate "you asked for links to manage your reports. Each link lets you edit the report, mark it as resolved, extend it or delete it together with your data. Older links no longer work." %}
+{% translate "you asked for your links. The links in our older emails no longer work: use these." %}
+{% if links %}
+{% translate "Your reports. Each link lets you edit the report, mark it as resolved, extend it or delete it together with your data:" %}
 {% for item in links %}
 - {{ item.report.headline }}{% if item.report.name %} ({{ item.report.name }}){% endif %}, {{ item.report.created_at|date:"j. n. Y." }}
   {{ item.manage_url }}
-{% endfor %}
+{% endfor %}{% endif %}{% if conversations %}
+{% translate "Your conversations. Each link opens the conversation, where you read and write messages:" %}
+{% for item in conversations %}
+- {% if item.is_own_report %}{% blocktranslate with title=item.title %}About your report "{{ title }}"{% endblocktranslate %}{% else %}{% blocktranslate with title=item.title %}About the report "{{ title }}"{% endblocktranslate %}{% endif %}
+  {{ item.url }}
+{% endfor %}{% endif %}
+{% translate "Do not share these links: whoever has one can act in your name." %}
+
 {% translate "If you did not ask for this, you can ignore this email." %}
 
 {{ site_name }}

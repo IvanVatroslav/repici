@@ -34,6 +34,8 @@ Feature: Moderation
     When the moderator signs in to the administration
     And he opens the report's public page
     Then he sees the banner for staff "Status: Na provjeri."
+    And he sees "Mrkva"
+    And the report's public page says it is being checked and shows nothing of the report
 
   Scenario: An active report shows the moderator no banner
     When the moderator signs in to the administration

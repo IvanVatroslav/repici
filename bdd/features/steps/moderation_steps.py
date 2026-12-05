@@ -144,6 +144,14 @@ def step_ana_manage_says(context, text):
     expect(p.locator("main")).to_contain_text(text)
 
 
+@then('Ana\'s manage page does not say "{text:Q}"')
+def step_ana_manage_not_says(context, text):
+    p = page(context, "Ana")
+    p.goto(report(context).manage_url)
+    expect(p.get_by_role("heading", level=1)).to_have_text("Upravljanje oglasom")
+    expect(p.locator("main")).not_to_contain_text(text)
+
+
 def _write(context, who, message, label=None, photo=None):
     someone = person(context, who)
     p = someone.page

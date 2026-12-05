@@ -622,6 +622,10 @@ class ReportCreateForm(HoneypotMixin, ReportDetailsForm):
             field.required = True
             field.help_text = CONTACT_REQUIRED_HELP
             field.error_messages["required"] = CONTACT_REQUIRED_ERROR
+        else:
+            self.fields["consent_contact"].help_text = _(
+                "Tick it if you want the owner to be able to ask you where exactly you saw it."
+            )
 
     @property
     def is_extra_detail_used(self) -> bool:

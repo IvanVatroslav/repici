@@ -5,10 +5,10 @@
   {% elif report.status != "active" %}
     <p>{% translate "This report is no longer active, so it cannot be contacted through the site." %}</p>
   {% elif not accepting %}
-    <p>{% translate "The person who posted this report chose not to be contacted through the site. Please share the report with people in the neighbourhood." %}</p>
+    <p>{% translate "This person cannot be written to through the site." %} {% translate "Please share the report with people in the neighbourhood." %}</p>
   {% else %}
     <p>{% translate "Write to the person who posted this report. Neither of you sees the other's email address unless you write it in a message." %}</p>
-    {% include "messaging/_safety_banner.html" %}
+    {% include "messaging/_safety_banner.html" with safety=contact_safety %}
     <form method="post" action="{% url 'messaging:contact' report.public_id %}" enctype="multipart/form-data" class="narrow-form" novalidate>{% csrf_token %}
       {% if form.non_field_errors %}<div class="errors errors-box" role="alert">{{ form.non_field_errors }}</div>{% endif %}
       {% include "reports/_field.html" with field=form.message %}

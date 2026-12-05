@@ -28,7 +28,7 @@ COPY . .
 # secret and "no proxy, no HTTPS" are enough here (the settings refuse to
 # load without them); the real values come from the environment at runtime.
 RUN export DJANGO_SECRET_KEY=build-only DJANGO_BEHIND_TLS_PROXY=0 DJANGO_SSL_REDIRECT=0 \
-        DJANGO_HSTS_SECONDS=0 NUM_PROXIES=0 \
+        DJANGO_HSTS_SECONDS=0 NUM_PROXIES=0 CONTACT_EMAIL=build-only@example.invalid \
     && python manage.py compilemessages -l hr --ignore=.venv \
     && python manage.py collectstatic --noinput
 

@@ -56,8 +56,9 @@
       <ul class="footer-links">
         {% if PLACES_VISIBLE %}<li><a href="{% url 'places:emergency' %}">{% translate "Emergency: vets and shelters" %}</a></li>{% endif %}
         <li><a href="{% url 'alerts:signup' %}">{% translate "Email alerts" %}</a></li>
-        <li><a href="{% url 'reports:link_request' %}">{% translate "Manage or delete my report" %}</a></li>
+        <li><a href="{% url 'reports:link_request' %}">{% translate "Send me my links" %}</a></li>
         <li><a href="{% url 'reports:privacy' %}">{% translate "Privacy" %}</a></li>
+        <li>{% translate "Write to us:" %} <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a></li>
       </ul>
     </div>
   </footer>

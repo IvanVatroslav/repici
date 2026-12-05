@@ -1,0 +1,1 @@
+{% load i18n %}{% if notice == "review" %}{% translate "We are checking your report" %}{% elif notice == "hidden" %}{% translate "A moderator has hidden your report" %}{% else %}{% translate "Your report is back on the site" %}{% endif %} · {{ site_name }}
