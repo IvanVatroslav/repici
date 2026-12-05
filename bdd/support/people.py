@@ -2,6 +2,7 @@
 browser context: own cookies, own storage), as if on their own phone."""
 
 import re
+import time
 from dataclasses import dataclass, field
 
 from playwright.sync_api import Browser, BrowserContext, Page
@@ -61,6 +62,37 @@ class Person:
     # What this person's browser refused to load or run because of a page's
     # Content-Security-Policy, in any page they opened.
     csp_violations: list[str] = field(default_factory=list)
+    # Requests this person's browser has started and not yet finished or
+    # failed, by Playwright's request object, and when the last one changed.
+    open_requests: dict[int, str] = field(default_factory=dict)
+    last_request_change: float = 0.0
+
+    def request_started(self, request) -> None:
+        self.open_requests[id(request)] = request.url
+        self.last_request_change = time.monotonic()
+
+    def request_ended(self, request) -> None:
+        self.open_requests.pop(id(request), None)
+        self.last_request_change = time.monotonic()
+
+    def wait_until_settled(self, quiet_seconds: float = 0.5, timeout_seconds: float = 10) -> None:
+        """Wait until the page and every frame in it have loaded and no
+        request has been open for ``quiet_seconds``.
+
+        Not Playwright's "networkidle": Chromium does not always send that
+        signal for a frame whose navigation failed (every request to another
+        site is refused here, so a video player's frame shows Chrome's error
+        page), and the wait then lasts for ever on a quiet page."""
+        self.page.wait_for_load_state("load")
+        for frame in self.page.frames:
+            frame.wait_for_load_state("load")
+        deadline = time.monotonic() + timeout_seconds
+        while self.open_requests or time.monotonic() - self.last_request_change < quiet_seconds:
+            if time.monotonic() > deadline:
+                raise AssertionError(
+                    f"{self.name}'s page kept loading: {list(self.open_requests.values())}"
+                )
+            self.page.wait_for_timeout(100)
 
 
 class Cast:
@@ -108,6 +140,10 @@ class Cast:
         ctx.set_default_timeout(self.timeout_ms)
         ctx.set_extra_http_headers(header(SHARED_ADDRESS))
         person.outside_requests.clear()
+        person.open_requests.clear()
+        ctx.on("request", lambda r: person.request_started(r))
+        ctx.on("requestfinished", lambda r: person.request_ended(r))
+        ctx.on("requestfailed", lambda r: person.request_ended(r))
         ctx.route("**/*", lambda route: self._route(route, person))
         ctx.expose_binding(
             "bddCspViolation", lambda _source, text: person.csp_violations.append(text)
