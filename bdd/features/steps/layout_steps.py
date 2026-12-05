@@ -11,12 +11,8 @@ HEIGHT = {True: 780, False: 900}
 TOLERANCE = 1
 
 
-def _report_path(context) -> str:
-    return report(context).url.removeprefix(context.base_url)
-
-
 def _url(context, page_name: str, language: str) -> str:
-    return layout.address(context.base_url, page_name, language, _report_path(context))
+    return layout.address(context.base_url, page_name, language, layout.report_path(context))
 
 
 @when(

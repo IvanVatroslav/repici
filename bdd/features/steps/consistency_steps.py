@@ -5,7 +5,7 @@ the same everywhere: in both languages, chosen or not, on every page
 
 from behave import given, then, when
 from support import layout
-from support.scenario import page, person, post_as, report
+from support.scenario import page, person, post_as
 
 TOLERANCE = 1
 PHONES = (320, 360, 375, 390, 393, 412, 430)
@@ -16,14 +16,10 @@ SPACES = (8, 16, 24, 32, 48)
 ACCENT = "rgb(91, 42, 165)"
 
 
-def _path(context) -> str:
-    return report(context).url.removeprefix(context.base_url)
-
-
 def _url(context, page_name: str, language: str) -> str:
     # Only the pages of one report need a report.
     needs_report = "{" in layout.PAGES[page_name]
-    path = _path(context) if needs_report else ""
+    path = layout.report_path(context) if needs_report else ""
     return layout.address(context.base_url, page_name, language, path)
 
 
@@ -386,7 +382,7 @@ H1_PAGES = {
 )
 def step_measure_h1(context, who):
     person(context, who)
-    paths = {**H1_PAGES, "the report page": _path(context)}
+    paths = {**H1_PAGES, "the report page": layout.report_path(context)}
     context.h1_tops = {}
     for language, (prefix, _locale) in layout.LANGUAGES.items():
         for width in (375, 1280):
@@ -523,9 +519,3 @@ def step_switch_leads_to(context, path):
     switch = page(context, "he").locator("header .language-switch")
     href = switch.get_attribute("href")
     assert href == path, f"The switch leads to {href}, not {path}"
-
-
-@then('the page does not say "{text:Q}"')
-def step_page_does_not_say(context, text):
-    main = page(context, "he").locator("main").inner_text()
-    assert text not in main, f"The page says {text!r}"
