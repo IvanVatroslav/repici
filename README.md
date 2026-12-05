@@ -356,6 +356,8 @@ visitor's address, which the app reads from `X-Forwarded-For` with
   PHOTO_MAX_BYTES` plus a margin, 70 MB with the defaults (nginx
   `client_max_body_size 70m;`). The app stops keeping a file once it passes
   `PHOTO_MAX_BYTES`, but it still reads the rest of the body.
+- **Compress HTML at the proxy** (gzip or deflate): Facebook's link-preview
+  crawler requires it, and the app does not compress.
 
 If your GDAL is older than 3.9, Django prints warning `gis.W001`; set
 `DJANGO_SILENCED_CHECKS=gis.W001` to hide it (the app never parses
