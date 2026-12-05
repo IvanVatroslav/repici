@@ -48,7 +48,7 @@ def create(request, type_slug: str):
             # for a found report, the finder's next steps right under it.
             published = _(
                 "Your report is published. One more important step: open the email we "
-                "have just sent you and open the link in it. From then on we email you "
+                "have just sent you and tap the first link in it. From then on we email you "
                 "whenever someone writes to you. Until you do, you get only one short "
                 "email, when the first message arrives. Can't see it? Look in your "
                 "spam folder."

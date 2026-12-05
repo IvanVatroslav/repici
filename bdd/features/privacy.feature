@@ -142,7 +142,7 @@ Feature: Privacy on public pages
     When Ana opens the manage page of her report
     Then Ana sees "Tvoj broj telefona pojavit će se na oglasu i plakatu kad otvoriš poveznicu."
     And Ana does not see "Tvoj broj telefona prikazan je na oglasu i plakatu."
-    When Ana opens the private link from the email "Tvoj oglas je objavljen"
+    When Ana opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas"
     Then Ana sees "Tvoj broj telefona prikazan je na oglasu i plakatu."
     When a visitor opens the report page
     Then the report page offers to call "091 778 1234"
@@ -153,7 +153,7 @@ Feature: Privacy on public pages
     # An address counts as confirmed only in the browser that posted the
     # report, or with the button on the page the link opens (confirming.feature).
     When Ana chooses to show her phone number on the report
-    And a link scanner opens the private link from the email "Tvoj oglas je objavljen" to Ana
+    And a link scanner opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas" to Ana
     And a visitor opens the report page
     Then the report page does not offer to call "091 778 1234"
     When a visitor opens the poster page
@@ -198,7 +198,7 @@ Feature: Privacy on public pages
     When Ana posts another lost cat report with the same private details, showing her phone number
     Then Petra receives an alert about "Mrkva"
     And none of the private details appear in the alert
-    When Ana opens the private link from the email "Tvoj oglas je objavljen"
+    When Ana opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas"
     And a visitor follows the link to the report in Petra's alert
     Then the report page offers to call "091 778 1234"
 

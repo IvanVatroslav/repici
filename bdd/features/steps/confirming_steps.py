@@ -85,4 +85,4 @@ def step_one_tile_asks(context, who, question):
     )
     assert len(tiles) == 1 and question in tiles[0], f"Expected one tile {question!r}: {tiles}"
     text = page(context, who).locator("main").inner_text()
-    assert "Otvori poveznicu iz e-maila" not in text, "The page also asks her to open the link"
+    assert "Potvrdi svoju e-mail adresu" not in text, "The page also asks her to open the link"

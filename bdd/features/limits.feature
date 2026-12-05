@@ -141,5 +141,5 @@ Feature: Limits against spam
     And Marko has written "Vidio sam je kod tržnice." to the poster
     When Ivo writes "Ja sam Marko." to the poster 3 times with Marko's address
     And Luka writes "Vidio sam je i ja." to the poster
-    Then Luka receives an email "Tvoj razgovor o oglasu"
+    Then Luka receives an email "Otvori da dobiješ odgovor o oglasu"
     And Marko has received exactly 1 email "Nova poveznica na tvoj razgovor"

@@ -1,1 +1,1 @@
-{% load i18n %}{% translate "Your conversation about a report" %} · {{ site_name }}
+{% load i18n %}{% autoescape off %}{% if report_label %}{% blocktranslate %}Open this to get the reply about the report "{{ report_label }}"{% endblocktranslate %}{% else %}{% translate "Open this to get the reply about a report" %}{% endif %} · {{ site_name }}{% endautoescape %}

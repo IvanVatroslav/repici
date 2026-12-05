@@ -17,21 +17,21 @@ Feature: Confirming an email address
     And Ana chooses to show her phone number on the report
 
   Scenario: A link scanner that opens the emailed link confirms nothing
-    When a link scanner opens the private link from the email "Tvoj oglas je objavljen" to Ana
+    When a link scanner opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas" to Ana
     Then the page it got asks "Je li ovo tvoj oglas?"
     When a visitor opens the report page
     Then the report page does not offer to call "091 778 1234"
     And Ana's manage page asks her to confirm her email address
 
   Scenario: The browser that posted the report confirms by opening the link
-    When Ana opens the private link from the email "Tvoj oglas je objavljen"
+    When Ana opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas"
     Then Ana does not see "Je li ovo tvoj oglas?"
     When a visitor opens the report page
     Then the report page offers to call "091 778 1234"
 
   Scenario: In another browser the link asks, and the button confirms
     When Ana uses a different browser
-    And Ana opens the private link from the email "Tvoj oglas je objavljen"
+    And Ana opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas"
     Then Ana sees "Je li ovo tvoj oglas?"
     And Ana's page has one lavender tile, and it asks "Je li ovo tvoj oglas?"
     When a visitor opens the report page
@@ -52,7 +52,7 @@ Feature: Confirming an email address
 
   Scenario: "Not my report" deletes the report, so nothing more is sent for it
     When Ana uses a different browser
-    And Ana opens the private link from the email "Tvoj oglas je objavljen"
+    And Ana opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas"
     And Ana follows "Nije moj oglas"
     And she presses "Da, obriši sve"
     Then she is told "Oglas, njegove fotografije i tvoji kontakt podaci su obrisani."
@@ -67,7 +67,7 @@ Feature: Confirming an email address
     When Marko opens the conversation link from his email
     And Marko replies "Bio je kod tržnice oko šest."
     And Ivo writes "Javljam se da je netko pita." to the poster
-    Then Ivo receives an email "Tvoj razgovor o oglasu"
+    Then Ivo receives an email "Otvori da dobiješ odgovor o oglasu"
     And Ana has received no email "Nova poruka o oglasu"
 
   Scenario: The poster confirms on the conversation page of that notice
@@ -95,7 +95,7 @@ Feature: Confirming an email address
   Scenario: A finder's link opened by a link scanner leaves his address unconfirmed
     Given Ana has confirmed her email address
     When Marko writes "Vidio sam riđeg mačka." to the poster
-    And a link scanner opens the conversation link from the email "Tvoj razgovor o oglasu" to Marko
+    And a link scanner opens the conversation link from the email "Otvori da dobiješ odgovor o oglasu" to Marko
     Then the page it got asks "Je li prva poruka u ovom razgovoru tvoja?"
     When Ana opens the conversation from her manage page
     Then Ana sees the message "Vidio sam riđeg mačka." from "Marko"

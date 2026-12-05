@@ -1,18 +1,22 @@
-{% load i18n %}{% autoescape off %}{% if reason == "created" %}{% translate "Open the private link below once and confirm that the report is yours (in the browser you posted it from, opening the link is enough). From then on we email you whenever someone writes to you about your report. Until you do, you get only one short email, when the first message arrives." %}
+{% load i18n %}{% autoescape off %}{% if reason == "created" %}{% translate "Tap this link. After that we email you about every new message." %}
+{{ manage_url }}
 
-{% endif %}{% translate "Hello," %}
+{% translate "On the page it opens, confirm that the report is yours (in the browser you posted it from, opening the link is enough). Until you do, you get only one short email, when the first message arrives." %}
 
-{% if reason == "created" %}{% translate "your report is published:" %}{% else %}{% translate "here is the public page of your report:" %}{% endif %}
-{{ public_url }}
+{% translate "Keep this link: with it you can edit the report, mark it as resolved, extend it or delete it together with your data." %}
+{% else %}{% translate "Hello," %}
 
 {% translate "Your private link for editing the report, marking it as resolved, extending it or deleting it together with your data:" %}
 {{ manage_url }}
-
+{% endif %}
 {% translate "Do not share this link: whoever has it can change your report." %}
 
 {% blocktranslate %}The report stays active for {{ expiry_days }} days. You can extend it with the same link.{% endblocktranslate %}
 
 {% translate "Stay safe: never pay anyone who says they found your pet before you see the animal, and never pass on codes you get by SMS." %}
+
+{% translate "Public page to share:" %}
+{{ public_url }}
 
 {{ site_name }}
 {% endautoescape %}
