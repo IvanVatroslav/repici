@@ -919,7 +919,11 @@ poruku" and "Nazovi" in the first screen; it jumps to the share block.
 TikTok and others; `core/in_app.py` reads the User-Agent, the only sign
 there is) the posting form, the edit page and the image pages say how to
 open the page in the browser, because choosing a photo or downloading may
-not work there, with a button that copies the address. Those views send
+not work there. The posting form and the image pages, which open for
+anyone, add a button that copies the address. The edit page instead says
+to open the emailed link in the browser, with "Pošalji mi moje
+poveznice": its own address needs the owner's cookie, which the phone's
+browser does not have. Those views send
 `Vary: User-Agent` so a cache never hands that line to another browser.
 
 **After a report ends** its manage page, also right after resolving,
