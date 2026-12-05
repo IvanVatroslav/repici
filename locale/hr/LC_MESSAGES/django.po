@@ -5932,3 +5932,19 @@ msgstr "Pomoć"
 
 msgid "About the site"
 msgstr "O stranici"
+
+# Layout fixes after the front-end review (5 December 2026)
+msgid "More ways to share"
+msgstr "Više načina dijeljenja"
+
+msgid "Choose a photo"
+msgstr "Odaberi fotografiju"
+
+msgid "Time"
+msgstr "Vrijeme"
+
+msgid "Approximate is fine."
+msgstr "Može i otprilike."
+
+msgid "Use my location"
+msgstr "Koristi moju lokaciju"

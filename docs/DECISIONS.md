@@ -117,6 +117,13 @@ especially for emergencies".
   URI (opens the phone's own maps app, but does nothing on most desktops).
 - **Off until checked.** `PLACES_VISIBLE` stays off until the owner has
   phoned each place and a vet has read the wording.
+- **No empty shell** (5 December 2026, after the owner opened an empty
+  `/hitno/` and asked where the map was). A page with nothing to show does
+  not exist: while no place is published, the pages answer 404 as if
+  switched off and every link to them goes too. Decided once, in
+  `places.public.places_shown()`, which the views, the sitemap and the
+  context processor use, never in each template. Alternative: an empty
+  page with a note, which is the dead end the owner rejected.
 
 ## First aid (built 5 December 2026, switched off)
 

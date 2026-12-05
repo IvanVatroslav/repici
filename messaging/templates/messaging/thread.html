@@ -79,7 +79,7 @@
 <form method="post" enctype="multipart/form-data" class="narrow-form reply-form" novalidate>{% csrf_token %}
   <input type="hidden" name="action" value="reply">
   {% include "reports/_field.html" with field=reply_form.body %}
-  {% include "reports/_field.html" with field=reply_form.photo %}
+  {% include "messaging/_photo_field.html" with field=reply_form.photo %}
   <p><button type="submit" class="button button-primary">{% translate "Send" %}</button></p>
 </form>
 {% else %}
@@ -113,4 +113,5 @@
   </li>
 </ul>
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/thread-latest.js' %}"></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/thread-latest.js' %}"></script>
+<script src="{% static 'js/photo-input.js' %}"></script>{% endblock %}

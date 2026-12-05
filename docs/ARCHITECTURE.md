@@ -773,10 +773,14 @@ page.
 
 ## Places: vets and shelters
 
-`places/`; why in `docs/DECISIONS.md`. Behind `PLACES_VISIBLE` (off by
-default): when off, `/hitno/`, `/veterinari/` and
-`/veterinari/karta.geojson` answer 404 and no template links to them (the
-`PLACES_VISIBLE` context variable).
+`places/`; why in `docs/DECISIONS.md`. Shown only while
+`places.public.places_shown()` is true: `PLACES_VISIBLE` is on (off by
+default) and at least one place is published. Otherwise `/hitno/`,
+`/veterinari/` and `/veterinari/karta.geojson` answer 404, the sitemap
+leaves them out and no template links to them (the `PLACES_VISIBLE`
+context variable, which is that function's answer, asked only by a page
+that uses it). No page is an empty shell (`docs/DECISIONS.md`, "No empty
+shell").
 
 - **Data.** Staff enter each `CuratedPlace` in the admin: name, kind (vet or
   shelter), address, a point (typed as latitude and longitude, inside
@@ -875,6 +879,9 @@ same under `/en/`; the path words stay Croatian.
   veterinaru", "Veterinaru danas", "Prati stanje"; "Vet now", "Vet today",
   "Watch closely"); the admin keeps the model's longer labels. Everything
   on the page shares one column's edges. With `?q=` the page
+  when the vets pages are shown (`places_shown()`) (otherwise "Nazovi svog veterinara.") and the
+  three rules, then the search form (GET, `?q=`), the kinds as jump links
+  and the entries as rows (name, animal, urgency). With `?q=` the page
   shows what was found; when nothing is found it says so and shows the
   whole list under it. `static/js/first-aid-search.js` fetches the same
   address while you type, swaps `#aid-results`, replaces the address and
@@ -980,8 +987,8 @@ Why in `docs/DECISIONS.md`, "An animal found dead". Tested by
   the owner" and the SMS line; nobody is told to ask for a fresh photo,
   to meet, or to check a claimant. A finds-nearby email with such an item
   carries the first pair. The report page's "Je li ovo tvoja životinja?"
-  box compares the description and keeps "never pay, never pass on SMS
-  codes"; a message's "Oprezno" box, on the page and in the email, leaves
+  box compares the description; the safety advice stands once, at the
+  contact form; a message's "Oprezno" box, on the page and in the email, leaves
   out "ask for a photo taken today".
 - Unchanged: flags, screening, expiry, retention, the sitemap, matching and
   the list's filters.
@@ -997,7 +1004,7 @@ Why in `docs/DECISIONS.md`. Tested by `bdd/features/discovery.feature`;
   (a 200 at a plain GET address) or `mark_indexable(request, response)`:
   the home page, the list, the map, the three posting forms, the alerts
   form, about, privacy, support, `/hitno/` and `/veterinari/` (both
-  404 unless `PLACES_VISIBLE`), and `/prva-pomoc/` and each published
+  404 unless `places_shown()`), and `/prva-pomoc/` and each published
   entry (404 unless `FIRST_AID_VISIBLE`; a search, `?q=`, is not a plain
   address and says noindex). The report page opens itself only while
   the report is active and never for a staff preview. No template carries
@@ -1255,6 +1262,19 @@ in layers, each shown only where it can work, tested on the browser
 feature and never on its name. On the report page of an active report
 and on the manage page.
 
+Its first level is short (`_share_set.html`): the share sheet's button
+where the browser has one, the WhatsApp, Viber and Facebook pills and
+"Kopiraj poveznicu". On the poster's own pages (right after posting and the
+manage page), where sharing is the page's job, the first level also has
+"Kopiraj tekst za grupu" with its steps and the poster. Every other way
+(the group text on the report page, "Kopiraj tekst", Telegram, e-mail,
+the Messenger note, the picture for a post, the poster on the report page,
+the Instagram steps, the QR code and the text fields) is under one fold,
+"Više načina dijeljenja", so each layer below still has its next-best path;
+`share.js` opens the fold when it shows a field whose copy failed. On an
+English page the Croatian set comes first and "In English" stays its own
+fold.
+
 1. **Share sheet with the picture.** Where `navigator.canShare({files})`
    accepts the 1080x1350 picture, "Podijeli" hands the phone's share sheet
    the picture and the message text (T1, which ends with the link; the link
@@ -1305,8 +1325,11 @@ caption cannot be tapped.
    modules than the lower-case address; the short address route takes the
    full id and ignores case.
 
-A visitor's report page has an outlined "Podijeli" pill beside "Napiši
-poruku" and "Nazovi" in the first screen; it jumps to the share block.
+A visitor's report page has "Napiši poruku" right under the title, with a
+small outlined "Podijeli" pill beside it (and "Nazovi" where the poster
+shows a number), on the first screen of a 320x640 phone with a photo
+(`layout.feature`); the pill jumps to the share block. The contact section
+under it is headed "Napiši poruku".
 
 **Inside an app's own browser** (Instagram, Facebook, Messenger, Viber,
 TikTok and others; `core/in_app.py` reads the User-Agent, the only sign

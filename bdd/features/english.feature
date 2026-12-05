@@ -43,12 +43,17 @@ Feature: The site in English, from posting to "back home"
     And every email Emma received is in English
 
   Scenario: Every English page a visitor can reach, and the error pages, are in English
+    # A place is published, so the pages of vets and shelters exist (places.feature);
+    # like the reports, its name and address have no Croatian letters.
     Given Emma has posted these reports on the English site:
       | kind    | animal | name    |
       | lost    | cat    | Biscuit |
       | found   | dog    |         |
       | spotted | cat    |         |
     And a vet has read and published all the first-aid drafts
+    And the moderator has added these places:
+      | name            | address                   | hours           |
+      | Test Vet Clinic | 1 Invented Street, Zagreb | round the clock |
     When a visitor whose browser prefers English follows every link of the English site from its home page
     Then the crawl reached the English home page, list, map, the three forms, alerts, "send me my links", about, support, privacy, the vets and the emergency page, each report's page and pictures, and the lost report's poster
     And the crawl reached the English first-aid list and every first-aid entry

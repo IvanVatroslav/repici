@@ -702,3 +702,17 @@ msgid ""
 "On the phone a vet tells you whether to come at once and what to do on the "
 "way."
 msgstr "A vet will say whether to come in now and what to do on the way."
+
+# Layout fixes: titles that take as many lines as the Croatian ones at 320
+# to 1440 px (measured in Chrome with Figtree, h1 28px on a phone and 36px
+# from 48rem).
+msgid "Tell me when something turns up nearby"
+msgstr "Email me about reports nearby"
+
+msgid "Emergency: vets and shelters"
+msgstr "Emergency: vets & shelters"
+
+# The first of the four type chips, in the narrowest of their fixed tracks
+# (site.css, .filters .choices-type), like the Croatian "Sve".
+msgid "All types"
+msgstr "All"

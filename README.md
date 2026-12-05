@@ -158,7 +158,8 @@ and leaves it off in the second one.
 `/hitno/` (the emergency page) and `/veterinari/` (list, filters and map)
 show vets and shelters that staff enter in the admin and check by phone
 (`places/`). Switched off: set `PLACES_VISIBLE=1` once the list is filled
-in; until then both pages answer 404 and nothing links to them.
+in; until then, and while no place is published, both pages answer 404
+and nothing links to them.
 `PLACES_CHECK_VALID_DAYS` (default 60) is how long a phone check counts
 before a place's hours are shown as unknown. `make bdd` turns the pages on
 in the main test instance and leaves them off in the second one.
@@ -443,8 +444,8 @@ commits and the person who merges compiles and commits them.
 | `/izgubljena-poveznica/` | "Pošalji mi moje poveznice": new owner and conversation links by email; delete-my-data path |
 | `/obavijesti/` | Radius alerts sign-up (confirm and stop links under `/obavijesti/potvrdi/…` and `/obavijesti/odjava/…`) |
 | `/oglas/<id>/sumnjiv/` | "Sumnjiv oglas? Javi nam": flag a report for the moderators (thank-you page at `/sumnjiv-oglas/hvala/`) |
-| `/hitno/` | Emergency page: vets and shelters, who is open now (only with `PLACES_VISIBLE=1`) |
-| `/veterinari/` | Vets and shelters with filters and a map (`/veterinari/karta.geojson` behind it; only with `PLACES_VISIBLE=1`) |
+| `/hitno/` | Emergency page: vets and shelters, who is open now (only with `PLACES_VISIBLE=1` and a published place) |
+| `/veterinari/` | Vets and shelters with filters and a map (`/veterinari/karta.geojson` behind it; only with `PLACES_VISIBLE=1` and a published place) |
 | `/prva-pomoc/` | First aid and poisons, with a search (`?q=`); `/prva-pomoc/<slug>/` is one entry (only with `FIRST_AID_VISIBLE=1`) |
 | `/privatnost/` | Privacy summary (draft) |
 | `/o-nama/` | About the site: what it is for, the promise that it stays free, who runs it |

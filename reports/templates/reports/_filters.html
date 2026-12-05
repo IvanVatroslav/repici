@@ -1,11 +1,9 @@
-{% load i18n %}{# The type is a row of chips (a tap shows the result, js/filter-chips.js); the rest is folded under "Filtri" on a phone (open when one of them is set) and always shown on a desk (site.css). With fold_all (the map page) the chips are folded too. #}
-<form method="get" class="filters{% if fold_all %} filters-folded{% endif %}" id="filters" data-submit-on-type>
-  {% if not fold_all %}{% include "reports/_field.html" with field=form.type %}{% endif %}
-  <div class="filters-bar">
-  <details class="filters-more"{% if form.species.value or form.scope.value == "all" or form.near_point or fold_all and form.type.value %} open{% endif %}>
+{% load i18n %}{# One filter layout for the list and the map: the type is a row of four chips in fixed tracks (a tap shows the result, js/filter-chips.js); the rest is folded under "Filtri" on a phone (open when one of them is set) and always shown on a desk (site.css). Near a place: the place (your location or a tap on the small map), then the distance, then "Primijeni". #}
+<form method="get" class="filters" id="filters" data-submit-on-type>
+  {% include "reports/_field.html" with field=form.type %}
+  <details class="filters-more"{% if form.species.value or form.scope.value == "all" or form.near_point %} open{% endif %}>
     <summary>{% translate "Filters" %}</summary>
     <div class="filters-body">
-      {% if fold_all %}{% include "reports/_field.html" with field=form.type %}{% endif %}
       <div class="row">
         {% include "reports/_field.html" with field=form.species %}
         {% include "reports/_field.html" with field=form.scope %}
@@ -13,25 +11,19 @@
       <fieldset class="field near-field">
         <legend>{% translate "Near a place" %}</legend>
         {{ form.lat }}{{ form.lng }}
-        <div class="row">
-          <div class="field">
-            <label for="{{ form.km.id_for_label }}">{{ form.km.label }}</label>
-            {{ form.km }}
-          </div>
-          <div class="field">
-            <button type="button" class="button button-secondary" id="near-me">{% translate "Near me" %}</button>
-          </div>
-        </div>
-        <p class="help" id="near-status" aria-live="polite" data-error-text="{% translate 'We could not get your location. Tap the small map instead.' %}">{% if form.near_point %}{% translate "Showing reports near the chosen place." %} <a class="link-alone" href="?">{% translate "Clear" %}</a>{% else %}{% translate "Use your location, or tap the small map to choose a place." %}{% endif %}</p>
-        <details{% if form.near_point %} open{% endif %}>
+        <p class="help" id="near-status" aria-live="polite" data-error-text="{% translate 'We could not get your location. Tap the small map instead.' %}">{% if form.near_point %}{% translate "Showing reports near the chosen place." %} <a href="?">{% translate "Clear" %}</a>{% else %}{% translate "Use your location, or tap the small map to choose a place." %}{% endif %}</p>
+        <p class="near-me"><button type="button" class="button" id="near-me">{% translate "Near me" %}</button></p>
+        <details class="near-map"{% if form.near_point %} open{% endif %}>
           <summary>{% translate "Choose a place on the map" %}</summary>
           <div class="map map-small" id="near-map" role="application" aria-label="{% translate 'Map for choosing a place to search near' %}"></div>
         </details>
+        <div class="field">
+          <label for="{{ form.km.id_for_label }}">{{ form.km.label }}</label>
+          {{ form.km }}
+        </div>
       </fieldset>
       {# Under the filters it applies to: a chip shows its result at once, so outside "Filtri" the button would send what nobody can see. #}
       <p class="filters-submit"><button type="submit" class="button">{% translate "Apply" %}</button></p>
     </div>
   </details>
-  {% if result_count is not None %}<p class="filters-count muted">{% blocktranslate count n=result_count %}{{ n }} report{% plural %}{{ n }} reports{% endblocktranslate %}</p>{% endif %}
-  </div>
 </form>

@@ -4,27 +4,33 @@
 {% block wrap %}wrap{% endblock %}
 {% block content %}
 <h1>{% translate "Reports" %}</h1>
-<p class="page-links"><a class="button button-secondary" href="{% url 'reports:map' %}{% if query %}?{{ query }}{% endif %}">{% translate "Show on a map" %}</a> <a class="page-link-quiet" href="{% url 'alerts:signup' %}">{% translate "Tell me when something turns up nearby" %}</a></p>
+{# The switch to the map and the number of results: one row under the heading, as on the map. #}
+<div class="page-links">
+  <a class="button" href="{% url 'reports:map' %}{% if query %}?{{ query }}{% endif %}">{% translate "Show on a map" %}</a>
+  <p class="results-count">{% blocktranslate count n=page.paginator.count %}{{ n }} report{% plural %}{{ n }} reports{% endblocktranslate %}</p>
+</div>
 <div class="list-layout">
-<div class="list-side">{% include "reports/_filters.html" with result_count=page.paginator.count %}</div>
+<div class="list-side">{% include "reports/_filters.html" %}</div>
 <div class="list-results">
 <h2 class="visually-hidden">{% translate "Results" %}</h2>
 {% if reports %}
   <div class="cards">{% for r in reports %}{% include "reports/_card.html" %}{% endfor %}</div>
   {% if page.has_other_pages %}
   <nav class="pagination" aria-label="{% translate 'Pages' %}">
-    {% if page.has_previous %}<a class="button button-secondary" href="?{% if query %}{{ query }}&amp;{% endif %}stranica={{ page.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
+    {% if page.has_previous %}<a class="button" href="?{% if query %}{{ query }}&amp;{% endif %}stranica={{ page.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
     <span>{% blocktranslate with n=page.number total=page.paginator.num_pages %}Page {{ n }} of {{ total }}{% endblocktranslate %}</span>
-    {% if page.has_next %}<a class="button button-secondary" href="?{% if query %}{{ query }}&amp;{% endif %}stranica={{ page.next_page_number }}">{% translate "Next" %}</a>{% endif %}
+    {% if page.has_next %}<a class="button" href="?{% if query %}{{ query }}&amp;{% endif %}stranica={{ page.next_page_number }}">{% translate "Next" %}</a>{% endif %}
   </nav>
   {% endif %}
 {% else %}
   <div class="empty">
     <p>{% translate "No reports match these filters." %}</p>
     {% if near %}<p>{% translate "Try a larger distance, or include resolved and expired reports." %}</p>{% endif %}
-    <p><a class="button button-secondary" href="{% url 'reports:list' %}">{% translate "Clear the filters" %}</a></p>
+    <p><a class="button" href="{% url 'reports:list' %}">{% translate "Clear the filters" %}</a></p>
   </div>
 {% endif %}
+{# After the results, where a visitor who found nothing yet looks next. #}
+<p class="list-alert"><a class="link-action" href="{% url 'alerts:signup' %}">{% translate "Tell me when something turns up nearby" %}</a></p>
 </div>
 </div>
 {% endblock %}

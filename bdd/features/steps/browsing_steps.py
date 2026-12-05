@@ -72,8 +72,8 @@ def step_filters_beside(context):
     assert overlap, f"The filters {filters} and the first report {first} do not share a row"
 
 
-@then('the four choices fit on one row and "{summary:Q}" shares a row with "{count:Q}"')
-def step_chips_one_row(context, summary, count):
+@then('the four choices fit on one row and "{count:Q}" shares a row with "{switch:Q}"')
+def step_chips_one_row(context, count, switch):
     p = page(context, "he")
     boxes = [chip.bounding_box() for chip in p.locator(".choices-type label").all()]
     middles = {round(box["y"] + box["height"] / 2) for box in boxes}
@@ -81,10 +81,10 @@ def step_chips_one_row(context, summary, count):
     width = p.evaluate("innerWidth")
     right = max(box["x"] + box["width"] for box in boxes)
     assert right <= width, f"The last choice ends at {right}px, past the {width}px screen"
-    folded = p.locator("summary", has_text=summary).bounding_box()
+    link = p.get_by_text(switch, exact=True).bounding_box()
     told = p.get_by_text(count, exact=True).bounding_box()
-    assert abs(folded["y"] + folded["height"] / 2 - (told["y"] + told["height"] / 2)) < 8, (
-        f"{summary!r} at {folded}, {count!r} at {told}"
+    assert abs(link["y"] + link["height"] / 2 - (told["y"] + told["height"] / 2)) < 8, (
+        f"{switch!r} at {link}, {count!r} at {told}"
     )
 
 

@@ -20,7 +20,7 @@
 <section class="recent">
   <div class="section-head">
     <h2>{% translate "Latest reports" %}</h2>
-    {% if recent %}<a href="{% url 'reports:list' %}">{% translate "See all reports" %}</a>{% endif %}
+    {% if recent %}<a class="link-action" href="{% url 'reports:list' %}">{% translate "See all reports" %}</a>{% endif %}
   </div>
   {% if recent %}
     <div class="cards cards-strip">{% for r in recent %}{% include "reports/_card.html" %}{% endfor %}</div>
@@ -30,7 +30,7 @@
   {% if home_count %}<p class="home-count">{% include "reports/_home_count.html" %}</p>{% endif %}
 </section>
 <div class="quiet-links">
-{% if PLACES_VISIBLE %}<p class="quiet-link"><a href="{% url 'places:emergency' %}">{% translate "Emergency: vets and shelters" %}</a><br><span class="muted">{% translate "Who is open now, with the number to call." %}</span></p>{% endif %}
-<p class="quiet-link"><a href="{% url 'alerts:signup' %}">{% translate "Tell me when something turns up nearby" %}</a><br><span class="muted">{% translate "An email when a cat or dog is reported near your street." %}</span></p>
+{% if PLACES_VISIBLE %}<p class="quiet-link"><a class="link-action" href="{% url 'places:emergency' %}">{% translate "Emergency: vets and shelters" %}</a><span class="muted">{% translate "Who is open now, with the number to call." %}</span></p>{% endif %}
+<p class="quiet-link"><a class="link-action" href="{% url 'alerts:signup' %}">{% translate "Tell me when something turns up nearby" %}</a><span class="muted">{% translate "An email when a cat or dog is reported near your street." %}</span></p>
 </div>
 {% endblock %}

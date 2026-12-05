@@ -2,10 +2,11 @@
 
 Public and read-only. They work only with places.public.PublicPlace objects;
 do not pass CuratedPlace instances to templates. Every view answers 404
-until PLACES_VISIBLE is on: staff fill in and phone-check the list first.
+while places.public.places_shown() is false: until PLACES_VISIBLE is on
+(staff fill in and phone-check the list first) and while no place is
+published, because a page with nothing on it is never shown.
 """
 
-from django.conf import settings
 from django.http import Http404, JsonResponse
 from django.shortcuts import render
 from django.utils import timezone
@@ -15,11 +16,11 @@ from adapters.maps import map_config
 from core.search_engines import open_to_search_engines
 
 from .filters import KIND_CHOICES, PlaceFilter
-from .public import public_places
+from .public import places_shown, public_places
 
 
 def _visible_or_404() -> None:
-    if not settings.PLACES_VISIBLE:
+    if not places_shown():
         raise Http404
 
 

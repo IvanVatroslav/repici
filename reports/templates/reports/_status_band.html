@@ -3,7 +3,7 @@
 <div class="status-band status-band-good" role="status">
   <p class="status-band-title">{{ report.home_title }}. {% translate "Thanks to everyone who shared and searched!" %}</p>
   {% if report.resolved_at %}<p>{% blocktranslate with date=report.resolved_at|full_date_before_stop %}The report was closed on {{ date }}.{% endblocktranslate %}</p>{% endif %}
-  <p><a href="{% url 'reports:list' %}?lat={{ report.lat|stringformat:'f' }}&amp;lng={{ report.lng|stringformat:'f' }}&amp;km=2">{% translate "See other reports nearby" %}</a></p>
+  <p><a class="link-action" href="{% url 'reports:list' %}?lat={{ report.lat|stringformat:'f' }}&amp;lng={{ report.lng|stringformat:'f' }}&amp;km=2">{% translate "See other reports nearby" %}</a></p>
 </div>
 {% elif report.ending == "died" %}
 {# Quiet: the plain band, no green, no exclamation. #}
@@ -17,6 +17,6 @@
 {% elif report.ending == "expired" %}
 <div class="status-band" role="status"><p class="status-band-title">{% translate "This report has expired. It stays visible, but it may be out of date." %}</p>
   {# Its contact form is closed: someone who just saw the animal still has a way to say so. #}
-  {% if report.report_type == "lost" %}<p><a href="{% url 'reports:create' 'viden' %}">{% translate "Have you seen this animal? Post a sighting." %}</a></p>{% endif %}
+  {% if report.report_type == "lost" %}<p><a class="link-action" href="{% url 'reports:create' 'viden' %}">{% translate "Have you seen this animal? Post a sighting." %}</a></p>{% endif %}
 </div>
 {% endif %}

@@ -1,4 +1,7 @@
 from django.conf import settings
+from django.utils.functional import SimpleLazyObject
+
+from places.public import places_shown
 
 from .in_app import is_in_app_browser
 from .languages import language_links
@@ -13,8 +16,9 @@ def languages(request):
 def site(request):
     return {
         "SITE_NAME": settings.SITE_NAME,
-        # Whether templates may link to the emergency page (places/).
-        "PLACES_VISIBLE": settings.PLACES_VISIBLE,
+        # Whether templates may link to the vets and shelters pages (places/):
+        # switched on and a place to show. Asked only by a page that uses it.
+        "PLACES_VISIBLE": SimpleLazyObject(places_shown),
         # Whether templates may link to the first-aid section (firstaid/).
         "FIRST_AID_VISIBLE": settings.FIRST_AID_VISIBLE,
         # Whether templates may link to the support page (/podrzi/).

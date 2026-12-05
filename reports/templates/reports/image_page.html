@@ -5,7 +5,7 @@
 {# Layer 6 of sharing: a download that does nothing (in-app browsers) is never a dead end, because the picture is on the page to press and hold. #}
 <section class="image-page" data-share-image-page data-image="{{ image_url }}" data-image-name="{{ file_name }}">
   <h1>{% if kind == "prica" %}{% translate "Picture for a story" %}{% else %}{% translate "Picture for a post" %}{% endif %}</h1>
-  <p><a href="{{ report.url }}">{% translate "Back to the report" %}</a></p>
+  <p><a class="link-action" href="{{ report.url }}">{% translate "Back to the report" %}</a></p>
 {% include "_in_app_line.html" %}
   <ul class="image-kinds">
     <li><a class="button button-secondary" href="{% url 'reports:image_page' report.public_id %}"{% if kind != "prica" %} aria-current="page"{% endif %}>{% translate "Post (4:5)" %}</a></li>

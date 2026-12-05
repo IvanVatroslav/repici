@@ -29,6 +29,10 @@ Feature: Finding your way around
     Then the footer links "kontakt@bdd.example.test" as an email address
 
   Scenario: The footer puts the basics first, in three labelled groups
+    # A place is published, so the emergency page exists (places.feature).
+    Given the moderator has added these places:
+      | name                      | hours           |
+      | Izmišljena ambulanta Šapa | round the clock |
     When Marko opens the home page
     Then the footer's navigation has these groups, in this order:
       | group      | links                                                                                              |
