@@ -1,6 +1,6 @@
-from django.urls import include, path
+from django.urls import include, path, re_path
 
-from . import views_owner, views_post, views_public
+from . import codes, share_card, views_owner, views_post, views_public
 
 app_name = "reports"
 
@@ -27,6 +27,25 @@ urlpatterns = [
     path("oglas/<str:public_id>/plakat/", views_public.poster, name="poster"),
     path("oglas/<str:public_id>/slika.jpg", views_public.share_image, name="share_image"),
     path(
+        "oglas/<str:public_id>/prica.jpg",
+        views_public.share_image,
+        {"kind": share_card.STORY},
+        name="story_image",
+    ),
+    path(
+        "oglas/<str:public_id>/pregled.jpg",
+        views_public.share_image,
+        {"kind": share_card.PREVIEW},
+        name="preview_image",
+    ),
+    path("oglas/<str:public_id>/slika/", views_public.image_page, name="image_page"),
+    path(
+        "oglas/<str:public_id>/slika/prica/",
+        views_public.image_page,
+        {"kind": share_card.STORY},
+        name="story_page",
+    ),
+    path(
         "oglas/<str:public_id>/vlasnik/",
         include((owner_patterns, "owner"), namespace="owner"),
     ),
@@ -50,4 +69,7 @@ urlpatterns = [
     path("izgubljena-poveznica/", views_owner.link_request, name="link_request"),
     path("izgubljena-poveznica/poslano/", views_owner.link_request_done, name="link_request_done"),
     path("privatnost/", views_public.privacy, name="privacy"),
+    # The short address typed from an image or a poster, "/QD7JM8". No fixed
+    # page address can match it (reports/tests/test_codes.py).
+    re_path(rf"^(?P<code>{codes.CODE_PATTERN})/?$", views_public.short_code, name="short_code"),
 ]
