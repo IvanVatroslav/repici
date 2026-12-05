@@ -147,7 +147,7 @@ Feature: Privacy on public pages
     When a visitor opens the poster page
     Then the poster does not say "091 778 1234"
     When Ana opens the manage page of her report
-    Then Ana sees "Tvoj broj telefona pojavit će se na oglasu i plakatu kad otvoriš poveznicu."
+    Then Ana sees "Tvoj broj telefona pojavit će se na oglasu i plakatu kad potvrdiš."
     And Ana does not see "Tvoj broj telefona prikazan je na oglasu i plakatu."
     When Ana opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas"
     Then Ana sees "Tvoj broj telefona prikazan je na oglasu i plakatu."
