@@ -221,3 +221,9 @@ class PosesAsSiteTests(SimpleTestCase):
         ):
             with self.subTest(text=text):
                 self.assertFalse(poses_as_site(text, "Repići"))
+
+    def test_the_word_for_a_little_tail_is_a_description(self):
+        """ "Repići" means "little tails": a cat's short tail is not the site's name."""
+        for text in ("Mačak s kratkim repićem.", "Bez repića je, rođen tako.", "dva mala repića"):
+            with self.subTest(text=text):
+                self.assertFalse(poses_as_site(text, "Repići"))

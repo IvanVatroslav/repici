@@ -168,8 +168,11 @@ def poses_as_site(text: str, site_name: str) -> bool:
     """True when the text names the site (in any case form, look-alike
     letters included) or speaks as its moderators: "SLUŽBENA OBAVIJEST
     Repića: ovaj je oglas provjerio moderator" reads as the site vouching for
-    a report nobody checked."""
-    if names_the_site(text, site_name):
+    a report nobody checked.
+
+    The name counts only with a capital first letter: "Repići" means
+    "little tails", and "mačak s kratkim repićem" is a description."""
+    if any(w[0].isupper() and names_the_site(w, site_name) for w in re.findall(r"\w+", text)):
         return True
     return bool(SPEAKS_FOR_THE_SITE.search(normalise(text.translate(LOOK_ALIKES))))
 
