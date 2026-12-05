@@ -11,7 +11,7 @@ in the moderators' list next to visitors' flags. Why: docs/DECISIONS.md,
 
 from django.db.models import Q
 
-from messaging.safety import risk_categories
+from messaging.safety import request_categories
 from reports.models import Photo, Report, ReportType
 
 # A uniform picture (all one colour) has this difference hash, so two
@@ -29,11 +29,13 @@ def public_texts(report: Report) -> tuple[str, ...]:
 
 def text_asks_for_money(report_type: str, texts: tuple[str, ...]) -> bool:
     """Whether a report of this type is held for its public text: a found
-    or spotted report whose text has the message rules' money, payment,
-    gift card or code wording (messaging/safety.py, ``RISK_RULES``)."""
+    or spotted report whose text, in Croatian or English, asks somebody to
+    pay or send money, buy a gift card or pass on a code
+    (messaging/safety.py, ``REQUEST_RULES``). A money word that only occurs
+    ("found near the bank", "I paid the vet") holds nothing."""
     if report_type not in TEXT_HELD_TYPES:
         return False
-    return any(risk_categories(text) for text in texts)
+    return any(request_categories(text) for text in texts)
 
 
 def photo_twin(report: Report, hashes: list[tuple[str, str]]) -> Report | None:

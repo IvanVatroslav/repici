@@ -56,6 +56,18 @@ class BlockedContentTests(SimpleTestCase):
         self.assert_allowed("npr.to")
         self.assert_allowed("Ima ih više, npr.to što si vidjela, tj.su dvije")
 
+    def test_an_english_abbreviation_before_such_a_word_is_not_a_link(self):
+        """ "e.g.at the market" is an English abbreviation typed without a space, not a site."""
+        for text in (
+            "Seen twice, e.g.at the market",
+            "e.g.to",
+            "i.e.to the left",
+            "Cats, dogs etc.me too",
+            "approx.at 6",
+        ):
+            with self.subTest(text=text):
+                self.assert_allowed(text)
+
     def test_real_links_with_those_endings_stay_blocked(self):
         """The sentence rule must not open a door: small letters, capitals or a path mean a link."""
         for text in (
@@ -223,3 +235,128 @@ class RiskWordingTests(SimpleTestCase):
         """The warning is chosen by category; duplicates or a changing order would garble it."""
         text = "PayPal ili Revolut, uplati novac, plati odmah"
         self.assertEqual(safety.risk_categories(text), ["money", "payment"])
+
+
+class EnglishRiskWordingTests(SimpleTestCase):
+    """The English site brings English scams; the rules were written for Croatian."""
+
+    def test_an_english_fee_for_transport_or_fuel_is_marked_as_money(self):
+        """The fake finder's commonest ask, written in English, got no warning."""
+        for text in (
+            "I have your cat. The courier can bring her, it is 40 euros.",
+            "I need money for fuel to drive her to you.",
+            "Petrol money first, then I come.",
+            "Pay the taxi fare in advance please.",
+            "Shipping is 60 pounds, up front.",
+            "Cover my travel expenses and I bring her.",
+            "Wire me 50 euros.",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(safety.risk_categories(text), ["money"])
+
+    def test_bank_details_asked_for_in_english_are_marked_as_money(self):
+        """A sort code or a routing number is how an English scammer asks for an account."""
+        for text in (
+            "What is your routing number?",
+            "Give me your account number.",
+            "Send the bank details tonight.",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(safety.risk_categories(text), ["money"])
+
+    def test_an_english_code_asked_for_without_the_word_is_marked(self):
+        """Account takeover by "read me the digits you get" works in English too."""
+        for text in (
+            "Send me the 6 digits you get by text.",
+            "Tell me the number that arrives by SMS.",
+            "Read me those four digits you received.",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(safety.risk_categories(text), ["code"])
+
+    def test_english_words_with_an_everyday_meaning_are_not_marked(self):
+        """ "Near the bank" or "a wire fence" marked as a scam teaches owners to ignore warnings."""
+        for text in (
+            "Found near the bank on Ilica.",
+            "He was caught on a wire fence.",
+            "I paid the vet myself, he is fine.",
+            "She has a pin-shaped mark on her ear.",
+            "Spotted at the tram transfer stop.",
+            "The pin on the map is right.",
+            "It would be wise to check the garages.",
+            "Kids letting off steam in the park saw her.",
+            "Found near the petrol station.",
+            "I can bring her by taxi tonight.",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(safety.risk_categories(text), [])
+
+    def test_those_words_still_mark_a_request(self):
+        """Narrowing "wire", "wise", "steam" and "pin" must not lose the scam they stood for."""
+        cases = {
+            "Do a bank transfer tonight.": ["money"],
+            "Send it to me via Wise.": ["payment"],
+            "Buy a Steam card.": ["giftcard"],
+            "Text me your PIN.": ["code"],
+            "Pošalji mi PIN kod.": ["code"],
+        }
+        for text, categories in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(safety.risk_categories(text), categories)
+
+
+class RequestTests(SimpleTestCase):
+    """``request_categories``: asking for money or a code, which holds a found report."""
+
+    def test_a_request_is_found_in_either_language(self):
+        """A report is held for an ask, so the ask must be seen in Croatian and English."""
+        cases = {
+            "I will return him when you pay 50 euros for my expenses": ["money"],
+            "Send me €50 and she is yours.": ["money"],
+            "Cover my travel costs and she is yours.": ["money"],
+            "I will return her for a reward.": ["money"],
+            "Payment via Wise only.": ["payment"],
+            "send the code you get by SMS and I will tell you where she is": ["code"],
+            "Za povrat uplati 50 eura na račun.": ["money"],
+            "Tražim nagradu od 100 eura.": ["money"],
+            "Kupi mi poklon bon od 50 eura.": ["giftcard"],
+        }
+        for text, categories in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(safety.request_categories(text), categories)
+
+    def test_a_money_word_that_only_occurs_is_no_request(self):
+        """ "Hrana je koštala 20 eura" tells; it asks nobody to pay."""
+        for text in (
+            "Kupila sam joj hranu za 20 eura.",
+            "Isplati se pričekati.",
+            "Bring her home. It costs nothing.",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(safety.request_categories(text), [])
+
+    def test_a_negated_request_is_no_request(self):
+        """An honest finder writing "I don't want a reward" must not be held as a scammer."""
+        for text in (
+            "I don't want a reward, just want her home.",
+            "Ne trebam nagradu, samo da ide kući.",
+            "Never send anyone the code you get by SMS.",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(safety.request_categories(text), [])
+
+    def test_the_finders_own_offer_is_no_request(self):
+        """ "I cover the costs myself" is the finder paying, not asking."""
+        for text in (
+            "She needs a vet, I cover the costs myself.",
+            "I can bring her by taxi tonight.",
+            "She needs a vet, costs are covered.",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(safety.request_categories(text), [])
+
+    def test_every_request_also_warns_in_a_message(self):
+        """What holds a report must at least warn a recipient of the same words."""
+        text = "Send me the 6 digits you get by text."
+        self.assertEqual(safety.request_categories(text), ["code"])
+        self.assertEqual(safety.risk_categories(text), ["code"])
