@@ -443,7 +443,14 @@ def step_fields_shown(context, labels):
 def step_image_page_picture(context):
     picture = page(context, "he").locator(".image-page-picture")
     expect(picture).to_be_visible()
-    assert picture.evaluate("img => img.complete && img.naturalWidth === 1080"), "Not loaded"
+    # The first picture a fresh app draws takes a moment: wait for it to load.
+    width = picture.evaluate(
+        """img => img.complete ? img.naturalWidth : new Promise(done => {
+            img.addEventListener("load", () => done(img.naturalWidth));
+            img.addEventListener("error", () => done(0));
+        })"""
+    )
+    assert width == 1080, f"Not loaded: natural width {width}"
 
 
 @then('the "{label:Q}" link downloads a {width:N} by {height:N} picture called "{name:Q}"')
