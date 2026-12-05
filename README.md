@@ -328,7 +328,9 @@ after repeated wrong passwords (django-axes); see `docs/ARCHITECTURE.md`,
 - With `DJANGO_DEBUG=0` the app refuses to start unless
   `DJANGO_BEHIND_TLS_PROXY`, `DJANGO_SSL_REDIRECT`, `DJANGO_HSTS_SECONDS`
   and `NUM_PROXIES` are set. Behind one HTTPS proxy: `1`, `1`, a number of
-  seconds (start with `3600`, later `31536000`) and `1`.
+  seconds (start with `3600`, later `31536000`) and `1`. It also refuses to
+  start without `CONTACT_EMAIL`, the address people write to about the site
+  (footer, privacy page, manage page, every "do not reply" email).
 - `DJANGO_HSTS_INCLUDE_SUBDOMAINS` and `DJANGO_HSTS_PRELOAD` (both off).
 - `ADMIN_LOGIN_FAILURE_LIMIT` (5) and `ADMIN_LOGIN_COOLOFF_SECONDS` (900).
   `manage.py axes_reset` lifts every lockout. Only failed sign-ins are
@@ -400,7 +402,7 @@ translate the new entries, `make compilemessages`, and commit both `.po` and
 | `/oglas/<id>/kontakt/` | Contact form (also embedded in the report page) |
 | `/razgovor/<id>/[<token>/]` | Conversation page (emailed link, browser cookie, or owner cookie) |
 | `/razgovor/<id>/slika/<message>/` | A message's photo, only for the two people in the conversation and moderators |
-| `/izgubljena-poveznica/` | Get new owner links by email; delete-my-data path |
+| `/izgubljena-poveznica/` | "Pošalji mi moje poveznice": new owner and conversation links by email; delete-my-data path |
 | `/obavijesti/` | Radius alerts sign-up (confirm and stop links under `/obavijesti/potvrdi/…` and `/obavijesti/odjava/…`) |
 | `/oglas/<id>/sumnjiv/` | "Sumnjiv oglas? Javi nam": flag a report for the moderators (thank-you page at `/sumnjiv-oglas/hvala/`) |
 | `/hitno/` | Emergency page: vets and shelters, who is open now (only with `PLACES_VISIBLE=1`) |
