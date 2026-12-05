@@ -587,7 +587,12 @@ worktree, with `make bdd-tour` (9), `make test` (517), `make lint` and
 `make check`. Then `401b459` (740 passed, 0 failed, 9 skipped, 701 s; the
 image page's format pills in two tracks and the look-alike cards one per
 row on phones), while a design reviewer ran its own instance, with `make
-bdd-tour` (9), `make test` (517), `make lint` and `make check`. An
+bdd-tour` (9), `make test` (517), `make lint` and `make check`. Then
+`5612fc4` (751 passed, 0 failed, 9 skipped, 723 s; the fourth design
+round: one spacing scale, 16px folds and share pills, the switch's 44px
+tap area, the group steps as a list), while one builder worked in its own
+worktree, with `make bdd-tour` (9), `make test` (517), `make lint` and
+`make check`. An
 earlier run of
 `e0aa500`, while three builders' suites shared the laptop, had 437 passed
 and 116 failed: every failure was a 10-second browser timeout, none an
