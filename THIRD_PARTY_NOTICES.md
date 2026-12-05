@@ -115,7 +115,12 @@ CPU) with its dependencies flatbuffers (Apache-2.0), protobuf
 (BSD-3-Clause), packaging (Apache-2.0 or BSD-2-Clause) and numpy
 (BSD-3-Clause, with bundled parts under 0BSD, MIT, Zlib and CC0-1.0, as its
 PyPI metadata states), phonenumbers (Apache-2.0), django-localflavor
-(BSD-3-Clause) with python-stdnum (LGPL-2.1-or-later).
+(BSD-3-Clause) with python-stdnum (LGPL-2.1-or-later), holidays (MIT, the
+dates of Croatian public holidays for `places/opening.py`) with
+python-dateutil (Apache-2.0 or BSD-3-Clause) and six (MIT). Pinned as
+dependencies of the above (licences from the installed packages' metadata,
+read on 5 December 2026): asgiref (BSD-3-Clause) and sqlparse (BSD) for
+Django, jmespath (MIT), s3transfer (Apache-2.0) and urllib3 (MIT) for boto3.
 
 Security headers and the admin login lockout (added 4 December 2026;
 versions, licences and release dates read that day on pypi.org and in the
@@ -132,9 +137,6 @@ pip-requirements-parser, packageurl-python, filelock, markdown-it-py,
 mdurl, pyparsing, charset-normalizer and pip (MIT), boolean.py and Pygments
 (BSD-2-Clause), idna (BSD-3-Clause), certifi (MPL-2.0) and defusedxml
 (PSF-2.0).
-PyPI metadata states), holidays (MIT, the dates of Croatian public
-holidays for `places/opening.py`) with its dependency python-dateutil
-(Apache-2.0 or BSD-3-Clause). Dev: ruff (MIT).
 
 BDD suite only (`requirements-bdd.txt`, never in the app image): behave
 (BSD-2-Clause), Playwright for Python (Apache-2.0), aiosmtpd (Apache-2.0),

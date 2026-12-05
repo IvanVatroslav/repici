@@ -1,5 +1,10 @@
 # Next slices, in order
 
+Every numbered slice below is built and no next slice is chosen yet; each
+keeps what it left open. Work built after them (nearby finds, districts,
+message photos, report text rules, security headers, the 5 December
+reviews) is logged in `CLAUDE.md`, "State of the project".
+
 Each slice ships with BDD scenarios (`bdd/features/`, Gherkin, run against
 the live app with `make bdd`) for the behaviour it adds, and the whole suite
 must pass. Pure logic (values in, values out, no database) also gets unit
@@ -253,8 +258,10 @@ from `FLAGS_TO_HIDE` (3) networks, the moderators' list with "hide" and
 reasons: `docs/ARCHITECTURE.md` and `docs/DECISIONS.md`, "Flagging a
 report".
 
-Not built: an email to moderators about flags, an email to the poster
-when their report is being checked, flagging from a card or the list.
+Not built: an email to moderators about flags (since 5 December 2026 the
+admin's front page counts them), flagging from a card or the list. Built
+on 5 December 2026: an email to a confirmed poster when their report is
+being checked, hidden or kept.
 Owner items: `docs/NEEDS_OWNER.md`.
 
 ## Follow-ups from the 4 December 2026 reviews

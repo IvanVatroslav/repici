@@ -8,15 +8,10 @@ maps). No accounts. Croatian UI through Django's translation system.
 
 | Path | What it holds |
 |---|---|
-| `core/` | Project package: settings (all from env), URLs, WSGI/ASGI, `env.py` helpers, `net.py` (client IP behind proxies), `ratelimit.py` (cache-based; each counter's window opens at its first hit and every counter has an explicit lifetime), `links.py` (full addresses from `SITE_URL`, signed action links), `forms.py` (the honeypot check), `characters.py` (plain 0 to 9 digits, dropping invisible format characters; shared by reports and messaging). |
+| `core/` | Project package: settings (all from env), URLs, `converters.py` (the path converters for ids, see "Addresses"), WSGI/ASGI, `env.py` helpers, `net.py` (client IP behind proxies), `uploads.py` (the upload size and rate limits), `ratelimit.py` (cache-based; each counter's window opens at its first hit and every counter has an explicit lifetime), `links.py` (full addresses from `SITE_URL`, signed action links), `forms.py` (the honeypot check), `characters.py` (plain 0 to 9 digits, dropping invisible format characters; shared by reports and messaging). |
 | `adapters/` | The only code that knows about outside services: `storage.py` (filesystem or any S3 API; a public store for report photos and a private one for message photos), `email.py` (Django email backend), `maps.py` (tile URL and attribution), `vision.py` (the matching models: download, checksums, detect-crop-embed on CPU with onnxruntime, the fake and off embedders). |
 | `jobs/` | Postgres-backed job queue: `Job` model, `queue.py` (`@task`, `@periodic`, `enqueue`), `run_worker` command. |
-| `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), the 1080x1350 share image (`share_card.py`, Figtree TTF in `fonts/`), geo helpers (`geo.py`), the city district of a point (`districts.py`, boundaries in `data/`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), when a report ended for every retention clean-up (`retention.py`), look-alike matching (`matching.py`), video and fundraiser links (`links.py`), donation IBANs (`donations.py`), background tasks (`tasks.py`), admin. |
-| `contacts/` | `PosterContact`: email, phone, consents, owner token hash. The privacy boundary. `retention.py` deletes old contact records. |
-| `core/` | Project package: settings (all from env), URLs, `converters.py` (the path converters for ids, see "Addresses"), WSGI/ASGI, `env.py` helpers, `net.py` (client IP behind proxies), `ratelimit.py` (cache-based; each counter's window opens at its first hit and every counter has an explicit lifetime), `links.py` (full addresses from `SITE_URL`, signed action links), `forms.py` (the honeypot check), `characters.py` (plain 0 to 9 digits, dropping invisible format characters; shared by reports and messaging). |
-| `adapters/` | The only code that knows about outside services: `storage.py` (filesystem or any S3 API), `email.py` (Django email backend), `maps.py` (tile URL and attribution), `vision.py` (the matching models: download, checksums, detect-crop-embed on CPU with onnxruntime, the fake and off embedders). |
-| `jobs/` | Postgres-backed job queue: `Job` model, `queue.py` (`@task`, `@periodic`, `enqueue`), `run_worker` command. |
-| `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), the three share images (`share_card.py`, Figtree TTF in `fonts/`), the share texts (`sharing.py`) and short codes (`codes.py`, see "Sharing"), geo helpers (`geo.py`), the city district of a point (`districts.py`, boundaries in `data/`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), look-alike matching (`matching.py`), video and fundraiser links (`links.py`), donation IBANs (`donations.py`), background tasks (`tasks.py`), admin. |
+| `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), the three share images (`share_card.py`, Figtree TTF in `fonts/`), the share texts (`sharing.py`) and short codes (`codes.py`, see "Sharing"), geo helpers (`geo.py`), the city district of a point (`districts.py`, boundaries in `data/`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), when a report ended for every retention clean-up (`retention.py`), look-alike matching (`matching.py`), video and fundraiser links (`links.py`), donation IBANs (`donations.py`), background tasks (`tasks.py`), admin. |
 | `contacts/` | `PosterContact`: email, phone, consents, owner token hash. The privacy boundary. `confirmation.py` decides and records when an address is confirmed (see "Confirming an address"). `retention.py` deletes old contact records. |
 | `alerts/` | Radius alerts: `AlertSubscription` and `PendingAlert`, sign-up, confirm and stop pages (`views.py`), matching and grouping (`services.py`), jobs (`tasks.py`), the signed stop links (`links.py`), admin. Emails to owners of lost reports about finds nearby (`nearby.py`, `NearbyFindsSubscription`, `PendingNearbyFind`). |
 | `flags/` | "Sumnjiv oglas? Javi nam": `ReportFlag`, the form and thank-you page (`views.py`), the keyed hash of a visitor's network (`network.py`), the hide rule (`decision.py`), storing, hiding, keeping and retention (`services.py`, `tasks.py`), the moderators' list (`admin.py`). |
@@ -1042,11 +1037,10 @@ or in a real link preview.
   `lower(email)` index); no list column shows the address. Its "Ista
   fotografija kao" column, also on each report's page, links the other
   reports with a photo of the same `sha256` or the same `phash`.
-  Moderators learn of flags from this list only; no email is sent. The
-  admin's front page counts the reports with open flags and the reported
-  conversations, each a link to its list
+  No email is sent to moderators: they learn of flags from this list and
+  from the admin's front page, which counts the reports with open flags
+  and the reported conversations, each a link to its list
   (`flags/templatetags/waiting_decisions.py`).
-  Moderators learn of flags from this list only; no email is sent to them.
 - **Privacy**: the form shows the report's public title and nothing else
   of it; `privacy.feature` checks the form, the thank-you page, the page of
   a report being checked and the owner's emails about it. The thank-you
@@ -1184,11 +1178,6 @@ its date decides again. Its owner can mark it resolved meanwhile.
   worker (out of memory on one photo) stops after five tries.
 - **Failures**: a task that raises is retried after 30 s, then twice as
   long each time, at most an hour, up to `max_attempts`.
-(`review`) return 404 publicly but stay manageable by the owner. Their
-status stays hidden or being checked when their date passes (an expired
-report is public), but the date counts for retention as for any other
-report; when a moderator keeps a report, it goes back to active (shown as
-expired if its date has passed) or resolved.
 
 ## Swapping outside services
 
@@ -1323,8 +1312,7 @@ pure logic" below). Pieces:
   (expiry and reminders). Small limits, an 8-second notification interval
   and a 15-second alert interval are set through the normal environment
   settings; the admin sign-in locks after 3 wrong passwords for 8 seconds.
-  The cache's default lifetime is 2 seconds
-  settings. `NUM_PROXIES=1`, as behind the real proxy: every browser and
+  `NUM_PROXIES=1`, as behind the real proxy: every browser and
   plain request sends `X-Forwarded-For` (`bdd/support/connections.py`),
   everybody with 198.51.100.1 unless a step puts a person on a connection of
   their own (`flags.feature`, `limits.feature`, `security.feature`).
@@ -1357,21 +1345,16 @@ pure logic" below). Pieces:
   connections (`DATABASE_CONN_MAX_AGE=0`). A shard that ends without
   behave's report, or Ctrl-C, stops every shard by its process tree.
 - `bdd/features/environment.py`: one Chrome (Playwright) for the run; before
-  each scenario `manage.py reset_data` (refuses unless `ALLOW_DATA_RESET=1`;
-  waits for a running job, locks the queue, deletes reports, conversations,
-  jobs, sessions, rate-limit counters, admin login lockouts and stored
-  photos, public and private, keeps admin users)
-  and an empty mailbox; each person gets their own browser context (phone
   each scenario a reset through `manage.py reset_data --listen`, one process
   `run.py` starts per environment, answering on a local port (refuses unless
   `ALLOW_DATA_RESET=1`; waits for a running job, locks the queue, deletes
   reports, conversations, jobs, sessions, rate-limit counters, admin login
-  lockouts and stored photos, keeps admin users; on any failure it answers
-  with the reason and exits, and the run aborts); against an outside
-  instance `BDD_MANAGE reset_data` instead;
-  and an empty mailbox; after each scenario its time and its steps' times
-  go to `timings.jsonl`, and `run.py` prints the slowest at the end; each person gets their own browser context (phone
-  viewport, Europe/Zagreb, hr-HR); requests to other hosts (map tiles) are
+  lockouts and stored photos, public and private, keeps admin users; on any
+  failure it answers with the reason and exits, and the run aborts);
+  against an outside instance `BDD_MANAGE reset_data` instead; and an empty
+  mailbox. After each scenario its time and its steps' times go to
+  `timings.jsonl`, and `run.py` prints the slowest at the end. Each person
+  gets their own browser context (phone viewport, Europe/Zagreb, hr-HR); requests to other hosts (map tiles) are
   answered with a blank image or refused, and recorded per person, so
   scenarios can check what a page asked other sites for (`links.feature`);
   each browser also records what a page's Content-Security-Policy stopped
@@ -1396,54 +1379,37 @@ pure logic" below). Pieces:
 `make test` runs Django's own test runner over `<app>/tests/test_<module>.py`
 in about a second. Every test is a `SimpleTestCase`, which refuses database
 queries, so no Postgres has to run (GDAL and GEOS still have to load, because
-the settings and models import GeoDjango). Covered: `reports/links.py`,
-`donations.py`, `wording.py`, `geo.py`, `districts.py` (against the shipped
-boundary file), `sharing.py`, `search_plan.py`,
-`nudges.py`, the scoring functions of `matching.py`, `PublicReport`'s map
-data and money tiles, `to_public` dropping the phone of a report that is
-not active, `Report.effective_status`, `public_text.py`;
-`contacts/phones.py` and the phone rule of `disclosure.py`;
-`messaging/safety.py` and `normalise_email`; `adapters/storage.py` (the
-private folder and bucket refused where they would be public);
-`core/links.py`, `env.py`,
-`messaging/safety.py` and `normalise_email`; the starter cookie's value
-and decoys (`messaging/starters.py`); when a link confirms an address
-(`contacts/confirmation.py`, `link_confirms`); `core/links.py`, `env.py`,
-`net.py`; the alert species filter, radius label and unsubscribe token; the
-`messaging/safety.py` and `normalise_email`; `core/links.py`, `env.py`,
-`net.py`; the alert species filter, radius label and unsubscribe token; the
-job queue's retry backoff and what becomes of a job whose worker died; the flag hide rule, the status a kept report
-`net.py`, the counter key of `ratelimit.py`, the upload handler of
-`uploads.py`; what metadata of an upload reaches the stored JPEG
-(`reports/images.py`, on in-memory files); the alert species filter, radius label and unsubscribe token; the
-job queue's retry backoff; the flag hide rule, the status a kept report
-returns to, and the network key (`flags/decision.py`, `network.py`); the
-message warnings and names (`messaging/risk.py`), which messages are held
-after a report (`messaging.services.is_held`), the text rule of the site's
-own flags (`flags/screening.py`). The only stand-in is the clock.
+the settings and models import GeoDjango). Covered: in `reports/`, `links.py`, `donations.py`, `wording.py`,
+`geo.py`, `districts.py` (against the shipped boundary file), `codes.py`,
+`sharing.py`, `share_card.py` (sizes, bands, ETag), `search_plan.py`,
+`nudges.py`, `public_text.py`, the scoring functions of `matching.py`,
+what metadata of an upload reaches the stored JPEG (`images.py`, on
+in-memory files), `PublicReport`'s map data and money tiles, `to_public`
+dropping the phone of a report that is not active,
+`Report.effective_status` and the "ago" template filter; in `contacts/`,
+`phones.py`, the phone rule of `disclosure.py` and when a link confirms an
+address (`confirmation.py`, `link_confirms`); in `messaging/`, `safety.py`,
+`normalise_email`, the message warnings and names (`risk.py`), the advice
+by reader (`advice.py`), the starter cookie's value and decoys
+(`starters.py`) and which messages are held after a report
+(`services.is_held`); in `alerts/`, the species filter, the radius label,
+the signed links and who hears about a find nearby (`nearby.py`); in
+`flags/`, the hide rule, the status a kept report returns to
+(`decision.py`), the network key (`network.py`) and the text rule of the
+site's own flags (`screening.py`); in `core/`, `characters.py`, `env.py`,
+`links.py`, `net.py`, the counter key of `ratelimit.py` and the upload
+handler of `uploads.py`; the job queue's retry backoff and what becomes of
+a job whose worker died (`jobs/queue.py`); the private folder and bucket
+refused where they would be public (`adapters/storage.py`); whether a
+place is open (`places/opening.py`). The only stand-in is the clock.
 
 Left to the BDD suite on purpose: everything with a query or a request
 (views, forms, services, jobs, the privacy boundary as a whole), the rate
 limiter (its past bugs came from the database cache itself), the rest of
-photo processing and the share image (files and pixels), and the vision
-models.
+photo processing (files and pixels), and the vision models.
 
 ## Request limits
 
-Django checks file count; photos are checked one by one (`PHOTO_MAX_BYTES`,
-minimum side, pixel count, allowed formats). The reverse proxy in front of the
-app should cap request bodies at about `REPORT_MAX_PHOTOS x PHOTO_MAX_BYTES`
-plus margin (around 70 MB with the defaults).
-
-## Addresses
-
-Every id in an address goes through a path converter registered in
-`core/converters.py` (Django's `register_converter`), which accepts only the
-alphabet and length the code makes: `report_id` (10 characters of
-`PUBLIC_ID_ALPHABET`), `conversation_id` and `subscription_id` (16), and
-`message_id` (1 to 18 digits). Anything else, a NUL byte included, is a 404
-before a query runs. Tokens stay `<str:...>`: they are compared as hashes
-or signatures and never reach a query.
 - `core.uploads.UploadRateLimitMiddleware` counts every POST that carries
   files against `UPLOAD_POST_RATE_LIMIT` (60 an hour) per connection,
   before any view decodes a photo and whether the form is then accepted or
@@ -1460,3 +1426,13 @@ or signatures and never reach a query.
 - The reverse proxy in front of the app should cap request bodies at about
   `REPORT_MAX_PHOTOS x PHOTO_MAX_BYTES` plus margin (around 70 MB with the
   defaults; README, "Deploying behind a proxy").
+
+## Addresses
+
+Every id in an address goes through a path converter registered in
+`core/converters.py` (Django's `register_converter`), which accepts only the
+alphabet and length the code makes: `report_id` (10 characters of
+`PUBLIC_ID_ALPHABET`), `conversation_id` and `subscription_id` (16), and
+`message_id` (1 to 18 digits). Anything else, a NUL byte included, is a 404
+before a query runs. Tokens stay `<str:...>`: they are compared as hashes
+or signatures and never reach a query.
