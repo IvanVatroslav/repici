@@ -934,9 +934,27 @@ a Croatian msgid with the same placeholders, and that both catalogues have
 every date format. Not translated: what people write, district and place
 names, the places' staff notes.
 
-Not done yet (later slices): emails in the recipient's language, sharing
-texts, images and the poster per language, and the English wording fixes
-(`docs/NEXT.md`).
+**Sharing** (`docs/DECISIONS.md`, D4 and D6). The share texts, the poster,
+the three images and the link preview are built under the active
+language, so `/en/oglas/<id>/plakat/`, `slika/`, `slika.jpg`, `prica.jpg`
+and `pregled.jpg` are English twins. The images' ETag, and so their cache
+key and the preview's `?v=`, holds the language (`share_card.etag`). A
+text's clickable link follows the language (`codes.short_url`:
+`host/en/QD7JM8`); the address to type and the QR code never carry a
+prefix (`codes.typed_address`, `codes.qr_address`). On an English page
+`reports.sharing.offered` gives the share block two sets: the Croatian
+one first, built under `translation.override("hr")` from a fresh
+`to_public`, under "In Croatian" with its labels marked "(in Croatian)"
+(`in_croatian` in `report_tags`), then the page's own English set folded
+in `<details class="spread-english">` "In English" without the QR code
+(`_share_set.html`, `_share_update_set.html`). Each set is its own
+`[data-share]` element, so `js/share.js` gives each its share sheet and
+copy buttons; the English set's ids start `share-en-` and `update-en-`.
+English that the msgids gendered after the Croatian noun is neutral in
+`locale/en` ("this pet", "it").
+
+Not done yet (later slices): emails in the recipient's language and the
+English wording of the other pages (`docs/NEXT.md`).
 
 ## Video and fundraiser links
 
@@ -1138,7 +1156,8 @@ aktiviraj oglas" after "home").
 [Viber](https://developers.viber.com/docs/tools/share-button/)), T3
 Facebook group, T4 Instagram caption with hashtags (type and species, city,
 the district from the city's list only), T5 e-mail subject. Every text
-ends with the short address. The shown phone is never in a text: a post in
+ends with the short address (`/en/QD7JM8` in an English text; an English
+page offers the Croatian texts first, see "Languages"). The shown phone is never in a text: a post in
 a group outlives the report.
 
 **Short address** (`reports/codes.py`): `host/QD7JM8`, the first six

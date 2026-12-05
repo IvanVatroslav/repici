@@ -1075,8 +1075,8 @@ below were decided by the orchestrator and wait for the owner
 The owner decided on 5 December 2026: the whole site in Croatian and
 English, with a language switch. The rules below are the orchestrator's
 and wait for the owner (`docs/NEEDS_OWNER.md`). Built so far: the
-addresses, the switch, the suggestion line, alternates, dates and the
-catalogues (`docs/ARCHITECTURE.md`, "Languages").
+addresses, the switch, the suggestion line, alternates, dates, the
+catalogues and sharing (`docs/ARCHITECTURE.md`, "Languages").
 
 - **Addresses (D1).** Croatian stays at today's addresses, so every link,
   QR code and short code keeps working. English lives under `/en/`. The
@@ -1095,13 +1095,34 @@ catalogues (`docs/ARCHITECTURE.md`, "Languages").
   so crawlers and scripts do not get one.
 - **One printed address (D4).** QR codes and the typed short address never
   carry a prefix and open the Croatian page, which shows the suggestion
-  line to an English reader. `/en/<code>` opens the English page.
+  line to an English reader. `/en/<code>` opens the English page. That is
+  the clickable link in an English share text (`codes.short_url` follows
+  the active language); the English poster and images print the address
+  without a prefix, like the Croatian ones.
+- **Sharing (D6).** The people who may see the animal read Croatian. A
+  Croatian page's share block is as before. An English page's (the report
+  page, after posting, the manage page and a resolved report's "Tell the
+  places where you shared it") offers first the Croatian set, under "In
+  Croatian", its picture, poster and text labels marked "(in Croatian)",
+  its texts `lang="hr"`, the share sheet's button the page's filled one;
+  then the English set folded in a `<details>` "In English", the same
+  layers with an outlined button, the `/en/` link, the English poster and
+  pictures, and no second QR code (it would be the same code). Folded, so
+  the block is not twice as long on a phone. `reports.sharing.offered`
+  builds the Croatian set under `translation.override`. The poster, the
+  images and the link preview follow their address's language. The
+  English set's picture is fetched for the share sheet when the folded
+  "In English" line comes into view, like the first set's.
 - **Not translated (D7).** What people write, district names, place names,
   the places' staff notes.
 - **English copy (D8).** Fixes go in a sparse
   `locale/en/LC_MESSAGES/django.po`, never by changing msgids. British
   English. English that takes its gender from Croatian grammar gets
-  neutral wording.
+  neutral wording: the share texts, the share image and the poster say
+  "this pet" and "it" ("Seen this pet? Get in touch:", "Please do not
+  chase it."), never "him" or "her" from the Croatian noun; the colour
+  list drops Croatian's "colour:" ("Rex, black, white"); the share
+  image's green band says "BACK HOME".
 - **Dates (D9).** One helper (`core/dates.py`) whose format strings are
   translated msgids: Croatian exactly as before, English with the month's
   name ("4 Dec 2026", "4 Dec at 19:11"), never a bare "4. 12.", which
