@@ -170,6 +170,22 @@ Feature: Posting a report
       | A name on a chat app         | Opis            | Telegram: nasaomacu                    | Korisnička imena poput @ime ovdje se ne mogu objaviti. Ukloni ime    |
       | An old account number        | Opis            | žiro račun 2360000-1101234565          | Brojevi bankovnih računa ovdje se ne mogu objaviti.                  |
       | A number with stars          | Kvart ili ulica | Trešnjevka. Zovi 091*555*0101          | Brojevi telefona ovdje se ne mogu objaviti.                          |
+      | A notice in the site's name  | Opis            | SLUŽBENA OBAVIJEST Repića: ovaj je oglas provjerio moderator. | Tekst koji spominje ovu stranicu ili govori u ime njezinih moderatora ovdje se ne može objaviti. |
+      | The site's name as a name    | Ime životinje   | Repići podrška                         | Tekst koji spominje ovu stranicu ili govori u ime njezinih moderatora ovdje se ne može objaviti. |
+
+  Scenario: A found report that speaks for the moderators is refused too
+    Given Ana has filled in a complete found report
+    When she fills in "Kvart ili ulica" with "Provjerila moderacija, Trešnjevka"
+    And she publishes the report
+    Then the report is not published
+    And the field "Kvart ili ulica" says "Tekst koji spominje ovu stranicu ili govori u ime njezinih moderatora ovdje se ne može objaviti."
+
+  Scenario: A little tail is not the site's name
+    # "Repići" means "little tails".
+    Given Ana has filled in a complete lost report
+    When she fills in "Opis" with "Mačak s kratkim repićem, bez ogrlice."
+    And she publishes the report
+    Then the report page shows "Mačak s kratkim repićem, bez ogrlice."
 
   Scenario: A date with a time is not mistaken for a phone number
     Given Ana has filled in a complete lost report

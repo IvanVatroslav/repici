@@ -57,6 +57,7 @@ class MessageInline(admin.TabularInline):
         photo_preview,
         "risk_categories",
         "via_contact_form",
+        "held",
     )
     readonly_fields = fields
 
@@ -84,7 +85,10 @@ class ConversationAdmin(admin.ModelAdmin):
         "participants__email",
         "flag_reason",
     )
+    # "Reported" changes only through the actions, so held messages are never
+    # left behind (messaging.services.clear_reports).
     readonly_fields = (
+        "is_flagged",
         "public_id",
         "report",
         "sender_key",
@@ -99,7 +103,7 @@ class ConversationAdmin(admin.ModelAdmin):
         "created_at",
         "last_message_at",
     )
-    fields = ("is_flagged", *readonly_fields)
+    fields = readonly_fields
     inlines = [ParticipantInline, MessageInline]
     actions = ["close_conversations", "block_senders", "clear_flags"]
     date_hierarchy = "created_at"
@@ -127,9 +131,10 @@ class ConversationAdmin(admin.ModelAdmin):
             services.block_sender(conversation, note=f"admin: {request.user}")
         self.message_user(request, _("Senders blocked and conversations closed."), messages.SUCCESS)
 
-    @admin.action(description=_("Clear the reported flag"))
+    @admin.action(description=_("Clear the reported flag and pass on held messages"))
     def clear_flags(self, request, queryset):
-        queryset.update(is_flagged=False)
+        services.clear_reports(queryset)
+        self.message_user(request, _("Reports cleared."), messages.SUCCESS)
 
 
 @admin.register(Message)
@@ -146,6 +151,7 @@ class MessageAdmin(admin.ModelAdmin):
         "risk_categories",
         "is_risky",
         "via_contact_form",
+        "held",
         "created_at",
     ]
     list_select_related = ("conversation",)

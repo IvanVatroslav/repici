@@ -69,6 +69,14 @@ def step_post_lost_named(context, who, species, name, photo):
     _post(context, who, "lost", species, photo, name=name)
 
 
+@given(
+    '{who:Person} has posted a lost {species:Species} report named "{name:Q}" '
+    'with the photo "{photo:Q}", which the site held'
+)
+def step_post_lost_named_held(context, who, species, name, photo):
+    _post(context, who, "lost", species, photo, name=name, held=True)
+
+
 @given("these reports with photos were posted:")
 def step_post_table(context):
     for row in context.table:

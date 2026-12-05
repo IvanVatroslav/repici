@@ -104,7 +104,17 @@ def text_contains_number(text: str) -> bool:
     some kind, so an age, a weight, a house number or a postcode does not.
     The text is read as given; callers that want look-alike characters read
     as digits prepare it first (reports/public_text.py)."""
-    matches = phonenumbers.PhoneNumberMatcher(
+    return _matcher(text).has_next()
+
+
+def text_contains_special_tariff(text: str) -> bool:
+    """True when the text holds a number of a kind outside ``CALLABLE_KINDS``
+    (premium rate such as 060 or 064, shared cost, 072...): calling it may
+    earn its holder money."""
+    return any(phonenumbers.number_type(m.number) not in CALLABLE_KINDS for m in _matcher(text))
+
+
+def _matcher(text: str) -> phonenumbers.PhoneNumberMatcher:
+    return phonenumbers.PhoneNumberMatcher(
         text, DEFAULT_REGION, leniency=phonenumbers.Leniency.VALID
     )
-    return matches.has_next()

@@ -154,6 +154,10 @@ PUBLIC_TEXT_HANDLE = _(
     "User names such as @name cannot be published here. Remove the name: people can write to "
     "you through the site."
 )
+PUBLIC_TEXT_SITE = _(
+    "Text that names this site or speaks for its moderators cannot be published here. "
+    "Describe the animal in your own words."
+)
 
 
 def process_uploads(files, max_count: int, required: bool = True) -> list[ProcessedPhoto]:
@@ -417,6 +421,8 @@ class ReportDetailsForm(forms.ModelForm):
     def _publishable(self, text: str) -> str:
         """The text of a public field, or a ValidationError saying what it may
         not hold and where that belongs (reports/public_text.py)."""
+        if public_text.poses_as_site(text, settings.SITE_NAME):
+            raise ValidationError(PUBLIC_TEXT_SITE, code="public_text_site")
         reasons = public_text.refused_reasons(text)
         if not reasons:
             return text

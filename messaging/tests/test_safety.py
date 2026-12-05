@@ -176,6 +176,49 @@ class RiskWordingTests(SimpleTestCase):
             with self.subTest(text=text):
                 self.assertEqual(safety.risk_categories(text), [])
 
+    def test_a_fee_for_transport_or_fuel_is_marked_as_money(self):
+        """The fake finder's commonest ask, sent by a tester on 5 December 2026, got no warning."""
+        for text in (
+            "Imam tvoju macu, kod mene je. Samo mi pokrij trošak prijevoza, 30, i dovezem "
+            "je večeras.",
+            "Treba mi za benzin da je dovezem iz Velike Gorice, šalješ mi pare unaprijed "
+            "pa krećem.",
+            "Nemam za gorivo, pošalji pa je dovezem.",
+            "Prijevoz plaćaš unaprijed.",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(safety.risk_categories(text), ["money"])
+
+    def test_a_code_asked_for_without_the_word_sms_is_marked(self):
+        """Account takeover by "read me the digits you get", sent by a tester, got no warning."""
+        for text in (
+            "Poslat ću ti kod na mobitel da potvrdim da si stvarna vlasnica, samo mi ga "
+            "proslijedi.",
+            "Da znam da nisi prevarant, stići će ti poruka sa šest brojeva. Pročitaj mi te "
+            "brojeve i dovozim macu.",
+            "Samo mi javi broj koji ti stigne u poruci da te upišem kao vlasnicu.",
+            "Reci mi znamenke koje su ti stigle.",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(safety.risk_categories(text), ["code"])
+
+    def test_an_honest_finder_arranging_the_handover_gets_no_warning(self):
+        """A warning on every honest finder's message teaches the owner to ignore it."""
+        for text in (
+            "Dovest ću je večeras.",
+            "Vidio sam je kod broja 12.",
+            "Bila je kod broja 5 u Ilici, ispred benzinske pumpe.",
+            "Imam auto, mogu je dovesti večeras, ne treba mi ništa.",
+            "Hvala unaprijed, šaljem ti slike sutra.",
+            "Javi mi kad stigneš pa izađem.",
+            "Stigla mi je poruka od susjede da ju je vidjela.",
+            "Poslat ću ti sliku kad budem kod kuće.",
+            "Kod nas je na sigurnom, dođi po nju.",
+            "Dobila je vodu i malo hrane, sad spava.",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(safety.risk_categories(text), [])
+
     def test_each_category_is_reported_once_in_a_fixed_order(self):
         """The warning is chosen by category; duplicates or a changing order would garble it."""
         text = "PayPal ili Revolut, uplati novac, plati odmah"

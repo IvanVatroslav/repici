@@ -10,14 +10,16 @@ from django.db import transaction
 from django.db.models import Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from core import ratelimit
 from messaging.services import close_for_hidden_reports
 from reports.models import NOT_PUBLIC_STATUSES, Report, Status
 from reports.retention import ended_before
 
+from . import screening
 from .decision import restored_status, should_hide
-from .models import FlagStatus, ReportFlag
+from .models import SITE_REASONS, FlagStatus, Reason, ReportFlag
 from .network import network_key
 
 
@@ -57,11 +59,61 @@ def _hide_if_due(report: Report) -> None:
     if not report.is_public:
         return
     flags = ReportFlag.objects.filter(report=report)
-    open_keys = flags.filter(status=FlagStatus.OPEN).values_list("network_key", flat=True)
+    visitors_open = flags.filter(status=FlagStatus.OPEN).exclude(reason__in=SITE_REASONS)
+    open_keys = visitors_open.values_list("network_key", flat=True)
     cleared = flags.filter(status=FlagStatus.DISMISSED).exists()
     if should_hide(open_keys, cleared, settings.FLAGS_TO_HIDE):
         report.status = Status.REVIEW
         report.save(update_fields=["status", "updated_at"])
+
+
+def hold_for_review(report: Report, reason: str, note: str = "") -> bool:
+    """The site's own flag (flags/screening.py): store it and take a public
+    report off public pages until a moderator decides, like visitors' flags.
+    Returns whether a flag was stored.
+
+    Nothing happens when a moderator has already kept the report for this
+    reason (a dismissed flag with it), when one is still open, or when the
+    report is hidden. ``report.status`` is brought up to date.
+    """
+    with transaction.atomic():
+        locked = Report.objects.select_for_update().filter(pk=report.pk).first()
+        if locked is None or locked.status == Status.HIDDEN:
+            return False
+        same = ReportFlag.objects.filter(report=locked, reason=reason)
+        if same.filter(status__in=[FlagStatus.OPEN, FlagStatus.DISMISSED]).exists():
+            return False
+        ReportFlag.objects.create(report=locked, reason=reason, note=note)
+        if locked.is_public:
+            locked.status = Status.REVIEW
+            locked.save(update_fields=["status", "updated_at"])
+    report.status = locked.status
+    report.taken_down_at = locked.taken_down_at
+    return True
+
+
+def screen_photos(report: Report, hashes: list[tuple[str, str]]) -> None:
+    """Hold a report whose new photos, given as (sha256, phash), are already
+    on another public report. Only new photos: a report kept by a moderator
+    must not hold the original when its owner changes something."""
+    twin = screening.photo_twin(report, hashes)
+    if twin is not None:
+        note = _("The same photo as in report %(id)s.") % {"id": twin.public_id}
+        hold_for_review(report, Reason.SAME_PHOTO, note)
+
+
+def screen_text(report: Report) -> None:
+    """Hold a found or spotted report whose public text asks for money or a code."""
+    if screening.text_asks_for_money(report.report_type, screening.public_texts(report)):
+        hold_for_review(report, Reason.ASKS_MONEY)
+
+
+def held_by_site(report: Report) -> bool:
+    """Whether the site's own open flag keeps the report off public pages, so
+    its poster is told it is being checked without the visitors' wording."""
+    return ReportFlag.objects.filter(
+        report=report, status=FlagStatus.OPEN, reason__in=SITE_REASONS
+    ).exists()
 
 
 def _decide(report_ids: list[int], from_statuses: list[str], to_status: str) -> None:

@@ -415,11 +415,15 @@ OWNER_COOKIE_MAX_ITEMS = 30
 
 # Messaging between posters and the people who write to them (see messaging/)
 MESSAGE_MAX_LENGTH = 2000
-# At most one new-message email per conversation and recipient in this window.
+# At most one new-message email in this window: per conversation to the
+# person who wrote, per report to its poster (messaging.PosterDigest).
 MESSAGE_NOTIFY_INTERVAL_SECONDS = env_int("MESSAGE_NOTIFY_INTERVAL_SECONDS", 600)
 # Starting conversations from the report page, per day (fixed 24 h window).
 CONTACT_START_IP_LIMIT = env_int("CONTACT_START_IP_LIMIT", 60)
 CONTACT_START_EMAIL_LIMIT = env_int("CONTACT_START_EMAIL_LIMIT", 5)
+# New conversations about one report from one connection a day: one network
+# with invented addresses must not flood one owner (docs/DECISIONS.md).
+CONTACT_START_REPORT_LIMIT = env_int("CONTACT_START_REPORT_LIMIT", 3)
 CONTACT_START_WINDOW = 24 * 3600
 # Messages per conversation (both sides together) per hour.
 MESSAGE_RATE_LIMIT = env_int("MESSAGE_RATE_LIMIT", 30)

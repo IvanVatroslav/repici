@@ -37,6 +37,27 @@ def _too_many(request):
     )
 
 
+def _held(request, report):
+    """The site held the new report for a moderator (flags/screening.py): its
+    public page does not exist yet, so the poster goes to the manage page.
+    The answer names neither the reason nor another report."""
+    messages.success(
+        request,
+        _(
+            "Your report is saved. Before others can see it, a moderator will check it; "
+            "you do not need to do anything. One more important step: open the email we "
+            "have just sent you and tap the first link in it. From then on we email you "
+            "whenever someone writes to you. Until you do, you get only one short "
+            "email, when the first message arrives. Can't see it? Look in your "
+            "spam folder."
+        ),
+    )
+    response = redirect(ownership.owner_url("manage", report.public_id))
+    ownership.remember(request, response, report.public_id)
+    ownership.remember_posted(request, response, report.public_id)
+    return response
+
+
 @require_http_methods(["GET", "POST"])
 def create(request, type_slug: str):
     report_type = TYPE_SLUGS.get(type_slug)
@@ -60,6 +81,8 @@ def create(request, type_slug: str):
             report = create_report(form)
             ratelimit.record("post", network, settings.POST_RATE_WINDOW)
             ratelimit.record("post-email", address, POST_EMAIL_WINDOW)
+            if not report.is_public:
+                return _held(request, report)
             # Tagged "posted": the report page puts the sharing buttons and,
             # for a found report, the finder's next steps right under it.
             # The report page shows these under "Oglas je objavljen", the first in bold.

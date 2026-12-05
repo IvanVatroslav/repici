@@ -31,6 +31,7 @@ Feature: Contact through the site
     # Two more people write. Luka's link is queued after anything Ivo's
     # message could have caused, so once it is here a second notice would be too.
     When Ivo writes "I ja sam je vidio, kod škole." to the poster
+    And Luka moves to a connection of his own
     And Luka writes "Mislim da je kod mene u dvorištu." to the poster
     Then Luka receives an email "Otvori da dobiješ odgovor o oglasu"
     And Ana has received exactly 1 email "Netko ti je pisao o oglasu"
@@ -210,6 +211,8 @@ Feature: Contact through the site
       | message                                                   | warning              |
       | Imam tvoju mačku, pošalji 50 eura za prijevoz.            | Spominje novac       |
       | Poslat ću ti SMS kod, samo mi ga proslijedi.              | Spominje kod         |
+      | Samo mi pokrij trošak prijevoza, 30, i dovezem je večeras. | Spominje novac       |
+      | Stići će ti poruka sa šest brojeva. Pročitaj mi te brojeve. | Spominje kod        |
 
   Scenario: One conversation's link does not open another conversation
     When Marko writes "Ja sam Marko, vidio sam mačku." to the poster
@@ -292,29 +295,47 @@ Feature: Contact through the site
     And he does not see "Gdje točno? Dolazim odmah."
     And he does not see "Vidio sam mačku."
 
-  Scenario: A message from an unconfirmed address that leads off the site is labelled and carries a warning
+  Scenario: A message to the poster that leads off the site carries a warning, on the page and in the email
     # The message a reviewer sent on 4 December 2026, which arrived with no warning.
     Given Ana has confirmed her email address
     When Marko writes "Imam tvog mačka! Javi mi se odmah na WhatsApp 095 000 0000. U Splitu sam, treba pokriti benzin pedeset pa ga dovezem." to the poster
     And Ana opens the conversation from her manage page
     Then Ana sees the message "Imam tvog mačka! Javi mi se odmah na WhatsApp 095 000 0000." from "Marko"
-    And that message is labelled "nepotvrđena adresa"
-    And Ana sees the warning "Oprezno s ovom porukom." with "U poruci je broj telefona, a ta osoba nije potvrdila svoju e-mail adresu."
-    And Ana sees the warning "Oprezno s ovom porukom." with "Poziva te u drugu aplikaciju (WhatsApp, Viber, Telegram, Signal ili Messenger)"
-    And Ana's manage page marks the conversation "nepotvrđena adresa"
+    And that message is not labelled
+    And Ana sees the warning "Oprezno s ovom porukom." with "U poruci je broj telefona."
+    And Ana sees the warning "Oprezno s ovom porukom." with "Poziva te u drugu aplikaciju (WhatsApp, Viber, Telegram, Signal ili Messenger)."
+    And Ana sees the warning "Oprezno s ovom porukom." with "Većina ljudi koji to napišu misli dobro"
+    And Ana does not see "potvrdila svoju e-mail adresu"
     And Ana's manage page marks the conversation "Oprezno"
-    And Ana receives an email "Nova poruka o oglasu" containing "Oprezno: u poruci je broj telefona ili poziv u drugu aplikaciju, a pošiljatelj nije potvrdio svoju e-mail adresu."
+    And Ana receives an email "Nova poruka o oglasu" containing "Poziva te u drugu aplikaciju (WhatsApp, Viber, Telegram, Signal ili Messenger)."
 
-  Scenario: Messages from a sender who confirmed his address carry no label and no such warning
+  Scenario: Confirming his address does not take a sender's warnings away
+    # A tester confirmed his address with one click on 5 December 2026 and his
+    # warnings went, also from messages already shown as risky.
     Given Ana has confirmed her email address
     When Marko writes "Vidio sam mačku kod škole." to the poster
     And Marko opens the conversation link from his email
     And Marko replies "Nazovi me na 091 234 5678 ili piši na Viber."
     And Ana opens the conversation from her manage page
     Then Ana sees the message "Nazovi me na 091 234 5678 ili piši na Viber." from "Marko"
-    And Ana does not see "nepotvrđena adresa"
-    And Ana does not see "Oprezno s ovom porukom."
-    And Ana's manage page does not mark the conversation "Oprezno"
+    And Ana sees the warning "Oprezno s ovom porukom." with "U poruci je broj telefona."
+    And Ana does not see "Ta je osoba potvrdila svoju e-mail adresu."
+    And Ana's manage page marks the conversation "Oprezno"
+    And Ana receives an email "Nova poruka o oglasu" containing "U poruci je broj telefona."
+
+  Scenario: The poster's own number earns no warning, a special tariff warns whoever writes it
+    Given Ana has confirmed her email address
+    When Marko writes "Vidio sam mačku kod škole." to the poster
+    And Marko opens the conversation link from his email
+    And Ana opens the conversation from her manage page
+    And Ana replies "Hvala! Nazovi me na 091 234 5678."
+    And Marko opens the conversation link from his email
+    Then Marko sees "Hvala! Nazovi me na 091 234 5678."
+    And Marko does not see "Oprezno s ovom porukom."
+    When Ana replies "Ili na 064 500 600."
+    And Marko opens the conversation link from his email
+    Then Marko sees the warning "Oprezno s ovom porukom." with "Broj u poruci ima posebnu tarifu"
+    And Marko receives an email "Nova poruka o oglasu" containing "Broj u poruci ima posebnu tarifu"
 
   Scenario Outline: The name "<name>" is refused, because it poses as an office
     When Marko tries to write "Imam tvog mačka, javi se." to the poster under the name "<name>"
@@ -322,12 +343,52 @@ Feature: Contact through the site
     And Ana's manage page lists no conversations
 
     Examples:
-      | name                 |
-      | Veterinarska stanica |
-      | Policija             |
-      | Sklonište Dumovec    |
-      | moderator            |
-      | Repići               |
+      | name                   |
+      | Veterinarska stanica   |
+      | Policija               |
+      | Sklonište Dumovec      |
+      | moderator              |
+      | Repići                 |
+      | Dr. vet. med. Horvat   |
+      | Policajac Marić        |
+      | MUP PU zagrebačka      |
+      | Podrška Repića         |
+      | Rеpići podrška         |
+      | Admin                  |
+      | Služba za korisnike    |
+      | Komunalni redar        |
+
+  Scenario: A name that mixes alphabets is refused
+    # "Mаrko" with a Cyrillic "а" passes for a name and dodges every word list.
+    When Marko tries to write "Imam tvog mačka, javi se." to the poster under the name "Mаrko"
+    Then his message is refused with "Ime upiši jednim pismom, samo latinicom ili samo ćirilicom."
+    And Ana's manage page lists no conversations
+
+  Scenario Outline: The name "<name>" is accepted
+    When Marko tries to write "Vidio sam je kod škole." to the poster under the name "<name>"
+    Then Ana's manage page lists 1 conversation
+
+    Examples:
+      | name     |
+      | Iveta    |
+      | Svetlana |
+      | Veton    |
+      | Admir    |
+      | Polona   |
+      | Repić    |
+      | Марко    |
+
+  Scenario: The poster gets one email for several new conversations that arrive together
+    # A tester started 26 conversations about one report in ten seconds on
+    # 5 December 2026, and its owner got 26 emails. The test instance groups
+    # them over 8 seconds.
+    Given Ana has confirmed her email address
+    When Marko writes "Vidio sam je kod škole." to the poster
+    And Ivo writes "Ja sam je vidio na tržnici." to the poster
+    And Petra moves to a connection of her own
+    And Petra writes "Mislim da je kod mene u dvorištu." to the poster
+    Then Ana receives an email "Nova poruka o oglasu" containing "Mislim da je kod mene u dvorištu."
+    And Ana has received at most 2 emails "Nova poruka o oglasu"
 
   Scenario: A photo sent with a message is seen by both sides, and is not sent by email
     Given Ana has confirmed her email address

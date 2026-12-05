@@ -53,3 +53,25 @@ Feature: Moderation
     When Ivo opens the conversation link from his email
     And Ivo replies "Još je tamo."
     Then Ivo is told "Poruka je poslana."
+
+  Scenario: After a poster reports a conversation, the other side's new messages wait for a moderator
+    # A tester kept writing to an owner after she had reported him (5 December 2026).
+    Given Ana has confirmed her email address
+    And Marko has written "Imam tvoju mačku, pošalji mi kod iz SMS-a." to the poster
+    When Ana opens the conversation from her manage page
+    And Ana reports the conversation because "Traži mi kod."
+    And Marko opens the conversation link from his email
+    And Marko replies "Zašto ne odgovaraš? Pošalji kod."
+    Then Marko is told "Poruka je poslana."
+    When Ana opens the conversation from her manage page
+    Then Ana does not see "Zašto ne odgovaraš?"
+    # The one who reported it can still write.
+    When Ana replies "Prvo mi pošalji sliku."
+    Then Marko receives an email "Nova poruka o oglasu" containing "Prvo mi pošalji sliku."
+    When the moderator signs in to the administration
+    And he opens the conversations that were reported
+    And he clears the report of Marko's conversation
+    Then he is told "Prijave su uklonjene."
+    And Ana receives an email "Nova poruka o oglasu" containing "Zašto ne odgovaraš? Pošalji kod."
+    When Ana opens the conversation from her manage page
+    Then Ana sees "Zašto ne odgovaraš? Pošalji kod."
