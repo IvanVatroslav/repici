@@ -152,6 +152,24 @@ def step_site_page(context):
     expect(p.locator("footer")).to_be_visible()
 
 
+# Each list of the footer's navigation, named by the label it points to.
+FOOTER_GROUPS = """nav => [...nav.querySelectorAll('ul')].map(list => {
+  const label = document.getElementById(list.getAttribute('aria-labelledby'));
+  return [label ? label.textContent.trim() : null,
+          [...list.querySelectorAll('a')].map(a => a.textContent.trim()).join(', ')];
+})"""
+
+
+@then("the footer's navigation has these groups, in this order:")
+def step_footer_groups(context):
+    footer = page(context, "he").locator("footer")
+    nav = footer.get_by_role("navigation", name="Poveznice u podnožju")
+    expect(nav).to_be_visible()
+    found = nav.evaluate(FOOTER_GROUPS)
+    expected = [[row["group"], row["links"]] for row in context.table]
+    assert found == expected, f"The footer's groups are {found}"
+
+
 @then('the footer links "{address:Q}" as an email address')
 def step_footer_mailto(context, address):
     link = page(context, "he").locator(f'footer a[href="mailto:{address}"]')

@@ -30,14 +30,12 @@ confirm or change:
 1. **English under `/en/`**, Croatian at today's addresses; path words stay
    Croatian (`/en/oglas/...`). Printed addresses and QR codes open the
    Croatian page.
-2. **No remembered choice**: no cookie and no redirect. A browser that
-   prefers English sees one line on a Croatian page offering the English
-   one, and the reverse. A browser that lists neither language (German,
-   say) is offered English on Croatian pages. Bosnian or Serbian browsers
-   count as "not Croatian" too and are offered English: say if they should
-   not be.
-3. **The switch** in the footer of every page and in the header from a
-   tablet up, named "English" and "Hrvatski".
+2. Answered on 5 December 2026, evening: no remembered choice (no cookie,
+   no redirect), and the browser's language changes nothing on a page; the
+   line offering the other language is gone.
+3. Answered the same evening: one switch, at the far right of the header
+   on every screen, "EN" or "HR", heard as "English" or "Hrvatski"; the
+   footer no longer has one.
 4. **English dates** with the month's name ("4 Dec 2026", "4 Dec at
    19:11"), British English for the copy.
 5. **The admin and the emails to you stay Croatian.**
