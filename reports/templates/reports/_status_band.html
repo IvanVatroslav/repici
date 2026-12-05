@@ -2,7 +2,7 @@
 {% if report.ending == "home" %}
 <div class="status-band status-band-good" role="status">
   <p class="status-band-title">{{ report.home_title }}. {% translate "Thanks to everyone who shared and searched!" %}</p>
-  {% if report.resolved_at %}<p>{% blocktranslate with date=report.resolved_at|date:"j. n. Y." %}The report was closed on {{ date }}.{% endblocktranslate %}</p>{% endif %}
+  {% if report.resolved_at %}<p>{% blocktranslate with date=report.resolved_at|date:"j. n. Y" %}The report was closed on {{ date }}.{% endblocktranslate %}</p>{% endif %}
   <p><a href="{% url 'reports:list' %}?lat={{ report.lat|stringformat:'f' }}&amp;lng={{ report.lng|stringformat:'f' }}&amp;km=2">{% translate "See other reports nearby" %}</a></p>
 </div>
 {% elif report.ending == "closed" %}

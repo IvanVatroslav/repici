@@ -598,8 +598,9 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .spread-sheet .help { margin: .4rem 0 0; }
 /* WhatsApp, Viber and Facebook in a row: outlined pills, the brand's colour
    only in its small mark. */
-.spread-main { list-style: none; padding: 0; margin: 1.25rem 0 .5rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; max-width: 32rem; }
-.spread-main .button { width: 100%; padding-left: .5rem; padding-right: .5rem; gap: .35rem; }
+.spread-main { list-style: none; padding: 0; margin: 1.25rem 0 .5rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; max-width: 32rem; }
+/* Three pills side by side on a 375 px phone: little padding, a size smaller. */
+.spread-main .button { width: 100%; padding-left: .25rem; padding-right: .25rem; gap: .3rem; font-size: .9375rem; }
 .spread-brand { flex: none; }
 .spread-whatsapp .spread-brand { color: #1f7a4d; }
 .spread-viber .spread-brand { color: #7360f2; }
