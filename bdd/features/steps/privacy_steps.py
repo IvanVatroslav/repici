@@ -136,6 +136,14 @@ def step_no_leaks_on_page(context):
     assert not leaks, f"Private details leak on {p.url}: {leaks}"
 
 
+@then("none of the private details appear on the page {who:Person} sees")
+def step_no_leaks_on_persons_page(context, who):
+    # For answers to a form, which have no address of their own to fetch again.
+    p = person(context, who).page
+    leaks = _leaks(context, p.content() + "\n" + ui.visible_text(p))
+    assert not leaks, f"Private details leak on the page {who} sees ({p.url}): {leaks}"
+
+
 PUBLIC_DETAIL_LABELS = {
     "video link": ui.VIDEO_LABEL,
     "fundraiser link": ui.FUNDRAISER_LABEL,

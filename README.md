@@ -283,6 +283,35 @@ after repeated wrong passwords (django-axes); see `docs/ARCHITECTURE.md`,
 
 After pulling this, run `manage.py migrate` (django-axes has tables).
 
+### Deploying behind a proxy
+
+Every limit per connection, the flags and the admin lockout use the
+visitor's address, which the app reads from `X-Forwarded-For` with
+`NUM_PROXIES` (`core/net.py`). So:
+
+- **The app's port must be reachable only through the proxy.** Bind
+  gunicorn to `127.0.0.1` or a private network, or firewall it. Anyone who
+  reaches the port directly can write their own `X-Forwarded-For`. Nothing
+  that bypasses the proxy (a health check, a monitor) may post forms or open
+  the admin; reading a public page needs no address and works.
+- **`NUM_PROXIES` is the number of proxies that append to the header**
+  (usually 1). Too high: a request without enough entries, or with an entry
+  that is no address, is answered 400 and logged as an error naming
+  `NUM_PROXIES`. Too low: everybody looks like the proxy, the limits apply
+  to everybody together and a stranger can lock the moderator out; the app
+  logs an error once per process when the address it settles on is loopback
+  or private.
+- **Check it after deploying**: sign in to `/admin/` and read "Adresa s
+  koje te stranica vidi" on the front page. It must be your own public
+  address (compare with any "what is my IP" page, over mobile data too).
+  Then load that page again with a made-up header (a browser extension, or
+  `curl -H "X-Forwarded-For: 192.0.2.1"` with your session cookie): it must
+  still show your real address, never `192.0.2.1`.
+- **Cap the request body at the proxy**: about `REPORT_MAX_PHOTOS x
+  PHOTO_MAX_BYTES` plus a margin, 70 MB with the defaults (nginx
+  `client_max_body_size 70m;`). The app stops keeping a file once it passes
+  `PHOTO_MAX_BYTES`, but it still reads the rest of the body.
+
 If your GDAL is older than 3.9, Django prints warning `gis.W001`; set
 `DJANGO_SILENCED_CHECKS=gis.W001` to hide it (the app never parses
 user-supplied spatial reference systems).

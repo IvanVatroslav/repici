@@ -8,8 +8,13 @@ Feature: Security headers and the lockout of the administration's sign-in
   from doing something fails its scenario; here that is said out loud.
 
   The administration's sign-in locks for a while after a few wrong passwords
-  for one user name from one address. The test instance locks after 3 wrong
-  passwords, for 8 seconds.
+  for one user name from one address (an IPv6 address counts as its /64).
+  The test instance locks after 3 wrong passwords, for 8 seconds.
+
+  The visitor's address is the one the site's own proxy put in
+  X-Forwarded-For (NUM_PROXIES; one proxy on the test instance). A request
+  that does not fit is refused where the address is needed, instead of
+  being counted under a made-up address.
 
   Scenario Outline: <page> is sent with both policies
     When a stranger asks for the page "<address>"
@@ -126,3 +131,31 @@ Feature: Security headers and the lockout of the administration's sign-in
     And the moderator signs in to the administration
     Then he finds nothing in the failed sign-in attempts
     And he finds nothing in the log of sign-ins
+
+  @small_limits
+  Scenario: Wrong passwords from addresses in one IPv6 /64 count together
+    Given the moderator is on the connection 2001:db8:7:8::1
+    When the moderator tries to sign in to the administration with a wrong password 2 times
+    And the moderator is on the connection 2001:db8:7:8::2
+    And the moderator tries to sign in to the administration with a wrong password 1 time
+    Then the sign-in is locked
+
+  Scenario: The administration shows the address the site sees the moderator at
+    # So the owner can check NUM_PROXIES after deploying (README).
+    Given the moderator is on the connection 203.0.113.77
+    When the moderator signs in to the administration
+    Then he sees "Adresa s koje te stranica vidi"
+    And he sees "203.0.113.77"
+
+  Scenario Outline: A request that does not fit NUM_PROXIES is refused where its address is needed
+    Given Ana has posted a lost cat report named "Mrkva"
+    When a stranger <goes through the proxy>
+    And he flags the report as "Nije oglas o životinji"
+    Then he is told "Bad Request (400)"
+    When Marko and Ivo each flag the report from a connection of their own
+    Then the report is in the list that includes resolved and expired reports
+
+    Examples:
+      | goes through the proxy                              |
+      | is on the connection not-an-address                 |
+      | reaches the site without going through its proxy    |

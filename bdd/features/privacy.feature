@@ -67,6 +67,13 @@ Feature: Privacy on public pages
     Then the place under the report's name is "Trnje"
     And the district of the exact pin appears nowhere on that report: not on its page, card, poster or contact page, not in the map data and not in the sharing texts
 
+  Scenario: The answer to too many photos from one connection shows nothing private
+    When Marko moves to a connection of his own
+    And he sends 12 posting forms with a photo that are refused
+    And he tries to post another report
+    Then he is told "Previše fotografija s ove mreže ili uređaja"
+    And none of the private details appear on the page Marko sees
+
   Scenario: Stored photos carry no location data
     When a visitor downloads the report's photo and its thumbnail
     Then neither file contains EXIF data or GPS coordinates

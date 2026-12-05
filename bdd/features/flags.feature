@@ -49,6 +49,10 @@ Feature: Telling the moderators about a suspicious report
     Then a visitor sees the report is still active
     And the report is in the list that includes resolved and expired reports
 
+  Scenario: One home's IPv6 /56 counts as one network, however many /64s it uses
+    When Marko, Ivo and Petra each flag the report from another /64 of one IPv6 /56
+    Then the report is in the list that includes resolved and expired reports
+
   Scenario: Flags from three connections take the report off the public pages until a moderator decides
     # The image is drawn (and kept in the app's memory) before the flags.
     When a visitor downloads the report's share image

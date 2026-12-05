@@ -305,10 +305,11 @@ tell a moderator. The owner approved a flag link and automatic hiding.
   at most 500 characters, the honeypot. Asking who is flagging would stop
   most people.
 - **Who flagged is a keyed hash of their network** (`flags/network.py`):
-  HMAC-SHA256 with the site's secret over the IPv4 address, or the /64 of
-  an IPv6 address (one phone can use any address in its /64). No raw
-  address is stored anywhere in the project, and a plain hash of an IPv4
-  address can be undone by trying all of them. The hash is emptied when a
+  HMAC-SHA256 with the site's secret over the IPv4 address, or the /56 of
+  an IPv6 address (the /64 until 5 December 2026; see "The visitor's
+  address" below). A flag stores no raw address, and a plain hash of an
+  IPv4 address can be undone by trying all of them. (django-axes does store
+  the address of every admin sign-in attempt.) The hash is emptied when a
   moderator decides the flag.
 - **Three networks hide a report** (`FLAGS_TO_HIDE`, `flags/decision.py`).
   A scam must leave the home page at night too, when no moderator is
@@ -346,7 +347,7 @@ and per report, which stay as they were.
 
 | Setting | Was | Now | Why this number |
 |---|---|---|---|
-| `POST_RATE_LIMIT` (reports per hour) | 5 | 20 | A shelter may enter a litter or a day's intake at once; a flood is still stopped, and every report needs photos. |
+| `POST_RATE_LIMIT` (reports per hour) | 5 | 20 | A shelter may enter a litter or a day's intake at once; a flood is still stopped. (This row used to add "every report needs photos": false, sightings need none. Since 5 December 2026 each address is held to `POST_EMAIL_DAILY_LIMIT`, see below.) |
 | `CONTACT_START_IP_LIMIT` (new conversations per day) | 10 | 60 | Many phones share an address; each sender address is still held to 5 a day. |
 | `LINK_REQUEST_RATE_LIMIT` (lost-link requests per hour) | 5 | 20 | Each address is still held to 3 an hour, which is what protects an inbox. |
 | `ALERT_SIGNUP_IP_LIMIT` (alert sign-ups per day) | 10 | 30 | Each address is still held to 3 a day and must confirm by email. |
@@ -355,6 +356,96 @@ and per report, which stay as they were.
 All of them depend on `NUM_PROXIES` being right. Behind a reverse proxy
 with `NUM_PROXIES=0` every visitor has the proxy's address: the limits then
 apply to everybody together, and flags never come from three networks.
+Since 5 December 2026 a wrong value is noticed ("The visitor's address"
+below).
+
+## The visitor's address, limits and uploads (5 December 2026)
+
+A security review on 5 December 2026 confirmed these by running them; the
+owner's coordinator decided the fixes.
+
+- **At most `POST_EMAIL_DAILY_LIMIT` (5) reports a day per email address**,
+  on any connection, checked before the report is created and before any
+  email, with the same "too many" page as the connection limit (so the page
+  never says which limit was hit). Every report emails its address, and one
+  connection had sent 21 "your report is published" emails to one address
+  in minutes with sightings, which need no photo. The address is normalised
+  as for the other limits (`normalise_email`).
+- **A connection is the IPv4 address, or the /64 of an IPv6 address**, for
+  every limiter and the admin lockout (`core.net.client_network`). One
+  phone or home line has a whole /64 and can use a new address for every
+  request, so counting full IPv6 addresses made every limit "per
+  connection" and the lockout void. **Flags count IPv6 by /56**: a home
+  line often gets a /56 (256 /64s) and must not count as 256 flagging
+  networks. Wider for flags than for limits because a false "same network"
+  only costs a flag there, while for limits it would block neighbours.
+- **A wrong `NUM_PROXIES` is noticed, in both directions.** With
+  `NUM_PROXIES` above 0, a request whose `X-Forwarded-For` has fewer
+  entries than `NUM_PROXIES`, or whose chosen entry is not an address, is
+  answered 400 and logged as an error naming `NUM_PROXIES`
+  (`django.security.ClientAddressError`; a `SuspiciousOperation`, which
+  Django itself turns into 400 and an error log). With 0 the header is
+  ignored, and a missing `REMOTE_ADDR` (a unix socket) is the same error,
+  no longer a shared bucket "unknown". The refusal happens where the
+  address is needed (a limiter, a flag, the lockout, the admin's front
+  page), not for every request, so public pages and health checks need no
+  address. With debug off, an address that is loopback or private logs one
+  error per process saying `NUM_PROXIES` is probably too low (Python counts
+  the documentation ranges as private, so the BDD suite logs it once).
+  Moderators see "Adresa s koje te stranica vidi" on the admin's front page
+  to check the setting after deploying (README, "Deploying behind a
+  proxy"). **Standard library, not django-ipware**: python-ipware's strict
+  proxy-count mode refuses a header with *more* entries than the count too
+  (a visitor's own header in front of the proxy's entry is normal and
+  harmless), and it answers "no address" without saying why, so the error
+  log could not name what was wrong (its README on GitHub, read on 5
+  December 2026: strict means "exactly that many", failure is
+  `(None, False)`). `ipaddress` does the parsing; the rule
+  is ten lines in `core/net.py`.
+- **Limiter keys are an HMAC** (`salted_hmac` with the salt
+  `core.ratelimit.v1`) of the scope and identifier, no longer a truncated
+  SHA-256 of the address, which anyone with the cache table could undo for
+  IPv4 by trying every address.
+- **Uploads.** (a) Every POST that carries files (posting, editing, the
+  contact form, the admin too) counts against `UPLOAD_POST_RATE_LIMIT` (60
+  an hour) per connection before any photo is decoded, refused forms
+  included (`core.uploads.UploadRateLimitMiddleware`); before, a form
+  refused for another reason was never counted, and a 6 kB palette PNG of
+  7070 by 7070 pixels costs half a second of CPU. JPEGs are decoded reduced
+  through Pillow's `draft` (a 7000 by 7000 JPEG: 0.17 s instead of 0.5 s on
+  the development laptop). (b) `core.uploads.PhotoSizeLimitHandler`, first
+  in `FILE_UPLOAD_HANDLERS`, stops passing a file on once it passes
+  `PHOTO_MAX_BYTES`, so at most that much of each file reaches memory or
+  disk (a 300 MB "photo" used to be written whole). The brief named
+  Django's `StopUpload`; it was not used, because it ends the whole parse:
+  every field after the photo would be lost and the form could not give its
+  "too large" sentence. The handler hands the form an empty stand-in with
+  the size reached, and `reports/images.py` answers as before.
+  `DATA_UPLOAD_MAX_NUMBER_FILES` is `REPORT_MAX_PHOTOS + 1`, so one photo
+  too many still gets the form's sentence. The proxy should cap the body
+  (README). (c) The stored photo, its thumbnail and message photos are
+  saved after `img.info` is emptied: a JPEG's comment (COM) segment used to
+  survive into the public file.
+
+Emails one connection can cause, after these changes, with the defaults
+(per hour / per day). "One address" is a victim's inbox; "strangers" is
+every address together.
+
+| Through | To one address | To strangers |
+|---|---|---|
+| Posting ("your report is published") | 5 / 5 | 20 / 480 |
+| Lost-link form (only to addresses that posted) | 3 / 72 | 20 / 480 |
+| Alert sign-up confirmation | 3 / 3 | 30 / 30 |
+| Contact form, link to the sender's address | 5 / 5 | 60 / 60 |
+| Contact form, first message to a poster | 60 / 60 | 60 / 60 |
+| Later messages, per conversation (`MESSAGE_NOTIFY_INTERVAL_SECONDS`) | 6 / 144 | the same per conversation |
+| Nearby-finds emails to the owner of a lost report | 1 / 3 | 1 / 3 per lost report |
+
+Before the change one connection could send about 620 emails a day to one
+address (480 of them through posting); now the first rows add up to about
+85 to one address (5 + 72 + 3 + 5), plus what conversations cause. The
+lost-link limit (item 4 of the known problems) and the notifications of
+running conversations were not changed here.
 Four more decisions of 4 December 2026, after a user review:
 
 - **One notice to an unconfirmed poster.** A poster who never opened the

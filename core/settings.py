@@ -75,6 +75,8 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    # Before any view decodes a photo; after the ones its 429 page needs.
+    "core.uploads.UploadRateLimitMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     # Last, as its documentation asks: it turns a lockout into the 429 page.
     "axes.middleware.AxesMiddleware",
@@ -177,7 +179,12 @@ STORAGES = build_storages(
 
 # Uploads: photos above this size are written to a temp file, not kept in RAM.
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
-DATA_UPLOAD_MAX_NUMBER_FILES = 10
+# The first handler stops keeping a file past PHOTO_MAX_BYTES (core/uploads.py).
+FILE_UPLOAD_HANDLERS = [
+    "core.uploads.PhotoSizeLimitHandler",
+    "django.core.files.uploadhandler.MemoryFileUploadHandler",
+    "django.core.files.uploadhandler.TemporaryFileUploadHandler",
+]
 
 # Email (see adapters/email.py)
 EMAIL_BACKEND = env_str(
@@ -350,8 +357,9 @@ AXES_COOLOFF_TIME = timedelta(seconds=ADMIN_LOGIN_COOLOFF_SECONDS)
 # The pair, not the address alone (moderators behind one router would lock
 # each other out) and not the name alone (anyone could lock a moderator out).
 AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
-# The same address the rate limiter sees (NUM_PROXIES), so the two agree.
-AXES_CLIENT_IP_CALLABLE = "core.net.client_ip"
+# The same network the rate limiter counts (NUM_PROXIES; the IPv6 /64), so
+# the two agree and a neighbour's address in the same /64 gets no fresh tries.
+AXES_CLIENT_IP_CALLABLE = "core.net.client_network"
 AXES_RESET_ON_SUCCESS = True
 AXES_LOCKOUT_TEMPLATE = "lockout.html"
 AXES_ENABLE_RETRY_AFTER_HEADER = True
@@ -372,6 +380,9 @@ AXES_LOG_RETENTION_DAYS = env_int("AXES_LOG_RETENTION_DAYS", 30)
 _expiry_days = env_float("REPORT_EXPIRY_DAYS", 60)
 REPORT_EXPIRY_DAYS = int(_expiry_days) if _expiry_days.is_integer() else _expiry_days
 REPORT_MAX_PHOTOS = env_int("REPORT_MAX_PHOTOS", 6)
+# One more than a form takes, so a person who picks one photo too many still
+# gets the form's own sentence and not a bare "Bad Request".
+DATA_UPLOAD_MAX_NUMBER_FILES = REPORT_MAX_PHOTOS + 1
 PHOTO_MAX_BYTES = env_int("PHOTO_MAX_BYTES", 10 * 1024 * 1024)
 PHOTO_MIN_SIDE = env_int("PHOTO_MIN_SIDE", 400)
 PHOTO_MAX_PIXELS = env_int("PHOTO_MAX_PIXELS", 50_000_000)
@@ -387,6 +398,15 @@ SERVICE_AREA_BBOX = tuple(
 # people behind one address. Why: docs/DECISIONS.md, "Limits per connection".
 POST_RATE_LIMIT = env_int("POST_RATE_LIMIT", 20)
 POST_RATE_WINDOW = env_int("POST_RATE_WINDOW", 3600)
+# Every report emails its address: this protects a stranger's inbox.
+POST_EMAIL_DAILY_LIMIT = env_int("POST_EMAIL_DAILY_LIMIT", 5)
+# Counted before any photo is decoded (core/uploads.py).
+UPLOAD_POST_RATE_LIMIT = env_int("UPLOAD_POST_RATE_LIMIT", 60)
+UPLOAD_POST_RATE_WINDOW = 3600
+if POST_EMAIL_DAILY_LIMIT < 1 or UPLOAD_POST_RATE_LIMIT < 1:
+    raise ImproperlyConfigured(
+        "POST_EMAIL_DAILY_LIMIT and UPLOAD_POST_RATE_LIMIT must be 1 or more"
+    )
 LINK_REQUEST_RATE_LIMIT = env_int("LINK_REQUEST_RATE_LIMIT", 20)
 LINK_REQUEST_RATE_WINDOW = env_int("LINK_REQUEST_RATE_WINDOW", 3600)
 OWNER_COOKIE_NAME = "owned_reports"

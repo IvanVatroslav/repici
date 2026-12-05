@@ -6,7 +6,7 @@ from urllib.parse import urljoin
 
 from behave import then, when
 from playwright.sync_api import expect
-from support import manage, ui, web
+from support import manage, photos, ui, web
 from support.scenario import page, person, report, visitor
 
 RETENTION_SETTINGS = {
@@ -39,6 +39,28 @@ def step_cache_default_passes(context):
     time.sleep(int(os.environ.get("CACHE_DEFAULT_TIMEOUT", "300")) + 1)
 
 
+@when("{who:Person} sends {n:N} posting forms with a photo that are refused")
+def step_refused_photo_forms(context, who, n):
+    # Straight from the person's browser (its cookies and connection): a
+    # form with a valid photo and nothing else, which the site decodes and
+    # then refuses. Typing each one in would only make the scenario slow.
+    p = page(context, who)
+    url = context.base_url + "/prijava/nestao/"
+    p.goto(url)
+    token = p.locator("input[name=csrfmiddlewaretoken]").first.input_value()
+    photo = photos.make("red-1.jpg", context.photo_dir).read_bytes()
+    for i in range(n):
+        response = p.request.post(
+            url,
+            multipart={
+                "csrfmiddlewaretoken": token,
+                "photos": {"name": "red-1.jpg", "mimeType": "image/jpeg", "buffer": photo},
+            },
+        )
+        assert response.status == 400, f"Form {i + 1} with a photo answered {response.status}"
+
+
+@then("the list shows {n:N} report")
 @then("the list shows {n:N} reports")
 def step_list_count(context, n):
     p = visitor(context).page
