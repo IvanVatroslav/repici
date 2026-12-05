@@ -14,6 +14,15 @@ Feature: A search plan and reminders for a lost pet
     Then she sees the cat search plan
     And a visitor of the report page sees no search plan
 
+  Scenario: On the manage page the plan opens at today's part and folds the rest
+    Given Ana has posted a lost cat report named "Mrkva"
+    When Ana opens the manage page of her report
+    Then the search plan shows "Danas" and folds the other days under "Cijeli plan"
+    And the messages come after the search plan
+    When Marko writes "Vidio sam je kod tržnice." to the poster
+    And Ana opens the manage page of her report
+    Then the messages come before the search plan
+
   Scenario: The owner of a lost dog sees the dog plan
     Given Ana has posted a lost dog report named "Rex"
     Then she sees the dog search plan

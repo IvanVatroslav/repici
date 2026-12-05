@@ -42,13 +42,13 @@
   {% endif %}
   {% if can_resolve %}
   <li><form method="post" action="{{ urls.resolve }}">{% csrf_token %}
-    <button type="submit" class="button button-good">{% if report.report_type == "lost" %}{% translate "My pet is home: mark as resolved" %}{% else %}{% translate "Mark as resolved" %}{% endif %}</button>
+    <button type="submit" class="button">{% if report.report_type == "lost" %}{% translate "My pet is home" %}{% else %}{% translate "Mark as resolved" %}{% endif %}</button>
   </form></li>
   {% endif %}
   {% if can_extend %}
   <li><form method="post" action="{{ urls.extend }}">{% csrf_token %}
     <button type="submit" class="button button-secondary">{% blocktranslate %}Keep active for {{ expiry_days }} more days{% endblocktranslate %}</button>
-    <p class="help">{% blocktranslate with d=report.expires_at|date:"j. n. Y." %}Currently active until {{ d }}.{% endblocktranslate %}</p>
+    <p class="help">{% if report.is_expired %}{% blocktranslate with d=report.expires_at|date:"j. n. Y." %}Expired on {{ d }}.{% endblocktranslate %}{% else %}{% blocktranslate with d=report.expires_at|date:"j. n. Y." %}Currently active until {{ d }}.{% endblocktranslate %}{% endif %}</p>
   </form></li>
   {% endif %}
 </ul>
@@ -56,45 +56,18 @@
 
 {% if phone_shown %}<p class="notice">{% translate "Your phone number is shown on the report and the poster. You can hide it on the edit page." %}</p>{% endif %}
 
+{% if has_unread %}{% include "reports/_manage_messages.html" %}{% endif %}
+
 {# At most one lavender tile per page: while the email step is open, it has it. #}
 {% if plan %}{% include "reports/_search_plan.html" with tile_taken=email_step %}{% endif %}
 {% if finder_steps %}{% include "reports/_finder_steps.html" with tile_taken=email_step %}{% endif %}
 
 {% if lookalikes %}{% include "reports/_lookalikes.html" %}{% endif %}
 
-<section id="messages" aria-labelledby="messages-title">
-  <h2 id="messages-title">{% translate "Messages" %}</h2>
-  {% if has_contact %}
-    <form method="post" action="{{ urls.contact_setting }}" class="inline-form">{% csrf_token %}
-      {% if accepts_messages and contact_required %}
-        <p>{% translate "People can write to you through the form on the report page. They never see your email address." %}</p>
-        <p class="help">{% translate "For lost and found reports the contact form stays on while the report is active, because being contacted is the point of the post. If you no longer need messages, mark the report as resolved or delete it." %}</p>
-      {% elif accepts_messages %}
-        <p>{% translate "People can write to you through the form on the report page. They never see your email address." %}</p>
-        <input type="hidden" name="allow" value="0"><button type="submit" class="button button-secondary">{% translate "Turn off the contact form" %}</button>
-      {% else %}
-        <p>{% translate "The contact form on your report page is off, so nobody can write to you through the site." %}</p>
-        <input type="hidden" name="allow" value="1"><button type="submit" class="button button-primary">{% translate "Let people contact me through the site" %}</button>
-      {% endif %}
-    </form>
-  {% endif %}
-  {% if conversations %}
-  <ul class="conversations">
-    {% for c in conversations %}
-    <li>
-      <p><strong>{{ c.other_label }}</strong>{% if c.sender_unverified %} · <span class="badge badge-unverified">{% translate "unconfirmed address" %}</span>{% endif %}{% if c.unread_count %} · <span class="badge badge-lost">{% blocktranslate count n=c.unread_count %}{{ n }} new{% plural %}{{ n }} new{% endblocktranslate %}</span>{% endif %}{% if not c.is_open %} · <span class="badge">{% translate "Closed" %}</span>{% endif %}{% if c.has_risky %} · <span class="badge badge-status">{% translate "Be careful" %}</span>{% endif %}</p>
-      {% if c.last_excerpt %}<p class="help">{% if c.last_from_me %}{% translate "You:" %} {% endif %}{{ c.last_excerpt }}</p>{% endif %}
-      <p><a class="button button-secondary" href="{% url 'messaging:thread' c.public_id %}">{% translate "Open the conversation" %}</a>
-        <span class="help">{% blocktranslate count n=c.message_count %}{{ n }} message{% plural %}{{ n }} messages{% endblocktranslate %}{% if c.last_message_at %}, {{ c.last_message_at|date:"j. n. Y. H:i" }}{% endif %}</span></p>
-    </li>
-    {% endfor %}
-  </ul>
-  {% else %}
-  <p class="help">{% translate "No messages yet." %}</p>
-  {% endif %}
-</section>
+{% if not has_unread %}{% include "reports/_manage_messages.html" %}{% endif %}
 
-{% if report.report_type == "lost" %}
+{# Advice for a search still going on: not once the report has ended. #}
+{% if report.report_type == "lost" and report.status != "resolved" and not report.is_expired %}
 <section>
   <h2>{% translate "If someone says they found your pet" %}</h2>
   <p>{% translate "Ask them to describe your secret mark before you meet. Never pay anyone in advance and never send them codes you receive by SMS." %}</p>

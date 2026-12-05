@@ -1,0 +1,32 @@
+{% load i18n report_tags %}{# The manage page's messages: above the search plan while a message is unread, under it otherwise. #}
+<section id="messages" aria-labelledby="messages-title">
+  <h2 id="messages-title">{% translate "Messages" %}</h2>
+  {% if has_contact %}
+    <form method="post" action="{{ urls.contact_setting }}" class="inline-form">{% csrf_token %}
+      {% if accepts_messages and contact_required %}
+        <p>{% translate "People can write to you through the form on the report page. They never see your email address." %}</p>
+        <p class="help">{% translate "For lost and found reports the contact form stays on while the report is active, because being contacted is the point of the post. If you no longer need messages, mark the report as resolved or delete it." %}</p>
+      {% elif accepts_messages %}
+        <p>{% translate "People can write to you through the form on the report page. They never see your email address." %}</p>
+        <input type="hidden" name="allow" value="0"><button type="submit" class="button button-secondary">{% translate "Turn off the contact form" %}</button>
+      {% else %}
+        <p>{% translate "The contact form on your report page is off, so nobody can write to you through the site." %}</p>
+        <input type="hidden" name="allow" value="1"><button type="submit" class="button button-primary">{% translate "Let people contact me through the site" %}</button>
+      {% endif %}
+    </form>
+  {% endif %}
+  {% if conversations %}
+  <ul class="conversations">
+    {% for c in conversations %}
+    <li>
+      <p><strong>{{ c.other_label }}</strong>{% if c.sender_unverified %} · <span class="badge badge-unverified">{% translate "unconfirmed address" %}</span>{% endif %}{% if c.unread_count %} · <span class="badge badge-lost">{% blocktranslate count n=c.unread_count %}{{ n }} new{% plural %}{{ n }} new{% endblocktranslate %}</span>{% endif %}{% if not c.is_open %} · <span class="badge">{% translate "Closed" %}</span>{% endif %}{% if c.has_risky %} · <span class="badge badge-status">{% translate "Be careful" %}</span>{% endif %}</p>
+      {% if c.last_excerpt %}<p class="help">{% if c.last_from_me %}{% translate "You:" %} {% endif %}{{ c.last_excerpt }}</p>{% endif %}
+      <p><a class="button button-secondary" href="{% url 'messaging:thread' c.public_id %}#latest">{% translate "Open the conversation" %}</a>
+        <span class="help">{% blocktranslate count n=c.message_count %}{{ n }} message{% plural %}{{ n }} messages{% endblocktranslate %}{% if c.last_message_at %}, {{ c.last_message_at|ago }} · {{ c.last_message_at|date:"j. n." }} {% translate "at" context "a date at a time" %} {{ c.last_message_at|date:"H:i" }}{% endif %}</span></p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="help">{% translate "No messages yet." %}</p>
+  {% endif %}
+</section>

@@ -2,7 +2,14 @@
 
 from django.test import SimpleTestCase
 
-from reports.search_plan import CAT_PLAN, DOG_PLAN, nudge_steps, plan_for, shown_plan
+from reports.search_plan import (
+    CAT_PLAN,
+    DOG_PLAN,
+    current_stage,
+    nudge_steps,
+    plan_for,
+    shown_plan,
+)
 
 
 class PlanForTests(SimpleTestCase):
@@ -52,3 +59,15 @@ class NudgeStepsTests(SimpleTestCase):
             for number in (1, 2, 3, 4):
                 with self.subTest(species=species, number=number):
                     self.assertGreater(len(nudge_steps(species, number)), 0)
+
+
+class CurrentStageTests(SimpleTestCase):
+    def test_the_stage_follows_the_days_since_posting(self):
+        """The manage page shows what to do today, not the advice for a week later."""
+        cat_stages = {0: "today", 1: "days_2_3", 2: "days_2_3", 3: "days_4_7", 6: "days_4_7"}
+        cat_stages.update({7: "later", 60: "later"})
+        for days, key in cat_stages.items():
+            with self.subTest(days=days):
+                self.assertEqual(current_stage(CAT_PLAN, days).key, key)
+        self.assertEqual(current_stage(DOG_PLAN, 0).key, "today")
+        self.assertEqual(current_stage(DOG_PLAN, 1).key, "later")

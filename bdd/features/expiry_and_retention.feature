@@ -15,7 +15,8 @@ Feature: Expiry and retention
     And the report is not in the list of active reports
     And the report is in the list that includes resolved and expired reports
     When Ana opens the manage page of her report
-    And she extends the report
+    Then next to extending it the manage page says when the report expired
+    When she extends the report
     Then a visitor sees the report is still active
 
   Scenario: Conversations are deleted once their report has ended

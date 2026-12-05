@@ -1,6 +1,8 @@
 """Steps for managing a report: private links, the browser cookie, edits,
 photos, resolving, extending, deleting and asking for new links."""
 
+import re
+
 from behave import given, then, when
 from playwright.sync_api import expect
 from support import photos, ui, web
@@ -307,3 +309,9 @@ def step_one_email_tile(context, title):
     edit = p.get_by_role("link", name="Uredi podatke")
     colour = edit.evaluate("el => getComputedStyle(el).backgroundColor")
     assert colour == "rgb(255, 255, 255)", f'"Uredi podatke" should be outlined; it is {colour}'
+
+
+@then("next to extending it the manage page says when the report expired")
+def step_says_expired(context):
+    note = page(context, "she").locator(".manage-actions .help").first
+    expect(note).to_have_text(re.compile(r"^Istekao \d{1,2}\. \d{1,2}\. \d{4}\.$"))
