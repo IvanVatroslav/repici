@@ -442,6 +442,21 @@ fix; every new scenario was seen failing against deliberately broken code.
 `make bdd-tour` (5) passed. Seen only by the suite's
 headless browser and mail catcher, never on a screen or a phone. Owner
 items are in `docs/NEEDS_OWNER.md`.
+Fixed on 5 December 2026 after a reviewer played the moderator (U16 to
+U18; branch `worktree-agent-a73ada3739448ee90`), not yet reviewed by the
+owner: "Aktivan" saved on a report's page is the keep decision (flags
+dismissed, the owner's "kept" email); hiding asks first; staff open a
+hidden or checked report's page under a red band, visitors still get a
+404; the front page counts reports with open flags (the site's own
+included) and reported conversations; "Ista fotografija kao" in the
+report list; the poster's address searched whole; a message's
+"Upozorenja na stranici"; Croatian names for every model and field and
+for Django's own admin sentences. After merging `review-fixes` at
+`6c7d6a6` on native Windows: `make test` (393), `make lint` and `make
+check` passed; `make bdd` had 501 passed, 1 failed, 5 skipped, twice, the
+failure both times `sharing.feature:172`, which passed when run alone.
+Seen only by the suite's headless browser: no moderator has used the
+admin on a screen. Owner items are in `docs/NEEDS_OWNER.md`.
 
 What comes next is in `docs/NEXT.md`.
 
