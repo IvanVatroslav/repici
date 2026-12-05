@@ -195,3 +195,49 @@ Feature: The pages hold their shape on every screen and in both languages
     Given Ivo has posted a spotted cat report without a photo
     When Marko finds the h1 of the about page, a page that does not exist and the report page at 375 and 1280 px, in Croatian and in English
     Then each h1 starts where the list's does, and the report's date comes right after its title
+
+  Scenario: The conversation's own pieces follow the site's rules
+    Given Ana has confirmed her email address
+    When Marko writes "Vidio sam riđeg mačka." to the poster
+    And Ana opens the conversation from her manage page
+    And Ana checks that "the link under the title is an action on its own line" on the conversation at 375 and 1280 px, in Croatian and in English
+    Then nothing breaks it
+    When Ana checks that "every summary is 16 px" on the conversation and the report page at 375 and 1280 px, in Croatian and in English
+    Then nothing breaks it
+    When Ana checks that "every gap between the parts of the page is on the spacing scale" on the conversation at 375 and 1280 px, in Croatian and in English
+    Then nothing breaks it
+
+  Scenario: Every gap between the parts of a page is on the spacing scale
+    When Ana checks that "every gap between the parts of the page is on the spacing scale" on the report page, the manage page and the form for a lost pet at 320, 375 and 1280 px, in Croatian and in English
+    Then nothing breaks it
+
+  Scenario: The language switch can be tapped 44 px wide
+    When Marko checks that "the language switch is reached 21 px from its middle" on the home page and a page that does not exist at 320, 390, 600 and 1280 px, in Croatian and in English
+    Then nothing breaks it
+
+  Scenario: The share block's app pills are buttons like the others, on every page that has them
+    When Ana checks that "the app pills are 16 px with 12 px beside each label" on the report page and the manage page at 320, 375, 390, 412 and 1280 px, in Croatian and in English
+    Then nothing breaks it
+
+  Scenario: The group text's steps are a list on the poster's own page
+    When Ana checks that "the group steps are a lead line and a list" on the manage page at 375 and 1280 px, in Croatian and in English
+    Then nothing breaks it
+
+  Scenario: The manage page's share buttons and actions end at one edge
+    When Ana checks that "the share buttons and the actions end at one edge" on the manage page at 375 and 1280 px, in Croatian and in English
+    Then nothing breaks it
+
+  Scenario: Every copy row of a resolved report's update carries its icon
+    When Ana opens the manage page of her report
+    And she presses "Označi oglas kao riješen"
+    And she presses "Kod kuće je"
+    And Ana checks that "every copy row has its icon" on the manage page at 375 and 1280 px, in Croatian and in English
+    Then nothing breaks it
+
+  Scenario: The image page's formats are choice chips
+    When Marko checks that "the format pills are choice chips" on the image page at 320, 375 and 1280 px, in Croatian and in English
+    Then nothing breaks it
+
+  Scenario: The not-found page sets its second choice apart on the scale
+    When Marko checks that "Ili objavi oglas has 24 px above it and 8 px below it" on a page that does not exist at 320, 375 and 1280 px, in Croatian and in English
+    Then nothing breaks it

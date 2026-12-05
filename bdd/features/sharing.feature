@@ -147,7 +147,9 @@ Feature: Posters and sharing
 
   Scenario: A ready text for a Facebook group, with steps
     When Ana opens the manage page of her report
-    Then Ana sees "Za grupu svog kvarta: 1. Kopiraj tekst za grupu. 2. Otvori grupu i zalijepi ga."
+    Then Ana sees "Za grupu svog kvarta:"
+    And she sees "Kopiraj tekst za grupu."
+    And she sees "Otvori grupu i zalijepi ga."
     And the text for a Facebook group reads, line by line:
       | line                                                                                          |
       | NESTALA MAČKA, Trešnjevka (Zagreb)                                                            |

@@ -509,7 +509,8 @@ def step_newest_on_screen(context, text):
     newest = p.locator("section.thread article.msg").last
     expect(newest).to_contain_text(text)
     top = newest.evaluate("el => el.getBoundingClientRect().top")
-    assert 0 <= top < p.viewport_size["height"], f"The newest message starts at {top} px"
+    # The browser rounds the scroll position, so "at the top" may be a fraction of a pixel above.
+    assert -1 < top < p.viewport_size["height"], f"The newest message starts at {top} px"
 
 
 @then("the safety advice under the messages is {state}")
