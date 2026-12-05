@@ -26,6 +26,7 @@ confirms nothing.
 
 from django.utils import timezone
 
+from alerts import nearby
 from messaging.models import Participant, Role
 
 from .models import PosterContact
@@ -46,6 +47,7 @@ def confirm_poster(contact: PosterContact) -> bool:
         return False
     contact.email_confirmed_at = timezone.now()
     contact.save(update_fields=["email_confirmed_at", "updated_at"])
+    nearby.queue_finds_from_before_confirmation(contact.report)
     return True
 
 

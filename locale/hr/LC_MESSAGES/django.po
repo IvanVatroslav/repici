@@ -2506,6 +2506,23 @@ msgstr "Ljubimac je doma?"
 msgid "This report is no longer active, so nothing was changed."
 msgstr "Ovaj oglas više nije aktivan, pa ništa nije promijenjeno."
 
+msgid "We are checking this report, so nothing was changed."
+msgstr "Ovaj oglas upravo provjeravamo, pa ništa nije promijenjeno."
+
+msgid ""
+"Thank you for letting us know. We are still checking the report, so it will "
+"not be shown until the check is done."
+msgstr ""
+"Hvala što si javio/la. Oglas još provjeravamo, pa se neće prikazivati dok "
+"provjera ne završi."
+
+msgid ""
+"You marked this report as resolved and we have noted it. If the check finds "
+"nothing wrong, it will show as resolved."
+msgstr ""
+"Označio/la si oglas kao riješen i to smo zabilježili. Ako provjera ne pokaže "
+"ništa sumnjivo, oglas će biti prikazan kao riješen."
+
 #, python-format
 msgid ""
 "Confirm and the report stays active for another %(expiry_days)s days, so "

@@ -71,6 +71,35 @@ Feature: Telling the moderators about a suspicious report
     And Ana's manage page says "Provjeravamo ovaj oglas jer ga je više posjetitelja označilo kao sumnjiv."
     And Ana's manage page says "Oglas nije obrisan: tvoj oglas, fotografije i poruke su sačuvani i ne moraš ništa učiniti."
 
+  Scenario: A report that is being checked is also off the poster, the contact form and the flag form
+    Given Marko, Ivo and Petra each flag the report from a connection of their own
+    Then the report's poster page no longer exists
+    And the report's contact form no longer exists
+    And the report's flag form no longer exists
+
+  Scenario: An owner whose pet came home can say so while the report is being checked, and it stays off public pages
+    Given Marko, Ivo and Petra each flag the report from a connection of their own
+    When Ana marks "Mrkva" as resolved while it is being checked
+    Then Ana is told "Hvala što si javio/la. Oglas još provjeravamo, pa se neće prikazivati dok provjera ne završi."
+    And Ana's manage page says "Na provjeri"
+    And Ana's manage page says "Označio/la si oglas kao riješen i to smo zabilježili."
+    And Ana's manage page says "Provjeravamo ovaj oglas jer ga je više posjetitelja označilo kao sumnjiv."
+    And Ana's manage page offers no way to mark the report resolved
+    And the report's public page no longer exists
+    And the report's share image is no longer served
+    And the report's poster page no longer exists
+    And the report is in no list, not even the one with resolved and expired reports
+    And the report is not in the map data
+
+  Scenario: A report its owner marked resolved while it was being checked is resolved once the moderator keeps it
+    Given Marko, Ivo and Petra each flag the report from a connection of their own
+    When Ana marks "Mrkva" as resolved while it is being checked
+    And the moderator signs in to the administration
+    And he opens the flags waiting for a decision
+    And he keeps the reports of all the listed flags
+    Then he is told "Dojave su odbačene. Vraćeno oglasa na stranicu: 1."
+    And a visitor sees the report is resolved
+
   Scenario: A report the moderator kept stays up when it is flagged again
     Given Marko, Ivo and Petra each flag the report from a connection of their own
     When the moderator signs in to the administration
@@ -132,6 +161,15 @@ Feature: Telling the moderators about a suspicious report
     Then he sees 0 flags in the list
     And the report's public page no longer exists
     And Ana's manage page says "Moderator je sakrio ovaj oglas. Drugima nije vidljiv. I dalje ga možeš obrisati."
+
+  Scenario: A report its owner marked resolved while nobody decided on it is hidden too once its flags are deleted
+    Given Marko, Ivo and Petra each flag the report from a connection of their own
+    When Ana marks "Mrkva" as resolved while it is being checked
+    And the daily clean-up runs with flags kept for 0 days after a report ends
+    Then the report's public page no longer exists
+    And the report is in no list, not even the one with resolved and expired reports
+    And Ana's manage page says "Moderator je sakrio ovaj oglas. Drugima nije vidljiv. I dalje ga možeš obrisati."
+    And Ana's manage page offers no way to mark the report resolved
 
   # A hidden scam report must not go on writing to the people it reached.
   Scenario Outline: Hiding a report <how> closes its conversations

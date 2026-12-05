@@ -382,6 +382,16 @@ Feature: Contact through the site
     Then Ana sees "Ovo je tvoj oglas. Poruke koje ti ljudi pošalju vidjet ćeš na stranici za upravljanje oglasom."
     And the page offers Ana no contact form
 
+  Scenario: A message written while the email about the previous one is being sent is emailed too
+    Given Ana has confirmed her email address
+    And the mail server keeps the next email to Ana waiting
+    When Marko writes "Prva: vidio sam mačku." to the poster
+    And the email to Ana is waiting at the mail server
+    And Marko writes "Druga: sad sjedi na zidu." to the poster
+    And the mail server lets the email to Ana through
+    Then Ana receives an email "Nova poruka o oglasu" containing "Prva: vidio sam mačku."
+    And Ana receives an email "Nova poruka o oglasu" containing "Druga: sad sjedi na zidu."
+
   Scenario: New-message emails are grouped
     Given Ana has confirmed her email address
     When Marko writes "Prva: vidio sam mačku." to the poster
