@@ -5,6 +5,7 @@ label, role or text.
 """
 
 import re
+import secrets
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -42,6 +43,7 @@ PUBLISH_CONSENT = "Slažem se da se oglas i fotografije objave na ovoj stranici.
 CONTACT_CONSENT = "Ljudi mi se mogu javiti preko stranice"
 NEARBY_FINDS = "Javi mi e-mailom kad netko u blizini prijavi pronađenu ili viđenu životinju"
 REPORT_URL = re.compile(r"/oglas/([a-z0-9]+)/$")
+MANAGE_URL = re.compile(r"/oglas/([a-z0-9]+)/vlasnik/$")
 VIDEO_LABEL = "Poveznica na video"
 FUNDRAISER_LABEL = "Poveznica na prikupljanje novca"
 IBAN_LABEL = "IBAN za donacije"
@@ -213,7 +215,7 @@ def fill_complete_form(
     exact: tuple[float, float] | None = None,
     area: str | None = None,
     when: str = "yesterday evening",
-    photos: tuple[str, ...] = ("ginger-cat.jpg",),
+    photos: tuple[str, ...] | None = None,
     email: str,
     phone: str = "",
     show_phone: bool = False,
@@ -226,7 +228,10 @@ def fill_complete_form(
     iban: str = "",
     holder: str = "",
 ) -> None:
-    """Fill in every field a careful person would, on an open form."""
+    """Fill in every field a careful person would, on an open form. Without
+    ``photos``, one photo no other report has; ``()`` for none."""
+    if photos is None:
+        photos = (default_photo(species),)
     if photos:
         add_photos(page, photo_dir, list(photos))
     lat, lng = exact or PLACES[place]
@@ -292,17 +297,40 @@ DEFAULT_COLOURS = {"cat": ("ginger",), "dog": ("brown",), "other": ("grey",)}
 DEFAULT_PHOTO = {"cat": "ginger-cat.jpg", "dog": "brown-dog.jpg", "other": "grey-animal.jpg"}
 
 
+def default_photo(species: str) -> str:
+    """A photo of the species' colour that no other report has: the site
+    holds a report whose photo another public report already has."""
+    stem, suffix = DEFAULT_PHOTO[species].rsplit(".", 1)
+    return f"{stem}-{secrets.token_hex(4)}.{suffix}"
+
+
+def held_report_id(page: Page) -> str:
+    """After publishing a report the site held for a moderator: the public id
+    from the manage page the browser landed on instead of the report page."""
+    page.wait_for_url(MANAGE_URL, timeout=15000)
+    return MANAGE_URL.search(page.url).group(1)
+
+
 def post_report(
-    page: Page, photo_dir, base_url: str, *, kind: str, species: str, poster: str, **fields
+    page: Page,
+    photo_dir,
+    base_url: str,
+    *,
+    kind: str,
+    species: str,
+    poster: str,
+    held: bool = False,
+    **fields,
 ) -> Report:
-    """Post a complete report through the form and return what we know about it."""
+    """Post a complete report through the form and return what we know about
+    it. ``held``: the site is expected to hold it for a moderator."""
     fields.setdefault("description", DEFAULT_DESCRIPTION.get((kind, species), ""))
     fields.setdefault("colours", DEFAULT_COLOURS[species])
-    fields.setdefault("photos", (DEFAULT_PHOTO[species],))
+    fields.setdefault("photos", (default_photo(species),))
     open_form(page, base_url, kind)
     fill_complete_form(page, photo_dir, kind=kind, species=species, **fields)
     publish(page)
-    public_id = published_report_id(page)
+    public_id = held_report_id(page) if held else published_report_id(page)
     photo_urls = [
         base_url + src
         for img in page.locator(".gallery img").all()

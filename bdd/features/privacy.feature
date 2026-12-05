@@ -94,6 +94,15 @@ Feature: Privacy on public pages
     And no email carries an attachment or a link to a message's photo
     And the public pages of the report show no photo from a conversation
 
+  Scenario: The poster's email about several conversations names nobody's address
+    # One email can now carry the messages of several conversations.
+    Given Ana has confirmed her email address
+    When Marko writes "Vidio sam je kod škole." to the poster
+    And Ivo writes "Ja sam je vidio na tržnici." to the poster
+    Then Ana receives an email "Nova poruka o oglasu" containing "Ja sam je vidio na tržnici."
+    And no email to Ana carries the address of Marko or Ivo
+    And no email to Marko or Ivo carries the address of Ana or of the other
+
   Scenario: A photo sent with a message is not under the public media addresses
     # Message photos used to sit under the media folder, behind a guard on
     # the address that double slashes and encoded dots got round. They are
