@@ -4,33 +4,18 @@ from urllib.parse import unquote
 
 from behave import given, then, when
 from playwright.sync_api import expect
-from support import ui, web
+from support import web
 from support.places import (
     DISTRICT_OF_ITS_PUBLIC_PLACE,
     DISTRICT_OF_THAT_PIN,
     PIN_NORTH_OF_THE_RAILWAY,
     ZAGREB_DISTRICTS,
 )
-from support.scenario import page, person, remember_report, report, share_image_url, visitor
+from support.scenario import page, post_as, report, share_image_url, visitor
 
 MAP_DATA = "/oglasi/karta.geojson?scope=all"
 
 # --- Posting with or without a typed area ----------------------------------------
-
-
-def _post(context, who, kind, species, **fields):
-    someone = person(context, who)
-    posted = ui.post_report(
-        someone.page,
-        context.photo_dir,
-        context.base_url,
-        kind=kind,
-        species=species,
-        poster=someone.name,
-        email=someone.email,
-        **fields,
-    )
-    return remember_report(context, posted)
 
 
 @given(
@@ -42,7 +27,7 @@ def _post(context, who, kind, species, **fields):
     "without naming the area"
 )
 def step_posted_named_without_area(context, who, kind, species, name, place):
-    _post(context, who, kind, species, name=name, place=place, area="")
+    post_as(context, who, kind, species, name=name, place=place, area="")
 
 
 @given(
@@ -50,7 +35,7 @@ def step_posted_named_without_area(context, who, kind, species, name, place):
     "without naming the area"
 )
 def step_posted_without_area(context, who, kind, species, place):
-    _post(context, who, kind, species, place=place, area="")
+    post_as(context, who, kind, species, place=place, area="")
 
 
 @given(
@@ -58,7 +43,7 @@ def step_posted_without_area(context, who, kind, species, place):
     'naming the area "{typed:Q}"'
 )
 def step_posted_with_area(context, who, name, place, typed):
-    _post(context, who, "lost", "cat", name=name, place=place, area=typed)
+    post_as(context, who, "lost", "cat", name=name, place=place, area=typed)
 
 
 @when(
@@ -66,7 +51,7 @@ def step_posted_with_area(context, who, name, place, typed):
     "and no typed area"
 )
 def step_posted_across_the_railway(context, name):
-    _post(context, "Ana", "lost", "cat", name=name, exact=PIN_NORTH_OF_THE_RAILWAY, area="")
+    post_as(context, "Ana", "lost", "cat", name=name, exact=PIN_NORTH_OF_THE_RAILWAY, area="")
 
 
 # --- Where the area is shown ------------------------------------------------------

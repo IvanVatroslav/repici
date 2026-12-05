@@ -2,6 +2,7 @@
 
 import csv
 
+from . import ui
 from .people import Person
 from .ui import Report
 
@@ -32,6 +33,25 @@ def remember_report(context, report: Report) -> Report:
     context.reports_by_poster = getattr(context, "reports_by_poster", {})
     context.reports_by_poster[report.poster] = report
     return report
+
+
+def post_as(context, who: str, kind: str, species: str, **fields) -> Report:
+    """Post a report through the form as this person, with their email (and
+    their phone, if they have one), and remember it."""
+    someone = person(context, who)
+    fields.setdefault("email", someone.email)
+    if someone.phone:
+        fields.setdefault("phone", someone.phone)
+    posted = ui.post_report(
+        someone.page,
+        context.photo_dir,
+        context.base_url,
+        kind=kind,
+        species=species,
+        poster=someone.name,
+        **fields,
+    )
+    return remember_report(context, posted)
 
 
 def own_report(context, who: str) -> Report:
