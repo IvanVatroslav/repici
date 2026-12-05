@@ -565,7 +565,11 @@ commits earlier, at `01f2e4a`, before a change to the Makefile's compile
 step and to this file. Then `317d2cc` (620 passed, 0 failed, 7 skipped,
 546 s; the English copy, journey and crawl), while two builders worked in
 their own worktrees, with `make bdd-tour` (7); `make test` (492), `make
-lint` and `make check` passed at `1680e11`, two docs commits earlier. An
+lint` and `make check` passed at `1680e11`, two docs commits earlier.
+Then `c1c86c0` (627 passed, 0 failed, 7 skipped, 794 s; one language
+switch in the header and the footer in three groups), while two builders
+ran their own suites, with `make bdd-tour` (7), `make test` (487), `make
+lint` and `make check`. An
 earlier run of
 `e0aa500`, while three builders' suites shared the laptop, had 437 passed
 and 116 failed: every failure was a 10-second browser timeout, none an
