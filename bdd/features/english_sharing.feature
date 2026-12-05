@@ -77,3 +77,8 @@ Feature: Sharing from an English page
       | lost    | tomcat     |
       | lost    | female cat |
       | found   | dog        |
+
+  Scenario: The note on the Croatian set says how a reader gets the English page
+    When Marko opens the English report page
+    Then Marko sees "The link opens the report in Croatian; the EN switch at the top of the page shows it in English."
+    And Marko does not see "is offered the English page"

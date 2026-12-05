@@ -177,3 +177,11 @@ Feature: Owning a report without an account
     When she presses "Isključi obrazac za kontakt"
     Then she is told "Obrazac za kontakt je isključen."
     And the report page offers no contact form
+
+  Scenario: On her own report page the messages section is headed so and links to her manage page
+    When Ana opens the report page
+    Then the messages section on Ana's page is headed "Poruke"
+    And its words "stranici za upravljanje oglasom" link to the manage page of her report
+    When Ana opens the English report page
+    Then the messages section on Ana's page is headed "Messages"
+    And its words "your report's management page" link to the English manage page of her report

@@ -149,6 +149,183 @@ def step_landmarks_still(context):
     assert not moved, "Moved between languages: " + "; ".join(moved)
 
 
+def _measure_sweep(context, page_name: str, widths, script) -> dict:
+    """``script``'s answer on ``page_name`` with every fold open, keyed by
+    (language, width)."""
+    found = {}
+    for language in layout.LANGUAGES:
+        for width in widths:
+            small = layout.phone(width)
+            with layout.screen(context.browser, width, HEIGHT[small], language) as p:
+                layout.open_page(p, _url(context, page_name, language))
+                p.evaluate(layout.OPEN_FOLDS)
+                found[(language, width)] = p.evaluate(script)
+    return found
+
+
+def _columns(lefts: list[float]) -> list[float]:
+    """The distinct left edges, within 1 px, left to right."""
+    columns = []
+    for left in sorted(lefts):
+        if not columns or left - columns[-1] > TOLERANCE:
+            columns.append(left)
+    return columns
+
+
+@when(
+    "{who:Person} measures the chips of {page_name} at 320, 360, 375, 390 and 412 px, "
+    "in Croatian and in English"
+)
+def step_measure_form_chips(context, who, page_name):
+    person(context, who)
+    context.form_chips = _measure_sweep(
+        context, page_name, (320, 360, 375, 390, 412), layout.FORM_CHIPS
+    )
+
+
+@then(
+    "the colour chips stand in at least two columns of one width, each chip as wide as its column"
+)
+def step_colour_columns(context):
+    wrong = []
+    for (language, width), chips in context.form_chips.items():
+        where = f"{language}, {width} px"
+        colours = chips["colours"]
+        if not colours:
+            wrong.append(f"{where}: no colour chips")
+            continue
+        widths = [chip[1] for chip in colours]
+        columns = _columns([chip[0] for chip in colours])
+        if len(columns) < 2:
+            wrong.append(f"{where}: {len(columns)} column")
+        if max(widths) - min(widths) > TOLERANCE:
+            wrong.append(f"{where}: the chips are {min(widths):.1f} to {max(widths):.1f} wide")
+        gaps = {round(b - a - widths[0]) for a, b in zip(columns, columns[1:], strict=False)}
+        if len(gaps) > 1 or any(gap < 0 or gap > 16 for gap in gaps):
+            wrong.append(f"{where}: the gaps between the columns are {sorted(gaps)} px")
+    assert not wrong, "; ".join(wrong)
+
+
+@then("the animal chips stand in the same columns, each as wide as one")
+def step_animal_columns(context):
+    wrong = []
+    for (language, width), chips in context.form_chips.items():
+        where = f"{language}, {width} px"
+        if not chips["animal"] or not chips["colours"]:
+            wrong.append(f"{where}: {len(chips['animal'])} animal chips")
+            continue
+        columns = _columns([chip[0] for chip in chips["colours"]])
+        track = chips["colours"][0][1]
+        for left, chip_width in chips["animal"]:
+            if not any(abs(left - column) <= TOLERANCE for column in columns):
+                wrong.append(f"{where}: an animal chip starts at {left:.1f}, columns at {columns}")
+            if abs(chip_width - track) > TOLERANCE:
+                wrong.append(f"{where}: an animal chip is {chip_width:.1f} wide, not {track:.1f}")
+    assert not wrong, "; ".join(wrong)
+
+
+@when(
+    "{who:Person} measures the date and time fields of {page_name} at 320, 375 and 768 px, "
+    "in Croatian and in English"
+)
+def step_measure_date_time(context, who, page_name):
+    person(context, who)
+    context.date_time = _measure_sweep(context, page_name, (320, 375, 768), layout.DATE_AND_TIME)
+
+
+@then("at each width the two fields have the same top and the same height")
+def step_date_time_level(context):
+    wrong = []
+    for (language, width), fields in context.date_time.items():
+        (date_top, date_height), (time_top, time_height) = fields["date"], fields["time"]
+        if abs(date_top - time_top) > TOLERANCE or abs(date_height - time_height) > TOLERANCE:
+            wrong.append(
+                f"{language}, {width} px: the date at {date_top:.1f}, {date_height:.1f} tall; "
+                f"the time at {time_top:.1f}, {time_height:.1f} tall"
+            )
+    assert not wrong, "; ".join(wrong)
+
+
+@when(
+    "{who:Person} measures the app pills of the report page at every width from 320 to "
+    "480 px, in Croatian and in English"
+)
+def step_measure_app_pills(context, who):
+    person(context, who)
+    context.app_pills = _measure_sweep(
+        context, "the report page", range(320, 481, 10), layout.APP_PILLS
+    )
+
+
+def _pill_rows_wrong(where: str, row: dict) -> str | None:
+    pills = row["pills"]
+    if len(pills) != 3:
+        return f"{where}: {len(pills)} pills"
+    tops = [pill[1] for pill in pills]
+    widths = [pill[2] for pill in pills]
+    one_row = max(tops) - min(tops) <= TOLERANCE and max(widths) - min(widths) <= TOLERANCE
+    full = all(
+        abs(pill[0] - row["left"]) <= TOLERANCE and abs(pill[2] - row["width"]) <= TOLERANCE
+        for pill in pills
+    )
+    one_column = full and len(_columns(tops)) == 3
+    if one_row or one_column:
+        return None
+    shown = ", ".join(f"{left:.0f},{top:.0f} {w:.0f} wide" for left, top, w in pills)
+    return f"{where}: the pills are at {shown} in a set {row['width']:.0f} wide"
+
+
+@then(
+    "in every set they are all on one row in equal widths, or each on its own row at the "
+    "set's full width"
+)
+def step_app_pills(context):
+    wrong = []
+    for (language, width), rows in context.app_pills.items():
+        expected = 2 if language == "English" else 1
+        if len(rows) != expected:
+            wrong.append(f"{language}, {width} px: {len(rows)} sets of pills, not {expected}")
+        for number, row in enumerate(rows, start=1):
+            found = _pill_rows_wrong(f"{language}, {width} px, set {number}", row)
+            if found:
+                wrong.append(found)
+    assert not wrong, "; ".join(wrong)
+
+
+@when(
+    '{who:Person} measures the action row of the report page of "{label:Q}" in Croatian '
+    "and in English at 375 and 1280 px"
+)
+def step_measure_action_row(context, who, label):
+    person(context, who)
+    path = report(context, label).url.removeprefix(context.base_url)
+    context.action_rows = {}
+    for width in (375, 1280):
+
+        def measure(p, language):
+            layout.open_page(p, context.base_url + layout.LANGUAGES[language][0] + path)
+            return p.evaluate(layout.ACTION_ROW)
+
+        context.action_rows[width] = _measure_both(context, width, measure)
+
+
+@then("its {count:N} buttons have the same place and size in both languages")
+def step_action_row_still(context, count):
+    wrong = []
+    for width, found in context.action_rows.items():
+        croatian, english = found["Croatian"], found["English"]
+        if len(croatian) != count or len(english) != count:
+            wrong.append(f"{width} px: {len(croatian)} and {len(english)} buttons, not {count}")
+            continue
+        for number, (here, there) in enumerate(zip(croatian, english, strict=True), start=1):
+            if any(abs(a - b) > TOLERANCE for a, b in zip(here, there, strict=True)):
+                wrong.append(
+                    f"{width} px: button {number} is {[round(v, 1) for v in here]} in Croatian "
+                    f"and {[round(v, 1) for v in there]} in English"
+                )
+    assert not wrong, "; ".join(wrong)
+
+
 FIRST_BOX_AND_FIELD = """async (box) => {
   await document.fonts.ready;
   const tick = [...document.querySelectorAll(box)].find(e => e.checkVisibility());
