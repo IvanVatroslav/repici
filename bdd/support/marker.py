@@ -15,11 +15,15 @@ so it uses up none of the scenario's limits, and goes to an address of its
 own, so no scenario counts its email.
 """
 
+from . import connections
 from .alerts import CONFIRM_SUBJECT, PATH, fill_and_send
 from .people import Person
 
 ADDRESS = "bdd-marker-{n}@example.test"
-NETWORK = "198.51.100.{n}"  # documentation addresses (RFC 5737), one per marker
+# Documentation addresses (RFC 5737), one per marker, away from the shared
+# 198.51.100.1 and the 203.0.113.x that connections.new_address hands out.
+NETWORK = "198.51.100.{n}"
+FIRST_HOST = 200
 POINT = (45.8131, 15.9772)  # central Zagreb
 # The worker polls every 0.3 s; an email queued behind a running photo
 # embedding can wait a few seconds more.
@@ -34,7 +38,7 @@ def wait_for_worker(context) -> None:
     marker = Person(name="the marker", email=address, first_name="")
     page = context.cast.new_browser(marker)
     try:
-        marker.browser_context.set_extra_http_headers({"X-Forwarded-For": NETWORK.format(n=number)})
+        connections.move(marker, NETWORK.format(n=FIRST_HOST + number))
         page.goto(context.cfg.base_url + PATH)
         fill_and_send(page, animals="cats", radius="500 m", point=POINT, email=address)
         context.mailbox.wait_for(address, subject=CONFIRM_SUBJECT, timeout=TIMEOUT_SECONDS)

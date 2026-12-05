@@ -11,7 +11,7 @@ from django.views.decorators.http import require_http_methods
 
 from adapters.maps import map_config
 from core import ratelimit
-from core.net import client_ip
+from core.net import client_network
 from messaging.models import normalise_email
 
 from . import links, services
@@ -26,9 +26,9 @@ from .models import (
 
 @require_http_methods(["GET", "POST"])
 def signup(request):
-    ip = client_ip(request)
     window = settings.ALERT_SIGNUP_WINDOW
     if request.method == "POST":
+        ip = client_network(request)
         if ratelimit.is_limited("alert-ip", ip, settings.ALERT_SIGNUP_IP_LIMIT, window):
             return render(request, "alerts/rate_limited.html", status=429)
         form = AlertSignupForm(request.POST)

@@ -104,9 +104,11 @@ APP_SETTINGS = {
     "ALERT_SIGNUP_IP_LIMIT": "5",
     "ALERT_SIGNUP_EMAIL_LIMIT": "2",
     "FLAG_IP_LIMIT": "3",
-    # One trusted proxy, as in production, so a scenario can put a person on a
-    # connection of their own with X-Forwarded-For (flags.feature). Without
-    # that header everybody shares 127.0.0.1, as before.
+    "UPLOAD_POST_RATE_LIMIT": "12",
+    # One trusted proxy, as in production: every browser sends X-Forwarded-For
+    # (bdd/support/connections.py), everybody with the same address unless a
+    # scenario puts a person on a connection of their own. A request without
+    # it is refused where its address is needed (security.feature).
     "NUM_PROXIES": "1",
     # The cache's default lifetime for entries (Django's is 300 s). Short, so
     # a counter that relied on it would visibly vanish (limits.feature).

@@ -13,9 +13,12 @@ would never reach a limit.
 
 Approximate by design (cache increments are not strictly atomic on every
 backend); it is a brake on abuse, not an accounting system.
+
+The identifiers (a visitor's network, an email address) are never stored:
+a counter's key is an HMAC with the site's secret, because a plain hash of
+an IPv4 address is undone by trying all four billion of them.
 """
 
-import hashlib
 import math
 import time
 
@@ -24,10 +27,13 @@ from django.core.cache import cache, caches
 from django.core.cache.backends.db import DatabaseCache
 from django.db import connections, router
 from django.utils import timezone
+from django.utils.crypto import salted_hmac
+
+KEY_SALT = "core.ratelimit.v1"
 
 
 def _base(scope: str, ident: str) -> str:
-    digest = hashlib.sha256(ident.encode()).hexdigest()[:32]
+    digest = salted_hmac(KEY_SALT, f"{scope}:{ident}", algorithm="sha256").hexdigest()
     return f"rl:{scope}:{digest}"
 
 
