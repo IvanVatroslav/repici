@@ -1,8 +1,10 @@
 from django import forms
 from django.contrib import admin, messages
 from django.contrib.gis.db import models as gis_models
+from django.db.models import Q
 from django.db.models.functions import Lower
-from django.utils.html import format_html
+from django.urls import reverse
+from django.utils.html import format_html, format_html_join
 from django.utils.translation import gettext_lazy as _
 
 from contacts.models import PosterContact
@@ -50,6 +52,7 @@ class ReportAdmin(admin.ModelAdmin):
         "event_at",
         "created_at",
         "expires_at",
+        "same_photo",
     )
     list_display_links = ("cover", "public_id")
     list_filter = ("status", "report_type", "species", "created_at", "language")
@@ -71,6 +74,7 @@ class ReportAdmin(admin.ModelAdmin):
         "created_at",
         "updated_at",
         "extension_count",
+        "same_photo",
     )
     # The pin as text: Django's map widget needs a CDN and an inline script.
     formfield_overrides = {
@@ -133,6 +137,30 @@ class ReportAdmin(admin.ModelAdmin):
     def cover(self, obj):
         photos = list(obj.photos.all())
         return _thumb(photos[0] if photos else None)
+
+    @admin.display(description=_("Same photo as"))
+    def same_photo(self, obj):
+        """Other reports with a photo of the same bytes (sha256) or the same
+        dHash, as links: twenty copies of one fake show as one group."""
+        photos = list(obj.photos.all())
+        if not photos:
+            return "-"
+        same = Q(photos__sha256__in={p.sha256 for p in photos}) | Q(
+            photos__phash__in={p.phash for p in photos}
+        )
+        others = (
+            Report.objects.filter(same)
+            .exclude(pk=obj.pk)
+            .distinct()
+            .only("public_id", "created_at")
+            .order_by("-created_at")
+        )
+        links = format_html_join(
+            ", ",
+            '<a href="{}">{}</a>',
+            ((reverse("admin:reports_report_change", args=[r.pk]), r.public_id) for r in others),
+        )
+        return links or "-"
 
     @admin.action(description=_("Hide selected reports (moderation)"))
     def hide_reports(self, request, queryset):

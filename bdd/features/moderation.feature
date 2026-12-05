@@ -33,6 +33,17 @@ Feature: Moderation
     And he searches the reports for Ana's email address written in capitals
     Then he sees the reports "Mrkva" and "Crnka" in the list, and no email address
 
+  Scenario: A moderator sees which reports share a photo
+    Given Marko has posted a lost cat report named "Tigar" with the photo "blue-tigar.jpg"
+    And Ivo has posted a lost cat report named "Kopija" with the photo "blue-tigar.jpg"
+    When the moderator signs in to the administration
+    Then in the list of reports "Kopija" has the same photo as "Tigar"
+    And in the list of reports "Tigar" has the same photo as "Kopija"
+    And in the list of reports "Mrkva" has the same photo as no other report
+    When he opens the report "Kopija" in the administration
+    And he follows the link to the report with the same photo
+    Then he is on the page of the report "Tigar" in the administration
+
   Scenario: A moderator sees a reported conversation
     Given Marko has written "Vidio sam mačku." to the poster and reported the conversation because "Traži novac unaprijed."
     And Ivo has written "Ja sam je isto vidio." to the poster

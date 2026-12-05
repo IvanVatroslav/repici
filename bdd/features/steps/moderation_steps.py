@@ -48,6 +48,36 @@ def step_sees_two_reports(context, who, first, second):
     assert "@" not in p.locator("#result_list").inner_text(), "The list shows an email address"
 
 
+def _same_photo_cell(context, label):
+    p = page(context, "the moderator")
+    p.goto(context.base_url + "/admin/reports/report/")
+    return admin.row_of(p, report(context, label).public_id).locator("td.field-same_photo")
+
+
+@then('in the list of reports "{label:Q}" has the same photo as "{other:Q}"')
+def step_same_photo(context, label, other):
+    cell = _same_photo_cell(context, label)
+    expect(cell.get_by_role("link")).to_have_text([report(context, other).public_id])
+
+
+@then('in the list of reports "{label:Q}" has the same photo as no other report')
+def step_no_same_photo(context, label):
+    expect(_same_photo_cell(context, label)).to_have_text("-")
+
+
+@when("{who:Person} follows the link to the report with the same photo")
+def step_follow_same_photo(context, who):
+    p = page(context, who)
+    ui.click_and_wait(p, p.locator(".field-same_photo a").first)
+
+
+@then('{who:Person} is on the page of the report "{label:Q}" in the administration')
+def step_on_admin_page(context, who, label):
+    p = page(context, who)
+    expect(p.locator("#content")).to_contain_text(report(context, label).public_id)
+    expect(p.locator("#id_name")).to_have_value(label)
+
+
 @when('{who:Person} hides the report "{label:Q}"')
 def step_hide(context, who, label):
     admin.hide_report(page(context, who), context.base_url, report(context, label).public_id)

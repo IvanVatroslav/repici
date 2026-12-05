@@ -3877,3 +3877,6 @@ msgstr "Oglasi s dojavama koje čekaju odluku"
 
 msgid "Reported conversations"
 msgstr "Prijavljeni razgovori"
+
+msgid "Same photo as"
+msgstr "Ista fotografija kao"

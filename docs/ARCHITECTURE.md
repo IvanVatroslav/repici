@@ -824,7 +824,9 @@ default): when off, `/hitno/`, `/veterinari/` and
   its owner marked resolved becomes resolved, with a note saying so.
   The list of reports finds every report of a poster when the search is a
   whole email address (case ignored, through `PosterContact`'s
-  `lower(email)` index); no list column shows the address.
+  `lower(email)` index); no list column shows the address. Its "Ista
+  fotografija kao" column, also on each report's page, links the other
+  reports with a photo of the same `sha256` or the same `phash`.
   Moderators learn of flags from this list only; no email is sent. The
   admin's front page counts the reports with open flags and the reported
   conversations, each a link to its list
