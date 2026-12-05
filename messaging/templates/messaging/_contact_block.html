@@ -9,15 +9,16 @@
   {% else %}
     <p>{% translate "Write to the person who posted this report. Neither of you sees the other's email address unless you write it in a message." %}</p>
     {% include "messaging/_safety_banner.html" %}
-    <form method="post" action="{% url 'messaging:contact' report.public_id %}" enctype="multipart/form-data" class="narrow-form" novalidate>{% csrf_token %}
-      {% if form.non_field_errors %}<div class="errors errors-box" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    {# Errors are shown only on the contact page, after a failed send (messaging/contact.html loads js/error-summary.js). #}
+    {% include "reports/_error_summary.html" %}
+    <form method="post" action="{% url 'messaging:contact' report.public_id %}" enctype="multipart/form-data" class="narrow-form" novalidate data-submit-once data-sending="{% translate 'Sending...' %}">{% csrf_token %}
       {% include "reports/_field.html" with field=form.message %}
       {% include "reports/_field.html" with field=form.photo %}
       {% include "reports/_field.html" with field=form.email %}
       {% include "reports/_field.html" with field=form.first_name %}
       <div class="field checkbox-field{% if form.consent.errors %} has-error{% endif %}">
         {{ form.consent }} <label for="{{ form.consent.id_for_label }}">{{ form.consent.label }}<span class="req" aria-hidden="true">*</span></label>
-        <p class="help"><a href="{% url 'reports:privacy' %}" target="_blank" rel="noopener">{% translate "What we store and for how long" %}</a></p>
+        <p class="help"><a class="link-alone" href="{% url 'reports:privacy' %}" target="_blank" rel="noopener">{% translate "What we store and for how long" %}</a></p>
         {% if form.consent.errors %}<div class="errors" role="alert">{{ form.consent.errors }}</div>{% endif %}
       </div>
       <div class="hp-field" aria-hidden="true">

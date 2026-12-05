@@ -4,7 +4,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.utils.translation import gettext_lazy as _
 
-from core.forms import HoneypotMixin
+from core.forms import ErrorSummaryMixin, HoneypotMixin
 from reports.images import ACCEPT_ATTR, ProcessedPhoto, process_upload
 
 from . import risk, safety
@@ -34,6 +34,8 @@ def _body_field(label):
     return forms.CharField(
         label=label,
         max_length=settings.MESSAGE_MAX_LENGTH,
+        # The same words as an empty message after trimming (clean_body).
+        error_messages={"required": _("Write a message.")},
         widget=forms.Textarea(attrs={"rows": 5, "maxlength": settings.MESSAGE_MAX_LENGTH}),
     )
 
@@ -66,8 +68,11 @@ class MessagePhotoMixin(forms.Form):
         return upload
 
 
-class ContactForm(HoneypotMixin, MessagePhotoMixin):
+class ContactForm(ErrorSummaryMixin, HoneypotMixin, MessagePhotoMixin):
     """The "Contact the poster" form on a report page. No account needed."""
+
+    # An error about the whole form (messaging/views.py) is about the message.
+    summary_form_anchor = "id_message"
 
     message = _body_field(_("Your message"))
     email = forms.EmailField(
@@ -77,6 +82,10 @@ class ContactForm(HoneypotMixin, MessagePhotoMixin):
             "replies appear. The other person never sees your address."
         ),
         widget=forms.EmailInput(attrs={"autocomplete": "email"}),
+        error_messages={
+            "required": _("Enter your email address."),
+            "invalid": _("Enter a whole email address, such as ime@primjer.hr."),
+        },
     )
     first_name = forms.CharField(
         label=_("Your first name (optional)"),

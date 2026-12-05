@@ -1,8 +1,9 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n static %}
 {% block title %}{% translate "Suspicious report? Tell us" %} · {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <h1>{% translate "Suspicious report? Tell us" %}</h1>
 <p class="lead">{% blocktranslate with title=report.title %}You are telling our moderators about the report “{{ title }}”. We do not ask who you are, and the person who posted it is not told.{% endblocktranslate %}</p>
+{% include "reports/_error_summary.html" %}
 <form method="post" class="report-form" novalidate>
   {% csrf_token %}
   {% include "reports/_field.html" with field=form.reason %}
@@ -13,5 +14,6 @@
   </div>
   <p><button type="submit" class="button button-primary">{% translate "Send to the moderators" %}</button></p>
 </form>
-<p><a href="{{ report.url }}">{% translate "Back to the report" %}</a></p>
+<p><a class="link-alone" href="{{ report.url }}">{% translate "Back to the report" %}</a></p>
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/error-summary.js' %}"></script>{% endblock %}
