@@ -569,7 +569,11 @@ lint` and `make check` passed at `1680e11`, two docs commits earlier.
 Then `c1c86c0` (627 passed, 0 failed, 7 skipped, 794 s; one language
 switch in the header and the footer in three groups), while two builders
 ran their own suites, with `make bdd-tour` (7), `make test` (487), `make
-lint` and `make check`. An
+lint` and `make check`. Then `034e128` (671 passed, 0 failed, 9 skipped,
+641 s; reports of an animal found dead, the first-aid section, the header
+that keeps the site's name from 340 px and the footer that does not move
+between languages), while one builder worked in its own worktree, with
+`make bdd-tour` (9), `make test` (513), `make lint` and `make check`. An
 earlier run of
 `e0aa500`, while three builders' suites shared the laptop, had 437 passed
 and 116 failed: every failure was a 10-second browser timeout, none an
