@@ -29,10 +29,18 @@ SPECIAL_TARIFF = "special_tariff"
 # Written in the folded form normalise() produces (lower case, no diacritics),
 # without the ending, so "na Viberu" and "preko Telegrama" match too.
 # "signal" alone also means phone reception ("nema signala"), so the app
-# counts only after a word that says where to write.
+# counts only after a word that says where to write. "WeChat", not "we
+# chat"; "insta" whole, not "instalirati". "dm" only as "DM me", "in my
+# DMs", "u DM": "kod dm-a" is the drugstore. Since 5 December 2026 the
+# apps and wording of English messages too.
 OTHER_APP_PATTERN = re.compile(
     r"\bwhats ?app\w*|\bwatsap\w*|\bvatsap\w*|\bviber\w*|\btelegram\w*|\bmessenger\w*"
-    r"|\b(?:na|preko|putem|kroz|via|on) signalu?\b"
+    r"|\b(?:na|preko|putem|kroz|via|on|over|use) signal(?:u|a|om)?\b"
+    r"|\binsta(?:gram\w*)?\b|\bdiscord\w*|\bsnapchat\w*|\bwechat\w*|\bthreema\w*|\bskype\w*"
+    r"|\bskajp\w*|\bimessage\w*|\bfacetime\w*"
+    r"|\b(?:dm|pm|inbox) (?:me|us)\b|\b(?:send|write) (?:me |us )?(?:a |an )?(?:dm|pm)\b"
+    r"|\bin (?:my|the|your) (?:dms?|pms?|inbox)\b"
+    r"|\b(?:u|na) (?:moj |moje )?(?:dm|pm|inbox\w*)\b(?!-)"
 )
 
 # Offices a pet owner trusts, which nobody here verifies (folded word starts).
@@ -55,6 +63,35 @@ AUTHORITY_STEMS = (
     "moder",
     "podrsk",
     "sluzb",
+    # English. Whole words where a name begins the same way: Teamo, Staffan,
+    # Doctorow. A person called Charity, or with the surname Warden, is
+    # refused: the price of catching "Animal Charity" and "Dog Warden".
+    "shelter",
+    "clinic",
+    "hospital",
+    "rescue",
+    "animal control",
+    "offic",
+    "support",
+    "customer",
+    "servic",
+    r"staff\b",
+    r"team\b",
+    r"charit(?:y|ies)\b",
+    "foundation",
+    r"warden\b",
+    "council",
+    "municipal",
+    "city hall",
+    "sanctuar",
+    "humane",
+    r"a?spca\b",
+    r"rspca\b",
+    r"doctor\b",
+    "help ?desk",
+    "authorit",
+    "department",
+    "police",
 )
 AUTHORITY_PATTERN = re.compile(r"\b(?:" + "|".join(AUTHORITY_STEMS) + r")")
 # Letters of other alphabets that look like Latin ones ("Rеpići" with a

@@ -166,7 +166,8 @@ version, vector)` table.
    unless the poster ticks "Prikaži moj broj na oglasu i plakatu" on the
    posting form or the edit page (ticked without a number is an error).
    Phones are read with libphonenumber (`contacts/phones.py`, Croatia as the
-   default region) and stored in E.164. Only mobile, landline, VoIP and
+   default region; a number of any country is accepted when written with
+   "+" or "00" and its country code) and stored in E.164. Only mobile, landline, VoIP and
    toll-free numbers are accepted (`phones.CALLABLE_KINDS`, by
    libphonenumber's `number_type`): premium-rate (060, 064), shared-cost,
    universal-access (072) and personal numbers are refused, so a call
@@ -501,11 +502,16 @@ are written on the site.
   characters are dropped, an IBAN may be grouped with spaces, line breaks,
   dots or dashes, and domain names may hold any letters; "ga.To je" is a
   sentence with the space left out, not a link: one word, an ending in
-  `SENTENCE_WORD_TLDS` written with a capital, no path; what is still not
+  `SENTENCE_WORD_TLDS` written with a capital, no path, or any ending after
+  a Croatian or English abbreviation ("npr.to", "e.g.at"); what is still not
   covered is listed in `blocked_reasons`); risky wording
-  (money, payment services, gift cards, codes; Croatian and English, one
-  editable list `RISK_RULES`) stored and shown to the recipient with an extra
-  warning; the owner of a LOST report with a secret mark sees a reminder to
+  (money, payment services, gift cards, codes; Croatian and English, the
+  editable lists `RISK_RULES` and `REQUEST_RULES`) stored and shown to the
+  recipient with an extra warning. English nouns with an everyday meaning
+  warn only in context: "bank account", not "near the bank"; "wire me", not
+  "a wire fence"; "bank transfer", not "the tram transfer stop"; "your
+  PIN", not "the pin on the map"; "via Wise", "a Steam card"; "get paid",
+  not "I paid the vet"; the owner of a LOST report with a secret mark sees a reminder to
   ask for it; daily limits on new conversations per IP and per sender address
   and an hourly limit per conversation (`core/ratelimit.py`); either side can
   close or report a conversation; blocked addresses (hash of the normalised
@@ -515,23 +521,32 @@ are written on the site.
 - **Messages that lead off the site** (`messaging/risk.py`, pure checks
   with unit tests): a message from the person who wrote about a report
   that gives a phone number (`phonenumbers.PhoneNumberMatcher`, Croatia as
-  the default region) or names WhatsApp, Viber, Telegram, Signal or
-  Messenger gets the "Oprezno" box, the card on the manage page the
+  the default region, any country with "+" or "00") or names WhatsApp,
+  Viber, Telegram, Signal, Messenger, Instagram, Discord, Snapchat, WeChat,
+  Threema, Skype, iMessage or FaceTime, or asks for a DM ("DM me", "in my
+  DMs", "u DM", "piši mi u inbox"; not "kod dm-a", the drugstore) gets the
+  "Oprezno" box, the card on the manage page the
   "Oprezno" badge and the notification email the same lines; a
   special-tariff number warns whoever writes it. Whether an address is
   confirmed plays no part (`docs/DECISIONS.md`, "Warnings depend on the
   message and its author"). Nothing is stored: the checks run when the
   page or email is built. The sender's first name is refused when it
   poses as an office (`AUTHORITY_STEMS`: veterinar, sklonište, azil,
-  policija, udruga, moderator, administrator and `SITE_NAME`; case and
+  policija, udruga, moderator, administrator, the English shelter, clinic,
+  rescue, official, support, staff, team and more (see "Names" below) and
+  `SITE_NAME`; case and
   diacritics ignored). The risky-wording list (`RISK_RULES`) since
   5 December 2026 also catches the fake finder's fees
   ("pokrij trošak prijevoza", "treba mi za benzin", "šalješ mi pare") and an
   SMS code asked for without the word ("poslat ću ti kod na mobitel",
-  "pročitaj mi te brojeve", "javi broj koji ti stigne u poruci"). Known
+  "pročitaj mi te brojeve", "javi broj koji ti stigne u poruci"), and the
+  same in English: fuel, petrol, courier, shipping, travel costs, expenses,
+  money "in advance" or "up front", a sort code, routing or account
+  number, "the 6 digits you get by text", "the number that arrives by
+  SMS". Known
   misses: any fee in other words ("daj mi nešto za trud"), a code asked for
   in two messages, any language but Croatian and English. "Benzinska" (a
-  petrol station) and "kod broja 12" (a house number) stay unmarked, and the
+  petrol station), "petrol station" and "kod broja 12" (a house number) stay unmarked, and the
   unit tests hold a list of honest sentences that must pass. The owner of a
   LOST report with a secret mark sees a reminder to ask for it; daily limits
   on new conversations per IP, per sender address and per IP and report
@@ -563,8 +578,8 @@ are written on the site.
   `warning_signs`, pure checks with unit tests): a message from the person
   who wrote to the poster that gives a phone number
   (`phonenumbers.PhoneNumberMatcher`, Croatia as the default region) or
-  names WhatsApp, Viber, Telegram, Signal or Messenger gets the "Oprezno"
-  box, worded as advice ("most people who do this mean well"); the card on
+  names a chat app or asks for a DM (the list above, Croatian and English)
+  gets the "Oprezno" box, worded as advice ("most people who do this mean well"); the card on
   the manage page gets the "Oprezno" badge and the notification email the
   same lines. A number of a special tariff (premium rate such as 060 or 064,
   shared cost; anything `phonenumbers` does not call fixed line or mobile)
@@ -578,14 +593,20 @@ are written on the site.
   the sender's first name is refused when a word in it starts with an
   office's stem (`AUTHORITY_STEMS`: veterin, and "vet", "dr" and "skl" as
   whole words with or without a dot, ambulant, sklonište, azil, polic before a police ending, mup, redar,
-  udruga, admin, moder, podršk, služb, dumovec and the site's name in any
+  udruga, admin, moder, podršk, služb, dumovec; in English shelter, clinic,
+  hospital, rescue, animal control, offic(e, ial, er), support, customer,
+  servic(e), council, municipal, city hall, foundation, sanctuar(y),
+  humane, authorit(y), department, police, help desk, and as whole words
+  staff, team, charity, warden, doctor, (A)SPCA, RSPCA; and the site's name in any
   grammatical case; case, diacritics and Cyrillic or Greek look-alike
   letters ignored), or when it mixes Latin letters with another alphabet
   ("Mаrko" with a Cyrillic "а"). Iveta, Svetlana, Veton, Drago, Dragica,
-  Andrea, Admir, Polona, Polić, Modrić, Redžep and Repić pass (unit
-  tests); "Vet" or "Dr" alone is refused. Known misses: an office
-  in words the list lacks ("Ured za životinje"), a name in another
-  language.
+  Andrea, Admir, Polona, Polić, Modrić, Redžep, Repić, Teamo, Staffan,
+  Charlotte and Doctorow pass (unit
+  tests); "Vet" or "Dr" alone is refused, and so is a person called
+  Charity or Warden. Known misses: an office
+  in words the list lacks ("Ured za životinje", "Klinika"), a name in a
+  language other than Croatian and English.
 - **Photos**: one optional photo per message, on the contact form and in
   replies, both sides; see "Privacy boundary", point 8.
 - **Moderation**: the admin lists conversations with filters (reported,
@@ -928,23 +949,34 @@ Why in `docs/DECISIONS.md`. Tested by `bdd/features/discovery.feature`;
   both sides or a comma for the dot before com, net, org, hr, eu, info,
   io, ly or cloud ("mace-zg . com", "mace-zg,com"; not after a sentence's
   full stop, so "Dubravi. Info na stranici" passes), endings the message
-  list lacks (cloud, pet, blog, gov, punycode and a few more), an IBAN
-  with a space after its letters or commas between its groups, the old
-  account form "2360000-1101234565", and a chat app's name followed by a
-  colon and one user name ("Telegram: nasaomacu"; "Facebook: objavljeno u
+  list lacks (cloud, pet, blog, gov, punycode and a few more; not after an
+  abbreviation written as a sentence starts, "e.g.Today"), an IBAN
+  with a space after its letters or commas between its groups (two check
+  digits after the letters, so "Microchip 941000012345678" passes), the old
+  account form "2360000-1101234565", an account number announced in English
+  ("sort code 12-34-56", "routing number 121000358", "account no. 1234"),
+  and a chat app's name followed by a
+  colon and one user name ("Telegram: nasaomacu", "Discord: lostcat_zg";
+  "Facebook: objavljeno u
   grupi" passes). Phones are found by `contacts.phones.text_contains_number`
-  (libphonenumber's `PhoneNumberMatcher`, Croatia, VALID leniency, so ages,
+  (libphonenumber's `PhoneNumberMatcher`, Croatia, any country written
+  with "+" or "00" and its code, VALID leniency, so ages,
   weights, house numbers, postcodes and chip numbers pass, the same finder
   `messaging/risk.py` uses) after dates with or without a time are blanked
   out, keycap and other Unicode digits become plain digits, ",", "*" and
   "_" count as spaces and a letter glued to a number is set apart. Still
-  not caught: a number without its leading 0, a letter for a digit, digits
+  not caught: a number without its leading 0, a foreign number in its own
+  national form without the country code ("07911 123456"), a letter for a
+  digit, digits
   in words. Messages between two people keep their own, looser rules.
   Every public field of every type also refuses text that poses as the
   site (`poses_as_site`, since 5 December 2026): the site's name in any
   grammatical case with a capital first letter (look-alike Cyrillic or
   Greek letters read as Latin), "službena obavijest", "moderator",
-  "moderacija", "administrator". The capital is needed because "repić" is
+  "moderacija", "administrator", and in English "official notice" (message,
+  announcement...), "verified by the team" (staff, admins, moderation...),
+  "message from the administrators", "site staff" (not "building site
+  staff"). The capital is needed because "repić" is
   a little tail ("mačak s kratkim repićem" passes); a scammer who writes
   "repića podrška" in small letters is not caught by it.
   `reports/public_text.py` holds the rule; `ReportDetailsForm` applies it
@@ -1175,9 +1207,17 @@ or in a real link preview.
   at posting; a uniform picture's hash does not count) is already on
   another active report ("Ista fotografija kao u drugom oglasu", the note
   names that report for the moderator), or when a found or spotted report's
-  name, description, area or account holder has the message rules' money,
-  payment, gift card or code wording ("Tekst traži novac ili kod"; lost
-  reports may offer a reward and are exempt). The photos are checked on
+  name, description, area or account holder asks, in Croatian or English,
+  for money, a payment, a gift card or a code ("Tekst traži novac ili kod";
+  lost reports may offer a reward and are exempt). A request, not a noun,
+  holds it (`messaging.safety.request_categories`, `REQUEST_RULES`, since
+  5 December 2026): "uplati 50 eura", "uz naknadu", "pošaljite kod koji vam
+  stigne", "pay 50 euros", "cover my expenses", "send the code you get by
+  SMS", a payment service's name; not "found near the bank", "I paid the vet
+  myself", "a pin-shaped mark", "Pronađen kod banke". A request in a clause
+  with a negation ("ne trebam nagradu", "I don't want a reward", "never send
+  anyone the code") and the finder's own offer ("I cover the costs myself")
+  hold nothing. The message warnings stay broader. The photos are checked on
   posting and when photos are added; the text on posting and editing. The
   report's own photos never count, nor reports that are hidden, being
   checked or ended. Its poster lands on the manage page, which says only

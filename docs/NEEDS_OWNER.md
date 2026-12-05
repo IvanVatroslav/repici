@@ -151,6 +151,47 @@ the item says so.
    sentences about skipped reports, beside the texts listed under "Wording
    pass".
 
+## Text rules in English (5 December 2026): confirm or change
+
+Decided for you (`docs/DECISIONS.md`, "Text rules read English too").
+
+1. **The English rules are guesses.** A builder wrote them from no real
+   English message or report: the fees (fuel, courier, travel costs, "in
+   advance"), the codes ("the 6 digits you get by text"), the office names
+   (shelter, clinic, rescue, official, support, staff, team...), the chat
+   apps (Instagram, Discord, Snapchat, WeChat, Threema, Skype, iMessage,
+   "DM me") and "official notice" / "verified by the team". Tune them on
+   the first English messages and reports the moderators see.
+2. **A report is held only for a request.** "Uplati", "uz naknadu",
+   "pošaljite kod", "pay", "send me 50 euros", "cover my expenses", a
+   payment service's name. This changes Croatian too: a found report that
+   only says "nagrada", "novac", "benzin" or "trošak" without asking is no
+   longer held (messages with those words still warn). A request in a
+   clause with "ne", "nemoj", "don't", "never" and the like holds nothing,
+   so "ne šalji novac nikome" is public; so is a scammer who writes "I
+   want no reward but pay 50 euros" (a negation within four words).
+3. **Narrowed message warnings.** "Bank", "wire", "transfer", "pin",
+   "paid", "wise", "steam", "petrol" and "fuel" warn only in context ("bank
+   account", "wire me", "your PIN", "via Wise", "Steam card", "get paid",
+   not "petrol station"). In Croatian, "PIN" warns after a verb or in "Koji
+   ti je PIN?", not alone.
+4. **Phones.** Any country's number written with "+" or "00" and its
+   country code is accepted in the phone field and refused in report text
+   (it already was; now tested). Not recognised: a foreign number in its
+   own national form without the code ("07911 123456" for a British
+   mobile), which is read as Croatian and refused in the field, missed in
+   text.
+5. **Names refused on purpose:** a person called Charity, or with the
+   surname Warden, cannot use that name on the contact form.
+6. **Left as it is, for the English copy slice:** the warning "Poziva te u
+   drugu aplikaciju (WhatsApp, Viber, Telegram, Signal ili Messenger)" now
+   also shows for Instagram, Discord and "DM me", which it does not name;
+   the phone field's error examples are Croatian ("091 123 4567").
+7. **Not fixed:** English text with "No." before a chip number ("house no.
+   12, chip 941000012345678") is refused as a bank account number, because
+   "no 12" reads as a Norwegian IBAN's start. "Microchip 941000012345678"
+   alone now passes (it was refused before this change).
+
 ## Who may change a report's status (5 December 2026): confirm or change
 
 Fixes of a security review of sharing part 2 (`docs/ARCHITECTURE.md`,

@@ -22,7 +22,7 @@ import unicodedata
 from contacts.phones import text_contains_number
 from core.characters import without_format_characters
 from messaging.risk import LOOK_ALIKES, names_the_site
-from messaging.safety import blocked_reasons, normalise
+from messaging.safety import ABBREVIATIONS, blocked_reasons, normalise
 
 # "bit(.)ly", "example[.]com", "x{.}hr": a dot dressed up so that a filter
 # misses it and a person still reads it.
@@ -57,8 +57,12 @@ MORE_ENDINGS = re.compile(
 )
 # An IBAN with a space or a comma after its two letters, or commas between
 # its groups ("HR 12 1001 ...", "HR12, 1001, ..."), which the message rule
-# lets through.
-LOOSE_IBAN = re.compile(r"\b[a-z]{2}(?:[\s.,\-]{0,3}[0-9a-z]){13,32}\b", re.IGNORECASE)
+# lets through. The two letters are followed by the two check digits, so
+# the end of "chip" or "cip" before a microchip number is no IBAN.
+LOOSE_IBAN = re.compile(
+    r"\b[a-z]{2}[\s.,\-]{0,3}\d[\s.,\-]{0,3}\d(?:[\s.,\-]{0,3}[0-9a-z]){11,30}\b",
+    re.IGNORECASE,
+)
 # The old Croatian account number: seven digits, a dash, ten digits
 # ("2360000-1101234565"). A 15-digit microchip number is not one.
 OLD_ACCOUNT = re.compile(r"(?<!\d)\d{7}[ \t]?-?[ \t]?\d{10}(?!\d)")
@@ -67,7 +71,7 @@ OLD_ACCOUNT = re.compile(r"(?<!\d)\d{7}[ \t]?-?[ \t]?\d{10}(?!\d)")
 # "Facebook: objavljeno u grupi" passes.
 APPS = (
     "telegram|insta|instagram|viber|whatsapp|wa|signal|snapchat|snap|tiktok|fb|facebook|"
-    "fejs|messenger"
+    "fejs|messenger|discord|wechat|threema|skype|imessage"
 )
 APP_NAME = re.compile(
     rf"\b(?:{APPS})\s*:\s*(?:[\w.]*[\d_.][\w.]*\w|\w{{3,}}(?=\s*(?:$|[,;!?)\n]|\.(?:\s|$))))",
@@ -95,9 +99,26 @@ LETTER_THEN_DIGIT = re.compile(r"(?<=[^\W\d_])(?=\d)")
 # Marks that dress up a digit without changing it: the keycap ("1⃣") and
 # the emoji and text variation selectors ("1️⃣").
 DIGIT_DRESSING = frozenset({"⃣", "︎", "️"})
-# Words of the site's own voice, folded (messaging.safety.normalise).
+# Words of the site's own voice, folded (messaging.safety.normalise), in
+# Croatian and English. "Site staff" not after "building", "construction"
+# or "camp": the people of a building site may well have found the cat.
+_SITE_VOICE = r"(?:team|staff|admins?|administration|moderation|support)"
 SPEAKS_FOR_THE_SITE = re.compile(
     r"\bsluzben\w* obavijest\w*|\bmoderator\w*|\bmoderacij\w*|\badministrator\w*"
+    r"|\bofficial (?:notice|message|announcement|warning|statement|update|notification)\w*"
+    r"|\b(?:verified|checked|approved|confirmed|reviewed) by (?:the |our )?(?:site |website )?"
+    rf"{_SITE_VOICE}\b"
+    r"|\b(?:message|notice|note|announcement|update) from (?:the |our )?(?:site |website )?"
+    rf"{_SITE_VOICE}\b"
+    r"|(?<!building )(?<!construction )(?<!camp )\b(?:web)?site "
+    rf"{_SITE_VOICE}\b"
+)
+# An account number announced in English: "sort code 12-34-56", "routing
+# number 021000021", "account no. 12345678". Only after the words, so a
+# date, a time, a microchip or a house number is never one.
+ANNOUNCED_ACCOUNT = re.compile(
+    r"\b(?:sort ?code|routing (?:number|no)|account (?:number|no)|acct(?: no)?)\b\W{0,3}\d",
+    re.IGNORECASE,
 )
 
 
@@ -123,8 +144,11 @@ def _plain_digits(text: str) -> str:
 
 def _is_sentence_start(match: re.Match) -> bool:
     """True for "Dubravi. Info: ..." or "doma.Pet dana": a full stop and a
-    new sentence, not a link."""
-    one_word = match.group().count(".") <= 1
+    new sentence, not a link. An abbreviation with dots of its own counts
+    as one word ("e.g.Today", "i.e.Help")."""
+    before_ending = match.group()[: match.start("ending") - match.start()]
+    abbreviation = before_ending.rstrip(". \t,").lower() in ABBREVIATIONS
+    one_word = match.group().count(".") <= 1 or abbreviation
     comma = "," in (match.groupdict().get("dot") or "")
     return one_word and not comma and match["ending"].istitle()
 
@@ -144,7 +168,7 @@ def _contains_account_number(seen: str) -> bool:
         # Real account numbers are mostly digits; this keeps words out.
         if sum(c.isdigit() for c in match.group()) >= 15:
             return True
-    return bool(OLD_ACCOUNT.search(seen))
+    return bool(OLD_ACCOUNT.search(seen) or ANNOUNCED_ACCOUNT.search(seen))
 
 
 def contains_phone(text: str) -> bool:
@@ -155,8 +179,11 @@ def contains_phone(text: str) -> bool:
     Unicode digits become plain digits, ",", "*" and "_" count as spaces,
     and a letter glued to a number is set apart. So an age, a weight, a
     house number, a postcode, a date or a microchip number does not trip it.
-    Not caught: a number without its leading 0 ("91 778 1234"), with a
-    letter for a digit ("O91") or spelled out in words.
+    A number of any country written with "+" or "00" and its country code
+    ("+44 7911 123456", "0049 151 23456789") is caught like a Croatian one.
+    Not caught: a number without its leading 0 ("91 778 1234"), a foreign
+    number in its own national form without the country code ("07911
+    123456"), one with a letter for a digit ("O91") or spelled out in words.
     """
     prepared = DATE_AND_TIME.sub(" ", _plain_digits(readable(text)))
     prepared = EXTRA_SEPARATORS.sub(" ", prepared)

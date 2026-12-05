@@ -393,6 +393,27 @@ answer would tell a scammer the photo is known. Cost: when a scammer posts
 the copy first, it is the owner's real report that waits for a moderator
 (`docs/NEEDS_OWNER.md`).
 
+### Text rules read English too (5 December 2026)
+
+The English version means English reports and messages, and the rules that
+read them were written for Croatian. Decided for the English slice (D10,
+D11 of its work order), the owner's to reverse:
+
+- **Phones.** Croatia stays the default region. A number of any country is
+  accepted in the phone field and recognised in report text and messages
+  when it is written with "+" or "00" and its country code. Numbers in
+  another country's national form, without the code, are not guessed at.
+- **Holds need a request.** A found or spotted report goes to "Na provjeri"
+  for its text only when the text asks somebody to pay, send or transfer
+  money, buy a gift card or pass on a code, in Croatian or English
+  (`REQUEST_RULES`), never for a noun that only occurs: "Found near the
+  bank" or "I paid the vet myself" must stay public. The message warnings
+  stay broader, because a warning costs a box, a hold hides a report. A
+  negation in the clause and the finder's own offer ("I cover the costs
+  myself") hold nothing. Rejected: keeping one keyword list for both,
+  because the English nouns "bank", "wire", "transfer", "pin" and "paid"
+  would hold honest reports.
+
 ### Spam to one report is limited, grouped and held (5 December 2026)
 
 One connection started 26 conversations about one report from 26 invented

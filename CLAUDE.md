@@ -702,6 +702,33 @@ installed here. Never seen: a real payment page or account, a phone, the
 Croatian read by a native speaker. Owner items are in
 `docs/NEEDS_OWNER.md`.
 
+Changed on 5 December 2026 for the English version (slice D, branch
+`worktree-agent-a3dd8e739e030b4f4`), not yet reviewed by the owner: the
+rules that read what people write cover English as well as Croatian.
+Messages warn on English fees (fuel, courier, travel costs, "in
+advance"), bank details (sort code, routing or account number) and codes
+asked for without the word ("the 6 digits you get by text"); "bank",
+"wire", "transfer", "pin", "paid", "wise" and "steam" warn only in context.
+A found or spotted report is held only for a request (`REQUEST_RULES`,
+`messaging.safety.request_categories`): "pay 50 euros", "uplati",
+"pošaljite kod", never "found near the bank"; a negation in the clause or
+the finder's own offer holds nothing. English office names, more chat apps
+and "DM me", English "official notice" / "verified by the team", English
+announced account numbers and abbreviations ("e.g.", "etc.") are handled;
+a number of any country written with "+" or "00" is accepted and
+recognised (it already was; now tested). An IBAN in report text needs its
+two check digits, so "Microchip 941000012345678" is no longer refused.
+After merging `review-fixes`, on native Windows: `make test` (457), `make
+lint`, `make check` ("No changes detected") and the suite without @tour
+and @matching (`bdd/run.py`, two shards: 546 passed, 0 failed, 18 skipped,
+1304 s) passed. Every new unit test and BDD row was seen failing against
+the unfixed or deliberately broken code. Before the merge,
+`contact.feature`, `flags.feature` and `posting.feature` in one shard had
+161 passed and 26 errors, all Playwright timeouts in `contact.feature`
+under load; `contact.feature` alone then had 78 passed and 1 failed (line
+170, the "Šaljem..." button, as on earlier runs). Never seen: a real
+English message or report; the English rules are guesses
+(`docs/NEEDS_OWNER.md`).
 Added on 5 December 2026 (branch `worktree-agent-a68822987f3930d71`, item
 1 of the owner's approved list in `docs/NEXT.md`, backups excepted), not
 yet reviewed by the owner: the person who runs the site, at the new

@@ -195,6 +195,73 @@ class SecondHonestTextTests(SimpleTestCase):
                 self.assertEqual(refused_reasons(text), [])
 
 
+class EnglishTextTests(SimpleTestCase):
+    """English reports, which the rules written for Croatian misread (5 December 2026)."""
+
+    def test_a_foreign_number_with_its_country_code_is_refused(self):
+        """A visitor's own number in the text skips the phone field's rules like a Croatian one."""
+        for text in (
+            "Text me on +44 7911 123456",
+            "Call 0049 151 23456789",
+            "Ring +1 212 555 0123 any time",
+            "Zovi +386 41 123 456",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(refused_reasons(text), ["phone"])
+
+    def test_an_account_number_announced_in_english_is_refused(self):
+        """A sort code or a routing number asks strangers for money as an IBAN does."""
+        for text in (
+            "Sort code 12-34-56, account 12345678",
+            "Routing number: 121000358",
+            "Account no. 12345678",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(refused_reasons(text), ["iban"])
+
+    def test_an_english_name_on_a_chat_app_is_refused(self):
+        """ "Discord: lostcat_zg" sends readers to a chat where no warning follows them."""
+        for text in ("Discord: lostcat_zg", "WeChat: li.wei88"):
+            with self.subTest(text=text):
+                self.assertEqual(refused_reasons(text), ["handle"])
+
+    def test_ordinary_english_text_is_published(self):
+        """Abbreviations, dates, times, house and chip numbers are how people describe a cat."""
+        for text in (
+            "Lost on 04/12/2026 at 18:30 near house 12, microchip 941000012345678",
+            "Lost 4 Dec 2026, 18:30, flat 3, 2nd floor",
+            "Approx. 4 kg, e.g.Today she was seen at St. Mark's Square",
+            "Seen twice, i.e.Help is needed near Ilica 5",
+            "Black cat, 3 years old, white paws etc.",
+            "My account of what happened: she ran off at 7.",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(refused_reasons(text), [])
+
+    def test_english_text_that_speaks_as_the_site_is_refused(self):
+        """ "Official notice: verified by the team" vouches for a report nobody checked."""
+        for text in (
+            "OFFICIAL NOTICE: this report was verified by the team.",
+            "Verified by the site moderators",
+            "Message from the administrators",
+            "Site staff confirm this is the owner.",
+            "Message from the admin team",
+        ):
+            with self.subTest(text=text):
+                self.assertTrue(poses_as_site(text, "Repići"))
+
+    def test_an_english_owners_own_words_are_published(self):
+        """Refusing ordinary English descriptions would stop owners at the form."""
+        for text in (
+            "The building site staff fed her for a week.",
+            "Notice for neighbours: please check your garages.",
+            "Our football team saw her near the pitch.",
+            "She is very official looking, with a white collar.",
+        ):
+            with self.subTest(text=text):
+                self.assertFalse(poses_as_site(text, "Repići"))
+
+
 class PosesAsSiteTests(SimpleTestCase):
     def test_text_that_speaks_as_the_site_is_refused(self):
         """A fake notice "from the site" on a report vouches for a report nobody checked."""

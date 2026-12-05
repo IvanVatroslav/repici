@@ -36,6 +36,20 @@ class CleanTests(SimpleTestCase):
         """Tourists lose pets in Zagreb too; their numbers must not be read as Croatian."""
         self.assertEqual(phones.clean("+44 20 7946 0958"), "+442079460958")
 
+    def test_a_number_from_any_country_with_plus_or_00_is_accepted(self):
+        """English-speaking visitors bring numbers from home; "+" or "00" names the country."""
+        cases = {
+            "+44 7911 123456": "+447911123456",
+            "0044 7911 123456": "+447911123456",
+            "+49 151 23456789": "+4915123456789",
+            "0049 151 23456789": "+4915123456789",
+            "001 212 555 0123": "+12125550123",
+            "+386 41 123 456": "+38641123456",
+        }
+        for typed, stored in cases.items():
+            with self.subTest(typed=typed):
+                self.assertEqual(phones.clean(typed), stored)
+
     def test_empty_stays_empty(self):
         """The phone is optional."""
         self.assertEqual(phones.clean("   "), "")
@@ -94,6 +108,18 @@ class CleanTests(SimpleTestCase):
         """The field is free text from strangers; nothing longer than a number is parsed."""
         padded = "091" + " " * phones.MAX_INPUT_LENGTH + "7781234"
         self.assert_refused(padded)
+
+
+class TextTests(SimpleTestCase):
+    def test_a_foreign_number_in_free_text_is_found(self):
+        """A number from abroad in a message must earn the same warning as a Croatian one."""
+        for text in (
+            "Text me on +44 7911 123456",
+            "Call 0049 151 23456789 tonight",
+            "+1 212 555 0123",
+        ):
+            with self.subTest(text=text):
+                self.assertTrue(phones.text_contains_number(text))
 
 
 class DisplayTests(SimpleTestCase):
