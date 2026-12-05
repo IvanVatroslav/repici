@@ -477,7 +477,9 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 /* Look-alikes on the owner's manage page: ordinary report cards, each with
    its own quiet "not my animal" pill underneath. */
 .lookalikes { margin-top: 2.5rem; }
-.lookalikes .cards { margin-top: 1.25rem; }
+/* One look-alike under the other on a phone, so "Ovo nije moja životinja"
+   keeps one line under its card; two or more to a row from 40rem. */
+.lookalikes .cards { margin-top: 1.25rem; grid-template-columns: minmax(0, 1fr); }
 .lookalike form { margin-top: .6rem; }
 .lookalike .button { width: 100%; padding: .6rem .8rem; font-size: var(--font-size-14); }
 .lookalikes-state { color: var(--muted); }
@@ -986,7 +988,10 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
 .spread-failed { margin: .4rem 0 0; color: var(--head); font-weight: 600; }
 
 /* The image page: the picture to press and hold when downloads do nothing. */
-.image-kinds { list-style: none; padding: 0; margin: 1rem 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+/* The two formats: two equal tracks, the same row at every width and in both languages. */
+.image-kinds { list-style: none; padding: 0; margin: 1rem 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; max-width: 30rem; }
+.image-kinds li { margin: 0; min-width: 0; }
+.image-kinds .button { width: 100%; padding-left: .5rem; padding-right: .5rem; white-space: nowrap; }
 .image-kinds [aria-current] { background: var(--tint); border: 2px solid var(--accent); font-weight: 700; }
 .image-page-picture { display: block; width: 100%; max-width: 30rem; height: auto; border-radius: var(--r); border: 1px solid var(--line); }
 /* One button to a row, as wide as the picture, in both languages. */
@@ -1062,7 +1067,7 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
 /* Wider screens ---------------------------------------------------------- */
 
 @media (min-width: 40rem) {
-  .cards { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 1.5rem; }
+  .cards, .lookalikes .cards { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 1.5rem; }
   .cards-strip { margin: -.5rem -.5rem 0; padding: .5rem .5rem .75rem; scroll-padding-left: .5rem; }
   .cards-strip .card { flex-basis: 15rem; }
   .gallery { margin: 0; border-radius: var(--r); }
