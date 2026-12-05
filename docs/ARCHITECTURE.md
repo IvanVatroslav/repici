@@ -1491,9 +1491,13 @@ photo processing (files and pixels), and the vision models.
 ## Request limits
 
 - `core.uploads.UploadRateLimitMiddleware` counts every POST that carries
-  files against `UPLOAD_POST_RATE_LIMIT` (60 an hour) per connection,
-  before any view decodes a photo and whether the form is then accepted or
-  not; over it, `templates/uploads_limited.html` with status 429.
+  files, passed the CSRF check and reached a view that takes files
+  (`FILE_VIEWS`: posting, editing, the contact form, a reply) against
+  `UPLOAD_POST_RATE_LIMIT` (60 an hour) per connection, in `process_view`
+  before the view decodes a photo, whether the form is then accepted or
+  not; over it, `templates/uploads_limited.html` with status 429. A post
+  without a token, to an address that does not exist or to a view without
+  files is not counted, so it cannot use up a connection's hour.
 - `core.uploads.PhotoSizeLimitHandler`, first in `FILE_UPLOAD_HANDLERS`,
   passes a file on to Django's memory and temporary-file handlers only up
   to `PHOTO_MAX_BYTES`; past that it drops the rest and gives the form an

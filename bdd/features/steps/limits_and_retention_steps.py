@@ -60,6 +60,37 @@ def step_refused_photo_forms(context, who, n):
         assert response.status == 400, f"Form {i + 1} with a photo answered {response.status}"
 
 
+def _send_photo_forms(context, who, path: str, n: int, *, with_token: bool, expected: int):
+    p = page(context, who)
+    p.goto(context.base_url + "/prijava/nestao/")
+    token = p.locator("input[name=csrfmiddlewaretoken]").first.input_value()
+    photo = photos.make("red-1.jpg", context.photo_dir).read_bytes()
+    fields = {"photos": {"name": "red-1.jpg", "mimeType": "image/jpeg", "buffer": photo}}
+    if with_token:
+        fields["csrfmiddlewaretoken"] = token
+    for i in range(n):
+        response = p.request.post(context.base_url + path, multipart=fields, max_redirects=0)
+        assert response.status == expected, (
+            f"Form {i + 1} with a photo to {path} answered {response.status}, not {expected}"
+        )
+
+
+@when("{who:Person} sends {n:N} posting forms with a photo but without the security token")
+def step_photo_forms_no_token(context, who, n):
+    _send_photo_forms(context, who, "/prijava/nestao/", n, with_token=False, expected=403)
+
+
+@when("{who:Person} sends {n:N} forms with a photo to an address that does not exist")
+def step_photo_forms_nowhere(context, who, n):
+    _send_photo_forms(context, who, "/nema-ove-stranice/", n, with_token=True, expected=404)
+
+
+@when('{who:Person} sends {n:N} forms with a photo to "Pošalji mi moje poveznice"')
+def step_photo_forms_link_request(context, who, n):
+    # No address in the form: the page shows the form again with its error.
+    _send_photo_forms(context, who, "/izgubljena-poveznica/", n, with_token=True, expected=200)
+
+
 @then("the list shows {n:N} report")
 @then("the list shows {n:N} reports")
 def step_list_count(context, n):

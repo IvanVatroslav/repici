@@ -1,9 +1,10 @@
 """Limits on uploaded files, applied before any photo is decoded.
 
 ``PhotoSizeLimitHandler`` stops keeping a file once it passes
-``PHOTO_MAX_BYTES``; ``UploadRateLimitMiddleware`` counts every form that
-carries files against ``UPLOAD_POST_RATE_LIMIT`` per connection, whether the
-form is then accepted or refused. Why: docs/DECISIONS.md, "Uploads".
+``PHOTO_MAX_BYTES``; ``UploadRateLimitMiddleware`` counts every form with
+files that passed the CSRF check and reached a view that takes files
+against ``UPLOAD_POST_RATE_LIMIT`` per connection, whether the form is then
+accepted or refused. Why: docs/DECISIONS.md, "Uploads".
 """
 
 import io
@@ -49,22 +50,52 @@ class PhotoSizeLimitHandler(FileUploadHandler):
         )
 
 
+# The views that take files. A form with files sent anywhere else (an address
+# that does not exist, a form without files) is not counted: its files are
+# never decoded, and counting it let anyone use up a connection's hour.
+FILE_VIEWS = frozenset(
+    {
+        "reports:create",
+        "reports:owner:edit",
+        "reports:owner_token:edit",
+        "messaging:contact",
+        "messaging:thread",
+        "messaging:thread_token",
+    }
+)
+
+
+def counts_as_upload(method: str, view_name: str, has_files: bool) -> bool:
+    """Whether a request counts against UPLOAD_POST_RATE_LIMIT."""
+    return method == "POST" and has_files and view_name in FILE_VIEWS
+
+
 class UploadRateLimitMiddleware:
-    """Answers 429 to a connection that sent too many forms with files this hour."""
+    """Answers 429 to a connection that sent too many forms with files this hour.
+
+    Counted in ``process_view``, after CsrfViewMiddleware's: a post without a
+    valid token is refused before it is counted, and an address that does
+    not resolve never gets here.
+    """
 
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        if request.method == "POST" and request.FILES:
-            network = client_network(request)
-            window = settings.UPLOAD_POST_RATE_WINDOW
-            if ratelimit.is_limited("upload", network, settings.UPLOAD_POST_RATE_LIMIT, window):
-                return render(
-                    request,
-                    "uploads_limited.html",
-                    {"window_minutes": window // 60},
-                    status=429,
-                )
-            ratelimit.record("upload", network, window)
         return self.get_response(request)
+
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        view_name = request.resolver_match.view_name
+        if not counts_as_upload(request.method, view_name, bool(request.FILES)):
+            return None
+        network = client_network(request)
+        window = settings.UPLOAD_POST_RATE_WINDOW
+        if ratelimit.is_limited("upload", network, settings.UPLOAD_POST_RATE_LIMIT, window):
+            return render(
+                request,
+                "uploads_limited.html",
+                {"window_minutes": window // 60},
+                status=429,
+            )
+        ratelimit.record("upload", network, window)
+        return None

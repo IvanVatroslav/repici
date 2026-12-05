@@ -516,9 +516,10 @@ owner's coordinator decided the fixes.
   `core.ratelimit.v1`) of the scope and identifier, no longer a truncated
   SHA-256 of the address, which anyone with the cache table could undo for
   IPv4 by trying every address.
-- **Uploads.** (a) Every POST that carries files (posting, editing, the
-  contact form, the admin too) counts against `UPLOAD_POST_RATE_LIMIT` (60
-  an hour) per connection before any photo is decoded, refused forms
+- **Uploads.** (a) Every POST that carries files to a view that takes
+  them (posting, editing, the contact form, a reply; since review 5 only
+  after the CSRF check, see below) counts against `UPLOAD_POST_RATE_LIMIT`
+  (60 an hour) per connection before any photo is decoded, refused forms
   included (`core.uploads.UploadRateLimitMiddleware`); before, a form
   refused for another reason was never counted, and a 6 kB palette PNG of
   7070 by 7070 pixels costs half a second of CPU. JPEGs are decoded reduced
@@ -858,6 +859,12 @@ finding.
   report is typed and unproven, so anyone who knows an owner's address
   could copy her photo unheld. Cost: one person with two active reports
   that share a photo has the second held until a moderator looks.
+- **Only posts a view takes count as uploads.** Sixty one-byte posts with
+  no token to an address that does not exist used up the upload hour for
+  everyone behind that address. The middleware now counts in
+  `process_view`, after the CSRF check, and only for the views in
+  `core.uploads.FILE_VIEWS`. The size cap of the upload handler stays
+  where it was. The admin is no longer counted: it needs a staff sign-in.
 
 ## Hosting plan (nothing is deployed yet)
 
