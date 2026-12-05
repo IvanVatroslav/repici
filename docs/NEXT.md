@@ -340,6 +340,15 @@ built unless its line says so.
 3. The English version (above).
 4. A report for an animal found dead, so an owner can stop searching.
    Needs care with photos, wording, cards and emails.
+5. A first-aid page (the owner's idea of 5 December 2026, evening): what
+   to do in the first minutes when a pet is hurt or poisoned or when
+   someone finds an injured animal, what never to do, and the common
+   poisons (chocolate, minoxidil on cats and the like), always pointing to
+   a vet. Not built. Planned as a plain page with a find box, not a
+   semantic search: a person in a panic scans a short list, and a wrong
+   match is worse than none. Every line needs a source from a veterinary
+   body, and a vet's read before the page is shown
+   (`docs/NEEDS_OWNER.md`).
 
 Not code, the owner's own: one real run on a server with a real mailbox
 and a real phone, and finding the first reports (the city shelter, vets,
