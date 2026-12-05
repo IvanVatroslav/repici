@@ -139,6 +139,20 @@ version, vector)` table.
    in a private column (`Photo.exif_location`) and used only to prefill the pin.
    JPEG, PNG, WebP and HEIC/HEIF are accepted; HEIC is decoded by pillow-heif
    (its wheels bundle libheif) and goes through the same pipeline.
+   A report photo's file is public to whoever has its address, so when a
+   moderator hides a report (an action, "Sakriven" on its page, or the
+   clean-up that hides a report nobody decided on), each photo and
+   thumbnail is copied to a new random name, the row is pointed at the
+   copy and the old file is deleted, after the hide is committed
+   (`reports/photo_names.py`, `adapters.storage.copy_to_new_name`). Old
+   addresses then answer 404; the staff view and a report put back use the
+   new names, and the share images' ETag (and so their per-process cache
+   key) contains the cover's name, so no copy drawn before is reused. A
+   report being checked keeps its names. A crash between the copy and the
+   save leaves an unused copy in storage; between the save and the delete,
+   the old file at its old address. A file that cannot be copied or
+   deleted is logged with the report's id. Seen with files on disk only,
+   never on S3.
 5. **Owner and conversation tokens are stored hashed** (SHA-256). Sending a
    new link rotates the token, so old links stop working.
 6. **Messaging keeps addresses apart.** Conversation pages and emails get
@@ -1282,7 +1296,8 @@ is closed.
   bucket without public access (`S3_PRIVATE_BUCKET`); on the filesystem
   they go to `PRIVATE_MEDIA_ROOT`. Code only uses Django's
   `default_storage`, `adapters.storage.private_storage` and the adapter's
-  `save_bytes/delete_quietly` and `save_private_bytes/delete_private_quietly`. To add a
+  `save_bytes/delete_quietly`, `copy_to_new_name` and
+  `save_private_bytes/delete_private_quietly`. To add a
   different vendor, add a branch in `adapters/storage.build_storages()`.
 - **Email**: any SMTP provider via `EMAIL_BACKEND`/`EMAIL_HOST`/…, or any
   Django email backend package. Sending goes through

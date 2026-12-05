@@ -4,6 +4,28 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Flags, held messages and hidden photos, fifth security review (5 December 2026): confirm or change
+
+Seen only in the BDD suite, with photos on disk.
+
+1. **At most 10 reports an hour go off the site by visitors' flags**
+   (`FLAG_HOLDS_PER_HOUR`), site-wide; later flags are listed but take
+   nothing down until the hour has passed, and an error is logged. Nobody
+   is emailed when that happens (see "Flagging a report", item 1).
+2. **Flags and new conversations about one report count an IPv6 visitor by
+   /48** (see "The visitor's address", item 3).
+3. **When both sides of a conversation report each other, both wait** for
+   a moderator (see "Scam safeguards", the held messages).
+4. **A hidden report's photos get new names; with S3 copies outlive that.**
+   Old addresses answer 404 on our own storage. With S3 the photos are sent
+   with a one-year `immutable` cache header, so a browser or a CDN in front
+   of the bucket may keep serving a copy under the old address until it
+   expires. Purging the CDN on hide, or a shorter header, is your call.
+   Renaming has never run against S3.
+5. **A crash in the middle of renaming leaves files behind**: an unused copy
+   (copy done, row not yet changed) or the old file at its old address (row
+   changed, old file not yet deleted). Neither is cleaned up later.
+
 ## Design and accessibility fixes, first batch (5 December 2026): confirm or change
 
 A reviewer measured the site at 320, 375, 768 and 1280 px; your coordinator

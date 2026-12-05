@@ -7,12 +7,19 @@ from urllib.parse import urljoin
 
 from behave import given, then, when
 from playwright.sync_api import expect
-from support import alerts, curated, nearby_finds, photos, reminders, ui, web
+from support import admin, alerts, curated, nearby_finds, photos, reminders, ui, web
 from support import leaks as leak_check
 from support import sharing as share_block
 from support.geo import distance_m, public_point
 from support.places import PLACES
-from support.scenario import person, remember_report, report, split_list, visitor
+from support.scenario import (
+    person,
+    remember_report,
+    report,
+    share_image_url,
+    split_list,
+    visitor,
+)
 
 
 def _leaks(context, text: str) -> list[str]:
@@ -643,3 +650,53 @@ def _no_addresses(context, recipients, others) -> None:
             text = email.subject + email.body + " ".join(email.links)
             leaked = [a for a in addresses if a in text]
             assert not leaked, f"An email to {name} ({email.subject!r}) carries {leaked}"
+
+
+# --- The photos of a hidden report ----------------------------------------------------
+
+PUT_BACK = "Vrati odabrane sakrivene oglase i oglase na provjeri te odbaci njihove dojave"
+
+
+def _gallery_urls(p) -> list[str]:
+    return [
+        urljoin(p.url, src)
+        for img in p.locator(".gallery img").all()
+        for src in (img.get_attribute("src"), ui.thumbnail_url(img))
+    ]
+
+
+@then("{who:Person} sees the report's photos load")
+def step_photos_load(context, who):
+    p = person(context, who).page
+    images = p.locator(".gallery img")
+    expect(images.first).to_be_visible()
+    for img in images.all():
+        loaded = img.evaluate("img => img.complete && img.naturalWidth > 0")
+        assert loaded, f"The photo {img.get_attribute('src')} did not load"
+
+
+@when('{who:Person} puts the report "{label:Q}" back on the public pages')
+def step_put_back(context, who, label):
+    p = person(context, who).page
+    p.goto(context.base_url + "/admin/reports/report/")
+    admin.run_action(p, report(context, label).public_id, PUT_BACK)
+
+
+@then('a visitor sees the photos of "{label:Q}" load from new addresses')
+def step_photos_new_addresses(context, label):
+    noted = report(context, label).photo_urls
+    p = visitor(context).page
+    p.goto(report(context, label).url)
+    urls = _gallery_urls(p)
+    assert len(urls) == len(noted), f"Expected {len(noted)} photo addresses, got {urls}"
+    for url in urls:
+        assert url not in noted, f"{url} is an address handed out before the report was hidden"
+        status = web.get(url).status
+        assert status == 200, f"{url} answered {status}"
+
+
+@then("the report's share image is the same picture as before")
+def step_share_image_same(context):
+    response = web.get(share_image_url(context))
+    assert response.status == 200, f"The share image answered {response.status}"
+    assert response.body == context.share_image.body, "The share image is not the one drawn before"

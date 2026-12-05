@@ -861,6 +861,11 @@ decided the fixes.
   wait, and the moderator sees both reasons. Cost: an owner who reports
   back is held too until a moderator looks; holding only the first-reported
   side would let whoever reports first decide who is silenced.
+- **A hidden report's photos move to new names.** A photo's address kept
+  working after a moderator hid the report. Renaming (copy, point the row,
+  delete the old) rather than a private store for hidden reports keeps one
+  public store and one way to serve photos. A report being checked keeps
+  its names, so one a moderator keeps is back at once.
 
 ## Hosting plan (nothing is deployed yet)
 
