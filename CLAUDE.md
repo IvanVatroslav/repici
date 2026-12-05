@@ -378,7 +378,9 @@ moderator keeps it (then resolved) or hides it. Finds nearby posted
 before the owner confirmed are emailed when they confirm. New scenarios
 cover reports being checked (poster, contact form, flag form, alerts,
 reminders, finds nearby, "home" while being checked) and the nearby-finds
-daily cap. TEST-RESULTS
+daily cap. After merging `review-fixes` at `220315e`, on native Windows:
+`make test` (351), `make lint`, `make check`, `make bdd` (403 passed, 5
+tour scenarios skipped, 4 shards) and `make bdd-tour` (5) passed.
 The message race was seen only with the BDD mail catcher holding an
 email; the alert race needs two workers and was never run; the worker
 changes were seen only in scratch runs, never with a real backlog.
