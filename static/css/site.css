@@ -16,8 +16,17 @@
   - Round is for things you press. Buttons and chips are pills; tiles, cards,
     photos and fields have an 8px corner.
   - Type is plain: 16/24 regular for reading, bold for headings and values,
-    nothing thin and nothing huge (28px on a phone, 36px on a desk).
+    nothing thin and nothing huge (h1 28px on a phone, 36px from a tablet
+    up). At or under 24px only the five sizes in :root (12, 14, 16, 20, 24);
+    small text is 14/20; h2 is 24/32 on a page and 20/28 inside a tile or
+    a box. Reading text stops at 34rem, help text at 30rem.
   - Rows of facts are separated by hairlines, label left, value right.
+  - Notices, the error summary included, are outlined: white, a thin line
+    and a thick left rule in their colour. Never filled.
+  - Photos on the report page are shown whole in their frame, never cropped.
+  - On a phone a form's one filled button runs the width of the screen.
+  - Leaflet's own look is redrawn: our pin, zoom bar, popup and credit, its
+    controls in Croatian (static/js/map-base.js).
 
   Figtree (variable, SIL OFL 1.1), self-hosted in static/fonts/.
 */
