@@ -341,19 +341,29 @@ built unless its line says so.
    to do in the first minutes when a pet is hurt or poisoned or when
    someone finds an injured animal, what never to do, and the common
    poisons (chocolate, minoxidil on cats and the like), always pointing to
-   a vet. Not built. The owner wants a question box that takes a sentence
-   ("my cat has tremors, what do I do") and answers on the page with what
-   to do and which clinic to go to. Planned: the box answers only with
-   the vet-read entries and the vets on duty, never with text it writes
-   itself, and the plain list stays under it. How the box understands a
-   sentence is open. Every line needs a source from a veterinary body,
-   and a vet's read before the page is shown (`docs/NEEDS_OWNER.md`).
+   a vet. Not built. The owner's choice of 5 December 2026: entries we
+   write and keep ourselves and add to over time, each with its own
+   address, and a fast search that finds an entry by its words and by
+   the words people type for it. Every entry needs a source from a
+   veterinary body, and a vet's read before it is shown
+   (`docs/NEEDS_OWNER.md`). The question box or chatbot is in the
+   backlog below.
 
 Not code, the owner's own: one real run on a server with a real mailbox
 and a real phone, and finding the first reports (the city shelter, vets,
 the people who run the Facebook groups).
 
 ## Backlog (ideas, not started)
+
+- A question box or chatbot on the first-aid page that takes a whole
+  sentence ("my cat is having tremors, what do I do") and answers with
+  what to do and which clinic to go to (the owner's idea of 5 December
+  2026, set aside by the owner the same evening). If it is built, it only
+  picks from the vet-read entries and the vets on duty and never writes
+  advice of its own. The choice left open: a small language model on our
+  own server, or an outside AI service that only picks entries (the
+  sentence leaves the site; a key, a spending cap and a line on the
+  privacy page).
 
 - Who runs the site, by name or as a legal entity, on the privacy and
   about pages. The GDPR (Article 13) asks a site to say who is responsible
