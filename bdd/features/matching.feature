@@ -58,9 +58,14 @@ Feature: Look-alikes nearby for the owner of a lost pet
   Scenario: The same photo posted again is not a look-alike
     # Two reports with the very same picture say nothing about two animals
     # looking alike (it is usually one person, or someone copying a photo).
+    # Since 5 December 2026 the site holds the second report for a moderator
+    # (flags.feature); kept, it is an ordinary report again.
     Given Marko has posted a found cat report with the photo "myshinka-1.jpg"
-    And Ana has posted a lost cat report named "Myšinka" with the photo "myshinka-1.jpg"
-    When Ana opens the look-alikes on the manage page of her report
+    And Ana has posted a lost cat report named "Myšinka" with the photo "myshinka-1.jpg", which the site held
+    When the moderator signs in to the administration
+    And he opens the flags waiting for a decision
+    And he keeps the reports of all the listed flags
+    And Ana opens the look-alikes on the manage page of her report
     Then she does not see Marko's report among the look-alikes
     And she is told "Zasad nema sličnih oglasa u blizini."
 

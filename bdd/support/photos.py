@@ -54,8 +54,11 @@ def colour_of(name: str) -> tuple[int, int, int]:
 def _image(name: str, size: tuple[int, int]) -> Image.Image:
     img = Image.new("RGB", size, colour_of(name))
     digest = hashlib.sha256(name.encode()).digest()
-    patch = Image.new("RGB", (40, 40), (digest[0], digest[1], digest[2]))
-    img.paste(patch, (digest[3] % (size[0] - 40), digest[4] % (size[1] - 40)))
+    # Four patches placed by the name: two names rarely share a perceptual
+    # hash, which the site treats as the same photo (flags/screening.py).
+    for i in range(0, 20, 5):
+        patch = Image.new("RGB", (40, 40), (digest[i], digest[i + 1], digest[i + 2]))
+        img.paste(patch, (digest[i + 3] * 3 % (size[0] - 40), digest[i + 4] * 2 % (size[1] - 40)))
     return img
 
 
