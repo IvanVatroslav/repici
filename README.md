@@ -191,12 +191,58 @@ setup. They never import Django or the project and never read the database.
 make bdd-install    # behave, Playwright, aiosmtpd, Pillow (requirements-bdd.txt)
 export DATABASE_URL=postgis://pet:pet@localhost:5432/pet   # the server to use
 make models         # the real matching models, needed by @matching scenarios
-make bdd            # everything, about 7 to 11 minutes
+make bdd            # everything, in 4 shards at once (timings below)
+make bdd-quick      # without @matching, @short_expiry and @small_limits
+make bdd BDD_SHARDS=1                                        # one environment
 make bdd BDD_ARGS="features/contact.feature"                # one feature
 make bdd BDD_ARGS="features/posting.feature:42 --format plain"  # one scenario
 make bdd-tour       # screenshots of the main pages in bdd/artifacts/tour/
 ```
 
+`make bdd` runs the suite in `BDD_SHARDS` (default 4) complete, separate
+environments at once (`bdd/shards.py`): each has its own database
+(`<BDD_DB_NAME>_<n>`, so `pet_bdd_1` to `pet_bdd_4`), ports, mail catcher,
+media folder and artifacts folder `bdd/artifacts/shard-<n>/` (its full log
+is `run.log` there), and runs a share of the feature files. The files are
+split so that each shard takes about as long, by each scenario's time in
+earlier runs (`bdd/artifacts/scenario-seconds.json`; a scenario never timed
+counts as 8 s, so the first run after a fresh checkout is less even). Files
+with `@matching` scenarios all run in shard 1, the only one whose worker
+loads the model files; the others run with matching off. `collectstatic`
+runs once before the shards start. While they run, one line every 15 s
+shows each shard's progress; at the end come the 20 slowest steps, the 10
+slowest scenarios and one summary: scenarios passed, failed and skipped,
+the failing ones with file and line, each shard's time, and the total. The
+exit code is non-zero if any scenario fails or any shard fails to start or
+dies; then, or on Ctrl-C, every shard is stopped with every process it
+started (on Windows by killing each shard's process tree by its process
+ID). Arguments that name feature files or scenarios (`BDD_ARGS` above) run
+in one environment, as does `BDD_SHARDS=1`.
+
+Database connections: shards open a connection per request
+(`DATABASE_CONN_MAX_AGE=0`) instead of keeping one per server thread, so a
+full four-shard run held at most 11 at once (3 or 4 per shard, measured on
+5 December 2026), where one environment with the default keeps about 10.
+The runner asks the server (`SHOW max_connections`) and refuses to start
+unless 10 per shard are free, saying how many are. Postgres's default of
+100 (what `make win-db-init` creates) is enough for one four-shard run; for
+several runs at once, raise `max_connections` in `.pgdata/postgresql.conf`
+and restart the server (`make win-db-stop win-db-start`).
+
+`make bdd-quick` is for the inner loop while building: it leaves out the
+look-alike matching, the short-expiry instance's scenarios and the small
+limits' scenarios, the slowest groups. `make bdd` stays the gate.
+
+How long it takes, measured on 5 December 2026 on the Windows development
+laptop while other checkouts ran their own suites (rough numbers): before
+these changes, one environment took 26 minutes for 334 scenarios, 11 of
+them spent starting a `reset_data` process before each scenario (about
+1.9 s each); `make bdd` now takes about 6 minutes (4 shards of 5.3 to 5.9
+minutes), and the data reset about 0.15 s. What is left is mostly waiting
+on purpose: a 30 s retry, a 26 s expiry, 10 to 20 s reminders, 15 s
+grouping, an 8 s lockout and an 8 s message interval.
+
+One environment (`BDD_SHARDS=1`, or a run of named features) works like this.
 `make bdd` (`bdd/run.py`) builds the whole environment and tears it down:
 it drops and creates the database `pet_bdd` (`BDD_DB_NAME`) on the server in
 `DATABASE_URL` (or uses `BDD_DATABASE_URL`) with PostGIS and pgvector, runs
@@ -204,9 +250,13 @@ migrations, `collectstatic` and creates a moderator account, starts a local
 SMTP catcher, the app under gunicorn with `DJANGO_DEBUG=0`, the worker in
 queue mode (with the real matching models) and a second gunicorn whose
 reports expire in about 26 seconds and whose owners see no look-alikes,
-runs behave, stops everything and exits with behave's code. Logs are in
-`bdd/artifacts/logs/`; a failing step saves a screenshot and the page HTML
-of every person's browser in `bdd/artifacts/failures/` (git-ignored).
+and `manage.py reset_data --listen`, one process that empties the site each
+time behave asks before a scenario (if a reset fails it says why and exits,
+and the run stops), runs behave, stops everything and exits with behave's
+code. Logs are in `bdd/artifacts/logs/`, behave's JSON report and each
+scenario's and step's time (`timings.jsonl`) in `bdd/artifacts/`; a failing
+step saves a screenshot and the page HTML of every person's browser in
+`bdd/artifacts/failures/` (git-ignored).
 
 Database permissions: the role in `DATABASE_URL` must be able to drop and
 create the `pet_bdd` database (`CREATEDB`) and create the `postgis` and
@@ -218,9 +268,13 @@ database named `pet_bdd` is dropped on every run.
 
 Two checkouts on one machine can run the suite at the same time: give each
 its own `BDD_DB_NAME`. The ports of the app, the second app, the SMTP
-catcher and its API are free ones picked at start; `BDD_WEB_PORT`,
-`BDD_SHORT_EXPIRY_PORT`, `BDD_SMTP_PORT` and `BDD_MAIL_PORT` fix them
-(the names and defaults are in one place at the top of `bdd/run.py`).
+catcher, its API and the reset helper are free ones picked at start;
+`BDD_WEB_PORT`, `BDD_SHORT_EXPIRY_PORT`, `BDD_SMTP_PORT`, `BDD_MAIL_PORT`
+and `BDD_RESET_PORT` fix them (the names and defaults are in one place at
+the top of `bdd/run.py`). With shards, a fixed port is shard 1's and shard
+n uses it plus 10 * (n - 1): `BDD_WEB_PORT=8400` gives 8400, 8410, 8420 and
+8430, so fix the five ports within a block of 10 (8400 to 8404). With
+`BDD_DATABASE_URL`, shard n uses that database's name plus `_<n>`.
 
 Browser: by default the installed Google Chrome (`BDD_BROWSER_CHANNEL=chrome`).
 Elsewhere use Playwright's Chromium: `.venv/bin/playwright install chromium`
