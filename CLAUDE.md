@@ -376,6 +376,27 @@ pin, border and credit, a keyboard-friendly map popup, larger targets, a
 quieter delete page and edit-page photo grid, and a shorter "Provjeri
 e-mail" page. RESULTS_PLACEHOLDER Looked at in headless Chrome at 375, 768
 and 1280 px, never on a real phone. Owner items are in `docs/NEEDS_OWNER.md`.
+Fixed on 5 December 2026 after a security and privacy review (branch
+`worktree-agent-aa7345abbe5514365`), not yet reviewed by the owner: the
+retention clock never stops (`reports/retention.py`, new
+`Report.taken_down_at`): conversations, message photos, contact records,
+photos of reports off public pages and flags go on the same schedule
+whatever the status, counted from resolved, expired or taken off public
+pages, whichever is first. Message photos live outside `MEDIA_ROOT`
+(`PRIVATE_MEDIA_ROOT`, or `S3_PRIVATE_BUCKET` with S3; the media route's
+`private/` guard is gone). Report text also refuses email addresses,
+"@name" and "app: name", spaced or comma dots, more endings, loose and
+old-form account numbers, and numbers dressed with ",", "*", "_" or
+keycaps, while dates with a time pass. The worker deletes admin sign-in
+attempts after `AXES_LOG_RETENTION_DAYS` (30) and axes no longer logs
+sign-ins. The privacy page admits sign-in records, limit counters,
+cookies and what moderators see. After merging `review-fixes` at
+`4353535`: `make test` (347), `make lint`, `make check`, `make bdd` (391
+passed, 5 skipped, four shards) and `make bdd-tour` (5, run one commit
+before a runner fix that does not touch it) passed on native Windows.
+Never seen: S3 with a private bucket, the
+retention on real dates (only with 0 days in the suite), any page on a
+real phone.
 
 What comes next is in `docs/NEXT.md`.
 

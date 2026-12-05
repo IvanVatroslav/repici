@@ -168,7 +168,14 @@ MEDIA_ROOT = Path(env_str("MEDIA_ROOT", str(BASE_DIR / "media")))
 # Serve MEDIA_ROOT from Django (development with the filesystem backend only).
 SERVE_MEDIA = env_bool("SERVE_MEDIA", DEBUG)
 
-STORAGES = build_storages(debug=DEBUG)
+# Photos sent with messages are kept apart from MEDIA_ROOT (adapters/storage.py):
+# PRIVATE_MEDIA_ROOT on the filesystem, required in production, next to the
+# media folder in development; S3_PRIVATE_BUCKET with S3.
+STORAGES = build_storages(
+    debug=DEBUG,
+    media_root=MEDIA_ROOT,
+    default_private_root=BASE_DIR / "private-media" if DEBUG else None,
+)
 
 # Uploads: photos above this size are written to a temp file, not kept in RAM.
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
@@ -358,6 +365,14 @@ AXES_LOCKOUT_TEMPLATE = "lockout.html"
 AXES_ENABLE_RETRY_AFTER_HEADER = True
 # Its start-up banner would be printed by every management command.
 AXES_VERBOSE = False
+# Store only what the lockout needs: no record of every successful sign-in
+# (the access log), and the failure log stays off (axes' default). What is
+# left, one row per user name, address and browser with wrong passwords, is
+# deleted by the worker this many days after its last attempt
+# (core.purge_old_login_attempts).
+AXES_DISABLE_ACCESS_LOG = True
+AXES_ENABLE_ACCESS_FAILURE_LOG = False
+AXES_LOG_RETENTION_DAYS = env_int("AXES_LOG_RETENTION_DAYS", 30)
 
 # --- Product settings -------------------------------------------------------
 # Days a report stays active. Fractions are allowed (0.0003 is about 26 s), so

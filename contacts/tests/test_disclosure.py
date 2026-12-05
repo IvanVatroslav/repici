@@ -24,7 +24,7 @@ class PhoneToShowTests(SimpleTestCase):
         self.assertEqual(phone_to_show("active", contact()), SHOWN)
 
     def test_an_unconfirmed_email_hides_the_number(self):
-        """A stranger's number ticked public under a throwaway address must not go out."""
+        """A number under an address nobody has opened a link from must not go out."""
         self.assertIsNone(phone_to_show("active", contact(email_confirmed_at=None)))
 
     def test_no_tick_hides_the_number(self):

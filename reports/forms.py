@@ -146,6 +146,14 @@ PUBLIC_TEXT_PHONE = _(
     "Phone numbers cannot be published here. Enter yours in the “Phone” field and tick "
     "“Show my number on the report and the poster”."
 )
+PUBLIC_TEXT_EMAIL = _(
+    "Email addresses cannot be published here. Remove the address: people can write to you "
+    "through the site without seeing it."
+)
+PUBLIC_TEXT_HANDLE = _(
+    "User names such as @name cannot be published here. Remove the name: people can write to "
+    "you through the site."
+)
 
 
 def process_uploads(files, max_count: int, required: bool = True) -> list[ProcessedPhoto]:
@@ -414,7 +422,13 @@ class ReportDetailsForm(forms.ModelForm):
             return text
         # The IBAN field is on the form only while fundraising is on.
         iban = PUBLIC_TEXT_IBAN_WITH_FIELD if "donation_iban" in self.fields else PUBLIC_TEXT_IBAN
-        message = {"url": PUBLIC_TEXT_LINK, "iban": iban, "phone": PUBLIC_TEXT_PHONE}[reasons[0]]
+        message = {
+            "url": PUBLIC_TEXT_LINK,
+            "iban": iban,
+            "email": PUBLIC_TEXT_EMAIL,
+            "handle": PUBLIC_TEXT_HANDLE,
+            "phone": PUBLIC_TEXT_PHONE,
+        }[reasons[0]]
         raise ValidationError(message, code=f"public_text_{reasons[0]}")
 
     def _clean_donation(self, cleaned):

@@ -210,6 +210,11 @@ class Report(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     expires_at = models.DateTimeField()
     resolved_at = models.DateTimeField(null=True, blank=True)
+    # When the report went off public pages (hidden, or being checked after
+    # flags); empty while it is public. Retention counts from it as well as
+    # from the report's dates (reports/retention.py), so a report waiting for
+    # a moderator is cleaned up on time. save() keeps it in step with status.
+    taken_down_at = models.DateTimeField(null=True, blank=True)
     extension_count = models.PositiveSmallIntegerField(default=0)
     moderation_note = models.TextField(blank=True)
 
@@ -239,9 +244,15 @@ class Report(models.Model):
             self.expires_at = timezone.now() + timedelta(days=settings.REPORT_EXPIRY_DAYS)
         if self.report_type != ReportType.LOST:
             self.secret_mark = ""
+        if self.is_public:
+            self.taken_down_at = None
+        elif self.taken_down_at is None:
+            self.taken_down_at = timezone.now()
         update_fields = kwargs.get("update_fields")
         if update_fields is not None and "location" in update_fields:
-            kwargs["update_fields"] = {*update_fields, "public_location"}
+            update_fields = kwargs["update_fields"] = {*update_fields, "public_location"}
+        if update_fields is not None and "status" in update_fields:
+            kwargs["update_fields"] = {*update_fields, "taken_down_at"}
         super().save(*args, **kwargs)
 
     def clean(self):

@@ -1,6 +1,8 @@
 """Steps that check that private details never reach public pages."""
 
+import os
 import re
+from pathlib import Path
 from urllib.parse import unquote, urljoin
 
 from behave import given, then, when
@@ -272,6 +274,56 @@ def step_public_no_message_photo(context):
         source = web.get(address).text
         for private in ("/razgovor/", "private/"):
             assert private not in source, f"{name} ({address}) mentions {private!r}"
+
+
+@then('the privacy page says "{text:Q}"')
+def step_privacy_page_says(context, text):
+    main = visitor(context).page.locator("main")
+    expect(main).to_contain_text(text)
+
+
+def _stored_message_photo_names() -> list[str]:
+    """The names ("messages/<conversation>/<secret>.jpg") of the message
+    photos the app under test has stored, wherever it stored them.
+
+    The one place a step looks at the app's files, and only for their names:
+    an outsider who learnt a name must still not get the file, and nothing
+    on a page gives the name away. Both the media folder's old "private/"
+    place and the private folder are read, so the check also catches a
+    regression that puts the photos back under the media folder.
+    """
+    names = []
+    for variable, below in (("MEDIA_ROOT", "private"), ("PRIVATE_MEDIA_ROOT", "")):
+        if not os.environ.get(variable):
+            raise AssertionError(f"{variable} is not set; this step needs the local suite")
+        root = Path(os.environ[variable], below)
+        names += [p.relative_to(root).as_posix() for p in root.glob("messages/*/*.jpg")]
+    return names
+
+
+@then("the stored file of that photo cannot be fetched under any media address")
+def step_no_media_address(context):
+    names = _stored_message_photo_names()
+    assert names, "No stored message photo was found"
+    private_folder = Path(os.environ["PRIVATE_MEDIA_ROOT"]).name
+    for name in names:
+        for path in (
+            f"private/{name}",
+            f"/private/{name}",  # "/media//private/..."
+            f"reports/%2e%2e/private/{name}",
+            f"x/..%2fprivate/{name}",
+            f"Private/{name}",  # a folder's name is not case-sensitive on Windows
+            name,
+        ):
+            address = f"{context.base_url}/media/{path}"
+            status = web.get(address).status
+            assert status == 404, f"{address} answered {status}"
+    # Climbing out of the media folder into the private one: Django's file
+    # server refuses a path that leaves its folder (400), which is no photo.
+    for name in names:
+        address = f"{context.base_url}/media/..%2f{private_folder}/{name}"
+        status = web.get(address).status
+        assert status in (400, 404), f"{address} answered {status}"
 
 
 @then("none of the private details appear in the reminder")

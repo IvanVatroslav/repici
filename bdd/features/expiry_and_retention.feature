@@ -2,6 +2,9 @@ Feature: Expiry and retention
   Reports stop being active after a while unless their owner extends them.
   Conversations, and the poster's contact details, are deleted some time after
   a report has ended; the report itself stays as an anonymous archive entry.
+  A report ends when it is resolved, when its date passes or when it goes off
+  the public pages (hidden by a moderator, or being checked after flags),
+  whichever comes first. Its status never stops the clock.
 
   @short_expiry
   Scenario: A report expires, and its owner can extend it
@@ -42,3 +45,38 @@ Feature: Expiry and retention
     And a visitor sees that "Mrkva" is resolved
     And Ana's manage page of "Mrkva" offers no way to extend the report
     And Ana's edit page of "Mrkva" shows no microchip number
+
+  Scenario: A hidden report's conversations and their photos are deleted on the same schedule
+    Given Ana has posted a lost cat report named "Mrkva"
+    When Marko writes "Je li ovo Mrkva?" to the poster with the photo "ginger-u-dvoristu.jpg"
+    And Marko opens the conversation link from his email
+    Then Marko can download the photo in his conversation
+    When the moderator signs in to the administration
+    And he hides the report "Mrkva"
+    And the daily clean-up runs with conversations kept for 0 days after a report ends
+    Then Marko's conversation link no longer opens the conversation
+    And Marko can no longer download that photo
+
+  Scenario: A hidden report's contact details and photos are deleted on the same schedule
+    Given Ana has posted a lost cat report named "Mrkva"
+    And Ivo has posted a found dog report in Jarun
+    When the moderator signs in to the administration
+    And he hides the report "Mrkva"
+    And the daily clean-up runs with contact details kept for 0 days after a report ends
+    And Ana asks for new links for her own address
+    And Ivo asks for new links for his own address
+    Then Ivo receives an email "Poveznice za upravljanje tvojim oglasima"
+    And Ana has received no email "Poveznice za upravljanje tvojim oglasima"
+    And the photo files of "Mrkva" are no longer served
+
+  @short_expiry
+  Scenario: A report left being checked after its date is cleaned up like any other
+    # This scenario runs on an instance whose reports stay active for about 26 seconds.
+    Given Ana has posted a lost cat report named "Mrkva"
+    And Marko has written "Vidio sam Mrkvu." to the poster
+    When the report's active period has passed
+    And Ivo, Petra and Luka each flag the report from a connection of their own
+    Then the report's public page no longer exists
+    And Ana's manage page says "Na provjeri"
+    When the daily clean-up runs with conversations kept for 0 days after a report ends
+    Then Marko's conversation link no longer opens the conversation

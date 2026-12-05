@@ -203,6 +203,8 @@ def privacy(request):
             "contact_days": settings.CONTACT_RETENTION_DAYS,
             "alert_unconfirmed_days": settings.ALERT_UNCONFIRMED_DAYS,
             "flag_days": settings.FLAG_RETENTION_DAYS,
+            "sign_in_days": settings.AXES_LOG_RETENTION_DAYS,
+            "cookie_days": settings.OWNER_COOKIE_MAX_AGE // (24 * 3600),
             "fundraisers": settings.FUNDRAISING,
         },
     )

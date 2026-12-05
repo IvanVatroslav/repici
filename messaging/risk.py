@@ -17,15 +17,12 @@ address nobody has confirmed.
 
 import re
 
-import phonenumbers
+from contacts import phones
 
 from .safety import normalise
 
 PHONE = "phone"
 OTHER_APP = "other_app"
-
-# Croatia, so "095 000 0000" is read as a number without a country code.
-PHONE_REGION = "HR"
 
 # Written in the folded form normalise() produces (lower case, no diacritics),
 # without the ending, so "na Viberu" and "preko Telegrama" match too.
@@ -53,15 +50,10 @@ AUTHORITY_STEMS = (
 AUTHORITY_PATTERN = re.compile(r"\b(?:" + "|".join(AUTHORITY_STEMS) + r")")
 
 
-def contains_phone_number(text: str) -> bool:
-    """Whether libphonenumber finds a valid number, Croatian or international."""
-    return phonenumbers.PhoneNumberMatcher(text, PHONE_REGION).has_next()
-
-
 def leaving_site_signs(text: str) -> tuple[str, ...]:
     """PHONE and/or OTHER_APP, in that order, for what the text contains."""
     signs = []
-    if contains_phone_number(text):
+    if phones.text_contains_number(text):
         signs.append(PHONE)
     if OTHER_APP_PATTERN.search(normalise(text)):
         signs.append(OTHER_APP)

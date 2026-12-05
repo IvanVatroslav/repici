@@ -246,3 +246,17 @@ def step_admin_tour(context, who):
         for calendar in p.locator("a[id^=calendarlink]").all()[:1]:
             calendar.click()
             expect(p.locator(".calendarbox").first).to_be_visible()
+
+
+SIGN_IN_LISTS = {
+    "the failed sign-in attempts": "/admin/axes/accessattempt/",
+    "the log of sign-ins": "/admin/axes/accesslog/",
+}
+
+
+@then("{who:Person} finds nothing in {which}")
+def step_admin_list_empty(context, who, which):
+    p = page(context, who)
+    p.goto(context.base_url + SIGN_IN_LISTS[which])
+    expect(p.locator("#content h1")).to_have_count(1)
+    expect(p.locator("#result_list tbody tr")).to_have_count(0)
