@@ -684,10 +684,9 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .aid-search-row input { flex: 1; min-width: 0; }
 /* One width for "Traži" and "Search", so the field and the button keep their place. */
 .aid-search-row .button { flex: none; width: 7rem; padding-left: 0; padding-right: 0; }
-.aid-kinds { display: flex; flex-wrap: wrap; column-gap: .5rem; margin: 1rem 0 0; }
-.aid-kind-item { display: inline-flex; align-items: center; gap: .5rem; }
-.aid-kind { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; }
-.aid-kind-gap { color: var(--muted); }
+/* The lines of kind links are 44px apart: the tap height and no row gap. */
+.aid-kinds { display: flex; flex-wrap: wrap; column-gap: 1.25rem; row-gap: 0; margin: 1rem 0 0; }
+.aid-kind { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
 .aid-group h2, .aid-found h2 { margin: 2rem 0 .5rem; }
 .aid-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .aid-row { border-bottom: 1px solid var(--line); max-width: none; }
@@ -711,6 +710,8 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .aid-sources a { display: inline-flex; align-items: center; min-height: var(--tap); overflow-wrap: anywhere; }
 .aid-read, .aid-not-treatment { color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; max-width: 34rem; }
 .aid-not-treatment { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); max-width: none; }
+/* Under the list the last row's rule already closes it: one rule, not two. */
+#aid-results + .aid-not-treatment { padding-top: 0; border-top: 0; }
 
 /* Notices ---------------------------------------------------------------- */
 
