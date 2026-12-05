@@ -10,7 +10,11 @@
 {% blocktranslate %}Think this is a mistake? Write to us at {{ contact_email }}.{% endblocktranslate %}
 {% else %}{% blocktranslate %}a moderator has looked at your report "{{ label }}" and it is back on the site:{% endblocktranslate %}
 {{ public_url }}
-{% endif %}
+{% if ending == "home" %}
+{% translate "It shows that your pet is home, as you told us." %}
+{% elif ending == "closed" %}
+{% translate "It shows that the report is closed, as you told us." %}
+{% endif %}{% endif %}
 {% translate "Do not reply to this email." %}
 {% if notice == "kept" %}{% include "emails/_write_to_us.txt" %}{% endif %}
 {{ site_name }}

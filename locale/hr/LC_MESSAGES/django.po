@@ -4483,3 +4483,11 @@ msgid ""
 msgstr ""
 "stigle su nove poruke o oglasu \"%(report_label)s\" od više osoba. Svaki "
 "razgovor ima svoju privatnu stranicu."
+
+#: sharing
+msgid "It shows that your pet is home, as you told us."
+msgstr "Na stranici piše da je tvoj ljubimac kod kuće, kako si nam javio/la."
+
+#: sharing
+msgid "It shows that the report is closed, as you told us."
+msgstr "Na stranici piše da je oglas zatvoren, kako si nam javio/la."

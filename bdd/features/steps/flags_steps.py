@@ -123,6 +123,14 @@ def step_resolve_in_review(context, who, label):
     ui.click_and_wait(p, p.get_by_role("button", name="Kod kuće je"))
 
 
+@when('{who:Person} closes "{label:Q}" without saying it is home while it is being checked')
+def step_close_in_review(context, who, label):
+    p = page(context, who)
+    p.goto(report(context, label).manage_url)
+    ui.click_and_wait(p, p.get_by_role("button", name=RESOLVE_BUTTON))
+    ui.click_and_wait(p, p.get_by_role("button", name="Zatvori oglas"))
+
+
 @then("{who:Person}'s manage page offers no way to mark the report resolved")
 def step_no_resolve(context, who):
     p = page(context, who)
