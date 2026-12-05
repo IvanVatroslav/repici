@@ -5,7 +5,7 @@ import re
 
 from behave import then, when
 from playwright.sync_api import expect
-from support import ui
+from support import admin, ui
 from support.scenario import page, person, report, visitor
 
 WRONG_PASSWORD = "not-the-password"  # noqa: S105 (a deliberately wrong one)
@@ -133,7 +133,7 @@ def step_button_offered(context, label):
 def step_admin_report(context, who, label):
     p = page(context, who)
     p.goto(context.base_url + "/admin/reports/report/")
-    row = p.locator("#result_list tbody tr").filter(has_text=report(context, label).public_id)
+    row = admin.row_of(p, report(context, label).public_id)
     with p.expect_navigation(wait_until="domcontentloaded") as navigation:
         row.locator("th a").first.click()
     assert navigation.value.status == 200, f"The report's page answered {navigation.value.status}"

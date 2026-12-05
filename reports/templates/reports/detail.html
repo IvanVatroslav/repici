@@ -2,6 +2,7 @@
 {% block title %}{% if report.name %}{{ report.headline }}: {{ report.name }}{% else %}{{ report.title }}{% if report.area_name %} · {{ report.area_name }}{% endif %}{% endif %} · {{ SITE_NAME }}{% endblock %}
 {% block description %}{{ page_description }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
+  {% if staff_preview %}{# Staff only, a report visitors cannot see: no index, no link preview. #}<meta name="robots" content="noindex">{% else %}
   {# The link preview (reports/sharing.py): title at most 60 characters, description 110, a 1200x630 picture whose address changes with it. #}
   <link rel="canonical" href="{{ share_url }}">
   <meta property="og:type" content="article">
@@ -15,9 +16,15 @@
   <meta property="og:image:width" content="{{ preview_image_width }}">
   <meta property="og:image:height" content="{{ preview_image_height }}">
   <meta property="og:image:alt" content="{{ preview_image_alt }}">
-  <meta name="twitter:card" content="summary_large_image">{% endblock %}
+  <meta name="twitter:card" content="summary_large_image">{% endif %}{% endblock %}
 {% block wrap %}wrap{% if not report.photos %} wrap-reading{% endif %}{% endblock %}
 {% block content %}
+{% if staff_preview %}
+<div class="status-band status-band-staff" role="status" id="staff-preview">
+  <p class="status-band-title">{% translate "Staff only: this report is not publicly visible." %}</p>
+  <p>{% blocktranslate with status=report.status_label %}Status: {{ status }}. Visitors do not see this page; it shows what they saw.{% endblocktranslate %}</p>
+</div>
+{% endif %}
 {% if just_posted %}
 {# Right after posting the page's heading says so, then the one step that matters, then sharing; the report's own title is an h2 below. #}
 <section class="posted" aria-labelledby="posted-title">

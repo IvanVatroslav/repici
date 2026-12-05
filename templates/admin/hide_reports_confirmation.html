@@ -1,0 +1,40 @@
+{% extends "admin/base_site.html" %}
+{% load i18n l10n admin_urls static %}
+{# Asked before any hide action runs (flags/admin.py, hide_after_confirming), laid out like the admin's own delete confirmation. #}
+{% block extrahead %}
+    {{ block.super }}
+    {{ media }}
+    <script src="{% static 'admin/js/cancel.js' %}" async></script>
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} app-{{ opts.app_label }} model-{{ opts.model_name }} delete-confirmation hide-confirmation{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+<a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+&rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+&rsaquo; <a href="{% url opts|admin_urlname:'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+&rsaquo; {{ title }}
+</div>
+{% endblock %}
+
+{% block content %}
+<p>{% translate "Each report goes off every public page. Its open flags are marked accepted, and its conversations are closed by a moderator: nobody can write in them again. The poster can still see the report and delete it." %}</p>
+<h2>{% translate "Reports" %}</h2>
+<ul id="reports-to-hide">
+{% for report in reports %}
+  <li><a href="{% url 'admin:reports_report_change' report.pk|unlocalize %}">{{ report }}</a> ({{ report.get_status_display }})</li>
+{% endfor %}
+</ul>
+<form method="post">{% csrf_token %}
+<div>
+{% for obj in queryset %}
+<input type="hidden" name="{{ action_checkbox_name }}" value="{{ obj.pk|unlocalize }}">
+{% endfor %}
+<input type="hidden" name="action" value="{{ action }}">
+<input type="hidden" name="post" value="yes">
+<input type="submit" value="{% translate 'Yes, hide them' %}">
+<a href="#" class="button cancel-link">{% translate "No, take me back" %}</a>
+</div>
+</form>
+{% endblock %}

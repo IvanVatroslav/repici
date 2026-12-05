@@ -227,12 +227,18 @@ def public_queryset(qs=None):
     embedding) are not loaded: no public page needs them.
     """
     qs = Report.objects.all() if qs is None else qs
+    return _public_columns(qs.publicly_visible())
+
+
+def staff_preview_queryset():
+    """Reports in any status, with only the public columns: what a moderator
+    is shown of a report visitors cannot see (views_public.detail)."""
+    return _public_columns(Report.objects.all())
+
+
+def _public_columns(qs):
     photos = Photo.objects.defer("exif_location", "embedding")
-    return (
-        qs.publicly_visible()
-        .only(*PUBLIC_FIELDS)
-        .prefetch_related(Prefetch("photos", queryset=photos))
-    )
+    return qs.only(*PUBLIC_FIELDS).prefetch_related(Prefetch("photos", queryset=photos))
 
 
 def _known_label(report: Report, name: str) -> str:

@@ -67,28 +67,32 @@ class SpeciesFilter(models.TextChoices):
 
 class AlertSubscription(models.Model):
     public_id = models.CharField(
-        max_length=SUBSCRIPTION_ID_LENGTH, unique=True, default=new_subscription_id, editable=False
+        _("public id"),
+        max_length=SUBSCRIPTION_ID_LENGTH,
+        unique=True,
+        default=new_subscription_id,
+        editable=False,
     )
     # The address as typed (mail goes there) and the hash of its normalised
     # form (messaging.models.email_hash) for duplicate and self-alert checks.
-    email = models.EmailField(max_length=254)
-    email_hash = models.CharField(max_length=64, db_index=True)
+    email = models.EmailField(_("email address"), max_length=254)
+    email_hash = models.CharField(_("address hash"), max_length=64, db_index=True)
     point = gis_models.PointField(_("place"), geography=True, srid=4326)
     radius_m = models.PositiveIntegerField(_("radius in metres"))
     species = models.CharField(_("animals"), max_length=5, choices=SpeciesFilter.choices)
-    language = models.CharField(max_length=8, default="hr")
-    consent_at = models.DateTimeField()
-    created_at = models.DateTimeField(auto_now_add=True)
+    language = models.CharField(_("language"), max_length=8, default="hr")
+    consent_at = models.DateTimeField(_("agreed on"))
+    created_at = models.DateTimeField(_("created"), auto_now_add=True)
 
     # Double opt-in: one email with a confirmation link, nothing else until
     # it is opened and confirmed.
-    confirm_token_hash = models.CharField(max_length=64, blank=True)
-    confirm_sent_at = models.DateTimeField(null=True, blank=True)
-    confirmed_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    confirm_token_hash = models.CharField(_("confirmation link hash"), max_length=64, blank=True)
+    confirm_sent_at = models.DateTimeField(_("confirmation sent"), null=True, blank=True)
+    confirmed_at = models.DateTimeField(_("confirmed"), null=True, blank=True, db_index=True)
 
     # Grouped alerts: at most one email per ALERT_MIN_INTERVAL_SECONDS.
-    notify_due_at = models.DateTimeField(null=True, blank=True, db_index=True)
-    last_notified_at = models.DateTimeField(null=True, blank=True)
+    notify_due_at = models.DateTimeField(_("email due"), null=True, blank=True, db_index=True)
+    last_notified_at = models.DateTimeField(_("last emailed"), null=True, blank=True)
 
     class Meta:
         verbose_name = _("alert subscription")

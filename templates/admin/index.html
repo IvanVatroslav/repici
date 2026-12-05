@@ -1,5 +1,11 @@
-{% extends "admin/index.html" %}{% load i18n client_address %}
-{% block content %}{{ block.super }}
+{% extends "admin/index.html" %}{% load i18n client_address waiting_decisions %}
+{% block content %}{% waiting_decisions as waiting %}
+<div class="module" id="waiting-decisions">
+  <h2>{% translate "Waiting for your decision" %}</h2>
+  <p><a href="{% url 'admin:flags_reportflag_changelist' %}">{% translate "Reports with open flags" %}: <strong>{{ waiting.flagged_reports }}</strong></a></p>
+  <p><a href="{% url 'admin:messaging_conversation_changelist' %}?is_flagged__exact=1">{% translate "Reported conversations" %}: <strong>{{ waiting.reported_conversations }}</strong></a></p>
+</div>
+{{ block.super }}
 <div class="module" id="seen-address">
   <h2>{% translate "The address the site sees you at" %}</h2>
   <p><strong>{% seen_address %}</strong></p>

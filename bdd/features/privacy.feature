@@ -263,6 +263,17 @@ Feature: Privacy on public pages
     And the moderator hides Ana's report
     Then the phone number is on no public page and not on the poster
 
+  Scenario: A moderator's view of a hidden report shows nothing private either
+    # Staff may open the page of a report visitors cannot see; it is built
+    # from the public report alone, the shown phone number included.
+    Given Ana has confirmed her email address
+    When Ana chooses to show her phone number on the report
+    And the moderator signs in to the administration
+    And the moderator hides Ana's report
+    And the moderator opens the report's public page
+    Then the moderator sees the banner for staff "Samo za moderatore"
+    And none of the private details appear on the page the moderator sees
+
   @short_expiry
   Scenario: A shown phone number goes away when the report expires
     Given Ana has confirmed her email address

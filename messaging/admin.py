@@ -7,8 +7,16 @@ from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
-from . import services
-from .models import BlockedEmail, ClosedBy, Conversation, Message, Participant, email_hash
+from . import risk, services
+from .models import (
+    BlockedEmail,
+    ClosedBy,
+    Conversation,
+    Message,
+    Participant,
+    Role,
+    email_hash,
+)
 
 
 class ParticipantInline(admin.TabularInline):
@@ -46,6 +54,36 @@ def photo_preview(message):
     )
 
 
+RISK_LABELS = {
+    "money": _("money"),
+    "payment": _("payment services"),
+    "giftcard": _("gift cards"),
+    "code": _("codes"),
+}
+WARNING_SIGN_LABELS = {
+    risk.PHONE: _("a phone number from the person who wrote"),
+    risk.OTHER_APP: _("another app, from the person who wrote"),
+    risk.SPECIAL_TARIFF: _("a special-tariff number"),
+}
+
+
+@admin.display(description=_("Warnings on the page"))
+def page_warnings(message):
+    """What the recipient's conversation page warns about this message.
+
+    The stored categories (messaging/safety.py, kept when the message was
+    written), and the signs the page checks when it is built, by the same
+    call (messaging/views.py, ``risk.warning_signs``).
+    """
+    if not message.pk:
+        return "-"
+    # A category without a label (added to safety.py later) is shown as stored.
+    labels = [str(RISK_LABELS.get(c, c)) for c in message.risk_categories]
+    signs = risk.warning_signs(message.body, message.author_role == Role.SENDER)
+    labels += [str(WARNING_SIGN_LABELS[s]) for s in signs]
+    return ", ".join(labels) or "-"
+
+
 class MessageInline(admin.TabularInline):
     model = Message
     extra = 0
@@ -55,7 +93,7 @@ class MessageInline(admin.TabularInline):
         "author_role",
         "body",
         photo_preview,
-        "risk_categories",
+        page_warnings,
         "via_contact_form",
         "held",
     )
@@ -148,7 +186,7 @@ class MessageAdmin(admin.ModelAdmin):
         "author_role",
         "body",
         photo_preview,
-        "risk_categories",
+        page_warnings,
         "is_risky",
         "via_contact_form",
         "held",

@@ -24,7 +24,7 @@ maps). No accounts. Croatian UI through Django's translation system.
 | `places/` | Vets and shelters that staff keep by hand: `CuratedPlace` and `CuratedHours`, whether a place is open now (`opening.py`, pure), the public data builder (`public.py`), GET filters (`filters.py`), the emergency page and the page with the map (`views.py`), admin. |
 | `templates/`, `reports/templates/` | Base layout, emails, report pages. |
 | `static/` | `css/site.css`, small JS files, vendored Leaflet. |
-| `locale/hr/` | Croatian catalogue. Source strings (msgids) are English. |
+| `locale/hr/` | Croatian catalogue. Source strings (msgids) are English. It also translates the Django admin's sentences that carry a model's name (in a form where the name stays in the nominative: "Izbriši odabrano: oglasi") and django-axes' names, which win over their own catalogues; `core/admin_wording.py` marks those msgids so `make messages` keeps them. Every model and field a moderator sees has a `verbose_name`. |
 
 ## Data model
 
@@ -127,7 +127,14 @@ version, vector)` table.
 2. **Public views never see model instances.** `reports/public.py` builds a
    frozen `PublicReport` dataclass from an explicit allow-list
    (`PUBLIC_FIELDS`) and the public queryset uses `.only(*PUBLIC_FIELDS)`.
-   A new model field stays private until someone adds it there.
+   A new model field stays private until someone adds it there. The one
+   page that also shows a report visitors cannot see (hidden or being
+   checked) is the report page for staff with the `reports.view_report`
+   permission: `staff_preview_queryset()` loads the same public columns in
+   any status, the page carries a red "Samo za moderatore" band with the
+   status, `noindex` and no link-preview tags. Everyone else still gets a
+   404: the "being checked" page with nothing of the report for a report
+   in review, the general not-found page otherwise.
 3. **Exact pin never leaves the server.** Pages, maps and GeoJSON use
    `public_location`; the radius filter also runs on `public_location`, so
    repeated searches cannot triangulate the pin. The detail map draws a circle,
@@ -533,7 +540,11 @@ are written on the site.
 - **Moderation**: the admin lists conversations with filters (reported,
   open/closed, risky), search (including message text and sender address),
   read-only participants and messages, and actions to close, block the
-  sender, and clear the report (which passes on held messages). Moderators
+  sender, and clear the report (which passes on held messages). Each
+  message's "Upozorenja na stranici" is what the recipient's page warns
+  of: the stored risk categories, and the signs the page checks when it is
+  built, by the same `risk.warning_signs` call
+  (`messaging.admin.page_warnings`). Moderators
   can read messages, held ones marked, and see their
   photos (through the same rights-checked view, never a storage address);
   the privacy page says so.
@@ -1013,12 +1024,28 @@ or in a real link preview.
   open flags the report has; filters by state, reason and report status;
   search by report id. "Sakrij oglase iz odabranih dojava" hides the
   reports, marks their open flags accepted and closes their conversations
-  ("Contact through the site", "Hidden reports"). "Odbaci dojave i zadrži
+  ("Contact through the site", "Hidden reports"). It, and the hide action
+  in the list of reports, first shows a page that lists the reports and
+  asks "Sakriti ove oglase?", laid out like the admin's delete confirmation
+  (`flags.admin.hide_after_confirming`). "Odbaci dojave i zadrži
   oglase" dismisses every flag of the reports and puts a hidden or checked
   report back (resolved if its owner had resolved it, else active). A
   report with a dismissed flag has been cleared: later flags are stored
   and listed but never hide it again. The report's own admin page lists
   its flags, and its hide and restore actions do the same to the flags.
+  Saving the status "Aktivan" on that page for a hidden or checked report
+  is the restore action (`ReportAdmin.save_model` calls `keep_reports`).
+  Its flags are dismissed and it is never hidden by flags again. A report
+  its owner marked resolved becomes resolved, with a note saying so.
+  The list of reports finds every report of a poster when the search is a
+  whole email address (case ignored, through `PosterContact`'s
+  `lower(email)` index); no list column shows the address. Its "Ista
+  fotografija kao" column, also on each report's page, links the other
+  reports with a photo of the same `sha256` or the same `phash`.
+  Moderators learn of flags from this list only; no email is sent. The
+  admin's front page counts the reports with open flags and the reported
+  conversations, each a link to its list
+  (`flags/templatetags/waiting_decisions.py`).
   Moderators learn of flags from this list only; no email is sent to them.
 - **Privacy**: the form shows the report's public title and nothing else
   of it; `privacy.feature` checks the form, the thank-you page, the page of
