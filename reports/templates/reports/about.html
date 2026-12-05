@@ -7,7 +7,7 @@
 
 {# The one lavender tile of the page: the promise. #}
 <section class="next-step" aria-labelledby="promise-title">
-  <h2 id="promise-title">{% translate "Free, and it stays free" %}</h2>
+  <h2 class="next-title" id="promise-title">{% translate "Free, and it stays free" %}</h2>
   <p>{% translate "Everything needed to get a pet home is free and stays free: posting a report, searching the list and the map, writing to each other, email alerts, the poster and the share images. No ads." %}</p>
   <p>{% translate "If we ever add something that costs us money to offer, it will be an extra. None of the above will go behind a payment." %}</p>
   <p>{% url 'reports:privacy' as privacy_url %}{% blocktranslate %}What we keep about you, and for how long, is on the <a href="{{ privacy_url }}">privacy page</a>.{% endblocktranslate %}</p>
