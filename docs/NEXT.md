@@ -290,8 +290,8 @@ the slices above.
 
 - An "about" page: what the site is for, that the important things stay
   free, no ads. Built (`/o-nama/`, footer "O nama"). Left open: the owner's
-  reading of the promise and the Croatian text, and whether to name him
-  (`docs/NEEDS_OWNER.md`).
+  reading of the promise and the Croatian text (`docs/NEEDS_OWNER.md`).
+  Naming the owner is in the backlog below.
 - A page for donations towards the hosting and the owner's costs. Built
   (`/podrzi/`), hidden until `DONATION_URL` or `DONATION_IBAN` with
   `DONATION_RECIPIENT` is set. Left open: which donation route to set up,
@@ -302,10 +302,36 @@ the slices above.
   with a language switch), as a slice of its own after the two pages
   above. Being planned; nothing is built.
 - Whether a grant (the EU, Croatia, a foundation) or free hosting can cover
-  the running costs. Being looked into; findings go to the owner, decisions
-  to `docs/NEEDS_OWNER.md`.
+  the running costs. Researched on 5 December 2026; the report went to the
+  owner and is not in the repository. What it leaves the owner to decide is
+  in `docs/NEEDS_OWNER.md`.
+
+## Approved by the owner on 5 December 2026, in this order
+
+The owner asked what the site was missing and approved these. None is
+built unless its line says so.
+
+1. An email to the moderator when something waits for them (a report held
+   for review, a reported conversation, a held message), error alerts, a
+   backup of the database and the photos, and a health address for an
+   uptime check.
+2. A sitemap and a robots file, with only active reports open to search
+   engines, and a count of pets that got home.
+3. The English version (above).
+4. A report for an animal found dead, so an owner can stop searching.
+   Needs care with photos, wording, cards and emails.
+
+Not code, the owner's own: one real run on a server with a real mailbox
+and a real phone, and finding the first reports (the city shelter, vets,
+the people who run the Facebook groups).
 
 ## Backlog (ideas, not started)
+
+- Who runs the site, by name or as a legal entity, on the privacy and
+  about pages. The GDPR (Article 13) asks a site to say who is responsible
+  for the data. The owner is not sure about giving a name (5 December
+  2026) and set it aside; it belongs with the legal read of the privacy
+  page and with the choice of founding an association.
 
 - A social page where people share pictures of their pets (the owner's
   idea of 5 December 2026, set aside by the owner for now). Nothing is
