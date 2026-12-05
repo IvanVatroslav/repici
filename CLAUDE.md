@@ -375,7 +375,15 @@ while a form is sent, one error summary on all five forms, a type scale of
 five sizes, outlined notices, Leaflet's controls in Croatian with our own
 pin, border and credit, a keyboard-friendly map popup, larger targets, a
 quieter delete page and edit-page photo grid, and a shorter "Provjeri
-e-mail" page. RESULTS_PLACEHOLDER Looked at in headless Chrome at 375, 768
+e-mail" page. Second batch: the page after posting is headed "Oglas je
+objavljen" with the email step in bold; the conversation opens at the
+newest message with the safety advice under it; own messages are tinted;
+the manage page shows today's part of the search plan and puts unread
+messages first; an expired report says when it expired; the "not my
+report" page and "Ljubimac je doma" follow the button rules.
+After merging `review-fixes` at `eb464e6`, `make test` (352), `make lint`,
+`make check`, `make bdd` (414 passed, 5 skipped, 4 shards) and
+`make bdd-tour` (5) passed on native Windows. Looked at in headless Chrome at 375, 768
 and 1280 px, never on a real phone. Owner items are in `docs/NEEDS_OWNER.md`.
 Fixed on 5 December 2026 after a review of the 4 December work, not yet
 reviewed by the owner: a message written while the email about the
@@ -443,8 +451,15 @@ skill before changing the look; the owner asked for it.
   secret-mark reminder in a conversation); everything else is plain sections
   separated by thin lines, and notices (success, warning, the error summary)
   are outlined: white, a thin line and a 4px left rule in their colour.
-  Destructive actions come last, in a quiet grey outline; on the delete
-  confirmation "Odustani" is the filled button. On a phone a form's filled
+  Destructive actions come last, in a quiet grey outline; on the delete and
+  "not my report" confirmations "Odustani" is the filled button. Nothing is
+  green but the "Pronađen" chip and success notices ("Ljubimac je doma" is
+  an outlined button). In a conversation your own messages are the stronger
+  tint with a violet left rule, not filled violet; the page opens at the
+  newest message, and the safety advice sits under the messages, open with
+  the first message and folded after. On the manage page the search plan
+  shows only today's part ("Cijeli plan" folds the rest), and unread
+  messages come before it. On a phone a form's filled
   button runs the full width. On /hitno/ and /veterinari/ only the first
   place's "Nazovi" is filled.
 - Round is for things you press: buttons and chips are pills, 48px tall,
