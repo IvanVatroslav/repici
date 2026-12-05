@@ -1075,8 +1075,8 @@ below were decided by the orchestrator and wait for the owner
 The owner decided on 5 December 2026: the whole site in Croatian and
 English, with a language switch. The rules below are the orchestrator's
 and wait for the owner (`docs/NEEDS_OWNER.md`). Built so far: the
-addresses, the switch, the suggestion line, alternates, dates and the
-catalogues (`docs/ARCHITECTURE.md`, "Languages").
+addresses, the switch, the suggestion line, alternates, dates, the
+catalogues and the emails (`docs/ARCHITECTURE.md`, "Languages").
 
 - **Addresses (D1).** Croatian stays at today's addresses, so every link,
   QR code and short code keeps working. English lives under `/en/`. The
@@ -1096,6 +1096,18 @@ catalogues (`docs/ARCHITECTURE.md`, "Languages").
 - **One printed address (D4).** QR codes and the typed short address never
   carry a prefix and open the Croatian page, which shows the suggestion
   line to an English reader. `/en/<code>` opens the English page.
+- **Emails (D5).** In the recipient's stored language: `Report.language`
+  for the owner, `AlertSubscription.language`, `Participant.language` for
+  the person who wrote (the poster's side of a conversation reads the
+  report's). No migration. `Report.language` is the language of the page
+  where the owner posted, then of the page where they last saved the edit
+  page. "Send me my links" uses the language of the page the form was sent
+  from, whatever the reports were posted in. Every email to a visitor is
+  built and sent inside one `translation.override`
+  (`adapters.email.send_in_language`), so an English email's links are
+  `/en/` addresses and its public objects and labels are English; Croatian
+  emails did not change. English email wording is fixed in `locale/en`
+  (a paragraph after "Hello," starts with a capital letter in English).
 - **Not translated (D7).** What people write, district names, place names,
   the places' staff notes.
 - **English copy (D8).** Fixes go in a sparse

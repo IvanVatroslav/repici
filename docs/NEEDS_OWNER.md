@@ -6,8 +6,8 @@ Newest section first. Remove an item once it is answered.
 
 ## Croatian and English (5 December 2026): confirm
 
-The foundation is built (`docs/DECISIONS.md`, "Croatian and English");
-emails, sharing and the English copy follow. Please confirm or change:
+The foundation and the emails are built (`docs/DECISIONS.md`, "Croatian
+and English"); sharing and the English copy follow. Please confirm or change:
 
 1. **English under `/en/`**, Croatian at today's addresses; path words stay
    Croatian (`/en/oglas/...`). Printed addresses and QR codes open the
@@ -24,6 +24,13 @@ emails, sharing and the English copy follow. Please confirm or change:
    19:11"), British English for the copy.
 5. **The admin and the emails to you stay Croatian.**
 6. **`.mo` files** are compiled and committed only at merges.
+7. **Emails follow the page, not a setting.** An owner gets English emails
+   after posting or saving the edit page in English, and Croatian ones
+   again after saving it in Croatian. A person who writes to a poster keeps
+   the language of the page they first wrote from. "Send me my links" comes
+   in the language of the form's page, whatever the reports were posted
+   in. English email wording (`locale/en`, "Slice B: emails") was written
+   by a builder, not a native speaker: read it once.
 
 ## Emails to the person who runs the site (5 December 2026): confirm
 

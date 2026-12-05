@@ -7,6 +7,7 @@ from django.contrib import messages
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST
 from django.views.decorators.vary import vary_on_headers
@@ -338,9 +339,11 @@ def edit(request, report):
         if form.is_valid() and phone_ok and nearby_ok and photos_ok:
             updated = form.save(commit=False)
             form.apply_to(updated)
+            # The owner's emails follow the language they last saved in.
+            updated.language = get_language()
             # Only the form's own columns: a full save would write back the
             # status this request read, over a moderator's hide meanwhile.
-            updated.save(update_fields=form.saved_fields())
+            updated.save(update_fields=[*form.saved_fields(), "language"])
             flag_services.screen_text(updated)
             if phone_form is not None:
                 services.save_phone(
@@ -514,7 +517,8 @@ def link_request(request):
             ):
                 ratelimit.record("link-ip", ip, window)
                 ratelimit.record("link-email", email, window)
-                enqueue("reports.send_owner_links_for_email", email=email)
+                # The email is in the language of the page the form was sent from.
+                enqueue("reports.send_owner_links_for_email", email=email, language=get_language())
             return redirect("reports:link_request_done")
         if form.is_valid():  # honeypot filled
             return redirect("reports:link_request_done")

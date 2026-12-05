@@ -32,3 +32,191 @@ msgstr "j M Y"
 msgctxt "date format: whole date and time"
 msgid "j M Y, H:i"
 msgstr "j M Y, H:i"
+
+# Slice B: emails. A paragraph after "Hello," starts with a capital letter
+# in English (Croatian goes on in lower case after "Pozdrav,").
+
+#, python-format
+msgid "a new report was posted within %(radius)s of the place you chose:"
+msgid_plural "%(n)s new reports were posted within %(radius)s of the place you chose:"
+msgstr[0] "A new report has been posted within %(radius)s of the place you chose:"
+msgstr[1] "%(n)s new reports have been posted within %(radius)s of the place you chose:"
+
+msgid ""
+"You get this email because you asked for alerts and confirmed them. Stop "
+"them here:"
+msgstr ""
+"You are getting this email because you asked for alerts and confirmed them. "
+"To stop them, open this link:"
+
+#, python-format
+msgid ""
+"alerts were asked for about new reports within %(radius)s of a place marked "
+"on the map. Animals: %(species)s."
+msgstr ""
+"Someone asked for alerts about new reports within %(radius)s of a place "
+"marked on the map. Animals: %(species)s."
+
+#, python-format
+msgid ""
+"Did not ask for this? Ignore this email. Nothing else is sent to this "
+"address, and the request is deleted after %(days)s day."
+msgid_plural ""
+"Did not ask for this? Ignore this email. Nothing else is sent to this "
+"address, and the request is deleted after %(days)s days."
+msgstr[0] ""
+"Didn't ask for this? Ignore this email. Nothing else will be sent to this "
+"address, and the request will be deleted after %(days)s day."
+msgstr[1] ""
+"Didn't ask for this? Ignore this email. Nothing else will be sent to this "
+"address, and the request will be deleted after %(days)s days."
+
+#, python-format
+msgid "someone has written to you about your report \"%(report_label)s\"."
+msgstr "Someone has written to you about your report \"%(report_label)s\"."
+
+msgid ""
+"On that page, confirm that the report is yours, and from then on we email "
+"you about every new message. Until you confirm, this is the only email about"
+" messages you get, however many people write. If the report is not yours, "
+"you can delete it there."
+msgstr ""
+"On that page, confirm that the report is yours. From then on, we will email "
+"you about every new message. Until you confirm, this is the only email about "
+"messages you will get, however many people write. If the report is not "
+"yours, you can delete it there."
+
+#, python-format
+msgid "we are checking your report \"%(label)s\". Until a moderator has looked at it, others cannot see it."
+msgstr "We are checking your report \"%(label)s\". Until a moderator has looked at it, nobody else can see it."
+
+#, python-format
+msgid "a moderator has hidden your report \"%(label)s\". Others can no longer see it, and its conversations are closed. You can still delete it on your management page."
+msgstr "A moderator has hidden your report \"%(label)s\". Nobody else can see it now, and its conversations are closed. You can still delete it on your management page."
+
+#, python-format
+msgid "a moderator has looked at your report \"%(label)s\" and it is back on the site:"
+msgstr "A moderator has looked at your report \"%(label)s\", and it is back on the site:"
+
+#, python-format
+msgid ""
+"near the place in your report \"%(lost_title)s\", a found or spotted animal "
+"of the same kind was reported. See whether it is your pet:"
+msgstr ""
+"Someone has reported a found or spotted animal of the same species near the "
+"place in your report \"%(lost_title)s\". See whether it is your pet:"
+
+#, python-format
+msgid ""
+"near the place in your report \"%(lost_title)s\", found or spotted animals of "
+"the same kind were reported (%(n)s of them). See whether one of them is your "
+"pet:"
+msgstr ""
+"People have reported %(n)s found or spotted animals of the same species near "
+"the place in your report \"%(lost_title)s\". See whether one of them is your "
+"pet:"
+
+msgid ""
+"You get this email because you asked for it on your report. It stops by "
+"itself when the report is resolved or expires. To stop it now, open this "
+"link:"
+msgstr ""
+"You are getting this email because you asked for it on your report. It stops "
+"on its own when the report is resolved or expires. To stop it now, open this "
+"link:"
+
+#, python-format
+msgid ""
+"there are new messages about the report \"%(report_label)s\" from more than "
+"one person. Each conversation has its own private page."
+msgstr ""
+"There are new messages about the report \"%(report_label)s\" from more than "
+"one person. Each conversation has its own private page."
+
+#, python-format
+msgid "there is a new message about the report \"%(report_label)s\"."
+msgstr "There is a new message about the report \"%(report_label)s\"."
+
+msgid "there is a new message in your conversation."
+msgstr "There is a new message in your conversation."
+
+msgid ""
+"Read and reply on the private page (the link replaces the one in earlier "
+"emails):"
+msgstr ""
+"Read and reply on the private page (this link replaces the one in earlier "
+"emails):"
+
+msgid ""
+"a day has passed since you posted your report. We hope your pet is already "
+"home. If not, these are the next steps."
+msgstr ""
+"A day has passed since you posted your report. We hope your pet is already "
+"home. If not, here are the next steps."
+
+msgid ""
+"three days have passed since you posted your report. If you are still "
+"looking, here is what helps now."
+msgstr ""
+"Three days have passed since you posted your report. If you are still "
+"looking, here is what helps now."
+
+msgid ""
+"a week has passed since you posted your report. Please do not give up. Here "
+"is what you can still do."
+msgstr ""
+"A week has passed since you posted your report. Please don't give up. Here "
+"is what you can still do."
+
+msgid ""
+"a month has passed since you posted your report. If you are still looking, "
+"keep the report active so people can find it and write to you."
+msgstr ""
+"A month has passed since you posted your report. If you are still looking, "
+"keep the report active so that people can find it and write to you."
+
+msgid "Your pet is home? Mark the report as resolved:"
+msgstr "Is your pet home? Mark the report as resolved:"
+
+msgid ""
+"You get these reminders because you posted this report. They stop when the "
+"report is resolved, deleted or no longer active."
+msgstr ""
+"You are getting these reminders because you posted this report. They stop "
+"when the report is resolved, deleted or no longer active."
+
+msgid "A day after posting: the next steps of the search"
+msgstr "A day after posting: the next steps in your search"
+
+msgid "A week of searching: do not give up"
+msgstr "A week of searching: don't give up"
+
+msgid "Tap this link. After that we email you about every new message."
+msgstr "Tap this link. After that, we will email you about every new message."
+
+msgid "Public page to share:"
+msgstr "The report's public page, for sharing:"
+
+msgid "you asked for your links. The links in our older emails no longer work: use these."
+msgstr "You asked for your links. The links in our earlier emails no longer work: use these instead."
+
+msgid "Open this link, so that we can email you when the reply arrives:"
+msgstr "Open this link so that we can email you when a reply arrives:"
+
+#, python-format
+msgid "Open this to get the reply about the report \"%(report_label)s\""
+msgstr "Open this to get replies about the report \"%(report_label)s\""
+
+msgid "Open this to get the reply about a report"
+msgstr "Open this to get replies about a report"
+
+#, python-format
+msgid ""
+"someone wrote about the report \"%(report_label)s\" again with this email "
+"address."
+msgstr ""
+"Someone has written about the report \"%(report_label)s\" again, using this "
+"email address."
+
+msgid "someone wrote about a report again with this email address."
+msgstr "Someone has written about a report again, using this email address."

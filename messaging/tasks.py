@@ -1,12 +1,11 @@
 """Background tasks for messaging (registered with the Postgres job queue)."""
 
-from django.conf import settings
 from django.db import transaction
 from django.urls import reverse
-from django.utils import timezone, translation
+from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from adapters.email import send_templated
+from adapters.email import Email, send_in_language
 from core.links import absolute
 from jobs import grouped
 from jobs.queue import enqueue, periodic, task
@@ -90,8 +89,9 @@ def send_sender_link(participant_id: int) -> None:
             return
         token = participant.rotate_token()
         first = participant.conversation.messages.order_by("id").first()
-        with translation.override(participant.language or settings.LANGUAGE_CODE):
-            send_templated(
+        send_in_language(
+            participant.language,
+            lambda: Email(
                 participant.email,
                 "emails/sender_link_subject.txt",
                 "emails/sender_link.txt",
@@ -102,7 +102,8 @@ def send_sender_link(participant_id: int) -> None:
                     "first_has_photo": bool(first and first.photo),
                     "safety": _safety(participant),
                 },
-            )
+            ),
+        )
 
 
 @task("messaging.send_first_message_notice")
@@ -136,8 +137,9 @@ def send_first_message_notice(participant_id: int) -> None:
         if not is_first:
             return
         token = participant.rotate_token()
-        with translation.override(report.language or settings.LANGUAGE_CODE):
-            send_templated(
+        send_in_language(
+            report.language,
+            lambda: Email(
                 address,
                 "emails/first_message_notice_subject.txt",
                 "emails/first_message_notice.txt",
@@ -146,7 +148,8 @@ def send_first_message_notice(participant_id: int) -> None:
                     "report_label": _report_label(participant),
                     "safety": _safety(participant),
                 },
-            )
+            ),
+        )
 
 
 @task("messaging.resend_sender_link")
@@ -165,8 +168,9 @@ def resend_sender_link(participant_id: int) -> None:
     if participant is None or BlockedEmail.is_blocked(participant.email):
         return
     token = participant.rotate_token()
-    with translation.override(participant.language or settings.LANGUAGE_CODE):
-        send_templated(
+    send_in_language(
+        participant.language,
+        lambda: Email(
             participant.email,
             "emails/sender_relink_subject.txt",
             "emails/sender_relink.txt",
@@ -175,7 +179,8 @@ def resend_sender_link(participant_id: int) -> None:
                 "report_label": _report_label(participant),
                 "safety": _safety(participant),
             },
-        )
+        ),
+    )
 
 
 def _messages_to(participant: Participant, after_id: int):
@@ -218,12 +223,11 @@ def _section(participant: Participant, new: list) -> dict:
 
 def _send_new_messages(participant: Participant, batches: list[tuple[Participant, list]]) -> None:
     """One email to ``participant``'s address with every conversation in
-    ``batches`` ((participant, new messages) pairs of the same recipient)."""
-    language = participant.language or settings.LANGUAGE_CODE
-    if participant.role == Role.POSTER and participant.conversation.report:
-        language = participant.conversation.report.language or language
-    with translation.override(language):
-        send_templated(
+    ``batches`` ((participant, new messages) pairs of the same recipient),
+    in the recipient's own language, whatever the other side reads."""
+    send_in_language(
+        _language(participant),
+        lambda: Email(
             participant.address,
             "emails/new_message_subject.txt",
             "emails/new_message.txt",
@@ -238,7 +242,17 @@ def _send_new_messages(participant: Participant, batches: list[tuple[Participant
                 "safety": _safety(participant),
                 "any_risky": any(m.is_risky for _p, new in batches for m in new),
             },
-        )
+        ),
+    )
+
+
+def _language(participant: Participant) -> str:
+    """The poster reads the report's language (it follows their last edit,
+    reports/views_owner.py); the person who wrote reads their own."""
+    report = participant.conversation.report
+    if participant.role == Role.POSTER and report is not None:
+        return report.language
+    return participant.language
 
 
 def _mark_told(participant: Participant, new: list, now) -> list[str]:

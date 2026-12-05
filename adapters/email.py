@@ -6,9 +6,46 @@ works with every EU transactional provider; the console backend prints mail in
 development). Nothing else in the code calls a mail vendor.
 """
 
+from collections.abc import Callable
+from dataclasses import dataclass, field
+
 from django.conf import settings
 from django.core.mail import EmailMessage
 from django.template.loader import render_to_string
+from django.utils import translation
+
+
+@dataclass(frozen=True)
+class Email:
+    """One email to one address, before it is rendered."""
+
+    to: str
+    subject_template: str
+    body_template: str
+    context: dict
+    headers: dict[str, str] = field(default_factory=dict)
+
+
+def send_in_language(language: str, compose: Callable[[], Email]) -> None:
+    """Build and send one email to a visitor, all of it in ``language``.
+
+    ``compose`` runs inside ``translation.override``, so everything it builds
+    follows the recipient's language: addresses from ``reverse`` (under
+    /en/ in English), ``PublicReport`` objects (``to_public`` fixes their
+    addresses and labels when it runs), labels, the subject, the body and
+    the headers. Build nothing for the email before calling this. An unknown
+    ``language`` raises LookupError. Emails to the person who runs the site
+    (operations/) do not come here: they are always Croatian.
+    """
+    with translation.override(translation.get_supported_language_variant(language)):
+        email = compose()
+        send_templated(
+            email.to,
+            email.subject_template,
+            email.body_template,
+            email.context,
+            headers=email.headers,
+        )
 
 
 def send_templated(
