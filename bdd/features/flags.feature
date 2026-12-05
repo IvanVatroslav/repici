@@ -300,7 +300,7 @@ Feature: Telling the moderators about a suspicious report
     Then Marko does not see "Ovaj oglas provjeravamo"
 
   # The site's own flags (flags/screening.py): a report is held for a
-  # moderator, in the same list, when its photo is already on another public
+  # moderator, in the same list, when its photo is already on another active
   # report, or when it is a found or spotted report whose text asks for
   # money or a code. Its poster learns only that it is being checked.
 
@@ -320,6 +320,19 @@ Feature: Telling the moderators about a suspicious report
     Then the report "Jarun" is public
     # Kept by a moderator: another copied photo is not a reason to hold it again.
     When Marko adds the photo of "Crnka" on the edit page
+    Then the report "Jarun" is public
+
+  Scenario: An owner who reposts the photo of her resolved report is not held
+    # Only active reports count: an honest repost after the end is common.
+    When Ana marks "Mrkva" as resolved
+    And Ana posts a lost cat report with the photo of "Mrkva" in Jarun
+    Then the report "Jarun" is public
+
+  @short_expiry
+  Scenario: The photo of an expired report is not a reason to hold a new one
+    # This scenario runs on an instance whose reports stay active for about 26 seconds.
+    When the report's active period has passed
+    And Marko posts a found cat report with the photo of "Mrkva" in Jarun
     Then the report "Jarun" is public
 
   Scenario Outline: A <kind> report whose text asks for <what> is held for a moderator

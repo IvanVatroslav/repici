@@ -367,7 +367,7 @@ theirs to reverse.
 The tester posted twenty copies of a fake "found" report with an owner's own
 photo in two minutes, and found reports that asked for money, codes, or
 spoke as the site's moderators. The owner decided: a report whose photo has
-the sha256 or perceptual hash of a photo on another public report, and a
+the sha256 or perceptual hash of a photo on another active report, and a
 found or spotted report whose public text has the message rules' money or
 code wording, go to "Na provjeri" with a flag the site writes itself, in
 the moderators' existing list, with its reason in plain words. Lost reports
@@ -852,6 +852,12 @@ finding.
   comparisons (`email_hash` for limits, the blocklist, the conversation's
   sender key, writing to your own report, alert subscriptions) decide only
   whether to count, refuse or skip; none chooses a recipient.
+- **Only active reports count for the same photo.** Resolved and expired
+  reports counted, so an owner who reposted her photo after resolving was
+  held. No exemption for the same email address: the address on a new
+  report is typed and unproven, so anyone who knows an owner's address
+  could copy her photo unheld. Cost: one person with two active reports
+  that share a photo has the second held until a moderator looks.
 
 ## Hosting plan (nothing is deployed yet)
 

@@ -20,6 +20,12 @@ BDD suite, the unit tests and the reviewer's scripts on the Windows laptop.
   Docker image). Now each stored address gets only its own links. The
   proof (the reviewer's script before and after) was made on an ICU
   database on Windows, never on the Docker image.
+- **Two active reports with one photo: the second waits.** Only active
+  reports count for the same photo now, so a repost after resolving or
+  expiry is not held. A person who posts the same photo on two reports at
+  once (a lost report and, say, a second try in another district) has the
+  second held until a moderator looks; the same email address is no
+  exemption, because anyone can type it.
 
 ## Design and accessibility fixes, first batch (5 December 2026): confirm or change
 
@@ -257,7 +263,7 @@ its mail catcher on the Windows laptop, never on a screen or a phone.
   letters gets through that rule (the moderator words still catch
   "moderator", "službena obavijest").
 - **When the copy comes first, the original waits.** A report whose photo
-  is already on another public report is held, whichever is honest. If a
+  is already on another active report is held, whichever is honest. If a
   scammer posts a copied photo before the owner posts her own report, her
   report waits for a moderator. The moderator's list names the other report
   in the note, so the two can be compared.

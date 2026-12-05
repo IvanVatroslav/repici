@@ -476,7 +476,7 @@ what a message says and who wrote it, not by a confirmed address, and
 "nepotvrđena adresa" is gone (`messaging/risk.py`, `warning_signs`, decided
 for the owner); more office names and names mixing alphabets are refused;
 public text that names the site or speaks for its moderators is refused
-(`reports/public_text.py`); a report with another public report's photo, or
+(`reports/public_text.py`); a report with another active report's photo, or
 a found or spotted report whose text asks for money or a code, is held "Na
 provjeri" by a flag the site writes itself (`flags/screening.py`); at most
 `CONTACT_START_REPORT_LIMIT` (3) new conversations per report per

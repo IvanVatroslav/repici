@@ -1,5 +1,5 @@
 """What the site itself holds back for a moderator: a report whose photo is
-already on another public report, and a found or spotted report whose
+already on another active report, and a found or spotted report whose
 public text asks for money or a code.
 
 Neither is refused at the form: honest people repost their own photo, and a
@@ -37,9 +37,11 @@ def text_asks_for_money(report_type: str, texts: tuple[str, ...]) -> bool:
 
 
 def photo_twin(report: Report, hashes: list[tuple[str, str]]) -> Report | None:
-    """Another report, public now, with a photo of the same bytes (sha256) or
+    """Another report, active now, with a photo of the same bytes (sha256) or
     the same perceptual hash as one of ``hashes`` ((sha256, phash) pairs);
-    None if there is none. The report's own photos never count."""
+    None if there is none. The report's own photos never count, nor ended
+    reports: an owner who reposts after resolving is honest. No exemption
+    for the same email address, which is typed and unproven."""
     if not hashes:
         return None
     same_bytes = {sha for sha, _ in hashes}
@@ -47,7 +49,7 @@ def photo_twin(report: Report, hashes: list[tuple[str, str]]) -> Report | None:
     twin = (
         Photo.objects.filter(Q(sha256__in=same_bytes) | Q(phash__in=same_look))
         .exclude(report=report)
-        .filter(report__in=Report.objects.publicly_visible())
+        .filter(report__in=Report.objects.currently_active())
         .select_related("report")
         .order_by("id")
         .first()

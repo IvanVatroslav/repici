@@ -1053,7 +1053,7 @@ or in a real link preview.
   key, and sends the report to `review` at once, when a report gets a photo
   whose sha256 or perceptual hash (`Photo.phash`, a difference hash taken
   at posting; a uniform picture's hash does not count) is already on
-  another public report ("Ista fotografija kao u drugom oglasu", the note
+  another active report ("Ista fotografija kao u drugom oglasu", the note
   names that report for the moderator), or when a found or spotted report's
   name, description, area or account holder has the message rules' money,
   payment, gift card or code wording ("Tekst traži novac ili kod"; lost
