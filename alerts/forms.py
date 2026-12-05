@@ -56,7 +56,7 @@ class AlertSignupForm(ErrorSummaryMixin, HoneypotMixin, forms.Form):
             "We store your email address, the place and the distance you chose, only to "
             "send these emails. Every email has a link that stops them and deletes this data."
         ),
-        error_messages={"required": _("We can only send alerts with your consent.")},
+        error_messages={"required": _("Tick that you want these emails.")},
     )
     # Honeypot: hidden from people, often filled by bots.
     website = forms.CharField(label=_("Leave this field empty"), required=False)

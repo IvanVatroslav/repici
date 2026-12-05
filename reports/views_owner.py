@@ -361,6 +361,7 @@ def edit(request, report):
             request,
             report,
             form=form,
+            owner_page=True,  # templates/_in_app_line.html: its address needs the owner's rights
             phone_form=phone_form,
             nearby_form=nearby_form,
             # The phone's and the photos' errors join the summary at the top.

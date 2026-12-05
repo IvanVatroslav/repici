@@ -1,1 +1,1 @@
-{% load i18n %}{% translate "New near you" %} · {{ site_name }}
+{% load i18n %}{% if reports|length == 1 %}{% blocktranslate with what=reports.0.report.headline %}{{ what }} near the place you follow{% endblocktranslate %}{% else %}{% blocktranslate count n=reports|length %}{{ n }} new report near the place you follow{% plural %}{{ n }} new reports near the place you follow{% endblocktranslate %}{% endif %} · {{ site_name }}

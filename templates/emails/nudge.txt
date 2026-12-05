@@ -15,7 +15,7 @@
 {% translate "Your pet is home? Mark the report as resolved:" %}
 {{ resolve_url }}
 
-{% translate "Each link first opens a page where you confirm." %}
+{% translate "Nothing changes until you confirm on the next page." %}
 
 {% translate "You get these reminders because you posted this report. They stop when the report is resolved, deleted or no longer active." %}
 

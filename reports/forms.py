@@ -293,7 +293,9 @@ class ReportDetailsForm(forms.ModelForm):
             "area_name": _("Neighbourhood or street"),
         }
         help_texts = {
-            "microchip_number": _("Optional. Never shown publicly; used only to match reports."),
+            "microchip_number": _(
+                "Optional. Never shown publicly; only the site's moderators can see it."
+            ),
             "secret_mark": _(
                 "A detail only you know (a scar, a spot, a habit). Never shown publicly. "
                 "It will help you check that a finder really has your pet."
@@ -519,9 +521,7 @@ CONTACT_REQUIRED_HELP = _(
     "Required for lost and found reports. People write to you through the site; "
     "your email address is never shown to anyone."
 )
-CONTACT_REQUIRED_ERROR = _(
-    "Without this we cannot publish the report: people need to be able to reach you."
-)
+CONTACT_REQUIRED_ERROR = _("Tick that people may get in touch with you through the site.")
 
 
 class PhoneFields(forms.Form):
@@ -603,7 +603,9 @@ class ReportCreateForm(HoneypotMixin, ReportDetailsForm):
     )
     consent_publish = forms.BooleanField(
         label=_("I agree that the report and photos are published on this site."),
-        error_messages={"required": _("We can only publish the report with your consent.")},
+        error_messages={
+            "required": _("Tick that you agree to the report and photos being published.")
+        },
     )
     consent_contact = forms.BooleanField(
         label=_("People may get in touch with me through the site (my address is never shown)."),
@@ -722,7 +724,7 @@ class ReportFilterForm(forms.Form):
         label=_("Animal"), required=False, choices=[("", _("All animals")), *Species.choices]
     )
     scope = forms.ChoiceField(
-        label=_("Show"),
+        label=_("Report status"),
         required=False,
         choices=[("active", _("Active only")), ("all", _("Also resolved and expired"))],
     )

@@ -39,11 +39,11 @@ Feature: Owning a report without an account
 
   Scenario: Marking the report as resolved
     When Ana opens the manage page of her report
-    And she presses "Označi kao riješeno"
+    And she presses "Označi oglas kao riješen"
     Then she sees "Kako je završila potraga?"
     And a visitor sees the report is still active
     When she presses "Kod kuće je"
-    Then she is told "Označeno kao riješeno. Drago nam je!"
+    Then she is told "Drago nam je da je kod kuće!"
     And she does not see "Ako ti se netko javi da je pronašao ljubimca"
     And a visitor sees the report is resolved
     And the report is not in the list of active reports
@@ -59,7 +59,7 @@ Feature: Owning a report without an account
     When Ana opens the manage page of her report
     And she follows "Obriši oglas i moje podatke"
     And she presses "Da, obriši sve"
-    Then she is told "Oglas, njegove fotografije i tvoji kontakt podaci su obrisani."
+    Then she is told "Oglas, njegove fotografije i tvoji kontaktni podaci su obrisani."
     And the report's public page no longer exists
     And the report's photos are no longer served
     And the report's share image is no longer served
@@ -158,7 +158,7 @@ Feature: Owning a report without an account
 
   Scenario: The contact form of a lost report cannot be turned off
     When Ana opens the manage page of her report
-    Then she sees "Kod oglasa o nestalim i pronađenim životinjama obrazac za kontakt ostaje uključen dok je oglas aktivan"
+    Then she sees "Dok je oglas aktivan, ljudi ti mogu pisati."
     And she is offered no way to turn off the contact form
     When she sends the form that turns off the contact form anyway
     Then she is told "Kod oglasa o nestalim i pronađenim životinjama obrazac za kontakt ne može se isključiti."

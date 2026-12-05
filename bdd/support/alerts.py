@@ -10,7 +10,7 @@ from .mailbox import Email
 PATH = "/obavijesti/"
 LINK_TEXT = "Javi mi kad se nešto pojavi u blizini"
 CONFIRM_SUBJECT = "Potvrdi obavijesti"
-ALERT_SUBJECT = "Novo u tvojoj blizini"
+ALERT_SUBJECT = "u blizini mjesta koje pratiš"
 CONFIRM_LINK = "/obavijesti/potvrdi/"
 STOP_LINK = "/obavijesti/odjava/"
 ANIMALS = {"cats": "Mačke", "dogs": "Psi", "cats and dogs": "Mačke i psi"}
