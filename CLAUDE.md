@@ -565,7 +565,11 @@ commits earlier, at `01f2e4a`, before a change to the Makefile's compile
 step and to this file. Then `317d2cc` (620 passed, 0 failed, 7 skipped,
 546 s; the English copy, journey and crawl), while two builders worked in
 their own worktrees, with `make bdd-tour` (7); `make test` (492), `make
-lint` and `make check` passed at `1680e11`, two docs commits earlier. An
+lint` and `make check` passed at `1680e11`, two docs commits earlier.
+Then `c1c86c0` (627 passed, 0 failed, 7 skipped, 794 s; one language
+switch in the header and the footer in three groups), while two builders
+ran their own suites, with `make bdd-tour` (7), `make test` (487), `make
+lint` and `make check`. An
 earlier run of
 `e0aa500`, while three builders' suites shared the laptop, had 437 passed
 and 116 failed: every failure was a 10-second browser timeout, none an
@@ -801,10 +805,12 @@ English slice 0, the foundation), not yet reviewed by the owner: English
 under `/en/` with Croatian at today's addresses (`core/urls.py`,
 `i18n_patterns` without a Croatian prefix; the admin, media, health,
 sitemap and robots outside it); a switch to the same page in the other
-language in the footer and, from 48rem, the header; `hreflang`
-alternates with `x-default`, a canonical and `og:locale` per language;
-one outlined line offering the twin to a browser that prefers the other
-language, with `Vary: Accept-Language` (`core/languages.py`); dates from
+language (since the owner's decision of 5 December 2026, evening, one
+switch at the header's far right on every screen; the footer's link and a
+line offering the twin to a browser that preferred the other language,
+with `Vary: Accept-Language`, are gone); `hreflang`
+alternates with `x-default`, a canonical and `og:locale` per language
+(`core/languages.py`); dates from
 `core/dates.py`, whose formats are msgids (Croatian unchanged, English "4
 Dec at 19:11"; share image `LAYOUT_VERSION` 7); a sparse hand-kept
 `locale/en`; a sitemap in both languages; `make compilemessages` for both
@@ -904,8 +910,19 @@ environment that made them.
 - The header has a small violet mark, a tapered tail curling forward
   (`static/img/mark.svg`; the favicon `static/img/favicon.svg` is the same
   tail in white on a violet rounded square) before `SITE_NAME`, and marks
-  the section you are in (`aria-current`, violet, bold, underlined). The footer is a thin line, the
-  mark, one sentence and a few links.
+  the section you are in (`aria-current`, violet, bold, underlined). At its
+  far right, behind a thin divider and in the navigation's manner, is the
+  site's one language switch, "EN" or "HR" (heard as "English" or
+  "Hrvatski"), on every screen; the header stays one line at 320 px (a
+  smaller brand and closer links up to 375 px, a narrower header margin
+  up to 360 px). Nothing else offers the
+  other language (the owner's decision of 5 December 2026, evening). The
+  footer is a thin line, the mark, one sentence and a labelled `nav` of
+  three groups, the basics first: "Oglasi" (Objavi oglas, Svi oglasi,
+  Karta), "Pomoć" (Hitno when `PLACES_VISIBLE`, Obavijesti e-mailom,
+  Pošalji mi moje poveznice) and "O stranici" (O nama, Podrži stranicu
+  when set up, Privatnost, Piši nam); each list is named by its label, not
+  a heading. Two columns on a phone (one at 320 px), one row on a desk.
 - One violet for every action: one filled button per page or form, every
   other action outlined. Deep indigo headings. At most one lavender tile per
   page, for what most needs setting apart (the next step or search plan, the

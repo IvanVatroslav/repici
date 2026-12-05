@@ -5394,12 +5394,6 @@ msgctxt "date format: whole date and time"
 msgid "j M Y, H:i"
 msgstr "j. n. Y. H:i"
 
-msgid "Read this page in English"
-msgstr "Pročitaj ovu stranicu na engleskom"
-
-msgid "Read this page in Croatian"
-msgstr "Pročitaj ovu stranicu na hrvatskom"
-
 # Slice C: sharing
 msgid "%(label)s (in Croatian)"
 msgstr "%(label)s (na hrvatskom)"
@@ -5647,3 +5641,15 @@ msgid ""
 msgstr ""
 "Novost: %(died)s (%(what)s, %(area)s). Hvala svima koji su dijelili i "
 "tražili, oglas više ne treba dijeliti."
+# The footer's three groups (templates/base.html)
+msgid "Footer links"
+msgstr "Poveznice u podnožju"
+
+msgid "All reports"
+msgstr "Svi oglasi"
+
+msgid "Help"
+msgstr "Pomoć"
+
+msgid "About the site"
+msgstr "O stranici"

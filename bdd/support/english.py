@@ -28,7 +28,7 @@ SITE_NAME = "Repići"
 SETTING_NAMES = (SITE_NAME, "Ivo Izmišljeni")
 CROATIAN_LETTERS = re.compile("[čćđšžČĆĐŠŽ]")
 LIST_UNSUBSCRIBE = re.compile(r"<([^>]+)>")
-# A browser that prefers English: no Croatian suggestion line on English pages.
+# A browser that prefers English, as an English reader's does.
 ENGLISH_BROWSER = {"Accept-Language": "en-GB,en;q=0.9"}
 
 # What the English check reads besides the text: the attributes a person sees

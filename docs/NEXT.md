@@ -301,7 +301,8 @@ the slices above.
   2026: the whole site (every page, form, email, poster and share image,
   with a language switch), as a slice of its own after the two pages
   above. Built in slices on 5 December 2026 (`docs/ARCHITECTURE.md`,
-  "Languages"): the `/en/` addresses, the switch, the suggestion line,
+  "Languages"): the `/en/` addresses, the switch (one, in the header, since the owner's
+  decision of 5 December 2026, evening),
   alternates, dates and the catalogues (slice 0); every email in the
   recipient's language (B); sharing, the poster, the images and the link
   preview in English, with the Croatian set offered first on English pages
