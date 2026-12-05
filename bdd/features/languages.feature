@@ -3,7 +3,8 @@ Feature: The site in Croatian and in English
   The address is the language: nothing is remembered and nothing
   redirects. Every page links to its twin from one switch at the far right
   of the header, on every screen, and names both as alternates and itself
-  as canonical. Nothing else offers the other language, whatever language
+  as canonical. Pressing it changes only the words: the header and the
+  footer stay where they are. Nothing else offers the other language, whatever language
   the browser prefers. Printed addresses and QR codes carry no /en/ and
   open the Croatian page. The administration stays Croatian.
 
@@ -36,6 +37,17 @@ Feature: The site in Croatian and in English
       | English  | 320   | HR   | Hrvatski |
       | English  | 375   | HR   | Hrvatski |
       | English  | 1280  | HR   | Hrvatski |
+
+  Scenario Outline: The header and the footer stay where they are when the language changes
+    When Marko measures the list of reports in Croatian and in English on a screen <width> px wide
+    Then the brand, each navigation item, the language switch and the footer's groups sit within 1 px of the same place in both
+
+    Examples:
+      | width |
+      | 320   |
+      | 375   |
+      | 768   |
+      | 1280  |
 
   Scenario: Whatever language the browser prefers, the switch is the only link to the other language
     Then a browser that prefers English finds one link to the other language on the Croatian page of "Mrkva"

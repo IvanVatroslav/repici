@@ -923,6 +923,13 @@ environment that made them.
   Pošalji mi moje poveznice) and "O stranici" (O nama, Podrži stranicu
   when set up, Privatnost, Piši nam); each list is named by its label, not
   a heading. Two columns on a phone (one at 320 px), one row on a desk.
+  The chrome does not move between languages: pressing the switch changes
+  only the words. Each header item reserves the wider of its two labels
+  (the other language's label in `data-twin`, under the shown one at no
+  height and hidden), the switch has one fixed width, the footer's groups
+  sit in fixed tracks (`8rem 12rem 12rem` from 48rem) and its sentence
+  keeps two lines. `languages.feature` measures it at 320, 375, 768 and
+  1280 px.
 - One violet for every action: one filled button per page or form, every
   other action outlined. Deep indigo headings. At most one lavender tile per
   page, for what most needs setting apart (the next step or search plan, the
