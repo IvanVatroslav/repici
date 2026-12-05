@@ -9,5 +9,5 @@
   </ul>
   {% endfor %}
   <p class="help">{% translate "We also send you the next steps by email a day, three days, a week and a month after posting, if you have opened the private link from our first email." %}</p>
-  {% if manage_link %}<a class="button button-primary button-block" href="{% url 'reports:owner:manage' report.public_id %}">{% translate "This is your report. Edit, resolve or delete it" %}</a>{% endif %}
+  {% if manage_link %}<a class="button button-primary button-block" href="{% url 'reports:owner:manage' report.public_id %}">{% translate "Manage the report" %}</a>{% endif %}
 </section>
