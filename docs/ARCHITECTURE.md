@@ -497,7 +497,8 @@ are written on the site.
   older photos or the booklet and about something your photos do not show",
   do not take money, no SMS codes; a person who writes about a lost report,
   the poster of a sighting and alert subscribers read do not take money and
-  no SMS codes; a page that names no report only the SMS line; links and IBAN-like strings refused with a Croatian
+  no SMS codes; a page that names no report only the SMS line; on a
+  report of an animal no longer alive, see "Animals no longer alive"; links and IBAN-like strings refused with a Croatian
   explanation (phone numbers and email addresses are allowed; fullwidth
   letters, digits and dots are read as the plain ones, invisible format
   characters are dropped, an IBAN may be grouped with spaces, line breaks,
@@ -888,6 +889,15 @@ Why in `docs/DECISIONS.md`, "An animal found dead". Tested by
   ("Mrkva je pronađena, ali više nije živa."), the share images' band is
   grey in the same words, and the "tell them there too" text starts
   "Novost:" with no exclamation (`sharing.update_text`).
+- **Safety advice.** `advice.safety_lines` takes the report's kind: whoever
+  writes about such a report reads "never pay anyone for news of your
+  pet" and the SMS line, its poster "do not take money for what you tell
+  the owner" and the SMS line; nobody is told to ask for a fresh photo,
+  to meet, or to check a claimant. A finds-nearby email with such an item
+  carries the first pair. The report page's "Je li ovo tvoja životinja?"
+  box compares the description and keeps "never pay, never pass on SMS
+  codes"; a message's "Oprezno" box, on the page and in the email, leaves
+  out "ask for a photo taken today".
 - Unchanged: flags, screening, expiry, retention, the sitemap, matching and
   the list's filters.
 
