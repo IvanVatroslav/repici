@@ -70,7 +70,7 @@ Feature: The site in Croatian and in English
   Scenario: A page that does not exist switches to the same address in the other language
     When Marko opens the address "/nema-ovakve-stranice/"
     Then the language switch leads to "/en/nema-ovakve-stranice/"
-    And the page does not say "U kodu nema slova O, I i L"
+    And he does not see "U kodu nema slova O, I i L"
     When he follows "English"
     Then the language switch leads to "/nema-ovakve-stranice/"
     When he opens the address "/QD7JMO"

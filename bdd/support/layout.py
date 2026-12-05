@@ -10,6 +10,7 @@ sweep is in languages.feature, and another part of the site owns them.
 from contextlib import contextmanager
 
 from .connections import SHARED_ADDRESS, header
+from .scenario import report
 
 WIDTHS = (320, 360, 375, 390, 412, 430, 768, 1024, 1280, 1440)
 PHONE_BELOW = 768
@@ -207,6 +208,11 @@ def screen(browser, width: int, height: int, language: str, storage_state=None, 
         context.close()
 
 
+def report_path(context) -> str:
+    """The path of the scenario's report, without the site's address."""
+    return report(context).url.removeprefix(context.base_url)
+
+
 def address(base_url: str, page_name: str, language: str, report_path: str = "") -> str:
     manage_path = report_path + "vlasnik/"
     path = PAGES[page_name].replace("{report}", report_path).replace("{manage}", manage_path)
@@ -247,7 +253,7 @@ PAGES.update(
 # Controls whose row, column and size are compared between the languages,
 # by page: the choice chips and the buttons that stand in fixed tracks.
 CONTROL_SETS = {
-    "the image page": "main .image-actions .button",
+    "the image page": "main .image-kinds .button, main .image-actions .button",
     "the alerts page": "main .choices label",
     "the flag form": "main .choices label",
     "the form for a lost pet": "main .choices label",
@@ -261,7 +267,7 @@ CONTROLS = """async (selector) => {
   await document.fonts.ready;
   const groups = [];
   return [...document.querySelectorAll(selector)].filter(el => el.checkVisibility()).map(el => {
-    const group = el.closest('.choices, .place-actions, .image-actions');
+    const group = el.closest('.choices, .place-actions, .image-actions, .image-kinds');
     let index = groups.indexOf(group);
     if (index < 0) { groups.push(group); index = groups.length - 1; }
     const b = el.getBoundingClientRect();
