@@ -993,6 +993,28 @@ alerts-controls and list-chip rows passed there and were never seen
 failing. Looked at in headless Chrome at 320, 375 and 1280 px; never on
 a real phone. The whole suite and `make bdd-tour` were not run.
 
+Fixed on 5 December 2026 after a second design reviewer's browser check
+of `401b459` (same branch), not yet reviewed by the owner: one spacing
+scale for every space between a page's parts, 16px summaries, 16px app
+pills that go side by side from 25rem, the image page's formats as
+choice chips, the group steps as a list, a 44px switch target, one
+right edge on the manage page and the vets filters, the conversation's
+"Pogledaj oglas" as an action, the copy icon on a resolved report's
+update, the first-aid label's weight, the 404's second choice and the
+video section. New checks in `layout.feature`, `places.feature`,
+`firstaid_layout.feature` and `links.feature` (`layout.CHECKS`); all 12
+failed against `608bc01`. On native Windows: `make test` (517), `make
+lint`, `make check` and 17 features (layout, languages, navigation,
+sharing, english_sharing, places, owning, posting, alerts, flags,
+browsing, found_dead, firstaid, firstaid_layout, contact, links, search
+plan; `BDD_SHARDS=1`, 516 passed, 2 failed). The failures:
+`contact.feature:99`, the newest message 0.28 px above the screen's top
+after the scroll (the step now allows sub-pixel rounding; it and
+`sharing.feature` then passed), and `contact.feature:170`, the
+"Šaljem..." button, which also fails alone on `608bc01`. Looked at in
+headless Chrome at 320, 375 and 1280 px. The whole suite and `make
+bdd-tour` were not run.
+
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
 
@@ -1041,7 +1063,8 @@ environment that made them.
   of its two labels in bold, the current item's weight (the shown label in
   `data-label`, the other language's in `data-twin`, above the shown one
   at no height and hidden), so the header is identical on every page; the
-  switch has one fixed width, the footer's groups
+  switch has one fixed width (its tap target is 44px wide, drawn by a
+  layer that moves nothing), the footer's groups
   sit in fixed tracks (`8rem 12rem 12rem` from 48rem), its sentence
   keeps two lines, and "Piši nam" has its label on one line and the
   address (a setting) under it, in "O stranici", which spans both phone
@@ -1078,28 +1101,37 @@ environment that made them.
   button runs the full width. On /hitno/ and /veterinari/ only the first
   place's "Nazovi" is filled.
 - The share block is short: the share sheet's button, the WhatsApp, Viber
-  and Facebook pills (side by side while each fits, whole pills wrapping
-  under each other when not) and "Kopiraj poveznicu"; on the poster's own
+  and Facebook pills (16/24 bold like every other button; side by side
+  from a 25rem block, where each label keeps 12px on each side, one under
+  the other below it) and "Kopiraj poveznicu"; on the poster's own
   pages also "Kopiraj tekst za grupu" and the poster. Everything else is
   under one fold, "Više načina dijeljenja", so every layer keeps a
   next-best path. Every page shows the same rows in the same order, each
   way once ("Kopiraj poveznicu" is not repeated in the Instagram fold);
   every row of a list keeps an icon's room, so all their words start on
-  one line; the rows are 48 px tall and stand without gaps, and the group
-  steps are help text with 16 px above them, inside their row. The share sheet's "Podijeli" is as wide as the app
+  one line, and every copy row has the copy icon; the rows are 48 px tall
+  and stand without gaps, and the group steps are help text with 16 px
+  above them, inside their row: a lead line and a numbered list. The share sheet's "Podijeli" is as wide as the app
   pills under it (the block's width, at most 32rem), and two folds share
-  one rule. The image page's two formats ("Objava (4:5)", "Priča (9:16)")
-  are two equal tracks on one row at every width. The report page asks "Je li ovo tvoja životinja?" once
+  one rule. On the manage page the actions under it end at the same
+  edge (32rem). The image page's two formats ("Objava (4:5)", "Priča
+  (9:16)") are choice chips in two equal tracks on one row at every
+  width. On the report page the video and the fundraiser are sections
+  set apart alike (a thin line, 32px above, 24px inside), and the
+  video's button is as wide as "Podijeli". The report page asks "Je li ovo tvoja životinja?" once
   (the tile), the contact section is headed "Napiši poruku", and the safety
   advice stands once, at the form.
 - Links come in three styles and disclosures in one (`site.css`, after
   `.help`): a link in a sentence (violet, underlined), `.link-action` for
   an action on its own line (bold violet, 48px tall, "Kopiraj poveznicu",
-  "Natrag na oglase"), `.link-quiet` (grey, small: "Sumnjiv oglas? Javi
-  nam", "Što spremamo i koliko dugo"), and every `<summary>` bold violet
-  with a chevron that turns when open. Space between a page's parts uses
-  only 8, 16, 24, 32 and 48px (`--space-*`); a page ends 32px above the
-  footer.
+  "Natrag na oglase", "Pogledaj oglas" under a conversation's title),
+  `.link-quiet` (grey, small: "Sumnjiv oglas? Javi nam", "Što spremamo
+  i koliko dugo"), and every `<summary>` 16px bold violet, its title
+  included, with a chevron that turns when open. Every space between or
+  around a page's parts (sections, tiles, cards, lists, form rows) is 8,
+  16, 24, 32 or 48px through `--space-*`; only the inside of small
+  components (button and chip padding, borders, icon gaps) has its own
+  values. A page ends 32px above the footer. Form labels are 500.
 - No page is an empty shell: a page with nothing to show does not exist
   and nothing links to it (`places.public.places_shown()`).
 - The home page's three choices stand one under the other at every width
