@@ -343,11 +343,23 @@ Feature: Posters and sharing
     When Marko follows "Slika za objavu"
     Then Marko sees "Stranica ti je otvorena unutar aplikacije"
 
-  Scenario: Inside an app's own browser, the edit page with its photo field says it too
+  Scenario: Inside an app's own browser, the edit page points to the emailed link, not to its own address
+    # The edit page's address opens only with the owner's cookie or link: copied
+    # into the phone's browser it would answer "no access".
+    Given Marko opens the site inside Instagram's app
+    And Marko has posted a spotted cat report
+    When Marko opens the manage page of her report
+    And he follows "Uredi podatke"
+    Then he sees "otvori poveznicu iz e-maila o svom oglasu u pregledniku"
+    And the app line on Marko's page offers no address to copy
+    And the app line on Marko's page links to "Pošalji mi moje poveznice"
+
+  Scenario: Opened through the emailed link inside an app, the edit page says the same
     Given Ana opens the site inside Facebook's app
     When Ana opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas"
     And she follows "Uredi podatke"
-    Then she sees "Stranica ti je otvorena unutar aplikacije"
+    Then she sees "otvori poveznicu iz e-maila o svom oglasu u pregledniku"
+    And the app line on Ana's page offers no address to copy
 
   Scenario: In the phone's own browser, the posting form says nothing about apps
     When Marko opens the form for a spotted report
