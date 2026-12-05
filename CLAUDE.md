@@ -887,6 +887,37 @@ handler in a shell, in both languages. Never seen: a native British
 reader, a real phone, the "dead reminder link" page and the alert pages in
 the crawl (their wording was read from the catalogue only).
 
+Added on 5 December 2026 (approved item 5, branch
+`worktree-agent-a4293c3d44f4fefd7`), not yet reviewed by the owner, and
+switched off (`FIRST_AID_VISIBLE=0`): first aid and poisons (`firstaid/`,
+`/prva-pomoc/` and `/prva-pomoc/<slug>/`, English under `/en/`). Entries
+are kept in the admin; one is published only with the date a vet read it
+(`clean()` and a check constraint), shows in a language only when that
+text is filled, and reaches templates only as `PublicEntry` (the editor's
+note and the words people type never do). 42 unpublished drafts in both
+languages, written only from the two research notes, sit in
+`firstaid/data/drafts.json`; `manage.py load_first_aid` adds the missing
+ones and never overwrites. The search is pure Python (`firstaid/search.py`:
+folding, filler words, Croatian endings, typos; `docs/DECISIONS.md`, "First
+aid"), measured by a unit-test table of 75 phrases and 8 that find nothing;
+a small script refreshes the results as you type at the same address. The
+list is open to search engines and in the sitemap, a search is not. Links
+from the footer, the home page's injured-animal line and the vets pages,
+only when on. `bdd/features/firstaid.feature` (16), six privacy rows, the
+English crawl over every entry and a tour scenario; every new scenario and
+unit test was seen failing against broken code. On native Windows after
+merging `review-fixes`: `make test` (500), `make lint` and `make check`
+("No changes detected") passed; `make bdd` without @tour and @matching
+(two shards, 1084 s) had 634 passed, 2 failed, 21 skipped: the footer and
+home-line scenarios of `navigation.feature` and `places.feature`, which
+pinned the old links. After fixing them, places, navigation and first aid
+passed (46 of 46) and `make bdd-tour` without @matching passed (7); the
+whole suite was not run again. Looked at in tour pictures at 375, 768 and
+1280 px. Never
+seen: a vet reading any entry, a real phone, the Croatian read by a native
+speaker. Owner items, with every fact only a vet or the owner can confirm,
+are in `docs/NEEDS_OWNER.md`.
+
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
 
