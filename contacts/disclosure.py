@@ -2,7 +2,7 @@
 
 A poster may tick "show my number on the report and the poster". Only then,
 only while the report is active, and only once the poster has confirmed
-their email address by opening the private link, the report page and the
+their email address (contacts/confirmation.py), the report page and the
 printed poster show the number. The confirmation proves only that the
 poster can read the mailbox of the address they gave; it says nothing about
 whose number it is. A throwaway address has a working mailbox too, and the
@@ -45,7 +45,7 @@ def public_phone(report: Report) -> PublicPhone | None:
 
 def phone_waits_for_confirmation(contact: PosterContact | None) -> bool:
     """True when the number would be shown but for the unconfirmed email:
-    the poster's own pages then say that opening the link will show it."""
+    the poster's own pages then say that confirming will show it."""
     return bool(
         contact is not None
         and contact.phone_public

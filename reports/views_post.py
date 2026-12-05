@@ -64,7 +64,7 @@ def create(request, type_slug: str):
             # for a found report, the finder's next steps right under it.
             published = _(
                 "Your report is published. One more important step: open the email we "
-                "have just sent you and open the link in it. From then on we email you "
+                "have just sent you and tap the first link in it. From then on we email you "
                 "whenever someone writes to you. Until you do, you get only one short "
                 "email, when the first message arrives. Can't see it? Look in your "
                 "spam folder."
@@ -78,6 +78,7 @@ def create(request, type_slug: str):
             messages.success(request, published, extra_tags="posted")
             response = redirect("reports:detail", public_id=report.public_id)
             ownership.remember(request, response, report.public_id)
+            ownership.remember_posted(request, response, report.public_id)
             return response
         status = 400
     else:

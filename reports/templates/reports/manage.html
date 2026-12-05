@@ -15,11 +15,21 @@
   {# Flagged by several visitors (flags/): say plainly that nothing is lost. #}
   <p class="notice">{% translate "We are checking this report because several visitors marked it as suspicious. Until a moderator has looked at it, others cannot see it. It has not been deleted: your report, photos and messages are kept, and you do not need to do anything." %}</p>
 {% endif %}
-{% if email_step %}
+{% if ask_confirm %}
+{# Opened through the emailed link, address not confirmed yet: the page's one lavender tile (contacts/confirmation.py). #}
+<section class="next-step email-step confirm-step" aria-labelledby="email-step-title">
+  <h2 class="next-title" id="email-step-title">{% translate "Is this your report?" %}</h2>
+  <p>{% translate "This report was posted with your email address. If it is yours, confirm it: from then on we email you about every new message." %}{% if phone_waiting %} {% translate "Your phone number will appear on the report and the poster once you confirm." %}{% endif %} {% translate "If it is not yours, delete it and we will not write to you about it again." %}</p>
+  <form method="post" action="{{ urls.confirm_address }}">{% csrf_token %}
+    <p><button type="submit" class="button button-primary">{% translate "Yes, this is my report" %}</button></p>
+  </form>
+  <p><a class="button button-danger button-quiet" href="{{ urls.delete }}">{% translate "Not my report" %}</a></p>
+</section>
+{% elif email_step %}
 {# The page's one lavender tile. Without this step an owner hears about the first message only (messaging/services.py). #}
 <section class="next-step email-step" aria-labelledby="email-step-title">
-  <h2 class="next-title" id="email-step-title">{% translate "Open the link in the email we sent you" %}</h2>
-  <p>{% translate "Open the email we sent you when you posted the report and open the link in it. Until you do, we email you only once, when the first message arrives; later messages only wait on this page. Can't see the email? Look in your spam folder." %}{% if phone_waiting %} {% translate "Your phone number will appear on the report and the poster once you open the link." %}{% endif %}</p>
+  <h2 class="next-title" id="email-step-title">{% translate "Confirm your email address" %}</h2>
+  <p>{% blocktranslate %}In the email "One more step: confirm the email for your report", tap the first link. Until you do, we email you only once, when the first message arrives; later messages only wait on this page. Can't see the email? Look in your spam folder.{% endblocktranslate %}{% if phone_waiting %} {% translate "Your phone number will appear on the report and the poster once you confirm." %}{% endif %}</p>
   <p><a href="{% url 'reports:link_request' %}">{% translate "Send me a new link" %}</a></p>
 </section>
 {% endif %}

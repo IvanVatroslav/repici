@@ -8,7 +8,7 @@ Feature: Owning a report without an account
 
   Scenario: The private link from the email opens the manage page in any browser
     Given Ana uses a different browser
-    When she opens the private link from the email "Tvoj oglas je objavljen"
+    When she opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas"
     Then she sees the manage page of her report
 
   Scenario: The browser that posted the report can manage it without the link
@@ -51,7 +51,7 @@ Feature: Owning a report without an account
     Then she is told "Oglas je aktivan još 60 dana."
 
   Scenario: Deleting the report removes it everywhere
-    Given Ana has received the email "Tvoj oglas je objavljen"
+    Given Ana has received the email "Još jedan korak: potvrdi e-mail za svoj oglas"
     When Ana opens the manage page of her report
     And she follows "Obriši oglas i moje podatke"
     And she presses "Da, obriši sve"

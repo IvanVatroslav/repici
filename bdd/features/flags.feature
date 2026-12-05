@@ -128,3 +128,42 @@ Feature: Telling the moderators about a suspicious report
     Then he sees 0 flags in the list
     And the report's public page no longer exists
     And Ana's manage page says "Moderator je sakrio ovaj oglas. Drugima nije vidljiv. I dalje ga možeš obrisati."
+
+  # A hidden scam report must not go on writing to the people it reached.
+  Scenario Outline: Hiding a report <how> closes its conversations
+    Given Ana has confirmed her email address
+    And Marko has written "To je moja maca, kako je mogu preuzeti?" to the poster
+    And Ivo flags the report as "Prijevara ili traženje novca"
+    When Marko opens the conversation link from his email
+    And the moderator signs in to the administration
+    And <hiding>
+    And Marko opens the conversation link from his email
+    Then Marko sees "Moderator je zatvorio ovaj razgovor. Nove poruke više se ne mogu slati."
+    And Marko is offered no way to reply
+    When Ana opens the conversation from the manage page of her report
+    Then Ana sees "Moderator je zatvorio ovaj razgovor. Nove poruke više se ne mogu slati."
+    And Ana is offered no way to reply
+
+    Examples:
+      | how                         | hiding                                                                        |
+      | from the list of flags      | the moderator hides the report from the list of flags                         |
+      | from the list of reports    | the moderator hides the report "Mrkva"                                        |
+      | on the report's own page    | the moderator sets the status of the report to "Sakriven" on the report's own page |
+
+  Scenario: While a report is being checked, the person who wrote to it is warned
+    Given Ana has confirmed her email address
+    And Marko has written "Je li još nestala?" to the poster
+    When Marko opens the conversation link from his email
+    And Ivo, Luka and Petra each flag the report from a connection of their own
+    And Ana opens the conversation from the manage page of her report
+    Then Ana does not see "Ovaj oglas provjeravamo"
+    When Ana replies "Još je nestala, hvala."
+    Then Marko receives an email "Nova poruka o oglasu" containing "Ovaj oglas provjeravamo jer su ga posjetitelji označili kao sumnjiv. Dok ga moderator ne pregleda, budi posebno na oprezu: nikome ništa ne plaćaj i nikome ne šalji kod koji ti je stigao SMS-om."
+    When Marko opens the conversation link from his email
+    Then Marko sees "Ovaj oglas provjeravamo jer su ga posjetitelji označili kao sumnjiv."
+    And Marko sees the message "Još je nestala, hvala." from "Osoba koja je objavila oglas"
+    When the moderator signs in to the administration
+    And he opens the flags waiting for a decision
+    And he keeps the reports of all the listed flags
+    And Marko opens the conversation link from his email
+    Then Marko does not see "Ovaj oglas provjeravamo"

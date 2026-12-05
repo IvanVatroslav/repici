@@ -1,7 +1,9 @@
 {% load i18n %}{% autoescape off %}{% translate "Hello," %}
 
 {% if report_label %}{% blocktranslate %}there is a new message about the report "{{ report_label }}".{% endblocktranslate %}{% else %}{% translate "there is a new message in your conversation." %}{% endif %}
-{% for m in messages %}
+{% if report_in_review %}
+{% translate "We are checking this report because visitors marked it as suspicious. Until a moderator has looked at it, be extra careful: never pay anything and never pass on a code you received by SMS." %}
+{% endif %}{% for m in messages %}
 --- {{ m.author }}, {{ m.created_at|date:"j. n. Y. H:i" }}
 {{ m.body }}
 {% if m.has_photo %}{% translate "(A photo came with this message. You can see it on the private page.)" %}

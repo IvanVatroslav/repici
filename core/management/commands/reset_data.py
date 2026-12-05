@@ -1,13 +1,21 @@
 """Delete every report, conversation, alert subscription, curated place, job and photo.
 Dev and BDD only.
 
-The BDD suite (bdd/) runs this between scenarios so each one starts from an
-empty site. It refuses to run unless ALLOW_DATA_RESET=1 is set in the
+The BDD suite (bdd/) resets the data before every scenario so each one starts
+from an empty site. It refuses to run unless ALLOW_DATA_RESET=1 is set in the
 environment, so it cannot wipe a real database by accident. Admin users are
 kept; their sessions are not.
+
+`reset_data` resets once. `reset_data --listen PORT` stays running and resets
+each time a client on 127.0.0.1:PORT sends the line "reset", answering "ok"
+when the reset is done (bdd/run.py starts it once per run, which saves the
+second of process start a reset costs on Windows). If a reset fails it
+answers "error ..." and exits, so no later scenario runs on data that was
+not reset.
 """
 
 import os
+import socket
 import time
 
 from axes.utils import reset as reset_login_attempts
@@ -16,7 +24,7 @@ from django.contrib.sessions.models import Session
 from django.core.cache import cache
 from django.core.files.storage import default_storage
 from django.core.management.base import BaseCommand, CommandError
-from django.db import connection, transaction
+from django.db import close_old_connections, connection, transaction
 
 from adapters.storage import private_storage
 from alerts.models import AlertSubscription
@@ -27,6 +35,7 @@ from reports.models import Report
 
 GUARD = "ALLOW_DATA_RESET"
 WAIT_SECONDS = 30
+RESET_REQUEST = b"reset"
 
 
 def _delete_tree(storage, path: str) -> int:
@@ -44,6 +53,36 @@ def _delete_tree(storage, path: str) -> int:
     return count
 
 
+def reset_everything() -> int:
+    """Delete the data; return how many stored files were deleted."""
+    deadline = time.monotonic() + WAIT_SECONDS
+    while True:
+        with transaction.atomic():
+            # Lock the queue so no worker can claim a job while we delete,
+            # and wait for a job that is already running to finish, so it
+            # cannot send an email about data from before the reset.
+            list(Job.objects.select_for_update().values_list("pk", flat=True))
+            if not Job.objects.filter(status=Job.Status.RUNNING).exists():
+                Conversation.objects.all().delete()
+                AlertSubscription.objects.all().delete()
+                BlockedEmail.objects.all().delete()
+                Report.objects.all().delete()  # photos, contacts, match candidates
+                CuratedPlace.objects.all().delete()  # and their opening hours
+                Job.objects.all().delete()
+                Session.objects.all().delete()
+                LogEntry.objects.all().delete()
+                break
+        if time.monotonic() > deadline:
+            raise CommandError("A background job is still running; try again.")
+        time.sleep(0.1)
+    cache.clear()  # rate-limit counters
+    reset_login_attempts()  # admin login lockouts
+    # Report photos, and message photos left behind by an interrupted
+    # deletion (the signal removes them after commit).
+    files = _delete_tree(default_storage, "reports")
+    return files + _delete_tree(private_storage(), "messages")
+
+
 class Command(BaseCommand):
     help = (
         "Delete all reports, conversations, alert subscriptions, curated places, jobs, "
@@ -51,36 +90,48 @@ class Command(BaseCommand):
         f"Refuses to run unless {GUARD}=1. For development and the BDD suite only."
     )
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--listen",
+            type=int,
+            metavar="PORT",
+            help="Stay running and reset whenever a client on 127.0.0.1:PORT sends 'reset'.",
+        )
+
     def handle(self, *args, **options):
         if os.environ.get(GUARD) != "1":
             raise CommandError(
                 f"Refusing to delete data: set {GUARD}=1 to confirm that the database "
                 f"{connection.settings_dict.get('NAME')!r} may be wiped."
             )
-        deadline = time.monotonic() + WAIT_SECONDS
-        while True:
-            with transaction.atomic():
-                # Lock the queue so no worker can claim a job while we delete,
-                # and wait for a job that is already running to finish, so it
-                # cannot send an email about data from before the reset.
-                list(Job.objects.select_for_update().values_list("pk", flat=True))
-                if not Job.objects.filter(status=Job.Status.RUNNING).exists():
-                    Conversation.objects.all().delete()
-                    AlertSubscription.objects.all().delete()
-                    BlockedEmail.objects.all().delete()
-                    Report.objects.all().delete()  # photos, contacts, match candidates
-                    CuratedPlace.objects.all().delete()  # and their opening hours
-                    Job.objects.all().delete()
-                    Session.objects.all().delete()
-                    LogEntry.objects.all().delete()
-                    break
-            if time.monotonic() > deadline:
-                raise CommandError("A background job is still running; try again.")
-            time.sleep(0.1)
-        cache.clear()  # rate-limit counters
-        reset_login_attempts()  # admin login lockouts
-        # Report photos, and message photos left behind by an interrupted
-        # deletion (the signal removes them after commit).
-        files = _delete_tree(default_storage, "reports")
-        files += _delete_tree(private_storage(), "messages")
-        self.stdout.write(f"Data reset ({files} stored file(s) deleted)")
+        if options["listen"] is None:
+            files = reset_everything()
+            self.stdout.write(f"Data reset ({files} stored file(s) deleted)")
+            return
+        self.serve(options["listen"])
+
+    def serve(self, port: int) -> None:
+        with socket.create_server(("127.0.0.1", port)) as server:
+            self.stdout.write(f"Resetting on request at 127.0.0.1:{port}")
+            self.stdout.flush()
+            while True:
+                client, _address = server.accept()
+                with client, client.makefile("rwb") as stream:
+                    request = stream.readline().strip()
+                    if request == b"":
+                        continue  # a client that only checked the port is open
+                    if request != RESET_REQUEST:
+                        raise CommandError(f"Expected {RESET_REQUEST!r}, got {request!r}")
+                    self.answer(stream)
+
+    def answer(self, stream) -> None:
+        """Reset and say so; on any failure say why, then stop serving."""
+        close_old_connections()  # a connection the database dropped is opened again
+        try:
+            files = reset_everything()
+        except Exception as exc:
+            stream.write(f"error {type(exc).__name__}: {exc}\n".encode())
+            stream.flush()
+            raise
+        stream.write(f"ok {files} stored file(s) deleted\n".encode())
+        stream.flush()

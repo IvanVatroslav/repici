@@ -12,6 +12,7 @@ from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from core import ratelimit
+from messaging.services import close_for_hidden_reports
 from reports.models import NOT_PUBLIC_STATUSES, Report, Status
 from reports.retention import ended_before
 
@@ -91,18 +92,21 @@ def keep_reports(reports) -> int:
 
 
 def hide_reports(reports) -> int:
-    """A moderator's "this must go": hide these reports and mark their open
-    flags as accepted. Returns how many reports were hidden."""
+    """A moderator's "this must go": hide these reports, mark their open
+    flags as accepted and close their conversations as closed by a
+    moderator. Returns how many reports were hidden."""
     with transaction.atomic():
         ids = _ids(reports)
         _decide(ids, [FlagStatus.OPEN], FlagStatus.UPHELD)
         now = timezone.now()
-        return Report.objects.filter(pk__in=ids).update(
+        hidden = Report.objects.filter(pk__in=ids).update(
             status=Status.HIDDEN,
             updated_at=now,
             # A report already being checked keeps the day it went off public pages.
             taken_down_at=Coalesce("taken_down_at", Value(now)),
         )
+        close_for_hidden_reports(ids)
+        return hidden
 
 
 def _ids(reports) -> list[int]:

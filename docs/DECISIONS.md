@@ -293,6 +293,63 @@ that a neighbour at a lamp post can act at once, and a number to call is the
 quickest way. It is shown nowhere else (no cards, lists, map data, share
 image, previews or emails) and disappears when the report ends.
 
+### An emailed link alone no longer confirms an address (5 December 2026)
+
+A security review showed that one GET of any emailed link confirmed the
+address: a stranger could post a lost report under someone else's address
+with a phone number and "show my number", and the victim's mail gateway
+(which opens links on its own) or one curious click published the phone and
+started reminders, emails about finds nearby and message emails to a person
+who never posted. The owner decided: an address counts as confirmed only
+when the link is opened in the browser that posted the report or wrote the
+first message (a cookie that only the posting form or the contact form
+sets), or when the person presses the button on the page the link opens (a
+POST with the CSRF token, as the reminder and stop links already work).
+The page asks "Je li ovo tvoj oglas?" ("Da, ovo je moj oglas", and quietly
+"Nije moj oglas", which deletes the report after a confirmation step); a
+finder's page asks "Je li prva poruka u ovom razgovoru tvoja?" ("Da, poruka
+je moja", no "not mine": an unconfirmed sender gets nothing anyway).
+Rejected: keeping the ownership cookie as the proof of the posting browser,
+because opening the link sets it too, so a gateway that keeps cookies would
+confirm on its second visit. Cost: an owner who reads the email on another
+device presses one more button. `docs/ARCHITECTURE.md`, "Confirming an
+address".
+
+### The contact form's decoys differ per browser (5 December 2026)
+
+The review showed two oracles in the contact form: the decoy cookie entry
+was the same in every browser for an address that posted the report or had
+already written (a new conversation's entry differed), and one browser's
+sixth send was refused for the poster's address but never for a fresh one,
+because decoy paths spent the daily allowance and a starter's later sends
+did not. The owner decided: a random key per browser, kept in the same
+signed cookie, goes into the decoy's HMAC, and a browser that holds a decoy
+is treated like one that holds a real entry for every limit and answer (its
+later sends spend only an hourly counter like the per-conversation one, and
+send no further fresh link). What still differs: what the site emails and
+the work of storing a message, which the sender of the form does not see,
+and the per-address daily counter, which the address's own first messages
+spend too (`docs/NEEDS_OWNER.md`).
+
+### Hiding a report closes its conversations (5 December 2026)
+
+After a moderator hid a scam report, its poster could still reply and the
+site emailed the pet owner. The owner decided: every path that hides a
+report closes its open conversations as closed by a moderator. While a
+report waits for a moderator after flags ("Na provjeri"), its conversations
+stay open (the report may be honest), but the other side's page and every
+new-message email to them say that visitors marked it as suspicious and
+repeat the money and code warning; keeping the report ends the notice.
+Putting a hidden report back does not reopen its conversations; nothing
+reopens a closed conversation (listed in `docs/NEEDS_OWNER.md`).
+
+### Ids in addresses are checked by path converters (5 December 2026)
+
+A NUL byte in an id (`/oglas/%00/`) reached Postgres and gave a 500. The
+owner decided on registered path converters with the exact alphabet and
+length the code generates, in every app's `urls.py`, so a malformed id is a
+404 before any query.
+
 ## Flagging a report (built 4 December 2026)
 
 A reviewer posted a fake "found" report (someone else's photo, a stranger's
@@ -487,6 +544,13 @@ otherwise skip the tick and the confirmation, and since 5 December email
 addresses and "@name" user names (`reports/public_text.py`, through the
 message rules and libphonenumber's matcher). Existing reports were not
 rewritten.
+from the posting email (since 5 December 2026: and confirmed, see "An
+emailed link alone no longer confirms an address"), so a throwaway address cannot publish anyone's
+number. And the report's own public text (name, description, area, the
+donation holder's name) refuses what messages refuse, links and IBANs,
+plus phone numbers, which would otherwise skip the tick and the
+confirmation (`reports/public_text.py`, through the message rules and
+libphonenumber's matcher). Existing reports were not rewritten.
 
 ## Words that agree with the animal
 
