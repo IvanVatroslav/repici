@@ -607,7 +607,10 @@ def sharded(args: list[str], count: int) -> int:
     check_connections(len(plan))
     LOGS.mkdir(parents=True, exist_ok=True)
     log("collectstatic, once for every shard")
-    manage(app_environment(), "collectstatic", "--noinput")
+    # The settings refuse to load with DJANGO_DEBUG=0 and no folder for
+    # message photos; collectstatic never writes one.
+    static_env = {**app_environment(), "PRIVATE_MEDIA_ROOT": tempfile.mkdtemp(prefix="pet-bdd-")}
+    manage(static_env, "collectstatic", "--noinput")
     for shard in plan:
         models = ", the model files loaded" if shard.uses_models else ""
         log(
