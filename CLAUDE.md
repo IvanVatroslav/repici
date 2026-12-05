@@ -562,7 +562,10 @@ Then `2de9236` (617 passed, 0 failed, 6 skipped, 664 s; English emails
 and sharing), while one builder worked in its own worktree, with `make
 bdd-tour` (6); `make test` (492), `make lint` and `make check` passed two
 commits earlier, at `01f2e4a`, before a change to the Makefile's compile
-step and to this file. An
+step and to this file. Then `317d2cc` (620 passed, 0 failed, 7 skipped,
+546 s; the English copy, journey and crawl), while two builders worked in
+their own worktrees, with `make bdd-tour` (7); `make test` (492), `make
+lint` and `make check` passed at `1680e11`, two docs commits earlier. An
 earlier run of
 `e0aa500`, while three builders' suites shared the laptop, had 437 passed
 and 116 failed: every failure was a 10-second browser timeout, none an
