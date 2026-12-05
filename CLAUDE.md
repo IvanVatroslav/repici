@@ -579,7 +579,11 @@ environment that made them.
   shows only today's part ("Cijeli plan" folds the rest), and unread
   messages come before it. Right after posting and on the manage page of an
   active report the share sheet's "Podijeli" is the filled button (none
-  without a share sheet); on the public report page it is "Napiši poruku".
+  without a share sheet); on the public report page it is "Napiši poruku",
+  with an outlined "Podijeli" pill beside it that jumps to the share
+  block. On a resolved report's manage page "Podijeli novost" in "Javi i
+  tamo gdje si dijelio/la" is the filled button and reactivation is
+  outlined under it.
   On a phone a form's filled
   button runs the full width. On /hitno/ and /veterinari/ only the first
   place's "Nazovi" is filled.

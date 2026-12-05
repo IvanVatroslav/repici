@@ -912,6 +912,9 @@ caption cannot be tapped.
    modules than the lower-case address; the short address route takes the
    full id and ignores case.
 
+A visitor's report page has an outlined "Podijeli" pill beside "Napiši
+poruku" and "Nazovi" in the first screen; it jumps to the share block.
+
 **Inside an app's own browser** (Instagram, Facebook, Messenger, Viber,
 TikTok and others; `core/in_app.py` reads the User-Agent, the only sign
 there is) the posting form, the edit page and the image pages say how to
@@ -1208,12 +1211,22 @@ button on the manage page and on the conversation page, and a reminder's
 `resolved_at`. It decides the page's band, the pictures and the link
 preview (`PublicReport.ending`), so "KOD KUĆE" is never printed over a sad
 ending. A status set to resolved by hand in the admin gets "closed".
+The resolve button reads "Označi kao riješeno" everywhere (on the
+conversation page "Označi oglas kao riješen"), so it never says home
+before the owner has chosen. Afterwards the manage page leads with telling
+the places the report was shared in ("Sharing", "After a report ends").
 
 A resolved report can be made active again (`services.reactivate_report`)
 while its contact record is kept. Its conversations, links and printed
-code stay as they were. `resolved_at` is cleared, so retention stops
-counting from it, and the report gets at least a full expiry period. A
-report being checked keeps the behaviour above and cannot be reactivated.
+code stay as they were; its outcome is cleared with the status.
+`resolved_at` is cleared, so retention no longer counts from it, and
+`expires_at` moves to at least a full expiry period ahead: the clock
+starts again from whichever ending comes next. The button is outlined
+under the update block, "Ipak nije doma: ponovno aktiviraj oglas" after
+"home" and "Ponovno aktiviraj oglas" after a close. A report being
+checked keeps the behaviour above and cannot be reactivated. An expired
+lost report's page links to posting a sighting, because its contact form
+is closed.
 
 ## Background jobs
 

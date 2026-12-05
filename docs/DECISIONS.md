@@ -720,11 +720,14 @@ on 5 December 2026; each is the owner's to reverse (`docs/NEEDS_OWNER.md`).
   Messenger's send dialog needs an app id and does not work on phones.
 - **Compression for Facebook's crawler is the proxy's job**, not the app's
   (README, deployment notes).
-- **Coming in part 2** (after other branches are merged): the "open in your
-  browser" line by User-Agent in four places, an expired lost report
-  linking to posting a sighting with the contact form closed, the
-  "Podijeli" pill in the first screen and which
-  button is filled where.
+- **Part 2** (5 December 2026): the "open in your browser" line by
+  User-Agent on the posting form, the edit page and the two image pages;
+  an expired lost report links to posting a sighting, its contact form
+  stays closed; an outlined "Podijeli" pill in the report's first screen;
+  the QR code on screen; after a report ends, "Javi i tamo gdje si
+  dijelio/la" as the manage page's main action, with reactivation
+  outlined under it. The resolve button is neutral ("Označi kao
+  riješeno") because it only opens the choice of ending.
 
 ## Grouped emails, the worker and reports being checked (5 December 2026)
 

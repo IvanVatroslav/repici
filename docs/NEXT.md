@@ -17,7 +17,8 @@ email, phone or the secret mark.
 
 Built on 2 December 2026 (`bdd/features/sharing.feature`): the printable A4
 poster at `/oglas/<id>/plakat/` for active lost and found reports (HTML with
-a print stylesheet, QR code to the report page, no phone number), Open Graph
+a print stylesheet, QR code to the report page, the poster's number only
+when ticked and confirmed), Open Graph
 tags on the report page, WhatsApp and Facebook links with prewritten Croatian
 text. The poster has only been seen as a phone-size screenshot: nobody has
 printed it or scanned its code with a phone yet.
