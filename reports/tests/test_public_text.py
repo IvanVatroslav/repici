@@ -2,7 +2,7 @@
 
 from django.test import SimpleTestCase
 
-from reports.public_text import contains_phone, refused_reasons
+from reports.public_text import contains_phone, poses_as_site, refused_reasons
 
 
 class RefusedReasonsTests(SimpleTestCase):
@@ -193,3 +193,31 @@ class SecondHonestTextTests(SimpleTestCase):
         ):
             with self.subTest(text=text):
                 self.assertEqual(refused_reasons(text), [])
+
+
+class PosesAsSiteTests(SimpleTestCase):
+    def test_text_that_speaks_as_the_site_is_refused(self):
+        """A fake notice "from the site" on a report vouches for a report nobody checked."""
+        for text in (
+            "SLUŽBENA OBAVIJEST Repića: ovaj je oglas provjerio moderator.",
+            "Službena obavijest",
+            "Oglas je provjerila moderacija.",
+            "Administrator stranice",
+            "REPIĆI",
+            "Rеpići podrška",  # a Cyrillic "е"
+            "Tim Repićima zahvaljuje",
+        ):
+            with self.subTest(text=text):
+                self.assertTrue(poses_as_site(text, "Repići"))
+
+    def test_an_owners_own_words_are_published(self):
+        """Refusing ordinary descriptions would stop owners at the form."""
+        for text in (
+            "",
+            "Crna mačka s bijelom šapom, jako plaha.",
+            "Obavijest za susjede: pazite na garaže.",
+            "Nestala kod obitelji Repić u Dubravi.",
+            "Modra ogrlica, moderno ime Mici.",
+        ):
+            with self.subTest(text=text):
+                self.assertFalse(poses_as_site(text, "Repići"))

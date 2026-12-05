@@ -21,7 +21,8 @@ import unicodedata
 
 from contacts.phones import text_contains_number
 from core.characters import without_format_characters
-from messaging.safety import blocked_reasons
+from messaging.risk import LOOK_ALIKES, names_the_site
+from messaging.safety import blocked_reasons, normalise
 
 # "bit(.)ly", "example[.]com", "x{.}hr": a dot dressed up so that a filter
 # misses it and a person still reads it.
@@ -94,6 +95,10 @@ LETTER_THEN_DIGIT = re.compile(r"(?<=[^\W\d_])(?=\d)")
 # Marks that dress up a digit without changing it: the keycap ("1⃣") and
 # the emoji and text variation selectors ("1️⃣").
 DIGIT_DRESSING = frozenset({"⃣", "︎", "️"})
+# Words of the site's own voice, folded (messaging.safety.normalise).
+SPEAKS_FOR_THE_SITE = re.compile(
+    r"\bsluzben\w* obavijest\w*|\bmoderator\w*|\bmoderacij\w*|\badministrator\w*"
+)
 
 
 def readable(text: str) -> str:
@@ -157,6 +162,16 @@ def contains_phone(text: str) -> bool:
     prepared = EXTRA_SEPARATORS.sub(" ", prepared)
     prepared = LETTER_THEN_DIGIT.sub(" ", prepared)
     return text_contains_number(prepared)
+
+
+def poses_as_site(text: str, site_name: str) -> bool:
+    """True when the text names the site (in any case form, look-alike
+    letters included) or speaks as its moderators: "SLUŽBENA OBAVIJEST
+    Repića: ovaj je oglas provjerio moderator" reads as the site vouching for
+    a report nobody checked."""
+    if names_the_site(text, site_name):
+        return True
+    return bool(SPEAKS_FOR_THE_SITE.search(normalise(text.translate(LOOK_ALIKES))))
 
 
 def refused_reasons(text: str) -> list[str]:
