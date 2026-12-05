@@ -1052,9 +1052,13 @@ Nothing remembers a choice: no cookie, no redirect, no `set_language` view.
   link's token in the path and the query stay), at the far right of the
   header on every screen, shown as the language's code ("EN", "HR") and
   named by it for a screen reader ("English", "Hrvatski", `aria-label`,
-  with `lang` and `hreflang`). A page with no twin (the admin, an address
-  that did not resolve, a page that called `leave_out_twin`) links to the
-  other language's home page.
+  with `lang` and `hreflang`). An address that did not resolve links to
+  the same address in the other language, which is that language's
+  not-found page (`core.languages.unresolved_twin`, without the query). A
+  page with no twin (the admin, a page that called `leave_out_twin`) links
+  to the other language's home page. The not-found page says which letters
+  codes leave out only when the address looks like a mistyped short code
+  (`reports.codes.looks_like_code`).
 - **Alternates and canonical**: `hreflang` links to both addresses, the
   Croatian one also as `x-default`, and a canonical link to the page's own
   address without its query. The report page leaves them out for a staff

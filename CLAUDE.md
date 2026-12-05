@@ -957,6 +957,28 @@ button of one width; `bdd/features/firstaid_layout.feature` (5) measures it
 on emulated phones from 320 to 430 px and at 1280 px, in both languages,
 and writes the numbers to `bdd/artifacts/first-aid-layout.json`.
 
+Fixed on 5 December 2026 after a third design review (branch
+`worktree-agent-af43f0c0301d742cc`), not yet reviewed by the owner:
+every chip is one system (equal tracks, semibold chosen or not, one
+hover); the image page's and the vets pages' buttons sit in fixed
+tracks; the header reserves its labels' bold width; two pill labels are
+short with the rest under them (`docs/NEEDS_OWNER.md`); notices and tile
+headings follow one contract; the share block has one order, one row
+start and one rule between folds; card dates drop the dot when they
+wrap; the vets places end at the tile's edge; larger tap targets; one h1
+position; a 404's switch keeps the address and its code hint shows only
+for a code-like address; the poster's own report page opens the plan at
+today's part. `bdd/features/steps/consistency_steps.py` measures it. On
+native Windows: `make test` (517), `make lint`, `make check` and
+layout, languages, places, search plan, navigation, sharing,
+english_sharing, owning, posting, alerts, flags, browsing, found_dead,
+firstaid_layout, discovery, english, privacy and wording (`BDD_SHARDS=1`,
+474 passed, 1 failed: `posting.feature:34`, the "Šaljem..." button, which
+then passed alone). 17 new scenarios failed against `10cce6f`; the
+alerts-controls and list-chip rows passed there and were never seen
+failing. Looked at in headless Chrome at 320, 375 and 1280 px; never on
+a real phone. The whole suite and `make bdd-tour` were not run.
+
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
 
@@ -997,11 +1019,15 @@ environment that made them.
   Karta), "Pomoć" (Hitno when the vets pages are shown, Obavijesti e-mailom,
   Pošalji mi moje poveznice) and "O stranici" (O nama, Podrži stranicu
   when set up, Privatnost, Piši nam); each list is named by its label, not
-  a heading. Two columns on a phone (one at 320 px), one row on a desk.
-  The chrome does not move between languages: pressing the switch changes
-  only the words. Each header item reserves the wider of its two labels
-  (the other language's label in `data-twin`, under the shown one at no
-  height and hidden), the switch has one fixed width, the footer's groups
+  a heading. One column below 360 px, then two on a phone (the first
+  6.5rem, so no link of either language takes two lines and the rows keep
+  one rhythm), one row on a desk.
+  The chrome does not move between languages or between pages: pressing
+  the switch changes only the words. Each header item reserves the wider
+  of its two labels in bold, the current item's weight (the shown label in
+  `data-label`, the other language's in `data-twin`, above the shown one
+  at no height and hidden), so the header is identical on every page; the
+  switch has one fixed width, the footer's groups
   sit in fixed tracks (`8rem 12rem 12rem` from 48rem), its sentence
   keeps two lines, and "Piši nam" has its label on one line and the
   address (a setting) under it, in "O stranici", which spans both phone
@@ -1015,8 +1041,9 @@ environment that made them.
   page, for what most needs setting apart (the next step or search plan, the
   "open the emailed link" step on the manage page while it is open, the
   secret-mark reminder in a conversation); everything else is plain sections
-  separated by thin lines, and notices (success, warning, the error summary)
-  are outlined: white, a thin line and a 4px left rule in their colour.
+  separated by thin lines, and notices (success, warning, the error summary,
+  the resolved and expired bands) are outlined: white, a thin line and a
+  4px left rule in their colour. A tile's heading is an h2 of 20/28.
   Destructive actions come last, in a quiet grey outline; on the delete and
   "not my report" confirmations "Odustani" is the filled button. Nothing is
   green but the "Pronađen" chip and success notices ("Kod kuće je" is an
@@ -1024,7 +1051,8 @@ environment that made them.
   tint with a violet left rule, not filled violet; the page opens at the
   newest message, and the safety advice sits under the messages, open with
   the first message and folded after. On the manage page the search plan
-  shows only today's part ("Cijeli plan" folds the rest), and unread
+  shows only today's part ("Cijeli plan" folds the rest; the owner's own
+  view of the report page uses the same partial the same way), and unread
   messages come before it. Right after posting and on the manage page of an
   active report the share sheet's "Podijeli" is the filled button (none
   without a share sheet); on the public report page it is "Napiši poruku",
@@ -1040,7 +1068,13 @@ environment that made them.
   under each other when not) and "Kopiraj poveznicu"; on the poster's own
   pages also "Kopiraj tekst za grupu" and the poster. Everything else is
   under one fold, "Više načina dijeljenja", so every layer keeps a
-  next-best path. The report page asks "Je li ovo tvoja životinja?" once
+  next-best path. Every page shows the same rows in the same order, each
+  way once ("Kopiraj poveznicu" is not repeated in the Instagram fold);
+  every row of a list keeps an icon's room, so all their words start on
+  one line; the rows are 48 px tall and stand without gaps, and the group
+  steps are help text with 16 px above them, inside their row. The share sheet's "Podijeli" is as wide as the app
+  pills under it (the block's width, at most 32rem), and two folds share
+  one rule. The report page asks "Je li ovo tvoja životinja?" once
   (the tile), the contact section is headed "Napiši poruku", and the safety
   advice stands once, at the form.
 - Links come in three styles and disclosures in one (`site.css`, after
@@ -1057,11 +1091,15 @@ environment that made them.
   (a pill never wraps); on a desk the words start at the top and the intro
   keeps two lines, so the heading and buttons sit still between languages.
 - Forms: a tick box sits on the fields' left edge with its label, help and
-  links in one column beside it; the animal and colour chips are one system
-  of equal tracks, two to a row from 320px and three from 30rem, each chip
-  filling its track, the box unseen under the chip and the label 14/20
-  semibold ("Riđa / narančasta" takes two lines inside the chip below about
-  370px); the date and the time stand side by side at every width in
+  links in one column beside it; every radio and tick pill on the site
+  (the animal, colours, sex, size, age, collar, coat pattern, the alerts'
+  animals, the vets filters) is one system of equal tracks, two to a row
+  from 320px and three from 30rem, each chip filling its track, the box
+  unseen under the chip and the label 14/20 semibold chosen or not
+  ("Riđa / narančasta" takes two lines inside the chip below about
+  370px); the flag form's reasons, which are sentences, stand one to a
+  row; the vets page's three kinds have three tracks of their own; the
+  date and the time stand side by side at every width in
   shared rows (label, field, help), so a two-line label moves neither
   field. The share block's WhatsApp, Viber and Facebook are one row of
   equal tracks where the block is at least 23rem wide, else one under the
@@ -1078,7 +1116,8 @@ environment that made them.
   "Viđen") is a small chip on the photo, filled in its type's colour; without
   a photo the card shows the place large, at most three lines, on the soft
   tint. Cards and the report page give the date the same way ("prije 2
-  sata · 4. 12. u 19:11"). On the report page every photo is shown whole in
+  sata · 4. 12. u 19:11"); on a card that has no room for both on one
+  line they stand on two lines without the dot. On the report page every photo is shown whole in
   its frame, never cropped; the photos are a swipeable strip on a phone
   ("1 / 3") and a grid from 48rem; on a desk the photos and, under them, the
   contact form are the left column.
@@ -1086,10 +1125,10 @@ environment that made them.
   when (how long ago first) and where (a link to the map) sit right under
   the title, in the heading colour. The type chip shows only when the title
   is a name, the status only when it is not "Aktivan".
-- Selected chips and radio pills are tinted (lavender, a 2px violet border,
-  bold; the list's type chips and the form's animal and colour chips are
-  semibold whether chosen or not, so a chosen one does not grow), never
-  filled:
+- Selected chips and radio pills are tinted (lavender, a 2px violet
+  border; every chip is semibold whether chosen or not, so a chosen one
+  does not grow, and every chip has the same violet border on hover),
+  never filled:
   the one filled thing on a page is its main button. On the type chips the
   arrow keys only move the focus; Space, Enter or a tap shows the result.
   Rules that need `:has()` sit inside `@supports selector(:has(*))`.
