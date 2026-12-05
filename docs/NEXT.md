@@ -300,7 +300,12 @@ the slices above.
 - The site in Croatian and English. The owner's answer of 5 December
   2026: the whole site (every page, form, email, poster and share image,
   with a language switch), as a slice of its own after the two pages
-  above. Being planned; nothing is built.
+  above. Being built in slices. Built (slice 0, 5 December 2026): the
+  `/en/` addresses, the switch, the suggestion line, alternates, dates and
+  the catalogues (`docs/ARCHITECTURE.md`, "Languages"). Not built yet:
+  emails in the recipient's language, sharing texts, images and the poster
+  in English, the English wording fixes and the English privacy text, the
+  error page `templates/500.html`, the English journey and the crawl.
 - Whether a grant (the EU, Croatia, a foundation) or free hosting can cover
   the running costs. Researched on 5 December 2026; the report went to the
   owner and is not in the repository. What it leaves the owner to decide is

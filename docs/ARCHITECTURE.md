@@ -2,7 +2,8 @@
 
 A server-rendered Django app (Python 3.13, Django 5.2 LTS) on Postgres 16 with
 PostGIS and pgvector. Templates plus a little vanilla JavaScript (Leaflet for
-maps). No accounts. Croatian UI through Django's translation system.
+maps). No accounts. A Croatian and an English UI through Django's translation
+system ("Languages").
 
 ## Modules
 
@@ -878,6 +879,65 @@ Why in `docs/DECISIONS.md`. Tested by `bdd/features/discovery.feature`;
   retention; `reset_data` empties them for the BDD suite. `shown_total()`
   sums them and returns None under `HOME_COUNT_SHOWN_FROM`.
 
+## Languages
+
+Croatian and English (`docs/DECISIONS.md`, "Croatian and English"). The
+address is the language: Croatian pages keep their plain addresses and each
+has an English twin under `/en/` (`i18n_patterns(...,
+prefix_default_language=False)` in `core/urls.py`; path words are not
+translated, `/en/oglas/<id>/`). `LocaleMiddleware` forces Croatian on every
+unprefixed address whatever the browser asks for, so the admin, the media
+route, `/stanje-sustava/`, `/sitemap.xml` and `/robots.txt`, all outside the
+prefix, stay Croatian. The short-code route is the last pattern inside the
+prefix: `/QD7JM8` opens the Croatian report and `/en/QD7JM8` the English
+one. Printed short addresses and QR codes (`reports/codes.py`) carry no
+prefix.
+
+Nothing remembers a choice: no cookie, no redirect, no `set_language` view.
+`core/languages.py` gives every page rendered with its request
+(`core.context_processors.languages`, `LANGUAGE_LINKS`):
+
+- **The switch**: the same page in the other language (`translate_url` on
+  the full path, so a signed link's token in the path and the query stay),
+  named in that language ("English", "Hrvatski", with `lang` and
+  `hreflang`), in the footer of every page and in the header from 48rem.
+  A page with no twin (the admin, an address that did not resolve) links to
+  the other language's home page.
+- **Alternates and canonical**: `hreflang` links to both addresses, the
+  Croatian one also as `x-default`, and a canonical link to the page's own
+  address without its query. The report page leaves them out for a staff
+  preview. `og:locale` follows the page's language (`hr_HR`, `en_GB`).
+- **The suggestion line** (`suggested_language`): on a Croatian page, when
+  Accept-Language ranks English above Croatian or does not list Croatian,
+  one outlined line in English links to the `/en/` twin; on an English page,
+  when Croatian ranks above English, the same in Croatian. No header, a
+  broken one or "*" alone shows nothing. `VaryOnAcceptLanguageMiddleware`
+  adds `Vary: Accept-Language` to every answer, `/en/` ones included.
+
+Indexing needs nothing per language: a view that opens its page to search
+engines opens both twins, and private pages say noindex under `/en/` too
+(`core/search_engines.py`). The sitemap lists every page in both languages
+with `xhtml:link` alternates and `x-default` (`reports/sitemaps.py`,
+Django's `i18n`, `alternates` and `x_default`).
+
+**Dates** come from `core/dates.py` (filters in `core/templatetags/dates.py`:
+`day`, `full_date`, `full_date_before_stop`, `date_and_time`,
+`day_at_time`). Each format is a msgid with a context, written as the
+English format ("j M Y", "4 Dec 2026"); the Croatian catalogue gives today's
+Croatian one ("j. n. Y.", "4. 12. 2026."). The admin's own dates stay
+Croatian formats.
+
+**Catalogues**: `locale/hr` is made by `make messages`; `locale/en` is kept
+by hand and holds only English that differs from its msgid (and the date
+formats). `core/tests/test_catalogues.py` checks every English entry names
+a Croatian msgid with the same placeholders, and that both catalogues have
+every date format. Not translated: what people write, district and place
+names, the places' staff notes.
+
+Not done yet (later slices): emails in the recipient's language, sharing
+texts, images and the poster per language, and the English wording fixes
+(`docs/NEXT.md`).
+
 ## Video and fundraiser links
 
 `reports/links.py`; why in `docs/DECISIONS.md`.
@@ -1112,7 +1172,8 @@ report its owner ended "home", "OGLAS JE ZATVOREN" for one they closed
 ("nestala-macka-mrkva-tresnjevka.jpg").
 
 **Link preview** (`reports/templates/reports/detail.html`): `og:title` at
-most 60 characters, `og:description` at most 110, `og:locale` `hr_HR`,
+most 60 characters, `og:description` at most 110, `og:locale` `hr_HR` (`en_GB` under `/en/`, the other as
+`og:locale:alternate`),
 `og:image` the preview picture with its size and alt text and a `?v=`
 cache version from its ETag, so an app that keeps a picture by its address
 fetches it again after an edit or "home"

@@ -83,8 +83,14 @@ them on every run.
   `reports.public.PublicReport` objects and a pin snapped to about 150 m.
   This privacy boundary is the most important property of the codebase. If
   you add a page, an email or a public field, extend `bdd/features/privacy.feature`.
-- The UI is Croatian, informal "ti", through Django's translation system with
-  English source strings. Code, comments, commits and docs are in English.
+- The UI is Croatian (informal "ti") and English (British), through
+  Django's translation system with English source strings. Croatian keeps
+  the plain addresses, English is under `/en/`; the address is the
+  language (no cookie, no redirect), and the admin and the emails to the
+  person who runs the site stay Croatian (`docs/DECISIONS.md`, "Croatian
+  and English"). `locale/en` is sparse and kept by hand; builders commit
+  `.po` files, never `.mo` files. Code, comments, commits and docs are in
+  English.
 - The product name comes only from the `SITE_NAME` setting.
 - Do not copy code from AGPL projects or from projects with no license. See
   `THIRD_PARTY_NOTICES.md`.
