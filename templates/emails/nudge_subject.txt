@@ -1,1 +1,1 @@
-{% load i18n %}{% translate "How is the search going?" %} · {{ site_name }}
+{% load i18n %}{% if number == 1 %}{% translate "A day after posting: the next steps of the search" %}{% elif number == 2 %}{% translate "Three days of searching: what helps now" %}{% elif number == 3 %}{% translate "A week of searching: do not give up" %}{% else %}{% translate "A month of searching: keep the report active if you are still looking" %}{% endif %} · {{ site_name }}

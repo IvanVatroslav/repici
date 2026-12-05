@@ -23,10 +23,10 @@ Feature: Alerts about reports nearby
     And she presses "Šalji mi obavijesti"
     Then the list of errors at the top has the focus
     And the list of errors at the top reads:
-      | error                                          |
-      | Označi mjesto na karti.                        |
-      | Upiši svoju e-mail adresu.                     |
-      | Obavijesti možemo slati samo uz tvoj pristanak. |
+      | error                                  |
+      | Označi mjesto na karti.                |
+      | Upiši svoju e-mail adresu.             |
+      | Označi da želiš primati ove e-mailove. |
     When she follows the error "Upiši svoju e-mail adresu."
     Then the field "Tvoja e-mail adresa" has the focus
 
@@ -80,7 +80,7 @@ Feature: Alerts about reports nearby
     Then Petra receives an alert about "Mrkva"
     When Ana posts a lost cat report named "Crnka" in Trešnjevka
     And Ivo posts a lost cat report named "Bubi" in Trešnjevka
-    Then Petra has received exactly 1 email "Novo u tvojoj blizini"
+    Then Petra has received exactly 1 email "u blizini mjesta koje pratiš"
     And Petra then receives one alert with both "Crnka" and "Bubi"
     And the alert does not contain "Mrkva"
     And it arrived no sooner than the alert interval after the first one
@@ -106,7 +106,7 @@ Feature: Alerts about reports nearby
     Then she sees "Obavijesti su zaustavljene"
     When Ana posts a lost cat report named "Crnka" in Jarun
     Then Ivo receives an alert about "Crnka"
-    And Petra has received exactly 1 email "Novo u tvojoj blizini"
+    And Petra has received exactly 1 email "u blizini mjesta koje pratiš"
     When Petra opens the stop link from the alert
     Then she sees "Obavijesti su zaustavljene"
 

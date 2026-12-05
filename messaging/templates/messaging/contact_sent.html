@@ -3,13 +3,13 @@
 {% block content %}
 <h1>{% translate "Check your email" %}</h1>
 {# Word for word the same page for every outcome of the form (a first message, a repeat, the poster's own address): what it says must never tell who posted a report or who wrote about it (messaging/services.py). So one sentence for all, and the cases under "Why email?". #}
-<p class="lead"><strong>{% translate "Open the email we have sent you." %}</strong></p>
+<p class="lead"><strong>{% translate "Open the email we sent you about this report. It has the link to your conversation, and it says so if your message was not sent." %}</strong></p>
 <p class="help">{% translate "Can't see the email? Look in your spam folder." %}</p>
 <details class="why-email">
   <summary>{% translate "Why email?" %}</summary>
   <p>{% translate "Thank you! We have emailed you a private link to your conversation with the person who posted the report." %}</p>
-  <p>{% translate "If this is your first message about this report, or you are writing again from the browser you sent the first one from, your message was passed on. Replies appear on the page behind the link in the email, so please open it (check your spam folder too). We do not send a new email for a second message: the link from the first one still works." %}</p>
-  <p>{% translate "If you had already written about this report with this address from another browser or device, or this browser no longer remembers it, this message was not sent. We have emailed you a new link: open it and write the message there. That way nobody else can write in your name." %}</p>
+  <p>{% translate "Replies appear only on the page behind that link. A second message from this browser goes into the same conversation, and the link from the first email still works." %}</p>
+  <p>{% translate "A message about this report with your address from a browser that neither started nor opened your conversation is not sent: we email you a new link instead. That way nobody else can write in your name." %}</p>
 </details>
 {% include "messaging/_safety_banner.html" with safety=safety %}
 <p><a class="link-alone" href="{% url 'reports:list' %}">{% translate "Back to the reports" %}</a></p>

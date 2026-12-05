@@ -152,7 +152,7 @@ Feature: The owner of a lost pet hears about finds nearby
     Then Petra receives an email "Netko je u blizini prijavio mačku"
     When Petra uses a different browser
     And she opens the stop link from the email about finds nearby
-    Then she sees "Zaustaviti e-mailove o prijavama u blizini?"
+    Then she sees "Zaustaviti e-mailove o oglasima u blizini?"
     When she presses "Da, zaustavi te e-mailove"
     Then she sees "Ti e-mailovi su zaustavljeni"
     When Marko posts a spotted cat report in Trešnjevka

@@ -1,8 +1,8 @@
 {% load i18n %}{% autoescape off %}{% translate "Hello," %}
 
-{% if report_label %}{% blocktranslate %}someone used this email address again in the contact form of the report "{{ report_label }}".{% endblocktranslate %}{% else %}{% translate "someone used this email address again in the contact form of a report." %}{% endif %}
+{% if report_label %}{% blocktranslate %}someone wrote about the report "{{ report_label }}" again with this email address.{% endblocktranslate %}{% else %}{% translate "someone wrote about a report again with this email address." %}{% endif %}
 
-{% translate "That browser had not opened your conversation before, so to be safe the new message was NOT sent. If it was you, open your conversation with this new link and write the message there:" %}
+{% translate "If it was you: your new message was NOT sent, because you wrote it in a browser where you have not opened this conversation yet. Open the link below and write it there:" %}
 {{ thread_url }}
 
 {% translate "This link replaces the one in our earlier emails. Do not share it: whoever has it can read and write in the conversation." %}
