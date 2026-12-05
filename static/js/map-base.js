@@ -11,7 +11,14 @@
     var map = L.map(el, Object.assign({}, options, { zoomControl: false }));
     L.control.zoom({ zoomInTitle: cfg.labels.zoomIn, zoomOutTitle: cfg.labels.zoomOut }).addTo(map);
     map.attributionControl.setPrefix(false);
-    L.tileLayer(cfg.tileUrl, { maxZoom: cfg.maxZoom, attribution: cfg.attribution }).addTo(map);
+    // The site's own policy sends no referrer to other sites; OpenStreetMap's
+    // tile policy requires one and may block traffic without it. Only the
+    // site's origin goes, never the page's path (it can hold a report's id).
+    L.tileLayer(cfg.tileUrl, {
+      maxZoom: cfg.maxZoom,
+      attribution: cfg.attribution,
+      referrerPolicy: "strict-origin-when-cross-origin",
+    }).addTo(map);
     map.on("popupopen", function (event) {
       var close = event.popup.getElement().querySelector(".leaflet-popup-close-button");
       if (!close) return;

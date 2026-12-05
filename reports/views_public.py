@@ -21,7 +21,7 @@ from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_GET, require_safe
 from django.views.decorators.vary import vary_on_headers
 
-from adapters.maps import map_config
+from adapters.maps import map_config, tile_source
 from contacts.disclosure import public_phone
 from core.links import absolute
 from messaging import advice
@@ -284,5 +284,6 @@ def privacy(request):
             "sign_in_days": settings.AXES_LOG_RETENTION_DAYS,
             "cookie_days": settings.OWNER_COOKIE_MAX_AGE // (24 * 3600),
             "fundraisers": settings.FUNDRAISING,
+            "tile_host": tile_source(settings.MAP_TILE_URL).split("://", 1)[1],
         },
     )

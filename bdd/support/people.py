@@ -59,6 +59,9 @@ class Person:
     # (resource type, address) of every request this person's browser tried
     # to make to another site; none of them is let through (Cast._route).
     outside_requests: list[tuple[str, str]] = field(default_factory=list)
+    # (address, Referer header or None) of the same requests, as the browser
+    # was about to send them.
+    outside_referers: list[tuple[str, str | None]] = field(default_factory=list)
     # What this person's browser refused to load or run because of a page's
     # Content-Security-Policy, in any page they opened.
     csp_violations: list[str] = field(default_factory=list)
@@ -110,6 +113,7 @@ class Cast:
             route.continue_()
             return
         person.outside_requests.append((route.request.resource_type, url))
+        person.outside_referers.append((url, route.request.header_value("referer")))
         if route.request.resource_type == "image":
             # Map tiles: keep the scenarios independent of outside services.
             route.fulfill(status=200, content_type="image/png", body=BLANK_PNG)
@@ -147,6 +151,7 @@ class Cast:
         ctx.set_default_timeout(self.timeout_ms)
         ctx.set_extra_http_headers(header(SHARED_ADDRESS))
         person.outside_requests.clear()
+        person.outside_referers.clear()
         person.open_requests.clear()
         ctx.on("request", lambda r: person.request_started(r))
         ctx.on("requestfinished", lambda r: person.request_ended(r))
