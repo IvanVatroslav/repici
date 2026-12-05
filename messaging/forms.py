@@ -19,6 +19,7 @@ AUTHORITY_NAME_MESSAGE = _(
     "police, an association or the people who run this site is not accepted, "
     "because nobody here checks who is one."
 )
+MIXED_ALPHABETS_MESSAGE = _("Write your first name in one alphabet.")
 
 
 def clean_body(value: str) -> str:
@@ -106,6 +107,8 @@ class ContactForm(HoneypotMixin, MessagePhotoMixin):
         name = (self.cleaned_data.get("first_name") or "").strip()
         if risk.poses_as_authority(name, settings.SITE_NAME):
             raise ValidationError(AUTHORITY_NAME_MESSAGE, code="authority_name")
+        if risk.mixes_alphabets(name):
+            raise ValidationError(MIXED_ALPHABETS_MESSAGE, code="mixed_alphabets")
         return name
 
 

@@ -100,6 +100,8 @@ APP_SETTINGS = {
     "MESSAGE_NOTIFY_INTERVAL_SECONDS": "8",
     "CONTACT_START_IP_LIMIT": "3",
     "CONTACT_START_EMAIL_LIMIT": "2",
+    # Below the limit per connection, so limits.feature can tell them apart.
+    "CONTACT_START_REPORT_LIMIT": "2",
     "MESSAGE_RATE_LIMIT": "8",
     "POST_RATE_LIMIT": "5",
     "ALERT_MIN_INTERVAL_SECONDS": "15",

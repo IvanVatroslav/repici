@@ -118,6 +118,14 @@ def step_manage_of_none(context, who, label):
     expect(p.locator("ul.conversations > li")).to_have_count(0)
 
 
+@then('{who:Person}\'s manage page of "{label:Q}" lists {n:N} conversation')
+@then('{who:Person}\'s manage page of "{label:Q}" lists {n:N} conversations')
+def step_manage_of_count(context, who, label, n):
+    p = page(context, who)
+    p.goto(report(context, label).manage_url)
+    expect(p.locator("ul.conversations > li")).to_have_count(n)
+
+
 @when("{who:Person} opens the conversations that were reported")
 def step_open_flagged(context, who):
     p = page(context, who)
@@ -149,6 +157,15 @@ def step_admin_sees_photo(context, who, colour):
     average = photos.average_colour(response.body())
     assert photos.close_to(average, photos.COLOURS[colour]), (
         f"The photo should look {colour}; its average colour is {average}"
+    )
+
+
+@when("{who:Person} clears the report of Marko's conversation")
+def step_clear_report(context, who):
+    admin.run_action(
+        page(context, who),
+        context.conversations["Marko"],
+        "Ukloni oznaku prijave i proslijedi zadržane poruke",
     )
 
 

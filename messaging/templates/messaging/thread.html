@@ -9,7 +9,7 @@
   <p class="notice">{% translate "The report was deleted, so this conversation is closed." %}</p>
 {% endif %}
 {% if thread.report_in_review %}
-  <p class="notice notice-warn">{% translate "We are checking this report because visitors marked it as suspicious. Until a moderator has looked at it, be extra careful: never pay anything and never pass on a code you received by SMS." %}</p>
+  <p class="notice notice-warn">{% translate "We are checking this report. Until a moderator has looked at it, be extra careful: never pay anything and never pass on a code you received by SMS." %}</p>
 {% endif %}
 
 {% include "messaging/_safety_banner.html" with safety=thread.safety %}
@@ -49,9 +49,6 @@
 {% endif %}
 
 <p class="help">
-  {% if thread.is_poster %}
-    {% if thread.other_verified %}{% translate "This person has confirmed their email address." %}{% else %}{% translate "This person has not confirmed their email address yet." %}{% endif %}
-  {% endif %}
   {% translate "Email addresses are never shown here. Phone numbers appear only if someone writes theirs in a message." %}
 </p>
 
@@ -63,15 +60,10 @@
       <strong>{% translate "Be careful with this message." %}</strong>
       {% if "money" in m.risk or "payment" in m.risk or "giftcard" in m.risk %}<p>{% translate "It mentions money, payment or gift cards. Never pay anyone to get your pet back, not even for transport, food or a vet." %}</p>{% endif %}
       {% if "code" in m.risk %}<p>{% translate "It mentions a code. Never pass on a code you received by SMS: that is how scammers take over accounts." %}</p>{% endif %}
-      {% if m.leaving_site %}
-      {# Only for an author whose address is unconfirmed (messaging/risk.py). #}
-      {% if "phone" in m.leaving_site %}<p>{% translate "It gives a phone number, and this person has not confirmed their email address." %}</p>{% endif %}
-      {% if "other_app" in m.leaving_site %}<p>{% translate "It asks you to move to another app (WhatsApp, Viber, Telegram, Signal or Messenger), and this person has not confirmed their email address." %}</p>{% endif %}
-      <p>{% translate "Away from this site nobody can warn you. Before you call or write there, ask here for a photo of the animal taken today. Never pay in advance." %}</p>
-      {% endif %}
+      {% include "messaging/_leaving_site.html" with signs=m.leaving_site %}
     </div>
     {% endif %}
-    <header class="msg-meta"><strong>{{ m.author }}</strong>{% if m.author_unverified %} <span class="badge badge-unverified">{% translate "unconfirmed address" %}</span>{% endif %} · <time datetime="{{ m.created_at|date:'c' }}">{{ m.created_at|date:"j. n. Y. H:i" }}</time></header>
+    <header class="msg-meta"><strong>{{ m.author }}</strong> · <time datetime="{{ m.created_at|date:'c' }}">{{ m.created_at|date:"j. n. Y. H:i" }}</time></header>
     <p class="msg-body">{{ m.body|linebreaksbr }}</p>
     {% if m.photo_url %}<a class="msg-photo" href="{{ m.photo_url }}"><img src="{{ m.photo_url }}" alt="{% translate 'Photo sent with the message' %}"{% if m.photo_width %} width="{{ m.photo_width }}" height="{{ m.photo_height }}"{% endif %} loading="lazy"></a>{% endif %}
     {% if m.via_contact_form_note %}<p class="help">{% translate "Sent from the report page's contact form with the same email address, not from this private page." %}</p>{% endif %}

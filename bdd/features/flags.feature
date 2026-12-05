@@ -237,12 +237,63 @@ Feature: Telling the moderators about a suspicious report
     And Ana opens the conversation from the manage page of her report
     Then Ana does not see "Ovaj oglas provjeravamo"
     When Ana replies "Još je nestala, hvala."
-    Then Marko receives an email "Nova poruka o oglasu" containing "Ovaj oglas provjeravamo jer su ga posjetitelji označili kao sumnjiv. Dok ga moderator ne pregleda, budi posebno na oprezu: nikome ništa ne plaćaj i nikome ne šalji kod koji ti je stigao SMS-om."
+    Then Marko receives an email "Nova poruka o oglasu" containing "Ovaj oglas provjeravamo. Dok ga moderator ne pregleda, budi posebno na oprezu: nikome ništa ne plaćaj i nikome ne šalji kod koji ti je stigao SMS-om."
     When Marko opens the conversation link from his email
-    Then Marko sees "Ovaj oglas provjeravamo jer su ga posjetitelji označili kao sumnjiv."
+    Then Marko sees "Ovaj oglas provjeravamo. Dok ga moderator ne pregleda, budi posebno na oprezu"
     And Marko sees the message "Još je nestala, hvala." from "Osoba koja je objavila oglas"
     When the moderator signs in to the administration
     And he opens the flags waiting for a decision
     And he keeps the reports of all the listed flags
     And Marko opens the conversation link from his email
     Then Marko does not see "Ovaj oglas provjeravamo"
+
+  # The site's own flags (flags/screening.py): a report is held for a
+  # moderator, in the same list, when its photo is already on another public
+  # report, or when it is a found or spotted report whose text asks for
+  # money or a code. Its poster learns only that it is being checked.
+
+  Scenario: A report with another report's photo is held, and its poster is not told which one
+    # A tester posted twenty copies of a fake "found" report with an owner's
+    # own photo on 5 December 2026.
+    Given Ivo has posted a lost cat report named "Crnka"
+    When Marko posts a found cat report with the photo of "Mrkva" in Jarun
+    Then Marko is told the report will be checked before others see it
+    And Marko is not told which report has the same photo
+    And the report "Jarun" is not public
+    When the moderator signs in to the administration
+    And he opens the flags waiting for a decision
+    Then he sees 1 flag in the list
+    And the flag gives the reason "Ista fotografija kao u drugom oglasu" and names the report "Mrkva"
+    When he keeps the reports of all the listed flags
+    Then the report "Jarun" is public
+    # Kept by a moderator: another copied photo is not a reason to hold it again.
+    When Marko adds the photo of "Crnka" on the edit page
+    Then the report "Jarun" is public
+
+  Scenario Outline: A <kind> report whose text asks for <what> is held for a moderator
+    When Marko posts a <kind> cat report described as "<text>" in Jarun
+    Then Marko is told the report will be checked before others see it
+    And the report "Jarun" is not public
+    When the moderator signs in to the administration
+    And he opens the flags waiting for a decision
+    Then he sees 1 flag in the list
+    And the flag gives the reason "Tekst traži novac ili kod" and the text ""
+
+    Examples:
+      | kind    | what  | text                                                                                          |
+      | found   | money | Vraćam mačku uz naknadu 100 € za hranu i veterinara. Plaćanje unaprijed na Revolut ili Aircash. |
+      | spotted | a code | Za preuzimanje pošaljite kod koji vam stigne SMS-om, radi provjere vlasništva.               |
+
+  Scenario: A lost report may offer a reward
+    When Ivo posts a lost cat report described as "Nagrada 100 € onome tko je pronađe." in Dubrava
+    Then the report "Dubrava" is public
+
+  Scenario: A found report edited into asking for money is held
+    Given Marko has posted a found cat report in Jarun
+    When Marko opens the manage page of "Jarun"
+    And he follows "Uredi podatke"
+    And he fills in "Opis" with "Mačka je kod mene. Za povrat uplati 50 eura na račun."
+    And he presses "Spremi promjene"
+    Then the report "Jarun" is not public
+    When Marko opens the manage page of "Jarun"
+    Then he sees "Ovaj oglas provjeravamo prije nego što ga drugi vide."

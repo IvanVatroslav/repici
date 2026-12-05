@@ -55,12 +55,78 @@ class LeavingTheSiteTests(SimpleTestCase):
         self.assertEqual(risk.leaving_site_signs(REVIEWERS_MESSAGE), (risk.PHONE, risk.OTHER_APP))
 
 
+class WarningSignsTests(SimpleTestCase):
+    def test_the_writer_to_the_poster_gets_the_box_for_a_number_or_an_app(self):
+        """A confirmed scammer lost his warnings with one click; who writes decides now."""
+        self.assertEqual(
+            risk.warning_signs(REVIEWERS_MESSAGE, by_sender=True), (risk.PHONE, risk.OTHER_APP)
+        )
+
+    def test_the_posters_own_number_earns_no_box(self):
+        """The poster answering with her number is the handover the site exists for."""
+        self.assertEqual(risk.warning_signs("Nazovi me na 091 234 5678.", by_sender=False), ())
+
+    def test_a_special_tariff_number_warns_whoever_writes_it(self):
+        """Calling 064 costs the owner money; a tester's "Nazovi me na 064 500 600" got no box."""
+        for by_sender in (True, False):
+            with self.subTest(by_sender=by_sender):
+                self.assertIn(
+                    risk.SPECIAL_TARIFF,
+                    risk.warning_signs("Imam je. Nazovi me odmah na 064 500 600", by_sender),
+                )
+        self.assertEqual(
+            risk.warning_signs("Nazovi me na 091 234 5678.", by_sender=True), (risk.PHONE,)
+        )
+
+    def test_an_honest_message_without_a_number_gets_no_box(self):
+        """House numbers and times are not phone numbers."""
+        for text in ("Vidio sam je kod broja 12.", "Dovest ću je večeras u 19:30."):
+            with self.subTest(text=text):
+                self.assertEqual(risk.warning_signs(text, by_sender=True), ())
+
+
 class AuthorityNameTests(SimpleTestCase):
     def test_an_ordinary_first_name_is_accepted(self):
         """Refusing real names would stop honest finders at the form."""
-        for name in ("", "Marko", "Ana Marija", "Željka", "Brazilka", "Azra", "Vet"):
+        for name in (
+            "",
+            "Marko",
+            "Ana Marija",
+            "Željka",
+            "Brazilka",
+            "Azra",
+            "Vet",
+            "Iveta",
+            "Svetlana",
+            "Veton",
+            "Admir",
+            "Polona",
+            "Ana Polić",
+            "Luka Modrić",
+            "Mupa",
+            "Redžep",
+            "Sanja Repić",
+        ):
             with self.subTest(name=name):
                 self.assertFalse(risk.poses_as_authority(name, "Repići"))
+
+    def test_the_office_names_a_tester_got_through_are_refused(self):
+        """Names accepted on 5 December 2026 that make a stranger look like an office."""
+        for name in (
+            "Dr. vet. med. Horvat",
+            "Vet. ambulanta Maksimir",
+            "Policajac Marić",
+            "MUP PU zagrebačka",
+            "Podrška Repića",
+            "Rеpići podrška",  # a Cyrillic "е"
+            "Admin",
+            "Moderacija stranice",
+            "Dumovec",
+            "Služba za korisnike",
+            "Komunalni redar",
+        ):
+            with self.subTest(name=name):
+                self.assertTrue(risk.poses_as_authority(name, "Repići"))
 
     def test_a_name_that_claims_an_office_is_refused(self):
         """ "Veterinarska stanica" on a message makes a scam look official."""
@@ -86,6 +152,14 @@ class AuthorityNameTests(SimpleTestCase):
         self.assertTrue(risk.poses_as_authority("tim REPICI", "Repići"))
         self.assertTrue(risk.poses_as_authority("Šapa Plus podrška", "Šapa plus"))
         self.assertFalse(risk.poses_as_authority("Repka", "Repići"))
+
+    def test_a_name_that_mixes_alphabets_is_a_disguise(self):
+        """ "Rеpići" with a Cyrillic "е" reads as the site's name to a person and not to a rule."""
+        self.assertTrue(risk.mixes_alphabets("Rеpići"))
+        self.assertTrue(risk.mixes_alphabets("Mаrko"))
+        for name in ("", "Marko", "Željka", "Марко", "Ἀλέξανδρος", "Ana-Marija O'Neil"):
+            with self.subTest(name=name):
+                self.assertFalse(risk.mixes_alphabets(name))
 
     def test_an_empty_site_name_refuses_nobody(self):
         """An unset SITE_NAME folds to "", which is inside every name."""

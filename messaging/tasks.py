@@ -13,7 +13,7 @@ from jobs.queue import enqueue, periodic, task
 from reports.models import Status
 
 from . import advice, risk, services
-from .models import BlockedEmail, FirstMessageNotice, Participant, Role
+from .models import BlockedEmail, FirstMessageNotice, Participant, PosterDigest, Role
 
 
 def _thread_url(participant: Participant, token: str) -> str:
@@ -58,7 +58,8 @@ def _safety(participant: Participant) -> tuple:
 
 
 def _report_in_review(participant: Participant) -> bool:
-    """Whether the email should say the report is being checked after flags.
+    """Whether the email should say the report is being checked (after
+    visitors' flags or the site's own checks, flags/screening.py).
 
     Only to the person who wrote about the report, never to its poster, and
     only while it waits for a moderator: keeping it ends the warning.
@@ -67,15 +68,6 @@ def _report_in_review(participant: Participant) -> bool:
     return bool(
         participant.role == Role.SENDER and report is not None and report.status == Status.REVIEW
     )
-
-
-def _unconfirmed_author_leads_off_site(recipient: Participant, new_messages: list) -> bool:
-    """Whether the email should carry the "phone number or chat app from an
-    unconfirmed address" warning, as the conversation page does."""
-    author = recipient.conversation.participants.exclude(pk=recipient.pk).first()
-    if author is None or author.is_verified:
-        return False
-    return any(risk.leaving_site_signs(m.body) for m in new_messages)
 
 
 @task("messaging.send_sender_link")
@@ -189,51 +181,124 @@ def resend_sender_link(participant_id: int) -> None:
 def _messages_to(participant: Participant, after_id: int):
     """Messages for ``participant`` (written by the other side) newer than ``after_id``."""
     return (
-        participant.conversation.messages.filter(pk__gt=after_id)
+        participant.conversation.messages.filter(pk__gt=after_id, held=False)
         .exclude(author_role=participant.role)
         .order_by("id")
     )
 
 
-def _email_messages(participant: Participant, new: list, now) -> list[str]:
-    """Email ``new`` to the participant if they may get it; returns the fields changed."""
+def _may_email(participant: Participant) -> bool:
     address = participant.address
-    if not (new and address and participant.is_verified) or BlockedEmail.is_blocked(address):
-        return []
-    # Stored only after the send (grouped.send_and_finish), so a failed send
-    # leaves the link in the previous email working.
+    return bool(address and participant.is_verified) and not BlockedEmail.is_blocked(address)
+
+
+def _section(participant: Participant, new: list) -> dict:
+    """One conversation's part of a new-message email, with a fresh link.
+
+    The token is set on the object but stored only after the send, so a
+    failed send leaves the link in the previous email working.
+    """
     token = participant.new_token()
+    return {
+        "thread_url": _thread_url(participant, token),
+        "messages": [
+            {
+                "author": _author_label(participant, m.author_role),
+                "created_at": m.created_at,
+                "body": m.body,
+                # The photo itself is never sent by email.
+                "has_photo": bool(m.photo),
+                # The conversation page's "Oprezno" box, in words.
+                "signs": risk.warning_signs(m.body, m.author_role == Role.SENDER),
+            }
+            for m in new
+        ],
+    }
+
+
+def _send_new_messages(participant: Participant, batches: list[tuple[Participant, list]]) -> None:
+    """One email to ``participant``'s address with every conversation in
+    ``batches`` ((participant, new messages) pairs of the same recipient)."""
     language = participant.language or settings.LANGUAGE_CODE
     if participant.role == Role.POSTER and participant.conversation.report:
         language = participant.conversation.report.language or language
     with translation.override(language):
         send_templated(
-            address,
+            participant.address,
             "emails/new_message_subject.txt",
             "emails/new_message.txt",
             {
-                "thread_url": _thread_url(participant, token),
+                "conversations": [_section(p, new) for p, new in batches],
+                "several": len(batches) > 1,
                 "report_label": _report_label(participant),
                 "ask_secret_mark": _ask_secret_mark(participant),
                 "report_in_review": _report_in_review(participant),
+                # The recipient's side of the report (messaging/advice.py); the
+                # grouped poster email is one report, so one side.
                 "safety": _safety(participant),
-                "messages": [
-                    {
-                        "author": _author_label(participant, m.author_role),
-                        "created_at": m.created_at,
-                        "body": m.body,
-                        # The photo itself is never sent by email.
-                        "has_photo": bool(m.photo),
-                    }
-                    for m in new
-                ],
-                "any_risky": any(m.is_risky for m in new),
-                "any_leaving_site": _unconfirmed_author_leads_off_site(participant, new),
+                "any_risky": any(m.is_risky for _p, new in batches for m in new),
             },
         )
+
+
+def _mark_told(participant: Participant, new: list, now) -> list[str]:
     participant.last_notified_at = now
     participant.last_notified_message_id = new[-1].pk
     return ["token_hash", "link_sent_at", "last_notified_at", "last_notified_message_id"]
+
+
+def _email_messages(participant: Participant, new: list, now) -> list[str]:
+    """Email ``new`` to the participant if they may get it; returns the fields changed."""
+    if not (new and _may_email(participant)):
+        return []
+    _send_new_messages(participant, [(participant, new)])
+    return _mark_told(participant, new, now)
+
+
+def _email_poster(digest: PosterDigest, batches: list[tuple[Participant, list]], now) -> list[str]:
+    """Email the poster every conversation in ``batches`` at once; returns the
+    digest's fields changed. Each conversation's participant row is saved
+    here, after the send, with its new link and what it was told."""
+    if not (batches and _may_email(batches[0][0])):
+        return []
+    _send_new_messages(batches[0][0], batches)
+    for participant, new in batches:
+        participant.save(update_fields=_mark_told(participant, new, now))
+    digest.last_notified_at = now
+    return ["last_notified_at"]
+
+
+def _poster_batches(report_id: int) -> list[tuple[Participant, list]]:
+    """(poster participant, new messages) for each conversation about the
+    report that has messages its poster has not been told about, oldest first."""
+    batches = [(p, list(_messages_to(p, p.last_notified_message_id))) for p in _posters(report_id)]
+    return sorted([b for b in batches if b[1]], key=lambda b: b[1][0].pk)
+
+
+def _posters(report_id: int):
+    return Participant.objects.select_related("conversation__report", "contact").filter(
+        role=Role.POSTER, conversation__report_id=report_id
+    )
+
+
+@task("messaging.notify_poster")
+def notify_poster(report_id: int) -> None:
+    """Send a report's poster one email with the new messages of every
+    conversation about it (``PosterDigest``), grouped like ``notify``."""
+    now = timezone.now()
+    digest = grouped.take(PosterDigest.objects.filter(pk=report_id), now)
+    if digest is None:
+        return  # not due yet (the periodic sweep sends it later), being sent, or gone
+    batches = _poster_batches(report_id)
+    grouped.send_and_finish(digest, lambda: _email_poster(digest, batches, now))
+    # Like notify: what this run looked at counts as seen even when nothing
+    # could be sent (a blocked or unconfirmed address), so it never loops.
+    looked_at = {p.pk: new[-1].pk for p, new in batches}
+    for poster in _posters(report_id):
+        after = max(poster.last_notified_message_id, looked_at.get(poster.pk, 0))
+        if _messages_to(poster, after).exists():
+            services.schedule_notification(poster)
+            return
 
 
 @task("messaging.notify")
@@ -265,6 +330,9 @@ def send_due_notifications() -> None:
     due = Participant.objects.filter(notify_due_at__lte=timezone.now()).values_list("pk", flat=True)
     for pk in due[:500]:
         enqueue("messaging.notify", participant_id=pk)
+    reports = PosterDigest.objects.filter(notify_due_at__lte=timezone.now())
+    for report_id in reports.values_list("pk", flat=True)[:500]:
+        enqueue("messaging.notify_poster", report_id=report_id)
 
 
 @periodic("messaging.purge_old_conversations", every_seconds=24 * 3600)

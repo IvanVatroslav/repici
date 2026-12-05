@@ -12,6 +12,7 @@ from adapters import vision
 from adapters.storage import delete_quietly, save_bytes
 from alerts import nearby
 from contacts.models import PosterContact
+from flags import services as flag_services
 from jobs.queue import enqueue
 
 from . import nudges
@@ -101,6 +102,7 @@ def add_photos(report: Report, processed: list[ProcessedPhoto]) -> tuple[int, in
                 _store_photo(report, photo, len(ids) + offset, saved_files).pk
                 for offset, photo in enumerate(fresh)
             ]
+            flag_services.screen_photos(report, [(p.sha256, p.phash) for p in fresh])
     except Exception:
         for name in saved_files:
             delete_quietly(name)
@@ -154,6 +156,11 @@ def create_report(form: ReportCreateForm) -> Report:
                 _store_photo(report, processed, position, saved_files).pk
                 for position, processed in enumerate(form.processed_photos)
             ]
+            # The site's own checks may hold it for a moderator (flags/screening.py).
+            flag_services.screen_photos(
+                report, [(p.sha256, p.phash) for p in form.processed_photos]
+            )
+            flag_services.screen_text(report)
 
             now = timezone.now()
             PosterContact.objects.create(

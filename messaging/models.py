@@ -242,6 +242,10 @@ class Message(models.Model):
     # Sent from the report page's contact form (as opposed to the private
     # conversation page). Anyone who knows the sender's address can do that.
     via_contact_form = models.BooleanField(default=False)
+    # Written by the other side after one side reported the conversation:
+    # neither shown to nor emailed to the one who reported it until a
+    # moderator clears the report (messaging.services.clear_reports).
+    held = models.BooleanField(_("held until a moderator decides"), default=False)
     # One optional photo, processed like a report photo (re-encoded, no
     # metadata), kept in the private storage. Its file is deleted with the
     # row (messaging/signals.py).
@@ -273,6 +277,25 @@ class FirstMessageNotice(models.Model):
 
     def __str__(self):
         return f"First-message notice for report {self.report_id}"
+
+
+class PosterDigest(models.Model):
+    """The grouped new-message email to a report's poster, one per report.
+
+    Every conversation about a report has its own poster participant, so
+    grouping per participant let 26 new conversations send 26 emails. The
+    poster's emails are grouped here instead (jobs/grouped.py): one email per
+    interval carries the new messages of every conversation about the report.
+    """
+
+    report = models.OneToOneField(
+        Report, on_delete=models.CASCADE, related_name="+", primary_key=True
+    )
+    notify_due_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    last_notified_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"Grouped email to the poster of report {self.report_id}"
 
 
 class BlockedEmail(models.Model):

@@ -12,7 +12,8 @@ A photo's file name says what it is:
   photographed in 2014 and 2015, and ``tuffy-1.jpg``, another cat): real
   photos their photographers released into the public domain (CC0), for the
   look-alike scenarios, because the real matching model cannot tell drawn
-  animals apart. Sources: THIRD_PARTY_NOTICES.md.
+  animals apart. Sources: THIRD_PARTY_NOTICES.md. ``myshinka-2-mirrored.jpg``
+  is that photo mirrored.
 """
 
 import hashlib
@@ -54,8 +55,11 @@ def colour_of(name: str) -> tuple[int, int, int]:
 def _image(name: str, size: tuple[int, int]) -> Image.Image:
     img = Image.new("RGB", size, colour_of(name))
     digest = hashlib.sha256(name.encode()).digest()
-    patch = Image.new("RGB", (40, 40), (digest[0], digest[1], digest[2]))
-    img.paste(patch, (digest[3] % (size[0] - 40), digest[4] % (size[1] - 40)))
+    # Four patches placed by the name: two names rarely share a perceptual
+    # hash, which the site treats as the same photo (flags/screening.py).
+    for i in range(0, 20, 5):
+        patch = Image.new("RGB", (40, 40), (digest[i], digest[i + 1], digest[i + 2]))
+        img.paste(patch, (digest[i + 3] * 3 % (size[0] - 40), digest[i + 4] * 2 % (size[1] - 40)))
     return img
 
 
@@ -98,6 +102,13 @@ def make(name: str, directory: Path) -> Path:
     real = CC0_DIR / name
     if real.is_file():
         shutil.copyfile(real, path)
+        return path
+    mirrored = CC0_DIR / name.replace("-mirrored", "")
+    if name.endswith("-mirrored.jpg") and mirrored.is_file():
+        # The same cat as another report's photo, in a photo the site does
+        # not take for the same one (flags/screening.py holds those).
+        with Image.open(mirrored) as original:
+            original.transpose(Image.Transpose.FLIP_LEFT_RIGHT).save(path, quality=90)
         return path
     lowered = name.lower()
     if lowered.startswith("not-a-photo"):

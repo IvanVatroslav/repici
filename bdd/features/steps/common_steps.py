@@ -374,6 +374,17 @@ def step_no_email(context, who, subject):
     assert not emails, f"{someone.name} should not have received {subject!r}, got {len(emails)}"
 
 
+@then('{who:Person} has received at most {n:N} emails "{subject:Q}"')
+def step_at_most_subject(context, who, n, subject):
+    someone = person(context, who)
+    marker.wait_for_worker(context)
+    emails = [m for m in context.mailbox.to(someone.email) if subject in m.subject]
+    assert len(emails) <= n, (
+        f"Expected {someone.name} to have received at most {n} email(s) {subject!r}, "
+        f"got {len(emails)}: {[m.body[:200] for m in emails]}"
+    )
+
+
 @then('{who:Person} has received exactly {n:N} email "{subject:Q}"')
 @then('{who:Person} has received exactly {n:N} emails "{subject:Q}"')
 def step_exactly_subject(context, who, n, subject):

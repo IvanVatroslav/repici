@@ -121,6 +121,10 @@ def blocked_reasons(text: str) -> list[str]:
 # in harmless messages: "kod" alone (mostly means "at": "kod mene" = at my
 # place), so codes are matched in context; "unaprijed"/"in advance" ("hvala
 # unaprijed"); "kesica" (a food sachet, not "keš"); "lovu" ("u lovu" = hunting).
+_MONEY_OR_TRANSPORT = r"(?:uplat|plat|pare|novac|novc|eur|prijevoz|benzin|goriv|trosk|trosak|kn\b)"
+# An SMS code's digits without the word "code"; "kod broja 12" must stay out.
+_CODE_DIGITS = r"(?:brojev\w*|brojk\w*|znamenk\w*|broj (?:koji|sto|iz))"
+_ARRIVES = r"(?:stig(?:ne|nu|la|lo|le|li|ao|o)|poruk\w*|sms\w*)"
 RISK_RULES: list[tuple[str, str]] = [
     # Money and fees, Croatian
     ("money", r"\bnovac\w*|\bnovc\w*|\blova\b|\bkes\b|\bkesom\b"),
@@ -130,6 +134,16 @@ RISK_RULES: list[tuple[str, str]] = [
     ("money", r"\bnagrad\w*|\bnaknad\w*|\btroskov\w*|\bakontacij\w*|\bpredujam\w*"),
     ("money", r"\bkaucij\w*|\bdepozit\w*|\bbankovn\w*|\bracun za uplatu"),
     ("money", r"\bbroj (?:kartice|racuna)\b|\bkarticu\b|\bcvv\b"),
+    # The fake finder's fees: "pokrij trošak prijevoza", "treba mi za benzin",
+    # "šalješ mi pare". Not "benzinska" (a petrol station is a landmark).
+    ("money", r"\btrosak\b|\btrosk\w*|\bpare\b|\bparama\b"),
+    ("money", r"\bbenzin(?:a|u|om)?\b|\bgoriv(?:o|a|u|om)\b"),
+    # "Unaprijed" only next to money or transport: "hvala unaprijed" is polite.
+    (
+        "money",
+        rf"\b{_MONEY_OR_TRANSPORT}\w*\W+(?:\w+\W+){{0,4}}unaprijed\b"
+        rf"|\bunaprijed\W+(?:\w+\W+){{0,4}}{_MONEY_OR_TRANSPORT}",
+    ),
     # Money and fees, English
     ("money", r"\bmoney\b|\bcash\b|\bpay\b|\bpaid\b|\bpaying\b|\bpayment\w*|\bfee\b|\bfees\b"),
     ("money", r"\breward\w*|\bdeposit\w*|\bupfront\b|\bwire\b|\btransfer\w*"),
@@ -158,7 +172,13 @@ RISK_RULES: list[tuple[str, str]] = [
         r"(?:poruk\w*|sms\w*|mobitel\w*|stigao|stigne|dobi\w*)"
         r"|\b(?:posalji|proslijedi|reci|napisi|procitaj|javi|prepisi|daj)\w* (?:mi |nam )?"
         r"(?:taj |ovaj |onaj |svoj |tvoj )?kod\w*"
-        r"|\bkodove\b",
+        r"|\bkodove\b"
+        # "Poslat ću ti kod na mobitel", "proslijedi mi ga", "pročitaj mi te brojeve".
+        r"|\bkod\w* na (?:mobitel|mob|broj|telefon)\w*"
+        r"|\b(?:proslijedi|procitaj|javi|reci|prepisi)\w* mi"
+        r" (?:ga|ih|te brojeve|brojeve|taj broj|broj koji|broj sto)\b"
+        rf"|\b{_CODE_DIGITS}\W+(?:\w+\W+){{0,4}}?{_ARRIVES}\b"
+        rf"|\bporuk\w*\W+(?:\w+\W+){{0,3}}?{_CODE_DIGITS}",
     ),
 ]
 
