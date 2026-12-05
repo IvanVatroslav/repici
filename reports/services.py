@@ -15,7 +15,7 @@ from contacts.models import PosterContact
 from flags import services as flag_services
 from jobs.queue import enqueue
 
-from . import nudges
+from . import home_count, nudges
 from .forms import ReportCreateForm
 from .geo import make_point
 from .images import ProcessedPhoto
@@ -235,6 +235,7 @@ def change_status(report: Report, change) -> bool:
         if locked is None:
             return False
         done = change(locked)
+        home_count.settle([locked.pk])
     report.refresh_from_db()
     return done
 
@@ -400,4 +401,5 @@ def put_in_review(report: Report) -> None:
         )
     report.status = Status.REVIEW
     report.save(update_fields=["status", "updated_at"])
+    home_count.settle([report.pk])
     tell_owner(report.pk, IN_REVIEW)

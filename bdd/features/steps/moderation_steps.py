@@ -117,7 +117,9 @@ def step_staff_banner(context, who, text):
 @then("the page asks search engines not to index it and offers no link preview")
 def step_noindex(context):
     p = page(context, "the moderator")
-    expect(p.locator('meta[name="robots"][content="noindex"]')).to_have_count(1)
+    # Fetched again with the moderator's cookies: the header, not the page, says it.
+    robots = p.request.get(p.url).headers.get("x-robots-tag")
+    assert robots == "noindex", f"The staff preview's X-Robots-Tag is {robots!r}"
     expect(p.locator('meta[property^="og:"]')).to_have_count(0)
 
 

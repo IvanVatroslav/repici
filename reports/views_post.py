@@ -11,6 +11,7 @@ from django.views.decorators.vary import vary_on_headers
 from adapters.maps import map_config
 from core import ratelimit
 from core.net import client_network
+from core.search_engines import open_to_search_engines
 from messaging.models import normalise_email
 
 from . import ownership
@@ -61,6 +62,7 @@ def _held(request, report):
 
 @require_http_methods(["GET", "POST"])
 @vary_on_headers("User-Agent")  # templates/_in_app_line.html
+@open_to_search_engines  # the empty form only: a sent form's answer stays noindex
 def create(request, type_slug: str):
     report_type = TYPE_SLUGS.get(type_slug)
     if report_type is None:

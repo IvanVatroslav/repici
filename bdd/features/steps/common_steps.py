@@ -232,7 +232,7 @@ def _says_being_checked(context, url: str) -> None:
     assert response.status == 404, f"{url} answered {response.status}, not 404"
     source = response.text
     assert "Ovaj oglas privremeno provjeravamo. Pokušaj ponovno kasnije." in source, source[:2000]
-    assert '<meta name="robots" content="noindex">' in source, f"{url} may be indexed"
+    assert response.headers.get("x-robots-tag") == "noindex", f"{url} may be indexed"
     shown = [
         text
         for text in (own.name, own.area, own.public_id, 'property="og:', *own.photo_urls)

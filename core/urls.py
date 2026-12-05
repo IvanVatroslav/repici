@@ -1,12 +1,17 @@
 from django.conf import settings
 from django.contrib import admin
+from django.contrib.sitemaps.views import sitemap
 from django.urls import include, path, re_path
 from django.views.static import serve
 
+from core import search_engines
 from reports import codes
+from reports.sitemaps import SITEMAPS
 from reports.views_public import short_code
 
 urlpatterns = [
+    path("robots.txt", search_engines.robots_txt, name="robots_txt"),
+    path("sitemap.xml", sitemap, {"sitemaps": SITEMAPS}, name="sitemap"),
     path("admin/", admin.site.urls),
     path("", include("reports.urls")),
     path("", include("messaging.urls")),

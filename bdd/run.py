@@ -139,6 +139,9 @@ APP_SETTINGS = {
     "DONATION_URL": "https://example.org/repici/doniraj",
     "DONATION_IBAN": "LT529999900000004242",
     "DONATION_RECIPIENT": "Ivo Izmišljeni",
+    # The count of pets home shows from 5 by default; 2 here, so a scenario
+    # can reach it and stay under it (discovery.feature).
+    "HOME_COUNT_SHOWN_FROM": "2",
 }
 SHORT_EXPIRY_DAYS = "0.0003"  # about 26 seconds
 # Reminders on the short-expiry instance: all four before the report expires,

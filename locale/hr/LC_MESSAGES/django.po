@@ -5297,3 +5297,24 @@ msgstr "Nikad ne tražimo novac u poruci, e-mailu ni oglasu. Donacije primamo sa
 
 msgid "You can help without money too: share a report, or print its poster and put it up."
 msgstr "Možeš pomoći i bez novca: podijeli oglas ili isprintaj njegov plakat i objesi ga."
+
+msgid "%(count)s pet is back home, as its owner told us when closing the report."
+msgid_plural "%(count)s pets are back home, as their owners told us when closing their reports."
+msgstr[0] "%(count)s ljubimac ponovno je kod kuće, kako nam je javio vlasnik kad je zatvorio oglas."
+msgstr[1] "%(count)s ljubimca ponovno su kod kuće, kako su nam javili vlasnici kad su zatvorili oglase."
+msgstr[2] "%(count)s ljubimaca ponovno je kod kuće, kako su nam javili vlasnici kad su zatvorili oglase."
+
+msgid "counted as home in"
+msgstr "ubrojen kao kod kuće u"
+
+msgid "month"
+msgstr "mjesec"
+
+msgid "count"
+msgstr "broj"
+
+msgid "pets home in a month"
+msgstr "ljubimci kod kuće u mjesecu"
+
+msgid "pets home by month"
+msgstr "ljubimci kod kuće po mjesecima"

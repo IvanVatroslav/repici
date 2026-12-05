@@ -1,6 +1,5 @@
 {% extends "base.html" %}{% load i18n %}
 {% block title %}{% blocktranslate %}Reports with the code {{ code }}{% endblocktranslate %} · {{ SITE_NAME }}{% endblock %}
-{% block head %}<meta name="robots" content="noindex">{% endblock %}
 {% block content %}
 {# A short address (reports/codes.py) that starts more than one report's id: all of them, so the person picks theirs. #}
 <h1>{% blocktranslate %}More than one report matches the code {{ code }}{% endblocktranslate %}</h1>

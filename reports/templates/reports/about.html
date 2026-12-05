@@ -4,6 +4,7 @@
 <h1>{% translate "About" %}</h1>
 <p>{% blocktranslate %}{{ SITE_NAME }}: a site that helps lost pets in Zagreb get home.{% endblocktranslate %} {% translate "Here you can post a lost, found or spotted animal with photos and a place on the map, and look through what others have posted. Cats come first, and dogs are here too." %}</p>
 <p>{% translate "The person who found an animal and its owner write to each other through the site, without seeing each other's email address or phone number." %}</p>
+{% if home_count %}<p class="home-count">{% include "reports/_home_count.html" %}</p>{% endif %}
 
 {# The one lavender tile of the page: the promise. #}
 <section class="next-step" aria-labelledby="promise-title">
