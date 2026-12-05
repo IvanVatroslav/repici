@@ -2718,6 +2718,10 @@ msgstr "Glavna navigacija"
 msgid "Post a report"
 msgstr "Objavi oglas"
 
+msgctxt "header: the short form of Post a report"
+msgid "Post"
+msgstr "Objavi"
+
 msgid "A free, non-commercial site for lost and found animals in Zagreb."
 msgstr ""
 "Besplatna, nekomercijalna stranica za izgubljene i pronađene životinje u "

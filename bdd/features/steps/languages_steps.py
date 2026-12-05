@@ -88,18 +88,23 @@ def step_one_language_link(context, code, name):
 # Widths the sweep visits: every 10 px of a phone, the common phones, then
 # a tablet and desks. The phone widths run in a browser that behaves as a
 # phone, whose viewport grows to fit content wider than the screen.
-PHONE_WIDTHS = sorted({*range(320, 481, 10), 360, 375, 384, 390, 393, 412, 414, 428, 430})
+PHONE_WIDTHS = sorted(
+    {*range(320, 481, 10), 339, 360, 375, 384, 387, 388, 390, 393, 412, 414, 428, 430, 479}
+)
 DESK_WIDTHS = [600, 768, 1024, 1280]
 SWEPT_PAGES = {"the home page": "/", "the list of reports": "/oglasi/", "the map": "/oglasi/karta/"}
 HEADER_HEIGHT_MAX = 66
 TAP_HEIGHT_MIN = 44
-BRAND_GAP_MIN = 12
+BRAND_GAP_MIN = 16
+LABEL_GAP_MIN = 14
+# Below this width the brand may be its mark alone (site.css).
+NAME_SHOWN_FROM = 340
+FIRST_ITEM = {"Croatian": "Objavi oglas", "English": "Post a report"}
 
 # The chrome's measures. The header's parts keep their whole box. In the
 # footer, whose words may differ in width, every text line and link keeps
-# its left edge and top (from the footer's own box), and the footer its
-# height. Then what the header must be at any width: inside the screen and
-# its side margin, one line, every tap target tall enough.
+# its left edge and top, and the footer its height. The rest is what the
+# header must be at any width.
 CHROME = """async () => {
   await document.fonts.ready;
   const whole = s => [...document.querySelectorAll(s)].map(el => {
@@ -110,21 +115,31 @@ CHROME = """async () => {
     const b = el.getBoundingClientRect();
     return {"left edge": b.left - footer.left, "top": b.top - footer.top}; });
   const box = s => document.querySelector(s).getBoundingClientRect();
-  const textBox = s => {
+  const textOf = node => {
     const range = document.createRange();
-    range.selectNodeContents(document.querySelector(s).firstChild);
+    range.selectNodeContents(node);
     return range.getBoundingClientRect(); };
+  const textBox = s => textOf(document.querySelector(s).firstChild);
+  const unclipped = el =>
+    el.getBoundingClientRect().width > 1 && getComputedStyle(el).clipPath === 'none';
+  const shown = a => {
+    const seen = [...a.querySelectorAll('.nav-full, .nav-short')].find(unclipped);
+    return seen ? seen.firstChild : a.firstChild; };
   const parts = [box('header .brand'), box('header nav'), box('header .language-switch')];
   const targets = [...document.querySelectorAll('header .nav a, header .language-switch')];
   const inner = document.querySelector('.header-inner');
   const margin = parseFloat(getComputedStyle(inner).paddingRight);
-  const gapAfterBrand = textBox('header .nav a').left - box('header .brand').right;
+  const name = document.querySelector('header .brand-name');
+  const nameShown = unclipped(name)
+    && name.getBoundingClientRect().right <= box('header .brand').right + 0.5;
+  const words = [...document.querySelectorAll('header .nav a')].map(a => textOf(shown(a)));
+  words.push(textBox('header .language-switch'));
+  const brandEnd = nameShown ? textOf(name.firstChild).right : box('header .brand-mark').right;
   const address = document.querySelector('footer a[href^="mailto:"]');
   const addressLine = parseFloat(getComputedStyle(address).lineHeight);
   return {
     places: {"the brand": whole('header .brand'), "a navigation item": whole('header .nav a'),
              "the language switch": whole('header .language-switch'),
-             "the gap after the brand": [{"width": gapAfterBrand}],
              "the footer": [{"height": footer.height}],
              "a footer line or link": placed('footer p, footer li, footer a')},
     documentWidth: document.documentElement.scrollWidth,
@@ -134,7 +149,9 @@ CHROME = """async () => {
     headingLeft: box('main h1').left,
     switchTextRight: textBox('header .language-switch').right,
     contentRight: inner.getBoundingClientRect().right - margin,
-    gapAfterBrand,
+    nameShown,
+    gapAfterBrand: words[0].left - brandEnd,
+    labelGaps: words.slice(1).map((w, i) => w.left - words[i].right),
     oneLine: Math.max(...parts.map(r => r.top)) < Math.min(...parts.map(r => r.bottom)),
     headerHeight: document.querySelector('header').offsetHeight,
     lowestTarget: Math.min(...targets.map(a => a.getBoundingClientRect().height)),
@@ -163,8 +180,14 @@ def _misfits(found: dict, width: int) -> list[str]:
             f"the switch's code ends at {found['switchTextRight']:.1f}, "
             f"the content at {found['contentRight']:.1f}"
         )
+    if width >= NAME_SHOWN_FROM and not found["nameShown"]:
+        wrong.append("the site's name is not seen")
     if found["gapAfterBrand"] < BRAND_GAP_MIN:
         wrong.append(f"the first item starts {found['gapAfterBrand']:.1f} px after the brand")
+    gaps = found["labelGaps"]
+    if min(gaps) < LABEL_GAP_MIN or max(gaps) > 2 * min(gaps):
+        listed = ", ".join(f"{g:.1f}" for g in gaps)
+        wrong.append(f"the gaps between the header's words are {listed}")
     # The suite's CONTACT_EMAIL has 24 characters (bdd/run.py): never broken.
     if found["addressLines"] != 1:
         wrong.append(f"the contact address takes {found['addressLines']} lines")
@@ -204,7 +227,12 @@ def step_sweep(context, who):
                 for language, prefix in (("Croatian", ""), ("English", "/en")):
                     p.goto(f"{context.base_url}{prefix}{path}")
                     found[language] = p.evaluate(CHROME)
-                    for wrong in _misfits(found[language], width):
+                    wrongs = _misfits(found[language], width)
+                    full = FIRST_ITEM[language]
+                    first = p.locator("header .nav li:first-child")
+                    if first.get_by_role("link", name=full, exact=True).count() != 1:
+                        wrongs.append(f'the first item is not named "{full}"')
+                    for wrong in wrongs:
                         problems.setdefault(width, []).append(f"{name} in {language}: {wrong}")
                 moved = _moved(found["Croatian"]["places"], found["English"]["places"])
                 if moved:
@@ -215,9 +243,11 @@ def step_sweep(context, who):
 
 @then(
     "at every width the header is one line inside its margins on a page no wider "
-    "than the screen, lined up with the page's content and its first item at least "
-    "12 px from the brand, its tap targets are at least 44 px tall, the contact address "
-    "is one line, and nothing in the header or the footer moves between the languages"
+    "than the screen, lined up with the page's content, the site's name seen from "
+    "340 px, its first item at least 16 px from the brand and named in full, its "
+    "words at least 14 px apart and no gap more than twice another, its tap targets "
+    "at least 44 px tall, the contact address one line, and nothing in the header "
+    "or the footer moves between the languages"
 )
 def step_sweep_clean(context):
     problems = context.sweep_problems

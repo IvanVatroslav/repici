@@ -978,9 +978,15 @@ environment that made them.
   "Hrvatski"), on every screen. The header is one line inside its side
   margins at every width from 320 px up, the brand on the page content's
   left edge and the switch's code on its right edge. Below 30rem the brand
-  is a size smaller and the links closer; below 24rem (384 px) the brand
-  is its mark alone, the name kept for screen readers. The breakpoints
-  follow the header's measured needs, never single test widths. Nothing else offers the
+  is a size smaller and the links closer. Below 24.25rem (388 px) the
+  first item shows "Objavi" ("Post") instead of "Objavi oglas" ("Post a
+  report"); the short form is only seen, the link's name and what a screen
+  reader hears stay the full label. The site's name is shown from 340 px;
+  only below that is the brand its mark alone. Labels are centred in their
+  reserved boxes, which gives the more even gaps: at least 14 px between
+  the words, none more than twice another, 16 px after the name. The
+  breakpoints are the measured needs plus at least 12 px, never single
+  test widths. Nothing else offers the
   other language (the owner's decision of 5 December 2026, evening). The
   footer is a thin line, the mark, one sentence and a labelled `nav` of
   three groups, the basics first: "Oglasi" (Objavi oglas, Svi oglasi,
