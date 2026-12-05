@@ -4,6 +4,25 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Second design review (5 December 2026): one question for you
+
+A design reviewer used the site in a browser after the layout fixes, in
+both languages from 320 to 1440 px. The header and footer did not move on
+any page when the language was switched.
+
+1. **Switching language on a half-filled form empties it.** Someone who
+   has typed an address and ticked the animal on the posting form, then
+   presses EN, lands on the English form with nothing filled in and no
+   warning. Not built yet, because each way has a cost:
+   - carry what was typed to the other language's form (best for the
+     person; photos and the map pin cannot be carried, and the typed
+     values would sit in the browser tab's storage until it is closed);
+   - the browser's own "leave this page?" question (no data kept; it
+     does not work reliably on iPhones);
+   - leave it (rare: it needs a change of mind in the middle of a form).
+
+   Recommendation: carry the typed values. Say which you want.
+
 ## First aid and poisons (5 December 2026, your idea): only you can settle
 
 Built and switched off (`FIRST_AID_VISIBLE=0`; `docs/ARCHITECTURE.md`,
