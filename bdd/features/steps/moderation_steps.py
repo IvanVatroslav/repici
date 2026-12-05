@@ -14,6 +14,20 @@ def step_admin_login(context):
     admin.sign_in(p, context.base_url, context.cfg.admin_user, context.cfg.admin_password)
 
 
+@then('the front page of the administration says "{text:Q}"')
+def step_front_page_says(context, text):
+    p = page(context, "the moderator")
+    p.goto(context.base_url + "/admin/")
+    expect(p.locator("#waiting-decisions")).to_contain_text(text)
+
+
+@when('{who:Person} follows "{text:Q}" on the front page of the administration')
+def step_follow_front_page(context, who, text):
+    p = page(context, who)
+    p.goto(context.base_url + "/admin/")
+    ui.click_and_wait(p, p.locator("#waiting-decisions a").filter(has_text=text))
+
+
 @when('{who:Person} hides the report "{label:Q}"')
 def step_hide(context, who, label):
     admin.hide_report(page(context, who), context.base_url, report(context, label).public_id)

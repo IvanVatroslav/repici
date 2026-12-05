@@ -36,6 +36,19 @@ Feature: Moderation
     Then he sees "Traži novac unaprijed."
     And he sees "Vidio sam mačku."
 
+  Scenario: The front page of the administration counts what waits for a decision
+    Given Ana has posted a lost cat report named "Crnka"
+    And Marko has written "Vidio sam mačku." to the poster and reported the conversation because "Traži novac unaprijed."
+    And Ivo flags the report "Mrkva" as "Prijevara ili traženje novca"
+    And Petra flags the report "Crnka" as "Nije oglas o životinji"
+    When the moderator signs in to the administration
+    Then the front page of the administration says "Oglasi s dojavama koje čekaju odluku: 2"
+    And the front page of the administration says "Prijavljeni razgovori: 1"
+    When he follows "Prijavljeni razgovori" on the front page of the administration
+    Then he sees only Marko's conversation in the list
+    When he follows "Oglasi s dojavama koje čekaju odluku" on the front page of the administration
+    Then he sees 2 flags in the list
+
   Scenario: A moderator sees the photos of a reported conversation
     Given Marko has written "Je li ovo tvoja mačka?" with the photo "ginger-nadjena.jpg" to the poster and reported the conversation because "Provjera fotografije."
     When the moderator signs in to the administration

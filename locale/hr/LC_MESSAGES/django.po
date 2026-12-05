@@ -3868,3 +3868,12 @@ msgstr ""
 
 msgid "Yes, hide them"
 msgstr "Da, sakrij"
+
+msgid "Waiting for your decision"
+msgstr "Čeka tvoju odluku"
+
+msgid "Reports with open flags"
+msgstr "Oglasi s dojavama koje čekaju odluku"
+
+msgid "Reported conversations"
+msgstr "Prijavljeni razgovori"
