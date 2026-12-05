@@ -16,6 +16,7 @@
   <p class="notice">{% translate "We are checking this report before others can see it. It has not been deleted: your report, photos and messages are kept, and you do not need to do anything." %}</p>
 {% elif report.status == "review" %}
   {# Flagged by several visitors (flags/): say plainly that nothing is lost. #}
+  {% if report.said_resolved_in_review %}<p class="notice">{% translate "You marked this report as resolved and we have noted it. If the check finds nothing wrong, it will show as resolved." %}</p>{% endif %}
   <p class="notice">{% translate "We are checking this report because several visitors marked it as suspicious. Until a moderator has looked at it, others cannot see it. It has not been deleted: your report, photos and messages are kept, and you do not need to do anything." %}</p>
 {% endif %}
 {% if ask_confirm %}

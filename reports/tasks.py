@@ -75,9 +75,11 @@ def send_owner_links_for_email(email: str) -> None:
 def send_nudge(report_id: int, number: int) -> None:
     """Reminder ``number`` (1 to 4) to the poster of a lost report.
 
-    Sent only while the report is active (not resolved, expired, hidden or
-    deleted) and only to a confirmed address: an address whose owner has not
-    confirmed it (contacts/confirmation.py) gets the "report published" email and one notice
+    Sent only while the report is active (not resolved, expired, hidden,
+    being checked after flags (``review``) or deleted) and only to a
+    confirmed address; a reminder that falls due while the report is being
+    checked is skipped for good. An address whose owner has not confirmed
+    it (contacts/confirmation.py) gets the "report published" email and one notice
     of a first message (messaging.send_first_message_notice), nothing else.
     """
     with transaction.atomic():

@@ -352,9 +352,7 @@ def _handle_action(request, conversation: Conversation, viewer: Participant, via
     if action == "resolve" and viewer.role == Role.POSTER:
         report = conversation.report
         if report is not None and report_services.resolve_report(report):
-            messages.success(
-                request, _("Marked as resolved. We are glad! Thank you for letting us know.")
-            )
+            messages.success(request, report_services.resolved_message(report))
         return here
     return here
 

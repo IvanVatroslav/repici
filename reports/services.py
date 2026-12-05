@@ -6,6 +6,7 @@ from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import get_language
+from django.utils.translation import gettext as _
 
 from adapters import vision
 from adapters.storage import delete_quietly, save_bytes
@@ -215,6 +216,10 @@ def can_extend(report: Report) -> bool:
 
 
 def can_resolve(report: Report) -> bool:
+    """An owner whose pet came home can say so while the report is being
+    checked too, once; the report stays off public pages (Report.resolve)."""
+    if report.status == Status.REVIEW:
+        return report.resolved_at is None
     return report.effective_status in (Status.ACTIVE, Status.EXPIRED)
 
 
@@ -228,11 +233,21 @@ def extend_report(report: Report) -> bool:
 
 
 def resolve_report(report: Report) -> bool:
-    """Mark the report as resolved. False if it is not active or expired."""
+    """Mark the report as resolved. False if it is not active, expired or being checked."""
     if not can_resolve(report):
         return False
     report.resolve()
     return True
+
+
+def resolved_message(report: Report) -> str:
+    """What the owner reads after marking the report resolved."""
+    if report.said_resolved_in_review:
+        return _(
+            "Thank you for letting us know. We are still checking the report, "
+            "so it will not be shown until the check is done."
+        )
+    return _("Marked as resolved. We are glad! Thank you for letting us know.")
 
 
 def expire_due_reports() -> int:

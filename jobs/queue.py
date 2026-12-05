@@ -165,12 +165,39 @@ def run_once() -> bool:
     return True
 
 
+def status_after_worker_died(attempts: int, max_attempts: int) -> str:
+    """A job whose worker died while running it goes back to the queue while it
+    has attempts left. Each claim counts as an attempt, so a job that kills its
+    worker (out of memory on one photo) cannot run for ever."""
+    return Job.Status.QUEUED if attempts < max_attempts else Job.Status.FAILED
+
+
 def requeue_stale() -> int:
-    """Put back jobs whose worker died while running them."""
-    cutoff = timezone.now() - STALE_LOCK
-    return Job.objects.filter(status=Job.Status.RUNNING, locked_at__lt=cutoff).update(
-        status=Job.Status.QUEUED, locked_at=None
-    )
+    """Put back jobs whose worker died while running them, and fail the ones
+    that have used their attempts. Returns how many were put back."""
+    now = timezone.now()
+    requeued = 0
+    with transaction.atomic():
+        stale = Job.objects.select_for_update(skip_locked=True).filter(
+            status=Job.Status.RUNNING, locked_at__lt=now - STALE_LOCK
+        )
+        for job in stale:
+            job.status = status_after_worker_died(job.attempts, job.max_attempts)
+            job.locked_at = None
+            if job.status == Job.Status.QUEUED:
+                requeued += 1
+            else:
+                job.finished_at = now
+                job.last_error = f"The worker stopped while running it, {job.attempts} times."
+                logger.error(
+                    "Job %s (id %s) failed permanently: the worker stopped while running it, "
+                    "%s times",
+                    job.task,
+                    job.pk,
+                    job.attempts,
+                )
+            job.save(update_fields=["status", "locked_at", "finished_at", "last_error"])
+    return requeued
 
 
 def purge_finished(older_than_days: int = 14) -> int:

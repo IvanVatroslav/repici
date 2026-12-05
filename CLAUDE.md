@@ -138,8 +138,9 @@ Known problems, most important first:
 Reviewed again on 2 December 2026 (the commits after `1dc6a87`): expired
 rate-limit rows are now deleted hourly by the worker (the database cache
 never deleted them, and every cache write counts the table); photo
-embedding waits until no other job is due, so a backlog never delays an
-email; without the model files an embedding job ends at once with one log
+embedding waits until no other job is due, and (since 5 December 2026)
+periodic tasks also run between jobs, so a backlog delays an email or a
+periodic task by at most the one photo being embedded; without the model files an embedding job ends at once with one log
 line per process instead of five failing attempts per photo; "not my
 animal" gives the same answer for any report id; the poster page has a
 `<main>` landmark and is checked to print on one A4 page.
@@ -364,6 +365,25 @@ seen: the app behind a real proxy, IPv6 traffic other than headers the
 suite wrote, the admin's address block on a screen, a body cap at a proxy.
 Owner items are in `docs/NEEDS_OWNER.md`.
 
+Fixed on 5 December 2026 after a review of the 4 December work, not yet
+reviewed by the owner: a message written while the email about the
+previous one was being sent was never emailed. Now no row lock is held
+across a send, and the job schedules what arrived meanwhile, in one
+grouped-email implementation for messages, alerts and finds nearby
+(`jobs/grouped.py`). A job whose worker died is failed once it has used
+its attempts, and periodic tasks also run between jobs
+(`docs/ARCHITECTURE.md`, "Background jobs"). An owner can mark a report
+that is being checked as resolved; it stays off public pages until a
+moderator keeps it (then resolved) or hides it. Finds nearby posted
+before the owner confirmed are emailed when they confirm. New scenarios
+cover reports being checked (poster, contact form, flag form, alerts,
+reminders, finds nearby, "home" while being checked) and the nearby-finds
+daily cap. After merging `review-fixes` at `220315e`, on native Windows:
+`make test` (351), `make lint`, `make check`, `make bdd` (403 passed, 5
+tour scenarios skipped, 4 shards) and `make bdd-tour` (5) passed.
+The message race was seen only with the BDD mail catcher holding an
+email; the alert race needs two workers and was never run; the worker
+changes were seen only in scratch runs, never with a real backlog.
 Fixed on 5 December 2026 after a security and privacy review (branch
 `worktree-agent-aa7345abbe5514365`), not yet reviewed by the owner: the
 retention clock never stops (`reports/retention.py`, new

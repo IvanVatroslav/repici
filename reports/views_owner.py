@@ -76,10 +76,6 @@ def _extended_message() -> str:
     }
 
 
-def _resolved_message() -> str:
-    return _("Marked as resolved. We are glad! Thank you for letting us know.")
-
-
 def _ctx(request, report, **extra):
     token = request.owner_token
     ctx = {
@@ -408,7 +404,7 @@ def photos(request, report):
 @owner_required
 def resolve(request, report):
     if services.resolve_report(report):
-        messages.success(request, _resolved_message())
+        messages.success(request, services.resolved_message(report))
     return redirect(ownership.owner_url("manage", report.public_id, request.owner_token))
 
 
@@ -482,14 +478,20 @@ def reminder_action(request, public_id: str, action: str, token: str):
     report = Report.objects.filter(public_id=public_id).first()
     if report is None or not nudges.action_token_ok(token, public_id, action):
         return render(request, "reports/no_access.html", {"public_id": public_id}, status=403)
+    if report.said_resolved_in_review:
+        unchanged = services.resolved_message(report)
+    elif report.status == Status.REVIEW:
+        unchanged = _("We are checking this report, so nothing was changed.")
+    else:
+        unchanged = _("This report is no longer active, so nothing was changed.")
     done = ""
     if request.method == "POST":
         if action == nudges.EXTEND:
-            done = _extended_message() if services.extend_report(report) else ""
+            done = _extended_message() if services.extend_report(report) else unchanged
         else:
-            done = _resolved_message() if services.resolve_report(report) else ""
-        if not done:
-            done = _("This report is no longer active, so nothing was changed.")
+            done = (
+                services.resolved_message(report) if services.resolve_report(report) else unchanged
+            )
     can = services.can_extend if action == nudges.EXTEND else services.can_resolve
     possible = can(report)
     return render(
@@ -499,6 +501,7 @@ def reminder_action(request, public_id: str, action: str, token: str):
             "action": action,
             "done": done,
             "possible": possible,
+            "unchanged": unchanged,
             "label": report.title,
             "public_url": (reverse("reports:detail", args=[public_id]) if report.is_public else ""),
             "expiry_days": settings.REPORT_EXPIRY_DAYS,
