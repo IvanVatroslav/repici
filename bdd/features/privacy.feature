@@ -36,27 +36,45 @@ Feature: Privacy on public pages
     Then none of the private details appear on the page or in its source
 
     Examples:
-      | public page                         |
-      | the home page                       |
-      | the list of reports                 |
-      | the list of reports near Maksimir   |
-      | the list including resolved reports |
-      | the map page                        |
-      | the report page                     |
-      | the contact page                    |
-      | the poster page                     |
-      | the image page                      |
-      | the story image page                |
-      | the page the short address opens    |
-      | the privacy page                    |
-      | the about page                      |
-      | the support page                    |
-      | the alerts page                     |
-      | the page after asking for alerts    |
-      | the flag page                       |
-      | the page after flagging             |
-      | the sitemap                         |
-      | the robots file                     |
+      | public page                                 |
+      | the home page                               |
+      | the list of reports                         |
+      | the list of reports near Maksimir           |
+      | the list including resolved reports         |
+      | the map page                                |
+      | the report page                             |
+      | the contact page                            |
+      | the poster page                             |
+      | the image page                              |
+      | the story image page                        |
+      | the page the short address opens            |
+      | the privacy page                            |
+      | the about page                              |
+      | the support page                            |
+      | the alerts page                             |
+      | the page after asking for alerts            |
+      | the flag page                               |
+      | the page after flagging                     |
+      | the sitemap                                 |
+      | the robots file                             |
+      | the English home page                       |
+      | the English list of reports                 |
+      | the English list of reports near Maksimir   |
+      | the English list including resolved reports |
+      | the English map page                        |
+      | the English report page                     |
+      | the English contact page                    |
+      | the English poster page                     |
+      | the English image page                      |
+      | the English story image page                |
+      | the English page the short address opens    |
+      | the English privacy page                    |
+      | the English about page                      |
+      | the English support page                    |
+      | the English alerts page                     |
+      | the English page after asking for alerts    |
+      | the English flag page                       |
+      | the English page after flagging             |
 
   Scenario: A report being checked after flags shows nothing of itself, and the owner's emails about it nothing private
     Given Ana has confirmed her email address

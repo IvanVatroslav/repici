@@ -23,6 +23,7 @@ from django.views.decorators.vary import vary_on_headers
 
 from adapters.maps import map_config, tile_source
 from contacts.disclosure import public_phone
+from core.languages import leave_out_twin
 from core.links import absolute
 from core.search_engines import mark_indexable, open_to_search_engines
 from core.site_donation import host_of
@@ -49,6 +50,13 @@ SHARE_IMAGE_MAX_AGE = 600
 
 
 @require_safe
+def _being_checked(request):
+    """The "being checked" 404: nothing of the report, its id included, so
+    the language links lead to the home pages, not to the report's twin."""
+    leave_out_twin(request)
+    return render(request, "reports/being_checked.html", status=404)
+
+
 @open_to_search_engines
 def home(request):
     # Reports with a photo first: the strip is the home page's picture of the site.
@@ -71,7 +79,7 @@ def detail(request, public_id: str):
         if Report.objects.filter(public_id=public_id, status=Status.REVIEW).exists():
             # Being checked after flags: say so (people scanning a poster must
             # not think the animal is home), with nothing of the report.
-            return render(request, "reports/being_checked.html", status=404)
+            return _being_checked(request)
         raise Http404
     public = to_public(report, public_phone=public_phone(report))
     is_owner = ownership.has_cookie_access(request, public_id)
@@ -194,7 +202,7 @@ def short_code(request, code: str):
         checked = Report.objects.filter(public_id__startswith=code.lower(), status=Status.REVIEW)
         # Among public and checked reports together the checked one is the only match.
         if checked[:2].count() == 1:
-            return render(request, "reports/being_checked.html", status=404)
+            return _being_checked(request)
         raise Http404
     if len(found) == 1:
         return redirect(to_public(found[0]).url)

@@ -101,7 +101,14 @@ def step_post_private_found(context):
     remember_report(context, posted)
 
 
+ENGLISH = "the English "
+
+
 def _public_url(context, name: str) -> str:
+    """The page's address; "the English report page" is the /en/ twin of "the report page"."""
+    if name.startswith(ENGLISH):
+        croatian = _public_url(context, "the " + name.removeprefix(ENGLISH))
+        return croatian.replace(context.base_url, context.base_url + "/en", 1)
     base = context.base_url
     maksimir = PLACES["Maksimir"]
     return {
@@ -146,7 +153,7 @@ def step_visitor_opens(context, public_page):
         return
     p = visitor(context).page
     p.goto(url)
-    if public_page == "the map page":
+    if public_page in ("the map page", "the English map page"):
         # Open the report's popup too, so its text is part of the page.
         marker = p.locator("#reports-map .map-dot").first
         marker.click()

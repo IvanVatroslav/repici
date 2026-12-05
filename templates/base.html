@@ -12,6 +12,10 @@
   <link rel="preload" href="{% static 'fonts/figtree-latin-ext-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  {# The page in both languages and which one this is (core/languages.py). #}
+  {% block language_links %}{% if LANGUAGE_LINKS.canonical %}<link rel="canonical" href="{{ LANGUAGE_LINKS.canonical }}">
+  {% for code, url in LANGUAGE_LINKS.alternates %}<link rel="alternate" hreflang="{{ code }}" href="{{ url }}">
+  {% endfor %}{% endif %}{% endblock %}
   {% block head %}{% endblock %}
 </head>
 <body>
@@ -26,12 +30,20 @@
           <li><a href="{% url 'reports:home' %}"{% if here == "reports:home" %} aria-current="page"{% elif here == "reports:create" %} aria-current="true"{% endif %}>{% translate "Post a report" %}</a></li>
           <li><a href="{% url 'reports:list' %}"{% if here == "reports:list" %} aria-current="page"{% elif here == "reports:detail" %} aria-current="true"{% endif %}>{% translate "Reports" %}</a></li>
           <li><a href="{% url 'reports:map' %}"{% if here == "reports:map" %} aria-current="page"{% endif %}>{% translate "Map" %}</a></li>
+          {# From 48rem only (site.css); on a phone the footer and the suggestion line carry it. #}
+          {% with switch=LANGUAGE_LINKS %}<li class="nav-language"><a href="{{ switch.switch_url }}" lang="{{ switch.switch_code }}" hreflang="{{ switch.switch_code }}">{{ switch.switch_name }}</a></li>{% endwith %}
         </ul>
       </nav>
       {% endwith %}
     </div>
   </header>
   <main id="main">
+    {% with suggestion=LANGUAGE_LINKS.suggestion %}{% if suggestion %}
+    {# Only when the browser prefers the other language (core/languages.py): one line, in that language. #}
+    <div class="wrap">
+      {% language suggestion.code %}<p class="notice language-line" lang="{{ suggestion.code }}"><a href="{{ suggestion.url }}" hreflang="{{ suggestion.code }}">{% if suggestion.code == "en" %}{% translate "Read this page in English" %}{% else %}{% translate "Read this page in Croatian" %}{% endif %}</a></p>{% endlanguage %}
+    </div>
+    {% endif %}{% endwith %}
     {# Messages come first, above a full-width hero too, so they are seen. #}
     {% if messages %}
     <div class="wrap">
@@ -62,6 +74,8 @@
         {% if SUPPORT_PAGE_VISIBLE %}<li><a href="{% url 'reports:support' %}">{% translate "Support the site" %}</a></li>{% endif %}
         <li><a href="{% url 'reports:privacy' %}">{% translate "Privacy" %}</a></li>
         <li>{% translate "Write to us:" %} <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a></li>
+        {# The same page in the other language, named in that language (core/languages.py). #}
+        <li><a class="language-switch" href="{{ LANGUAGE_LINKS.switch_url }}" lang="{{ LANGUAGE_LINKS.switch_code }}" hreflang="{{ LANGUAGE_LINKS.switch_code }}">{{ LANGUAGE_LINKS.switch_name }}</a></li>
       </ul>
     </div>
   </footer>

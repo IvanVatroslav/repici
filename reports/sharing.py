@@ -24,6 +24,7 @@ from django.utils import dateformat, timezone
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 
+from core import dates
 from core.links import absolute
 
 from . import codes, share_card, wording
@@ -86,7 +87,7 @@ def _moment(report: PublicReport):
 
 
 def _short_date(report: PublicReport) -> str:
-    return dateformat.format(_moment(report), "j. n.")
+    return dates.day(report.event_at)
 
 
 def _when(report: PublicReport) -> str:
@@ -279,7 +280,7 @@ def preview_description(report: PublicReport) -> str:
         return cut(_closed_description(report), DESCRIPTION_LIMIT)
     if report.ending == "expired":
         return _("The report expired on %(date)s and may be out of date.") % {
-            "date": dateformat.format(timezone.localtime(report.expires_at), "j. n. Y.")
+            "date": dates.full_date(report.expires_at)
         }
     ask = wording.short_ask(report.report_type, report.species, report.sex).rstrip(":") + "."
     colours = wording.looks("", report.colour_labels, report.species, report.sex)

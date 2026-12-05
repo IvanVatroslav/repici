@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load i18n static %}
+{% extends "base.html" %}{% load i18n static dates %}
 {% block title %}{% translate "Manage your report" %} · {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <header class="manage-head">
@@ -60,7 +60,7 @@
   {% if can_extend %}
   <li><form method="post" action="{{ urls.extend }}">{% csrf_token %}
     <button type="submit" class="button button-secondary">{% blocktranslate %}Keep active for {{ expiry_days }} more days{% endblocktranslate %}</button>
-    <p class="help">{% if report.is_expired %}{% blocktranslate with d=report.expires_at|date:"j. n. Y." %}Expired on {{ d }}.{% endblocktranslate %}{% else %}{% blocktranslate with d=report.expires_at|date:"j. n. Y." %}Currently active until {{ d }}.{% endblocktranslate %}{% endif %}</p>
+    <p class="help">{% if report.is_expired %}{% blocktranslate with d=report.expires_at|full_date %}Expired on {{ d }}.{% endblocktranslate %}{% else %}{% blocktranslate with d=report.expires_at|full_date %}Currently active until {{ d }}.{% endblocktranslate %}{% endif %}</p>
   </form></li>
   {% endif %}
 </ul>

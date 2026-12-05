@@ -78,6 +78,8 @@ MIDDLEWARE = [
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
+    # Also for /en/ addresses, where LocaleMiddleware leaves Vary out (core/languages.py).
+    "core.languages.VaryOnAcceptLanguageMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -104,6 +106,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.site",
+                "core.context_processors.languages",
             ],
         },
     },
@@ -158,11 +161,12 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-# Internationalisation: Croatian is the default and, for now, the only UI
-# language. Source strings are English msgids, so adding ("en", "English")
-# here later only needs a locale/en catalogue (or none at all).
+# Internationalisation: Croatian at the site's plain addresses, English under
+# /en/ (core/urls.py, core/languages.py). Source strings are English msgids;
+# locale/en holds only the English that differs from them. Each name is the
+# language's name in itself, as the switch shows it.
 LANGUAGE_CODE = "hr"
-LANGUAGES = [("hr", "Hrvatski")]
+LANGUAGES = [("hr", "Hrvatski"), ("en", "English")]
 LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = "Europe/Zagreb"
 USE_I18N = True

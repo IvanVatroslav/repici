@@ -139,6 +139,10 @@ h3 { font-size: var(--font-size-16); line-height: 1.5rem; margin: .25rem 0; }
 .nav a:hover { color: var(--accent); text-decoration: underline; }
 /* The section you are in: violet, bold and underlined, never a coloured bar. */
 .nav a[aria-current] { color: var(--accent); font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .45em; }
+/* The other language: in the header only from 48rem, where it fits; the footer always has it. */
+.nav-language { display: none; }
+/* The suggestion of the page in the other language: one outlined line, never a tile. */
+.language-line { margin: .75rem 0 0; padding-block: .5rem; }
 
 main { padding-bottom: 4rem; min-height: 60vh; }
 main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
@@ -801,6 +805,7 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
   .wrap { padding: 0 2rem; }
   h1, .detail-head .detail-title { font-size: 2.25rem; line-height: 2.75rem; }
   .nav a { font-size: var(--font-size-16); padding: 0 .75rem; }
+  .nav-language { display: block; }
   .footer-inner { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
   .footer-links { flex-direction: column; }
   .footer-links a { min-height: 2.25rem; }

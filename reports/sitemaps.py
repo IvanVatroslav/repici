@@ -1,8 +1,9 @@
 """/sitemap.xml: the pages search engines may index (core/search_engines.py).
 
-Built only from the list's own public query and public columns: the
-report's public id and when it last changed. Addresses come from SITE_URL,
-never from the request's Host header.
+Each page is listed in Croatian and in English. Built only from the
+list's own public query and public columns: the report's public id and
+when it last changed. Addresses come from SITE_URL, never from the
+request's Host header.
 """
 
 from urllib.parse import urlsplit
@@ -16,6 +17,12 @@ from .views_post import TYPE_SLUGS
 
 
 class _SiteUrlSitemap(Sitemap):
+    # Every page in Croatian and under /en/, each naming the other as its
+    # alternate and the Croatian address as x-default (core/languages.py).
+    i18n = True
+    alternates = True
+    x_default = True
+
     def get_protocol(self, protocol=None):
         return urlsplit(settings.SITE_URL).scheme
 

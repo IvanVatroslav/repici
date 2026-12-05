@@ -1,4 +1,4 @@
-{% load static i18n %}<!doctype html>
+{% load static i18n dates %}<!doctype html>
 {% get_current_language as LANGUAGE_CODE %}
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
@@ -20,7 +20,7 @@
     {% if report.cover %}<img class="poster-photo" src="{{ report.cover.url }}" alt="{% translate 'Photo of the animal' %}">{% endif %}
     {% if report.name %}<p class="poster-name">{{ report.name }}</p>{% endif %}
     {% if report.colour_labels %}<p class="poster-facts">{{ report.colour_labels|join:", " }}</p>{% endif %}
-    <p class="poster-where">{{ report.event_label }}: {{ report.event_at|date:"j. n. Y." }}{% if report.area_name %}, {{ report.area_name }}{% endif %}</p>
+    <p class="poster-where">{{ report.event_label }}: {{ report.event_at|full_date }}{% if report.area_name %}, {{ report.area_name }}{% endif %}</p>
     {% if description %}<p class="poster-description">{{ description }}</p>{% endif %}
     <div class="poster-contact">
       <div class="poster-qr" role="img" aria-label="{% translate 'QR code that opens the report page' %}">{{ qr_svg }}</div>

@@ -1,10 +1,10 @@
-{% load i18n %}{% autoescape off %}{% translate "Hello," %}
+{% load i18n dates %}{% autoescape off %}{% translate "Hello," %}
 
 {% translate "you asked for your links. The links in our older emails no longer work: use these." %}
 {% if links %}
 {% translate "Your reports. Each link lets you edit the report, mark it as resolved, extend it or delete it together with your data:" %}
 {% for item in links %}
-- {{ item.report.headline }}{% if item.report.name %} ({{ item.report.name }}){% endif %}, {{ item.report.created_at|date:"j. n. Y." }}
+- {{ item.report.headline }}{% if item.report.name %} ({{ item.report.name }}){% endif %}, {{ item.report.created_at|full_date }}
   {{ item.manage_url }}
 {% endfor %}{% endif %}{% if conversations %}
 {% translate "Your conversations. Each link opens the conversation, where you read and write messages:" %}

@@ -53,6 +53,7 @@ models: ## Download the matching model weights (about 460 MB) into .models/, che
 # process, and without DJANGO_DEBUG the settings demand the production
 # security variables. Django's test runner turns DEBUG off again itself.
 test: export DJANGO_DEBUG ?= 1
+test: compilemessages
 test: ## Unit tests of the pure logic, in seconds (no database, no browser)
 	$(PY) manage.py test $(TEST_ARGS)
 
@@ -60,20 +61,24 @@ test: ## Unit tests of the pure logic, in seconds (no database, no browser)
 bdd-install: ## Install the BDD suite's dependencies into .venv
 	uv pip install --python .venv -r requirements-bdd.txt
 
+bdd: compilemessages
 bdd: ## Run every BDD scenario, in BDD_SHARDS (4) separate app environments at once
 	$(PY) bdd/run.py $(BDD_ARGS)
 
 # The inner loop while building; `make bdd` stays the gate. Left out: the
 # look-alike matching (real models), the short-expiry instance's waits and
 # the small limits' waits (README, "BDD scenarios").
+bdd-quick: compilemessages
 bdd-quick: ## Every BDD scenario except @matching, @short_expiry and @small_limits
 	$(PY) bdd/run.py "--tags=not @tour and not @matching and not @short_expiry and not @small_limits" $(BDD_ARGS)
 
 # One environment: the pictures go to bdd/artifacts/tour/, not a shard's folder.
 bdd-tour: export BDD_SHARDS = 1
+bdd-tour: compilemessages
 bdd-tour: ## Save phone-size screenshots of the main pages to bdd/artifacts/tour/
 	$(PY) bdd/run.py --tags=@tour $(BDD_ARGS)
 
+run: compilemessages
 run: ## Run the dev server locally
 	$(PY) manage.py migrate && $(PY) manage.py createcachetable && $(PY) manage.py runserver
 
@@ -118,11 +123,19 @@ deploy-check: export DJANGO_SILENCED_CHECKS = security.W021,gis.W001
 deploy-check: ## Django's deployment checks (check --deploy) with production-like settings
 	$(PY) manage.py check --deploy --fail-level WARNING
 
+# Croatian only, without locations, so a run changes no line it need not.
+# locale/en is kept by hand (docs/DECISIONS.md, "Croatian and English").
 messages: ## Extract translatable strings into locale/hr
 	$(PY) manage.py makemessages -l hr --ignore=.venv --ignore=staticfiles --ignore=bdd --no-location
 
+# Every target that serves pages or runs tests compiles first: builders
+# commit .po files only, so a committed .mo may be older than its .po.
+compilemessages: export DJANGO_DEBUG ?= 1
+# Touched first: compilemessages skips a .po older than its .mo, and a .mo
+# checked out again is newer than the .po it was not compiled from.
 compilemessages: ## Compile translations (.po -> .mo)
-	$(PY) manage.py compilemessages -l hr --ignore=.venv
+	$(PY) -c "import pathlib; [p.touch() for p in pathlib.Path('locale').glob('*/LC_MESSAGES/*.po')]"
+	$(PY) manage.py compilemessages -l hr -l en --ignore=.venv
 
 # --- Native Windows: a local Postgres in .pgdata (see README) ----------------
 # One plain command per recipe, so they work under both cmd.exe and sh.
