@@ -154,4 +154,6 @@
 <script src="{% static 'js/report-map.js' %}"></script>
 {% if report.video.embed_url %}<script src="{% static 'js/video-embed.js' %}"></script>{% endif %}
 {% if report.donation or report.status == "active" %}<script src="{% static 'js/copy-text.js' %}"></script>{% endif %}
+{# The contact form (messaging/_contact_block.html) is marked data-submit-once. #}
+<script src="{% static 'js/submit-once.js' %}"></script>
 {% endblock %}
