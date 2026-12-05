@@ -129,8 +129,8 @@ Known problems, most important first:
    lint passed. It has not been fixed or run by hand since. Its
    "Translations compile" and "Django checks" steps set only
    `DJANGO_SECRET_KEY`, so they will fail at settings import: with debug
-   off the settings need the four production variables, `CONTACT_EMAIL`
-   and `PRIVATE_MEDIA_ROOT`. It has no unit-test step.
+   off the settings need the four production variables, `CONTACT_EMAIL`,
+   `OPERATOR_EMAIL` and `PRIVATE_MEDIA_ROOT`. It has no unit-test step.
 2. The privacy page is a draft and needs a legal read.
 3. No LICENSE file has been chosen yet.
 4. The lost-link form ("Pošalji mi moje poveznice",
@@ -258,9 +258,9 @@ Open flags from `FLAGS_TO_HIDE` (3) different networks give the report the
 new status `review` ("Na provjeri"): off every public page until a
 moderator hides it or keeps it in the admin list "Dojave o sumnjivim
 oglasima"; a kept report is never hidden by flags again. A flag stores a
-keyed hash of the visitor's network, never an address. Moderators get no
-email about flags: they see them in that list and (since 5 December 2026)
-as a count on the admin's front page. Limits per connection were raised (reports 20 an
+keyed hash of the visitor's network, never an address. Moderators see
+flags in that list and (since 5 December 2026) as a count on the admin's
+front page; `OPERATOR_EMAIL` is emailed the counts (see below). Limits per connection were raised (reports 20 an
 hour, new conversations 60 a day, `docs/DECISIONS.md`); they and the flag
 count need `NUM_PROXIES` to be right. `make test` (193), `make lint`,
 `make check`, `make bdd` (231 passed, 4 tour scenarios skipped) and
@@ -729,6 +729,28 @@ under load; `contact.feature` alone then had 78 passed and 1 failed (line
 170, the "Šaljem..." button, as on earlier runs). Never seen: a real
 English message or report; the English rules are guesses
 (`docs/NEEDS_OWNER.md`).
+Added on 5 December 2026 (branch `worktree-agent-a68822987f3930d71`, item
+1 of the owner's approved list in `docs/NEXT.md`, backups excepted), not
+yet reviewed by the owner: the person who runs the site, at the new
+required setting `OPERATOR_EMAIL`, gets "Čeka te odluka" when a report goes
+to "being checked", a conversation is reported or a message is held,
+grouped (`OPERATOR_EMAIL_INTERVAL_SECONDS`, 900), counted at send time with
+the admin front page's own counts, nothing sent when nothing waits, only
+numbers and admin links; an error alert per distinct error an hour for a
+request, a job that failed for good or a periodic task that raised, with
+the route or task name, the class and the traceback's places, never the
+message or the path (`operations/`, a logging handler of our own, see
+`docs/DECISIONS.md`); and `/stanje-sustava/`, "ok" or 503 "database" or
+"worker" from a heartbeat the worker writes every minute. On native
+Windows: `make test` (437), `make lint`, `make check` ("No changes
+detected"), `make deploy-check` (clean with `MATCHING_EMBEDDER=off`, the
+worktree has no model files) and `make bdd` without `@tour` and
+`@matching` (545 passed, 18 skipped, two shards, 1285 s) passed; every new
+scenario and unit test was seen failing against broken code. The request
+error alert was seen by hand only (a view made to raise, three requests,
+one email on the console backend, no token or address in it). Never seen:
+a real mailbox, an uptime checker calling the health address, a database
+that is down, the alerts from the worker.
 
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.

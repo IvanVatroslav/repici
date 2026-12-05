@@ -344,7 +344,9 @@ after repeated wrong passwords (django-axes); see `docs/ARCHITECTURE.md`,
   and `NUM_PROXIES` are set. Behind one HTTPS proxy: `1`, `1`, a number of
   seconds (start with `3600`, later `31536000`) and `1`. It also refuses to
   start without `CONTACT_EMAIL`, the address people write to about the site
-  (footer, privacy page, manage page, every "do not reply" email), and,
+  (footer, privacy page, manage page, every "do not reply" email), without
+  `OPERATOR_EMAIL`, the address of the person who runs the site (emails
+  when a decision waits and error alerts; may be the same address), and,
   with the filesystem storage, without `PRIVATE_MEDIA_ROOT`.
 - `DJANGO_HSTS_INCLUDE_SUBDOMAINS` and `DJANGO_HSTS_PRELOAD` (both off).
 - `ADMIN_LOGIN_FAILURE_LIMIT` (5) and `ADMIN_LOGIN_COOLOFF_SECONDS` (900).

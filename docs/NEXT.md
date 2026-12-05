@@ -314,7 +314,11 @@ built unless its line says so.
 1. An email to the moderator when something waits for them (a report held
    for review, a reported conversation, a held message), error alerts, a
    backup of the database and the photos, and a health address for an
-   uptime check.
+   uptime check. Built on 5 December 2026, except the backups, which wait
+   for the choice of server: `OPERATOR_EMAIL`, "Čeka te odluka", error
+   alerts and `/stanje-sustava/` (`docs/ARCHITECTURE.md`, "Telling the
+   person who runs the site"). Not yet set up: an outside uptime checker
+   that calls the health address.
 2. A sitemap and a robots file, with only active reports open to search
    engines, and a count of pets that got home.
 3. The English version (above).

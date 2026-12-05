@@ -355,6 +355,7 @@ def step_email_not_contains(context, text):
 
 
 @then("that email names neither {who:Person} nor his address")
+@then("that email names neither {who:Person} nor her address")
 def step_email_names_nobody(context, who):
     someone = person(context, who)
     text = context.last_email.text

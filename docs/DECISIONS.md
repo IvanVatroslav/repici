@@ -475,7 +475,9 @@ tell a moderator. The owner approved a flag link and automatic hiding.
   the real protection in both directions.
 - **Moderators hear about flags from the admin only**, the same way as
   about reported conversations: the list and (since 5 December 2026) a
-  count on the admin's front page. No email is sent.
+  count on the admin's front page. No email was sent until 5 December
+  2026; now `OPERATOR_EMAIL` gets one when a report goes to "being
+  checked" (see "Telling the person who runs the site").
 - **Retention** follows the other records: flags go `FLAG_RETENTION_DAYS`
   (90) after the report is resolved, expires or (since 5 December 2026)
   goes off public pages, and with the report when it is deleted.
@@ -887,7 +889,8 @@ decided the fixes.
   nothing. The site's own holds are not counted: they are rare and each
   has its own cause. Cost: on a bad night ten honest reports can still go
   down before the ceiling, and the eleventh scam stays up until a moderator
-  looks. Moderators are still not emailed (`docs/NEEDS_OWNER.md`).
+  looks. The ceiling itself is only logged; each report that goes to
+  "being checked" is emailed to `OPERATOR_EMAIL` (since 5 December 2026).
 - **A conversation's first report is never overwritten, and reporting back
   holds both sides.** A reported writer pressed "report" himself: his
   messages went through again and the owner's report was erased. Now the
@@ -974,6 +977,56 @@ free, and for a page for donations towards the hosting and his costs.
   the scam rules (`messaging/safety.py`, `reports/public_text.py`) assume.
 - **Separate from `FUNDRAISING`.** That switch is for fundraisers on
   reports; the support page neither reads nor changes it.
+
+## Telling the person who runs the site (built 5 December 2026)
+
+Approved by the owner on 5 December 2026 (`docs/NEXT.md`). Backups are not
+part of it: they wait for the choice of server.
+
+- **One address, `OPERATOR_EMAIL`**, required with debug off like
+  `CONTACT_EMAIL` (it may be the same). One address because one person runs
+  the site; with debug on and none set nothing is sent, so a laptop needs
+  no mailbox.
+- **"Čeka te odluka" is grouped and counted at send time.** A report going
+  to "being checked" (every cause, through `put_in_review`), a reported
+  conversation and a held message queue it; at most one per
+  `OPERATOR_EMAIL_INTERVAL_SECONDS` (15 minutes) through the same
+  `jobs/grouped.py` as the other grouped emails. It counts with the
+  admin front page's own function, so the two never disagree, and sends
+  nothing when a moderator already decided. The first email goes out at
+  once, like the other grouped emails: a waiting report is off the site.
+  The setting is named in seconds like `MESSAGE_NOTIFY_INTERVAL_SECONDS`.
+- **Numbers and links only.** A mailbox is outside the site's retention and
+  its access control, so the email names no report, person, address,
+  message or photo. The moderator reads the details in the admin.
+- **Error alerts through a small logging handler of our own, not Django's
+  `AdminEmailHandler`.** That handler puts the log message in the subject
+  (for a request, "Internal Server Error: " and the path, which in an owner
+  link holds the token) and its reporter writes the request's GET, POST,
+  cookies, headers and every frame's local variables into the body; its
+  filtering hides only names that look like secrets. A restricted reporter
+  would have to override most of it, and the subject would still need a
+  new handler. Ours (`operations/error_alerts.py`) builds the email from
+  the route name, the exception's class and the traceback's file, line and
+  function names, sends it through `adapters/email.py` like every email,
+  and limits it to one per error an hour with `core/ratelimit.py`. The
+  message is left out because database errors quote the values they were
+  given.
+- **Jobs and periodic tasks opt in.** Only records with an exception from
+  `django.request`, and records that carry `alert_source` (a job that
+  failed for good or whose worker died five times, a periodic task that
+  raised), are emailed. Other `logger.error` calls stay in the log: they
+  were written for the log and some name ids.
+- **A database that is down sends no alert**: the limiter counts in the
+  database cache, and an email per request while it is down would flood
+  the mailbox. The health address answers 503 "database" instead, for an
+  outside uptime checker.
+- **The health address reads a heartbeat row.** The worker's periodic-task
+  clock lives in its process, so the periodic task
+  `operations.record_heartbeat` writes the time every minute; 10 minutes
+  without it is "worker". `/stanje-sustava/` has a hyphen, so it can never
+  be a report's short code, and is not rate-limited because nothing about
+  the request is read and the answer is one word.
 
 ## Hosting plan (nothing is deployed yet)
 

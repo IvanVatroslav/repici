@@ -52,7 +52,12 @@ class Command(BaseCommand):
                 try:
                     p.func()
                 except Exception:
-                    logger.exception("Periodic task %s failed", p.name)
+                    # alert_source: emailed to OPERATOR_EMAIL (operations/error_alerts.py).
+                    logger.exception(
+                        "Periodic task %s failed",
+                        p.name,
+                        extra={"alert_source": f"periodic task {p.name}"},
+                    )
         queue.requeue_stale()
 
     def _request_stop(self, *_):

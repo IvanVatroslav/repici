@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     "alerts",
     "flags",
     "places",
+    "operations",
 ]
 
 MIDDLEWARE = [
@@ -221,6 +222,23 @@ except ValidationError as error:
     raise ImproperlyConfigured(f"CONTACT_EMAIL is not an email address: {CONTACT_EMAIL!r}") from (
         error
     )
+
+# The person who runs the site (operations/): told by email when a decision
+# waits in the admin and when something breaks. Required in production; may
+# be the same address as CONTACT_EMAIL. With debug on and none set, no such
+# email is sent.
+OPERATOR_EMAIL = (env_str("OPERATOR_EMAIL") or "").strip()
+if not OPERATOR_EMAIL and not DEBUG:
+    raise ImproperlyConfigured("OPERATOR_EMAIL must be set when DJANGO_DEBUG is off")
+if OPERATOR_EMAIL:
+    try:
+        validate_email(OPERATOR_EMAIL)
+    except ValidationError as error:
+        raise ImproperlyConfigured(
+            f"OPERATOR_EMAIL is not an email address: {OPERATOR_EMAIL!r}"
+        ) from error
+# At most one "something waits for you" email in this window.
+OPERATOR_EMAIL_INTERVAL_SECONDS = env_int("OPERATOR_EMAIL_INTERVAL_SECONDS", 900)
 
 # Background jobs (see jobs/). When JOBS_RUN_INLINE is on, jobs run in the
 # request instead of being queued; handy for tests, not for production.
@@ -545,6 +563,10 @@ SILENCED_SYSTEM_CHECKS = env_list("DJANGO_SILENCED_CHECKS", [])
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "handlers": {"console": {"class": "logging.StreamHandler"}},
-    "root": {"handlers": ["console"], "level": env_str("LOG_LEVEL", "INFO")},
+    "handlers": {
+        "console": {"class": "logging.StreamHandler"},
+        # Errors to OPERATOR_EMAIL, without private detail (operations/error_alerts.py).
+        "operator": {"class": "operations.error_alerts.OperatorAlertHandler", "level": "ERROR"},
+    },
+    "root": {"handlers": ["console", "operator"], "level": env_str("LOG_LEVEL", "INFO")},
 }

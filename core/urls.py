@@ -13,6 +13,7 @@ urlpatterns = [
     path("", include("alerts.urls")),
     path("", include("flags.urls")),
     path("", include("places.urls")),
+    path("", include("operations.urls")),
     # Last: a report's short address typed from an image or a poster, "/QD7JM8".
     # No fixed page address can match it (reports/tests/test_codes.py).
     re_path(rf"^(?P<code>{codes.CODE_PATTERN})/?$", short_code, name="short_code"),

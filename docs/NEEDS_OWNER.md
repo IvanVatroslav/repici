@@ -4,6 +4,29 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Emails to the person who runs the site (5 December 2026): confirm
+
+Built from your approval of item 1 in `docs/NEXT.md`; backups wait for the
+server. Seen only in the BDD mail catcher; the request error alert was seen
+once by hand.
+
+1. **The address in `OPERATOR_EMAIL`.** The site now refuses to start in
+   production without it. It may be the same as `CONTACT_EMAIL`.
+2. **How often "Čeka te odluka" may come**: at most one every 15 minutes
+   (`OPERATOR_EMAIL_INTERVAL_SECONDS=900`), the first at once. It carries
+   only two numbers (reports with open flags, reported conversations) and
+   links into the admin. Held messages are not counted on their own: they
+   are always in a reported conversation.
+3. **Error alerts**: one email per distinct error an hour, with the time,
+   the route or task name, the error's class and the file, line and
+   function names of the traceback, never its message or anything from the
+   request. A database that is down sends nothing; only the health address
+   tells. The hourly flag ceiling still only writes to the log.
+4. **An uptime checker** (any service that calls an address every minute)
+   pointed at `https://<domain>/stanje-sustava/`: "ok" with 200, else 503
+   with "database" or "worker" (no periodic task for 10 minutes). Which
+   service, and who it alerts, is yours to choose.
+
 ## Paying for the site (5 December 2026): only you can settle
 
 From the funding research of 5 December 2026. The report is with you and
@@ -160,8 +183,8 @@ Fixes of a security review of sharing part 2 (`docs/ARCHITECTURE.md`,
    site's flag "Ponovno aktiviran nakon provjere", every time. The cost:
    an honest owner whose report was once flagged and kept, and whose cat
    ran off again, waits for a moderator before the report is public. Since
-   moderators get no email (see "Someone to write to"), that wait lasts
-   until somebody opens the admin.
+   5 December 2026 `OPERATOR_EMAIL` is emailed when that happens; the wait
+   still lasts until somebody acts on the email.
 2. **Only a moderator brings back a report hidden after it ended.** If
    moderation hid a report at or after the moment its owner ended it (or
    at any time, if the owner never ended it), the owner's "Ponovno
@@ -854,15 +877,15 @@ Built from your approval of the user review. Seen only in the BDD suite's
 headless Chrome and one phone-size screenshot of the form; nobody has
 used it on a phone or looked at the admin list on a real screen.
 
-1. **Someone must look at the flags.** No email is sent to moderators:
-   they see flags in the admin list "Dojave o sumnjivim oglasima" and,
-   since 5 December 2026, as a count on the admin's front page, next to the
-   count of reported conversations. A report that three
+1. **Someone must look at the flags.** Moderators see flags in the admin
+   list "Dojave o sumnjivim oglasima" and, since 5 December 2026, as a
+   count on the admin's front page, next to the count of reported
+   conversations. A report that three
    networks flagged stays off the site until a moderator opens that list.
-   Decide who looks, and how often. Moderators are still emailed about
-   nothing: not flags, not reported conversations, not the hourly ceiling
-   below (it only writes an error to the log). Whether they should be, and
-   to which address, is your call; it was not built.
+   Decide who looks, and how often. Since 5 December 2026 `OPERATOR_EMAIL`
+   gets "Čeka te odluka" when a report goes to "being checked", a
+   conversation is reported or a message is held (see the section at the
+   top); the hourly ceiling below still only writes an error to the log.
 2. **Three networks hide a report** (`FLAGS_TO_HIDE=3`). Three honest
    neighbours on one mobile address count as one. One determined person
    counts as one network per IPv4 address or IPv6 /48 they control: three

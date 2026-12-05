@@ -48,6 +48,7 @@ from core import ratelimit
 from core.net import WIDE_IPV6_PREFIX, network_of
 from jobs import grouped
 from jobs.queue import enqueue
+from operations.notice import tell_operator
 from reports.images import ProcessedPhoto
 from reports.models import Report, Status
 from reports.retention import ended_before
@@ -162,6 +163,8 @@ def add_message(
         delete_private_quietly(photo_name)  # no row will ever point at the file
         raise
     ratelimit.record(scope, ident, settings.MESSAGE_RATE_WINDOW)
+    if held:
+        tell_operator()
     fields = []
     if not held:
         # A held message must not move the conversation up the other side's list.

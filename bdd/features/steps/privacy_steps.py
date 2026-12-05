@@ -174,6 +174,18 @@ def step_no_leaks_in_email_to_ana(context, subject):
     assert not leaks, f"Private details leak in the email {subject!r}: {leaks}"
 
 
+@then(
+    "none of the private details, nor the report's name, description or place, "
+    'appear in the email "{subject:Q}" to the moderator'
+)
+def step_no_leaks_to_operator(context, subject):
+    email = context.mailbox.wait_for(person(context, "the moderator").email, subject=subject)[-1]
+    text = email.subject + "\n" + email.body
+    shown = [ui.DEFAULT_DESCRIPTION[("lost", "cat")], "Mrkva", "Donji grad"]
+    leaks = _leaks(context, text) + [detail for detail in shown if detail in text]
+    assert not leaks, f"The email {subject!r} to the moderator carries: {leaks}"
+
+
 @then("none of the private details appear on the page {who:Person} sees")
 def step_no_leaks_on_persons_page(context, who):
     # For answers to a form, which have no address of their own to fetch again.

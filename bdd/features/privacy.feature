@@ -3,7 +3,9 @@ Feature: Privacy on public pages
   exact pin are never public: not on any page, not in the page source, not in
   the map data, not in a reminder email, an alert email, an email to the
   owner of a lost pet about a find nearby or an email telling an owner that
-  the report is being checked or was hidden, not on the page a report
+  the report is being checked or was hidden, not in the email telling the
+  person who runs the site that a decision waits (which does not even
+  name the report), not on the page a report
   being checked shows instead, or on the pages
   their links open, not on the pages of vets and shelters or in their map
   data, and not in what a visitor's browser asks a video's site
@@ -64,6 +66,10 @@ Feature: Privacy on public pages
     And he opens the flags waiting for a decision
     And he hides the reports of all the listed flags
     Then none of the private details appear in the email "Moderator je sakrio tvoj oglas" to Ana
+
+  Scenario: The email that tells the person who runs the site a decision waits shows nothing of the report
+    When Marko, Ivo and Petra each flag the report from a connection of their own
+    Then none of the private details, nor the report's name, description or place, appear in the email "Čeka te odluka" to the moderator
 
   Scenario: No private detail appears in the map data
     When a visitor downloads the map data
