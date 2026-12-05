@@ -543,8 +543,15 @@ bdd` passed with 0 failed and 5 tour scenarios skipped at `4353535` (374),
 security review 5, the BDD helper clean-up and the share image fix), each
 in 432 to 873 s; `make bdd-tour` (5) passed at each. At `2779dff` `make
 test` (423), `make lint` and `make check` ("No changes detected") passed
-too. The commits after `2779dff` change only `CLAUDE.md` and
-`docs/NEEDS_OWNER.md`.
+too. Later that day, the same way and with no other suite on the laptop:
+`3ec3150` (568 passed, 0 failed, 6 skipped, 660 s; the about and support
+pages, the tiles' referrer, the operator emails, the sitemap and the count
+of pets home) and `ab3092e` (574, 701 s; the text rules that read
+English), with `make bdd-tour` (6) at both. At `ab3092e` `make test`
+(473), `make lint` and `make check` passed too. An earlier run of
+`e0aa500`, while three builders' suites shared the laptop, had 437 passed
+and 116 failed: every failure was a 10-second browser timeout, none an
+assertion, and the same code passed inside `3ec3150`.
 
 Changed on 5 December 2026 (branch `worktree-agent-ae857478c4a6feb57`,
 sharing part 2), not yet reviewed by the owner: inside an app's own
