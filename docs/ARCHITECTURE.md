@@ -16,7 +16,7 @@ maps). No accounts. Croatian UI through Django's translation system.
 | `core/` | Project package: settings (all from env), URLs, `converters.py` (the path converters for ids, see "Addresses"), WSGI/ASGI, `env.py` helpers, `net.py` (client IP behind proxies), `ratelimit.py` (cache-based; each counter's window opens at its first hit and every counter has an explicit lifetime), `links.py` (full addresses from `SITE_URL`, signed action links), `forms.py` (the honeypot check), `characters.py` (plain 0 to 9 digits, dropping invisible format characters; shared by reports and messaging). |
 | `adapters/` | The only code that knows about outside services: `storage.py` (filesystem or any S3 API), `email.py` (Django email backend), `maps.py` (tile URL and attribution), `vision.py` (the matching models: download, checksums, detect-crop-embed on CPU with onnxruntime, the fake and off embedders). |
 | `jobs/` | Postgres-backed job queue: `Job` model, `queue.py` (`@task`, `@periodic`, `enqueue`), `run_worker` command. |
-| `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), the 1080x1350 share image (`share_card.py`, Figtree TTF in `fonts/`), geo helpers (`geo.py`), the city district of a point (`districts.py`, boundaries in `data/`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), look-alike matching (`matching.py`), video and fundraiser links (`links.py`), donation IBANs (`donations.py`), background tasks (`tasks.py`), admin. |
+| `reports/` | Reports, photos, match candidates. Posting (`views_post.py`), public read-only pages (`views_public.py`), owner actions (`views_owner.py`), image processing (`images.py`), the three share images (`share_card.py`, Figtree TTF in `fonts/`), the share texts (`sharing.py`) and short codes (`codes.py`, see "Sharing"), geo helpers (`geo.py`), the city district of a point (`districts.py`, boundaries in `data/`), public data builder (`public.py`), ownership (`ownership.py`), write services (`services.py`), look-alike matching (`matching.py`), video and fundraiser links (`links.py`), donation IBANs (`donations.py`), background tasks (`tasks.py`), admin. |
 | `contacts/` | `PosterContact`: email, phone, consents, owner token hash. The privacy boundary. `confirmation.py` decides and records when an address is confirmed (see "Confirming an address"). `retention.py` deletes old contact records. |
 | `alerts/` | Radius alerts: `AlertSubscription` and `PendingAlert`, sign-up, confirm and stop pages (`views.py`), matching and grouping (`services.py`), jobs (`tasks.py`), the signed stop links (`links.py`), admin. Emails to owners of lost reports about finds nearby (`nearby.py`, `NearbyFindsSubscription`, `PendingNearbyFind`). |
 | `flags/` | "Sumnjiv oglas? Javi nam": `ReportFlag`, the form and thank-you page (`views.py`), the keyed hash of a visitor's network (`network.py`), the hide rule (`decision.py`), storing, hiding, keeping and retention (`services.py`, `tasks.py`), the moderators' list (`admin.py`). |
@@ -200,9 +200,11 @@ version, vector)` table.
    `contact.feature` checks the same for both sides of a conversation, on
    every page each person saw and in every email they got. The same
    private-details check runs on a reminder email and on both pages its
-   links open. The share image (`reports/share_card.py`) is a picture, so
-   these text checks cannot read it: it is checked for metadata only, and
-   it stays private by being drawn from a `PublicReport` alone. The opted-in
+   links open. The share images (`reports/share_card.py`) are pictures, so
+   these text checks cannot read them: they are checked for metadata only,
+   and they stay private by being drawn from a `PublicReport` alone. The
+   texts a share sheet is handed, the image pages and the page a short
+   address opens go through the same text checks. The opted-in
    phone is checked both ways: absent everywhere by default and before the
    poster confirms their email; present on the
    report page and poster only, absent from every other public page, the map
@@ -770,6 +772,110 @@ default): when off, `/hitno/`, `/veterinari/` and
   for many reports with the "remove video, fundraiser link and IBAN"
   action. Visitors can flag the report ("Flagging a report" below).
 
+## Sharing
+
+Sharing has to work from any phone and any app, so the share block
+(`reports/templates/reports/_share.html`, `static/js/share.js`) offers it
+in layers, each shown only where it can work, tested on the browser
+feature and never on its name. On the report page of an active report
+and on the manage page.
+
+1. **Share sheet with the picture.** Where `navigator.canShare({files})`
+   accepts the 1080x1350 picture, "Podijeli" hands the phone's share sheet
+   the picture and the message text (T1, which ends with the link; the link
+   is not passed on its own, because some apps keep only one of the two).
+   The picture is fetched from the site before the tap (when the block is
+   seen, or on the first touch), because the tap's permission to open the
+   sheet runs out while a download waits
+   ([MDN, user activation](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/User_activation)).
+   A cancelled sheet (`AbortError`) changes nothing; any other error turns
+   the picture off and says so, and the next press is layer 2.
+2. **Share sheet with text and link**, where `navigator.share` exists but
+   files do not. On a failure other than `AbortError` the button goes away:
+   everything below is still there.
+3. **App links**, plain HTML: WhatsApp (`wa.me/?text=`), Viber
+   (`viber://forward?text=`, the 200-character T2; after 1.5 s with the page
+   still in front it offers to copy the text instead, because a missing
+   Viber does nothing), Facebook (`sharer.php`, plus the steps and a ready
+   text, T3, for a neighbourhood group), Telegram and e-mail (T5 subject,
+   T3 body). No SMS button (`sms:` with a body and no number is
+   undocumented, and Apple says the URL must not carry text) and no
+   Messenger button (its send dialog needs an app id and is not supported
+   on phones); both are reached through the share sheet.
+4. **Copy buttons** (`navigator.clipboard.writeText`) for the link, the
+   message, the group text and the Instagram caption. The button says
+   "Poveznica je kopirana" for 2 s, also to screen readers.
+5. **The texts as fields.** Without a clipboard, or with JavaScript off, the
+   link and the texts are read-only fields that select themselves on a tap.
+   With the buttons they stay hidden until a copy is refused; then that
+   field is shown, focused, selected, with "Kopiranje nije uspjelo".
+6. **Image pages** `/oglas/<id>/slika/` and `/oglas/<id>/slika/prica/`: the
+   picture large, a download link, and "press and hold the picture" for the
+   in-app browsers where a download does nothing.
+
+The Instagram section (a folded `<details>`) gives the steps, because
+Instagram takes nothing from a web page
+([sharing to Stories](https://developers.facebook.com/docs/instagram-platform/sharing-to-stories)
+is for native apps): the 9:16 picture through the share sheet where it
+takes files, else its image page; the link to paste into a Link sticker
+([Instagram](https://about.instagram.com/blog/announcements/expanding-sharing-links-in-stories-to-everyone));
+and a caption (T4) that carries the address to type, because a link in a
+caption cannot be tapped.
+
+**Texts** (`reports/sharing.py`, pure functions of a `PublicReport` and
+`reports/wording.py`, to strangers in "vi"): T1 message, T2 Viber (at most
+200 characters: the area is cut first, then the name, never the link,
+[Viber](https://developers.viber.com/docs/tools/share-button/)), T3
+Facebook group, T4 Instagram caption with hashtags (type and species, city,
+the district from the city's list only), T5 e-mail subject. Every text
+ends with the short address. The shown phone is never in a text: a post in
+a group outlives the report.
+
+**Short address** (`reports/codes.py`): `host/QD7JM8`, the first six
+characters of the public id in capitals. The id alphabet has no 0, 1, i, l
+or o, so no fixed page address can be read as a code
+(`reports/tests/test_codes.py` checks every route), and the route is the
+last of the site (`core/urls.py`). Lookup ignores case and takes 4 to 10
+characters: one public report whose id starts with them redirects to it,
+several are listed, none is the ordinary not-found page, the same for a
+hidden, checked, deleted or never-made report. Nothing is stored.
+
+**Images** (`reports/share_card.py`, Pillow, from a `PublicReport` only,
+each under 300 KB because WhatsApp drops larger preview images):
+
+- `slika.jpg`, 1080x1350, for posts and messages: the photo in a
+  1080-wide box that shows a portrait photo whole, the type in its colour,
+  name, area and date, the typed address large (shrunk to fit, never cut).
+- `prica.jpg`, 1080x1920, for a story: the top 250 and bottom 340 pixels
+  empty for Instagram's bars, and a marked box for the Link sticker.
+- `pregled.jpg`, 1200x630, for link previews
+  ([Facebook's sizes](https://developers.facebook.com/docs/sharing/webmasters/images)).
+
+A report that is no longer active gets a band: green "KOD KUĆE" for a
+resolved lost report, neutral for a resolved found or spotted one, grey
+for an expired one. The ETag holds everything drawn and the layout version
+(`LAYOUT_VERSION`); download names are made of public details
+("nestala-macka-mrkva-tresnjevka.jpg").
+
+**Link preview** (`reports/templates/reports/detail.html`): `og:title` at
+most 60 characters, `og:description` at most 110, `og:locale` `hr_HR`,
+`og:image` the preview picture with its size and alt text and a `?v=`
+cache version from its ETag, so an app that keeps a picture by its address
+fetches it again after an edit or "home"
+([Open Graph](https://ogp.me),
+[WhatsApp](https://developers.facebook.com/docs/whatsapp/link-previews)).
+A resolved or expired report says so in the title, the description and on
+the first screen of its page (`_status_band.html`).
+
+What no web page can do, and so the site does not try: post into a
+Facebook group, attach a picture to a WhatsApp or Viber link, open
+Instagram's story editor, or read the clipboard without the person.
+Facebook's crawler wants compressed HTML
+([crawler](https://developers.facebook.com/docs/sharing/webmasters/crawler)):
+the proxy does that (README). Seen only in emulated headless Chrome with a
+stubbed share sheet and clipboard: never on a real phone, in a real app,
+or in a real link preview.
+
 ## Flagging a report
 
 `flags/`; why these rules in `docs/DECISIONS.md`.
@@ -1052,9 +1158,9 @@ why these in `docs/DECISIONS.md`.
   through `json_script`, which browsers do not run. The admin's map widget
   for the exact pin needed a CDN and an inline script, so the pin is a text
   field there (`reports/admin.py`).
-- **Permissions-Policy** (django-permissions-policy): `geolocation` and
-  `clipboard-write` for the site itself ("use my location", the copy
-  buttons); `autoplay`, `encrypted-media`, `fullscreen` and
+- **Permissions-Policy** (django-permissions-policy): `geolocation`,
+  `clipboard-write` and `web-share` for the site itself ("use my
+  location", the copy buttons, the phone's share sheet); `autoplay`, `encrypted-media`, `fullscreen` and
   `picture-in-picture` for the site and the four players; every other
   listed feature (camera, microphone, payment, USB and so on) for nobody.
 - **Admin login lockout** (django-axes, database handler, its own tables):

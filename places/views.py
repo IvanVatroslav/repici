@@ -9,7 +9,7 @@ from django.conf import settings
 from django.http import Http404, JsonResponse
 from django.shortcuts import render
 from django.utils import timezone
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_safe
 
 from adapters.maps import map_config
 
@@ -22,7 +22,7 @@ def _visible_or_404() -> None:
         raise Http404
 
 
-@require_GET
+@require_safe
 def emergency(request):
     _visible_or_404()
     now = timezone.localtime()
@@ -34,7 +34,7 @@ def _filtered(request, now):
     return chosen, [place for place in public_places(now) if chosen.keeps(place)]
 
 
-@require_GET
+@require_safe
 def place_list(request):
     _visible_or_404()
     now = timezone.localtime()

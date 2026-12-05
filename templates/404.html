@@ -1,9 +1,11 @@
 {% extends "base.html" %}{% load i18n %}
 {% block title %}{% translate "Page not found" %} · {{ SITE_NAME }}{% endblock %}
 {% block content %}
+{# One answer for a deleted, hidden, checked or mistyped report and any other missing page, so nothing about a report shows. #}
 <section class="not-found">
-  <h1>{% translate "Page not found" %}</h1>
-  <p class="lead">{% translate "This page does not exist, or the report was removed." %}</p>
+  <h1>{% translate "There is no report here" %}</h1>
+  <p class="lead">{% translate "The report was removed or the address is not right." %}</p>
+  <p>{% translate "Codes have no letters O, I and L and no digits 0 and 1." %}</p>
   {# Someone who followed a dead link most likely wanted a report: the list is the one filled button. #}
   <p><a class="button button-primary" href="{% url 'reports:list' %}">{% translate "See all reports" %}</a></p>
   <p class="not-found-more">{% translate "Or post a report:" %}</p>

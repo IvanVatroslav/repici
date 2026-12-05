@@ -4,6 +4,88 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Sharing in layers, part 1 (5 December 2026): confirm or change
+
+Built from the sharing audit's design (`docs/ARCHITECTURE.md`, "Sharing";
+`docs/DECISIONS.md`, "Sharing in layers"). Seen only in headless Chrome
+with a stubbed share sheet and clipboard, in screenshots at 375, 768 and
+1280 px, and as image files: never on a real phone, in a real app or in a
+real link preview.
+
+### Decided for you on 5 December 2026, yours to reverse
+
+1. **Short address** `domena/KOD` at the top level: six characters printed
+   in capitals, lookup by the start of the report's id, case ignored. Pick
+   the shortest domain you can: the typed address is the domain plus seven
+   characters.
+2. **"Riješeno" for now means "kod kuće" for a lost report** (the only
+   button says "Ljubimac je doma"), and "oglas je zatvoren" for found and
+   spotted reports. Part 2 gives a lost report two ways to end, "Kod kuće
+   je" and "Zatvori oglas", so "KOD KUĆE" is never printed over a sad
+   ending.
+3. **Not built: links to ordinary Facebook and Instagram posts** on a
+   report, and the wording for posting on someone else's behalf. A linked
+   post can show a phone number that the site's own text rules refuse; the
+   wording needs the same lawyer as the privacy page.
+4. **The "open in your browser" line**, chosen by the app's name in the
+   User-Agent, in four places only (part 2).
+5. **`?v=` on the preview picture's address**, a cache version that
+   identifies nobody.
+6. **No paste button, no installable web app with a share target, no QR
+   code on the 4:5 picture.**
+7. **An expired lost report links to posting a sighting**, contact form
+   stays closed (part 2).
+8. **Compression for Facebook's crawler is the proxy's job** (README,
+   deployment notes).
+9. **Instagram came first**: the story picture, the caption with the
+   address to type and the Link-sticker steps are in part 1.
+
+### Ten-minute phone checklist (only your phone can test this)
+
+Needs the site on a public HTTPS address. Items marked (part 2) wait for
+the second part.
+
+1. Post a test report with a photo from Chrome or Safari. Tap "Podijeli".
+   You should see the phone's share sheet. Choose WhatsApp, send to
+   yourself. You should see the picture and the text with the link in one
+   message. Note if the text is missing.
+2. Tap the "WhatsApp" pill. You should see the chat picker with the text
+   filled in. Send. You should see a large card with a landscape picture
+   and the title.
+3. Tap the link in that chat. Note whether it opens Chrome or Safari, or
+   stays inside WhatsApp.
+4. Tap "Viber". You should see Viber's chat picker with the text. Send to
+   "Moje bilješke". Check that the link at the end is whole.
+5. Tap the link inside Viber. Note whether it opens inside Viber. There:
+   tap "Nazovi" if the number is shown (does the dialler open?), tap
+   "Kopiraj poveznicu" and paste it somewhere, open "Vidio/la sam
+   životinju" and tap the photo field (does the gallery open?).
+6. Tap "Kopiraj tekst za grupu". Open the Facebook app, a test group,
+   paste, wait five seconds. You should see a card with the photo. Post it.
+   Before you do this on the live site, run the address through Facebook's
+   Sharing Debugger (developers.facebook.com/tools/debug) once.
+7. Tap that card. You are now in Facebook's own browser. Check: does the
+   page load, does "Podijeli" show or only the app buttons?
+8. Still there, open "Slika za objavu". Tap "Preuzmi sliku": note what
+   happens. Press and hold the picture: is "Spremi sliku" offered?
+9. Back in Chrome or Safari: open "Instagram", "Podijeli sliku za priču",
+   choose Instagram, then "Priča". You should see the story editor with
+   the tall picture and nothing important under Instagram's top and bottom
+   bars.
+10. On the site tap "Kopiraj poveznicu". In the story: stickers,
+    "Poveznica", paste, put it on the marked box. Publish to close friends.
+11. Open your story and tap the sticker. In Instagram's browser check the
+    page, "Nazovi" and the message form with its photo field.
+12. Make a feed post with "Slika za objavu" and "Kopiraj opis". Then,
+    looking only at the picture, type the address by hand in a browser. It
+    should take under 20 seconds.
+13. Print the poster and scan its QR code from one metre. Type the short
+    address printed under it. (The QR code on screen is part 2.)
+14. Mark the report resolved. Send the link to yourself on WhatsApp again:
+    the new card should say the animal is home. The old message and the
+    old Facebook post keep the old picture (expected); tapping them should
+    show "kod kuće" at the top of the page.
+
 ## Emails, the job queue and reports being checked (5 December 2026): confirm or change
 
 Seen only in the BDD suite and in scratch runs of the worker on the

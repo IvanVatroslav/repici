@@ -3,12 +3,13 @@
 import os
 import re
 from pathlib import Path
-from urllib.parse import unquote, urljoin
+from urllib.parse import urljoin
 
 from behave import given, then, when
 from playwright.sync_api import expect
 from support import alerts, curated, nearby_finds, photos, reminders, ui, web
 from support import leaks as leak_check
+from support import sharing as share_block
 from support.geo import distance_m, public_point
 from support.places import PLACES
 from support.scenario import person, remember_report, report, visitor
@@ -99,6 +100,9 @@ def _public_url(context, name: str) -> str:
         "the report page": report(context).url,
         "the contact page": f"{report(context).url}kontakt/",
         "the poster page": f"{report(context).url}plakat/",
+        "the image page": f"{report(context).url}slika/",
+        "the story image page": f"{report(context).url}slika/prica/",
+        "the page the short address opens": f"{base}/{report(context).public_id[:6].upper()}",
         "the privacy page": f"{base}/privatnost/",
         "the alerts page": f"{base}{alerts.PATH}",
         "the page after asking for alerts": f"{base}{alerts.PATH}provjeri-email/",
@@ -142,6 +146,14 @@ def step_no_leaks_on_persons_page(context, who):
     p = person(context, who).page
     leaks = _leaks(context, p.content() + "\n" + ui.visible_text(p))
     assert not leaks, f"Private details leak on the page {who} sees ({p.url}): {leaks}"
+
+
+@then("nothing {who:Person}'s share sheet got carries a private detail")
+def step_share_sheet_no_leaks(context, who):
+    shared = person(context, who).page.evaluate("JSON.stringify(window.bddShares)")
+    assert "files" in shared, f"The share sheet got nothing: {shared}"
+    leaks = _leaks(context, shared)
+    assert not leaks, f"The share sheet got private details: {leaks} in {shared}"
 
 
 PUBLIC_DETAIL_LABELS = {
@@ -515,10 +527,7 @@ def step_phone_nowhere_else(context):
             p.locator("meta").evaluate_all("ms => ms.map(m => m.content || '')")
         ),
         "the page title": p.title(),
-        "the WhatsApp link": unquote(
-            p.get_by_role("link", name="Podijeli na WhatsAppu").get_attribute("href")
-        ),
-        "the text for Facebook groups": p.get_by_label("Tekst za Facebook grupe").input_value(),
+        **share_block.texts(p),
     }
     for name, text in shared.items():
         found[name] = _phone_leaks(text, context.private)

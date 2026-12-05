@@ -406,6 +406,19 @@ Never seen: S3 with a private bucket, the
 retention on real dates (only with 0 days in the suite), any page on a
 real phone.
 
+Changed on 5 December 2026 (branch `worktree-agent-ae857478c4a6feb57`,
+sharing part 1), not yet reviewed by the owner: a short report code and
+address typed from images and posters, one ready text per channel, a
+layered share block (the phone's share sheet, WhatsApp, Viber, Facebook,
+group text, Instagram steps, copy fallbacks), post, story and preview
+images, preview tags, a status band on resolved and expired reports, a
+not-found page with the find box, and public pages that answer HEAD
+like GET. After merging `review-fixes` at `eb464e6`: `make test` (372),
+`make lint`, `make check`, `make bdd` (439 passed, 5 skipped, four
+shards) and `make bdd-tour` (5) passed on native Windows. Looked at in
+headless Chrome at 375, 768 and 1280 px; never on a real phone, never
+posted to a social network, the poster never printed on paper.
+
 What comes next is in `docs/NEXT.md`.
 
 ## Design

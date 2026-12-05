@@ -3901,3 +3901,404 @@ msgstr "druga aplikacija, s nepotvrđene adrese"
 
 msgid "Warnings on the page"
 msgstr "Upozorenja na stranici"
+#: sharing
+msgctxt "short ask, feminine"
+msgid "If you see her, get in touch:"
+msgstr "Ako je vidite, javite se:"
+
+#: sharing
+msgctxt "short ask, masculine"
+msgid "If you see him, get in touch:"
+msgstr "Ako ga vidite, javite se:"
+
+#: sharing
+msgctxt "short ask, feminine"
+msgid "If she is yours, get in touch:"
+msgstr "Ako je vaša, javite se:"
+
+#: sharing
+msgctxt "short ask, masculine"
+msgid "If he is yours, get in touch:"
+msgstr "Ako je vaš, javite se:"
+
+#: sharing
+msgctxt "group text, feminine"
+msgid "If you see her, do not chase her: note the place and get in touch here, free and without signing up:"
+msgstr "Ako je vidite, ne lovite je: zapamtite mjesto i javite se ovdje, besplatno i bez registracije:"
+
+#: sharing
+msgctxt "group text, masculine"
+msgid "If you see him, do not chase him: note the place and get in touch here, free and without signing up:"
+msgstr "Ako ga vidite, ne lovite ga: zapamtite mjesto i javite se ovdje, besplatno i bez registracije:"
+
+#: sharing
+msgctxt "group text, feminine"
+msgid "If she is yours or you know whose she is, get in touch here, free and without signing up:"
+msgstr "Ako je vaša ili znate čija je, javite se ovdje, besplatno i bez registracije:"
+
+#: sharing
+msgctxt "group text, masculine"
+msgid "If he is yours or you know whose he is, get in touch here, free and without signing up:"
+msgstr "Ako je vaš ili znate čiji je, javite se ovdje, besplatno i bez registracije:"
+
+#: sharing
+msgctxt "group text, feminine"
+msgid "If she is yours, look at the report and get in touch:"
+msgstr "Ako je vaša, pogledajte oglas i javite se:"
+
+#: sharing
+msgctxt "group text, masculine"
+msgid "If he is yours, look at the report and get in touch:"
+msgstr "Ako je vaš, pogledajte oglas i javite se:"
+
+#: sharing
+msgctxt "caption, feminine"
+msgid "If you see her, get in touch through the report."
+msgstr "Ako je vidite, javite se preko oglasa."
+
+#: sharing
+msgctxt "caption, masculine"
+msgid "If you see him, get in touch through the report."
+msgstr "Ako ga vidite, javite se preko oglasa."
+
+#: sharing
+msgctxt "caption, feminine"
+msgid "If she is yours or you know whose she is, get in touch through the report."
+msgstr "Ako je vaša ili znate čija je, javite se preko oglasa."
+
+#: sharing
+msgctxt "caption, masculine"
+msgid "If he is yours or you know whose he is, get in touch through the report."
+msgstr "Ako je vaš ili znate čiji je, javite se preko oglasa."
+
+#: sharing
+msgctxt "caption, feminine"
+msgid "If she is yours, get in touch through the report."
+msgstr "Ako je vaša, javite se preko oglasa."
+
+#: sharing
+msgctxt "caption, masculine"
+msgid "If he is yours, get in touch through the report."
+msgstr "Ako je vaš, javite se preko oglasa."
+
+#: sharing
+#, python-format
+msgctxt "home"
+msgid "%(name)s is home"
+msgstr "%(name)s je kod kuće"
+
+#: sharing
+msgctxt "home, female or unknown cat"
+msgid "The cat is home"
+msgstr "Mačka je kod kuće"
+
+#: sharing
+msgctxt "home, male cat"
+msgid "The cat is home"
+msgstr "Mačak je kod kuće"
+
+#: sharing
+msgctxt "home, dog"
+msgid "The dog is home"
+msgstr "Pas je kod kuće"
+
+#: sharing
+msgctxt "home, animal"
+msgid "The animal is home"
+msgstr "Životinja je kod kuće"
+
+#: sharing
+msgctxt "about, female or unknown cat"
+msgid "a lost cat"
+msgstr "nestaloj mački"
+
+#: sharing
+msgctxt "about, male cat"
+msgid "a lost cat"
+msgstr "nestalom mačku"
+
+#: sharing
+msgctxt "about"
+msgid "a lost dog"
+msgstr "nestalom psu"
+
+#: sharing
+msgctxt "about"
+msgid "a lost animal"
+msgstr "nestaloj životinji"
+
+#: sharing
+msgctxt "about, female or unknown cat"
+msgid "a found cat"
+msgstr "pronađenoj mački"
+
+#: sharing
+msgctxt "about, male cat"
+msgid "a found cat"
+msgstr "pronađenom mačku"
+
+#: sharing
+msgctxt "about"
+msgid "a found dog"
+msgstr "pronađenom psu"
+
+#: sharing
+msgctxt "about"
+msgid "a found animal"
+msgstr "pronađenoj životinji"
+
+#: sharing
+msgctxt "about, female or unknown cat"
+msgid "a spotted cat"
+msgstr "viđenoj mački"
+
+#: sharing
+msgctxt "about, male cat"
+msgid "a spotted cat"
+msgstr "viđenom mačku"
+
+#: sharing
+msgctxt "about"
+msgid "a spotted dog"
+msgstr "viđenom psu"
+
+#: sharing
+msgctxt "about"
+msgid "a spotted animal"
+msgstr "viđenoj životinji"
+
+#: sharing
+msgid "Thanks to everyone who shares!"
+msgstr "Hvala svima koji podijele!"
+
+#: sharing
+msgid "Type the address into your browser (on Instagram a link in a caption cannot be tapped):"
+msgstr "Adresu prepišite u preglednik (na Instagramu se poveznica u opisu ne može dodirnuti):"
+
+#: sharing
+msgid "Please share it in your story."
+msgstr "Molim vas, podijelite u priči."
+
+#: sharing
+#, python-format
+msgid "The report is closed: %(what)s"
+msgstr "Oglas je zatvoren: %(what)s"
+
+#: sharing
+#, python-format
+msgid "Expired report: %(what)s · %(area)s"
+msgstr "Istekao oglas: %(what)s · %(area)s"
+
+#: sharing
+#, python-format
+msgid "The report about %(what)s (%(area)s) is closed. Thanks to everyone who shared."
+msgstr "Oglas o %(what)s (%(area)s) je zatvoren. Hvala svima koji su dijelili."
+
+#: sharing
+#, python-format
+msgid "The report expired on %(date)s and may be out of date."
+msgstr "Oglas je istekao %(date)s i možda više nije aktualan."
+
+#: sharing
+#, python-format
+msgid "Photo: %(what)s"
+msgstr "Fotografija: %(what)s"
+
+#: sharing
+#, python-format
+msgid "Picture: %(what)s"
+msgstr "Slika: %(what)s"
+
+#: sharing
+msgctxt "share image band"
+msgid "Home"
+msgstr "Kod kuće"
+
+#: sharing
+msgctxt "share image band"
+msgid "The report is closed"
+msgstr "Oglas je zatvoren"
+
+#: sharing
+msgctxt "share image band"
+msgid "The report has expired"
+msgstr "Oglas je istekao"
+
+#: sharing
+msgctxt "preview band"
+msgid "Closed"
+msgstr "Zatvoren"
+
+#: sharing
+msgctxt "preview band"
+msgid "Expired"
+msgstr "Istekao"
+
+#: sharing
+msgctxt "story sticker place"
+msgid "Link to the report"
+msgstr "Poveznica na oglas"
+
+#: sharing
+msgctxt "share sheet button"
+msgid "Share"
+msgstr "Podijeli"
+
+#: sharing
+msgid "Opens your phone's menu: WhatsApp, Viber, Instagram, Messenger, SMS."
+msgstr "Otvara izbornik mobitela: WhatsApp, Viber, Instagram, Messenger, SMS."
+
+#: sharing
+msgid "If the app did not take the text, copy it and paste it with the picture."
+msgstr "Ako aplikacija nije prenijela tekst, kopiraj ga i zalijepi uz sliku."
+
+#: sharing
+msgid "Copy the text"
+msgstr "Kopiraj tekst"
+
+#: sharing
+msgid "Sharing the picture did not work. Press “Share” once more: we will share the text and the link."
+msgstr "Dijeljenje slike nije uspjelo. Pritisni „Podijeli“ još jednom: podijelit ćemo tekst i poveznicu."
+
+#: sharing
+msgid "Share on Viber"
+msgstr "Podijeli na Viberu"
+
+#: sharing
+msgid "Viber did not open? Copy the text and paste it into Viber."
+msgstr "Viber se nije otvorio? Kopiraj tekst i zalijepi ga u Viber."
+
+#: sharing
+msgid "For your neighbourhood's group: 1. Copy the text for the group. 2. Open the group and paste it. Facebook adds the picture from the link itself."
+msgstr "Za grupu svog kvarta: 1. Kopiraj tekst za grupu. 2. Otvori grupu i zalijepi ga. Facebook sam dodaje sliku iz poveznice."
+
+#: sharing
+msgid "Copy the text for the group"
+msgstr "Kopiraj tekst za grupu"
+
+#: sharing
+msgid "E-mail"
+msgstr "E-mail"
+
+#: sharing
+msgid "Messenger: through the “Share” button, or paste the link into a message."
+msgstr "Messenger: preko gumba „Podijeli“ ili zalijepi poveznicu u poruku."
+
+#: sharing
+msgid "Picture for a post"
+msgstr "Slika za objavu"
+
+#: sharing
+msgid "Picture for a story"
+msgstr "Slika za priču"
+
+#: sharing
+msgid "Instagram does not allow sharing straight from a website, so it is done by hand."
+msgstr "Instagram ne dopušta dijeljenje izravno s web-stranice, zato ide ručno."
+
+#: sharing
+msgid "Story: 1. Share or save the picture for a story. 2. Copy the link. 3. In the story open the stickers, choose “Link” and paste it. Put the sticker on the marked place on the picture."
+msgstr "Priča: 1. Podijeli ili spremi sliku za priču. 2. Kopiraj poveznicu. 3. U priči otvori naljepnice, odaberi „Poveznica“ i zalijepi je. Stavi naljepnicu na označeno mjesto na slici."
+
+#: sharing
+msgid "Post: 1. Save the picture for a post. 2. Copy the caption. The caption holds the address people can type, because a link in a caption cannot be tapped."
+msgstr "Objava: 1. Spremi sliku za objavu. 2. Kopiraj opis. U opisu je adresa koju ljudi mogu prepisati, jer se poveznica u opisu ne može dodirnuti."
+
+#: sharing
+msgid "Message: paste the link into the message."
+msgstr "Poruka: zalijepi poveznicu u poruku."
+
+#: sharing
+msgid "Share the picture for a story"
+msgstr "Podijeli sliku za priču"
+
+#: sharing
+msgid "Copy the caption"
+msgstr "Kopiraj opis"
+
+#: sharing
+msgid "Caption copied"
+msgstr "Opis je kopiran"
+
+#: sharing
+msgid "Sharing the picture did not work. Open “Picture for a story” and save it."
+msgstr "Dijeljenje slike nije uspjelo. Otvori „Slika za priču“ i spremi je."
+
+#: sharing
+msgid "Caption for Instagram"
+msgstr "Opis za Instagram"
+
+#: sharing
+msgid "Text for a message"
+msgstr "Tekst za poruku"
+
+#: sharing
+msgid "Text for a Facebook group"
+msgstr "Tekst za Facebook grupu"
+
+#: sharing
+msgid "Copying did not work. The text is selected: choose “Copy”."
+msgstr "Kopiranje nije uspjelo. Tekst je označen: odaberi „Kopiraj“."
+
+#: sharing
+msgid "Post (4:5)"
+msgstr "Objava (4:5)"
+
+#: sharing
+msgid "Story (9:16)"
+msgstr "Priča (9:16)"
+
+#: sharing
+msgid "Download the picture"
+msgstr "Preuzmi sliku"
+
+#: sharing
+msgid "Share the picture"
+msgstr "Podijeli sliku"
+
+#: sharing
+msgid "Not downloading? Press and hold the picture and choose “Save image”. If that does not work either, take a screenshot."
+msgstr "Ne preuzima se? Pritisni i drži sliku pa odaberi „Spremi sliku“. Ako ni to ne ide, napravi snimku zaslona."
+
+#: sharing
+#, python-format
+msgid "Reports with the code %(code)s"
+msgstr "Oglasi s kodom %(code)s"
+
+#: sharing
+#, python-format
+msgid "More than one report matches the code %(code)s"
+msgstr "Više oglasa odgovara kodu %(code)s"
+
+#: sharing
+msgid "Thanks to everyone who shared and searched!"
+msgstr "Hvala svima koji su dijelili i tražili!"
+
+#: sharing
+#, python-format
+msgid "The report was closed on %(date)s."
+msgstr "Oglas je zatvoren %(date)s."
+
+#: sharing
+msgid "See other reports nearby"
+msgstr "Pogledaj druge oglase u blizini"
+
+#: sharing
+msgid "This report is closed."
+msgstr "Ovaj oglas je zatvoren."
+
+#: sharing
+msgid "There is no report here"
+msgstr "Ovdje nema oglasa"
+
+#: sharing
+msgid "The report was removed or the address is not right."
+msgstr "Oglas je uklonjen ili adresa nije točna."
+
+#: sharing
+msgid "Codes have no letters O, I and L and no digits 0 and 1."
+msgstr "U kodu nema slova O, I i L ni brojki 0 i 1."
+
+#: sharing
+msgid "To print, open the browser's menu and choose “Print”."
+msgstr "Za ispis otvori izbornik preglednika i odaberi „Ispis“."
