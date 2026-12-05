@@ -6,8 +6,9 @@ from django.utils.translation import gettext_lazy as _
 
 from flags import services as flag_services
 from flags.admin import ReportFlagInline
+from messaging.services import close_for_hidden_reports
 
-from .models import NOT_PUBLIC_STATUSES, MatchCandidate, Photo, Report
+from .models import NOT_PUBLIC_STATUSES, MatchCandidate, Photo, Report, Status
 
 
 def _thumb(photo, size=80):
@@ -79,6 +80,12 @@ class ReportAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related("photos")
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        if "status" in form.changed_data and obj.status == Status.HIDDEN:
+            # Hidden by hand on the report's page: the same as the hide action.
+            close_for_hidden_reports([obj.pk])
 
     def delete_model(self, request, obj):
         obj.delete_with_files()

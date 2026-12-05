@@ -5,7 +5,7 @@
 {% translate "Open this private link to read the message and answer it:" %}
 {{ thread_url }}
 
-{% translate "Opening the link also confirms your email address, and from then on we email you about every new message. Until you open it, this is the only email about messages you get, however many people write." %}
+{% translate "On that page, confirm that the report is yours, and from then on we email you about every new message. Until you confirm, this is the only email about messages you get, however many people write. If the report is not yours, you can delete it there." %}
 
 {% translate "Do not share the link: whoever has it can read and write in the conversation." %}
 

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Delete the report" %} · {{ SITE_NAME }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<h1>{% translate "Delete a report that is not yours?" %}</h1>
+<p>{% translate "This permanently deletes the report that was posted with your email address, its photos and the contact details given with it. We will not write to you about it again. It cannot be undone." %}</p>
+<p>{% blocktranslate %}Conversations about the report are closed. Their messages are kept for {{ message_days }} days so moderators can deal with abuse, then deleted.{% endblocktranslate %}</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="not_mine_delete">
+  <p><button type="submit" class="button button-danger">{% translate "Yes, delete the report" %}</button>
+  <a class="button button-secondary" href="{{ request.path }}">{% translate "Cancel" %}</a></p>
+</form>
+{% endblock %}

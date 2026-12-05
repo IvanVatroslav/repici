@@ -92,7 +92,9 @@ def step_photos_gone(context):
 
 
 def _first_email_link(context):
-    first = context.mailbox.wait_for(report(context).email, subject="Tvoj oglas je objavljen")[0]
+    first = context.mailbox.wait_for(
+        report(context).email, subject="Još jedan korak: potvrdi e-mail za svoj oglas"
+    )[0]
     return first.link_containing("/vlasnik/")
 
 

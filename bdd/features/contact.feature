@@ -14,10 +14,10 @@ Feature: Contact through the site
   Scenario: The poster is emailed about messages only after confirming her address
     When Marko writes "Mislim da sam vidio Mrkvu kod tržnice." to the poster
     Then Marko is told "Hvala! Poslali smo ti e-mailom privatnu poveznicu na tvoj razgovor s osobom koja je objavila oglas."
-    And Marko receives an email "Tvoj razgovor o oglasu"
+    And Marko receives an email "Otvori da dobiješ odgovor o oglasu"
     And Ana's manage page lists a conversation with "Mislim da sam vidio Mrkvu kod tržnice."
     And Ana's manage page asks her to confirm her email address
-    When Ana opens the private link from the email "Tvoj oglas je objavljen"
+    When Ana opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas"
     And Marko opens the conversation link from his email
     And Marko replies "Bio je kod tržnice oko šest."
     Then Ana receives an email "Nova poruka o oglasu" containing "Bio je kod tržnice oko šest."
@@ -32,15 +32,16 @@ Feature: Contact through the site
     # message could have caused, so once it is here a second notice would be too.
     When Ivo writes "I ja sam je vidio, kod škole." to the poster
     And Luka writes "Mislim da je kod mene u dvorištu." to the poster
-    Then Luka receives an email "Tvoj razgovor o oglasu"
+    Then Luka receives an email "Otvori da dobiješ odgovor o oglasu"
     And Ana has received exactly 1 email "Netko ti je pisao o oglasu"
     And Ana has received no email "Nova poruka o oglasu"
 
-  Scenario: The link in that one notice opens the conversation and confirms the poster's address
+  Scenario: The link in that one notice opens the conversation, where the poster confirms her address
     When Marko writes "Mislim da sam vidio Mrkvu kod tržnice." to the poster
     And Ana uses a different browser
     And Ana opens the conversation link from the email "Netko ti je pisao o oglasu"
     Then Ana sees the message "Mislim da sam vidio Mrkvu kod tržnice." from "Marko"
+    When Ana presses "Da, ovo je moj oglas"
     When Marko opens the conversation link from his email
     And Marko replies "Bio je kod tržnice oko šest."
     Then Ana receives an email "Nova poruka o oglasu" containing "Bio je kod tržnice oko šest."
@@ -49,14 +50,23 @@ Feature: Contact through the site
   Scenario: The poster cannot miss that she must open the link to hear about every message
     # The rule itself is above: but for one short notice, emails about messages
     # go only to a confirmed address. These are the three places that say so.
-    Then Ana is told "Oglas je objavljen. Još jedan važan korak: otvori e-mail koji smo ti upravo poslali i otvori poveznicu u njemu. Otad ti javljamo e-mailom svaki put kad ti netko napiše poruku. Dok to ne učiniš, dobit ćeš samo jedan kratki e-mail, kad stigne prva poruka. Ne vidiš ga? Pogledaj u neželjenu poštu."
-    And Ana receives an email "Tvoj oglas je objavljen: otvori poveznicu u e-mailu da ti javimo poruke"
-    And the email "Tvoj oglas je objavljen" to Ana begins with "Jednom otvori privatnu poveznicu ispod. Otad ti javljamo e-mailom svaki put kad ti netko napiše poruku o oglasu. Dok to ne učiniš, dobit ćeš samo jedan kratki e-mail, kad stigne prva poruka."
+    Then Ana is told "Oglas je objavljen. Još jedan važan korak: otvori e-mail koji smo ti upravo poslali i dodirni prvu poveznicu u njemu. Otad ti javljamo e-mailom svaki put kad ti netko napiše poruku. Dok to ne učiniš, dobit ćeš samo jedan kratki e-mail, kad stigne prva poruka. Ne vidiš ga? Pogledaj u neželjenu poštu."
+    And Ana receives an email "Još jedan korak: potvrdi e-mail za svoj oglas"
+    And the email "Još jedan korak: potvrdi e-mail za svoj oglas" to Ana begins with "Dodirni ovu poveznicu. Nakon toga ti javljamo e-mailom svaku novu poruku."
+    # Whoever taps the first link must land where she confirms, not on the public page.
+    And the first link in the email "Još jedan korak: potvrdi e-mail za svoj oglas" to Ana is her private link
+    And the last link in the email "Još jedan korak: potvrdi e-mail za svoj oglas" to Ana is the report's public page
     When Ana opens the manage page of her report
-    Then Ana sees "Otvori e-mail koji smo ti poslali kad si objavio/la oglas i otvori poveznicu u njemu. Dok to ne učiniš, javit ćemo ti e-mailom samo jednom, kad stigne prva poruka"
-    And the manage page says so once, in its one lavender tile titled "Otvori poveznicu iz e-maila koji smo ti poslali"
-    When Ana opens the private link from the email "Tvoj oglas je objavljen"
-    Then Ana does not see "Otvori e-mail koji smo ti poslali"
+    Then Ana sees "U e-mailu „Još jedan korak: potvrdi e-mail za svoj oglas” dodirni prvu poveznicu. Dok to ne učiniš, javit ćemo ti e-mailom samo jednom, kad stigne prva poruka"
+    And the manage page says so once, in its one lavender tile titled "Potvrdi svoju e-mail adresu"
+    When Ana opens the private link from the email "Još jedan korak: potvrdi e-mail za svoj oglas"
+    Then Ana does not see "Potvrdi svoju e-mail adresu"
+
+  Scenario: The finder's one email puts the link that lets him hear the reply first
+    When Marko writes "Mislim da sam vidio Mrkvu kod tržnice." to the poster
+    Then Marko receives an email "Otvori da dobiješ odgovor o oglasu „Nestala mačka (Mrkva)”"
+    And the email "Otvori da dobiješ odgovor o oglasu" to Marko begins with "Otvori ovu poveznicu da ti možemo javiti e-mailom kad stigne odgovor:"
+    And the first link in the email "Otvori da dobiješ odgovor o oglasu" to Marko is his conversation link
 
   Scenario: The finder gets exactly one email until he opens his link
     Given Ana has confirmed her email address
@@ -220,7 +230,7 @@ Feature: Contact through the site
     And Marko writes "Druga poruka, s obrasca." to the poster
     Then Marko sees "Druga poruka, s obrasca."
     And Ana's manage page lists 1 conversation
-    And Marko has received exactly 1 email "Tvoj razgovor o oglasu"
+    And Marko has received exactly 1 email "Otvori da dobiješ odgovor o oglasu"
     When Ana opens the conversation from her manage page
     Then Ana sees the message "Druga poruka, s obrasca." from "Marko"
     And Ana sees "Poslano obrascem na stranici oglasa s istom e-mail adresom"
@@ -331,7 +341,7 @@ Feature: Contact through the site
   Scenario: A conversation link the mail server turned away is sent again
     Given the mail server turns away the next email to Marko
     When Marko writes "Vidio sam Mrkvu kod tržnice." to the poster
-    Then Marko receives an email "Tvoj razgovor o oglasu" once the mail server takes it
+    Then Marko receives an email "Otvori da dobiješ odgovor o oglasu" once the mail server takes it
     When Marko opens the conversation link from his email
     Then Marko sees "Vidio sam Mrkvu kod tržnice."
 

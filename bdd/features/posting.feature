@@ -23,7 +23,7 @@ Feature: Posting a report
     And she is told "Oglas je objavljen."
     And the report page shows "Riđi mačak, plašljiv."
     And the report page shows "Trešnjevka, kod tržnice"
-    And she receives an email "Tvoj oglas je objavljen" with her private link
+    And she receives an email "Još jedan korak: potvrdi e-mail za svoj oglas" with her private link
 
     Examples:
       | kind    | badge    | description field |

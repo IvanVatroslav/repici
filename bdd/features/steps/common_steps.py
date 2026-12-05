@@ -5,7 +5,7 @@ import re
 
 from behave import given, then, when
 from playwright.sync_api import expect
-from support import connections, ui, web
+from support import connections, marker, ui, web
 from support.scenario import page, person, remember_report, report, split_list, visitor
 
 # --- Starting points -------------------------------------------------------------
@@ -175,6 +175,7 @@ def step_told(context, who, text):
 @then('{who:Person} does not see "{text:Q}"')
 def step_not_see(context, who, text):
     p = page(context, who)
+    ui.wait_for_page_without_error(p)
     body = ui.visible_text(p)
     assert text not in body, f"{person(context, who).name} should not see {text!r} on {p.url}"
 
@@ -324,6 +325,7 @@ def step_exactly(context, who, n):
 @then('{who:Person} has received no email "{subject:Q}"')
 def step_no_email(context, who, subject):
     someone = person(context, who)
+    marker.wait_for_worker(context)
     emails = [m for m in context.mailbox.to(someone.email) if subject in m.subject]
     assert not emails, f"{someone.name} should not have received {subject!r}, got {len(emails)}"
 
@@ -350,3 +352,23 @@ def step_email_begins(context, subject, who, text):
     emails = context.mailbox.wait_for(person(context, who).email, subject=subject)
     first = emails[-1].body.lstrip()
     assert first.startswith(text), f"The email begins:\n{first[:300]}"
+
+
+# A person taps the first link of an email; it must be the one that confirms.
+FIRST_LINKS = {
+    "her private link": r"/vlasnik/[\w-]{20,}/$",
+    "his conversation link": r"/razgovor/[^/]+/[\w-]{20,}/$",
+}
+
+
+@then('the first link in the email "{subject:Q}" to {who:Person} is {which}')
+def step_email_first_link(context, subject, who, which):
+    links = context.mailbox.wait_for(person(context, who).email, subject=subject)[-1].links
+    assert links and re.search(FIRST_LINKS[which], links[0]), f"The links, in order: {links}"
+
+
+@then('the last link in the email "{subject:Q}" to {who:Person} is the report\'s public page')
+def step_email_last_link_public(context, subject, who):
+    links = context.mailbox.wait_for(person(context, who).email, subject=subject)[-1].links
+    public = f"/oglas/{report(context).public_id}/"
+    assert links and links[-1].endswith(public), f"The links, in order: {links}"

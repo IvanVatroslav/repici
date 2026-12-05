@@ -121,7 +121,7 @@ Feature: Video links, fundraiser links and donation IBANs on a report
       | IBAN            | HR1210010051863000160                        |
       | account holder  | Udruga Mačji kutak                           |
     Then Petra receives an alert about "Mrkva"
-    And Ana receives an email "Tvoj oglas je objavljen"
+    And Ana receives an email "Još jedan korak: potvrdi e-mail za svoj oglas"
     And no email to Ana or Petra contains any of "DfUx5zDs_ND, pomozimo-mrkvi, 1001 0051, 10010051863000160, Mačji kutak"
     And none of "DfUx5zDs_ND, pomozimo-mrkvi, 1001 0051, 10010051863000160, Mačji kutak" appears in the lists, the map data or on the poster
     But the report page shows "Pogledaj video na Instagramu"

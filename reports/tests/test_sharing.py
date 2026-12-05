@@ -9,7 +9,7 @@ from django.test import SimpleTestCase, override_settings
 from reports import sharing
 from reports.tests.test_public import ACTIVE_LOST_CAT
 
-SHORT = "https://repici.example/ABC123"
+SHORT = "https://repici.example/ABC234"
 T1 = (
     "NESTALA MAČKA, Trešnjevka, Zagreb. Mrvica, siva. Zadnji put viđena 4. 12. oko 9:30. "
     f"Ako je vidite, javite se ovdje: {SHORT}"
@@ -68,7 +68,7 @@ class ShareTextTests(SimpleTestCase):
         """A link in an Instagram caption cannot be tapped: people must be able to type it."""
         caption = sharing.caption_text(ACTIVE_LOST_CAT)
         lines = caption.split("\n")
-        self.assertEqual(lines[3], "repici.example/ABC123")
+        self.assertEqual(lines[3], "repici.example/ABC234")
         self.assertNotIn("https://", caption)
         self.assertIn("ne može dodirnuti", lines[2])
         self.assertEqual(lines[-1], "#nestalamacka #zagreb #tresnjevka")
@@ -110,7 +110,7 @@ class ShareTextTests(SimpleTestCase):
     def test_the_poster_is_offered_only_when_there_is_one(self):
         """The share box links to the poster; a resolved report has none to print."""
         self.assertEqual(
-            sharing.share_context(ACTIVE_LOST_CAT)["poster_url"], "/oglas/abc123/plakat/"
+            sharing.share_context(ACTIVE_LOST_CAT)["poster_url"], "/oglas/abc234defg/plakat/"
         )
         resolved = sharing.share_context(replace(ACTIVE_LOST_CAT, status="resolved"))
         self.assertEqual((resolved["can_poster"], resolved["poster_url"]), (False, ""))

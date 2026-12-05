@@ -13,7 +13,8 @@ Read `README.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` and
 
 1. **Behaviour is tested by BDD against the live app; unit tests are only
    for pure logic** (the owner's change of 4 December 2026, because the BDD
-   run takes 8 minutes). Anything a person does through the UI is tested
+   run took 8 minutes then; since 5 December it runs in 4 shards in about
+   6). Anything a person does through the UI is tested
    only by the Gherkin scenarios in `bdd/features/`, run through a real
    browser against the really running app with `make bdd`. Every new
    behaviour ships with scenarios, and the whole suite must pass. The BDD
@@ -45,15 +46,17 @@ make models          # download the matching model weights (~460 MB, .models/)
 make run             # web server (needs DATABASE_URL)
 make worker          # background worker
 make test            # unit tests of the pure logic (seconds, no database)
-make bdd             # the whole BDD suite against a freshly started app
+make bdd             # the whole BDD suite, 4 freshly started apps at once
+make bdd-quick       # the same without @matching, @short_expiry, @small_limits
 make bdd-tour        # phone-size screenshots of the main pages
 make lint            # ruff check and format check
 make check           # Django checks and migration check
 ```
 
 `make bdd` needs Postgres with PostGIS and pgvector already running and a
-`DATABASE_URL` that may create the `pet_bdd` database. It drops and recreates
-that database on every run.
+`DATABASE_URL` that may create the `pet_bdd_1` to `pet_bdd_4` databases
+(`pet_bdd` with `BDD_SHARDS=1` or a named feature). It drops and recreates
+them on every run.
 
 ## Decisions that are settled
 
@@ -311,7 +314,37 @@ scenario passed alone; the whole suite was not run again. Looked at in
 headless Chrome at 375, 768 and 1280 px, never on a real phone. Owner
 items are in `docs/NEEDS_OWNER.md`.
 
+Changed on 5 December 2026 (branch `worktree-agent-a774481fcd4aefbf8`),
+not yet reviewed: the BDD runner only, no application behaviour. `make bdd`
+runs in 4 shards (`BDD_SHARDS`, `bdd/shards.py`), resets the data through
+one helper process (`reset_data --listen`) instead of a new process per
+scenario, prints the slowest steps and scenarios, and has a quick target,
+`make bdd-quick`; "does not see" now waits for a loaded page that is not a
+server error, and "has received no email" for a marker email first. Run on
+native Windows only, never on Linux, on a laptop busy with other suites:
+the old runner took 26 minutes (334 passed, 5 skipped), the new one 6
+minutes with the same 334 scenarios passed and the same 5 skipped, and
+failed with a non-zero exit code when the report page was made to show the
+poster's email. After merging `review-fixes` at `b5f91c5`: `make bdd` 344
+passed, 5 skipped in 5.5 minutes; `BDD_SHARDS=1` the same in 15 minutes;
+`make test`, `make lint` and `make bdd-tour` (5) passed. The SIGTERM path that stops shards on Linux and the CI
+workflow with shards have never run.
 Fixed on 5 December 2026 after a security review (branch
+`worktree-agent-a438b3a84569a2695`), not yet reviewed by the owner: an
+emailed link alone no longer confirms an address. Only the link opened in
+the browser that posted the report or wrote the first message (new
+`posted_reports` cookie; the starter cookie), or the button on the page a
+link opens ("Je li ovo tvoj oglas?", "Je li prva poruka u ovom razgovoru
+tvoja?"), confirms, all through `contacts/confirmation.py`; "Nije moj
+oglas" deletes the report. The contact form's decoy cookie entry differs
+per browser and a browser holding one meets the same limits as a starter
+writing again. Every path that hides a report closes its conversations as
+closed by a moderator; while a report is "Na provjeri" the person who wrote
+is warned on the page and in emails. Ids in addresses go through path
+converters (`core/converters.py`), so a NUL byte is a 404.
+RESULTS_PLACEHOLDER Seen only by the suite's headless browser and mail catcher: never on a
+screen or a phone, never with a real mail gateway. Owner items are in
+`docs/NEEDS_OWNER.md`.
 `worktree-agent-a6393c8040dc19dd5`, on `review-fixes`), not yet reviewed by
 the owner: at most `POST_EMAIL_DAILY_LIMIT` (5) reports a day per email
 address; every limiter and the admin lockout count the visitor's IPv4

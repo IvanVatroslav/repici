@@ -4,6 +4,55 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Security fixes: confirming an address, the contact form, hidden reports (5 December 2026): confirm or change
+
+Your four decisions after the security review are built
+(`docs/DECISIONS.md`, 5 December 2026). Seen only by the BDD suite's
+headless browser and mail catcher, never on a screen or a phone.
+
+### Chosen for you
+
+1. **The finder's question** is "Je li prva poruka u ovom razgovoru tvoja?"
+   with the button "Da, poruka je moja" and no "not mine" button (the page
+   says that someone who did not write it need not do anything; an
+   unconfirmed sender is never emailed about replies).
+2. **"Nije moj oglas" on the manage page** leads to the usual delete page
+   ("Obrisati oglas i moje podatke?"), whose text speaks to the report's
+   owner ("tvoji kontakt podaci"). On the poster's conversation page it
+   leads to its own page, "Obrisati oglas koji nije tvoj?". Say if the
+   manage page should use that page too.
+3. **The posting browser is remembered by a new cookie** (`posted_reports`),
+   not by the ownership cookie, because opening the link sets the ownership
+   cookie too. A poster who posted before this change has no such cookie
+   and confirms with the button.
+4. **The manage page opened without the link** (cookie only) keeps the tile
+   "Potvrdi svoju e-mail adresu" (tap the first link of the email) and offers no button:
+   that browser may have typed somebody else's address.
+5. **Putting a hidden report back does not reopen its conversations.**
+   Nothing reopens a closed conversation; a finder who wrote before cannot
+   write again about that report (same address, closed conversation).
+6. **A message notification already queued when a report is hidden still
+   goes out** (the message was written before the hiding). Skipping it is
+   one condition in `messaging.notify`.
+
+### Still open
+
+- **The contact form's remaining differences**, invisible to whoever fills
+  it in: what the site emails (a real message reaches the poster and is
+  stored, with its photo) and the time that takes. A stranger who clears
+  cookies between tries still makes the site email a finder a fresh link
+  each time, within the daily limits (item 2 of "Open problems" below).
+- **The per-address daily limit still counts every use of an address.**
+  `CONTACT_START_EMAIL_LIMIT` (5 a day) is spent by the address's own first
+  messages too, so someone who probes an address from several browsers
+  gets one try fewer if that address has written about any report that
+  day. That says "this address used the contact form today", not which
+  report or whether it posted one. Closing it would mean not counting real
+  first messages per address, which is what the limit is for. Left as is.
+- **Not checked by any scenario**: that reminders and emails about finds
+  nearby follow the new rule (they read the same field the phone and the
+  message emails do, which scenarios check); a real mail gateway opening a
+  link.
 ## The visitor's address, limits and uploads (5 December 2026): confirm or change
 
 Fixes of the 5 December security review, decided by your coordinator
@@ -175,10 +224,11 @@ The two protections approved after the fake-report review.
    saved before this change (nothing is deployed, so no command lists them;
    one would be about 20 lines if a copy of real data ever needs checking).
 5. **Phone after confirmation**: a ticked number shows only once the poster
-   has opened a private link from an email about that report (the posting
-   email, a new-link email or a conversation link all set
-   `email_confirmed_at`). Confirmation is per report: posting a second
-   report with the same address needs its own click.
+   has confirmed their address for that report (since 5 December 2026: a
+   private link opened in the browser that posted the report, or the
+   "Da, ovo je moj oglas" button on the page any such link opens; see the
+   5 December section). Confirmation is per report: posting a second report
+   with the same address needs its own confirmation.
 
 Fixes after the third review. Unit-tested; the new BDD scenarios in
 `posting.feature`, `contact.feature` and `links.feature` passed on native
@@ -323,8 +373,9 @@ Your four decisions are built. These are the choices made inside them.
    conversation instead is a small change.
 4. **The warning looks at the address, not at the words.** A phone number
    or a chat app in a message from a confirmed sender gets no warning.
-   A sender confirms by opening one emailed link, which a scammer with a
-   real mailbox can do; the label and warning then go away. The money and
+   A sender confirms by opening the emailed link in the browser he wrote
+   from, or with the button on its page, which a scammer with a real
+   mailbox can do; the label and warning then go away. The money and
    code warnings stay for everybody.
 5. **Refused names**: veterinar, sklonište, azil, policija, udruga,
    moderator, administrator and the site's name, anywhere in the name. A
@@ -590,7 +641,8 @@ were chosen for you while rolling it out to the rest:
    and the address gets a fresh link; the person retypes the message in the
    conversation. The page after sending is now "Provjeri e-poštu" for
    everyone. (`docs/ARCHITECTURE.md`, "Starting".)
-2. **Who gets reminder emails.** Only owners who opened the private link from
+2. **Who gets reminder emails.** Only owners who confirmed their address
+   (since 5 December 2026, see the top section) after opening the private link from
    the first email. An owner who only uses the browser gets none. One
    condition in `reports/tasks.py` (`send_nudge`).
 3. **Reminder links.** Signed, valid 60 days, can only extend or resolve that
@@ -621,10 +673,13 @@ were chosen for you while rolling it out to the rest:
    (`CONTACT_START_EMAIL_LIMIT`, 5 per address, across all reports, and
    `CONTACT_START_IP_LIMIT`, 60 per connection, both per day). Each attempt also spends the
    finder's own daily allowance, so the stranger can stop the finder from
-   starting a conversation about another report until the window ends. The
-   stranger cannot read or add messages, learn the link, or learn whether the
-   address wrote about the report (same page and same limits as a first
-   message). Options: keep it; do not rotate (send the existing link, which
+   starting a conversation about another report until the window ends.
+   Since 5 December 2026 only the first try from a browser sends the email
+   and spends the allowance; a stranger who clears cookies between tries
+   still can. The stranger cannot read or add messages, learn the link, or
+   learn whether the address wrote about the report: the page, the status,
+   the cookie (its decoy differs per browser) and the limits are the same
+   as for a first message (`docs/ARCHITECTURE.md`, "Starting"). Options: keep it; do not rotate (send the existing link, which
    needs storing it unhashed); or send a fresh link at most once a day per
    conversation. Nothing changed meanwhile.
 3. **Confirmed alert subscriptions have no time limit.** Kept until the stop
