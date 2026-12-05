@@ -579,6 +579,11 @@ review's layout fixes and their second round: no empty shell, the short
 share block, one filter layout, one chip system on the forms, the level
 date row and the fixed action row), while one builder worked in its own
 worktree, with `make bdd-tour` (9), `make test` (514), `make lint` and
+`make check`. Then `0d01d40` (740 passed, 0 failed, 9 skipped, 741 s; the
+third design round: one chip system for every pill, a header that is the
+same on every page, the share block as one system, outlined status bands,
+the 404's switch and code hint), while one builder worked in its own
+worktree, with `make bdd-tour` (9), `make test` (517), `make lint` and
 `make check`. An
 earlier run of
 `e0aa500`, while three builders' suites shared the laptop, had 437 passed
