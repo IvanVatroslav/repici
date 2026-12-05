@@ -1036,6 +1036,18 @@ failed: `contact.feature:170`, the "Šaljem..." button, which also fails
 on earlier commits). Looked at in headless Chrome at 320 and 1280 px;
 never on a real phone.
 
+Fixed on 5 December 2026 after a fourth design reviewer's check (same
+branch), not yet reviewed by the owner: on the report page a video or a
+fundraiser right after the share block no longer draws a second rule
+(the last fold's rule is the section's); on the manage page the rule
+above "Obriši oglas i moje podatke" spans the column like the other
+ruled blocks, active or resolved. Five new scenarios in `layout.feature`
+and `links.feature`; four failed against `78b1739`, and the manage
+page's "one rule after the share block" passed there and was never seen
+failing. On native Windows: `make test` (517), `make lint`, `make check`
+and layout, links, owning and sharing (`BDD_SHARDS=1`, 189 of 189)
+passed. The whole suite and `make bdd-tour` were not run.
+
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
 
@@ -1138,8 +1150,9 @@ environment that made them.
   edge (32rem). The image page's two formats ("Objava (4:5)", "Priča
   (9:16)") are choice chips in two equal tracks on one row at every
   width. On the report page the video and the fundraiser are sections
-  set apart alike (a thin line, 32px above, 24px inside), and the
-  video's button is as wide as "Podijeli". The report page asks "Je li ovo tvoja životinja?" once
+  set apart alike (a thin line, 32px above, 24px inside; right after the
+  share block its last fold's rule is the section's, so one rule stands
+  between them), and the video's button is as wide as "Podijeli". The report page asks "Je li ovo tvoja životinja?" once
   (the tile), the contact section is headed "Napiši poruku", and the safety
   advice stands once, at the form.
 - Links come in three styles and disclosures in one (`site.css`, after
@@ -1180,8 +1193,9 @@ environment that made them.
   line under a button, or under the map's legend, stands 8px under it.
   "Kopiraj IBAN" stands on its own line 8px under the number, at every
   width. On the manage page the conversations span the column like the
-  tile (their words keep the reading width), so the page has two right
-  edges: the share block with the actions, and the rest.
+  tile (their words keep the reading width), and so does the rule above
+  "Obriši oglas i moje podatke", so the page has two right edges: the
+  share block with the actions, and every ruled, bordered or tinted block.
 - Type is Figtree (SIL OFL, self-hosted in `static/fonts/`; the share image
   uses the TTF in `reports/fonts/`): 16/24 regular for reading, bold for
   headings and values, h1 28px on a phone and 36px from 48rem up. At or
