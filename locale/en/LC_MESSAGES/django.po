@@ -695,3 +695,10 @@ msgid ""
 msgstr ""
 "Stay safe: never pay anyone who says they found your pet before you see the "
 "animal, and never pass on codes you get by text message."
+
+# First aid. The tile's sentence fits the Croatian's lines, so the search
+# under it does not move when the language changes (firstaid_layout.feature).
+msgid ""
+"On the phone a vet tells you whether to come at once and what to do on the "
+"way."
+msgstr "A vet will say whether to come in now and what to do on the way."
