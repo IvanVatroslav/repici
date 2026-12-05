@@ -101,7 +101,8 @@ def step_choice_tinted(context, option):
     label = page(context, "he").locator(".choices-type label", has_text=option)
     expect(label).to_have_css("background-color", TINT)
     expect(label).to_have_css("border-top-color", ACCENT)
-    expect(label).to_have_css("font-weight", "700")
+    # The same weight as the other chips, so the chosen one does not grow.
+    expect(label).to_have_css("font-weight", "600")
 
 
 @given("{who:Person} uses a desk-sized browser window")
@@ -220,6 +221,27 @@ def step_popup(context):
 def step_follow_popup(context, who):
     p = page(context, who)
     ui.click_and_wait(p, p.locator(".leaflet-popup-content a"))
+
+
+@when("{who:Person} opens a place on the map with the keyboard")
+def step_open_place_keyboard(context, who):
+    p = page(context, who)
+    dot = _map_places(p).first
+    dot.evaluate("el => { el.dataset.bddOpened = 'yes'; }")
+    dot.focus()
+    p.keyboard.press("Enter")
+
+
+@then("the keyboard focus is on the link in the popup")
+def step_focus_in_popup(context):
+    expect(page(context, "he").locator(".leaflet-popup-content a")).to_be_focused()
+
+
+@then("the popup is closed and the keyboard focus is back on that place")
+def step_popup_closed(context):
+    p = page(context, "he")
+    expect(p.locator(".leaflet-popup")).to_have_count(0)
+    expect(p.locator("#reports-map [data-bdd-opened]")).to_be_focused()
 
 
 @then("{who:Person} is on a report page")
@@ -342,6 +364,11 @@ def step_photo_strip(context):
     box = p.locator(".gallery img").first.bounding_box()
     assert abs(box["width"] - width) <= 1, f"The photo is {box['width']} px wide, the phone {width}"
     expect(p.locator(".gallery a")).to_have_count(0)
+
+
+@then("the whole photo is shown, not cropped to its frame")
+def step_photo_whole(context):
+    expect(page(context, "he").locator(".gallery img").first).to_have_css("object-fit", "contain")
 
 
 @then(

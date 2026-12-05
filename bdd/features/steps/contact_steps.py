@@ -52,6 +52,13 @@ def step_write(context, who, message, photo=None):
         )
 
 
+@when("{who:Person} sends the contact form without filling it in")
+def step_send_empty(context, who):
+    p = page(context, who)
+    p.goto(report(context).url)
+    ui.click_and_wait(p, p.get_by_role("button", name="Pošalji poruku"))
+
+
 @when('someone else writes "{message:Q}" to the poster with {who:Person}\'s address')
 def step_impostor_writes(context, message, who):
     """Another browser, the same address. They are shown what anyone is shown."""
@@ -143,7 +150,7 @@ def step_open_thread_from_that(context, who):
 def _open_manage(context, who):
     p = page(context, who)
     p.goto(report(context).url)
-    ui.click_and_wait(p, p.get_by_role("link", name="Ovo je tvoj oglas"))
+    ui.click_and_wait(p, p.get_by_role("link", name="Upravljaj oglasom"))
     return p
 
 

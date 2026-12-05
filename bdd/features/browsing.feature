@@ -43,6 +43,16 @@ Feature: Browsing reports
     When he opens "Filtri"
     Then he sees the filter "Životinja"
 
+  Scenario: With the keyboard the arrow keys move between the type chips and Space shows the result
+    When Marko opens the list of reports
+    And he moves the keyboard focus to the choice "Sve"
+    And he presses the key "ArrowRight"
+    Then the page has not reloaded
+    And the keyboard focus is on the choice "Nestali"
+    When he presses the key "Space"
+    Then he sees only these reports: Mrkva, Rex
+    And the keyboard focus is on the choice "Nestali"
+
   Scenario: On a desk the filters sit beside the results, unfolded
     Given Marko uses a desk-sized browser window
     When he opens the list of reports
@@ -83,6 +93,13 @@ Feature: Browsing reports
     When he follows the link in the popup
     Then he is on a report page
 
+  Scenario: With the keyboard a place's popup takes the focus and Escape gives it back
+    When Marko opens the map
+    And he opens a place on the map with the keyboard
+    Then the keyboard focus is on the link in the popup
+    When he presses the key "Escape"
+    Then the popup is closed and the keyboard focus is back on that place
+
   Scenario: The map explains the colours of its places
     When Marko opens the map
     Then the map shows 4 places
@@ -110,6 +127,7 @@ Feature: Browsing reports
     When Marko opens the report page of "Mrkva"
     Then from top to bottom the report page shows the photos, the heading, what to do, the facts, the description, the map, the contact form, sharing and the flag link
     And the photo fills the width of the phone and is not a link to the bare file
+    And the whole photo is shown, not cropped to its frame
 
   Scenario: On a desk the photos and the contact form are the left column
     Given Marko uses a desk-sized browser window

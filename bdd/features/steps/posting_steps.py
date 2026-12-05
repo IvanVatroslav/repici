@@ -442,6 +442,36 @@ def step_map_outlined(context):
     )
 
 
+@then("the place map is at most {pixels:N} px tall, so a thumb can scroll past it")
+def step_map_short(context, pixels):
+    box = page(context, "she").locator("#picker-map").bounding_box()
+    assert box["height"] <= pixels, f"The place map is {box['height']} px tall"
+
+
+# Where the button that sent a form said what it was doing, read after the
+# next page has loaded (the same tab keeps its sessionStorage).
+WATCH_BUTTON = """() => window.addEventListener('submit', event => setTimeout(() => {
+  const button = event.submitter || event.target.querySelector('button[type=submit]');
+  sessionStorage.setItem('bdd-sent-button',
+    JSON.stringify({disabled: button.disabled, text: button.textContent.trim()}));
+}, 50))"""
+
+
+@when("{who:Person} keeps an eye on the button that sends the form")
+def step_watch_button(context, who):
+    p = page(context, who)
+    p.evaluate(WATCH_BUTTON)
+    p.add_init_script(f"({WATCH_BUTTON})()")  # and on the pages opened after this one
+
+
+@then('while the form was sent its button said "{text:Q}" and could not be pressed again')
+def step_button_was_busy(context, text):
+    state = page(context, "she").evaluate(
+        "() => JSON.parse(sessionStorage.getItem('bdd-sent-button'))"
+    )
+    assert state == {"disabled": True, "text": text}, f"The button was {state}"
+
+
 def _is_open(context, summary: str) -> bool:
     p = page(context, "she")
     return p.locator("details", has=p.locator("summary", has_text=summary)).evaluate("d => d.open")

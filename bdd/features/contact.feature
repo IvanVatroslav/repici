@@ -129,6 +129,22 @@ Feature: Contact through the site
     Then Marko does not see "Provjeri ima li ta osoba stvarno tvog ljubimca"
     And nothing Marko was shown or emailed contains the secret mark "crni madež na lijevom uhu"
 
+  Scenario: An empty contact form lists every error at the top, as a link to its field
+    When Marko sends the contact form without filling it in
+    Then the list of errors at the top has the focus
+    And the list of errors at the top reads:
+      | error                                                    |
+      | Napiši poruku.                                           |
+      | Upiši svoju e-mail adresu.                               |
+      | Tvoju poruku možemo proslijediti samo uz tvoj pristanak. |
+    When he follows the error "Upiši svoju e-mail adresu."
+    Then the field "Tvoja e-mail adresa" has the focus
+
+  Scenario: While a message is sent its button cannot be pressed twice
+    When Marko keeps an eye on the button that sends the form
+    And Marko writes "Mislim da sam je vidio kod tržnice." to the poster
+    Then while the form was sent its button said "Šaljem..." and could not be pressed again
+
   Scenario Outline: A message with <what> is refused with an explanation
     When Marko tries to write "<message>" to the poster
     Then his message is refused with "Makni poveznicu ili broj bankovnog računa iz poruke."

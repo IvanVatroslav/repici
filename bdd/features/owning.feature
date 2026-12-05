@@ -13,7 +13,7 @@ Feature: Owning a report without an account
 
   Scenario: The browser that posted the report can manage it without the link
     When Ana opens the report page
-    And she follows "Ovo je tvoj oglas. Uredi ga, označi kao riješen ili obriši"
+    And she follows "Upravljaj oglasom"
     Then she sees the manage page of her report
 
   Scenario: A stranger cannot manage the report
@@ -80,6 +80,15 @@ Feature: Owning a report without an account
     When Ana asks for new links for her own address
     Then she receives an email "Poveznice za upravljanje tvojim oglasima"
     And nobody else has been sent links
+
+  Scenario: Asking for links without an address lists the error at the top
+    When Marko opens the home page
+    And he follows "Uredi ili obriši moj oglas"
+    And he presses "Pošalji poveznice"
+    Then the list of errors at the top has the focus
+    And the list of errors at the top reads:
+      | error                      |
+      | Upiši svoju e-mail adresu. |
 
   Scenario: Adding photos
     When Ana adds the photos "black-cat-2.jpg, white-cat-3.jpg" on the edit page
