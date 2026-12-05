@@ -65,6 +65,14 @@ Feature: Moderation
     And he follows the link to the report with the same photo
     Then he is on the page of the report "Tigar" in the administration
 
+  Scenario: The administration names everything in Croatian
+    When the moderator signs in to the administration
+    Then the front page of the administration lists "Oglasi", "Razgovori", "Poruke", "Kontakti osoba koje su objavile oglase", "Mogući parovi sličnih oglasa", "Poslovi u pozadini" and "Pokušaji prijave"
+    And the list of reports offers the action "Izbriši odabrano: oglasi"
+    When he opens the report "Mrkva" in the administration
+    Then he sees "Istječe"
+    And he sees "Bilješka moderatora"
+
   Scenario: A moderator sees a reported conversation
     Given Marko has written "Vidio sam mačku." to the poster and reported the conversation because "Traži novac unaprijed."
     And Ivo has written "Ja sam je isto vidio." to the poster

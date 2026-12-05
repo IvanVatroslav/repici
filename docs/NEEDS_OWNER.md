@@ -4,6 +4,31 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## The moderators' admin (5 December 2026): confirm or change
+
+Built from your decisions on U16 to U18 (`docs/DECISIONS.md`, "The
+moderators' admin"). Seen only by the suite's headless browser and in its
+failure screenshots: no moderator has used it on a screen.
+
+1. **Saving "Riješen" or "Istekao" on the page of a report being checked**
+   changes only the status: its flags stay open, and since it is public
+   again, more flags can send it back to "Na provjeri". Only "Aktivan" is
+   the keep decision, as you decided. Say if the other public statuses
+   should keep it too.
+2. **Setting "Sakriven" on the report's own page** hides at once and does
+   not mark its open flags accepted (the hide actions do). It is not a
+   one-click action, so it got no confirmation page.
+3. **The admin's own sentences now read "Izbriši odabrano: oglasi",
+   "Odaberi za izmjenu: oglas", "Spremljeno: oglas „…”"**, with "ti". The
+   site header still says "Django administracija" and the axes section
+   "Axes": neither was asked for.
+4. **"Ista fotografija kao" lists every match**, so twenty copies of one
+   photo show nineteen links on each row. A cap with "and N more" is easy if
+   it gets in the way.
+5. **Staff see a hidden report's page as an ended report** (no contact
+   form, since it is not active) with the "Sumnjiv oglas?" link, whose form
+   answers 404 as for visitors.
+
 ## Sharing in layers, part 1 (5 December 2026): confirm or change
 
 Built from the sharing audit's design (`docs/ARCHITECTURE.md`, "Sharing";

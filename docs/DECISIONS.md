@@ -704,6 +704,41 @@ A review of the 4 December work found these; the owner decided each fix.
   `alerts.nearby.queue_finds_from_before_confirmation`), counting from when
   the box was ticked. Before, a find posted in that gap was never emailed.
 
+## The moderators' admin (5 December 2026)
+
+A reviewer played the moderator (U16 to U18); the owner decided each fix.
+
+- **"Aktivan" saved on the report's page is the keep decision.** The page
+  calls `flags.services.keep_reports`, the code path of the list's action,
+  so its flags are dismissed and a report whose owner said "home" while it
+  was checked becomes resolved. Before, a fourth flag put it back to "Na
+  provjeri". Saving "Riješen" or "Istekao" on a checked report still only
+  changes the status (`docs/NEEDS_OWNER.md`).
+- **Hiding asks first**, on a page laid out like the admin's own delete
+  confirmation, from both lists. Not asked: setting "Sakriven" on the
+  report's page, which already takes a choice and a save.
+- **Staff open the report page in any status**, with the public data only
+  (`staff_preview_queryset`) and a red band; the permission is the
+  admin's own `reports.view_report`. The poster and the share images have
+  no staff view.
+- **The poster's address is searched whole, case ignored**, through the
+  existing `lower(email)` index: a moderator has an address from a
+  complaint, and partial matching would need another index and would show
+  strangers' reports for "gmail". The address is shown in no list.
+- **"Ista fotografija kao" is one query per row** (50 rows a page); fine
+  for the admin, nothing public uses it.
+- **The SMS-code message showed "RISK CATEGORIES: -" because of the rules**,
+  not the admin: the admin and the page both read the categories stored
+  when the message was written, so the page had no category for it either
+  ("Dobit ćeš SMS s kodom, javi mi ga" matches none today). The admin
+  now also shows, as the page does, the phone number or other app of an
+  unconfirmed author, which the page checks live and never stores.
+- **Django's own Croatian admin sentences are overridden** in our
+  catalogue with forms where the model's name stays in the nominative
+  after a colon, because "Izbrišite odabrane oglasi" cannot be fixed with
+  a name alone. django-axes' model and field names are translated the same
+  way; its app title "Axes" is not marked for translation and stays.
+
 ## Hosting plan (nothing is deployed yet)
 
 The app is containers plus Postgres, so it can run anywhere. The planned

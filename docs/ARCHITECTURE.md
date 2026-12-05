@@ -24,7 +24,7 @@ maps). No accounts. Croatian UI through Django's translation system.
 | `places/` | Vets and shelters that staff keep by hand: `CuratedPlace` and `CuratedHours`, whether a place is open now (`opening.py`, pure), the public data builder (`public.py`), GET filters (`filters.py`), the emergency page and the page with the map (`views.py`), admin. |
 | `templates/`, `reports/templates/` | Base layout, emails, report pages. |
 | `static/` | `css/site.css`, small JS files, vendored Leaflet. |
-| `locale/hr/` | Croatian catalogue. Source strings (msgids) are English. |
+| `locale/hr/` | Croatian catalogue. Source strings (msgids) are English. It also translates the Django admin's sentences that carry a model's name (in a form where the name stays in the nominative: "Izbriši odabrano: oglasi") and django-axes' names, which win over their own catalogues; `core/admin_wording.py` marks those msgids so `make messages` keeps them. Every model and field a moderator sees has a `verbose_name`. |
 
 ## Data model
 

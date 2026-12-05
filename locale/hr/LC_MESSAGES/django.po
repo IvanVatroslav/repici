@@ -4312,3 +4312,547 @@ msgstr "U kodu nema slova O, I i L ni brojki 0 i 1."
 #: sharing
 msgid "To print, open the browser's menu and choose “Print”."
 msgstr "Za ispis otvori izbornik preglednika i odaberi „Ispis“."
+
+msgid "Posters' contact details"
+msgstr "Kontakti osoba koje objavljuju oglase"
+
+msgid "Conversations"
+msgstr "Razgovori"
+
+msgid "Alerts"
+msgstr "Obavijesti o novim oglasima"
+
+msgid "Background jobs"
+msgstr "Poslovi u pozadini"
+
+msgid "reports"
+msgstr "oglasi"
+
+msgid "photo"
+msgstr "fotografija"
+
+msgid "look-alike candidate"
+msgstr "mogući par sličnih oglasa"
+
+msgid "look-alike candidates"
+msgstr "mogući parovi sličnih oglasa"
+
+msgid "poster's contact details"
+msgstr "kontakt osobe koja je objavila oglas"
+
+msgid "posters' contact details"
+msgstr "kontakti osoba koje su objavile oglase"
+
+msgid "conversation"
+msgstr "razgovor"
+
+msgid "conversations"
+msgstr "razgovori"
+
+msgid "participant"
+msgstr "sudionik"
+
+msgid "participants"
+msgstr "sudionici"
+
+msgid "message"
+msgstr "poruka"
+
+msgid "messages"
+msgstr "poruke"
+
+msgid "background job"
+msgstr "posao u pozadini"
+
+msgid "background jobs"
+msgstr "poslovi u pozadini"
+
+msgid "public id"
+msgstr "javni ID"
+
+msgid "language"
+msgstr "jezik"
+
+msgid "posted"
+msgstr "objavljeno"
+
+msgid "changed"
+msgstr "promijenjeno"
+
+msgid "expires"
+msgstr "istječe"
+
+msgid "resolved"
+msgstr "riješeno"
+
+msgid "off public pages since"
+msgstr "maknut s javnih stranica"
+
+msgid "extensions"
+msgstr "produljenja"
+
+msgid "moderation note"
+msgstr "bilješka moderatora"
+
+msgid "image file"
+msgstr "datoteka slike"
+
+msgid "thumbnail file"
+msgstr "datoteka sličice"
+
+msgid "width"
+msgstr "širina"
+
+msgid "height"
+msgstr "visina"
+
+msgid "position"
+msgstr "redni broj"
+
+msgid "look hash (dHash)"
+msgstr "otisak izgleda (dHash)"
+
+msgid "place from the photo"
+msgstr "mjesto iz fotografije"
+
+msgid "added"
+msgstr "dodano"
+
+msgid "embedding"
+msgstr "vektor za usporedbu"
+
+msgid "embedding model"
+msgstr "model za usporedbu"
+
+msgid "model version"
+msgstr "verzija modela"
+
+msgid "embedded"
+msgstr "vektor izračunat"
+
+msgid "report A"
+msgstr "oglas A"
+
+msgid "report B"
+msgstr "oglas B"
+
+msgid "photo A"
+msgstr "fotografija A"
+
+msgid "photo B"
+msgstr "fotografija B"
+
+msgid "photo score"
+msgstr "sličnost fotografija"
+
+msgid "details score"
+msgstr "sličnost opisa"
+
+msgid "distance score"
+msgstr "bodovi za udaljenost"
+
+msgid "time score"
+msgstr "bodovi za vrijeme"
+
+msgid "final score"
+msgstr "ukupno"
+
+msgid "scorer version"
+msgstr "verzija izračuna"
+
+msgid "found"
+msgstr "pronađeno"
+
+msgid "owner told"
+msgstr "vlasnik obaviješten"
+
+msgid "email address"
+msgstr "e-mail adresa"
+
+msgid "phone shown on the report"
+msgstr "broj prikazan na oglasu"
+
+msgid "phone shown since"
+msgstr "broj prikazan od"
+
+msgid "agreed to publishing"
+msgstr "pristanak na objavu"
+
+msgid "agreed to publishing on"
+msgstr "pristanak na objavu dan"
+
+msgid "agreed to be contacted"
+msgstr "pristanak na kontakt"
+
+msgid "agreed to be contacted on"
+msgstr "pristanak na kontakt dan"
+
+msgid "owner link hash"
+msgstr "otisak vlasničke poveznice"
+
+msgid "last link sent"
+msgstr "zadnja poveznica poslana"
+
+msgid "email address confirmed"
+msgstr "e-mail adresa potvrđena"
+
+msgid "reminders sent"
+msgstr "poslano podsjetnika"
+
+msgid "created"
+msgstr "stvoreno"
+
+msgid "sender key"
+msgstr "ključ pošiljatelja"
+
+msgid "closed"
+msgstr "zatvoreno"
+
+msgid "closed by"
+msgstr "zatvorio"
+
+msgid "report deleted"
+msgstr "oglas obrisan"
+
+msgid "reported"
+msgstr "prijavljeno"
+
+msgid "reported by"
+msgstr "prijavio"
+
+msgid "reason given"
+msgstr "navedeni razlog"
+
+msgid "started"
+msgstr "započet"
+
+msgid "last message"
+msgstr "zadnja poruka"
+
+msgid "role"
+msgstr "uloga"
+
+msgid "first name"
+msgstr "ime"
+
+msgid "agreed on"
+msgstr "pristanak dan"
+
+msgid "link hash"
+msgstr "otisak poveznice"
+
+msgid "last seen"
+msgstr "zadnji put otvoreno"
+
+msgid "email due"
+msgstr "e-mail na redu"
+
+msgid "last emailed"
+msgstr "zadnji e-mail"
+
+msgid "last message emailed"
+msgstr "zadnja poruka poslana e-mailom"
+
+msgid "written by"
+msgstr "napisao"
+
+msgid "message text"
+msgstr "tekst poruke"
+
+msgid "risk categories"
+msgstr "kategorije rizika"
+
+msgid "risky"
+msgstr "rizična"
+
+msgid "sent from the contact form"
+msgstr "poslana s obrasca na oglasu"
+
+msgid "photo width"
+msgstr "širina fotografije"
+
+msgid "photo height"
+msgstr "visina fotografije"
+
+msgid "address hash"
+msgstr "otisak adrese"
+
+msgid "confirmation link hash"
+msgstr "otisak poveznice za potvrdu"
+
+msgid "confirmation sent"
+msgstr "potvrda poslana"
+
+msgid "confirmed"
+msgstr "potvrđeno"
+
+msgid "Queued"
+msgstr "Na redu"
+
+msgid "Running"
+msgstr "U tijeku"
+
+msgid "Done"
+msgstr "Gotov"
+
+msgid "Failed"
+msgstr "Neuspio"
+
+msgid "task"
+msgstr "zadatak"
+
+msgid "data"
+msgstr "podaci"
+
+msgid "attempts"
+msgstr "pokušaji"
+
+msgid "attempts allowed"
+msgstr "dopušteno pokušaja"
+
+msgid "run after"
+msgstr "pokreni nakon"
+
+msgid "taken by a worker"
+msgstr "preuzeo radnik"
+
+msgid "last error"
+msgstr "zadnja greška"
+
+msgid "finished"
+msgstr "završen"
+
+msgid "No, take me back"
+msgstr "Ne, vrati me natrag"
+
+msgid "Authentication and Authorization"
+msgstr "Korisnici i ovlasti"
+
+#, python-format
+msgid "Delete selected %(verbose_name_plural)s"
+msgstr "Izbriši odabrano: %(verbose_name_plural)s"
+
+#, python-format
+msgid "Successfully deleted %(count)d %(items)s."
+msgstr "Izbrisano (%(count)d): %(items)s."
+
+#, python-format
+msgid "Cannot delete %(name)s"
+msgstr "Nije moguće izbrisati: %(name)s"
+
+#, python-format
+msgid "Add another %(verbose_name)s"
+msgstr "Dodaj još jedan unos: %(verbose_name)s"
+
+#, python-format
+msgid "The %(name)s “%(obj)s” was deleted successfully."
+msgstr "Izbrisano: %(name)s „%(obj)s”."
+
+#, python-format
+msgid "%(name)s with ID “%(key)s” doesn’t exist. Perhaps it was deleted?"
+msgstr "Ne postoji: %(name)s s ID-om „%(key)s”. Možda je izbrisano."
+
+#, python-format
+msgid "Add %s"
+msgstr "Novi unos: %s"
+
+#, python-format
+msgid "Change %s"
+msgstr "Izmjena: %s"
+
+#, python-format
+msgid "View %s"
+msgstr "Pregled: %s"
+
+#, python-format
+msgid "Change history: %s"
+msgstr "Povijest izmjena: %s"
+
+#, python-format
+msgid "Select all %(total_count)s %(module_name)s"
+msgstr "Odaberi sve (%(total_count)s): %(module_name)s"
+
+#, python-format
+msgid "Models in the %(name)s application"
+msgstr "Modeli u aplikaciji: %(name)s"
+
+#, python-format
+msgid "Add %(name)s"
+msgstr "Novi unos: %(name)s"
+
+msgid "Hide counts"
+msgstr "Sakrij brojeve"
+
+msgid "Show counts"
+msgstr "Prikaži brojeve"
+
+msgid "Start typing to filter…"
+msgstr "Upiši za filtriranje…"
+
+#, python-format
+msgid "Change selected %(model)s"
+msgstr "Izmijeni odabrano: %(model)s"
+
+#, python-format
+msgid "Add another %(model)s"
+msgstr "Dodaj još: %(model)s"
+
+#, python-format
+msgid "Delete selected %(model)s"
+msgstr "Izbriši odabrano: %(model)s"
+
+#, python-format
+msgid "View selected %(model)s"
+msgstr "Pregledaj odabrano: %(model)s"
+
+#, python-format
+msgid "Select %s"
+msgstr "Odaberi: %s"
+
+#, python-format
+msgid "Select %s to change"
+msgstr "Odaberi za izmjenu: %s"
+
+#, python-format
+msgid "Select %s to view"
+msgstr "Odaberi za pregled: %s"
+
+#, python-brace-format
+msgid "Added {name} “{object}”."
+msgstr "Dodano: {name} „{object}”."
+
+#, python-brace-format
+msgid "Changed {fields} for {name} “{object}”."
+msgstr "Izmijenjeno ({fields}): {name} „{object}”."
+
+#, python-brace-format
+msgid "Deleted {name} “{object}”."
+msgstr "Izbrisano: {name} „{object}”."
+
+#, python-brace-format
+msgid "The {name} “{obj}” was added successfully."
+msgstr "Dodano: {name} „{obj}”."
+
+#, python-brace-format
+msgid "The {name} “{obj}” was added successfully. You may add another {name} below."
+msgstr "Dodano: {name} „{obj}”. Ispod možeš dodati novi unos."
+
+#, python-brace-format
+msgid "The {name} “{obj}” was changed successfully."
+msgstr "Spremljeno: {name} „{obj}”."
+
+#, python-brace-format
+msgid "The {name} “{obj}” was changed successfully. You may edit it again below."
+msgstr "Spremljeno: {name} „{obj}”. Ispod možeš nastaviti s izmjenama."
+
+#, python-brace-format
+msgid "The {name} “{obj}” was changed successfully. You may add another {name} below."
+msgstr "Spremljeno: {name} „{obj}”. Ispod možeš dodati novi unos."
+
+#, python-format
+msgid "Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? All of the following related items will be deleted:"
+msgstr "Sigurno želiš izbrisati: %(object_name)s „%(escaped_object)s”? Izbrisat će se i sve ovo povezano:"
+
+#, python-format
+msgid "Are you sure you want to delete the selected %(objects_name)s? All of the following objects and their related items will be deleted:"
+msgstr "Sigurno želiš izbrisati odabrano (%(objects_name)s)? Izbrisat će se svi ovi objekti i sve što je s njima povezano:"
+
+#, python-format
+msgid "Deleting the %(object_name)s '%(escaped_object)s' would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
+msgstr "Brisanje (%(object_name)s „%(escaped_object)s”) izbrisalo bi i povezane objekte, a tvoj račun nema dozvolu brisati ove vrste objekata:"
+
+#, python-format
+msgid "Deleting the %(object_name)s '%(escaped_object)s' would require deleting the following protected related objects:"
+msgstr "Brisanje (%(object_name)s „%(escaped_object)s”) zahtijevalo bi brisanje ovih zaštićenih povezanih objekata:"
+
+#, python-format
+msgid "Deleting the selected %(objects_name)s would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
+msgstr "Brisanje odabranog (%(objects_name)s) izbrisalo bi i povezane objekte, a tvoj račun nema dozvolu brisati ove vrste objekata:"
+
+#, python-format
+msgid "Deleting the selected %(objects_name)s would require deleting the following protected related objects:"
+msgstr "Brisanje odabranog (%(objects_name)s) zahtijevalo bi brisanje ovih zaštićenih povezanih objekata:"
+
+msgid "access attempt"
+msgstr "pokušaj prijave"
+
+msgid "access attempts"
+msgstr "pokušaji prijave"
+
+msgid "access failure"
+msgstr "neuspjela prijava"
+
+msgid "access failures"
+msgstr "neuspjele prijave"
+
+msgid "access log"
+msgstr "zapis o prijavi"
+
+msgid "access logs"
+msgstr "zapisi o prijavama"
+
+msgid "access attempt expiration"
+msgstr "istek pokušaja prijave"
+
+msgid "access attempt expirations"
+msgstr "isteci pokušaja prijave"
+
+msgid "User Agent"
+msgstr "Preglednik (User-Agent)"
+
+msgid "IP Address"
+msgstr "IP adresa"
+
+msgid "Username"
+msgstr "Korisničko ime"
+
+msgid "HTTP Accept"
+msgstr "HTTP Accept"
+
+msgid "Path"
+msgstr "Putanja"
+
+msgid "Attempt Time"
+msgstr "Vrijeme pokušaja"
+
+msgid "Access lock out"
+msgstr "Zaključano"
+
+msgid "GET Data"
+msgstr "GET podaci"
+
+msgid "POST Data"
+msgstr "POST podaci"
+
+msgid "Failed Logins"
+msgstr "Neuspjele prijave"
+
+msgid "Access Attempt"
+msgstr "Pokušaj prijave"
+
+msgid "Expires At"
+msgstr "Istječe"
+
+msgid "The time when access attempt expires and is no longer valid."
+msgstr "Kada pokušaj prijave istječe i više se ne broji."
+
+msgid "Logout Time"
+msgstr "Vrijeme odjave"
+
+msgid "Session key hash (sha256)"
+msgstr "Otisak ključa sesije (sha256)"
+
+msgid "Locked Out"
+msgstr "Zaključan"
+
+msgid "Form Data"
+msgstr "Podaci obrasca"
+
+msgid "Meta Data"
+msgstr "Metapodaci"
+
+msgid "Clean up expired attempts"
+msgstr "Počisti istekle pokušaje"
+
+msgid "Not set"
+msgstr "Nije postavljeno"

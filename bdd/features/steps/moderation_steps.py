@@ -5,7 +5,7 @@ from urllib.parse import urljoin
 from behave import given, then, when
 from playwright.sync_api import expect
 from support import admin, photos, ui, web
-from support.scenario import page, person, report, visitor
+from support.scenario import page, person, report, split_list, visitor
 
 
 @when("the moderator signs in to the administration")
@@ -19,6 +19,22 @@ def step_front_page_says(context, text):
     p = page(context, "the moderator")
     p.goto(context.base_url + "/admin/")
     expect(p.locator("#waiting-decisions")).to_contain_text(text)
+
+
+@then("the front page of the administration lists {names}")
+def step_front_page_lists(context, names):
+    p = page(context, "the moderator")
+    p.goto(context.base_url + "/admin/")
+    models = p.locator("#content-main th[scope=row] a")
+    for name in split_list(names):
+        expect(models.filter(has_text=name).first).to_have_text(name)
+
+
+@then('the list of reports offers the action "{action:Q}"')
+def step_offers_action(context, action):
+    p = page(context, "the moderator")
+    p.goto(context.base_url + "/admin/reports/report/")
+    expect(p.get_by_label("Akcija").locator("option", has_text=action)).to_have_count(1)
 
 
 @when('{who:Person} follows "{text:Q}" on the front page of the administration')
@@ -38,7 +54,9 @@ def step_search_by_email(context, who, owner):
     ui.click_and_wait(p, p.locator('#changelist-search input[type="submit"]'))
 
 
-@then('{who:Person} sees the reports "{first:Q}" and "{second:Q}" in the list, and no email address')
+@then(
+    '{who:Person} sees the reports "{first:Q}" and "{second:Q}" in the list, and no email address'
+)
 def step_sees_two_reports(context, who, first, second):
     p = page(context, who)
     rows = p.locator("#result_list tbody tr")
