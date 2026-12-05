@@ -47,7 +47,9 @@ def _held(request, report):
             "Your report is saved. Before others can see it, a moderator will check it; "
             "you do not need to do anything. One more important step: open the email we "
             "have just sent you and tap the first link in it. From then on we email you "
-            "whenever someone writes to you. Can't see it? Look in your spam folder."
+            "whenever someone writes to you. Until you do, you get only one short "
+            "email, when the first message arrives. Can't see it? Look in your "
+            "spam folder."
         ),
     )
     response = redirect(ownership.owner_url("manage", report.public_id))
