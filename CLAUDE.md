@@ -554,7 +554,11 @@ too. Later that day, the same way and with no other suite on the laptop:
 pages, the tiles' referrer, the operator emails, the sitemap and the count
 of pets home) and `ab3092e` (574, 701 s; the text rules that read
 English), with `make bdd-tour` (6) at both. At `ab3092e` `make test`
-(473), `make lint` and `make check` passed too. An earlier run of
+(473), `make lint` and `make check` passed too. Then `0293dd2` (599
+passed, 0 failed, 6 skipped, 679 s; English under `/en/`, the switch and
+the dates), while two builders worked in their own worktrees, with
+`make bdd-tour` (6), `make test` (485), `make lint` and `make check`. An
+earlier run of
 `e0aa500`, while three builders' suites shared the laptop, had 437 passed
 and 116 failed: every failure was a 10-second browser timeout, none an
 assertion, and the same code passed inside `3ec3150`.
