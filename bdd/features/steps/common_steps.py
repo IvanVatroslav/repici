@@ -352,3 +352,23 @@ def step_email_begins(context, subject, who, text):
     emails = context.mailbox.wait_for(person(context, who).email, subject=subject)
     first = emails[-1].body.lstrip()
     assert first.startswith(text), f"The email begins:\n{first[:300]}"
+
+
+# A person taps the first link of an email; it must be the one that confirms.
+FIRST_LINKS = {
+    "her private link": r"/vlasnik/[\w-]{20,}/$",
+    "his conversation link": r"/razgovor/[^/]+/[\w-]{20,}/$",
+}
+
+
+@then('the first link in the email "{subject:Q}" to {who:Person} is {which}')
+def step_email_first_link(context, subject, who, which):
+    links = context.mailbox.wait_for(person(context, who).email, subject=subject)[-1].links
+    assert links and re.search(FIRST_LINKS[which], links[0]), f"The links, in order: {links}"
+
+
+@then('the last link in the email "{subject:Q}" to {who:Person} is the report\'s public page')
+def step_email_last_link_public(context, subject, who):
+    links = context.mailbox.wait_for(person(context, who).email, subject=subject)[-1].links
+    public = f"/oglas/{report(context).public_id}/"
+    assert links and links[-1].endswith(public), f"The links, in order: {links}"

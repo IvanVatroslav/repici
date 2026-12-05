@@ -77,7 +77,7 @@ def send_nudge(report_id: int, number: int) -> None:
 
     Sent only while the report is active (not resolved, expired, hidden or
     deleted) and only to a confirmed address: an address whose owner has not
-    opened a private link gets the "report published" email and one notice
+    confirmed it (contacts/confirmation.py) gets the "report published" email and one notice
     of a first message (messaging.send_first_message_notice), nothing else.
     """
     with transaction.atomic():

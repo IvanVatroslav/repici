@@ -1,11 +1,9 @@
-{% load i18n %}{% autoescape off %}{% translate "Hello," %}
-
-{% if report_label %}{% blocktranslate %}your message about the report "{{ report_label }}" was passed on to the person who posted it.{% endblocktranslate %}{% else %}{% translate "your message was passed on to the person who posted the report." %}{% endif %}
-
-{% translate "Their replies appear on this private page, where you can also answer:" %}
+{% load i18n %}{% autoescape off %}{% translate "Open this link, so that we can email you when the reply arrives:" %}
 {{ thread_url }}
 
-{% translate "Opening the link confirms your email address. Only then can we email you when a reply arrives. Do not share the link: whoever has it can read and write in the conversation." %}
+{% translate "On the page it opens, confirm that the message is yours (in the browser you wrote it from, opening the link is enough). The replies appear on that page, and you answer there too. Do not share the link: whoever has it can read and write in the conversation." %}
+
+{% if report_label %}{% blocktranslate %}Your message about the report "{{ report_label }}" was passed on to the person who posted it.{% endblocktranslate %}{% else %}{% translate "Your message was passed on to the person who posted the report." %}{% endif %}
 
 {% translate "Your message:" %}
 {{ first_message }}

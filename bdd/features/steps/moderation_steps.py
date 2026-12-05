@@ -64,7 +64,9 @@ def step_has_written(context, who, message, label=None, photo=None):
     p = _write(context, who, message, label, photo)
     expect(p.get_by_role("heading", level=1)).to_have_text("Provjeri e-mail")
     someone = person(context, who)
-    email = context.mailbox.wait_for(someone.email, subject="Tvoj razgovor o oglasu")[-1]
+    email = context.mailbox.wait_for(someone.email, subject="Otvori da dobiješ odgovor o oglasu")[
+        -1
+    ]
     link = next(u for u in email.links if "/razgovor/" in u)
     context.conversations[someone.name] = link.rstrip("/").split("/")[-2]
     context.thread_links = {**getattr(context, "thread_links", {}), someone.name: link}

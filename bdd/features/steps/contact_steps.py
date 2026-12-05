@@ -320,7 +320,7 @@ def step_manage_none(context):
 @then("Ana's manage page asks her to confirm her email address")
 def step_manage_confirm(context):
     p = _open_manage(context, "Ana")
-    expect(p.locator(".email-step")).to_contain_text("Otvori poveznicu iz e-maila")
+    expect(p.locator(".email-step")).to_contain_text("Potvrdi svoju e-mail adresu")
 
 
 @then('Ana\'s manage page marks the conversation "{badge:Q}"')
@@ -350,7 +350,7 @@ def step_ana_no_form(context):
 @then("that email is the link to his conversation")
 def step_that_is_link(context):
     marko_mail = context.mailbox.to(person(context, "he").email)[-1]
-    assert marko_mail.subject.startswith("Tvoj razgovor o oglasu"), marko_mail.subject
+    assert marko_mail.subject.startswith("Otvori da dobiješ odgovor o oglasu"), marko_mail.subject
     _thread_link(marko_mail)
 
 
