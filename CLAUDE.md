@@ -1020,6 +1020,19 @@ after the scroll (the step now allows sub-pixel rounding; it and
 headless Chrome at 320, 375 and 1280 px. The whole suite and `make
 bdd-tour` were not run.
 
+Fixed on 5 December 2026 after a third design reviewer's check of
+`9d171e3` (same branch), not yet reviewed by the owner: help lines 8px
+under their button, "Kopiraj IBAN" under the number at every width,
+the manage page's conversations at the tile's edge, chips of one
+height, and one date system with no dot at a line's end. Five checks in
+`layout.CHECKS`, each seen failing on `9d171e3`. On native Windows:
+`make test` (517), `make lint`, `make check` and 11 features (layout,
+languages, contact, owning, sharing, browsing, links, about,
+firstaid_layout, places, found_dead; `BDD_SHARDS=1`, 349 passed, 1
+failed: `contact.feature:170`, the "Šaljem..." button, which also fails
+on earlier commits). Looked at in headless Chrome at 320 and 1280 px;
+never on a real phone.
+
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
 
@@ -1158,7 +1171,14 @@ environment that made them.
   other; the report page's action row has fixed tracks (the small pills
   6rem), so nothing in it moves between languages.
 - Round is for things you press: buttons and chips are pills, 48px tall,
-  bold. Tiles, cards, photos and fields have an 8px corner.
+  bold. Tiles, cards, photos and fields have an 8px corner. The small
+  chips and badges (a card's type, a first-aid urgency) are one height:
+  each has a 1px border, transparent unless the chip colours it. A help
+  line under a button, or under the map's legend, stands 8px under it.
+  "Kopiraj IBAN" stands on its own line 8px under the number, at every
+  width. On the manage page the conversations span the column like the
+  tile (their words keep the reading width), so the page has two right
+  edges: the share block with the actions, and the rest.
 - Type is Figtree (SIL OFL, self-hosted in `static/fonts/`; the share image
   uses the TTF in `reports/fonts/`): 16/24 regular for reading, bold for
   headings and values, h1 28px on a phone and 36px from 48rem up. At or
@@ -1168,11 +1188,11 @@ environment that made them.
   "Viđen") is a small chip on the photo, filled in its type's colour; without
   a photo the card shows the place large, at most three lines, on the soft
   tint. Cards and the report page give the date the same way ("prije 2
-  sata · 4. 12. u 19:11"); on a card that has no room for both on one
-  line they stand on two lines without the dot. Outside a card
-  (`templates/_when.html`: a message, the line under the report's title,
-  the manage page's conversations) neither part breaks inside itself and
-  the line breaks only after the dot. On the report page every photo is shown whole in
+  sata · 4. 12. u 19:11"). Every date (a card, a message with its author,
+  the line under the report's title, the manage page's conversations with
+  their count; `.date-parts`, `templates/_when.html`) breaks only between
+  its parts, never inside one, and no line starts or ends with a dot; the
+  dot shows wherever the parts share a line. On the report page every photo is shown whole in
   its frame, never cropped; the photos are a swipeable strip on a phone
   ("1 / 3") and a grid from 48rem; on a desk the photos and, under them, the
   contact form are the left column. On the manage page the look-alikes
