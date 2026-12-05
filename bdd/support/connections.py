@@ -25,3 +25,8 @@ def new_address(context) -> str:
     """An IPv4 address nobody else in the scenario has."""
     context.connections = getattr(context, "connections", 0) + 1
     return f"203.0.113.{context.connections}"
+
+
+def move_to_own(context, person) -> None:
+    """Put this person behind an address nobody else in the scenario has."""
+    move(person, new_address(context))

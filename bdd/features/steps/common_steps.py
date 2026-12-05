@@ -140,7 +140,7 @@ def step_on_connection(context, who, address):
 @when("{who:Person} moves to a connection of her own")
 @when("{who:Person} moves to a connection of his own")
 def step_own_connection(context, who):
-    connections.move(person(context, who), connections.new_address(context))
+    connections.move_to_own(context, person(context, who))
 
 
 @when("{who:Person} reaches the site without going through its proxy")

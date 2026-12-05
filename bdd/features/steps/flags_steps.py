@@ -16,15 +16,10 @@ HIDE_REPORTS = "Sakrij oglase iz odabranih dojava"
 RESOLVE_BUTTON = "Označi kao riješeno"
 
 
-def _own_connection(context, who) -> None:
-    """Put this person behind an address nobody else in the scenario has."""
-    connections.move(person(context, who), connections.new_address(context))
-
-
 @given("{names} are each on a connection of their own")
 def step_own_connections(context, names):
     for who in split_list(names):
-        _own_connection(context, who)
+        connections.move_to_own(context, person(context, who))
 
 
 def _open_flag_form(context, who, label=None):
@@ -66,7 +61,7 @@ def step_flag_named(context, who, label, reason):
 @given('{names} each flag the report "{label:Q}" from a connection of their own')
 def step_flag_from_own_connections(context, names, label=None):
     for who in split_list(names):
-        _own_connection(context, who)
+        connections.move_to_own(context, person(context, who))
         _flag(context, who, "Prijevara ili traženje novca", label=label)
         expect(page(context, who).get_by_role("heading", level=1)).to_have_text(THANKS)
 
