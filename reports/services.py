@@ -301,17 +301,24 @@ def resolved_message(report: Report) -> str:
     return _("The report is closed. Thank you for letting us know.")
 
 
-def can_reactivate(report: Report) -> bool:
+def can_reactivate_as_moderator(report: Report) -> bool:
     """A resolved report can be active again while its data is kept: its
     contact record goes with the conversations (contacts/retention.py)."""
     return report.status == Status.RESOLVED and PosterContact.objects.filter(report=report).exists()
 
 
-def reactivate_report(report: Report) -> bool:
-    """Make a resolved report active again. False if it cannot be."""
+def can_reactivate(report: Report) -> bool:
+    """Whether its owner may make it active again (the manage page's button)."""
+    return can_reactivate_as_moderator(report)
+
+
+def _reactivate(report: Report, may) -> bool:
+    """Making a report active again, one code path (``Report.reactivate``) for
+    the owner's button and a moderator's "Aktivan" in the admin; ``may``
+    decides on the locked row."""
 
     def change(locked: Report) -> bool:
-        if not can_reactivate(locked):
+        if not may(locked):
             return False
         locked.reactivate()
         return True
@@ -320,6 +327,19 @@ def reactivate_report(report: Report) -> bool:
     if done:
         queue_matching(report)
     return done
+
+
+def reactivate_for_moderator(report: Report) -> bool:
+    """A moderator's "Aktivan" saved on a resolved report's admin page, so
+    ``resolved_at`` is cleared and retention no longer counts from it. False
+    if it is not resolved or its contact record is gone (nobody could be
+    reached about it)."""
+    return _reactivate(report, can_reactivate_as_moderator)
+
+
+def reactivate_report(report: Report) -> bool:
+    """The owner's "Ponovno aktiviraj oglas". False if it cannot be."""
+    return _reactivate(report, can_reactivate)
 
 
 def expire_due_reports() -> int:

@@ -110,11 +110,28 @@ class ReportAdmin(admin.ModelAdmin):
             and previous in NOT_PUBLIC_STATUSES
             and obj.status == Status.ACTIVE
         )
-        if kept:
+        reactivated = (
+            change
+            and "status" in form.changed_data
+            and previous == Status.RESOLVED
+            and obj.status == Status.ACTIVE
+        )
+        if kept or reactivated:
             # "Aktivan" on a hidden or checked report is the restore action:
-            # flags/services.keep_reports decides what it becomes.
+            # flags/services.keep_reports decides what it becomes. On a
+            # resolved one it is the owner's reactivation, the one code path
+            # that also clears resolved_at (services._reactivate).
             obj.status = previous
         super().save_model(request, obj, form, change)
+        if reactivated and not services.reactivate_for_moderator(obj):
+            self.message_user(
+                request,
+                _(
+                    "It stays resolved: its contact details were deleted, "
+                    "so nobody could be reached about it."
+                ),
+                messages.WARNING,
+            )
         if kept:
             flag_services.keep_reports([obj])
             obj.refresh_from_db(fields=["status", "taken_down_at", "updated_at"])

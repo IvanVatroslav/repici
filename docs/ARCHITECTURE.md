@@ -1080,6 +1080,10 @@ or in a real link preview.
   is the restore action (`ReportAdmin.save_model` calls `keep_reports`).
   Its flags are dismissed and it is never hidden by flags again. A report
   its owner marked resolved becomes resolved, with a note saying so.
+  Saving "Aktivan" on a resolved report is the owner's reactivation
+  (`services.reactivate_for_moderator`, see "Lifecycle"), so `resolved_at`
+  is cleared and the clean-ups no longer count from it; without a contact
+  record it stays resolved, with a note saying why.
   The list of reports finds every report of a poster when the search is a
   whole email address (case ignored, through `PosterContact`'s
   `lower(email)` index); no list column shows the address. Its "Ista
@@ -1216,8 +1220,11 @@ conversation page "Označi oglas kao riješen"), so it never says home
 before the owner has chosen. Afterwards the manage page leads with telling
 the places the report was shared in ("Sharing", "After a report ends").
 
-A resolved report can be made active again (`services.reactivate_report`)
-while its contact record is kept. Its conversations, links and printed
+A resolved report can be made active again while its contact record is
+kept, by its owner (`services.reactivate_report`) or by a moderator saving
+"Aktivan" on its admin page (`services.reactivate_for_moderator`). Both go
+through `Report.reactivate`, the one code path back to active from an
+ending. Its conversations, links and printed
 code stay as they were; its outcome is cleared with the status.
 `resolved_at` is cleared, so retention no longer counts from it, and
 `expires_at` moves to at least a full expiry period ahead: the clock

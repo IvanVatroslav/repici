@@ -3933,6 +3933,13 @@ msgstr "Istekao %(d)s"
 msgid "Its owner had marked it resolved, so it is resolved now."
 msgstr "Vlasnik ga je bio označio kao riješen, pa je sada riješen."
 
+msgid ""
+"It stays resolved: its contact details were deleted, so nobody could be "
+"reached about it."
+msgstr ""
+"Ostaje riješen: podaci za kontakt su obrisani, pa nitko ne bi mogao dobiti "
+"poruku o njemu."
+
 msgid "Hide these reports?"
 msgstr "Sakriti ove oglase?"
 

@@ -50,6 +50,19 @@ Feature: Expiry and retention
     And Ana's manage page of "Mrkva" offers no way to extend the report
     And Ana's edit page of "Mrkva" shows no microchip number
 
+  Scenario: A resolved report a moderator makes active again keeps its contact details through the clean-up
+    # "Aktivan" saved in the administration is the owner's reactivation:
+    # the day it was resolved goes, so the clean-up has nothing to count from.
+    Given Ana has posted a lost cat report named "Mrkva" with the microchip number "385098765432101"
+    When Ana marks "Mrkva" as resolved
+    And the moderator signs in to the administration
+    And the moderator sets the status of the report to "Aktivan" on the report's own page
+    And the daily clean-up runs with contact details kept for 0 days after a report ends
+    Then a visitor sees the report is still active
+    And Ana's edit page of "Mrkva" shows the microchip number "385098765432101"
+    When Marko writes "Vidio sam je jutros kod tržnice." to the poster
+    Then Ana's manage page lists 1 conversation
+
   Scenario: A hidden report's conversations and their photos are deleted on the same schedule
     Given Ana has posted a lost cat report named "Mrkva"
     When Marko writes "Je li ovo Mrkva?" to the poster with the photo "ginger-u-dvoristu.jpg"
