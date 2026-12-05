@@ -149,7 +149,7 @@ SHARD_PORT_STEP = 10  # shard n's fixed ports are shard 1's plus 10 * (n - 1)
 STATIC_COLLECTED_VARIABLE = "BDD_STATIC_COLLECTED"
 WITHOUT_MODELS_VARIABLE = "BDD_SHARD_WITHOUT_MODELS"
 DURATIONS_FILE = "scenario-seconds.json"  # kept across runs, to split evenly
-CONNECTIONS_PER_SHARD = 20  # the most one shard held, measured (README)
+CONNECTIONS_PER_SHARD = 10  # one shard held at most 4 (README), with room
 ADMIN_USER = "moderator"
 ADMIN_PASSWORD = "bdd-moderator-password-42"  # noqa: S105 (local throwaway instance)
 
