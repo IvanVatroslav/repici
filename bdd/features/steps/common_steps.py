@@ -238,7 +238,7 @@ def step_public_gone(context):
     assert response.status == 404, f"Expected 404 for the deleted report, got {response.status}"
     p = visitor(context).page
     p.goto(report(context).url)
-    expect(p.get_by_role("heading", level=1)).to_have_text("Stranica nije pronađena")
+    expect(p.get_by_role("heading", level=1)).to_have_text("Ovdje nema oglasa")
 
 
 @then("the report's public page says it is being checked and shows nothing of the report")

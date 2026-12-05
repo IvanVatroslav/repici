@@ -1,23 +1,56 @@
-{% load i18n %}{# Sharing an active report: on its page (first, right after posting) and on the manage page. Needs reports.sharing.share_context() and public_id. #}
-<section class="spread{% if first %} spread-first{% endif %}" aria-labelledby="spread-title" data-copy-block>
+{% load i18n static %}{# Sharing an active report, in layers (docs/ARCHITECTURE.md, "Sharing"): on its page (first, right after posting) and on the manage page. Needs reports.sharing.share_context(). Everything but the share sheet and the copy buttons is plain HTML and works without JavaScript; js/share.js shows those two only where the browser has them. #}
+<section class="spread{% if first %} spread-first{% endif %}" id="share" aria-labelledby="spread-title" data-share data-image="{{ image_url }}" data-image-name="{{ image_file_name }}" data-story="{{ story_url }}" data-story-name="{{ story_file_name }}" data-title="{{ preview_title }}" data-url="{{ short_url }}" data-text-without-link="{{ message_text_without_link }}">
   <h2 id="spread-title">{% translate "Share the report" %}</h2>
   <p class="help">{% translate "The more neighbours see this, the better the chances." %}</p>
-  {# The two places most neighbours are: outlined pills, the brand only as a small mark. #}
+
+  {# Layers 1 and 2: the phone's own share sheet, with the picture when it takes files. #}
+  <div class="spread-sheet" data-share-sheet hidden>
+    <button type="button" class="button" data-share-button>{% translate "Share" context "share sheet button" %}</button>
+    <p class="help">{% translate "Opens your phone's menu: WhatsApp, Viber, Instagram, Messenger, SMS." %}</p>
+    <p class="spread-after" data-share-after hidden>{% translate "If the app did not take the text, copy it and paste it with the picture." %} <button type="button" class="spread-inline" data-share-copy="share-message" data-copied="{% translate 'Text copied' %}" hidden>{% translate "Copy the text" %}</button></p>
+    <p class="spread-after" data-share-failed role="status" hidden>{% translate "Sharing the picture did not work. Press “Share” once more: we will share the text and the link." %}</p>
+  </div>
+
+  {# Layer 3: links that open one app. #}
   <ul class="spread-main">
     <li><a class="button spread-whatsapp" href="{{ whatsapp_url }}" aria-label="{% translate 'Share on WhatsApp' %}" rel="noopener noreferrer" target="_blank"><svg class="spread-brand" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.1 14.9l-.3-.2-2.8.7.8-2.7-.2-.3A8 8 0 0 1 12 4zm-3.2 3.8c-.2 0-.5 0-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.9 4.5 3.9 2.2.9 2.7.7 3.1.7.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3l-1.7-.8c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.3-.1-1.1-.4-2-1.3-.8-.7-1.3-1.5-1.4-1.8-.2-.3 0-.4.1-.5l.4-.5.2-.4c.1-.2 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4z"/></svg>WhatsApp</a></li>
+    <li><a class="button spread-viber" href="{{ viber_url }}" aria-label="{% translate 'Share on Viber' %}" data-share-viber><svg class="spread-brand" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11.4 2C7.3 2.1 3.6 3.2 3.1 8.2c-.3 3.2-.2 6.8 2.4 9.1v3.1c0 .9 1 1.3 1.6.7l2-2.1c3.3.4 6.6.2 9.3-1.6 2.6-1.8 3.1-5.4 2.9-8.5C21 4.4 17.7 2 11.4 2zm.2 1.7c5.3-.1 7.9 1.8 8.1 5.3.2 2.7-.2 5.6-2.2 7-2.3 1.5-5.2 1.6-8.1 1.3l-.4-.1L7 19.3v-2.7l-.3-.2C4.5 14.6 4.6 11.4 4.8 8.4c.4-3.8 3.2-4.6 6.8-4.7zm.6 2c-.3 0-.3.4 0 .5 2.4.2 4.1 1.9 4.3 4.3 0 .3.5.3.5 0-.1-2.6-2.2-4.7-4.8-4.8zm-3 .9c-.4 0-.9.2-1.2.6-.5.5-.6 1.2-.3 1.9.8 1.9 2.1 3.6 3.9 4.8.5.4 1.1.7 1.7.9.6.2 1.3 0 1.7-.5l.4-.5c.2-.3.2-.8-.1-1.1l-1.2-.9c-.3-.2-.8-.2-1 .1l-.4.5c-.2.2-.5.3-.8.1-1-.5-1.8-1.3-2.3-2.3-.1-.3 0-.6.2-.8l.5-.4c.3-.3.3-.7.1-1l-.9-1.2c-.1-.1-.3-.2-.3-.2zm3.3.4c-.3 0-.3.5 0 .5 1.3.1 2.2 1 2.3 2.3 0 .3.5.3.5 0-.1-1.5-1.3-2.7-2.8-2.8zm.1 1.4c-.3 0-.3.4 0 .5.5.1.8.4.9.9 0 .3.5.3.5 0-.1-.8-.7-1.3-1.4-1.4z"/></svg>Viber</a></li>
     <li><a class="button spread-facebook" href="{{ facebook_url }}" aria-label="{% translate 'Share on Facebook' %}" rel="noopener noreferrer" target="_blank"><svg class="spread-brand" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a10 10 0 0 0-1.6 19.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 12 2z"/></svg>Facebook</a></li>
   </ul>
+  <p class="spread-after" data-share-viber-help role="status" hidden>{% translate "Viber did not open? Copy the text and paste it into Viber." %} <button type="button" class="spread-inline" data-share-copy="share-message" data-copied="{% translate 'Text copied' %}" hidden>{% translate "Copy the text" %}</button></p>
+  <p class="spread-steps">{% translate "For your neighbourhood's group: 1. Copy the text for the group. 2. Open the group and paste it. Facebook adds the picture from the link itself." %}
+    <button type="button" class="spread-inline" data-share-copy="share-group" data-copied="{% translate 'Text copied' %}" hidden>{% translate "Copy the text for the group" %}</button></p>
+  <p class="spread-small"><a href="{{ telegram_url }}" rel="noopener noreferrer" target="_blank">Telegram</a> · <a href="{{ email_url }}">{% translate "E-mail" %}</a></p>
+  <p class="help">{% translate "Messenger: through the “Share” button, or paste the link into a message." %}</p>
+
+  {# Layer 4: copy buttons; layer 6: the image pages (a download that does nothing is never a dead end). #}
   <ul class="spread-more">
-    {# The copy buttons are shown by js/copy-text.js; without it the link and the text below are selectable. #}
-    <li hidden data-copy-item><button type="button" class="spread-link" data-copy="{{ share_url }}" data-copied="{% translate 'Link copied' %}" data-failed="{% translate 'Could not copy. Select the link below and copy it.' %}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>{% translate "Copy the link" %}</span></button></li>
-    <li hidden data-copy-item><button type="button" class="spread-link" data-copy="{{ group_text }}" data-copied="{% translate 'Text copied' %}" data-failed="{% translate 'Could not copy. Select the text below and copy it.' %}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M9 4h10v12H9zM5 8v12h10"/></svg><span>{% translate "Copy the text for Facebook groups" %}</span></button></li>
-    <li><a class="spread-link" href="{% url 'reports:share_image' public_id %}" download><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-4-4 4 4 4-4M5 20h14"/></svg><span>{% translate "Download an image for posting" %}</span></a></li>
+    <li><button type="button" class="spread-link" data-share-copy="share-link" data-copied="{% translate 'Link copied' %}" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>{% translate "Copy the link" %}</span></button></li>
+    <li><button type="button" class="spread-link" data-share-copy="share-message" data-copied="{% translate 'Text copied' %}" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M9 4h10v12H9zM5 8v12h10"/></svg><span>{% translate "Copy the text" %}</span></button></li>
+    <li><a class="spread-link" href="{{ image_page_url }}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 5h16v14H4zM4 15l5-5 4 4 2-2 5 5"/></svg><span>{% translate "Picture for a post" %}</span></a></li>
     {% if can_poster %}<li><a class="spread-link" href="{{ poster_url }}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M7 9V3h10v6M7 17H4v-8h16v8h-3M7 14h10v7H7z"/></svg><span>{% translate "Print a poster" %}</span></a></li>{% endif %}
   </ul>
-  <label class="spread-copy">{% translate "Link to this report" %}
-    <input type="text" readonly value="{{ share_url }}" data-select-on-focus>
-  </label>
-  <label class="spread-copy">{% translate "Text for Facebook groups" %}
-    <textarea readonly rows="4" data-select-on-focus>{{ group_text }}</textarea>
-  </label>
+
+  {# Instagram takes nothing from a web page: the steps, a tall picture for a story and a caption with the address to type. #}
+  <details class="spread-instagram" data-share-instagram>
+    <summary>Instagram</summary>
+    <p>{% translate "Instagram does not allow sharing straight from a website, so it is done by hand." %}</p>
+    <p>{% translate "Story: 1. Share or save the picture for a story. 2. Copy the link. 3. In the story open the stickers, choose “Link” and paste it. Put the sticker on the marked place on the picture." %}</p>
+    <p>{% translate "Post: 1. Save the picture for a post. 2. Copy the caption. The caption holds the address people can type, because a link in a caption cannot be tapped." %}</p>
+    <p>{% translate "Message: paste the link into the message." %}</p>
+    <ul class="spread-more">
+      <li data-share-story-item hidden><button type="button" class="spread-link" data-share-story><span>{% translate "Share the picture for a story" %}</span></button></li>
+      <li><a class="spread-link" href="{{ story_page_url }}"><span>{% translate "Picture for a story" %}</span></a></li>
+      <li><button type="button" class="spread-link" data-share-copy="share-link" data-copied="{% translate 'Link copied' %}" hidden><span>{% translate "Copy the link" %}</span></button></li>
+      <li><button type="button" class="spread-link" data-share-copy="share-caption" data-copied="{% translate 'Caption copied' %}" hidden><span>{% translate "Copy the caption" %}</span></button></li>
+    </ul>
+    <p class="spread-after" data-share-story-failed role="status" hidden>{% translate "Sharing the picture did not work. Open “Picture for a story” and save it." %}</p>
+    {% include "reports/_share_field.html" with field_id="share-caption" label=_("Caption for Instagram") value=caption_text rows=8 %}
+  </details>
+
+  {# Layer 5: the texts themselves, selected when focused. Hidden while the copy buttons work; one is shown, focused and selected when copying it fails. #}
+  {% include "reports/_share_field.html" with field_id="share-link" label=_("Link to this report") value=short_url single=True %}
+  {% include "reports/_share_field.html" with field_id="share-message" label=_("Text for a message") value=message_text rows=4 %}
+  {% include "reports/_share_field.html" with field_id="share-group" label=_("Text for a Facebook group") value=group_text rows=6 %}
+  <script src="{% static 'js/share.js' %}" defer></script>
 </section>

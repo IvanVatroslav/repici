@@ -351,7 +351,7 @@ PERMISSIONS_POLICY = {
     "serial": [],
     "storage-access": [],
     "usb": [],
-    "web-share": [],
+    "web-share": ["self"],  # the phone's share sheet (js/share.js)
     "window-management": [],
     "xr-spatial-tracking": [],
 }
