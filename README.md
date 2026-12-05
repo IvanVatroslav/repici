@@ -163,6 +163,16 @@ in; until then both pages answer 404 and nothing links to them.
 before a place's hours are shown as unknown. `make bdd` turns the pages on
 in the main test instance and leaves them off in the second one.
 
+## About and support pages
+
+`/o-nama/` says what the site is for and that it stays free. `/podrzi/`,
+for donations to the person who runs the site, answers 404 and is linked
+from nowhere until `DONATION_URL` (an https address) or `DONATION_IBAN`
+(any country, mod-97 checked) with `DONATION_RECIPIENT` is set; a bad value
+stops the start (`core/site_donation.py`, `.env.example`). This is separate
+from `FUNDRAISING`. `make bdd` sets made-up values in the main test
+instance and none in the second one.
+
 ## Tests
 
 Two layers (the owner's rule, changed on 4 December 2026): behaviour through
@@ -415,6 +425,8 @@ translate the new entries, `make compilemessages`, and commit both `.po` and
 | `/hitno/` | Emergency page: vets and shelters, who is open now (only with `PLACES_VISIBLE=1`) |
 | `/veterinari/` | Vets and shelters with filters and a map (`/veterinari/karta.geojson` behind it; only with `PLACES_VISIBLE=1`) |
 | `/privatnost/` | Privacy summary (draft) |
+| `/o-nama/` | About the site: what it is for, the promise that it stays free, who runs it |
+| `/podrzi/` | Donations to the person who runs the site (only with `DONATION_URL` or `DONATION_IBAN` and `DONATION_RECIPIENT`) |
 | `/admin/` | Moderation |
 
 ## Background worker

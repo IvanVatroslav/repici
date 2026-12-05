@@ -289,8 +289,14 @@ the slices above.
 ## Asked for by the owner on 5 December 2026
 
 - An "about" page: what the site is for, that the important things stay
-  free, no ads. In work.
-- A page for donations towards the hosting and the owner's costs. In work.
+  free, no ads. Built (`/o-nama/`, footer "O nama"). Left open: the owner's
+  reading of the promise and the Croatian text, and whether to name him
+  (`docs/NEEDS_OWNER.md`).
+- A page for donations towards the hosting and the owner's costs. Built
+  (`/podrzi/`), hidden until `DONATION_URL` or `DONATION_IBAN` with
+  `DONATION_RECIPIENT` is set. Left open: which donation route to set up,
+  after the research into Croatian tax rules, and whether to publish the
+  yearly costs and donations.
 - The site in Croatian and English. Not started; what it covers is the
   owner's to say.
 - Whether a grant (the EU, Croatia, a foundation) or free hosting can cover

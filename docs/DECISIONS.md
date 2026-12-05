@@ -912,6 +912,36 @@ finding.
   walked letter by letter (131 requests); now only the six printed letters
   and the complete id (the QR code holds it) say so.
 
+## About and support pages (built 5 December 2026)
+
+The owner asked for a page saying what the site is for and that it stays
+free, and for a page for donations towards the hosting and his costs.
+
+- **The promise is narrow.** The about page promises that everything needed
+  to get a pet home (posting, the list and map, messages, alerts, the
+  poster and share images) is free and stays free, with no ads, and that
+  anything added later that costs money will be an extra. It does not
+  write "forever" as a guarantee and promises nothing about data: it links
+  to the privacy page. The wording is the owner's to confirm
+  (`docs/NEEDS_OWNER.md`).
+- **"One person", no name.** Until the owner decides otherwise.
+- **The support page is hidden until configured.** Which donation route is
+  legal and sensible for a private person in Croatia is not settled, so
+  without `DONATION_URL` or the pair `DONATION_IBAN` and
+  `DONATION_RECIPIENT` the page is a 404 and nothing links to it, as with
+  `PLACES_VISIBLE`. The values are checked at start-up
+  (`core/site_donation.py`): a bad address or IBAN stops the start rather
+  than showing a reader a broken way to pay. Any country's IBAN is
+  accepted, because a payment service may give the owner a foreign one;
+  reports keep their Croatian-only rule.
+- **It says it is not a charity.** The money goes to a private person, who
+  can give no receipt for tax purposes; a reader must know that before
+  giving. The page also says a donation buys nothing, and that the site
+  never asks for money in a message, an email or a report, which is what
+  the scam rules (`messaging/safety.py`, `reports/public_text.py`) assume.
+- **Separate from `FUNDRAISING`.** That switch is for fundraisers on
+  reports; the support page neither reads nor changes it.
+
 ## Hosting plan (nothing is deployed yet)
 
 The app is containers plus Postgres, so it can run anywhere. The planned

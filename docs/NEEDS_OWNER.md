@@ -4,6 +4,32 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## About and support pages (5 December 2026): confirm or change
+
+Built from your asks (`docs/DECISIONS.md`, "About and support pages").
+`/o-nama/` is live in the footer; `/podrzi/` stays hidden until you set
+`DONATION_URL` or `DONATION_IBAN` with `DONATION_RECIPIENT`.
+
+1. **The promise, as the about page says it.** Confirm or reword:
+   "Sve što treba da se ljubimac vrati kući besplatno je i ostaje
+   besplatno: objava oglasa, pretraživanje popisa i karte, dopisivanje,
+   obavijesti e-mailom, plakat i slike za dijeljenje. Bez reklama." and
+   "Ako ikad dodamo nešto što nas košta novca, bit će to dodatak. Ništa od
+   gore navedenog neće se naplaćivati." It does not say "zauvijek" and
+   promises nothing about data (it links to the privacy page).
+2. **Your name.** Both pages say "jedna osoba" and name nobody. Say if they
+   should name you.
+3. **Which donation route to set up.** It depends on the research into
+   Croatian tax rules that is running separately. Until you choose, the
+   support page stays hidden. It says the site is not a registered charity
+   or association, that the donation goes to the person who runs it and
+   that there is no receipt for tax purposes; check that against the
+   research.
+4. **Publishing the costs.** Whether the pages should show the yearly
+   costs and the donations received.
+5. **The Croatian text** of both pages was written by a builder, not a
+   native speaker; please read it.
+
 ## Left open at the end of 5 December 2026: read, then decide
 
 Found by the reviews and the last runs. Nothing here was changed unless
