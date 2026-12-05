@@ -82,7 +82,27 @@ class ReportAdmin(admin.ModelAdmin):
         return super().get_queryset(request).prefetch_related("photos")
 
     def save_model(self, request, obj, form, change):
+        previous = form.initial.get("status")
+        kept = (
+            change
+            and "status" in form.changed_data
+            and previous in NOT_PUBLIC_STATUSES
+            and obj.status == Status.ACTIVE
+        )
+        if kept:
+            # "Aktivan" on a hidden or checked report is the restore action:
+            # flags/services.keep_reports decides what it becomes.
+            obj.status = previous
         super().save_model(request, obj, form, change)
+        if kept:
+            flag_services.keep_reports([obj])
+            obj.refresh_from_db(fields=["status", "taken_down_at", "updated_at"])
+            if obj.status != Status.ACTIVE:
+                self.message_user(
+                    request,
+                    _("Its owner had marked it resolved, so it is resolved now."),
+                    messages.WARNING,
+                )
         if "status" in form.changed_data and obj.status == Status.HIDDEN:
             # Hidden by hand on the report's page: the same as the hide action.
             close_for_hidden_reports([obj.pk])

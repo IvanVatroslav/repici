@@ -815,6 +815,10 @@ default): when off, `/hitno/`, `/veterinari/` and
   report with a dismissed flag has been cleared: later flags are stored
   and listed but never hide it again. The report's own admin page lists
   its flags, and its hide and restore actions do the same to the flags.
+  Saving the status "Aktivan" on that page for a hidden or checked report
+  is the restore action (`ReportAdmin.save_model` calls `keep_reports`):
+  its flags are dismissed, it is never hidden by flags again, and a report
+  its owner marked resolved becomes resolved, with a note saying so.
   Moderators learn of flags from this list only; no email is sent.
 - **Privacy**: the form shows the report's public title and nothing else
   of it; `privacy.feature` checks the form and the thank-you page.

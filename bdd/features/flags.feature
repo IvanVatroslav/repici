@@ -109,6 +109,26 @@ Feature: Telling the moderators about a suspicious report
     When the moderator opens the flags waiting for a decision
     Then he sees 3 flags in the list
 
+  Scenario: Saving "Aktivan" on the report's own page keeps a report that was being checked
+    Given Marko, Ivo and Petra each flag the report from a connection of their own
+    When the moderator signs in to the administration
+    And the moderator sets the status of the report to "Aktivan" on the report's own page
+    Then a visitor sees the report is still active
+    When the moderator opens the flags waiting for a decision
+    Then he sees 0 flags in the list
+    When Marko, Ivo and Petra each flag the report from a connection of their own
+    Then a visitor sees the report is still active
+    When the moderator opens the flags waiting for a decision
+    Then he sees 3 flags in the list
+
+  Scenario: Saving "Aktivan" on the page of a report its owner marked resolved while it was being checked makes it resolved
+    Given Marko, Ivo and Petra each flag the report from a connection of their own
+    When Ana marks "Mrkva" as resolved while it is being checked
+    And the moderator signs in to the administration
+    And the moderator sets the status of the report to "Aktivan" on the report's own page
+    Then he is told "Vlasnik ga je bio označio kao riješen, pa je sada riješen."
+    And a visitor sees the report is resolved
+
   Scenario: The moderator hides a flagged report for good
     Given Marko flags the report as "Prijevara ili traženje novca" and adds "Slika je ukradena s drugog oglasa."
     When the moderator signs in to the administration
