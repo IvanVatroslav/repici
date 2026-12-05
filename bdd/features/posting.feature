@@ -230,7 +230,7 @@ Feature: Posting a report
     But she does not agree to be contacted through the site
     When she publishes the report
     Then the report is not published
-    And the form explains "ljudi ti se moraju moći javiti"
+    And the form explains "Označi da ti se ljudi mogu javiti preko stranice."
     And the form explains "tvoja e-mail adresa nikad se nikome ne prikazuje"
     When she agrees to be contacted through the site
     And she adds the photo "ginger-cat.jpg" again
