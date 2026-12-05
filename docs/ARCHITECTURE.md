@@ -974,22 +974,22 @@ Nothing remembers a choice: no cookie, no redirect, no `set_language` view.
 `core/languages.py` gives every page rendered with its request
 (`core.context_processors.languages`, `LANGUAGE_LINKS`):
 
-- **The switch**: the same page in the other language (`translate_url` on
-  the full path, so a signed link's token in the path and the query stay),
-  named in that language ("English", "Hrvatski", with `lang` and
-  `hreflang`), in the footer of every page and in the header from 48rem.
-  A page with no twin (the admin, an address that did not resolve) links to
-  the other language's home page.
+- **The switch**, the site's only link to the other language: the same
+  page in that language (`translate_url` on the full path, so a signed
+  link's token in the path and the query stay), at the far right of the
+  header on every screen, shown as the language's code ("EN", "HR") and
+  named by it for a screen reader ("English", "Hrvatski", `aria-label`,
+  with `lang` and `hreflang`). A page with no twin (the admin, an address
+  that did not resolve, a page that called `leave_out_twin`) links to the
+  other language's home page.
 - **Alternates and canonical**: `hreflang` links to both addresses, the
   Croatian one also as `x-default`, and a canonical link to the page's own
   address without its query. The report page leaves them out for a staff
   preview. `og:locale` follows the page's language (`hr_HR`, `en_GB`).
-- **The suggestion line** (`suggested_language`): on a Croatian page, when
-  Accept-Language ranks English above Croatian or does not list Croatian,
-  one outlined line in English links to the `/en/` twin; on an English page,
-  when Croatian ranks above English, the same in Croatian. No header, a
-  broken one or "*" alone shows nothing. `VaryOnAcceptLanguageMiddleware`
-  adds `Vary: Accept-Language` to every answer, `/en/` ones included.
+
+Accept-Language changes nothing on a page. Django's `LocaleMiddleware`
+still sends `Vary: Accept-Language` on unprefixed (Croatian) addresses;
+nothing of ours adds it.
 
 Indexing needs nothing per language: a view that opens its page to search
 engines opens both twins, and private pages say noindex under `/en/` too
@@ -1047,8 +1047,8 @@ lives in `locale/en` under "Slice B: emails".
 
 **The pages' English** is in `locale/en` under "Slice E: pages"
 (`docs/DECISIONS.md`, D8). Text that is Croatian on purpose on an English
-page carries `lang="hr"` (D16): the Croatian share set's texts, the switch
-and the Croatian suggestion line. The English privacy page adds, in
+page carries `lang="hr"` (D16): the Croatian share set's texts and the
+switch. The English privacy page adds, in
 English only, that the Croatian text applies where the two differ (D17).
 `templates/500.html` takes the active language without the database, a
 session or a context processor (D18).

@@ -30,20 +30,14 @@
           <li><a href="{% url 'reports:home' %}"{% if here == "reports:home" %} aria-current="page"{% elif here == "reports:create" %} aria-current="true"{% endif %}>{% translate "Post a report" %}</a></li>
           <li><a href="{% url 'reports:list' %}"{% if here == "reports:list" %} aria-current="page"{% elif here == "reports:detail" %} aria-current="true"{% endif %}>{% translate "Reports" %}</a></li>
           <li><a href="{% url 'reports:map' %}"{% if here == "reports:map" %} aria-current="page"{% endif %}>{% translate "Map" %}</a></li>
-          {# From 48rem only (site.css); on a phone the footer and the suggestion line carry it. #}
-          {% with switch=LANGUAGE_LINKS %}<li class="nav-language"><a href="{{ switch.switch_url }}" lang="{{ switch.switch_code }}" hreflang="{{ switch.switch_code }}">{{ switch.switch_name }}</a></li>{% endwith %}
         </ul>
       </nav>
       {% endwith %}
+      {# The site's one language switch: the same page in the other language, its code shown, its own name heard (core/languages.py). #}
+      {% with switch=LANGUAGE_LINKS %}<a class="language-switch" href="{{ switch.switch_url }}" lang="{{ switch.switch_code }}" hreflang="{{ switch.switch_code }}" aria-label="{{ switch.switch_name }}">{{ switch.switch_code|upper }}</a>{% endwith %}
     </div>
   </header>
   <main id="main">
-    {% with suggestion=LANGUAGE_LINKS.suggestion %}{% if suggestion %}
-    {# Only when the browser prefers the other language (core/languages.py): one line, in that language. #}
-    <div class="wrap">
-      {% language suggestion.code %}<p class="notice language-line" lang="{{ suggestion.code }}"><a href="{{ suggestion.url }}" hreflang="{{ suggestion.code }}">{% if suggestion.code == "en" %}{% translate "Read this page in English" %}{% else %}{% translate "Read this page in Croatian" %}{% endif %}</a></p>{% endlanguage %}
-    </div>
-    {% endif %}{% endwith %}
     {# Messages come first, above a full-width hero too, so they are seen. #}
     {% if messages %}
     <div class="wrap">
@@ -66,18 +60,35 @@
         <p class="footer-brand"><img class="brand-mark" src="{% static 'img/mark.svg' %}" alt="" width="24" height="24">{{ SITE_NAME }}</p>
         <p>{% translate "A free, non-commercial site for lost and found animals in Zagreb." %}</p>
       </div>
-      <ul class="footer-links">
-        {% if PLACES_VISIBLE %}<li><a href="{% url 'places:emergency' %}">{% translate "Emergency: vets and shelters" %}</a></li>{% endif %}
-        {% if FIRST_AID_VISIBLE %}<li><a href="{% url 'firstaid:list' %}">{% translate "First aid and poisons" %}</a></li>{% endif %}
-        <li><a href="{% url 'alerts:signup' %}">{% translate "Email alerts" %}</a></li>
-        <li><a href="{% url 'reports:link_request' %}">{% translate "Send me my links" %}</a></li>
-        <li><a href="{% url 'reports:about' %}">{% translate "About" %}</a></li>
-        {% if SUPPORT_PAGE_VISIBLE %}<li><a href="{% url 'reports:support' %}">{% translate "Support the site" %}</a></li>{% endif %}
-        <li><a href="{% url 'reports:privacy' %}">{% translate "Privacy" %}</a></li>
-        <li>{% translate "Write to us:" %} <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a></li>
-        {# The same page in the other language, named in that language (core/languages.py). #}
-        <li><a class="language-switch" href="{{ LANGUAGE_LINKS.switch_url }}" lang="{{ LANGUAGE_LINKS.switch_code }}" hreflang="{{ LANGUAGE_LINKS.switch_code }}">{{ LANGUAGE_LINKS.switch_name }}</a></li>
-      </ul>
+      {# Three groups, the basics first; each list is named by its label, not a heading, so no page gets headings it did not ask for. #}
+      <nav class="footer-nav" aria-label="{% translate 'Footer links' %}">
+        <div class="footer-group">
+          <p class="footer-label" id="footer-reports">{% translate "Reports" %}</p>
+          <ul class="footer-links" aria-labelledby="footer-reports">
+            <li><a href="{% url 'reports:home' %}">{% translate "Post a report" %}</a></li>
+            <li><a href="{% url 'reports:list' %}">{% translate "All reports" %}</a></li>
+            <li><a href="{% url 'reports:map' %}">{% translate "Map" %}</a></li>
+          </ul>
+        </div>
+        <div class="footer-group">
+          <p class="footer-label" id="footer-help">{% translate "Help" %}</p>
+          <ul class="footer-links" aria-labelledby="footer-help">
+            {% if PLACES_VISIBLE %}<li><a href="{% url 'places:emergency' %}">{% translate "Emergency: vets and shelters" %}</a></li>{% endif %}
+            {% if FIRST_AID_VISIBLE %}<li><a href="{% url 'firstaid:list' %}">{% translate "First aid and poisons" %}</a></li>{% endif %}
+            <li><a href="{% url 'alerts:signup' %}">{% translate "Email alerts" %}</a></li>
+            <li><a href="{% url 'reports:link_request' %}">{% translate "Send me my links" %}</a></li>
+          </ul>
+        </div>
+        <div class="footer-group">
+          <p class="footer-label" id="footer-site">{% translate "About the site" %}</p>
+          <ul class="footer-links" aria-labelledby="footer-site">
+            <li><a href="{% url 'reports:about' %}">{% translate "About" %}</a></li>
+            {% if SUPPORT_PAGE_VISIBLE %}<li><a href="{% url 'reports:support' %}">{% translate "Support the site" %}</a></li>{% endif %}
+            <li><a href="{% url 'reports:privacy' %}">{% translate "Privacy" %}</a></li>
+            <li class="footer-write">{% translate "Write to us:" %} <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a></li>
+          </ul>
+        </div>
+      </nav>
     </div>
   </footer>
   {% block scripts %}{% endblock %}

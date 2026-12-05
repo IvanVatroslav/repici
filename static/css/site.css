@@ -128,21 +128,36 @@ h3 { font-size: var(--font-size-16); line-height: 1.5rem; margin: .25rem 0; }
 /* Header and footer ------------------------------------------------------- */
 
 .site-header { background: var(--page); border-bottom: 1px solid var(--line); }
-.header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .75rem; min-height: 4rem; }
+/* One line at every width, 320px included: the brand, the navigation and,
+   at the far right behind a thin divider, the language switch. */
+.header-inner { display: flex; align-items: center; gap: 0 .75rem; min-height: 4rem; }
 .brand { display: inline-flex; align-items: center; gap: .4rem; font-size: var(--font-size-24); font-weight: 800; letter-spacing: -.04em; color: var(--accent); text-decoration: none; line-height: var(--tap); }
 .brand-mark { display: block; flex: none; }
-.nav { list-style: none; display: flex; flex-wrap: wrap; margin: 0 -.5rem 0 0; padding: 0; }
-.nav a {
+.site-header nav { margin-left: auto; }
+.nav { list-style: none; display: flex; margin: 0; padding: 0; }
+.nav a, .language-switch {
   display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 .5rem;
-  color: var(--ink); font-weight: 400; font-size: var(--font-size-14); text-decoration: none;
+  color: var(--ink); font-weight: 400; font-size: var(--font-size-14); text-decoration: none; white-space: nowrap;
 }
-.nav a:hover { color: var(--accent); text-decoration: underline; }
+.nav a:hover, .language-switch:hover { color: var(--accent); text-decoration: underline; }
 /* The section you are in: violet, bold and underlined, never a coloured bar. */
 .nav a[aria-current] { color: var(--accent); font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .45em; }
-/* The other language: in the header only from 48rem, where it fits; the footer always has it. */
-.nav-language { display: none; }
-/* The suggestion of the page in the other language: one outlined line, never a tile. */
-.language-line { margin: .75rem 0 0; padding-block: .5rem; }
+/* The other language as its code ("EN", "HR"), set apart by a thin divider. */
+.language-switch { position: relative; margin-right: -.5rem; padding-left: .75rem; font-weight: 600; letter-spacing: .04em; }
+.language-switch::before { content: ""; position: absolute; left: 0; top: 50%; height: 1.25rem; margin-top: -.625rem; border-left: 1px solid var(--line); }
+/* The narrowest phones: the brand a size smaller and the links closer, so the line still fits. */
+@media (max-width: 23.4375rem) {
+  .header-inner { gap: 0 .25rem; }
+  .brand { font-size: var(--font-size-20); gap: .3rem; }
+  .brand-mark { width: 24px; height: 24px; }
+  .nav a, .language-switch { padding: 0 .375rem; }
+  .language-switch { padding-left: .5rem; margin-right: -.375rem; }
+}
+@media (max-width: 22.5rem) {
+  .site-header .wrap { padding: 0 .75rem; }
+  .nav a, .language-switch { padding: 0 .25rem; }
+  .language-switch { padding-left: .5rem; margin-right: -.25rem; }
+}
 
 main { padding-bottom: 4rem; min-height: 60vh; }
 main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
@@ -151,8 +166,13 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 .footer-inner { display: grid; gap: .5rem 3rem; }
 .footer-about p { margin: 0 0 .25rem; max-width: 30rem; }
 .footer-brand { display: flex; align-items: center; gap: .35rem; font-size: var(--font-size-20); font-weight: 800; letter-spacing: -.03em; color: var(--accent); }
-.footer-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
-.footer-links a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--ink); font-weight: 400; }
+/* Three groups, the basics first: two columns on a phone, one row on a desk. */
+.footer-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem 1.5rem; margin-top: 1rem; }
+.footer-label { margin: 0 0 .25rem; color: var(--head); font-weight: 700; }
+.footer-links { list-style: none; margin: 0; padding: 0; }
+.footer-links a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); font-weight: 400; }
+.footer-write { padding-block: .75rem; overflow-wrap: anywhere; }
+.footer-write a { display: inline; min-height: 0; }
 
 /* Buttons: pills, 48px tall, bold. One filled violet button per decision;
    everything else is the outlined one. */
@@ -848,10 +868,11 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
   .wrap { padding: 0 2rem; }
   h1, .detail-head .detail-title { font-size: 2.25rem; line-height: 2.75rem; }
   .nav a { font-size: var(--font-size-16); padding: 0 .75rem; }
-  .nav-language { display: block; }
+  .language-switch { font-size: var(--font-size-16); padding: 0 .75rem 0 1rem; margin-right: -.75rem; }
   .footer-inner { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
-  .footer-links { flex-direction: column; }
+  .footer-nav { grid-template-columns: repeat(3, auto); gap: 0 3rem; margin-top: 0; }
   .footer-links a { min-height: 2.25rem; }
+  .footer-write { padding-block: .5rem; }
   .recent { margin-top: 3rem; }
   .button-large { width: auto; padding-left: 2.5rem; padding-right: 2.5rem; }
   /* From a tablet up the photos are a grid a mouse can reach, not a strip

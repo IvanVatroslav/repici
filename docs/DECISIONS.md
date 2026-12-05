@@ -1125,7 +1125,7 @@ below were decided by the orchestrator and wait for the owner
 The owner decided on 5 December 2026: the whole site in Croatian and
 English, with a language switch. The rules below are the orchestrator's
 and wait for the owner (`docs/NEEDS_OWNER.md`). Built: the addresses, the
-switch, the suggestion line, alternates, dates, the catalogues, the
+switch, alternates, dates, the catalogues, the
 emails, sharing, the English copy of every page and the English journey
 with its crawl (`docs/ARCHITECTURE.md`, "Languages").
 
@@ -1137,16 +1137,19 @@ with its crawl (`docs/ARCHITECTURE.md`, "Languages").
   no `set_language` view. Every page has a switch to the same page in the
   other language, `hreflang` alternates, a canonical for its own language
   and a language-aware `og:locale`.
-- **Suggestion line (D3).** On a Croatian page, when Accept-Language ranks
-  English above Croatian or does not list Croatian, one line in English
-  links to the `/en/` twin; on an English page, when Croatian ranks above
-  English, the same in Croatian. From the header only, on the server: no
-  cookie, no script. One outlined line, never a tile. Every answer sends
-  `Vary: Accept-Language`. A missing or unreadable header shows no line,
-  so crawlers and scripts do not get one.
+- **One switch, in the header (D3; the owner's decision of 5 December
+  2026, evening).** The other language is offered in one place only: the
+  header's far right, on every screen width, as its code ("EN", "HR")
+  named for a screen reader by the language's own name. This replaces the
+  first build, which offered it three times: a link in the header from
+  48rem, one in the footer, and a "suggestion line" under the header for
+  a browser whose Accept-Language preferred the other language (with
+  `Vary: Accept-Language` on every answer). The owner rejected the
+  repetition as unprofessional; the footer's link and the suggestion line
+  are gone, and Accept-Language changes nothing on a page.
 - **One printed address (D4).** QR codes and the typed short address never
-  carry a prefix and open the Croatian page, which shows the suggestion
-  line to an English reader. `/en/<code>` opens the English page. That is
+  carry a prefix and open the Croatian page, whose header switch leads an
+  English reader to the English one. `/en/<code>` opens the English page. That is
   the clickable link in an English share text (`codes.short_url` follows
   the active language); the English poster and images print the address
   without a prefix, like the Croatian ones.
@@ -1195,7 +1198,7 @@ with its crawl (`docs/ARCHITECTURE.md`, "Languages").
   not change by one character.
 - **Croatian on purpose (D16).** On an English page, text that is Croatian
   on purpose carries `lang="hr"`: the Croatian share set's texts, the
-  switch to Croatian and the Croatian suggestion line. District and place
+  switch to Croatian. District and place
   names do not: they are names, like "Maksimir" in an English sentence.
 - **The English privacy page (D17)** says what the Croatian one says,
   section for section, and adds one line at its top, in English only: it
@@ -1217,15 +1220,15 @@ with its crawl (`docs/ARCHITECTURE.md`, "Languages").
 - **Tests (D13).** One `english.feature` journey and one crawl over the
   `/en/` pages and English emails (`bdd/support/english.py`:
   `croatian_on_page`, `crawl`), `languages.feature` for
-  the addresses, switch and line, one unit test over the catalogues, and
+  the addresses and the switch, one unit test over the catalogues, and
   `/en/` twins in the privacy address list. The Croatian suite stays as it
   is.
 - **Admin (D14)** stays Croatian whatever the browser asks for, and so do
   the emails to the person who runs the site.
-- **Where the switch is (D15).** A link in the footer of every page
-  ("English" on Croatian pages, "Hrvatski" on English ones, with `lang` and
-  `hreflang`), and in the header from 48rem up. At 375 px the header is
-  full; the suggestion line covers the reader who needs it.
+- **Where the switch is (D15).** Replaced by D3's one switch in the
+  header (the owner's decision of 5 December 2026, evening). It was a link
+  in the footer of every page and in the header from 48rem, with the
+  suggestion line for phones, where the header was thought to be full.
 
 ## Hosting plan (nothing is deployed yet)
 

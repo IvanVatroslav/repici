@@ -3,7 +3,7 @@ Feature: The site in English, from posting to "back home"
   link, follow the search plan, write and answer messages and end the
   report, and every page and email they get is English. What is Croatian
   on purpose on an English page (the Croatian share set, the switch to
-  Croatian, the suggestion line) is marked lang="hr". Emma's browser
+  Croatian) is marked lang="hr". Emma's browser
   prefers English. The reports here are posted in Maksimir, whose district
   name has no Croatian letters, and their own text has none either, so a
   Croatian letter on an English page or in an English email is the site's

@@ -1,21 +1,16 @@
 """The page's language is its address (docs/DECISIONS.md, "Croatian and English").
 
 Croatian pages keep their addresses, English ones are the same under
-``/en/``. Nothing remembers a choice: no cookie, no redirect. Each page
-links to its twin in the other language (``language_links``), names both as
-``hreflang`` alternates and itself as canonical, and may suggest the twin in
-one line when the browser's Accept-Language prefers the other language
-(``suggested_language``). That line depends on the header, so every answer
-varies on it (``VaryOnAcceptLanguageMiddleware``).
+``/en/``. Nothing remembers a choice: no cookie, no redirect, and the
+browser's Accept-Language changes nothing on a page. Each page links to its
+twin in the other language from one switch in the header
+(``language_links``) and names both as ``hreflang`` alternates and itself as
+canonical.
 """
-
-import math
 
 from django.conf import settings
 from django.urls import reverse, translate_url
 from django.utils import translation
-from django.utils.cache import patch_vary_headers
-from django.utils.translation.trans_real import parse_accept_lang_header
 
 from .links import absolute
 
@@ -30,42 +25,8 @@ def other_language(code: str) -> str:
 
 
 def language_name(code: str) -> str:
-    """The language's name in itself, as the switch shows it: "English", "Hrvatski"."""
+    """The language's name in itself, the switch's accessible name: "English", "Hrvatski"."""
     return dict(settings.LANGUAGES)[code]
-
-
-def _ranks(accept_language: str) -> list[str]:
-    """The primary language tags the header accepts, most wanted first."""
-    ranked = []
-    for tag, quality in parse_accept_lang_header(accept_language):
-        primary = tag.split("-", 1)[0]
-        if quality > 0 and primary != "*" and primary not in ranked:
-            ranked.append(primary)
-    return ranked
-
-
-def suggested_language(accept_language: str, page_language: str) -> str | None:
-    """The other language to offer on a page in ``page_language``, or None.
-
-    The default language's page offers the other one when the browser ranks
-    it higher or does not ask for the default at all (a German browser reads
-    English sooner than Croatian). The other language's page offers the
-    default only when the browser ranks the default higher. A missing or
-    malformed header offers nothing.
-    """
-    ranked = _ranks(accept_language)
-    if not ranked:
-        return None
-    other = other_language(page_language)
-
-    def rank(code: str) -> float:
-        return ranked.index(code) if code in ranked else math.inf
-
-    if page_language == settings.LANGUAGE_CODE:
-        offer = rank(page_language) == math.inf or rank(other) < rank(page_language)
-    else:
-        offer = rank(other) < rank(page_language)
-    return other if offer else None
 
 
 def leave_out_twin(request) -> None:
@@ -88,7 +49,7 @@ def _twin_paths(request) -> dict[str, str] | None:
 
 def language_links(request) -> dict:
     """What base.html needs for the switch, the alternates, the canonical
-    link, ``og:locale`` and the suggestion line."""
+    link and ``og:locale``."""
     page_language = translation.get_language()
     other = other_language(page_language)
     paths = _twin_paths(request)
@@ -106,27 +67,10 @@ def language_links(request) -> dict:
         "og_locale_alternate": OG_LOCALES[other],
         "alternates": [],
         "canonical": None,
-        "suggestion": None,
     }
     if paths is None:
         return links
     links["canonical"] = absolute(paths[page_language])
     links["alternates"] = [(code, absolute(path)) for code, path in paths.items()]
     links["alternates"].append(("x-default", absolute(paths[settings.LANGUAGE_CODE])))
-    suggested = suggested_language(request.headers.get("Accept-Language", ""), page_language)
-    if suggested:
-        links["suggestion"] = {"code": suggested, "url": paths[suggested]}
     return links
-
-
-class VaryOnAcceptLanguageMiddleware:
-    """Every answer may carry the suggestion line, which depends on
-    Accept-Language. LocaleMiddleware says so only for unprefixed addresses."""
-
-    def __init__(self, get_response):
-        self.get_response = get_response
-
-    def __call__(self, request):
-        response = self.get_response(request)
-        patch_vary_headers(response, ("Accept-Language",))
-        return response

@@ -1,9 +1,9 @@
-"""Steps for languages.feature: the /en/ twins, the switch, the suggestion
-line, alternates, the admin's language and the sitemap."""
+"""Steps for languages.feature: the /en/ twins, the switch, alternates, the
+admin's language and the sitemap."""
 
 import re
 
-from behave import then
+from behave import then, when
 from playwright.sync_api import expect
 from support import web
 from support.scenario import page, person, report, visitor
@@ -28,8 +28,24 @@ def _html_lang(html: str) -> str:
     return found.group(1)
 
 
-def _suggestion_lines(html: str) -> list[str]:
-    return re.findall(r'<p class="notice language-line"[^>]*>.*?</p>', html, flags=re.S)
+def _language_links(html: str) -> list[str]:
+    """The page's links that name the language they lead to: the switch, and
+    before the owner's decision of 5 December 2026 the suggestion line and
+    the footer's link too."""
+    return re.findall(r"<a\b[^>]*\bhreflang=[^>]*>.*?</a>", html, flags=re.S)
+
+
+# Where the header's parts sit; they share one line when their boxes overlap
+# vertically, and the page does not scroll sideways.
+HEADER_LINE = """() => {
+  const box = s => document.querySelector(s).getBoundingClientRect();
+  const parts = [box('header .brand'), box('header nav'), box('header .language-switch')];
+  const top = Math.max(...parts.map(r => r.top));
+  const bottom = Math.min(...parts.map(r => r.bottom));
+  return {sharesLine: top < bottom, scrollWidth: document.documentElement.scrollWidth,
+          width: window.innerWidth, header: document.querySelector('header').offsetHeight,
+          right: Math.max(...parts.map(r => r.right))};
+}"""
 
 
 @then('the page is in English and its navigation reads "{a:Q}", "{b:Q}" and "{c:Q}"')
@@ -41,13 +57,45 @@ def step_page_in_english(context, a, b, c):
         expect(nav.get_by_role("link", name=text, exact=True)).to_be_visible()
 
 
-@then('its footer links to the Croatian home page, named "{name:Q}"')
-def step_footer_links_croatian(context, name):
-    link = visitor(context).page.locator("footer a.language-switch")
-    expect(link).to_have_text(name)
+@then('its header offers the Croatian home page as "{code:Q}", named "{name:Q}"')
+def step_header_offers_croatian(context, code, name):
+    link = visitor(context).page.locator("header").get_by_role("link", name=name, exact=True)
+    expect(link).to_have_text(code)
     expect(link).to_have_attribute("href", "/")
     expect(link).to_have_attribute("lang", "hr")
     expect(link).to_have_attribute("hreflang", "hr")
+
+
+@when('{who:Person} opens the {language} report page of "{label:Q}" on a screen {width:N} px wide')
+def step_open_at_width(context, who, language, label, width):
+    p = page(context, who)
+    p.set_viewport_size({"width": width, "height": 800})
+    p.goto(_page_url(context, language, label))
+
+
+@then('the page has one link to the other language, "{code:Q}" in the header, named "{name:Q}"')
+def step_one_language_link(context, code, name):
+    p = page(context, "he")
+    expect(p.locator("a[hreflang]")).to_have_count(1)
+    link = p.locator("header a[hreflang]")
+    expect(link).to_be_visible()
+    expect(link).to_have_text(code)
+    expect(link).to_have_attribute("hreflang", code.lower())
+    expect(link).to_have_attribute("lang", code.lower())
+    expect(p.get_by_role("link", name=name, exact=True)).to_have_count(1)
+
+
+@then("the header's brand, navigation and language switch sit on one line")
+def step_header_one_line(context):
+    p = page(context, "he")
+    found = p.evaluate(HEADER_LINE)
+    # The screen's width, not innerWidth: a phone's browser widens the
+    # layout to fit what overflows.
+    screen = p.viewport_size["width"]
+    assert found["sharesLine"], f"The header's parts do not share a line: {found}"
+    assert found["header"] <= 66, f"The header is {found['header']} px tall: {found}"
+    assert found["scrollWidth"] <= screen, f"The page is wider than {screen} px: {found}"
+    assert found["right"] <= screen, f"The switch runs off the {screen} px screen: {found}"
 
 
 @then('{who:Person} is on the {language} page of "{label:Q}"')
@@ -84,33 +132,15 @@ def step_short_croatian(context, label):
 
 
 @then(
-    "a browser that prefers {wanted} sees on the {language} page of "
-    '"{label:Q}" one line in {offered} that links to its {other} page'
+    "a browser that prefers {wanted} finds one link to the other language "
+    'on the {language} page of "{label:Q}"'
 )
-def step_sees_line(context, wanted, language, label, offered, other):
+def step_one_link_whatever_preferred(context, wanted, language, label):
     response = web.get(_page_url(context, language, label), {"Accept-Language": PREFERS[wanted]})
     assert response.status == 200, f"The page answered {response.status}"
-    lines = _suggestion_lines(response.text)
-    assert len(lines) == 1, f"Expected one suggestion line, found {lines}"
-    code = LANG_CODES[offered]
-    target = _page_url(context, other, label).removeprefix(context.base_url)
-    assert f'lang="{code}"' in lines[0], f"The line is not marked {code}: {lines[0]}"
-    assert f'href="{target}"' in lines[0], f"The line does not link to {target}: {lines[0]}"
-
-
-@then('a browser that prefers {wanted} sees no such line on the {language} page of "{label:Q}"')
-def step_sees_no_line(context, wanted, language, label):
-    response = web.get(_page_url(context, language, label), {"Accept-Language": PREFERS[wanted]})
-    assert response.status == 200, f"The page answered {response.status}"
-    assert not _suggestion_lines(response.text), "A suggestion line is shown"
-
-
-@then('both pages of "{label:Q}" say they vary with the browser\'s language')
-def step_vary(context, label):
-    for language in ("Croatian", "English"):
-        url = _page_url(context, language, label)
-        vary = web.get(url).headers.get("vary", "")
-        assert "accept-language" in vary.lower(), f"{url} sends Vary: {vary!r}"
+    links = _language_links(response.text)
+    assert len(links) == 1, f"Expected only the switch, found {links}"
+    assert 'class="language-switch"' in links[0], f"The one link is not the switch: {links[0]}"
 
 
 @then(
