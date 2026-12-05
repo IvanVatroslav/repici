@@ -666,6 +666,43 @@ on 5 December 2026; each is the owner's to reverse (`docs/NEEDS_OWNER.md`).
   linking to posting a sighting with the contact form closed, the two ways
   to end a lost report, the "Podijeli" pill in the first screen and which
   button is filled where.
+## Grouped emails, the worker and reports being checked (5 December 2026)
+
+A review of the 4 December work found these; the owner decided each fix.
+
+- **No row lock across an email send; look again after it.** The message
+  notification held its row lock while talking to the mail server, so a
+  message written during the send found the email "pending", was not
+  scheduled, and was never emailed until a third one came (alerts had the
+  same shape with two workers). Now the job moves the due time ahead while
+  it sends, clears it once the send is recorded, and then schedules
+  anything newer than what it sent. Holding the lock longer, or claiming
+  with a wait instead of `IS NULL`, would block the person posting the
+  message for as long as the mail server takes.
+- **One grouped-email implementation** (`jobs/grouped.py`) for message
+  notifications, alerts and finds nearby; the scheduling had been written
+  twice.
+- **A job whose worker died uses up an attempt.** After `max_attempts`
+  such deaths it is failed and logged as an error, so one photo that runs
+  the worker out of memory cannot rerun every 15 minutes for ever.
+- **Periodic tasks also run between jobs**, so a backlog of photos to
+  embed cannot hold up expiry, retention or the email sweeps. Their clock
+  stays per process; every periodic task was checked to be safe twice at
+  once, which is cheaper than a shared schedule table.
+- **"Home" works while a report is being checked**, from the manage page,
+  the conversation page and the reminder link: an owner whose pet came
+  home must be able to say so. It only records `resolved_at`: the report
+  stays `review` and off every public page until a moderator decides,
+  because a flagged poster must not be able to put a report back on the
+  site. A moderator's "keep" then makes it resolved, "hide" hides it.
+  `resolved_at` was enough, so there is no new field; the clean-ups count
+  from it like any resolved report (`reports/retention.py`). "Still
+  looking" says the report is being checked instead of "no longer
+  active".
+- **Finds nearby posted before the owner confirmed are emailed when they
+  confirm** (`contacts/confirmation.py` calls
+  `alerts.nearby.queue_finds_from_before_confirmation`), counting from when
+  the box was ticked. Before, a find posted in that gap was never emailed.
 
 ## Hosting plan (nothing is deployed yet)
 

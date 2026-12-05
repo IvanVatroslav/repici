@@ -3,7 +3,7 @@ moderators do with flags (Django admin, at desktop size)."""
 
 from behave import given, then, when
 from playwright.sync_api import expect
-from support import connections, ui
+from support import connections, ui, web
 from support.scenario import page, person, report, split_list
 
 FLAG_LINK = "Sumnjiv oglas? Javi nam"
@@ -13,11 +13,18 @@ THANKS = "Hvala što si nam javio/la"
 FLAGS_ADMIN = "/admin/flags/reportflag/"
 KEEP_REPORTS = "Odbaci dojave i zadrži oglase"
 HIDE_REPORTS = "Sakrij oglase iz odabranih dojava"
+RESOLVE_BUTTON = "Ljubimac je doma: označi kao riješeno"
 
 
 def _own_connection(context, who) -> None:
     """Put this person behind an address nobody else in the scenario has."""
     connections.move(person(context, who), connections.new_address(context))
+
+
+@given("{names} are each on a connection of their own")
+def step_own_connections(context, names):
+    for who in split_list(names):
+        _own_connection(context, who)
 
 
 def _open_flag_form(context, who, label=None):
@@ -56,10 +63,11 @@ def step_flag_named(context, who, label, reason):
 
 @given("{names} each flag the report from a connection of their own")
 @when("{names} each flag the report from a connection of their own")
-def step_flag_from_own_connections(context, names):
+@given('{names} each flag the report "{label:Q}" from a connection of their own')
+def step_flag_from_own_connections(context, names, label=None):
     for who in split_list(names):
         _own_connection(context, who)
-        _flag(context, who, "Prijevara ili traženje novca")
+        _flag(context, who, "Prijevara ili traženje novca", label=label)
         expect(page(context, who).get_by_role("heading", level=1)).to_have_text(THANKS)
 
 
@@ -84,6 +92,42 @@ def step_thanked(context, who):
     expect(p.get_by_role("heading", level=1)).to_have_text(THANKS)
     # The same address whatever was flagged: it names no report.
     assert p.url == context.base_url + "/sumnjiv-oglas/hvala/", p.url
+
+
+def _gone(context, path: str) -> None:
+    url = report(context).url + path
+    response = web.get(url)
+    assert response.status == 404, f"Expected 404 for {url}, got {response.status}"
+
+
+@then("the report's poster page no longer exists")
+def step_poster_gone(context):
+    _gone(context, "plakat/")
+
+
+@then("the report's contact form no longer exists")
+def step_contact_gone(context):
+    _gone(context, "kontakt/")
+
+
+@then("the report's flag form no longer exists")
+def step_flag_form_gone(context):
+    _gone(context, "sumnjiv/")
+
+
+@when('{who:Person} marks "{label:Q}" as resolved while it is being checked')
+def step_resolve_in_review(context, who, label):
+    p = page(context, who)
+    p.goto(report(context, label).manage_url)
+    ui.click_and_wait(p, p.get_by_role("button", name=RESOLVE_BUTTON))
+
+
+@then("{who:Person}'s manage page offers no way to mark the report resolved")
+def step_no_resolve(context, who):
+    p = page(context, who)
+    p.goto(report(context).manage_url)
+    expect(p.get_by_role("heading", level=1)).to_have_text("Upravljanje oglasom")
+    expect(p.get_by_role("button", name=RESOLVE_BUTTON)).to_have_count(0)
 
 
 # --- The moderators' list ----------------------------------------------------------------

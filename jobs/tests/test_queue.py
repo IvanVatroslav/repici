@@ -1,10 +1,24 @@
-"""jobs/queue.py: how long a failed job waits before its next attempt."""
+"""jobs/queue.py: how long a failed job waits before its next attempt, and
+what happens to a job whose worker died."""
 
 from datetime import timedelta
 
 from django.test import SimpleTestCase
 
-from jobs.queue import _backoff
+from jobs.models import Job
+from jobs.queue import _backoff, status_after_worker_died
+
+
+class WorkerDiedTests(SimpleTestCase):
+    def test_a_job_with_attempts_left_goes_back_to_the_queue(self):
+        """A worker restarted by a deploy must not lose the job it was running."""
+        self.assertEqual(status_after_worker_died(1, 5), Job.Status.QUEUED)
+        self.assertEqual(status_after_worker_died(4, 5), Job.Status.QUEUED)
+
+    def test_a_job_that_used_its_attempts_fails(self):
+        """A job that kills its worker (out of memory) must not rerun every 15 minutes for ever."""
+        self.assertEqual(status_after_worker_died(5, 5), Job.Status.FAILED)
+        self.assertEqual(status_after_worker_died(6, 5), Job.Status.FAILED)
 
 
 class BackoffTests(SimpleTestCase):

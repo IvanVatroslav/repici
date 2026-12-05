@@ -86,6 +86,16 @@ the second part.
     old Facebook post keep the old picture (expected); tapping them should
     show "kod kuće" at the top of the page.
 
+## Emails, the job queue and reports being checked (5 December 2026): confirm or change
+
+Seen only in the BDD suite and in scratch runs of the worker on the
+Windows laptop.
+
+1. **A job that kills its worker five times is given up** (marked failed
+   and logged as an error), where it used to rerun every 15 minutes for
+   ever. Five is the jobs' `max_attempts`; nothing retries it later.
+   `manage.py embed_photos` catches up a photo whose embedding was given
+   up.
 ## Privacy fixes after the security review (5 December 2026): confirm or change
 
 Your decisions on the review are built (`docs/DECISIONS.md`). Seen only in
@@ -437,8 +447,9 @@ used it on a phone or looked at the admin list on a real screen.
    posjetitelja označilo kao sumnjiv. Dok ga moderator ne pogleda, drugi
    ga ne vide. Oglas nije obrisan: tvoj oglas, fotografije i poruke su
    sačuvani i ne moraš ništa učiniti." While it is being checked they can
-   edit or delete it but not mark it resolved or extend it, and its
-   reminder emails are skipped.
+   edit it, delete it or (since 5 December 2026) mark it resolved, but not
+   extend it. Marked resolved, it stays off public pages until a moderator
+   decides. Its reminder emails are skipped.
 5. **What a flag stores**: the reason, up to 500 characters of text, the
    time, and an HMAC of the visitor's network (IPv4 address, or IPv6 /56)
    that is emptied when a moderator decides. Kept `FLAG_RETENTION_DAYS=90`
