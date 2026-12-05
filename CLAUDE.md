@@ -584,7 +584,10 @@ third design round: one chip system for every pill, a header that is the
 same on every page, the share block as one system, outlined status bands,
 the 404's switch and code hint), while one builder worked in its own
 worktree, with `make bdd-tour` (9), `make test` (517), `make lint` and
-`make check`. An
+`make check`. Then `401b459` (740 passed, 0 failed, 9 skipped, 701 s; the
+image page's format pills in two tracks and the look-alike cards one per
+row on phones), while a design reviewer ran its own instance, with `make
+bdd-tour` (9), `make test` (517), `make lint` and `make check`. An
 earlier run of
 `e0aa500`, while three builders' suites shared the laptop, had 437 passed
 and 116 failed: every failure was a 10-second browser timeout, none an
