@@ -582,6 +582,7 @@ and the flags, limits, moderation and privacy features passed (118 of
 118); the whole suite was not run again. Never seen: the renaming on S3 or
 behind a CDN, a crash halfway through it, a moderator's clear racing a
 new message. Owner items are in `docs/NEEDS_OWNER.md`.
+
 Cleaned up on 5 December 2026 (branch
 `worktree-agent-a1eb25f21231e6a7f`), test code only, no application
 change: step helpers that parallel builders had written twice now live
@@ -597,6 +598,7 @@ at `b6b864d`: `make test` (400), `make lint`, `make check` and `make bdd`
 `flags.feature` with `districts.feature` (`BDD_SHARDS=1`, 44) and `make
 bdd-tour` (5) passed, and a two-shard run whose shard lost its behave
 stopped both shards and left no process behind.
+
 Fixed on 5 December 2026 after security review 5 (S1, M5, M6, L8, L9;
 branch `worktree-agent-acf6bf741b5f1d629`), not yet reviewed by the owner:
 "Pošalji mi moje poveznice" sends each stored address only its own links
