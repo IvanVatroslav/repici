@@ -102,6 +102,9 @@ Feature: Posters and sharing
     Then the one filled button on Ana's page is "Podijeli"
     When Marko opens the report page
     Then on Marko's page "Napiši poruku" is filled and "Podijeli" is not
+    # The share block is far down the page: the first screen has a way to it.
+    When Marko presses the "Podijeli" link in the first screen
+    Then the share block is in Marko's view
 
   Scenario: Without a share sheet nothing is filled right after posting
     Given Ana's phone has no share sheet

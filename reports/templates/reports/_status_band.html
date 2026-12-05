@@ -8,5 +8,8 @@
 {% elif report.ending == "closed" %}
 <div class="status-band status-band-good" role="status"><p class="status-band-title">{% translate "This report is closed." %}</p></div>
 {% elif report.ending == "expired" %}
-<div class="status-band" role="status"><p class="status-band-title">{% translate "This report has expired. It stays visible, but it may be out of date." %}</p></div>
+<div class="status-band" role="status"><p class="status-band-title">{% translate "This report has expired. It stays visible, but it may be out of date." %}</p>
+  {# Its contact form is closed: someone who just saw the animal still has a way to say so. #}
+  {% if report.report_type == "lost" %}<p><a href="{% url 'reports:create' 'viden' %}">{% translate "Have you seen this animal? Post a sighting." %}</a></p>{% endif %}
+</div>
 {% endif %}

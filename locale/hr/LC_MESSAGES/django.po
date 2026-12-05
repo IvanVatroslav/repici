@@ -5237,3 +5237,7 @@ msgstr "Ipak nije doma: ponovno aktiviraj oglas"
 #: sharing
 msgid "Make the report active again"
 msgstr "Ponovno aktiviraj oglas"
+
+#: sharing
+msgid "Have you seen this animal? Post a sighting."
+msgstr "Vidio/la si ovu životinju? Objavi viđenje."

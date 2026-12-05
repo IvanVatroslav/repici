@@ -127,6 +127,20 @@ def step_filled_not(context, who, filled, outlined):
     assert filled in shown and outlined not in shown, f"The filled buttons are {shown}"
 
 
+@when('{who:Person} presses the "Podijeli" link in the first screen')
+def step_share_pill(context, who):
+    p = page(context, who)
+    p.evaluate("window.scrollTo(0, 0)")
+    pill = p.get_by_role("link", name="Podijeli", exact=True)
+    expect(pill).to_be_in_viewport()
+    pill.click()
+
+
+@then("the share block is in {who:Person}'s view")
+def step_share_block_in_view(context, who):
+    expect(_share_block(context, who)).to_be_in_viewport()
+
+
 @then("nothing on {who:Person}'s page is a filled button")
 def step_no_filled_button(context, who):
     filled = _filled_buttons(context, who)

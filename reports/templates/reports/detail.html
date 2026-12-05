@@ -91,6 +91,8 @@
       <p class="next-actions">
         <a class="button button-primary" href="#contact">{% translate "Write a message" %}</a>
         {% if report.public_phone %}<a class="button" href="{{ report.public_phone.href }}">{% translate "Call" %}</a>{% endif %}
+        {# The share block is far down the page: this jumps to it from the first screen. #}
+        <a class="button" href="#share">{% translate "Share" context "share sheet button" %}</a>
       </p>
     </div>
   {% endif %}
