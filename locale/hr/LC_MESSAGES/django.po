@@ -415,12 +415,13 @@ msgstr "Osoba koja ti je pisala"
 msgid "Is this your animal, or do you know something?"
 msgstr "Je li ovo tvoja životinja ili znaš nešto o njoj?"
 
+#, python-format
 msgid ""
-"This is your report. Messages people send you appear on your report's "
-"management page."
+"This is your report. Messages people send you appear on <a href=\"%(manage_url)s\">your "
+"report's management page</a>."
 msgstr ""
-"Ovo je tvoj oglas. Poruke koje ti ljudi pošalju vidjet ćeš na stranici za "
-"upravljanje oglasom."
+"Ovo je tvoj oglas. Poruke koje ti ljudi pošalju vidjet ćeš na <a href=\"%(manage_url)s\">stranici za "
+"upravljanje oglasom</a>."
 
 msgid ""
 "This report is no longer active, so it cannot be contacted through the site."
@@ -1604,6 +1605,9 @@ msgstr "Podijeli oglas"
 
 msgid "The more neighbours see this, the better the chances."
 msgstr "Što više susjeda ovo vidi, to su veće šanse."
+
+msgid "The more neighbours see this, the sooner the owner will know."
+msgstr "Što više susjeda ovo vidi, to će vlasnik prije saznati."
 
 msgid "Share on WhatsApp"
 msgstr "Podijeli na WhatsAppu"
@@ -4269,6 +4273,10 @@ msgid "Thanks to everyone who shares!"
 msgstr "Hvala svima koji podijele!"
 
 #: sharing
+msgid "Thanks to everyone who shares."
+msgstr "Hvala svima koji podijele."
+
+#: sharing
 msgid "Type the address into your browser (on Instagram a link in a caption cannot be tapped):"
 msgstr "Adresu prepišite u preglednik (na Instagramu se poveznica u opisu ne može dodirnuti):"
 
@@ -5421,13 +5429,13 @@ msgid "In English"
 msgstr "Na engleskom"
 
 msgid ""
-"For neighbours, local groups and posters in the street: most people who may "
-"see the animal read Croatian. The link opens the report in Croatian; a "
-"browser set to English is offered the English page there."
+"For neighbours, local groups and posters in the street: most people who might "
+"see the animal read Croatian. The link opens the report in Croatian; the EN "
+"switch at the top of the page shows it in English."
 msgstr ""
 "Za susjede, lokalne grupe i plakate na ulici: većina ljudi koji bi mogli "
-"vidjeti životinju čita hrvatski. Poveznica otvara oglas na hrvatskom, a "
-"pregledniku postavljenom na engleski ondje nudi englesku stranicu."
+"vidjeti životinju čita hrvatski. Poveznica otvara oglas na hrvatskom; "
+"prekidač EN na vrhu stranice prikazuje ga na engleskom."
 
 msgid ""
 "For English-speaking groups and friends. The link opens the report in "

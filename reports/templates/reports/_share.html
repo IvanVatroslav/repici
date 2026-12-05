@@ -1,10 +1,10 @@
 {% load i18n static %}{# Sharing an active report, in layers (docs/ARCHITECTURE.md, "Sharing"): on its page, and first on the poster's own pages (right after posting and the manage page, first=True), where sharing is the page's job and the first level offers more. Needs share_local and share_english from reports.sharing.offered(): a Croatian page offers its own set alone; an English page the Croatian set first, labelled, then the English set folded (docs/DECISIONS.md, D6). Everything but the share sheet and the copy buttons is plain HTML and works without JavaScript; js/share.js shows those two only where the browser has them, per [data-share] element. #}
 <section class="spread{% if first %} spread-first{% endif %}" id="share" aria-labelledby="spread-title" data-share data-image="{{ share_local.image_url }}" data-image-name="{{ share_local.image_file_name }}" data-story="{{ share_local.story_url }}" data-story-name="{{ share_local.story_file_name }}" data-title="{{ share_local.preview_title }}" data-url="{{ share_local.short_url }}" data-text-without-link="{{ share_local.message_text_without_link }}">
   <h2 id="spread-title">{% translate "Share the report" %}</h2>
-  <p class="help">{% translate "The more neighbours see this, the better the chances." %}</p>
+  <p class="help">{% if share_local.is_dead %}{% translate "The more neighbours see this, the sooner the owner will know." %}{% else %}{% translate "The more neighbours see this, the better the chances." %}{% endif %}</p>
 {% if share_english %}
   <h3 class="spread-language">{% translate "In Croatian" %}</h3>
-  <p class="help">{% translate "For neighbours, local groups and posters in the street: most people who may see the animal read Croatian. The link opens the report in Croatian; a browser set to English is offered the English page there." %}</p>
+  <p class="help">{% translate "For neighbours, local groups and posters in the street: most people who might see the animal read Croatian. The link opens the report in Croatian; the EN switch at the top of the page shows it in English." %}</p>
 {% endif %}
 {% include "reports/_share_set.html" with share_set=share_local prefix="share" owner=first mark_croatian=share_english with_qr=True %}
 {% if share_english %}

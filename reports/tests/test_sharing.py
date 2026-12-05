@@ -270,6 +270,14 @@ class NoLongerAliveShareTests(SimpleTestCase):
             sharing.email_subject(dead), "Pronađena uginula mačka Mrvica, Trešnjevka (Zagreb)"
         )
 
+    def test_the_group_text_of_a_dead_animal_thanks_without_an_exclamation(self):
+        """A cheerful "Hvala svima koji podijele!" under a dead animal reads as a celebration."""
+        dead = replace(ACTIVE_LOST_CAT, report_type="found", is_dead=True)
+        self.assertTrue(sharing.group_text(dead).endswith("\nHvala svima koji podijele."))
+        self.assertTrue(
+            sharing.group_text(ACTIVE_LOST_CAT).endswith("\nHvala svima koji podijele!")
+        )
+
     def test_a_pet_found_no_longer_alive_ends_quietly(self):
         """An owner's sad news posted as "NOVOST: ...!" would read as a celebration."""
         died = replace(ACTIVE_LOST_CAT, status="resolved", outcome="died")
