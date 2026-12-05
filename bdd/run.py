@@ -393,6 +393,9 @@ def local(args: list[str]) -> int:
     short_url = f"http://127.0.0.1:{short_port}"
     mail_url = f"http://127.0.0.1:{mail_port}"
     media_root = tempfile.mkdtemp(prefix="pet-bdd-media-")
+    # Message photos: a folder of its own for this run, outside MEDIA_ROOT,
+    # as in production (adapters/storage.py).
+    private_media_root = tempfile.mkdtemp(prefix="pet-bdd-private-")
 
     app_env = app_environment()
     app_env.update(
@@ -401,6 +404,7 @@ def local(args: list[str]) -> int:
             "SITE_URL": base_url,
             "EMAIL_PORT": str(smtp_port),
             "MEDIA_ROOT": media_root,
+            "PRIVATE_MEDIA_ROOT": private_media_root,
         }
     )
 
@@ -603,7 +607,10 @@ def sharded(args: list[str], count: int) -> int:
     check_connections(len(plan))
     LOGS.mkdir(parents=True, exist_ok=True)
     log("collectstatic, once for every shard")
-    manage(app_environment(), "collectstatic", "--noinput")
+    # The settings refuse to load with DJANGO_DEBUG=0 and no folder for
+    # message photos; collectstatic never writes one.
+    static_env = {**app_environment(), "PRIVATE_MEDIA_ROOT": tempfile.mkdtemp(prefix="pet-bdd-")}
+    manage(static_env, "collectstatic", "--noinput")
     for shard in plan:
         models = ", the model files loaded" if shard.uses_models else ""
         log(

@@ -3,6 +3,8 @@ __pycache__/
 *.pyc
 .env
 media/
+# Photos sent with messages (PRIVATE_MEDIA_ROOT in development)
+private-media/
 staticfiles/
 .ruff_cache/
 .coverage

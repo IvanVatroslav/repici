@@ -283,8 +283,8 @@ def _thread(request, conversation_id: str, token: str | None):
 def message_photo(request, conversation_id: str, message_id: int):
     """A message's photo, only for the two people in the conversation and moderators.
 
-    The stored file's own address is never given out (it may be readable by
-    name, see ``message_photo_path``); the bytes pass through here, after the
+    The stored file has no address of its own (it is in the private storage,
+    see ``message_photo_path``); the bytes pass through here, after the
     same check as the conversation page. No rights and no such photo answer
     alike, so the address cannot be used to test which conversations exist.
     """

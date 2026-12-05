@@ -32,8 +32,16 @@ Optional S3-compatible storage with MinIO:
 docker compose --profile s3 up --build
 # then in .env: STORAGE_BACKEND=s3, S3_ENDPOINT_URL=http://minio:9000,
 # S3_ACCESS_KEY_ID=minioadmin, S3_SECRET_ACCESS_KEY=minioadmin,
-# S3_PUBLIC_DOMAIN=localhost:9000/pet-photos, S3_URL_PROTOCOL=http:
+# S3_PUBLIC_DOMAIN=localhost:9000/pet-photos, S3_URL_PROTOCOL=http:,
+# S3_PRIVATE_BUCKET=pet-messages
 ```
+
+Photos sent with messages are private and never stored with the public
+photos: on the filesystem they go to `PRIVATE_MEDIA_ROOT` (outside
+`MEDIA_ROOT`; in development `private-media/` next to `media/`), with S3 to
+the bucket `S3_PRIVATE_BUCKET`, which must not be public. With S3 and no
+private bucket, or with `DJANGO_DEBUG=0` and no `PRIVATE_MEDIA_ROOT`, the
+app refuses to start (`.env.example`).
 
 ## Run without Docker
 
@@ -276,7 +284,8 @@ and `BDD_RESET_PORT` fix them (the names and defaults are in one place at
 the top of `bdd/run.py`). With shards, a fixed port is shard 1's and shard
 n uses it plus 10 * (n - 1): `BDD_WEB_PORT=8400` gives 8400, 8410, 8420 and
 8430, so fix the five ports within a block of 10 (8400 to 8404). With
-`BDD_DATABASE_URL`, shard n uses that database's name plus `_<n>`.
+`BDD_DATABASE_URL`, shard n uses that database's name plus `_<n>`. Each
+run (each shard) makes its own temporary media and private-photo folders.
 
 Browser: by default the installed Google Chrome (`BDD_BROWSER_CHANNEL=chrome`).
 Elsewhere use Playwright's Chromium: `.venv/bin/playwright install chromium`
@@ -322,7 +331,9 @@ after repeated wrong passwords (django-axes); see `docs/ARCHITECTURE.md`,
   seconds (start with `3600`, later `31536000`) and `1`.
 - `DJANGO_HSTS_INCLUDE_SUBDOMAINS` and `DJANGO_HSTS_PRELOAD` (both off).
 - `ADMIN_LOGIN_FAILURE_LIMIT` (5) and `ADMIN_LOGIN_COOLOFF_SECONDS` (900).
-  `manage.py axes_reset` lifts every lockout.
+  `manage.py axes_reset` lifts every lockout. Only failed sign-ins are
+  stored; the worker deletes them `AXES_LOG_RETENTION_DAYS` (30) after the
+  last wrong password.
 - The policy's image sources follow `MAP_TILE_URL` and, with
   `STORAGE_BACKEND=s3`, `S3_PUBLIC_DOMAIN` (or `S3_ENDPOINT_URL`).
 
@@ -401,7 +412,8 @@ translate the new entries, `make compilemessages`, and commit both `.po` and
 
 `python manage.py run_worker` processes queued jobs (owner and conversation
 emails, photo embedding and look-alike matching) and runs periodic tasks (hourly expiry, one-minute sweeps for
-coalesced message notifications and grouped alerts, daily retention of
+coalesced message notifications and grouped alerts, hourly deletion of old
+admin sign-in attempts, daily retention of
 conversations, poster contact details, flags and unconfirmed alert subscriptions,
 daily purge of finished jobs). Radius alerts are set with
 `ALERT_MIN_INTERVAL_SECONDS`, `ALERT_SIGNUP_IP_LIMIT`,

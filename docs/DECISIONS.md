@@ -218,6 +218,65 @@ pypi.org on 4 December 2026.
   `incr()` bug), signing, image handling, the honeypot, environment
   parsing and the job queue (moving to procrastinate is a later task).
 
+## Privacy fixes after the security review (5 December 2026)
+
+A security and privacy review of the 4 December work found data that was
+never deleted, ways round the rules on report text, private photos the
+media route could be tricked into serving, and two kinds of stored visitor
+data the privacy page did not admit. The owner's decisions:
+
+- **The retention clock never stops.** A report ends on the earliest of the
+  day it was resolved, the day its date passed and the day it went off
+  public pages (hidden by a moderator, or being checked after flags; the
+  new `Report.taken_down_at`). Conversations, messages and their photos,
+  the contact record, the microchip number and secret mark, and flags are
+  deleted on their schedules counted from that day, whatever the status
+  (`reports/retention.py`, one rule used by every clean-up). Before, the
+  filters named only resolved, active and expired reports, so everything
+  about a hidden or checked report was kept for ever, against the privacy
+  page's promise. A report that is not public has no archive entry to
+  keep, so its own photos go with its contact record. A report still being
+  checked when its flags are deleted becomes hidden: the moderators' list
+  is a list of flags, so it would otherwise wait for a decision nobody
+  could find, and putting it back on public pages unchecked was not an
+  option.
+- **Report text is held to stricter rules than messages.** Its public
+  fields now also refuse email addresses and "@name" user names, and look
+  for phone numbers after reading ",", "*" and "_" as spaces, keycap and
+  other digits as plain digits and a letter glued to a number as apart,
+  and with dates (with or without a time) blanked out, so "Nestao
+  05.12.2026 18:30" passes. Links are looked for after reading "(.)",
+  "[.]" and "{.}" as a dot, and "name dot com" counts only before com, hr,
+  net, org, ly or me, so "bijela točka na nosu" passes. After a reviewer
+  played a scammer, they also refuse a spaced dot or a comma for the dot
+  before a few endings that are no Croatian word, more endings, loosely
+  grouped and old-form account numbers, and "app: name". Where a rule
+  could refuse an honest sentence it is narrowed, because an honest report
+  refused is worse than a miss and the flag link is the backstop. Messages
+  between two people keep their own rules: they may carry an address or a
+  number.
+- **Private message photos live outside `MEDIA_ROOT`.** A second storage,
+  `STORAGES["private"]` from `adapters/storage.py`: a folder of its own on
+  the filesystem (`PRIVATE_MEDIA_ROOT`), a separate private bucket on S3
+  (`S3_PRIVATE_BUCKET`, required with S3, sent without the public
+  `Cache-Control`). The media route's guard against `private/` was beaten
+  by double slashes, encoded dots and, on Windows, a capital letter;
+  nothing the route can serve now holds a private photo, so the guard is
+  gone. The photo is still served only by the conversation's own view.
+- **Admin sign-in attempts are kept for `AXES_LOG_RETENTION_DAYS` (30).**
+  django-axes stores only what the lockout needs (`AXES_DISABLE_ACCESS_LOG`;
+  its failure log stays off), and the worker deletes older attempt rows
+  every hour with axes' own `reset_logs` and `reset_failure_logs` and a
+  delete of `AccessAttempt` by age (axes has no command for that). Before,
+  the rows (raw address, browser, user name) were never deleted, and
+  strangers could add rows by trying new user names. The privacy page now
+  says so, and also mentions the short-lived counters of the rate limiter,
+  the four cookies, what moderators can see, which emails an unconfirmed
+  address gets and that a disguised link can still pass in a message.
+- **The phone after confirmation proves a mailbox, not the number.** The
+  claim that confirmation stops a stranger's number being published was
+  wrong and is corrected; the real options are in `docs/NEEDS_OWNER.md`.
+
 ## Contact and scams
 
 Documented scams against owners of lost pets include fake finders asking for
@@ -476,6 +535,15 @@ Four more decisions of 4 December 2026, after a user review:
 After a review showed a fake report that published a stranger's number and
 an account number, the owner approved two more rules on 4 December 2026.
 The ticked number appears only once the poster has opened the private link
+from the posting email. That proves a working mailbox, not whose number
+it is: a throwaway address has a mailbox too (corrected on 5 December 2026,
+see "Privacy fixes after the security review"). And the report's own
+public text (name, description, area, the donation holder's name) refuses
+what messages refuse, links and IBANs, plus phone numbers, which would
+otherwise skip the tick and the confirmation, and since 5 December email
+addresses and "@name" user names (`reports/public_text.py`, through the
+message rules and libphonenumber's matcher). Existing reports were not
+rewritten.
 from the posting email (since 5 December 2026: and confirmed, see "An
 emailed link alone no longer confirms an address"), so a throwaway address cannot publish anyone's
 number. And the report's own public text (name, description, area, the
