@@ -1,1 +1,1 @@
-{% load i18n %}{% translate "A new link to your conversation" %} · {{ site_name }}
+{% load i18n %}{% translate "A message with your email address was not sent" %} · {{ site_name }}

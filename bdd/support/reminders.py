@@ -2,9 +2,9 @@
 
 from .mailbox import Email, Mailbox
 
-SUBJECT = "Kako ide potraga?"
+SUBJECT = "potrage"
 LINK_PATH = {"still looking": "/podsjetnik/produlji/", "home": "/podsjetnik/rijeseno/"}
-PAGE_TITLE = {"still looking": "Još tražiš?", "home": "Ljubimac je doma?"}
+PAGE_TITLE = {"still looking": "Još tražiš?", "home": "Ljubimac je kod kuće?"}
 
 
 def wait(mailbox: Mailbox, address: str, count: int = 1, timeout: float = 40) -> list[Email]:

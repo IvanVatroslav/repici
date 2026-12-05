@@ -29,7 +29,7 @@
         </details>
       </fieldset>
       {# Under the filters it applies to: a chip shows its result at once, so outside "Filtri" the button would send what nobody can see. #}
-      <p class="filters-submit"><button type="submit" class="button">{% translate "Show" %}</button></p>
+      <p class="filters-submit"><button type="submit" class="button">{% translate "Apply" %}</button></p>
     </div>
   </details>
   {% if result_count is not None %}<p class="filters-count muted">{% blocktranslate count n=result_count %}{{ n }} report{% plural %}{{ n }} reports{% endblocktranslate %}</p>{% endif %}
