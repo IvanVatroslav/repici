@@ -15,7 +15,7 @@
     <div class="field{% if form.photos.errors %} has-error{% endif %}">
       <div class="photo-drop">
       <label for="{{ form.photos.id_for_label }}">{% if form.photos_required %}{% blocktranslate %}Add 1 to {{ max_photos }} photos{% endblocktranslate %}<span class="req" aria-hidden="true">*</span>{% else %}{% blocktranslate %}Add up to {{ max_photos }} photos (optional){% endblocktranslate %}{% endif %}</label>
-      <p class="help" id="photos_help">{% translate "Photos from your phone are fine. A clear photo of the whole animal helps most." %}{% if not form.photos_required %} {% translate "No photo? You can post the sighting without one." %}{% endif %}{% if report_type == "found" %} {% translate "Keep one detail to yourself." %}{% endif %}</p>
+      <p class="help" id="photos_help">{% translate "Photos from your phone are fine. A clear photo of the whole animal helps most." %}{% if not form.photos_required %} {% translate "No photo? You can post the sighting without one." %}{% endif %}{% if report_type == "found" %} {% translate "Keep one detail to yourself." %}{% endif %}{% if form.is_dead %} {% translate "If the animal has died, a photo is not required; a photo of its markings or collar helps an owner most." %}{% endif %}</p>
       <input type="file" name="photos" id="{{ form.photos.id_for_label }}" accept="{{ photo_accept }}" multiple{% if form.photos_required %} required{% endif %} aria-describedby="photos_help" data-max="{{ max_photos }}"{% if form.photos.errors %} aria-invalid="true"{% endif %}>
       {# The native picker's own button speaks the browser's language and looks foreign; this label opens it (site.css hides the input only where it can). #}
       <label class="button button-secondary photo-pick" for="{{ form.photos.id_for_label }}" aria-hidden="true">{% translate "Choose photos" %}</label>
@@ -43,6 +43,7 @@
 
   <section class="form-section">
     <h2>{% translate "About the animal" %}</h2>
+    {% if form.is_dead %}{% include "reports/_dead_field.html" with field=form.is_dead %}{% endif %}
     {% for field in form.essential_animal_fields %}{% include "reports/_field.html" %}{% endfor %}
   </section>
 

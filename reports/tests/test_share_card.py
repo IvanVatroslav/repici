@@ -134,6 +134,15 @@ class ImageTests(SimpleTestCase):
         )
         self.assertTrue(_near(preview.getpixel((8, 630 - 8)), share_card.GOOD))
 
+    def test_a_pet_found_no_longer_alive_gets_a_quiet_grey_band_in_its_own_words(self):
+        """A green "KOD KUĆE"-style band in capitals would read as a celebration."""
+        died = replace(NO_PHOTO, status="resolved", outcome="died", status_label="Nije živa")
+        self.assertEqual(share_card.ending_words(died), "Nije živa")
+        width, height = share_card.SIZES[share_card.POST]
+        band = (share_card.MARGIN + 8, height - share_card.MARGIN - 8)
+        picture = _picture(share_card.render(died)[0])
+        self.assertTrue(_near(picture.getpixel(band), share_card.MUTED))
+
     def test_the_story_keeps_instagrams_bars_empty(self):
         """Instagram draws its own bars over the top and bottom of a story."""
         story = _picture(share_card.render(NO_PHOTO, share_card.STORY)[0])

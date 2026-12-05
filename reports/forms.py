@@ -16,7 +16,6 @@ from .geo import make_point
 from .images import ACCEPT_ATTR, ProcessedPhoto, process_upload
 from .models import (
     FUNDRAISER_TYPES,
-    PHOTO_REQUIRED_TYPES,
     AgeBand,
     CoatPattern,
     Colour,
@@ -25,6 +24,7 @@ from .models import (
     Sex,
     Size,
     Species,
+    photo_required,
 )
 
 COLLAR_CHOICES = [("unknown", _("Don't know")), ("yes", _("Yes")), ("no", _("No"))]
@@ -51,6 +51,7 @@ TYPE_FIELDS = {
     },
     ReportType.FOUND: {
         "show": [
+            "is_dead",
             "species",
             "description",
             "sex",
@@ -65,7 +66,7 @@ TYPE_FIELDS = {
         "required": ["species", "colours"],
     },
     ReportType.SPOTTED: {
-        "show": ["species", "description", "colours", "has_collar", "area_name"],
+        "show": ["is_dead", "species", "description", "colours", "has_collar", "area_name"],
         "required": ["species"],
     },
 }
@@ -83,11 +84,13 @@ MODEL_FIELDS = [
     "microchip_number",
     "secret_mark",
     "area_name",
+    "is_dead",
 ]
 
 
-# Fields describing the animal, in the order the form shows them.
-ANIMAL_FIELDS = [name for name in MODEL_FIELDS if name != "area_name"]
+# Fields describing the animal, in the order the form shows them. "is_dead"
+# has its own place in plain sight (reports/_dead_field.html).
+ANIMAL_FIELDS = [name for name in MODEL_FIELDS if name not in ("area_name", "is_dead")]
 
 # Optional public extras: the video link (reports/links.py) and, only while
 # FUNDRAISING is on and only on lost and found reports, the fundraiser link
@@ -291,6 +294,7 @@ class ReportDetailsForm(forms.ModelForm):
             "microchip_number": _("Microchip number"),
             "secret_mark": _("Secret mark"),
             "area_name": _("Neighbourhood or street"),
+            "is_dead": _("The animal has, sadly, died"),
         }
         help_texts = {
             "microchip_number": _(
@@ -303,6 +307,11 @@ class ReportDetailsForm(forms.ModelForm):
             "area_name": _(
                 "For example: Trešnjevka, near the Cvjetni market. If you leave it empty, "
                 "we fill in the city district from the place on the map."
+            ),
+            "is_dead": _(
+                "The report will say so plainly, so an owner can stop searching. Its photos "
+                "are shown only on its own page, to those who choose to see them, and a "
+                "photo is not required."
             ),
         }
         widgets = {
@@ -617,7 +626,9 @@ class ReportCreateForm(HoneypotMixin, ReportDetailsForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.processed_photos: list[ProcessedPhoto] = []
-        self.photos_required = self.report_type in PHOTO_REQUIRED_TYPES
+        # Before the tick is read: the page's label (a found animal no longer
+        # alive needs no photo, which the help text says).
+        self.photos_required = photo_required(self.report_type, False)
         if not self.is_bound:
             # A fresh form starts at now, Zagreb time: most reports are posted
             # soon after, and changing a prefilled value is quicker than typing.
@@ -647,8 +658,10 @@ class ReportCreateForm(HoneypotMixin, ReportDetailsForm):
 
     def clean_photos(self):
         files = self.cleaned_data.get("photos") or []
+        # "is_dead" is a model field, so it is cleaned before the photos.
+        required = photo_required(self.report_type, bool(self.cleaned_data.get("is_dead")))
         self.processed_photos = process_uploads(
-            files, settings.REPORT_MAX_PHOTOS, required=self.photos_required
+            files, settings.REPORT_MAX_PHOTOS, required=required
         )
         return files
 

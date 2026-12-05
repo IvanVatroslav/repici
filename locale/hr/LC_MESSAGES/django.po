@@ -5443,3 +5443,207 @@ msgid ""
 msgstr ""
 "Ovo je prijevod. Ako se razlikuje od <a href=\"%(croatian_url)s\" "
 "hreflang=\"hr\">hrvatskog teksta</a>, vrijedi hrvatski tekst."
+
+# Found dead
+
+msgctxt "headline, female or unknown cat"
+msgid "Cat found dead"
+msgstr "Pronađena uginula mačka"
+
+msgctxt "headline, male cat"
+msgid "Cat found dead"
+msgstr "Pronađen uginuli mačak"
+
+msgctxt "headline"
+msgid "Dog found dead"
+msgstr "Pronađen uginuli pas"
+
+msgctxt "headline"
+msgid "Animal found dead"
+msgstr "Pronađena uginula životinja"
+
+msgctxt "headline, female or unknown cat"
+msgid "Cat seen dead"
+msgstr "Viđena uginula mačka"
+
+msgctxt "headline, male cat"
+msgid "Cat seen dead"
+msgstr "Viđen uginuli mačak"
+
+msgctxt "headline"
+msgid "Dog seen dead"
+msgstr "Viđen uginuli pas"
+
+msgctxt "headline"
+msgid "Animal seen dead"
+msgstr "Viđena uginula životinja"
+
+msgctxt "type chip, feminine"
+msgid "Found dead"
+msgstr "Uginula"
+
+msgctxt "type chip, feminine"
+msgid "Seen dead"
+msgstr "Uginula"
+
+msgctxt "type chip, masculine"
+msgid "Found dead"
+msgstr "Uginuo"
+
+msgctxt "type chip, masculine"
+msgid "Seen dead"
+msgstr "Uginuo"
+
+msgctxt "about, female or unknown cat"
+msgid "a cat found dead"
+msgstr "pronađenoj uginuloj mački"
+
+msgctxt "about, male cat"
+msgid "a cat found dead"
+msgstr "pronađenom uginulom mačku"
+
+msgctxt "about"
+msgid "a dog found dead"
+msgstr "pronađenom uginulom psu"
+
+msgctxt "about"
+msgid "an animal found dead"
+msgstr "pronađenoj uginuloj životinji"
+
+msgctxt "about, female or unknown cat"
+msgid "a cat seen dead"
+msgstr "viđenoj uginuloj mački"
+
+msgctxt "about, male cat"
+msgid "a cat seen dead"
+msgstr "viđenom uginulom mačku"
+
+msgctxt "about"
+msgid "a dog seen dead"
+msgstr "viđenom uginulom psu"
+
+msgctxt "about"
+msgid "an animal seen dead"
+msgstr "viđenoj uginuloj životinji"
+
+#, python-format
+msgctxt "died, feminine"
+msgid "%(name)s was found, but is no longer alive"
+msgstr "%(name)s je pronađena, ali više nije živa"
+
+#, python-format
+msgctxt "died, masculine"
+msgid "%(name)s was found, but is no longer alive"
+msgstr "%(name)s je pronađen, ali više nije živ"
+
+msgctxt "died, female or unknown cat"
+msgid "The cat was found, but is no longer alive"
+msgstr "Mačka je pronađena, ali više nije živa"
+
+msgctxt "died, male cat"
+msgid "The cat was found, but is no longer alive"
+msgstr "Mačak je pronađen, ali više nije živ"
+
+msgctxt "died, dog"
+msgid "The dog was found, but is no longer alive"
+msgstr "Pas je pronađen, ali više nije živ"
+
+msgctxt "died, animal"
+msgid "The animal was found, but is no longer alive"
+msgstr "Životinja je pronađena, ali više nije živa"
+
+msgctxt "status, feminine"
+msgid "Found, not alive"
+msgstr "Pronađena, nije živa"
+
+msgctxt "status, masculine"
+msgid "Found, not alive"
+msgstr "Pronađen, nije živ"
+
+msgid "Found, not alive"
+msgstr "Ljubimac pronađen, nije živ"
+
+msgid "no longer alive"
+msgstr "životinja nije živa"
+
+msgid "The animal has, sadly, died"
+msgstr "Životinja je, nažalost, uginula"
+
+msgid ""
+"The report will say so plainly, so an owner can stop searching. Its photos "
+"are shown only on its own page, to those who choose to see them, and a "
+"photo is not required."
+msgstr ""
+"Oglas će to jasno reći, da vlasnik može prestati tražiti. Fotografije se "
+"prikazuju samo na stranici oglasa, onima koji ih odluče pogledati, i "
+"fotografija nije obavezna."
+
+msgid ""
+"If the animal has died, a photo is not required; a photo of its markings or "
+"collar helps an owner most."
+msgstr ""
+"Ako je životinja uginula, fotografija nije obavezna; vlasniku najviše pomaže "
+"fotografija šara ili ogrlice."
+
+msgid "This report has no photo. You can add one."
+msgstr "Ovaj oglas nema fotografiju. Možeš je dodati."
+
+msgid "Show the photo"
+msgid_plural "Show the photos"
+msgstr[0] "Prikaži fotografiju"
+msgstr[1] "Prikaži fotografije"
+msgstr[2] "Prikaži fotografije"
+
+msgid ""
+"The photos may be upsetting. They can help an owner recognise their pet."
+msgstr ""
+"Fotografije mogu biti uznemirujuće. Mogu pomoći vlasniku da prepozna svog "
+"ljubimca."
+
+msgid "If it has a collar or a tag, write down what it says."
+msgstr "Ako ima ogrlicu ili pločicu, zapiši što na njoj piše."
+
+msgid "A vet or the shelter can read a microchip. A chip can lead to the owner."
+msgstr "Veterinar ili sklonište mogu očitati mikročip. Čip može dovesti do vlasnika."
+
+msgid "Keep the report open: an owner may still be searching."
+msgstr "Ostavi oglas otvorenim: vlasnik možda još traži."
+
+msgid "Thank you to everyone who shared and searched."
+msgstr "Hvala svima koji su dijelili i tražili."
+
+msgid "My pet was found, but is no longer alive"
+msgstr "Ljubimac je pronađen, ali više nije živ"
+
+msgid ""
+"The report's page, its pictures and link previews will say so quietly. It "
+"is not counted among the pets that came home."
+msgstr ""
+"Stranica oglasa, njegove slike i pregledi poveznice reći će to jednostavno, "
+"bez slavlja. Ne ubraja se među ljubimce koji su se vratili kući."
+
+msgid ""
+"It shows that your pet was found but is no longer alive, as you told us."
+msgstr ""
+"Na stranici piše da je tvoj ljubimac pronađen, ali više nije živ, kako si "
+"nam javio/la."
+
+msgid ""
+"We are sorry to have to tell you this: the animal in this report is no "
+"longer alive."
+msgstr "Žao nam je što ti ovo moramo reći: životinja iz ovog oglasa više nije živa."
+
+msgid "We are very sorry. Thank you for letting us know."
+msgstr "Jako nam je žao. Hvala što si nam javio/la."
+
+#, python-format
+msgid "%(died)s (%(area)s). Thank you to everyone who shared and searched."
+msgstr "%(died)s (%(area)s). Hvala svima koji su dijelili i tražili."
+
+#, python-format
+msgid ""
+"News: %(died)s (%(what)s, %(area)s). Thank you to everyone who shared and "
+"searched, there is no need to share it any more."
+msgstr ""
+"Novost: %(died)s (%(what)s, %(area)s). Hvala svima koji su dijelili i "
+"tražili, oglas više ne treba dijeliti."

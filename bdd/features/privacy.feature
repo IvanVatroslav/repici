@@ -425,3 +425,7 @@ Feature: Privacy on public pages
     When Ana asks for new links for "ana@mačke.example.test"
     Then "ana@mačke.example.test" receives two emails "Tvoje poveznice", one naming only "Crni" and one naming only "Bijeli"
     And no email "Tvoje poveznice" went to "ana@macke.example.test"
+
+  Scenario: The photo of an animal no longer alive is only in its report page's fold
+    When Ana posts that a cat was found dead in Trešnjevka, with a photo
+    Then the photo's address appears nowhere but inside the report page's fold
