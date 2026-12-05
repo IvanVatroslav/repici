@@ -95,7 +95,7 @@
 <ul class="actions">
   {% if thread.can_resolve %}
   <li><form method="post">{% csrf_token %}<input type="hidden" name="action" value="resolve">
-    <button type="submit" class="button button-good">{% if thread.report.report_type == "lost" %}{% translate "My pet is home: mark the report as resolved" %}{% else %}{% translate "Mark the report as resolved" %}{% endif %}</button>
+    <button type="submit" class="button button-good">{% translate "Mark the report as resolved" %}</button>
   </form></li>
   {% endif %}
   {% if thread.is_open %}

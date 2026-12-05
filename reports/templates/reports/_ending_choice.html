@@ -1,0 +1,16 @@
+{% load i18n %}{# The ways a report can end (reports.services.outcomes_for), one form each, posting to the page they are on. "action" is the thread page's own field. #}
+<div class="next-step ending-choice">
+  {% for outcome in outcomes %}
+  <form method="post">{% csrf_token %}{% if action %}<input type="hidden" name="action" value="{{ action }}">{% endif %}
+    <input type="hidden" name="outcome" value="{{ outcome }}">
+    {% if outcome == "home" %}
+      <button type="submit" class="button button-primary button-block">{% translate "It is home" %}</button>
+      <p class="help">{% translate "The report's page, its pictures and link previews will say it is home." %}</p>
+    {% else %}
+      <button type="submit" class="button {% if forloop.first %}button-primary{% else %}button-secondary{% endif %} button-block">{% translate "Close the report" %}</button>
+      <p class="help">{% if forloop.first %}{% translate "The report's page, its pictures and link previews will say only that it is closed." %}{% else %}{% translate "For any other ending. The report's page, its pictures and link previews will say only that it is closed." %}{% endif %}</p>
+    {% endif %}
+  </form>
+  {% endfor %}
+  <p>{% translate "The contact form closes. If you need it again, you can make the report active again." %}</p>
+</div>

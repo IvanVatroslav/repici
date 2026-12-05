@@ -15,6 +15,7 @@ owner_patterns = [
     path("kontakt/", views_owner.contact_setting, name="contact_setting"),
     path("rijeseno/", views_owner.resolve, name="resolve"),
     path("produlji/", views_owner.extend, name="extend"),
+    path("ponovno-aktiviraj/", views_owner.reactivate, name="reactivate"),
     path("obrisi/", views_owner.delete, name="delete"),
     path("slicni/odbaci/", views_owner.dismiss_lookalike, name="dismiss_lookalike"),
     path("potvrdi/", views_owner.confirm_address, name="confirm_address"),

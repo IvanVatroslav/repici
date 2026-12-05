@@ -11,16 +11,17 @@
   {% if not possible %}
     <p class="notice">{{ unchanged }}</p>
   {% else %}
+  {% if action == "extend" %}
   <div class="next-step">
-    {% if action == "extend" %}
-      <p>{% blocktranslate %}Confirm and the report stays active for another {{ expiry_days }} days, so people can still find it and write to you.{% endblocktranslate %}</p>
-    {% else %}
-      <p>{% translate "We are glad! Confirm and the report is marked as resolved. The contact form closes and the reminders stop." %}</p>
-    {% endif %}
+    <p>{% blocktranslate %}Confirm and the report stays active for another {{ expiry_days }} days, so people can still find it and write to you.{% endblocktranslate %}</p>
     <form method="post">{% csrf_token %}
-      <button type="submit" class="button button-primary button-block">{% if action == "extend" %}{% translate "Yes, keep the report active" %}{% else %}{% translate "Yes, mark it as resolved" %}{% endif %}</button>
+      <button type="submit" class="button button-primary button-block">{% translate "Yes, keep the report active" %}</button>
     </form>
   </div>
+  {% else %}
+  <p>{% translate "Choose how the search ended. The reminders stop either way." %}</p>
+  {% include "reports/_ending_choice.html" with action="" %}
+  {% endif %}
   {% endif %}
 {% endif %}
 {% if public_url %}<p><a href="{{ public_url }}">{% translate "See the public page" %}</a></p>{% endif %}

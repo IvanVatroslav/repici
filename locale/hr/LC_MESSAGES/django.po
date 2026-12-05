@@ -4251,3 +4251,70 @@ msgstr "U kodu nema slova O, I i L ni brojki 0 i 1."
 #: sharing
 msgid "To print, open the browser's menu and choose “Print”."
 msgstr "Za ispis otvori izbornik preglednika i odaberi „Ispis“."
+
+#: sharing
+msgid "Home"
+msgstr "Kod kuće"
+
+#: sharing
+msgid "It is home"
+msgstr "Kod kuće je"
+
+#: sharing
+msgid "The report's page, its pictures and link previews will say it is home."
+msgstr "Stranica oglasa, njegove slike i pregledi poveznice reći će da je kod kuće."
+
+#: sharing
+msgid "Close the report"
+msgstr "Zatvori oglas"
+
+#: sharing
+msgid "The report's page, its pictures and link previews will say only that it is closed."
+msgstr "Stranica oglasa, njegove slike i pregledi poveznice reći će samo da je oglas zatvoren."
+
+#: sharing
+msgid "For any other ending. The report's page, its pictures and link previews will say only that it is closed."
+msgstr "Za svaki drugi kraj. Stranica oglasa, njegove slike i pregledi poveznice reći će samo da je oglas zatvoren."
+
+#: sharing
+msgid "The contact form closes. If you need it again, you can make the report active again."
+msgstr "Obrazac za poruke se zatvara. Ako ti ponovno zatreba, oglas možeš ponovno aktivirati."
+
+#: sharing
+msgid "Choose how the search ended. The reminders stop either way."
+msgstr "Odaberi kako je potraga završila. Podsjetnici prestaju u oba slučaja."
+
+#: sharing
+msgid "How did the search end?"
+msgstr "Kako je završila potraga?"
+
+#: sharing
+msgid "Close the report?"
+msgstr "Zatvoriti oglas?"
+
+#: sharing
+msgid "Back, nothing changes"
+msgstr "Natrag, ništa se ne mijenja"
+
+#: sharing
+msgid "The report is active again. Its conversations, links and printed code work as before."
+msgstr "Oglas je ponovno aktivan. Razgovori, poveznice i otisnuti kod rade kao prije."
+
+#: sharing
+msgid "The report is closed. Thank you for letting us know."
+msgstr "Oglas je zatvoren. Hvala što si nam javio/la."
+
+#: sharing
+#, python-format
+msgid "%(home)s (%(area)s). Thanks to everyone who shared and searched!"
+msgstr "%(home)s (%(area)s). Hvala svima koji su dijelili i tražili!"
+
+#: sharing
+#, python-format
+msgid "UPDATE: %(home)s! (%(what)s, %(area)s) Thanks to everyone who shared and searched, there is no need to share it any more."
+msgstr "NOVOST: %(home)s! (%(what)s, %(area)s) Hvala svima koji su dijelili i tražili, oglas više ne treba dijeliti."
+
+#: sharing
+#, python-format
+msgid "UPDATE: the report is closed (%(what)s, %(area)s). Thanks to everyone who shared, there is no need to share it any more."
+msgstr "NOVOST: oglas je zatvoren (%(what)s, %(area)s). Hvala svima koji su dijelili, oglas više ne treba dijeliti."

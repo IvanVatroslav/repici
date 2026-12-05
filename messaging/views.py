@@ -25,6 +25,7 @@ from reports import ownership
 from reports import services as report_services
 from reports.models import Report, ReportType, Status
 from reports.public import PublicReport, public_queryset, to_public
+from reports.views_owner import resolve_page
 
 from . import access, risk, services, starters
 from .forms import BLOCKED_CONTENT_MESSAGE, ContactForm, FlagForm, ReplyForm
@@ -358,7 +359,12 @@ def _handle_action(request, conversation: Conversation, viewer: Participant, via
         return here
     if action == "resolve" and viewer.role == Role.POSTER:
         report = conversation.report
-        if report is not None and report_services.resolve_report(report):
+        if report is None or not report_services.can_resolve(report):
+            return here
+        outcome = request.POST.get("outcome", "")
+        if not outcome:
+            return resolve_page(request, report, request.path, action="resolve")
+        if report_services.resolve_report(report, outcome):
             messages.success(request, report_services.resolved_message(report))
         return here
     return here

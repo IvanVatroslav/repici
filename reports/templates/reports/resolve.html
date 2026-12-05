@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% if outcomes|length > 1 %}{% translate "How did the search end?" %}{% else %}{% translate "Close the report?" %}{% endif %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>{% if outcomes|length > 1 %}{% translate "How did the search end?" %}{% else %}{% translate "Close the report?" %}{% endif %}</h1>
+  <p class="lead">{{ label }}</p>
+  {% include "reports/_ending_choice.html" %}
+  <p><a href="{{ back_url }}">{% translate "Back, nothing changes" %}</a></p>
+</div>
+{% endblock %}
