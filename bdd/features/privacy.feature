@@ -115,6 +115,7 @@ Feature: Privacy on public pages
     And the privacy page says "„csrftoken”"
     And the privacy page says "Moderatori stranice vide sve to: tvoju e-mail adresu, broj telefona, točno mjesto"
     And the privacy page says "Adresa koja nije potvrđena ne dobiva obavijesti o novim porukama"
+    And the privacy page says "Samo otvaranje poveznice drugdje ništa ne potvrđuje."
 
   Scenario: The share image carries no hidden data
     # The share image is a picture, so the text checks above cannot read what
