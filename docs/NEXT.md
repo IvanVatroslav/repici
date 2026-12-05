@@ -344,11 +344,13 @@ built unless its line says so.
    to do in the first minutes when a pet is hurt or poisoned or when
    someone finds an injured animal, what never to do, and the common
    poisons (chocolate, minoxidil on cats and the like), always pointing to
-   a vet. Not built. Planned as a plain page with a find box, not a
-   semantic search: a person in a panic scans a short list, and a wrong
-   match is worse than none. Every line needs a source from a veterinary
-   body, and a vet's read before the page is shown
-   (`docs/NEEDS_OWNER.md`).
+   a vet. Not built. The owner wants a question box that takes a sentence
+   ("my cat has tremors, what do I do") and answers on the page with what
+   to do and which clinic to go to. Planned: the box answers only with
+   the vet-read entries and the vets on duty, never with text it writes
+   itself, and the plain list stays under it. How the box understands a
+   sentence is open. Every line needs a source from a veterinary body,
+   and a vet's read before the page is shown (`docs/NEEDS_OWNER.md`).
 
 Not code, the owner's own: one real run on a server with a real mailbox
 and a real phone, and finding the first reports (the city shelter, vets,
