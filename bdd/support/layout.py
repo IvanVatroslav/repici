@@ -638,17 +638,47 @@ NOT_FOUND_GAPS = """async () => {
     ? [`${above.toFixed(1)} px above and ${below.toFixed(1)} px below`] : [];
 }"""
 
+# The y of every horizontal rule drawn in main: a visible top or bottom
+# border of a block at least 100px wide, rules within a pixel counted once.
+# Scripts put it first in their body.
+RULES = """
+const rules = () => {
+  const ys = [];
+  const drawn = (style, side) => parseFloat(style[`border${side}Width`]) > 0
+    && style[`border${side}Style`] !== 'none' && !style[`border${side}Color`].endsWith(', 0)')
+    && style[`border${side}Color`] !== 'transparent';
+  for (const el of document.querySelectorAll('main *')) {
+    const style = getComputedStyle(el);
+    if (style.display.startsWith('inline') || !el.checkVisibility()) continue;
+    const box = el.getBoundingClientRect();
+    if (box.width < 100) continue;
+    // Each rule at its lower edge, whichever side draws it.
+    if (drawn(style, 'Top')) ys.push(box.top + parseFloat(style.borderTopWidth));
+    if (drawn(style, 'Bottom')) ys.push(box.bottom);
+  }
+  ys.sort((a, b) => a - b);
+  return ys.filter((y, i) => i === 0 || y - ys[i - 1] > 1);
+};
+"""
+
 # The report page's video and fundraiser sections: the same rule and space
 # above them; the video's button as wide as "Podijeli" in the share block.
-VIDEO_AND_FUNDRAISER = """async () => {
-  await document.fonts.ready;
+VIDEO_AND_FUNDRAISER = (
+    "async () => {\n"
+    + RULES
+    + """  await document.fonts.ready;
   const video = document.querySelector('main section.video');
   const fundraiser = document.querySelector('main section.fundraiser');
   if (!video || !fundraiser) return ['no video or no fundraiser'];
-  const v = getComputedStyle(video), f = getComputedStyle(fundraiser);
-  const wrong = [];
-  for (const p of ['borderTopWidth', 'borderTopStyle', 'marginTop', 'paddingTop']) {
-    if (v[p] !== f[p]) wrong.push(`${p}: the video ${v[p]}, the fundraiser ${f[p]}`);
+  const wrong = [], lines = rules();
+  const gaps = [video, fundraiser].map(section => {
+    const top = section.querySelector('h2').getBoundingClientRect().top;
+    const above = lines.filter(y => y <= top + .5);
+    return above.length ? top - Math.max(...above) : Infinity;
+  });
+  if (Math.abs(gaps[0] - gaps[1]) > .5 || gaps[0] > 32.5) {
+    wrong.push(`the video's heading is ${gaps[0].toFixed(1)} px under a rule, `
+      + `the fundraiser's ${gaps[1].toFixed(1)} px`);
   }
   const button = video.querySelector('.button').getBoundingClientRect().width;
   const sheet = document.querySelector('main .spread-sheet .button');
@@ -659,6 +689,7 @@ VIDEO_AND_FUNDRAISER = """async () => {
   }
   return wrong;
 }"""
+)
 
 # The group text's steps: a lead line and a numbered list of at least two
 # steps, in help text.
@@ -847,15 +878,65 @@ CHIP_HEIGHTS = """async () => {
   return [sizes.map(h => `${h} px: ${[...new Set(heights[h])].slice(0, 4).join(', ')}`).join('; ')];
 }"""
 
+# Between the share block's last fold and what follows it (the video, the
+# fundraiser, the manage page's actions) there is exactly one rule.
+ONE_RULE_AFTER_SHARING = (
+    "async () => {\n"
+    + RULES
+    + """  await document.fonts.ready;
+  const block = [...document.querySelectorAll('main .spread')].find(b => b.checkVisibility());
+  if (!block) return ['no share block'];
+  let next = block.nextElementSibling;
+  while (next && !next.checkVisibility()) next = next.nextElementSibling;
+  if (!next) return [];
+  const words = 'summary, p, a, button, h2, h3, li, label';
+  const shown = el => el.checkVisibility() && el.getBoundingClientRect().height > 0;
+  const start = Math.max(...[...block.querySelectorAll(words)].filter(shown)
+    .map(el => el.getBoundingClientRect().bottom));
+  const firsts = [...next.querySelectorAll(words)].filter(shown);
+  const end = Math.min(...(next.matches(words) ? [next] : firsts)
+    .map(el => el.getBoundingClientRect().top));
+  const between = rules().filter(y => y > start - .5 && y < end + .5);
+  return between.length === 1 ? [] : [`${between.length} rules between the share block and `
+    + `${next.tagName.toLowerCase()}.${[...next.classList].join('.')}`];
+}"""
+)
+
+# Every ruled, bordered or tinted block of the page ends at the column's
+# edge (the reading column's content box); buttons, chips, the app pills and
+# the look-alike cards keep their own widths.
+COLUMN_EDGES = """async () => {
+  await document.fonts.ready;
+  const column = document.querySelector('main h1').closest('.wrap');
+  const style = getComputedStyle(column);
+  const edge = column.getBoundingClientRect().right - parseFloat(style.paddingRight);
+  const painted = s => ['Top', 'Right', 'Bottom', 'Left'].some(side =>
+      parseFloat(s[`border${side}Width`]) > 0 && s[`border${side}Style`] !== 'none'
+      && !s[`border${side}Color`].endsWith(', 0)'))
+    || !s.backgroundColor.endsWith(', 0)');
+  const wrong = [];
+  for (const el of column.querySelectorAll('*')) {
+    if (!el.checkVisibility()) continue;
+    if (el.closest('.button, .lookalikes, .badges, .spread-main')) continue;
+    const s = getComputedStyle(el);
+    if (s.display.startsWith('inline') || !painted(s)) continue;
+    const box = el.getBoundingClientRect();
+    if (box.width < 100) continue;
+    if (Math.abs(box.right - edge) > 1) {
+      const name = el.tagName.toLowerCase() + [...el.classList].map(c => '.' + c).join('');
+      wrong.push(`${name} ends at ${box.right.toFixed(0)}, the column at ${edge.toFixed(0)}`);
+    }
+  }
+  return [...new Set(wrong)];
+}"""
+
 CHECKS = {
     "no date breaks inside itself": (DATE_BREAKS, None),
     "a help line stands 8 px under its button": (HELP_UNDER_BUTTONS, None),
     "Kopiraj IBAN stands 8 px under the number": (IBAN_BUTTON, None),
     "every chip is one height": (CHIP_HEIGHTS, None),
-    "the conversations end at the tile's edge": (
-        RIGHT_EDGES,
-        {"the tile": "main .next-step", "the conversations": "main .conversations li"},
-    ),
+    "every ruled block ends at the column's edge": (COLUMN_EDGES, None),
+    "one rule stands between the share block and what follows": (ONE_RULE_AFTER_SHARING, None),
     "the link under the title is an action on its own line": (LINK_UNDER_TITLE, None),
     "the language switch is reached 21 px from its middle": (
         TAP_TARGETS,

@@ -260,3 +260,25 @@ Feature: Video links, fundraiser links and donation IBANs on a report
       | account holder | Udruga Mačji kutak    |
     When Marko checks that "Kopiraj IBAN stands 8 px under the number" on the report page at 320, 375, 768 and 1280 px, in Croatian and in English
     Then nothing breaks it
+
+  Scenario: One rule stands between the share block and the video after it
+    Given Ana has posted a lost cat report named "Mrkva" with:
+      | detail     | value                                      |
+      | video link | https://www.youtube.com/shorts/dQw4w9WgXcQ |
+    When Marko checks that "one rule stands between the share block and what follows" on the report page at 375 and 1280 px, in Croatian and in English
+    Then nothing breaks it
+
+  Scenario: One rule stands between the share block and the fundraiser after it
+    Given Ana has posted a lost cat report named "Mrkva" with:
+      | detail          | value                                     |
+      | fundraiser link | https://www.gofundme.com/f/pomozimo-mrkvi |
+    When Marko checks that "one rule stands between the share block and what follows" on the report page at 375 and 1280 px, in Croatian and in English
+    Then nothing breaks it
+
+  Scenario: One rule stands between the share block and the video, with a fundraiser after it
+    Given Ana has posted a lost cat report named "Mrkva" with:
+      | detail          | value                                      |
+      | video link      | https://www.youtube.com/shorts/dQw4w9WgXcQ |
+      | fundraiser link | https://www.gofundme.com/f/pomozimo-mrkvi  |
+    When Marko checks that "one rule stands between the share block and what follows" on the report page at 375 and 1280 px, in Croatian and in English
+    Then nothing breaks it
