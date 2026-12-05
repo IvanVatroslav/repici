@@ -573,7 +573,13 @@ lint` and `make check`. Then `034e128` (671 passed, 0 failed, 9 skipped,
 641 s; reports of an animal found dead, the first-aid section, the header
 that keeps the site's name from 340 px and the footer that does not move
 between languages), while one builder worked in its own worktree, with
-`make bdd-tour` (9), `make test` (513), `make lint` and `make check`. An
+`make bdd-tour` (9), `make test` (513), `make lint` and `make check`.
+Then `10cce6f` (719 passed, 0 failed, 9 skipped, 657 s; the design
+review's layout fixes and their second round: no empty shell, the short
+share block, one filter layout, one chip system on the forms, the level
+date row and the fixed action row), while one builder worked in its own
+worktree, with `make bdd-tour` (9), `make test` (514), `make lint` and
+`make check`. An
 earlier run of
 `e0aa500`, while three builders' suites shared the laptop, had 437 passed
 and 116 failed: every failure was a 10-second browser timeout, none an
