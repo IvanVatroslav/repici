@@ -5678,6 +5678,24 @@ msgstr "Nazovi veterinara danas"
 msgid "Watch, and call a vet if it changes"
 msgstr "Prati i nazovi veterinara ako se stanje promijeni"
 
+msgid "Vet now"
+msgstr "Odmah veterinaru"
+
+msgid "Vet today"
+msgstr "Veterinaru danas"
+
+msgid "Watch closely"
+msgstr "Prati stanje"
+
+msgid "Go to a vet now."
+msgstr "Odmah idi veterinaru."
+
+msgid "Call a vet today."
+msgstr "Nazovi veterinara danas."
+
+msgid "Watch your pet, and call a vet if anything changes."
+msgstr "Prati ljubimca i nazovi veterinara ako se išta promijeni."
+
 msgid "The date cannot be in the future."
 msgstr "Datum ne može biti u budućnosti."
 

@@ -171,18 +171,34 @@ Feature: Screenshot tour
   Scenario: Taking the screenshots of first aid
     Given a vet has read and published all the first-aid drafts
     When Marko opens the first-aid list
-    Then the tour saves Marko's page as "24-first-aid"
+    Then the tour saves Marko's page as "24-first-aid" at 375 px wide
     And the tour saves Marko's page as "24b-first-aid-768" at 768 px wide
     And the tour saves Marko's page as "24c-first-aid-1280" at 1280 px wide
+    When Marko opens the English first-aid list
+    Then the tour saves Marko's page as "24-first-aid-en" at 375 px wide
+    And the tour saves Marko's page as "24b-first-aid-en-768" at 768 px wide
+    And the tour saves Marko's page as "24c-first-aid-en-1280" at 1280 px wide
     When Marko searches the first-aid list for "pas pojeo cokoladu"
-    Then the tour saves Marko's page as "25-first-aid-search"
+    Then the tour saves Marko's page as "25-first-aid-search" at 375 px wide
     And the tour saves Marko's page as "25b-first-aid-search-768" at 768 px wide
     And the tour saves Marko's page as "25c-first-aid-search-1280" at 1280 px wide
+    When Marko searches the English first-aid list for "dog ate chocolate"
+    Then the tour saves Marko's page as "25-first-aid-search-en" at 375 px wide
+    And the tour saves Marko's page as "25b-first-aid-search-en-768" at 768 px wide
+    And the tour saves Marko's page as "25c-first-aid-search-en-1280" at 1280 px wide
     When Marko searches the first-aid list for "nogomet"
-    Then the tour saves Marko's page as "26-first-aid-nothing"
+    Then the tour saves Marko's page as "26-first-aid-nothing" at 375 px wide
     And the tour saves Marko's page as "26b-first-aid-nothing-768" at 768 px wide
     And the tour saves Marko's page as "26c-first-aid-nothing-1280" at 1280 px wide
+    When Marko searches the English first-aid list for "football"
+    Then the tour saves Marko's page as "26-first-aid-nothing-en" at 375 px wide
+    And the tour saves Marko's page as "26b-first-aid-nothing-en-768" at 768 px wide
+    And the tour saves Marko's page as "26c-first-aid-nothing-en-1280" at 1280 px wide
     When Marko opens the first-aid entry "cokolada"
-    Then the tour saves Marko's page as "27-first-aid-entry"
+    Then the tour saves Marko's page as "27-first-aid-entry" at 375 px wide
     And the tour saves Marko's page as "27b-first-aid-entry-768" at 768 px wide
     And the tour saves Marko's page as "27c-first-aid-entry-1280" at 1280 px wide
+    When Marko opens the English first-aid entry "cokolada"
+    Then the tour saves Marko's page as "27-first-aid-entry-en" at 375 px wide
+    And the tour saves Marko's page as "27b-first-aid-entry-en-768" at 768 px wide
+    And the tour saves Marko's page as "27c-first-aid-entry-en-1280" at 1280 px wide

@@ -5,6 +5,7 @@
 <p class="aid-back"><a href="{% url 'firstaid:list' %}">{% translate "First aid and poisons" %}</a></p>
 <h1>{{ entry.name }}</h1>
 <p class="aid-meta"><span class="chip aid-urgency aid-urgency-{{ entry.urgency }}">{{ entry.urgency_label }}</span> <span class="aid-animal">{{ entry.animal_label }}</span></p>
+<p class="aid-advice">{{ entry.urgency_advice }}</p>
 <p class="lead">{{ entry.summary }}</p>
 {% include "firstaid/_vet_first.html" %}
 <h2>{% translate "Do" %}</h2>
