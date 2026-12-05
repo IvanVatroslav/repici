@@ -87,6 +87,23 @@ Feature: Telling the moderators about a suspicious report
     When he opens the flags waiting for a decision
     Then he sees 9 flags in the list
 
+  @small_limits
+  Scenario: A report checked again after its reactivation does not use up the hour's flag holds
+    # The site's own hold, like the ones for a copied photo or money wording.
+    When Marko flags the report as "Prijevara ili traženje novca"
+    And Ana opens the manage page of "Mrkva"
+    And she presses "Označi oglas kao riješen"
+    And she presses "Kod kuće je"
+    And she presses "Ipak nije kod kuće: ponovno aktiviraj oglas"
+    Then she is told "Ovaj oglas smo već provjeravali, pa ga provjeravamo ponovno prije nego što ga drugi vide."
+    Given Ana has posted a lost cat report named "Crnka"
+    And Ana has posted a lost cat report named "Pahulja"
+    When Marko, Ivo and Petra each flag the report "Crnka" from a connection of their own
+    And Marko, Ivo and Petra each flag the report "Pahulja" from a connection of their own
+    Then the report "Mrkva" is not public
+    And the report "Crnka" is not public
+    And the report "Pahulja" is not public
+
   Scenario: Flags from three connections take the report off the public pages until a moderator decides
     # The image is drawn (and kept in the app's memory) before the flags.
     When a visitor downloads the report's share image
