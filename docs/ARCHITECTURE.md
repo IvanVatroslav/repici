@@ -909,6 +909,30 @@ takes files, else its image page; the link to paste into a Link sticker
 and a caption (T4) that carries the address to type, because a link in a
 caption cannot be tapped.
 
+7. **QR code on screen** ("Pokaži QR kod", a folded `<details>`, sightings
+   included), for a neighbour standing next to you, with the short address
+   to type under it. It and the poster's code come from `codes.qr_code`:
+   `HTTPS://HOST/<full id>` in capitals at level Q. In capitals every
+   character fits QR's alphanumeric mode, so the code has fewer, bigger
+   modules than the lower-case address; the short address route takes the
+   full id and ignores case.
+
+**Inside an app's own browser** (Instagram, Facebook, Messenger, Viber,
+TikTok and others; `core/in_app.py` reads the User-Agent, the only sign
+there is) the posting form, the edit page and the image pages say how to
+open the page in the browser, because choosing a photo or downloading may
+not work there, with a button that copies the address. Those views send
+`Vary: User-Agent` so a cache never hands that line to another browser.
+
+**After a report ends** its manage page, also right after resolving,
+leads with "Javi i tamo gdje si dijelio/la" (`_share_update.html`,
+`sharing.update_context`): the share sheet with the picture and its band,
+the WhatsApp, Viber and Facebook links (`_share_apps.html`, shared with the
+share block) and T6, `sharing.update_text`, then what cannot be changed:
+messages already sent stay, old posts keep the old picture. The
+reactivation button is outlined under it ("Ipak nije doma: ponovno
+aktiviraj oglas" after "home").
+
 **Texts** (`reports/sharing.py`, pure functions of a `PublicReport` and
 `reports/wording.py`, to strangers in "vi"): T1 message, T2 Viber (at most
 200 characters: the area is cut first, then the name, never the link,

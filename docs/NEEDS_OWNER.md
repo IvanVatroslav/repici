@@ -33,7 +33,9 @@ never on a real phone.
 8. **"Provjeri e-mail" after a message** is one bold sentence, with the
    cases under "Zašto e-mail?". Still word for word the same for every case.
 9. **Second batch.** The resolve button is shortened to "Ljubimac je doma"
-   (outlined, no longer green). Your own messages in a conversation are
+   (outlined, no longer green). Since sharing part 2 it reads "Označi kao
+   riješeno" on every report: it opens the choice "Kod kuće je" or
+   "Zatvori oglas", so it no longer says home before the owner has chosen. Your own messages in a conversation are
    lavender with a violet left rule instead of filled violet. The manage
    page opens the search plan at the part for the days since posting (day
    0, days 1 and 2, days 3 to 6, then later; dogs: day 0, then later) and
@@ -151,7 +153,8 @@ the second part.
     looking only at the picture, type the address by hand in a browser. It
     should take under 20 seconds.
 13. Print the poster and scan its QR code from one metre. Type the short
-    address printed under it. (The QR code on screen is part 2.)
+    address printed under it. Then open "Pokaži QR kod" on the report page
+    and scan it with a second phone from 30 cm.
 14. Mark the report resolved. Send the link to yourself on WhatsApp again:
     the new card should say the animal is home. The old message and the
     old Facebook post keep the old picture (expected); tapping them should
