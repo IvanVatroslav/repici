@@ -9,7 +9,7 @@
     <p>{% translate "We will email you when a new report is posted near that place. Every email has a link that stops the alerts." %}</p>
     <p><a class="button button-primary" href="{% url 'reports:list' %}">{% translate "See the current reports" %}</a></p>
   </div>
-  <p><a href="{{ unsubscribe_url }}">{% translate "Changed your mind? Stop the alerts" %}</a></p>
+  <p><a class="link-action" href="{{ unsubscribe_url }}">{% translate "Changed your mind? Stop the alerts" %}</a></p>
 {% else %}
   <h1>{% translate "Confirm the alerts" %}</h1>
   <p class="lead">{% blocktranslate %}{{ species }}, within {{ radius }} of the place you chose.{% endblocktranslate %}</p>

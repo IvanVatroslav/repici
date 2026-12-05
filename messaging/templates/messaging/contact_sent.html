@@ -12,5 +12,5 @@
   <p>{% translate "A message about this report with your address from a browser that neither started nor opened your conversation is not sent: we email you a new link instead. That way nobody else can write in your name." %}</p>
 </details>
 {% include "messaging/_safety_banner.html" with safety=safety %}
-<p><a class="link-alone" href="{% url 'reports:list' %}">{% translate "Back to the reports" %}</a></p>
+<p><a class="link-action" href="{% url 'reports:list' %}">{% translate "Back to the reports" %}</a></p>
 {% endblock %}

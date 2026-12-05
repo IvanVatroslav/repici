@@ -14,6 +14,6 @@
   </div>
   <p><button type="submit" class="button button-primary">{% translate "Send to the moderators" %}</button></p>
 </form>
-<p><a class="link-alone" href="{{ report.url }}">{% translate "Back to the report" %}</a></p>
+<p><a class="link-action" href="{{ report.url }}">{% translate "Back to the report" %}</a></p>
 {% endblock %}
 {% block scripts %}<script src="{% static 'js/error-summary.js' %}"></script>{% endblock %}

@@ -79,9 +79,15 @@
   {% elif is_owner %}
     <p class="notice">{% translate "This is your report." %} <a href="{% url 'reports:owner:manage' report.public_id %}">{% translate "Manage the report" %}</a></p>
   {% elif report.status == "active" and accepting %}
+    {# The page's one action first, on the first screen of a small phone, with the small "Podijeli" pill beside it that jumps to the share block far down the page; then what to do, once. The safety advice is at the form, not here. #}
+    <p class="detail-actions">
+      <a class="button button-primary" href="#contact">{% translate "Write a message" %}</a>
+      <a class="button button-small" href="#share">{% translate "Share" context "share sheet button" %}</a>
+      {% if report.public_phone %}<a class="button button-small" href="{{ report.public_phone.href }}">{% translate "Call" %}</a>{% endif %}
+    </p>
     <div class="next-step">
       {% if report.report_type == "lost" %}
-        <p class="next-title">{% translate "If you see this animal" %}</p>
+        <p class="next-title">{{ report.seen_question }}</p>
         <ol>
           <li>{% translate "Do not chase it. Stay where you are and note the exact place." %}</li>
           <li>{% translate "If you can, take a photo." %}</li>
@@ -92,16 +98,8 @@
         <ol>
           <li>{% if report.photos and not report.is_dead %}{% translate "Compare the photos and details with your own photos." %}{% else %}{% translate "Compare the description with what you know about your pet." %}{% endif %}</li>
           <li>{% translate "Write a message and describe something only you would know." %}</li>
-          {# An animal no longer alive is not "got back"; the warning stays. #}
-          <li>{% if report.is_dead %}{% translate "Never pay anyone and never pass on codes you get by SMS." %}{% else %}{% translate "Never pay anyone to get an animal back." %}{% endif %}</li>
         </ol>
       {% endif %}
-      <p class="next-actions">
-        <a class="button button-primary" href="#contact">{% translate "Write a message" %}</a>
-        {% if report.public_phone %}<a class="button" href="{{ report.public_phone.href }}">{% translate "Call" %}</a>{% endif %}
-        {# The share block is far down the page: this jumps to it from the first screen. #}
-        <a class="button" href="#share">{% translate "Share" context "share sheet button" %}</a>
-      </p>
     </div>
   {% endif %}
 
@@ -169,7 +167,7 @@
   </section>
   {% endif %}{% endwith %}
 
-  {% if not is_owner %}<p class="flag-link"><a class="link-alone" href="{% url 'flags:flag' report.public_id %}">{% translate "Suspicious report? Tell us" %}</a></p>{% endif %}
+  {% if not is_owner %}<p class="flag-link"><a class="link-quiet" href="{% url 'flags:flag' report.public_id %}">{% translate "Suspicious report? Tell us" %}</a></p>{% endif %}
   </div>
 </article>
 {% endblock %}
@@ -182,4 +180,5 @@
 {% if report.donation or report.status == "active" %}<script src="{% static 'js/copy-text.js' %}"></script>{% endif %}
 {# The contact form (messaging/_contact_block.html) is marked data-submit-once. #}
 <script src="{% static 'js/submit-once.js' %}"></script>
+<script src="{% static 'js/photo-input.js' %}"></script>
 {% endblock %}

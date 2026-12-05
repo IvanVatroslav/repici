@@ -228,7 +228,8 @@ class ReportDetailsForm(forms.ModelForm):
         label=_("Date"), widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
     )
     event_time = forms.TimeField(
-        label=_("Time (approximate is fine)"),
+        label=_("Time"),
+        help_text=_("Approximate is fine."),
         widget=forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
     )
     lat = forms.FloatField(

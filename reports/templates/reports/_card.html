@@ -8,7 +8,8 @@
     </div>
     <div class="card-body">
       <h3 class="card-title">{{ r.title }}</h3>
-      <p class="card-meta">{% if r.cover and r.area_name %}{{ r.area_name }}<br>{% endif %}{# The same words as the report page: how long ago first, then the day and time. #}<time datetime="{{ r.event_at|date:'c' }}">{{ r.event_at|ago }} · {{ r.event_at|day_at_time }}</time></p>
+      {# The place on one line (the report page has all of it); the date breaks only between "how long ago" and the day and time, the same words as the report page. #}
+      <p class="card-meta">{% if r.cover and r.area_name %}<span class="card-area">{{ r.area_name }}</span>{% endif %}<time datetime="{{ r.event_at|date:'c' }}"><span class="nowrap">{{ r.event_at|ago }}</span> · <span class="nowrap">{{ r.event_at|day_at_time }}</span></time></p>
     </div>
   </a>
 </article>

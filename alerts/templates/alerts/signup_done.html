@@ -8,6 +8,6 @@
   <p>{% translate "Open the email and confirm. Until then nothing else is sent, and an alert nobody confirms is deleted after a few days." %}</p>
   <p>{% translate "The email can take a few minutes; check the spam folder too. If you already asked for alerts with this address and have not confirmed yet, use the link from that first email." %}</p>
 </div>
-<p><a href="{% url 'reports:list' %}">{% translate "Back to the reports" %}</a></p>
+<p><a class="link-action" href="{% url 'reports:list' %}">{% translate "Back to the reports" %}</a></p>
 </div>
 {% endblock %}

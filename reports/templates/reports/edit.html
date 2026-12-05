@@ -3,7 +3,7 @@
 {% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
 {% block content %}
 <h1>{% translate "Edit the report" %}</h1>
-<p><a class="link-alone" href="{{ urls.manage }}">{% translate "Back" %}</a></p>
+<p><a class="link-action" href="{{ urls.manage }}">{% translate "Back" %}</a></p>
 {% include "_in_app_line.html" %}
 <section class="form-section report-form" id="photos" aria-labelledby="photos-title">
   <h2 id="photos-title">{% translate "Photos" %}</h2>
@@ -56,9 +56,10 @@
   </section>
   <section class="form-section">
     <h2>{% translate "When" %}</h2>
-    <div class="row">
+    {# The two labels are one line each and the time's help sits under its field, so the two fields line up. #}
+    <div class="row row-top">
       {% include "reports/_field.html" with field=form.event_date %}
-      {% include "reports/_field.html" with field=form.event_time %}
+      {% include "reports/_field.html" with field=form.event_time help_below=True %}
     </div>
   </section>
   <section class="form-section">

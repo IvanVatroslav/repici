@@ -1,0 +1,12 @@
+{% load i18n %}{# A message's one optional photo, with the posting form's own picker (reports/create.html): our "Odaberi fotografiju" pill over the browser's input, whose own button and "No file chosen" speak the browser's language. js/photo-input.js says what was chosen and shows it. Needs field (MessagePhotoMixin.photo). #}
+<div class="field{% if field.errors %} has-error{% endif %}">
+  <div class="photo-drop photo-drop-small">
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    <p class="help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>
+    <input type="file" name="{{ field.html_name }}" id="{{ field.id_for_label }}" accept="{{ field.field.widget.attrs.accept }}" aria-describedby="{{ field.auto_id }}_helptext" data-photo-input data-max="1" data-count="{{ field.auto_id }}_count" data-previews="{{ field.auto_id }}_previews"{% if field.errors %} aria-invalid="true"{% endif %}>
+    <label class="button photo-pick" for="{{ field.id_for_label }}" aria-hidden="true">{% translate "Choose a photo" %}</label>
+  </div>
+  <p class="help" id="{{ field.auto_id }}_count" aria-live="polite" data-selected="{% translate 'Photos selected: {n}' %}" data-too-many="{% translate 'Too many photos. You can add at most {n}.' %}"></p>
+  <div class="previews" id="{{ field.auto_id }}_previews"></div>
+  {% if field.errors %}<div class="errors" role="alert">{{ field.errors }}</div>{% endif %}
+</div>

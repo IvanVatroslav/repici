@@ -82,6 +82,14 @@
   --font-size-16: 1rem;
   --font-size-20: 1.25rem;
   --font-size-24: 1.5rem;
+
+  /* The only gaps between the parts of a page (margins and paddings of
+     sections, the hero, the end of a page). */
+  --space-8: .5rem;
+  --space-16: 1rem;
+  --space-24: 1.5rem;
+  --space-32: 2rem;
+  --space-48: 3rem;
 }
 
 /* Base ------------------------------------------------------------------- */
@@ -122,8 +130,36 @@ h3 { font-size: var(--font-size-16); line-height: 1.5rem; margin: .25rem 0; }
 .lead { font-size: var(--font-size-16); color: var(--ink); max-width: 34rem; }
 .muted, .help { color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
 .help { margin: .15rem 0 .5rem; max-width: 30rem; }
-/* A link alone on its line: tall enough to hit with a thumb. */
-.link-alone { display: inline-block; padding-block: .75rem; }
+
+/* Links come in three styles and disclosures in one, on every public page:
+   - a link inside a sentence: violet, semibold, underlined (the plain `a`);
+   - an action on its own line (".link-action": "Kopiraj poveznicu", "Javi mi
+     kad...", "Natrag"): a block 48px tall, bold violet, underlined only
+     under the pointer, an icon before it if it has one; a <button> that
+     copies looks the same;
+   - a quiet link (".link-quiet": "Sumnjiv oglas? Javi nam", "Što spremamo
+     i koliko dugo"): grey, 14px, underlined, 44px tall;
+   - every <summary> is bold violet with a chevron after it that turns when
+     the fold opens. */
+.link-action {
+  display: flex; align-items: center; gap: .5rem; width: fit-content; max-width: 100%; min-height: var(--tap); padding: .25rem 0; margin: 0;
+  font: inherit; font-weight: 700; color: var(--accent); text-align: left; text-decoration: none;
+  background: none; border: 0; cursor: pointer;
+}
+.link-action:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.link-action svg { flex: none; }
+.link-quiet { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: var(--font-size-14); line-height: 1.25rem; font-weight: 400; color: var(--muted); }
+summary {
+  display: flex; align-items: center; gap: .5rem; min-height: var(--tap); cursor: pointer; list-style: none;
+  font-weight: 700; color: var(--accent);
+}
+summary::-webkit-details-marker { display: none; }
+summary::after {
+  content: ""; flex: none; width: .5rem; height: .5rem; margin-left: .25rem;
+  border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg);
+}
+details[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+summary:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
 
 /* Header and footer ------------------------------------------------------- */
 
@@ -168,7 +204,7 @@ h3 { font-size: var(--font-size-16); line-height: 1.5rem; margin: .25rem 0; }
   .language-switch { width: 2rem; }
 }
 
-main { padding-bottom: 4rem; min-height: 60vh; }
+main { padding-bottom: var(--space-32); min-height: 60vh; }
 main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 
 .site-footer { color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; border-top: 1px solid var(--line); padding: 2rem 0 1.5rem; }
@@ -205,6 +241,8 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 .button-quiet { border-width: 1px; border-color: var(--field-line); }
 .button-quiet:hover { border-color: var(--danger); }
 .button-large { width: 100%; }
+/* A secondary pill beside a main one: its own width, a little less padding. */
+.button-small { flex: none; padding-left: 1rem; padding-right: 1rem; white-space: nowrap; }
 .button-block { display: flex; width: 100%; }
 .button[disabled] { opacity: .6; cursor: default; }
 
@@ -240,31 +278,33 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
   -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent);
   mask-image: linear-gradient(to bottom, #000 50%, transparent);
 }
-.hero-body { position: relative; margin-top: -1.5rem; padding-bottom: 2.5rem; }
+/* Space between the parts of a page is on one scale: 8, 16, 24, 32 and 48px
+   (--space-*). A page ends 32px above the footer's line; on the home page
+   the hero ends 32px (48px on a desk) above "Najnoviji oglasi". */
+.hero > .hero-body { position: relative; margin-top: -1.5rem; padding-bottom: var(--space-32); }
 .hero h1 { margin: 0; }
 .hero-lead { margin: .5rem 0 1.5rem; max-width: 24rem; }
-/* Equal rows: the three choices are the same size at every width, even when one wraps. */
-.entry-choices { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: 1fr; gap: .75rem; }
-.entry-choices .button { width: 100%; height: 100%; }
+/* The three choices one under the other at every width: a pill never wraps,
+   and three side by side would wrap one in Croatian. */
+.entry-choices { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; max-width: 24rem; }
+.entry-choices .button { width: 100%; }
 /* One line under the three buttons for an injured animal: a link, not a tile. */
 .hero-urgent { margin: 1rem 0 0; font-weight: 700; color: var(--head); }
-.hero-note { font-size: var(--font-size-14); line-height: 1.25rem; color: var(--muted); margin: 1.25rem 0 0; max-width: 26rem; }
+.hero-note { font-size: var(--font-size-14); line-height: 1.25rem; color: var(--muted); margin: 1.5rem 0 0; max-width: 26rem; }
 
-.recent { margin-top: 1rem; }
-/* The quiet links under the latest reports: one under the other on a phone,
-   side by side across the page from a tablet up (below). */
-.quiet-links { margin: 2.5rem 0 0; border-top: 1px solid var(--line); }
-.quiet-links .quiet-link { margin: 0; padding: 1.25rem 0; }
+/* The quiet links under the latest reports: each a 48px link with its line
+   under it; one under the other on a phone, side by side from a tablet up. */
+.quiet-links { margin: var(--space-32) 0 0; border-top: 1px solid var(--line); }
+.quiet-links .quiet-link { margin: 0; padding: .75rem 0 1rem; }
 .quiet-links .quiet-link + .quiet-link { border-top: 1px solid var(--line); }
+.quiet-link .muted { display: block; }
 
 .error-page { max-width: 40rem; margin: 2rem auto; padding: 0 1.25rem; }
 .not-found { padding: .5rem 0 1rem; }
 .not-found .lead { margin-bottom: 1.5rem; }
 .not-found-more { margin: 1.25rem 0 0; }
-.not-found-more a { display: inline-flex; align-items: center; min-height: var(--tap); }
 .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; }
 .section-head h2 { margin: 0 0 1rem; }
-.section-head a { display: inline-flex; align-items: center; min-height: var(--tap); }
 
 /* Cards: the photo, the type as a chip on it, then who and when. A grid in
    lists; on the home page a strip you swipe sideways. */
@@ -292,6 +332,8 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 .card-body { padding: .75rem .75rem 1rem; }
 .card-title { margin: 0; overflow-wrap: anywhere; }
 .card-meta { margin: .25rem 0 0; font-size: var(--font-size-12); line-height: 1.25rem; color: var(--muted); }
+.card-area { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nowrap { white-space: nowrap; }
 /* The type chip is filled in its own colour; white on each passes AA. */
 .kind { font-weight: 700; color: #fff; }
 .card-chips .kind-lost { background: var(--lost); }
@@ -323,7 +365,6 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 .gallery-slide img { display: block; width: 100%; height: 100%; object-fit: contain; }
 /* An animal no longer alive: its photos folded behind one press. */
 .photo-fold { margin: 0 0 1rem; border: 1px solid var(--line); border-radius: var(--r); padding: 0 1rem; }
-.photo-fold > summary { font-weight: 700; }
 .photo-fold > .help { margin: 0 0 .75rem; }
 .photo-fold[open] { padding-bottom: 1rem; }
 .gallery-count { position: absolute; right: .75rem; bottom: .75rem; padding: 0 .6rem; border-radius: 999px; background: var(--page); color: var(--ink); font-size: var(--font-size-12); line-height: 1.5rem; font-weight: 700; }
@@ -336,11 +377,15 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 .posted { margin-bottom: 1.5rem; }
 .posted h1 { margin-bottom: .75rem; }
 
+/* A visitor's one action right under the title: "Napiši poruku", and beside
+   it the small outlined "Podijeli" pill (and "Nazovi" when the poster shows
+   a number). On the first screen of a 320x640 phone with a photo. */
+.detail-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; }
+.detail-actions .button-primary { flex: 1 1 0; min-width: 0; max-width: 20rem; padding-left: 1rem; padding-right: 1rem; white-space: nowrap; }
+.detail-actions + .next-step { margin-top: 1.5rem; }
 .next-step { background: var(--tint); border-radius: var(--r); padding: 1.25rem 1rem; margin: 1.5rem 0 .5rem; }
 .next-title { margin: 0 0 .25rem; font-weight: 700; color: var(--head); }
-.next-step ol { margin: 0 0 1.25rem; padding-left: 1.35rem; }
-.next-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0; }
-.next-actions .button { flex: 1 1 8rem; }
+.next-step ol { margin: 0; padding-left: 1.35rem; }
 /* A heading inside a tile or a box is a size smaller than one on the page. */
 .next-step h2, .notice h2, .safety-banner h2, .errors-box h2 { font-size: var(--font-size-20); line-height: 1.75rem; }
 .next-step li { margin: .35rem 0; padding-left: .2rem; }
@@ -447,6 +492,8 @@ input[type="file"]::file-selector-button:hover { background: var(--tint); }
   .photo-drop:has(input:focus-visible) .photo-pick { outline: 3px solid var(--accent); outline-offset: 2px; }
 }
 .photo-drop { position: relative; }
+/* A message's one photo: the same picker, its label the size of the form's other labels. */
+.photo-drop-small > label:not(.photo-pick) { font-size: var(--font-size-16); line-height: 1.5rem; }
 .has-error .photo-drop { border-color: var(--danger); background: var(--danger-soft); }
 
 /* Choice chips (species, colours, collar, sex...). */
@@ -478,14 +525,25 @@ input[type="file"]::file-selector-button:hover { background: var(--tint); }
 .choices-colours label:has(input[value="cream"])::after { background: #efdcb4; }
 .choices-colours label:has(input[value="golden"])::after { background: #d8a93b; }
 .choices-colours label:has(input[value="other"])::after { background: #b9a9c4; }
+/* On a phone the colours sit in equal fixed tracks, the same rows in both
+   languages: one column until two fit their longest label ("Riđa /
+   narančasta" with its swatch, about 13rem) without wrapping it. */
+@media (max-width: 47.999rem) {
+  .choices-colours ul, .choices-colours > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
+}
 
-.checkbox-field { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .7rem; }
-.checkbox-field input { width: 1.5rem; height: 1.5rem; margin-top: .1rem; flex: none; accent-color: var(--accent); }
-.checkbox-field label { flex: 1; font-weight: 400; }
-/* Always on their own line under the label: a narrower help would fit beside it. */
-.checkbox-field .help, .checkbox-field .errors { flex-basis: 100%; max-width: none; padding-left: 2.2rem; margin: 0; }
+/* A tick box on the form's left edge, like the fields; its label, help,
+   links and errors in one text column beside it. */
+.checkbox-field { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); column-gap: .75rem; align-items: start; }
+.checkbox-field > input { grid-column: 1; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--accent); }
+.checkbox-field > :not(input) { grid-column: 2; }
+.checkbox-field label { font-weight: 400; }
+.checkbox-field .help, .checkbox-field .errors { max-width: none; margin: 0; }
 
 .row { display: grid; gap: 0 .75rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); align-items: end; }
+/* Fields whose labels are one line and whose help is under the field. */
+.row-top { align-items: start; }
+.help-below { margin: .35rem 0 0; }
 .errors, .errorlist { color: var(--danger); font-weight: 500; }
 /* A field's errors are plain red sentences, not a list with bullets. */
 ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
@@ -498,58 +556,60 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
 .hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .previews { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
 .previews img { width: 5.5rem; height: 5.5rem; object-fit: cover; border-radius: var(--r-sm); }
-details summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; font-weight: 500; color: var(--accent); }
 .exif-note { border-left: 3px solid var(--accent); padding: .25rem .9rem; }
 
-/* "Add more details": everything optional on the posting form. */
-.more-details { border: 1px solid var(--line); border-radius: var(--r); margin: 0 0 1.5rem; }
-.more-details > summary { display: grid; grid-template-columns: 2.5rem 1fr; gap: .1rem .8rem; align-items: start; padding: 1rem 1.1rem; color: var(--ink); list-style: none; }
-.more-details > summary::-webkit-details-marker { display: none; }
-.more-details > summary::before {
-  content: "+"; grid-row: span 2; width: 2.5rem; height: 2.5rem; border-radius: 50%;
-  display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-size: var(--font-size-24); font-weight: 400;
-}
-.more-details[open] > summary::before { content: "\2212"; }
-.more-title { font-size: var(--font-size-20); line-height: 1.75rem; font-weight: 600; color: var(--accent); }
-.more-hint { font-weight: 400; color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
-.more-body { padding: 0 1.1rem 1.1rem; }
+/* "Add more details": everything optional on the posting form, between two
+   thin lines. The fold is the site's one disclosure: the title and its
+   chevron, the hint under them. Its fields keep the form's own width. */
+.more-details { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 0 1.5rem; }
+.more-details > summary { flex-wrap: wrap; padding: .75rem 0; }
+.more-title { font-size: var(--font-size-20); line-height: 1.75rem; }
+.more-details > summary::after { order: 1; }
+.more-hint { order: 2; flex-basis: 100%; font-weight: 400; color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
+.more-details > summary:hover { text-decoration: none; }
+.more-details > summary:hover .more-title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
+.more-body { padding: 0 0 1rem; }
 
 /* Filters ---------------------------------------------------------------- */
 
-/* The type is a row of chips that scrolls sideways on a narrow phone; the
-   rest is folded under "Filtri" until a desk has room for it (below). */
+/* One layout for the list and the map (reports/_filters.html): the four type
+   chips in one row, then "Filtri" folded on a phone and shown as a column
+   on a desk (below). */
 .filters { margin: 0 0 1.5rem; max-width: 40rem; border-bottom: 1px solid var(--line); }
 .filters .field { margin: .75rem 0; }
 .filters .row { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
-.filters .choices-type > div { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: -.35rem; padding: .35rem; }
-.filters .choices-type > div { gap: .375rem; }
+/* Four fixed tracks, never the labels' width, so every chip has the same
+   place in both languages and the row fits a 320px phone: the track of
+   "Sve" / "All" is the narrowest, the one of "Pronađeni" the widest. */
+.filters .choices-type > div {
+  display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.1fr);
+  gap: .25rem; max-width: 24rem;
+}
 /* The same weight chosen or not, so a chosen chip never grows. */
-.filters .choices-type label { position: relative; white-space: nowrap; padding: .3rem .75rem; font-weight: 600; }
+.filters .choices-type label {
+  position: relative; display: flex; justify-content: center; width: 100%; white-space: nowrap;
+  padding: .3rem .25rem; font-size: var(--font-size-14); line-height: 1.25rem; font-weight: 600;
+}
 /* The radio covers its chip: still a real radio to click, tab to and read.
    Only where :has() shows which chip is chosen. */
 @supports selector(:has(*)) {
   .filters .choices-type input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-  .filters .choices-type label:has(input:checked) { padding: calc(.3rem - 1px) calc(.75rem - 1px); font-weight: 600; }
+  .filters .choices-type label:has(input:checked) { padding: calc(.3rem - 1px) calc(.25rem - 1px); font-weight: 600; }
 }
-/* Narrower than any phone in use, but the chips must never be cut off. */
-@media (max-width: 22rem) {
-  .filters .choices-type > div { flex-wrap: wrap; }
-}
-/* "Filtri" and the number of results share a row on a phone. */
-.filters-bar { position: relative; }
-.filters-count { position: absolute; top: 0; right: 0; margin: 0; line-height: var(--tap); pointer-events: none; }
 .filters-more { border-top: 1px solid var(--line); }
-.filters-more > summary { gap: .5rem; }
-.filters-more > summary::after { content: ""; width: .5rem; height: .5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
-.filters-more[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
-.filters-more > summary { list-style: none; }
-.filters-more > summary::-webkit-details-marker { display: none; }
 .filters-submit { margin: .75rem 0 1.25rem; }
-/* The list or map switch and the alert link: one row under the heading. On
-   a phone the link's words wrap beside the button. */
-.page-links { display: flex; align-items: center; gap: 1rem; margin: 0 0 1rem; }
+/* Near a place: what to do, the place (your location or the small map),
+   then the distance. */
+.near-field > legend { font-weight: 700; color: var(--head); }
+.near-field .help { margin-top: 0; }
+.near-me { margin: .5rem 0 0; }
+.near-map .map { margin-bottom: .5rem; }
+/* The list or map switch and the number of results: one row under the
+   heading, the same on both pages and in both languages. */
+.page-links { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 0 1rem; }
 .page-links .button { flex: none; }
-.page-link-quiet { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 .25rem; font-size: var(--font-size-14); line-height: 1.25rem; }
+.results-count { margin: 0; color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; white-space: nowrap; }
+.list-alert { margin: 1.5rem 0 0; }
 
 /* Maps ------------------------------------------------------------------- */
 
@@ -721,7 +781,6 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .safety-banner ul { margin: 0; padding-left: 1.15rem; }
 .safety-banner li { margin: .35rem 0; }
 /* Folded on the conversation page: the heading is what you press. */
-.safety-fold summary { display: flex; align-items: center; min-height: var(--tap); cursor: pointer; color: var(--accent); }
 .safety-fold summary h2 { margin: 0; color: inherit; }
 .safety-fold[open] summary { margin-bottom: .25rem; }
 /* The thread's one tile: the owner's secret mark reminder. */
@@ -747,50 +806,46 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .manage-delete { margin: 3rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 /* "Sumnjiv oglas? Javi nam": rare, so small and grey at the end of the report. */
 .flag-link { margin: 2rem 0 0; font-size: var(--font-size-14); line-height: 1.25rem; }
-.flag-link a { color: var(--muted); }
 
 /* Sharing and the printable poster ---------------------------------------- */
 
-/* The share block (reports/_share.html, js/share.js) in its layers: the
-   phone's share sheet, three app pills, small links, copy buttons, the
-   Instagram steps, and the ready texts as fields when copying cannot work. */
+/* The share block (reports/_share.html, js/share.js) in its layers. The
+   first level is short: the phone's share sheet, three app pills and "Copy
+   the link" (on the poster's own pages also the group text and the poster);
+   every other way is under one fold, "More ways to share". */
 .spread { margin: 2.5rem 0 0; padding: 1.5rem 0 0; border-top: 1px solid var(--line); }
 .spread h2 { margin-top: 0; }
 .spread-first { margin-top: 1rem; padding-top: 0; border-top: 0; }
 .spread-sheet { margin: 1.25rem 0 0; }
 .spread-sheet .button { min-width: 12rem; }
-.spread-sheet .help { margin: .4rem 0 0; }
-/* WhatsApp, Viber and Facebook in a row: outlined pills, the brand's colour
-   only in its small mark. */
-.spread-main { list-style: none; padding: 0; margin: 1.25rem 0 .5rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; max-width: 32rem; }
-/* Three pills side by side on a 375 px phone: little padding, a size smaller. */
-.spread-main .button { width: 100%; padding-left: .25rem; padding-right: .25rem; gap: .3rem; font-size: var(--font-size-14); }
+/* WhatsApp, Viber and Facebook: outlined pills, the brand's colour only in
+   its small mark. Three side by side while each has room for its icon and
+   word (Facebook, the longest, needs about 7.5rem); narrower, they wrap
+   whole, never their content. */
+.spread-main { list-style: none; padding: 0; margin: 1.25rem 0 .5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .5rem; max-width: 32rem; }
+.spread-main .button { width: 100%; padding-left: .5rem; padding-right: .5rem; gap: .3rem; font-size: var(--font-size-14); white-space: nowrap; }
 .spread-brand { flex: none; }
 .spread-whatsapp .spread-brand { color: #1f7a4d; }
 .spread-viber .spread-brand { color: #7360f2; }
 .spread-facebook .spread-brand { color: #1877f2; }
-.spread-steps, .spread-small, .spread-after { max-width: 40rem; }
-.spread-small a { font-weight: 600; }
-.spread-after { padding: .6rem .9rem; border: 1px solid var(--line); border-radius: var(--r); }
-/* Inline in a sentence: the padding gives the 48px tap area, the equal negative margin keeps its line the height of the others. */
-.spread-inline { display: inline-block; padding: .75rem 0; margin: -.75rem 0; font: inherit; font-weight: 700; color: var(--accent); background: none; border: 0; cursor: pointer; text-decoration: underline; }
-.spread-more { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0 .75rem; max-width: 28rem; }
-.spread-link {
-  display: flex; align-items: center; gap: .6rem; width: 100%; min-height: var(--tap); padding: .25rem 0;
-  font: inherit; font-size: var(--font-size-14); line-height: 1.25rem; font-weight: 600; color: var(--accent); text-align: left;
-  background: none; border: 0; cursor: pointer; text-decoration: none;
-}
-.spread-link svg { flex: none; }
-.spread-link:hover, .spread-link:hover span { text-decoration: underline; }
-.spread-instagram { margin: 0 0 1rem; max-width: 40rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.spread-instagram summary { min-height: var(--tap); display: flex; align-items: center; font-weight: 700; color: var(--accent); cursor: pointer; }
+.spread-steps { max-width: 40rem; margin: .5rem 0 0; }
+.spread-after { max-width: 40rem; padding: .6rem .9rem; border: 1px solid var(--line); border-radius: var(--r); }
+/* The copy buttons and links of a level: one per line, 48px tall. */
+.spread-actions { list-style: none; padding: 0; margin: 0 0 .5rem; max-width: 40rem; }
+.spread-actions > li { max-width: none; }
+.spread-group { margin: 0 0 .5rem; }
+/* The one fold, and the folds inside it, between thin lines. */
+.spread-fold, .spread-instagram, .spread-qr, .spread-english { margin: 1rem 0 0; max-width: 40rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.spread-fold > .spread-actions { margin-top: .25rem; }
+.spread-fold .spread-instagram, .spread-fold .spread-qr { border-bottom: 0; margin-top: .5rem; }
+.spread-fold .spread-qr + .spread-copy, .spread-fold .spread-instagram + .spread-copy { margin-top: 1rem; }
+.spread-fold > .spread-copy:last-child { margin-bottom: 1rem; }
+.spread-qr-code svg { display: block; width: 12rem; max-width: 100%; height: auto; }
 /* An English page offers the Croatian set first under its own heading, and
    the English set folded under it, so the block does not double on a phone
    (docs/DECISIONS.md, D6). */
 .spread-language { margin: 1.25rem 0 0; }
 .spread-language + .help { margin: .25rem 0 0; }
-.spread-english { margin: 1rem 0 0; max-width: 40rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.spread-english > summary { min-height: var(--tap); display: flex; align-items: center; font-weight: 700; color: var(--accent); cursor: pointer; }
 .spread-english > .help { margin: 0; }
 /* While the copy buttons work the fields are not needed; a field whose copy
    was refused comes back, focused and selected (js/share.js). */
@@ -869,9 +924,6 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 @media (max-width: 30rem) {
   /* A form's one filled button runs the width of the phone, on every form. */
   form .button-primary, .not-found .button-primary { width: 100%; }
-  /* Two actions one under the other, so neither label wraps. */
-  .next-actions { flex-direction: column; }
-  .next-actions .button { flex: none; width: 100%; }
   .card-place { font-size: var(--font-size-16); line-height: 1.5rem; }
 }
 
@@ -894,7 +946,6 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
   .footer-nav { grid-template-columns: 8rem 12rem 12rem; gap: 0 2rem; }
   .footer-links a { min-height: 2.25rem; }
   .footer-write { padding-block: .5rem; }
-  .recent { margin-top: 3rem; }
   .button-large { width: auto; padding-left: 2.5rem; padding-right: 2.5rem; }
   /* From a tablet up the photos are a grid a mouse can reach, not a strip
      with no scrollbar: the first photo wide, the rest two to a row. */
@@ -906,10 +957,6 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
   .quiet-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
   .quiet-links .quiet-link + .quiet-link { border-top: 0; }
 }
-/* A tablet: the three choices on the home page side by side, under the photo. */
-@media (min-width: 48rem) and (max-width: 59.999rem) {
-  .entry-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; }
-}
 
 /* A desk has room for the photos beside the words. */
 @media (min-width: 60rem) {
@@ -918,7 +965,9 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
   .footer-nav { margin-top: 0; }
   /* Only a desk has room for the words beside the photo; on a tablet the
      words would run over the cat, so it keeps the phone's stacked layout. */
-  .hero { display: flex; align-items: center; min-height: 32rem; }
+  /* The words start at the top, not centred: a longer intro in one language
+     must not move the heading or the buttons. */
+  .hero { display: flex; align-items: flex-start; min-height: 32rem; }
   .hero-photo {
     position: absolute; top: 0; right: 0; width: 58%; height: 100%; max-height: none;
     -webkit-mask-image: linear-gradient(to right, transparent, #000 40%), linear-gradient(to bottom, #000 80%, transparent);
@@ -926,8 +975,11 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
     mask-image: linear-gradient(to right, transparent, #000 40%), linear-gradient(to bottom, #000 80%, transparent);
     mask-composite: intersect;
   }
-  .hero-body { width: 100%; margin-top: 0; padding-top: 3rem; padding-bottom: 3rem; }
+  .hero > .hero-body { width: 100%; margin-top: 0; padding-top: var(--space-48); padding-bottom: var(--space-48); }
   .hero h1, .hero-lead, .hero-note { max-width: 26rem; }
+  /* Two lines kept for the intro in either language, so the buttons under
+     it start at the same place whichever language is shown. */
+  .hero-lead { min-height: 3rem; }
   /* The latest reports: the four newest as a grid a mouse can reach, not a
      strip that hides the rest past its edge. */
   .cards-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; margin: 0; padding: 0; }
@@ -935,7 +987,7 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
   .cards-strip .card:nth-child(n+5) { display: none; }
   .list-layout { display: grid; grid-template-columns: 18rem minmax(0, 1fr); gap: 2rem; align-items: start; }
   .list-layout .filters { margin: 0; }
-  .filters .choices-type > div { flex-wrap: wrap; overflow: visible; }
+  .map-page .map-large { height: 70vh; }
   @supports selector(::details-content) {
     .filters-more { border-top: 0; }
     .filters-more > summary { display: none; }

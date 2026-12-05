@@ -8,7 +8,7 @@
   <span class="badge badge-status">{% if report.is_expired %}{% translate "Expired" %}{% elif report.status == "resolved" and report.outcome %}{{ report.get_outcome_display }}{% else %}{{ report.get_status_display }}{% endif %}</span>
 </p>
 </header>
-{% if report.is_public %}<p><a href="{% url 'reports:detail' report.public_id %}">{% translate "See the public page" %}</a></p>{% endif %}
+{% if report.is_public %}<p><a class="link-action" href="{% url 'reports:detail' report.public_id %}">{% translate "See the public page" %}</a></p>{% endif %}
 {% if report.status == "hidden" %}
   <p class="notice">{% translate "A moderator has hidden this report. It is not visible to others. You can still delete it." %} {% translate "Think this is a mistake? Write to us at" %} <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a>.</p>
 {% elif report.status == "review" and held_by_site %}
@@ -34,7 +34,7 @@
 <section class="next-step email-step" aria-labelledby="email-step-title">
   <h2 class="next-title" id="email-step-title">{% translate "Confirm your email address" %}</h2>
   <p>{% blocktranslate %}In the email "One more step: confirm the email for your report", tap the first link. Until you do, we email you only once, when the first message arrives; later messages only wait on this page. Can't see the email? Look in your spam folder.{% endblocktranslate %}{% if phone_waiting %} {% translate "Your phone number will appear on the report and the poster once you confirm." %}{% endif %}</p>
-  <p><a href="{% url 'reports:link_request' %}">{% translate "Send me a new link" %}</a></p>
+  <p><a class="link-action" href="{% url 'reports:link_request' %}">{% translate "Send me a new link" %}</a></p>
 </section>
 {% endif %}
 {# "Podijeli" is the filled button while sharing is the thing to do; the confirm question outranks it. #}

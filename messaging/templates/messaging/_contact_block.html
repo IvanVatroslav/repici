@@ -1,5 +1,6 @@
 {% load i18n %}<section class="contact-block" id="contact" aria-labelledby="contact-title">
-  <h2 id="contact-title">{% if report.report_type == "lost" %}{{ report.seen_question }}{% else %}{% translate "Is this your animal, or do you know something?" %}{% endif %}</h2>
+  {# Where the form is, the heading names the action: the tile above already asked the question (reports/detail.html). #}
+  <h2 id="contact-title">{% if accepting and not is_owner and report.status == "active" %}{% translate "Write a message" %}{% elif report.report_type == "lost" %}{{ report.seen_question }}{% else %}{% translate "Is this your animal, or do you know something?" %}{% endif %}</h2>
   {% if is_owner %}
     <p>{% translate "This is your report. Messages people send you appear on your report's management page." %}</p>
   {% elif report.status != "active" %}
@@ -13,12 +14,12 @@
     {% include "reports/_error_summary.html" %}
     <form method="post" action="{% url 'messaging:contact' report.public_id %}" enctype="multipart/form-data" class="narrow-form" novalidate data-submit-once data-sending="{% translate 'Sending...' %}">{% csrf_token %}
       {% include "reports/_field.html" with field=form.message %}
-      {% include "reports/_field.html" with field=form.photo %}
+      {% include "messaging/_photo_field.html" with field=form.photo %}
       {% include "reports/_field.html" with field=form.email %}
       {% include "reports/_field.html" with field=form.first_name %}
       <div class="field checkbox-field{% if form.consent.errors %} has-error{% endif %}">
         {{ form.consent }} <label for="{{ form.consent.id_for_label }}">{{ form.consent.label }}<span class="req" aria-hidden="true">*</span></label>
-        <p class="help"><a class="link-alone" href="{% url 'reports:privacy' %}" target="_blank" rel="noopener">{% translate "What we store and for how long" %}</a></p>
+        <p class="help"><a class="link-quiet" href="{% url 'reports:privacy' %}" target="_blank" rel="noopener">{% translate "What we store and for how long" %}</a></p>
         {% if form.consent.errors %}<div class="errors" role="alert">{{ form.consent.errors }}</div>{% endif %}
       </div>
       <div class="hp-field" aria-hidden="true">
