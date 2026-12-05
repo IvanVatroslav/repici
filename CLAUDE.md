@@ -592,7 +592,10 @@ bdd-tour` (9), `make test` (517), `make lint` and `make check`. Then
 round: one spacing scale, 16px folds and share pills, the switch's 44px
 tap area, the group steps as a list), while one builder worked in its own
 worktree, with `make bdd-tour` (9), `make test` (517), `make lint` and
-`make check`. An
+`make check`. Then `9d171e3` (752 passed, 0 failed, 9 skipped, 717 s;
+dates outside cards that break only between their parts), while a design
+reviewer ran its own instance, with `make bdd-tour` (9), `make test`
+(517), `make lint` and `make check`. An
 earlier run of
 `e0aa500`, while three builders' suites shared the laptop, had 437 passed
 and 116 failed: every failure was a 10-second browser timeout, none an
