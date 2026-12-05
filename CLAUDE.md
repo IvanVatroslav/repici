@@ -561,6 +561,27 @@ the "Napiši poruku" and "Podijeli" row starts at the bottom edge of the
 first screen. Never seen: a real app's browser, a QR code scanned by a
 phone, the update shared from a phone.
 
+Fixed on 5 December 2026 after security review 5 (S1, M5, M6, L8, L9;
+branch `worktree-agent-acf6bf741b5f1d629`), not yet reviewed by the owner:
+"Pošalji mi moje poveznice" sends each stored address only its own links
+(`contacts/recipients.py`; an ICU database took "gmaıl.com" for
+"gmail.com" and the look-alike got the victim's owner link); only active
+reports count for the same-photo hold; the upload limit counts only posts
+that passed the CSRF check and reached a view that takes files
+(`core.uploads.FILE_VIEWS`); the manage address answers the 403 "no
+access" page for any well-formed id; the short address says "being
+checked" only for the six printed letters or the whole id; "veterin",
+and "vet", "dr" and "skl" as words, are refused as names. The reviewer's
+script printed the victim's link in the look-alike's email before the fix
+and only the look-alike's own reports after it, on an ICU database on
+Windows, never on the Docker image. On native Windows at `d400d91`:
+`make test` (411), `make lint`, `make check` and `make bdd` (530 passed,
+5 skipped, four shards, 937 s) passed; after merging `review-fixes` at
+`47a7869`: `make test`, `make lint`, `make check`, owning, privacy,
+flags, limits and contact (200 passed, 1 failed: `contact.feature:170`,
+the "Šaljem..." button, which then passed alone) and `make bdd-tour` (5).
+Every new scenario and unit test was seen failing against unfixed code.
+
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
 
