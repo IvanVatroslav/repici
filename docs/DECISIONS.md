@@ -870,6 +870,14 @@ finding.
   and "vet", "dr" and "skl" as whole words. Honest names checked in the
   unit tests: Iveta, Svetlana, Veton, Drago, Dragica, Andrea. "Vet" alone,
   accepted before as a possible nickname, is now refused.
+- **Two oracles closed.** The manage address without a valid link or
+  cookie answered 403 for a report in any status and 404 for none, so an
+  outsider could tell a hidden report from a deleted one; now it answers
+  the 403 "no access" page for every well-formed id, which helps people
+  with an old link. The short address answered "being checked" for any
+  start of a checked report's id from four letters, so the id could be
+  walked letter by letter (131 requests); now only the six printed letters
+  and the complete id (the QR code holds it) say so.
 
 ## Hosting plan (nothing is deployed yet)
 

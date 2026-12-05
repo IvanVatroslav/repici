@@ -24,6 +24,10 @@ Feature: Owning a report without an account
     Then he is told "Ne možemo potvrditi da je ovo tvoj oglas"
     And he is offered no way to edit, resolve or delete the report
 
+  Scenario: The manage address of a report that was never posted answers like that of a real one
+    # A 404 for a missing report told an outsider a hidden report from a deleted one.
+    Then the manage addresses of the report and of a report that was never posted answer alike, with or without a made-up private link
+
   Scenario: A stranger cannot change the report by sending the forms directly
     When a stranger sends the "resolve" form of the report
     And a stranger sends the "delete" form of the report

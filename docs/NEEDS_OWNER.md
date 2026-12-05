@@ -431,6 +431,10 @@ only in the BDD suite and the unit tests; never behind a real proxy.
   emails to a poster, at most one per report every
   `MESSAGE_NOTIFY_INTERVAL_SECONDS` (10 minutes). Counts in
   `docs/DECISIONS.md`.
+- **A burst of parallel posts can pass a limit together** (security
+  review 5, logged, not fixed): `core/ratelimit.py` checks, does the work,
+  then records, so requests that arrive at the same moment all see the
+  old count. Bounded by the number of worker threads.
 
 ## Fixes after the design, user and engineering reviews (4 December 2026): confirm or change
 

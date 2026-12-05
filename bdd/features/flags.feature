@@ -62,6 +62,18 @@ Feature: Telling the moderators about a suspicious report
     When Marko, Ivo and Petra each flag the report from a connection of their own
     Then the report's short address says it is being checked and shows nothing of the report
     And the report's whole code typed as a short address says the same
+    # Only the printed six letters and the whole id (the QR code) say so: any
+    # other length would let the id be walked letter by letter.
+    And the start of the report's id typed as a short address answers:
+      | letters | case    | answer        |
+      | 6       | capital | being checked |
+      | 6       | small   | being checked |
+      | 10      | capital | being checked |
+      | 10      | small   | being checked |
+      | 4       | small   | not found     |
+      | 5       | capital | not found     |
+      | 7       | small   | not found     |
+      | 9       | capital | not found     |
 
   Scenario: One home's IPv6 /56 counts as one network, however many /64s it uses
     When Marko, Ivo and Petra each flag the report from another /64 of one IPv6 /56

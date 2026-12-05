@@ -222,3 +222,25 @@ def step_asked_about(context, who, question, label):
 def step_answer(context, who, answer):
     p = page(context, who)
     ui.click_and_wait(p, p.get_by_role("link", name=answer))
+
+
+# --- The short address of a report being checked ---------------------------------
+
+SHORT_ANSWERS = {
+    "being checked": "Ovaj oglas privremeno provjeravamo. Pokušaj ponovno kasnije.",
+    "not found": "Stranica nije pronađena",
+}
+
+
+@then("the start of the report's id typed as a short address answers:")
+def step_short_answers(context):
+    public_id = report(context).public_id
+    for row in context.table:
+        typed = public_id[: int(row["letters"])]
+        typed = typed.upper() if row["case"] == "capital" else typed
+        response = web.get(f"{context.base_url}/{typed}")
+        assert response.status == 404, f"/{typed} answered {response.status}, not 404"
+        for answer, text in SHORT_ANSWERS.items():
+            assert (text in response.text) == (answer == row["answer"]), (
+                f"/{typed} should answer {row['answer']!r}: {response.text[:1500]}"
+            )

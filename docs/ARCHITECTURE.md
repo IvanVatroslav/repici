@@ -279,7 +279,10 @@ Two independent paths (`reports/ownership.py`, `reports/views_owner.py`):
 - **Signed cookie** `owned_reports` (HttpOnly, SameSite=Lax, 1 year) listing
   public ids created or opened in this browser.
 
-Either is enough for edit, resolve, extend and delete. A lost link and lost
+Either is enough for edit, resolve, extend and delete. Without either, the
+answer is the 403 "no access" page (`reports/templates/reports/no_access.html`, which offers
+the lost-link form) for every well-formed id, whether a report has it or
+not, so an outsider cannot tell a hidden report from a deleted one. A lost link and lost
 cookie are recovered at `/izgubljena-poveznica/`: enter the email and every
 report posted with it gets a fresh link (same response whether or not the
 address is known; rate limited per IP and per address). The form is called
@@ -953,8 +956,12 @@ or o, so no fixed page address can be read as a code
 (`reports/tests/test_codes.py` checks every route), and the route is the
 last of the site (`core/urls.py`). Lookup ignores case and takes 4 to 10
 characters: one public report whose id starts with them redirects to it,
-several are listed, none is the ordinary not-found page, the same for a
-hidden, checked, deleted or never-made report. Nothing is stored.
+several are listed. With no public match, the six characters as printed
+or the complete id (the QR code), in any case, answer the "being checked"
+page when their only match is a report being checked ("The page of a
+report being checked"); every other length, and every hidden, deleted or
+never-made report, gets the ordinary not-found page, so the id of a
+checked report cannot be walked letter by letter. Nothing is stored.
 
 **Images** (`reports/share_card.py`, Pillow, from a `PublicReport` only,
 each under 300 KB because WhatsApp drops larger preview images):
@@ -1035,7 +1042,10 @@ or in a real link preview.
   kasnije." (`reports/templates/reports/being_checked.html`, `noindex`), with nothing of the
   report, not even in the page's head: people who scan a poster must not
   conclude the animal is home. The short address `/<KOD>` does the same
-  when its only match among public and checked reports is checked. The
+  when its only match among public and checked reports is checked, but
+  only for the six printed characters or the complete id, in any case
+  (`reports.codes.may_say_being_checked`); other lengths get the general
+  not-found page. The
   poster and the share image stay a plain 404; hidden and deleted reports
   get the general not-found page.
 - **The owner is told by email** (`reports.services.tell_owner`, job
