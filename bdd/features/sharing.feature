@@ -258,6 +258,7 @@ Feature: Posters and sharing
   Scenario: A resolved lost report says the animal is home on its page, its preview and its pictures
     When Ana opens the manage page of her report
     And she presses "Ljubimac je doma: označi kao riješeno"
+    And she presses "Kod kuće je"
     And Marko opens the report page
     Then Marko sees "Mrkva je kod kuće. Hvala svima koji su dijelili i tražili!"
     And Marko does not see "Ispiši plakat"
@@ -265,8 +266,31 @@ Feature: Posters and sharing
     And the poster address leads Marko back to the report page
     When a link-preview robot reads the report page
     Then the preview is titled "Mrkva je kod kuće"
+    And the preview's description begins "Mrkva je kod kuće ("
+    And the preview's picture and the share image carry the green band of a closed report
+
+  Scenario: A lost report closed without coming home never says home
+    When Ana opens the manage page of her report
+    And she presses "Ljubimac je doma: označi kao riješeno"
+    And she presses "Zatvori oglas"
+    Then she is told "Oglas je zatvoren. Hvala što si nam javio/la."
+    When Marko opens the report page
+    Then Marko sees "Ovaj oglas je zatvoren."
+    And Marko does not see "kod kuće"
+    When a link-preview robot reads the report page
+    Then the preview is titled "Oglas je zatvoren: nestala mačka Mrkva"
     And the preview's description begins "Oglas o nestaloj mački"
     And the preview's picture and the share image carry the green band of a closed report
+
+  Scenario: A found report can only be closed, never marked home
+    Given Marko has posted a found cat report
+    When Marko opens the manage page of the report
+    And Marko presses "Označi kao riješeno"
+    Then Marko sees "Zatvoriti oglas?"
+    And Marko does not see "Kod kuće je"
+    When Marko presses "Zatvori oglas"
+    And Ivo opens the report page
+    Then Ivo sees "Ovaj oglas je zatvoren."
 
   @short_expiry
   Scenario: An expired report's preview and page say it expired

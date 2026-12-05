@@ -40,6 +40,9 @@ Feature: Owning a report without an account
   Scenario: Marking the report as resolved
     When Ana opens the manage page of her report
     And she presses "Ljubimac je doma: označi kao riješeno"
+    Then she sees "Kako je završila potraga?"
+    And a visitor sees the report is still active
+    When she presses "Kod kuće je"
     Then she is told "Označeno kao riješeno. Drago nam je!"
     And a visitor sees the report is resolved
     And the report is not in the list of active reports

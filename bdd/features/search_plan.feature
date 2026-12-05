@@ -58,7 +58,8 @@ Feature: A search plan and reminders for a lost pet
     And Ana uses a different browser
     And she opens the "home" link from the reminder
     Then a visitor sees the report is still active
-    When she presses "Da, označi kao riješeno"
+    And she sees "Zatvori oglas"
+    When she presses "Kod kuće je"
     Then she is told "Označeno kao riješeno. Drago nam je!"
     And a visitor sees the report is resolved
     Given Marko has posted a lost cat report named "Crnka"
@@ -77,7 +78,7 @@ Feature: A search plan and reminders for a lost pet
     And she opens the "still looking" link from the reminder
     Then she sees "Ovaj oglas upravo provjeravamo, pa ništa nije promijenjeno."
     When she opens the "home" link from the reminder
-    And she presses "Da, označi kao riješeno"
+    And she presses "Kod kuće je"
     Then she is told "Hvala što si javio/la. Oglas još provjeravamo, pa se neće prikazivati dok provjera ne završi."
     And the report's public page no longer exists
     Given Luka has posted a lost cat report named "Crnka"
