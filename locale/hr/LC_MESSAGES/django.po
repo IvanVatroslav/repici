@@ -5429,3 +5429,17 @@ msgstr ""
 msgid ""
 "For the local groups and people you shared the report with in Croatian."
 msgstr "Za lokalne grupe i ljude s kojima si oglas podijelio/la na hrvatskom."
+
+msgid "Something went wrong"
+msgstr "Nešto je pošlo po zlu"
+
+msgid "Please try again in a few minutes."
+msgstr "Pokušaj ponovno za nekoliko minuta."
+
+#, python-format
+msgid ""
+"This is a translation. If it differs from the <a href=\"%(croatian_url)s\" "
+"hreflang=\"hr\">Croatian text</a>, the Croatian text applies."
+msgstr ""
+"Ovo je prijevod. Ako se razlikuje od <a href=\"%(croatian_url)s\" "
+"hreflang=\"hr\">hrvatskog teksta</a>, vrijedi hrvatski tekst."

@@ -2,7 +2,10 @@
 {% block title %}{% translate "Privacy" %} · {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <h1>{% translate "Privacy" %}</h1>
-<p class="notice">{% translate "Draft text, to be reviewed before launch." %}</p>
+{% get_current_language as language %}
+<p class="notice">{% translate "Draft text, to be reviewed before launch." %}{% if language == "en" %}
+  {# English only: the Croatian page is the one that counts (docs/DECISIONS.md, "Croatian and English"). #}
+  {% blocktranslate with croatian_url=LANGUAGE_LINKS.switch_url %}This is a translation. If it differs from the <a href="{{ croatian_url }}" hreflang="hr">Croatian text</a>, the Croatian text applies.{% endblocktranslate %}{% endif %}</p>
 <h2>{% translate "What is public" %}</h2>
 <p>{% blocktranslate %}The report text, the photos, the date and time, and an approximate place rounded to about {{ grid_meters }} m. Photos are re-saved without any hidden data (such as GPS position or camera details).{% endblocktranslate %}</p>
 <p>{% translate "A report in Zagreb also names the city district of that approximate place, next to what you write under “Neighbourhood or street”. The district is never worked out from the exact place you marked." %}</p>
