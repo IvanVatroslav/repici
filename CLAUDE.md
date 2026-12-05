@@ -137,7 +137,8 @@ Known problems, most important first:
    `/izgubljena-poveznica/`) allows 3 requests per hour per address, so
    anyone can make the site send a poster up to 72 link emails a day, and
    every request rotates the address's owner tokens and the tokens of its
-   confirmed open conversations (older emailed links stop working).
+   confirmed open conversations, and since 5 December 2026 ends its
+   reports' reminder links (older emailed links stop working).
    Lowering the limit is the owner's call.
 5. Confirmed alert subscriptions are kept until their stop link is used;
    there is no retention limit for them. The owner's call.
@@ -537,9 +538,13 @@ Runs of the merged `review-fixes` on 5 December 2026, on native Windows in
 a private checkout, four shards, the laptop busy with other suites: `make
 bdd` passed with 0 failed and 5 tour scenarios skipped at `4353535` (374),
 `220315e` (391), `eb464e6` (403), `f7881ae` (439), `ed52553` (471),
-`e46d5ee` (502) and `5f98069` (515), each in 432 to 873 s; `make bdd-tour`
-(5) passed at each. At `5f98069` `make test` (394), `make lint` and `make
-check` passed too.
+`e46d5ee` (502), `5f98069` (515), `ae1e00e` (524), `47a7869` (525),
+`a365262` (531), `69514b1` (536) and `2779dff` (544, with every fix of
+security review 5, the BDD helper clean-up and the share image fix), each
+in 432 to 873 s; `make bdd-tour` (5) passed at each. At `2779dff` `make
+test` (423), `make lint` and `make check` ("No changes detected") passed
+too. The commits after `2779dff` change only `CLAUDE.md` and
+`docs/NEEDS_OWNER.md`.
 
 Changed on 5 December 2026 (branch `worktree-agent-ae857478c4a6feb57`,
 sharing part 2), not yet reviewed by the owner: inside an app's own
@@ -645,6 +650,15 @@ lint`, `make check` and `make bdd` (539 passed, 5 skipped, four shards,
 search plan, moderation, flags, privacy, sharing and expiry (207 of 207)
 passed. `make bdd-tour` was not run. Every new scenario and unit test was
 seen failing against broken code. Owner items are in `docs/NEEDS_OWNER.md`.
+
+Fixed on 5 December 2026 (branch `worktree-agent-a02df4822b7b5073d`), not
+yet reviewed by the owner: a share image whose stored photo is missing or
+cannot be decoded is still drawn without it, but the error is logged with
+the report's id and the file name, and any other error propagates
+(`reports/share_card.py`). That image is kept in no cache and is sent
+`no-store` without an ETag (`reports/views_public.py`); before, it stayed
+cached for up to an hour. Unit tests cover the reading; no test covers the
+view's branch. Never seen: a broken file through the running app, S3.
 
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
