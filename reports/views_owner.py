@@ -33,7 +33,7 @@ from .forms import (
     ReportDetailsForm,
 )
 from .images import ACCEPT_ATTR
-from .models import PHOTO_REQUIRED_TYPES, Report, ReportType, Status
+from .models import Report, ReportType, Status, photo_required
 from .public import poster_url, to_public
 from .search_plan import current_stage, shown_plan
 from .sharing import offered, share_context, update_context
@@ -168,7 +168,8 @@ def manage(request, report):
             update=bool(update),
             ending=report.outcome,
             can_reactivate=services.can_reactivate(report),
-            finder_steps=active and report.report_type == ReportType.FOUND,
+            # The finder's "What now?": a found report, or any animal no longer alive.
+            finder_steps=active and (report.report_type == ReportType.FOUND or report.is_dead),
             photos=list(report.photos.all()),
             # Without a contact record (deleted by retention) the report cannot
             # be reactivated: nobody could be reached about it.
@@ -195,7 +196,12 @@ def manage(request, report):
             has_unread=any(c.unread_count for c in conversations),
             plan=plan,
             plan_stage=plan and current_stage(plan, (timezone.now() - report.created_at).days),
-            poster_url=poster_url(report.public_id, report.effective_status, report.report_type),
+            poster_url=poster_url(
+                report.public_id,
+                report.effective_status,
+                report.report_type,
+                is_dead=report.is_dead,
+            ),
             lookalikes=_lookalikes(report),
             held_by_site=flag_services.held_by_site(report),
         ),
@@ -402,7 +408,7 @@ def edit(request, report):
             # must be chosen anew.
             photos_dropped=photo_form is not None,
             photos=photos,
-            photos_required=report.report_type in PHOTO_REQUIRED_TYPES,
+            photos_required=photo_required(report.report_type, report.is_dead),
             max_photos=settings.REPORT_MAX_PHOTOS,
             free_slots=settings.REPORT_MAX_PHOTOS - len(photos),
             max_mb=settings.PHOTO_MAX_BYTES // (1024 * 1024),

@@ -2,11 +2,20 @@
 <section class="{% if not tile_taken %}next-step {% endif %}finder-steps" aria-labelledby="finder-title">
   <h2 class="next-title" id="finder-title">{% translate "What now?" %}</h2>
   {# Plain bullets: advice, not a list to tick off (empty circles looked tickable). #}
+  {% if report.is_dead %}
+  {# An animal no longer alive: three plain lines, no phone number, no claim about who collects it (docs/NEEDS_OWNER.md). #}
+  <ul class="advice-list">
+    <li>{% translate "If it has a collar or a tag, write down what it says." %}</li>
+    <li>{% translate "A vet or the shelter can read a microchip. A chip can lead to the owner." %}</li>
+    <li>{% translate "Keep the report open: an owner may still be searching." %}</li>
+  </ul>
+  {% else %}
   <ul class="advice-list">
     <li>{% translate "Keep the animal somewhere safe and give it water. Do not let it go again." %}</li>
     <li>{% translate "Ask any vet to read its microchip. A chip can lead to the owner." %}{% if PLACES_VISIBLE %} <a href="{% url 'places:emergency' %}">{% translate "Vets and shelters" %}</a>{% endif %}</li>
     <li>{% translate "Tell the Dumovec shelter (the city shelter for Zagreb) that the animal is with you: whoever finds an animal has to report it to the shelter within a few days." %}</li>
     <li>{% translate "Before you hand the animal over, ask the person for older photos of it or for its health booklet." %}</li>
   </ul>
+  {% endif %}
   {% if manage_link %}<a class="button{% if not just_posted %} button-primary{% endif %} button-block" href="{% url 'reports:owner:manage' report.public_id %}">{% translate "Manage the report" %}</a>{% endif %}
 </section>

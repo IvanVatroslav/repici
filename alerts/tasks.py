@@ -187,7 +187,10 @@ def _nearby_finds_email(
             "species": lost.species,
             "lost_title": lost.title,
             "stop_url": stop_url,
-            "safety": advice.LINES[advice.OWNER],
+            # With one find no longer alive among them, no "ask for a fresh photo".
+            "safety": advice.LINES[
+                advice.GRIEVING_OWNER if any(find.is_dead for find in finds) else advice.OWNER
+            ],
         },
         # The same stop page as the link in the text (see _alert_email).
         headers={"List-Unsubscribe": f"<{stop_url}>"},

@@ -24,7 +24,7 @@
     </li>
     {% endfor %}
   </ul>
-  {% if not photos %}<p class="help">{% translate "This sighting has no photo. You can add one." %}</p>
+  {% if not photos %}<p class="help">{% if report.report_type == "spotted" %}{% translate "This sighting has no photo. You can add one." %}{% else %}{% translate "This report has no photo. You can add one." %}{% endif %}</p>
   {% elif photos|length == 1 and photos_required %}<p class="help">{% translate "The report needs at least one photo, so the last one cannot be removed." %}</p>{% endif %}
   {% if free_slots > 0 %}
     {# Part of the edit form below (form="report-edit"): "Save changes" sends the photos with the details, so neither is lost. #}
@@ -63,6 +63,7 @@
   </section>
   <section class="form-section">
     <h2>{% translate "About the animal" %}</h2>
+    {% if form.is_dead %}{% include "reports/_dead_field.html" with field=form.is_dead %}{% endif %}
     {% include "reports/_animal_fields.html" %}
   </section>
   {% if phone_form %}

@@ -51,7 +51,7 @@ def send_owner_link(report_id: int, reason: str = "created") -> None:
                 "public_url": absolute(reverse("reports:detail", args=[report.public_id])),
                 "expiry_days": settings.REPORT_EXPIRY_DAYS,
                 # A finder or a person who saw an animal is never told "never pay".
-                "safety": advice.safety_lines(Role.POSTER, report.report_type),
+                "safety": advice.safety_lines(Role.POSTER, report.kind),
             },
         ),
     )

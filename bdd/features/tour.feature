@@ -154,3 +154,16 @@ Feature: Screenshot tour
     Then the tour saves Ana's page as "15-reminder-home"
     When she opens the "still looking" link from the reminder
     Then the tour saves Ana's page as "16-reminder-still-looking"
+
+  Scenario: Taking the screenshots of a report of an animal found dead
+    When Ana opens the form for a found report
+    And Ana ticks "Životinja je, nažalost, uginula"
+    Then the tour saves Ana's page as "30-found-dead-form"
+    When Ana posts that a cat was found dead in Trešnjevka, with a photo
+    Then the tour saves Ana's page as "31-found-dead-finder-box"
+    When a visitor opens the report page
+    Then the tour saves "32-found-dead-folded"
+    When a visitor opens "Prikaži fotografiju"
+    Then the tour saves "33-found-dead-open"
+    When a visitor opens the home page
+    Then the tour saves "34-found-dead-card"

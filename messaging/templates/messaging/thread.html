@@ -57,9 +57,9 @@
     {% if m.show_risk %}
     <div class="msg-risk" role="alert">
       <strong>{% translate "Be careful with this message." %}</strong>
-      {% if "money" in m.risk or "payment" in m.risk or "giftcard" in m.risk %}<p>{% translate "It mentions money, payment or gift cards. Never pay anyone to get your pet back, not even for transport, food or a vet." %}</p>{% endif %}
+      {% if "money" in m.risk or "payment" in m.risk or "giftcard" in m.risk %}<p>{% if thread.report.is_dead %}{% translate "It mentions money, payment or gift cards. Never pay anyone, whatever reason they give." %}{% else %}{% translate "It mentions money, payment or gift cards. Never pay anyone to get your pet back, not even for transport, food or a vet." %}{% endif %}</p>{% endif %}
       {% if "code" in m.risk %}<p>{% translate "It mentions a code. Never pass on a code you received by SMS: that is how scammers take over accounts." %}</p>{% endif %}
-      {% include "messaging/_leaving_site.html" with signs=m.leaving_site %}
+      {% include "messaging/_leaving_site.html" with signs=m.leaving_site no_longer_alive=thread.report.is_dead %}
     </div>
     {% endif %}
     <header class="msg-meta"><strong>{{ m.author }}</strong> · <time datetime="{{ m.created_at|date:'c' }}">{{ m.created_at|ago }} · {{ m.created_at|day_at_time }}</time></header>

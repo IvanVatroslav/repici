@@ -1180,6 +1180,38 @@ with its crawl (`docs/ARCHITECTURE.md`, "Languages").
   in the footer of every page and in the header from 48rem, with the
   suggestion line for phones, where the header was thought to be full.
 
+## An animal found dead (5 December 2026)
+
+Approved item 4 (`docs/NEXT.md`). Decided for the owner; open questions in
+`docs/NEEDS_OWNER.md`. How it works: `docs/ARCHITECTURE.md`, "Animals no
+longer alive".
+
+- **A tick, not a report type.** A dead animal is still found or seen: the
+  list's filters, alerts, finds nearby, matching, flags and retention need
+  no new branch. One column, `is_dead`, on found and spotted reports only.
+- **Plain words.** "Pronađena uginula mačka", "Cat found dead": an owner
+  must understand at once; a euphemism ("preminula", "nije više s nama")
+  could be missed, a graphic word would hurt. "Uginuo/la" is the usual
+  Croatian word for an animal. Never in capitals, never with "!", never the
+  upbeat lines of a live find.
+- **No photo unless asked for.** A neighbour scrolling the home page, a
+  group sharing a post or a poster on a lamp post would otherwise show a
+  dead animal to people who did not choose to see it. The report page
+  folds its photos behind one press, with no script, because the photo of
+  a collar or a marking is what lets an owner recognise their pet. No
+  poster at all.
+- **The owner's own ending** "found, but no longer alive" (`died`): before
+  it, an owner whose pet died could only "close" the report, and its
+  pictures said only "closed". It is never counted as home. The band is
+  the plain grey one, and the share update starts "Novost:" without
+  capitals.
+- **Kept as they are**: the asks in share texts ("Je li vaša? Javite se:"),
+  the map's coloured dot and letter, and the subject lines (which name the
+  species, or the headline in plain letters).
+- **Unticking** makes an ordinary report again even without a photo: the
+  poster chose to post without one, and asking for one then would lose
+  the report's edits.
+
 ## Hosting plan (nothing is deployed yet)
 
 The app is containers plus Postgres, so it can run anywhere. The planned

@@ -12,6 +12,8 @@
 {{ public_url }}
 {% if ending == "home" %}
 {% translate "It shows that your pet is home, as you told us." %}
+{% elif ending == "died" %}
+{% translate "It shows that your pet was found but is no longer alive, as you told us." %}
 {% elif ending == "closed" %}
 {% translate "It shows that the report is closed, as you told us." %}
 {% endif %}{% endif %}

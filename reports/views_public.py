@@ -83,7 +83,7 @@ def detail(request, public_id: str):
         raise Http404
     public = to_public(report, public_phone=public_phone(report))
     is_owner = ownership.has_cookie_access(request, public_id)
-    poster = poster_url(public_id, public.status, public.report_type)
+    poster = poster_url(public_id, public.status, public.report_type, is_dead=public.is_dead)
     # Just posted (views_post.create tags its message): sharing goes first.
     posted_lines = [str(m) for m in messages.get_messages(request) if "posted" in m.extra_tags]
     just_posted = is_owner and bool(posted_lines)
@@ -111,7 +111,7 @@ def detail(request, public_id: str):
             "plan": (
                 shown_plan(public.status, public.report_type, public.species) if is_owner else None
             ),
-            "finder_steps": is_owner and public.is_active and public.report_type == "found",
+            "finder_steps": is_owner and public.is_active and _has_finder_steps(public),
             "poster_url": poster,
             "map_config": map_config(),
             "grid_meters": settings.PUBLIC_GRID_METERS,
@@ -119,7 +119,7 @@ def detail(request, public_id: str):
             "accepting": accepts_messages(report),
             "form": ContactForm(),
             # The writer is on the other side of the report (messaging/advice.py).
-            "contact_safety": advice.safety_lines(Role.SENDER, report.report_type),
+            "contact_safety": advice.safety_lines(Role.SENDER, report.kind),
         },
     )
     # Being found is what an active report is for; an ended one is history
@@ -222,6 +222,12 @@ def short_code(request, code: str):
     )
 
 
+def _has_finder_steps(public) -> bool:
+    """The finder's "What now?" box: a found report, or any report of an
+    animal that is no longer alive (reports/_finder_steps.html)."""
+    return public.report_type == "found" or public.is_dead
+
+
 @require_safe
 def poster(request, public_id: str):
     """A printable A4 poster: photo, a few public facts and a QR code to the
@@ -231,7 +237,10 @@ def poster(request, public_id: str):
     if report is None:
         raise Http404
     public = to_public(report, public_phone=public_phone(report))
-    if not poster_url(public_id, public.status, public.report_type):
+    if public.is_dead:
+        # Not even a redirect: no poster of an animal that is no longer alive.
+        raise Http404
+    if not poster_url(public_id, public.status, public.report_type, is_dead=False):
         return redirect(public.url)
     url = absolute(public.url)
     qr = codes.qr_code(public_id)

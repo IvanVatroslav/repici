@@ -182,3 +182,51 @@ class WordingTests(SimpleTestCase):
         self.assertEqual(wording.looks("", ["Siva"], *CAT_F), "Siva")
         self.assertEqual(wording.looks("rex", [], *DOG_F), "Rex")
         self.assertEqual(wording.looks("", [], *DOG_F), "")
+
+
+class NoLongerAliveWordingTests(SimpleTestCase):
+    def test_the_kind_is_dead_only_for_found_and_spotted(self):
+        """A lost report saying "uginula" would tell its own owner something nobody reported."""
+        self.assertEqual(wording.kind("found", True), "found_dead")
+        self.assertEqual(wording.kind("spotted", True), "spotted_dead")
+        self.assertEqual(wording.kind("lost", True), "lost")
+        self.assertEqual(wording.kind("found", False), "found")
+
+    def test_croatian_says_it_plainly_and_agrees_with_the_animal(self):
+        """An owner must understand at once, and "Pronađen uginula mačka" reads as a mistake."""
+        cases = {
+            ("found_dead", *CAT_F): "Pronađena uginula mačka",
+            ("found_dead", *CAT_M): "Pronađen uginuli mačak",
+            ("found_dead", *DOG_F): "Pronađen uginuli pas",
+            ("found_dead", *OTHER_M): "Pronađena uginula životinja",
+            ("spotted_dead", *CAT_F): "Viđena uginula mačka",
+            ("spotted_dead", *DOG_F): "Viđen uginuli pas",
+        }
+        with translation.override("hr"):
+            for (kind, species, sex), expected in cases.items():
+                with self.subTest(kind=kind, species=species, sex=sex):
+                    self.assertEqual(wording.headline(kind, species, sex), expected)
+            self.assertEqual(wording.chip("found_dead", *CAT_F), "Uginula")
+            self.assertEqual(wording.chip("spotted_dead", *DOG_F), "Uginuo")
+            self.assertEqual(wording.event_label("found_dead", *CAT_F), "Pronađena")
+            self.assertEqual(wording.about("found_dead", *DOG_F), "pronađenom uginulom psu")
+
+    def test_english_says_found_dead_and_seen_dead(self):
+        """The English page must say it as plainly as the Croatian one."""
+        with translation.override("en"):
+            self.assertEqual(wording.headline("found_dead", *CAT_F), "Cat found dead")
+            self.assertEqual(wording.headline("spotted_dead", *DOG_F), "Dog seen dead")
+            self.assertEqual(wording.chip("found_dead", *DOG_F), "Found dead")
+
+    def test_a_pet_found_no_longer_alive_is_said_quietly_and_in_agreement(self):
+        """The owner's own ending: "Mrkva je pronađen" or a cheerful word would hurt."""
+        with translation.override("hr"):
+            self.assertEqual(
+                wording.died_title("Mrkva", *CAT_F), "Mrkva je pronađena, ali više nije živa"
+            )
+            self.assertEqual(wording.died_title("", *DOG_F), "Pas je pronađen, ali više nije živ")
+            self.assertEqual(wording.died_chip(*CAT_M), "Pronađen, nije živ")
+        with translation.override("en"):
+            self.assertEqual(
+                wording.died_title("", *CAT_F), "The cat was found, but is no longer alive"
+            )

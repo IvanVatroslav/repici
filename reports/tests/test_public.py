@@ -85,6 +85,21 @@ class MapDataTests(SimpleTestCase):
         self.assertIsNone(without_photo.as_geojson_feature()["properties"]["thumb"])
 
 
+class NoLongerAliveTests(SimpleTestCase):
+    DEAD = replace(ACTIVE_LOST_CAT, report_type="found", name="", is_dead=True)
+
+    def test_no_photo_leaves_the_report_page(self):
+        """Cards, the map, share images and previews use the cover: a dead animal's must be none."""
+        self.assertIsNone(self.DEAD.cover)
+        self.assertIsNone(self.DEAD.as_geojson_feature()["properties"]["thumb"])
+        self.assertEqual(len(self.DEAD.photos), 1)
+
+    def test_its_chip_is_grey_never_the_found_green(self):
+        """A green "Pronađena" chip would read as good news to an owner."""
+        self.assertEqual(self.DEAD.chip_colour, "dead")
+        self.assertEqual(replace(self.DEAD, is_dead=False).chip_colour, "found")
+
+
 @override_settings(FUNDRAISER_HOSTS=["gofundme.com"])
 class MoneyOnlyWhileActiveTests(SimpleTestCase):
     def test_an_active_report_shows_its_fundraiser_and_iban(self):
@@ -141,14 +156,22 @@ class PublicPhoneTests(SimpleTestCase):
 class PosterUrlTests(SimpleTestCase):
     def test_active_lost_and_found_reports_have_a_poster(self):
         """A poster is for a report that is looking for a person."""
-        self.assertEqual(poster_url("abc234defg", "active", "lost"), "/oglas/abc234defg/plakat/")
-        self.assertEqual(poster_url("abc234defg", "active", "found"), "/oglas/abc234defg/plakat/")
+        self.assertEqual(
+            poster_url("abc234defg", "active", "lost", is_dead=False), "/oglas/abc234defg/plakat/"
+        )
+        self.assertEqual(
+            poster_url("abc234defg", "active", "found", is_dead=False), "/oglas/abc234defg/plakat/"
+        )
 
     def test_a_sighting_has_no_poster(self):
         """Whoever only saw an animal does not have it and is not looking for it."""
-        self.assertEqual(poster_url("abc234defg", "active", "spotted"), "")
+        self.assertEqual(poster_url("abc234defg", "active", "spotted", is_dead=False), "")
+
+    def test_an_animal_no_longer_alive_has_no_poster(self):
+        """A poster on a lamp post would show a dead animal to everyone passing."""
+        self.assertEqual(poster_url("abc234defg", "active", "found", is_dead=True), "")
 
     def test_a_finished_report_has_no_poster(self):
         """Nobody should print a poster for an animal that is already home."""
-        self.assertEqual(poster_url("abc234defg", "resolved", "lost"), "")
-        self.assertEqual(poster_url("abc234defg", "expired", "found"), "")
+        self.assertEqual(poster_url("abc234defg", "resolved", "lost", is_dead=False), "")
+        self.assertEqual(poster_url("abc234defg", "expired", "found", is_dead=False), "")

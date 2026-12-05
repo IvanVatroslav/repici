@@ -92,7 +92,7 @@ def contact(request, public_id: str):
             "form": form,
             "accepting": accepting,
             "is_owner": is_owner,
-            "contact_safety": advice.safety_lines(Role.SENDER, report.report_type),
+            "contact_safety": advice.safety_lines(Role.SENDER, report.kind),
         },
         status=status,
     )
@@ -220,7 +220,7 @@ def build_thread_view(
         is_flagged=viewer.role in conversation.reporters,
         ask_confirm=via_token and not viewer.is_verified,
         can_disown=via_token and is_poster and not viewer.is_verified and report is not None,
-        safety=advice.safety_lines(viewer.role, report.report_type if report else None),
+        safety=advice.safety_lines(viewer.role, report.kind if report else None),
         messages=message_views,
     )
 

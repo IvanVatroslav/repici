@@ -891,6 +891,33 @@ handler in a shell, in both languages. Never seen: a native British
 reader, a real phone, the "dead reminder link" page and the alert pages in
 the crawl (their wording was read from the catalogue only).
 
+Added on 5 December 2026 (branch `worktree-agent-a5c89222cc9548cb9`), not
+yet reviewed by the owner: found and spotted reports of an animal no
+longer alive (`docs/ARCHITECTURE.md`, "Animals no longer alive";
+`docs/DECISIONS.md`, "An animal found dead"). One tick, off by default, on
+the posting form and the edit page (`Report.is_dead`, `reports/0012`);
+plain titles ("Pronađena uginula mačka", "Cat found dead") and a grey
+chip; photos optional and shown only on the report page, folded behind
+"Prikaži fotografiju"; no poster, no photo on cards, the map, share
+images or previews; three plain lines in the finder's "Što sada?"; alerts
+and finds-nearby emails say it gently in the item's line; a lost report's
+owner can end it "found, but no longer alive", never counted as home.
+The safety advice on the report page, in the conversation and in the
+emails keeps "never pay" and the SMS-code line and leaves out the fresh
+photo, the meeting and the handover (`messaging/advice.py`, by
+`Report.kind`). `found_dead.feature` (11 scenarios), a privacy row and a
+tour picture set; every new scenario and unit test was seen failing
+against broken code. On native Windows: `make test` (504), `make lint`,
+`make check` and `make bdd` without @tour and @matching (618 passed, 0
+failed, 21 skipped, two shards, 1410 s) passed before the advice fix and
+the merge of `review-fixes` at `a529346`; after them, `make test` (500),
+`make lint`, `make check`, `found_dead`, `contact`, `privacy` and
+`english` (`BDD_SHARDS=1`: 168 passed, 1 failed, `contact.feature:170`,
+the "Šaljem..." button, which then passed alone) and the tour's
+found-dead scenario passed; the whole suite was not run after them.
+Seen in five tour pictures at 390 px; never on a real phone, never read by
+a native speaker or by anyone who has lost a pet.
+
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
 

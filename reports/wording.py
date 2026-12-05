@@ -10,6 +10,11 @@ context (``pgettext``) per noun, because English uses one word for all.
 A cat is "mačka" (feminine) unless its sex is male ("mačak"); a dog is
 "pas" (masculine) whatever its sex; any other animal is "životinja"
 (feminine).
+
+A found or spotted report of an animal that is no longer alive
+(``Report.is_dead``) is named by its "kind", ``found_dead`` or
+``spotted_dead`` (``kind()``): "Pronađena uginula mačka", "Dog seen dead".
+The asks in share texts stay those of its report type.
 """
 
 from django.utils.translation import pgettext
@@ -17,6 +22,22 @@ from django.utils.translation import pgettext
 # The noun an animal is called by: decides the grammatical gender.
 CAT_F, CAT_M, DOG, OTHER = "cat", "tomcat", "dog", "animal"
 FEMININE_NOUNS = (CAT_F, OTHER)
+DEAD_TYPES = ("found", "spotted")
+FOUND_DEAD, SPOTTED_DEAD = "found_dead", "spotted_dead"
+
+
+def kind(report_type: str, is_dead: bool) -> str:
+    """What the words name: the report type, or ``found_dead`` and
+    ``spotted_dead`` for an animal found or seen no longer alive. A lost
+    report never is."""
+    if is_dead and report_type in DEAD_TYPES:
+        return f"{report_type}_dead"
+    return report_type
+
+
+def _base(report_kind: str) -> str:
+    """The report type a kind belongs to: ``found_dead`` is a found report."""
+    return report_kind.removesuffix("_dead")
 
 
 def noun(species: str, sex: str = "") -> str:
@@ -48,6 +69,14 @@ def headline(report_type: str, species: str, sex: str = "") -> str:
         ("spotted", CAT_M): pgettext("headline, male cat", "Spotted cat"),
         ("spotted", DOG): pgettext("headline", "Spotted dog"),
         ("spotted", OTHER): pgettext("headline", "Spotted animal"),
+        (FOUND_DEAD, CAT_F): pgettext("headline, female or unknown cat", "Cat found dead"),
+        (FOUND_DEAD, CAT_M): pgettext("headline, male cat", "Cat found dead"),
+        (FOUND_DEAD, DOG): pgettext("headline", "Dog found dead"),
+        (FOUND_DEAD, OTHER): pgettext("headline", "Animal found dead"),
+        (SPOTTED_DEAD, CAT_F): pgettext("headline, female or unknown cat", "Cat seen dead"),
+        (SPOTTED_DEAD, CAT_M): pgettext("headline, male cat", "Cat seen dead"),
+        (SPOTTED_DEAD, DOG): pgettext("headline", "Dog seen dead"),
+        (SPOTTED_DEAD, OTHER): pgettext("headline", "Animal seen dead"),
     }
     # An unknown type reads as a sighting: "seen" claims the least.
     return table.get((report_type, n), table[("spotted", n)])
@@ -60,18 +89,23 @@ def chip(report_type: str, species: str, sex: str = "") -> str:
             "lost": pgettext("type chip, feminine", "Lost"),
             "found": pgettext("type chip, feminine", "Found"),
             "spotted": pgettext("type chip, feminine", "Spotted"),
+            FOUND_DEAD: pgettext("type chip, feminine", "Found dead"),
+            SPOTTED_DEAD: pgettext("type chip, feminine", "Seen dead"),
         }
     else:
         table = {
             "lost": pgettext("type chip, masculine", "Lost"),
             "found": pgettext("type chip, masculine", "Found"),
             "spotted": pgettext("type chip, masculine", "Spotted"),
+            FOUND_DEAD: pgettext("type chip, masculine", "Found dead"),
+            SPOTTED_DEAD: pgettext("type chip, masculine", "Seen dead"),
         }
     return table.get(report_type, table["spotted"])
 
 
 def event_label(report_type: str, species: str, sex: str = "") -> str:
     """What the report's date is: "Zadnji put viđena", "Pronađen", "Viđena"."""
+    report_type = _base(report_type)
     if _gender(species, sex) == "feminine":
         table = {
             "lost": pgettext("event, feminine", "Last seen"),
@@ -263,5 +297,40 @@ def about(report_type: str, species: str, sex: str = "") -> str:
         ("spotted", CAT_M): pgettext("about, male cat", "a spotted cat"),
         ("spotted", DOG): pgettext("about", "a spotted dog"),
         ("spotted", OTHER): pgettext("about", "a spotted animal"),
+        (FOUND_DEAD, CAT_F): pgettext("about, female or unknown cat", "a cat found dead"),
+        (FOUND_DEAD, CAT_M): pgettext("about, male cat", "a cat found dead"),
+        (FOUND_DEAD, DOG): pgettext("about", "a dog found dead"),
+        (FOUND_DEAD, OTHER): pgettext("about", "an animal found dead"),
+        (SPOTTED_DEAD, CAT_F): pgettext("about, female or unknown cat", "a cat seen dead"),
+        (SPOTTED_DEAD, CAT_M): pgettext("about, male cat", "a cat seen dead"),
+        (SPOTTED_DEAD, DOG): pgettext("about", "a dog seen dead"),
+        (SPOTTED_DEAD, OTHER): pgettext("about", "an animal seen dead"),
     }
     return table.get((report_type, n), table[("spotted", n)])
+
+
+def died_title(name: str, species: str, sex: str = "") -> str:
+    """A lost animal its owner found no longer alive, quietly: "Mrkva je
+    pronađena, ali više nije živa", "Pas je pronađen, ali više nije živ"."""
+    feminine = _gender(species, sex) == "feminine"
+    if name:
+        if feminine:
+            return pgettext("died, feminine", "%(name)s was found, but is no longer alive") % {
+                "name": name
+            }
+        return pgettext("died, masculine", "%(name)s was found, but is no longer alive") % {
+            "name": name
+        }
+    return {
+        CAT_F: pgettext("died, female or unknown cat", "The cat was found, but is no longer alive"),
+        CAT_M: pgettext("died, male cat", "The cat was found, but is no longer alive"),
+        DOG: pgettext("died, dog", "The dog was found, but is no longer alive"),
+        OTHER: pgettext("died, animal", "The animal was found, but is no longer alive"),
+    }[noun(species, sex)]
+
+
+def died_chip(species: str, sex: str = "") -> str:
+    """The status of such a report on its page: "Pronađena, nije živa"."""
+    if _gender(species, sex) == "feminine":
+        return pgettext("status, feminine", "Found, not alive")
+    return pgettext("status, masculine", "Found, not alive")
