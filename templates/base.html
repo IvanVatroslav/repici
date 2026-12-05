@@ -25,10 +25,11 @@
       <a class="brand" href="{% url 'reports:home' %}"><img class="brand-mark" src="{% static 'img/mark.svg' %}" alt="" width="28" height="28"><span class="brand-name">{{ SITE_NAME }}</span></a>
       {# The section you are in: "page" on the section's own page, "true" on a page inside it. #}
       {# data-twin: the label in the other language, whose width each item reserves (site.css), so nothing moves when the language changes. #}
+      {# The first item has a short form for narrow screens, seen only: the full label stays its name, heard at every width (site.css). #}
       {% with here=request.resolver_match.view_name twin=LANGUAGE_LINKS.switch_code %}
       <nav aria-label="{% translate 'Main navigation' %}">
         <ul class="nav">
-          <li><a href="{% url 'reports:home' %}"{% if here == "reports:home" %} aria-current="page"{% elif here == "reports:create" %} aria-current="true"{% endif %} data-twin="{% language twin %}{% translate "Post a report" %}{% endlanguage %}">{% translate "Post a report" %}</a></li>
+          <li><a href="{% url 'reports:home' %}"{% if here == "reports:home" %} aria-current="page"{% elif here == "reports:create" %} aria-current="true"{% endif %}><span class="nav-full" data-twin="{% language twin %}{% translate "Post a report" %}{% endlanguage %}">{% translate "Post a report" %}</span><span class="nav-short" aria-hidden="true" data-twin="{% language twin %}{% translate "Post" context "header: the short form of Post a report" %}{% endlanguage %}">{% translate "Post" context "header: the short form of Post a report" %}</span></a></li>
           <li><a href="{% url 'reports:list' %}"{% if here == "reports:list" %} aria-current="page"{% elif here == "reports:detail" %} aria-current="true"{% endif %} data-twin="{% language twin %}{% translate "Reports" %}{% endlanguage %}">{% translate "Reports" %}</a></li>
           <li><a href="{% url 'reports:map' %}"{% if here == "reports:map" %} aria-current="page"{% endif %} data-twin="{% language twin %}{% translate "Map" %}{% endlanguage %}">{% translate "Map" %}</a></li>
         </ul>

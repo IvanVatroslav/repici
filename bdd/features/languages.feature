@@ -40,7 +40,7 @@ Feature: The site in Croatian and in English
 
   Scenario: The header fits and the chrome stays where it is at every width, in both languages
     When Marko opens the home page, the list of reports and the map in Croatian and in English at every width from 320 to 1280 px
-    Then at every width the header is one line inside its margins on a page no wider than the screen, lined up with the page's content and its first item at least 12 px from the brand, its tap targets are at least 44 px tall, the contact address is one line, and nothing in the header or the footer moves between the languages
+    Then at every width the header is one line inside its margins on a page no wider than the screen, lined up with the page's content, the site's name seen from 340 px, its first item at least 16 px from the brand and named in full, its words at least 14 px apart and no gap more than twice another, its tap targets at least 44 px tall, the contact address one line, and nothing in the header or the footer moves between the languages
 
   Scenario: Whatever language the browser prefers, the switch is the only link to the other language
     Then a browser that prefers English finds one link to the other language on the Croatian page of "Mrkva"
