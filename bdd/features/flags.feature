@@ -52,6 +52,13 @@ Feature: Telling the moderators about a suspicious report
     Then a visitor sees the report is still active
     And the report is in the list that includes resolved and expired reports
 
+  Scenario: The short address on a poster of a report being checked says it is being checked
+    # Posters and share images print the short address. A neighbour who
+    # types it must not read "removed" and stop looking.
+    When Marko, Ivo and Petra each flag the report from a connection of their own
+    Then the report's short address says it is being checked and shows nothing of the report
+    And the report's whole code typed as a short address says the same
+
   Scenario: One home's IPv6 /56 counts as one network, however many /64s it uses
     When Marko, Ivo and Petra each flag the report from another /64 of one IPv6 /56
     Then the report is in the list that includes resolved and expired reports
