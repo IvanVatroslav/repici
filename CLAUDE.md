@@ -1164,7 +1164,10 @@ environment that made them.
   a photo the card shows the place large, at most three lines, on the soft
   tint. Cards and the report page give the date the same way ("prije 2
   sata · 4. 12. u 19:11"); on a card that has no room for both on one
-  line they stand on two lines without the dot. On the report page every photo is shown whole in
+  line they stand on two lines without the dot. Outside a card
+  (`templates/_when.html`: a message, the line under the report's title,
+  the manage page's conversations) neither part breaks inside itself and
+  the line breaks only after the dot. On the report page every photo is shown whole in
   its frame, never cropped; the photos are a swipeable strip on a phone
   ("1 / 3") and a grid from 48rem; on a desk the photos and, under them, the
   contact form are the left column. On the manage page the look-alikes
