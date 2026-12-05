@@ -227,10 +227,19 @@ Feature: The pages hold their shape on every screen and in both languages
     And Ana checks that "a help line stands 8 px under its button" on the manage page at 320, 375 and 1280 px, in Croatian and in English
     Then nothing breaks it
 
-  Scenario: The conversations on the manage page end at the tile's edge
+  Scenario: Every ruled block of the manage page ends at the column's edge, active or resolved
     Given Ana has confirmed her email address
     When Marko writes "Vidio sam riđeg mačka." to the poster
-    And Ana checks that "the conversations end at the tile's edge" on the manage page at 375 and 1280 px, in Croatian and in English
+    And Ana checks that "every ruled block ends at the column's edge" on the manage page at 375 and 1280 px, in Croatian and in English
+    Then nothing breaks it
+    When Ana opens the manage page of her report
+    And she presses "Označi oglas kao riješen"
+    And she presses "Kod kuće je"
+    And Ana checks that "every ruled block ends at the column's edge" on the manage page at 375 and 1280 px, in Croatian and in English
+    Then nothing breaks it
+
+  Scenario: One rule stands between the share block and what follows it on the poster's own pages
+    When Ana checks that "one rule stands between the share block and what follows" on the manage page at 375 and 1280 px, in Croatian and in English
     Then nothing breaks it
 
   Scenario: Every chip on the cards is one height, with a photo or without
