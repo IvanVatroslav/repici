@@ -397,7 +397,7 @@ def step_still_sees(context, seconds, who, text):
     expect(shown).to_have_count(1)
 
 
-@then('{who:Person} reads "{text:Q}" on the page')
+@then('{who:Person} reads "{text:Q}"')
 def step_reads(context, who, text):
     # Playwright's text matchers skip <noscript> even with JavaScript off; the
     # rendered text does not.

@@ -25,8 +25,8 @@ Feature: The city district of a report
     When Marko follows "Ispiši plakat"
     Then the poster names the place "Trešnjevka - jug"
     When Ana opens the manage page of her report
-    Then the text for Facebook groups begins "NESTALA MAČKA, Trešnjevka - jug. Mrkva, riđa / narančasta. Zadnji put viđena "
-    And the WhatsApp link carries the same text
+    Then the text for a message begins "NESTALA MAČKA, Trešnjevka - jug, Zagreb. Mrkva, riđa / narančasta. Zadnji put viđena "
+    And the WhatsApp link carries the text for a message, ending with the report's short address
 
   Scenario: A report without a name shows its district beside the title, never in it
     Given Ivo has posted a found dog report at Jarun without naming the area
