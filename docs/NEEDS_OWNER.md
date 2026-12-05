@@ -4,23 +4,88 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
-## First-aid page (5 December 2026, your idea): only you can settle
+## First aid and poisons (5 December 2026, your idea): only you can settle
 
-Not built yet (`docs/NEXT.md`, approved list, item 5). Decided for you,
-say if you want otherwise: nothing is shown until item 1 is done. The
-question box or chatbot is in the backlog, as you said (`docs/NEXT.md`).
+Built and switched off (`FIRST_AID_VISIBLE=0`; `docs/ARCHITECTURE.md`,
+"First aid and poisons"). 42 drafts wait unpublished, in Croatian and
+English, written from two research passes (UK and US veterinary bodies,
+the Croatian Animal Protection Act and Zagreb pages). The question box or
+chatbot stays in the backlog, as you said.
 
-1. **A vet must read it before it is shown.** The text is gathered from
-   veterinary bodies and poison centres, each line with its source, but
-   nobody here is a vet and a wrong line can cost an animal's life. Ask a
-   vet you trust, or the Veterinary Faculty, to read the Croatian page.
-2. **"Call a vet now" needs numbers.** The vets on duty list is still
-   empty and switched off (section "Vets and shelters for emergencies"
-   below). Until it is filled the first-aid page can only say "call your
-   vet".
-3. **What the page promises.** It will say it is first aid until you reach
-   a vet, not treatment, and that the site is not a veterinary service.
-   Have this line read with the privacy page's legal read.
+**How a vet reads and publishes.** Run `python manage.py load_first_aid`
+once on the server (it adds the drafts and never changes an entry that is
+already there). In the admin, "Unosi prve pomoći" lists them. With the vet,
+open each entry, read both languages and the "Bilješka za urednika i veterinara" box
+(what was left out and why, and the open questions), correct the text,
+fill in "Veterinar pročitao" and tick "Objavljeno". The
+admin refuses "Objavljeno" without that date. When enough entries are
+published, set `FIRST_AID_VISIBLE=1`. An entry shows in English only when
+its English name, summary and "do" are filled; empty them to keep an entry
+Croatian only.
+
+Decided for you, say if you want otherwise: one section with a search
+rather than two pages (poisons and first aid); no doses, amounts, phone
+numbers, clinic names or brands in any entry; "go to a vet now" is the
+default urgency where a source said "urgent" without a time; the page
+says it is first aid until a vet is reached, not treatment, and that the
+site is not a veterinary service (have this read with the privacy page).
+
+Facts only you or a Croatian vet can confirm (the research notes are not
+in the repository; this list stands on its own):
+
+1. **Every phone number**, before any number appears anywhere: the
+   Dumovec shelter's info centre (01/2008-354, daily 8 to 19, from a
+   January 2023 newspaper and search snippets), whether 112 passes an
+   injured animal to the shelter's field team after hours, the Zoo's
+   field team, a Zagreb 24-hour vet, whether the Veterinary Faculty's
+   "0-24" service takes animals that are not already its patients, the
+   city veterinary office, and the human Poison Control Centre (+385 1
+   2348 342, snippet only; it reportedly takes 10 to 20 animal calls a
+   year and tells owners to call a vet first). Numbers belong in the
+   places list, not in entries.
+2. **Who collects and who pays for an injured stray** in Zagreb, nights
+   and holidays included, and whether a finder pays the vet. The Animal
+   Protection Act (2017 text) says whoever injures an animal must help it
+   (Art. 7), local government pays when the injurer is unknown, the finder
+   must tell a shelter within three days (Art. 67), and local government
+   pays for strays' care in shelters (Arts. 62 to 63). It does not say who
+   pays a finder's vet bill. Does the Constitutional Court's 2024 change to
+   Art. 62 matter?
+3. **Free microchip reading** for a finder: no source says any vet or the
+   shelter does it free.
+4. **Time limits the sources disagree on**: a seizure is an emergency
+   after two minutes (PDSA) or five (Cornell, Blue Cross); minoxidil signs
+   up to 12 hours (ASPCA) or heart signs 12 to 24 hours (Merck).
+5. **Heatstroke cooling**: ice packs, cold-water immersion and water on
+   the head (PDSA, VCA, RVC and Merck disagree). The entry gives only what
+   they share; the vet writes the rest. Whether one may break a car
+   window to free a dog in Croatia is a legal question.
+6. **Snakes**: the horned viper (poskok) and the common viper, local
+   antivenom advice, and whether a cold pack belongs on a bite (PDSA yes,
+   Merck no).
+7. **Ticks**: whether babesiosis is common in continental Croatia, which
+   ticks, and how fast a sick dog needs a vet. No Croatian source was read.
+8. **Wording the sources did not quite say**: "male" cat straining to
+   urinate, a "hard" belly in bloat, a fall from "more than one storey",
+   "balcony or window", "the onion family" for leek, "no butter or oil" on
+   a burn, "do not feed milk to cats", "do not make it vomit" for
+   nicotine. Each is in the entry's note.
+9. **Croatian names and products**: the Croatian names people use for the
+   poisons (brezov šećer, kikiriki maslac s ksilitolom, antifriz, otrov za
+   štakore, pužomor are in the search words only); which flea and tick
+   products sold in Croatia contain permethrin; which painkillers are sold
+   over the counter here.
+10. **Amounts left out**: chocolate, paracetamol, painkiller, cream and
+    salt-water amounts were in the sources but read only through a
+    summarising tool; the entries say "a small amount" or nothing.
+11. **Outside sources**: whether the entries may link to UK and US pages
+    in English (they do now, as "Izvori"), and whether to name US or UK
+    poison lines (they charge, in English; the drafts do not).
+12. **Missing topics** the research did not cover well enough to draft:
+    pine processionary caterpillars, eye injuries, lily of the valley,
+    zinc oxide creams, cat fight abscesses, nicotine pouches and patches,
+    CPR and the choking technique (the entries send the reader to a vet's
+    phone instead).
 
 ## Croatian and English (5 December 2026): confirm
 

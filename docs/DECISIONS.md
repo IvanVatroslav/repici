@@ -118,6 +118,56 @@ especially for emergencies".
 - **Off until checked.** `PLACES_VISIBLE` stays off until the owner has
   phoned each place and a vet has read the wording.
 
+## First aid (built 5 December 2026, switched off)
+
+The owner asked for a page for people in a panic: first aid for their pet,
+always sending them to a vet, and the common poisons (chocolate for dogs,
+minoxidil for cats), with content we control and build over time, fast to
+search and to link. A chatbot or a sentence-understanding box is in the
+backlog, not here.
+
+- **A vet reads everything first.** An entry is published only with the
+  date a vet read it (`clean()` and a check constraint), and
+  `FIRST_AID_VISIBLE` stays off until the owner has entries read and
+  published (`docs/NEEDS_OWNER.md`, "First aid").
+- **Entries in the database, kept in the admin**, like the places list:
+  the owner and a vet edit text without a deploy. Drafts come from a data
+  file in the repository through `load_first_aid`, which only adds what is
+  missing. A data migration was the other way; it would bring a deleted
+  draft back into every new database.
+- **Drafts only from the research notes.** Every sentence traces to a line
+  of the two notes files (UK, US and EU sources; none of them Croatian
+  practice). Where the notes say a source was only a search snippet, a
+  number came from a summary, or the sources disagree (ice, the seizure
+  time limit, cooling a dog), the sentence is left out of the public text
+  and listed in the entry's note for the vet. No doses, no phone numbers,
+  no clinic names, no brands.
+- **One page per entry, a list with a search.** Each entry has its own
+  address to link and share; the list is read top to bottom by a person in
+  a panic, so a vet to call and the three rules every source agrees on
+  (do not make it vomit, no human medicine, do not wait and see) come
+  before the search.
+- **Search in Python, not in Postgres.** The brief preferred `unaccent`
+  and `pg_trgm`. Both can be created on the local Postgres 16 under
+  `.winenv/pgsql` (`pg_available_extensions` lists unaccent 1.1 and
+  pg_trgm 1.6; the BDD databases are created by the superuser `pet`), and
+  the `postgis/postgis:16-3.5` image is built on the official Postgres
+  image, which ships both as contrib extensions (known, not run: Docker has
+  never run here). Chosen anyway: a few dozen published entries are loaded
+  whole for the list page, so matching them in memory costs nothing; the
+  parts that make the search forgiving (dropping filler words, the animal
+  named, Croatian endings, "đ" typed as "dj") are code in either case; and
+  pure functions let the table of 83 phrases run as a unit test in a
+  second (owner's rule 1) instead of 83 page loads. Standard library
+  (`unicodedata`, `difflib`), no new dependency and no new extension.
+  Revisit if entries reach the hundreds.
+- **A search is not indexed.** The list and each entry are open to search
+  engines and in the sitemap in both languages; `?q=` says noindex like a
+  filtered list of reports. An entry without English text is not offered
+  in English at all.
+- **Nothing typed is kept.** The phrase is only in the address; no access
+  log is written by the app.
+
 ## Video and fundraiser links (built 4 December 2026)
 
 The owner asked for a video (an Instagram reel, for example) and a link to

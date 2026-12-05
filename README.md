@@ -163,6 +163,20 @@ in; until then both pages answer 404 and nothing links to them.
 before a place's hours are shown as unknown. `make bdd` turns the pages on
 in the main test instance and leaves them off in the second one.
 
+## First aid and poisons
+
+`/prva-pomoc/` lists first-aid and poison entries with a search, and each
+entry has its own page (`firstaid/`). Staff keep the entries in the admin
+("Unosi prve pomoći"); one is published only with the date a vet read it.
+`python manage.py load_first_aid` adds the drafts in
+`firstaid/data/drafts.json` that the database does not have yet, all
+unpublished, and never changes an entry that is already there, so it is
+safe to run again (`--file PATH` loads another file of the same shape).
+Switched off: set `FIRST_AID_VISIBLE=1` once entries are read and
+published; until then the pages answer 404 and nothing links to them.
+`make bdd` turns the section on in the main test instance and leaves it
+off in the second one.
+
 ## About and support pages
 
 `/o-nama/` says what the site is for and that it stays free. `/podrzi/`,
@@ -431,6 +445,7 @@ commits and the person who merges compiles and commits them.
 | `/oglas/<id>/sumnjiv/` | "Sumnjiv oglas? Javi nam": flag a report for the moderators (thank-you page at `/sumnjiv-oglas/hvala/`) |
 | `/hitno/` | Emergency page: vets and shelters, who is open now (only with `PLACES_VISIBLE=1`) |
 | `/veterinari/` | Vets and shelters with filters and a map (`/veterinari/karta.geojson` behind it; only with `PLACES_VISIBLE=1`) |
+| `/prva-pomoc/` | First aid and poisons, with a search (`?q=`); `/prva-pomoc/<slug>/` is one entry (only with `FIRST_AID_VISIBLE=1`) |
 | `/privatnost/` | Privacy summary (draft) |
 | `/o-nama/` | About the site: what it is for, the promise that it stays free, who runs it |
 | `/podrzi/` | Donations to the person who runs the site (only with `DONATION_URL` or `DONATION_IBAN` and `DONATION_RECIPIENT`) |
