@@ -1,7 +1,11 @@
 """Phone numbers, through Google's libphonenumber (the ``phonenumbers`` port).
 
 Numbers are read with Croatia as the default region, so "091 778 1234" and
-"+385 91 778 1234" are the same number. New numbers are stored in E.164 form
+"+385 91 778 1234" are the same number. A number of any other country is
+read when it is written with "+" or "00" and its country code ("+44 7911
+123456", "0049 151 23456789"); one written in its own country's national
+form without the code ("07911 123456") is read as Croatian and refused or
+missed. New numbers are stored in E.164 form
 ("+385917781234"). Numbers stored before this module existed are free text;
 they are read the same way, and one that cannot be read is simply never shown.
 
