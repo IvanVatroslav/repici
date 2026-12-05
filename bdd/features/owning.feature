@@ -84,7 +84,7 @@ Feature: Owning a report without an account
 
   Scenario: Asking for links without an address lists the error at the top
     When Marko opens the home page
-    And he follows "Uredi ili obriši moj oglas"
+    And he follows "Pošalji mi moje poveznice"
     And he presses "Pošalji poveznice"
     Then the list of errors at the top has the focus
     And the list of errors at the top reads:

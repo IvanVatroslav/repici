@@ -36,7 +36,7 @@ Feature: Finding your way around
 
   Scenario: A form whose security cookie is gone gets a page in Croatian that says what to do
     When Marko opens the home page
-    And he follows "Uredi ili obriši moj oglas"
+    And he follows "Pošalji mi moje poveznice"
     And he fills in "Tvoja e-mail adresa" with "marko@example.test"
     And Marko's browser forgets the site's cookies
     And he presses "Pošalji poveznice"
