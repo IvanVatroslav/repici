@@ -38,7 +38,7 @@ from .forms import RADIUS_CHOICES, ReportFilterForm
 from .models import Photo, Report, Status
 from .public import poster_url, public_queryset, staff_preview_queryset, to_public
 from .search_plan import shown_plan
-from .sharing import cut, file_name, image_alt, share_context
+from .sharing import cut, file_name, image_alt, offered, share_context
 
 GEOJSON_LIMIT = 500
 POSTER_DESCRIPTION_LIMIT = 240
@@ -87,12 +87,21 @@ def detail(request, public_id: str):
     # Just posted (views_post.create tags its message): sharing goes first.
     posted_lines = [str(m) for m in messages.get_messages(request) if "posted" in m.extra_tags]
     just_posted = is_owner and bool(posted_lines)
+    page_sharing = share_context(public)
+    # The share block is shown on an active report only (detail.html).
+    share_local, share_english = (
+        offered(page_sharing, lambda: share_context(to_public(report)))
+        if public.status == Status.ACTIVE
+        else (page_sharing, None)
+    )
     response = render(
         request,
         "reports/detail.html",
         {
             "report": public,
-            **share_context(public),
+            **page_sharing,
+            "share_local": share_local,
+            "share_english": share_english,
             "is_owner": is_owner,
             "staff_preview": staff_preview,
             "just_posted": just_posted,

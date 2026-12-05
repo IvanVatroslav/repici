@@ -2,7 +2,9 @@
 PublicReport only.
 
 One text per channel (docs/ARCHITECTURE.md, "Sharing"), each to strangers
-("vi"), each ending with the report's short address (reports/codes.py):
+("vi"), each ending with the report's short address (reports/codes.py), in
+the active language: the English texts link to "/en/QD7JM8", and the
+address to type stays without a prefix in both (docs/DECISIONS.md, D4):
 
 - T1, a message (WhatsApp, the phone's share sheet, Telegram).
 - T2, Viber: never over 200 characters, the link never cut.
@@ -16,12 +18,15 @@ place, and its phone (when shown at all) is deliberately not used here.
 """
 
 import unicodedata
+from collections.abc import Callable
 from urllib.parse import quote
 
+from django.conf import settings
 from django.template.defaultfilters import slugify
 from django.urls import reverse
-from django.utils import dateformat, timezone
+from django.utils import dateformat, timezone, translation
 from django.utils.safestring import mark_safe
+from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 
 from core import dates
@@ -322,6 +327,19 @@ def preview_image(report: PublicReport) -> str:
     a picture by its address fetch it again after an edit or "home"."""
     version = share_card.etag(report, share_card.PREVIEW).strip('"')[:8]
     return absolute(reverse("reports:preview_image", args=[report.public_id])) + f"?v={version}"
+
+
+def offered(page_set: dict, build_local: Callable[[], dict]) -> tuple[dict, dict | None]:
+    """The sets of texts, links and pictures a share block offers, first and
+    second (docs/DECISIONS.md, D6). The people who may see the animal read
+    Croatian, so a Croatian page offers its own set alone, and an English page
+    offers first the Croatian set, built by ``build_local`` under Croatian,
+    then its own English one."""
+    if get_language() == settings.LANGUAGE_CODE:
+        return page_set, None
+    with translation.override(settings.LANGUAGE_CODE):
+        local = build_local()
+    return local, page_set
 
 
 def share_context(report: PublicReport) -> dict:

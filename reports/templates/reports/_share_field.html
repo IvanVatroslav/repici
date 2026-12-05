@@ -1,6 +1,6 @@
-{% load i18n %}{# One ready text of the share block (layer 5): selectable by hand, and the copy buttons' source. #}
+{% load i18n %}{# One ready text of the share block (layer 5): selectable by hand, and the copy buttons' source. With mark_croatian (the Croatian set on an English page) the text says it is Croatian to screen readers. #}
 <div class="spread-copy" data-share-field>
   <label for="{{ field_id }}">{{ label }}</label>
-  {% if single %}<input type="text" id="{{ field_id }}" readonly value="{{ value }}" data-share-select>{% else %}<textarea id="{{ field_id }}" readonly rows="{{ rows }}" data-share-select>{{ value }}</textarea>{% endif %}
+  {% if single %}<input type="text" id="{{ field_id }}" readonly value="{{ value }}" data-share-select>{% else %}<textarea id="{{ field_id }}"{% if mark_croatian %} lang="hr"{% endif %} readonly rows="{{ rows }}" data-share-select>{{ value }}</textarea>{% endif %}
   <p class="spread-failed" data-share-failed-note hidden>{% translate "Copying did not work. The text is selected: choose “Copy”." %}</p>
 </div>

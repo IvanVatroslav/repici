@@ -708,6 +708,14 @@ details summary { cursor: pointer; min-height: var(--tap); display: flex; align-
 .spread-link:hover, .spread-link:hover span { text-decoration: underline; }
 .spread-instagram { margin: 0 0 1rem; max-width: 40rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .spread-instagram summary { min-height: var(--tap); display: flex; align-items: center; font-weight: 700; color: var(--accent); cursor: pointer; }
+/* An English page offers the Croatian set first under its own heading, and
+   the English set folded under it, so the block does not double on a phone
+   (docs/DECISIONS.md, D6). */
+.spread-language { margin: 1.25rem 0 0; }
+.spread-language + .help { margin: .25rem 0 0; }
+.spread-english { margin: 1rem 0 0; max-width: 40rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.spread-english > summary { min-height: var(--tap); display: flex; align-items: center; font-weight: 700; color: var(--accent); cursor: pointer; }
+.spread-english > .help { margin: 0; }
 /* While the copy buttons work the fields are not needed; a field whose copy
    was refused comes back, focused and selected (js/share.js). */
 .spread.can-copy .spread-copy:not(.is-shown) { display: none; }

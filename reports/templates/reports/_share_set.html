@@ -1,0 +1,52 @@
+{% load i18n report_tags %}{# One set of the share block's texts, links and pictures, in its layers (reports/_share.html). Needs share_set (reports.sharing.share_context()), prefix (the start of the fields' ids), lead (the share sheet's button is the page's filled one), mark_croatian (the Croatian set on an English page: labels say so) and with_qr. #}
+  {# Layers 1 and 2: the phone's own share sheet, with the picture when it takes files. #}
+  <div class="spread-sheet" data-share-sheet hidden>
+    <button type="button" class="button{% if lead %} button-primary{% endif %}" data-share-button>{% translate "Share" context "share sheet button" %}</button>
+    <p class="help">{% translate "Opens your phone's menu: WhatsApp, Viber, Instagram, Messenger, SMS." %}</p>
+    <p class="spread-after" data-share-after hidden>{% translate "If the app did not take the text, copy it and paste it with the picture." %} <button type="button" class="spread-inline" data-share-copy="{{ prefix }}-message" data-copied="{% translate 'Text copied' %}" hidden>{% translate "Copy the text" %}</button></p>
+    <p class="spread-after" data-share-failed role="status" hidden>{% translate "Sharing the picture did not work. Press “Share” once more: we will share the text and the link." %}</p>
+  </div>
+
+  {# Layer 3: links that open one app. #}
+  {% include "reports/_share_apps.html" with message_field=prefix|add:"-message" whatsapp_url=share_set.whatsapp_url viber_url=share_set.viber_url facebook_url=share_set.facebook_url %}
+  <p class="spread-steps">{% translate "For your neighbourhood's group: 1. Copy the text for the group. 2. Open the group and paste it. Facebook adds the picture from the link itself." %}
+    <button type="button" class="spread-inline" data-share-copy="{{ prefix }}-group" data-copied="{% translate 'Text copied' %}" hidden>{% translate "Copy the text for the group" %}</button></p>
+  <p class="spread-small"><a href="{{ share_set.telegram_url }}" rel="noopener noreferrer" target="_blank">Telegram</a> · <a href="{{ share_set.email_url }}">{% translate "E-mail" %}</a></p>
+  <p class="help">{% translate "Messenger: through the “Share” button, or paste the link into a message." %}</p>
+
+  {# Layer 4: copy buttons; layer 6: the image pages (a download that does nothing is never a dead end). #}
+  <ul class="spread-more">
+    <li><button type="button" class="spread-link" data-share-copy="{{ prefix }}-link" data-copied="{% translate 'Link copied' %}" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>{% translate "Copy the link" %}</span></button></li>
+    <li><button type="button" class="spread-link" data-share-copy="{{ prefix }}-message" data-copied="{% translate 'Text copied' %}" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M9 4h10v12H9zM5 8v12h10"/></svg><span>{% translate "Copy the text" %}</span></button></li>
+    <li><a class="spread-link" href="{{ share_set.image_page_url }}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 5h16v14H4zM4 15l5-5 4 4 2-2 5 5"/></svg><span>{{ _("Picture for a post")|in_croatian:mark_croatian }}</span></a></li>
+    {% if share_set.can_poster %}<li><a class="spread-link" href="{{ share_set.poster_url }}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M7 9V3h10v6M7 17H4v-8h16v8h-3M7 14h10v7H7z"/></svg><span>{{ _("Print a poster")|in_croatian:mark_croatian }}</span></a></li>{% endif %}
+  </ul>
+
+  {# Instagram takes nothing from a web page: the steps, a tall picture for a story and a caption with the address to type. #}
+  <details class="spread-instagram" data-share-instagram>
+    <summary>Instagram</summary>
+    <p>{% translate "Instagram does not allow sharing straight from a website, so it is done by hand." %}</p>
+    <p>{% translate "Story: 1. Share or save the picture for a story. 2. Copy the link. 3. In the story open the stickers, choose “Link” and paste it. Put the sticker on the marked place on the picture." %}</p>
+    <p>{% translate "Post: 1. Save the picture for a post. 2. Copy the caption. The caption holds the address people can type, because a link in a caption cannot be tapped." %}</p>
+    <p>{% translate "Message: paste the link into the message." %}</p>
+    <ul class="spread-more">
+      <li data-share-story-item hidden><button type="button" class="spread-link" data-share-story><span>{% translate "Share the picture for a story" %}</span></button></li>
+      <li><a class="spread-link" href="{{ share_set.story_page_url }}"><span>{{ _("Picture for a story")|in_croatian:mark_croatian }}</span></a></li>
+      <li><button type="button" class="spread-link" data-share-copy="{{ prefix }}-link" data-copied="{% translate 'Link copied' %}" hidden><span>{% translate "Copy the link" %}</span></button></li>
+      <li><button type="button" class="spread-link" data-share-copy="{{ prefix }}-caption" data-copied="{% translate 'Caption copied' %}" hidden><span>{% translate "Copy the caption" %}</span></button></li>
+    </ul>
+    <p class="spread-after" data-share-story-failed role="status" hidden>{% translate "Sharing the picture did not work. Open “Picture for a story” and save it." %}</p>
+    {% include "reports/_share_field.html" with field_id=prefix|add:"-caption" label=_("Caption for Instagram")|in_croatian:mark_croatian value=share_set.caption_text rows=8 %}
+  </details>
+{% if with_qr %}
+  {# Layer 7: for a neighbour standing next to you. The code holds the report's full address (reports/codes.py), without a language prefix, so one set has it. #}
+  <details class="spread-qr" data-share-qr>
+    <summary>{% translate "Show the QR code" %}</summary>
+    <div class="spread-qr-code" role="img" aria-label="{% translate 'QR code that opens the report page' %}">{{ share_set.qr_svg }}</div>
+    <p>{% blocktranslate with typed_address=share_set.typed_address %}Let your neighbour point their phone's camera at the code. Or they can type: {{ typed_address }}{% endblocktranslate %}</p>
+  </details>
+{% endif %}
+  {# Layer 5: the texts themselves, selected when focused. Hidden while the copy buttons work; one is shown, focused and selected when copying it fails. #}
+  {% include "reports/_share_field.html" with field_id=prefix|add:"-link" label=_("Link to this report")|in_croatian:mark_croatian value=share_set.short_url single=True %}
+  {% include "reports/_share_field.html" with field_id=prefix|add:"-message" label=_("Text for a message")|in_croatian:mark_croatian value=share_set.message_text rows=4 %}
+  {% include "reports/_share_field.html" with field_id=prefix|add:"-group" label=_("Text for a Facebook group")|in_croatian:mark_croatian value=share_set.group_text rows=6 %}

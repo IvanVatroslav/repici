@@ -5399,3 +5399,33 @@ msgstr "Pročitaj ovu stranicu na engleskom"
 
 msgid "Read this page in Croatian"
 msgstr "Pročitaj ovu stranicu na hrvatskom"
+
+# Slice C: sharing
+msgid "%(label)s (in Croatian)"
+msgstr "%(label)s (na hrvatskom)"
+
+msgid "In Croatian"
+msgstr "Na hrvatskom"
+
+msgid "In English"
+msgstr "Na engleskom"
+
+msgid ""
+"For neighbours, local groups and posters in the street: most people who may "
+"see the animal read Croatian. The link opens the report in Croatian; a "
+"browser set to English is offered the English page there."
+msgstr ""
+"Za susjede, lokalne grupe i plakate na ulici: većina ljudi koji bi mogli "
+"vidjeti životinju čita hrvatski. Poveznica otvara oglas na hrvatskom, a "
+"pregledniku postavljenom na engleski ondje nudi englesku stranicu."
+
+msgid ""
+"For English-speaking groups and friends. The link opens the report in "
+"English."
+msgstr ""
+"Za grupe i prijatelje koji govore engleski. Poveznica otvara oglas na "
+"engleskom."
+
+msgid ""
+"For the local groups and people you shared the report with in Croatian."
+msgstr "Za lokalne grupe i ljude s kojima si oglas podijelio/la na hrvatskom."

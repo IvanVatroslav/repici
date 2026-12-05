@@ -30,6 +30,15 @@ def collar_label(value):
 
 
 @register.filter
+def in_croatian(label, is_marked):
+    """A share block's label for the Croatian set on an English page:
+    "Picture for a post (in Croatian)" (docs/DECISIONS.md, D6)."""
+    if not is_marked:
+        return label
+    return _("%(label)s (in Croatian)") % {"label": label}
+
+
+@register.filter
 def ago(moment, now=None):
     """How long ago, in its largest unit only: "prije 2 dana", "prije 3 sata"."""
     # timesince says "0 minutes" for anything under a minute.

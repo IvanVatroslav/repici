@@ -35,7 +35,7 @@ from .images import ACCEPT_ATTR
 from .models import PHOTO_REQUIRED_TYPES, Report, ReportType, Status
 from .public import poster_url, to_public
 from .search_plan import current_stage, shown_plan
-from .sharing import share_context, update_context
+from .sharing import offered, share_context, update_context
 
 
 def owner_required(view):
@@ -136,9 +136,18 @@ def manage(request, report):
     active = report.effective_status == Status.ACTIVE
     # Sharing buttons for an active report, built from its public form only.
     sharing = share_context(to_public(report)) if active else {}
-    sharing.pop("poster_url", None)  # the manage page has its own, also for the plan
+    share_local, share_english = (
+        offered(sharing, lambda: share_context(to_public(report))) if active else ({}, None)
+    )
+    # The manage page has its own poster link, also for the plan; the share
+    # block's sets keep theirs.
+    sharing = {key: value for key, value in sharing.items() if key != "poster_url"}
     # Ended by its owner: tell the places it was shared in (also right after resolving).
-    update = update_context(to_public(report)) if report.effective_status == Status.RESOLVED else {}
+    resolved = report.effective_status == Status.RESOLVED
+    update = update_context(to_public(report)) if resolved else {}
+    update_local, update_english = (
+        offered(update, lambda: update_context(to_public(report))) if resolved else ({}, None)
+    )
     plan = shown_plan(report.effective_status, report.report_type, report.species)
     conversations = owner_summaries(report, _("The person who wrote to you"))
     ask_confirm = bool(request.owner_token and contact and not contact.email_confirmed_at)
@@ -150,6 +159,10 @@ def manage(request, report):
             report,
             **sharing,
             **update,
+            share_local=share_local,
+            share_english=share_english,
+            update_local=update_local,
+            update_english=update_english,
             sharing=bool(sharing),
             update=bool(update),
             ending=report.outcome,

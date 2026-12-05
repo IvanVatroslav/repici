@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from urllib.parse import unquote
 
 from django.test import SimpleTestCase, override_settings
+from django.utils import translation
 
 from reports import sharing
 from reports.tests.test_public import ACTIVE_LOST_CAT
@@ -119,6 +120,33 @@ class ShareTextTests(SimpleTestCase):
 
 
 @override_settings(SITE_URL="https://repici.example", TIME_ZONE="Europe/Zagreb")
+class EnglishShareTextTests(SimpleTestCase):
+    def setUp(self):
+        self.enterContext(translation.override("en"))
+        self.cat = replace(ACTIVE_LOST_CAT, colour_labels=["Grey"])
+
+    def test_the_english_message_links_to_the_english_page(self):
+        """An English reader who taps the link must land on the English page."""
+        self.assertEqual(
+            sharing.message_text(self.cat),
+            "LOST CAT, Trešnjevka, Zagreb. Mrvica, grey. Last seen 4 Dec around 9:30. "
+            "If you see this pet, get in touch here: https://repici.example/en/ABC234",
+        )
+
+    def test_the_english_caption_keeps_the_one_address_to_type(self):
+        """Printed and typed addresses never carry a prefix (D4): one address to remember."""
+        lines = sharing.caption_text(self.cat).split("\n")
+        self.assertEqual(lines[3], "repici.example/ABC234")
+        self.assertEqual(sharing.share_context(self.cat)["typed_address"], "repici.example/ABC234")
+
+    def test_a_dog_has_no_croatian_gender_in_english(self):
+        """ "Rex, colour: black" and "If you see him" about a female dog read as broken English."""
+        dog = replace(self.cat, species="dog", sex="female", name="Rex", colour_labels=["Black"])
+        self.assertIn("Rex, black. Last seen", sharing.message_text(dog))
+        self.assertIn("do not chase it:", sharing.group_text(dog))
+
+
+@override_settings(SITE_URL="https://repici.example", TIME_ZONE="Europe/Zagreb")
 class PreviewTests(SimpleTestCase):
     def test_an_active_report_previews_what_where_and_when(self):
         """Apps cut a long title; what and where must come first."""
@@ -206,6 +234,23 @@ class PreviewTests(SimpleTestCase):
             sharing.file_name(replace(ACTIVE_LOST_CAT, name="Đuro"), "prica"),
             "nestala-macka-duro-tresnjevka-prica.jpg",
         )
+
+    def test_an_english_page_offers_the_croatian_set_first_built_in_croatian(self):
+        """The people who may see the animal read Croatian (D6): their set comes first."""
+        built_under = []
+
+        def build_local():
+            built_under.append(translation.get_language())
+            return {"set": "hr"}
+
+        with translation.override("hr"):
+            self.assertEqual(sharing.offered({"set": "page"}, build_local), ({"set": "page"}, None))
+        self.assertEqual(built_under, [])
+        with translation.override("en"):
+            self.assertEqual(
+                sharing.offered({"set": "page"}, build_local), ({"set": "hr"}, {"set": "page"})
+            )
+        self.assertEqual(built_under, ["hr"])
 
     def test_cut_drops_punctuation_before_the_ellipsis(self):
         """ "Trešnjevka,…" looks broken; the cut ends on a word."""

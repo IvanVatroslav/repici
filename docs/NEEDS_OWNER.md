@@ -6,8 +6,8 @@ Newest section first. Remove an item once it is answered.
 
 ## Croatian and English (5 December 2026): confirm
 
-The foundation is built (`docs/DECISIONS.md`, "Croatian and English");
-emails, sharing and the English copy follow. Please confirm or change:
+The foundation and sharing are built (`docs/DECISIONS.md`, "Croatian and
+English"); emails and the English copy follow. Please confirm or change:
 
 1. **English under `/en/`**, Croatian at today's addresses; path words stay
    Croatian (`/en/oglas/...`). Printed addresses and QR codes open the
@@ -24,6 +24,15 @@ emails, sharing and the English copy follow. Please confirm or change:
    19:11"), British English for the copy.
 5. **The admin and the emails to you stay Croatian.**
 6. **`.mo` files** are compiled and committed only at merges.
+7. **Sharing from an English page** offers the Croatian text, link,
+   pictures and poster first, under "In Croatian", for neighbours and
+   local groups, and the English set folded under "In English", with an
+   `/en/` link. Say if English readers should see their own set first.
+8. **"This pet" and "it"** in English share texts, the share image and the
+   poster ("Seen this pet? Get in touch:", "Please do not chase it."),
+   because the Croatian words give a female dog "him". "Them" or the
+   animal's word ("this cat") are the other choices; "this cat" would need
+   new msgids. The green band on an English picture says "BACK HOME".
 
 ## Emails to the person who runs the site (5 December 2026): confirm
 

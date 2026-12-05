@@ -32,3 +32,137 @@ msgstr "j M Y"
 msgctxt "date format: whole date and time"
 msgid "j M Y, H:i"
 msgstr "j M Y, H:i"
+
+# Slice C: sharing. The msgids say "her" or "him" after the Croatian noun's
+# grammatical gender ("mačka" is feminine, "pas" masculine whatever the
+# animal's sex), so English says "this pet" and "it" instead
+# (docs/DECISIONS.md, D8).
+msgctxt "poster, feminine"
+msgid "Please do not chase her. Note the exact place and get in touch."
+msgstr "Please do not chase it. Note the exact place and get in touch."
+
+msgctxt "poster, masculine"
+msgid "Please do not chase him. Note the exact place and get in touch."
+msgstr "Please do not chase it. Note the exact place and get in touch."
+
+msgctxt "share image, feminine"
+msgid "Seen her? Get in touch:"
+msgstr "Seen this pet? Get in touch:"
+
+msgctxt "share image, masculine"
+msgid "Seen him? Get in touch:"
+msgstr "Seen this pet? Get in touch:"
+
+msgctxt "share image, feminine"
+msgid "Is she yours? Get in touch:"
+msgstr "Is this your pet? Get in touch:"
+
+msgctxt "share image, masculine"
+msgid "Is he yours? Get in touch:"
+msgstr "Is this your pet? Get in touch:"
+
+msgctxt "group post, feminine"
+msgid "If you see her, get in touch here:"
+msgstr "If you see this pet, get in touch here:"
+
+msgctxt "group post, masculine"
+msgid "If you see him, get in touch here:"
+msgstr "If you see this pet, get in touch here:"
+
+msgctxt "group post, feminine"
+msgid "If she is yours, get in touch here:"
+msgstr "If this is your pet, get in touch here:"
+
+msgctxt "group post, masculine"
+msgid "If he is yours, get in touch here:"
+msgstr "If this is your pet, get in touch here:"
+
+msgctxt "short ask, feminine"
+msgid "If you see her, get in touch:"
+msgstr "If you see this pet, get in touch:"
+
+msgctxt "short ask, masculine"
+msgid "If you see him, get in touch:"
+msgstr "If you see this pet, get in touch:"
+
+msgctxt "short ask, feminine"
+msgid "If she is yours, get in touch:"
+msgstr "If this is your pet, get in touch:"
+
+msgctxt "short ask, masculine"
+msgid "If he is yours, get in touch:"
+msgstr "If this is your pet, get in touch:"
+
+msgctxt "group text, feminine"
+msgid ""
+"If you see her, do not chase her: note the place and get in touch here, "
+"free and without signing up:"
+msgstr ""
+"If you see this pet, do not chase it: note the place and get in touch here, "
+"free and without signing up:"
+
+msgctxt "group text, masculine"
+msgid ""
+"If you see him, do not chase him: note the place and get in touch here, "
+"free and without signing up:"
+msgstr ""
+"If you see this pet, do not chase it: note the place and get in touch here, "
+"free and without signing up:"
+
+msgctxt "group text, feminine"
+msgid ""
+"If she is yours or you know whose she is, get in touch here, free and "
+"without signing up:"
+msgstr ""
+"If this is your pet or you know whose it is, get in touch here, free and "
+"without signing up:"
+
+msgctxt "group text, masculine"
+msgid ""
+"If he is yours or you know whose he is, get in touch here, free and without "
+"signing up:"
+msgstr ""
+"If this is your pet or you know whose it is, get in touch here, free and "
+"without signing up:"
+
+msgctxt "group text, feminine"
+msgid "If she is yours, look at the report and get in touch:"
+msgstr "If this is your pet, look at the report and get in touch:"
+
+msgctxt "group text, masculine"
+msgid "If he is yours, look at the report and get in touch:"
+msgstr "If this is your pet, look at the report and get in touch:"
+
+msgctxt "caption, feminine"
+msgid "If you see her, get in touch through the report."
+msgstr "If you see this pet, get in touch through the report."
+
+msgctxt "caption, masculine"
+msgid "If you see him, get in touch through the report."
+msgstr "If you see this pet, get in touch through the report."
+
+msgctxt "caption, feminine"
+msgid "If she is yours or you know whose she is, get in touch through the report."
+msgstr "If this is your pet or you know whose it is, get in touch through the report."
+
+msgctxt "caption, masculine"
+msgid "If he is yours or you know whose he is, get in touch through the report."
+msgstr "If this is your pet or you know whose it is, get in touch through the report."
+
+msgctxt "caption, feminine"
+msgid "If she is yours, get in touch through the report."
+msgstr "If this is your pet, get in touch through the report."
+
+msgctxt "caption, masculine"
+msgid "If he is yours, get in touch through the report."
+msgstr "If this is your pet, get in touch through the report."
+
+# "boja:" is there only for Croatian grammar: "Rex, black, white".
+msgctxt "colour list"
+msgid "colour: %(colours)s"
+msgstr "%(colours)s"
+
+# "KOD KUĆE" on the band: "HOME" alone reads like a menu item.
+msgctxt "share image band"
+msgid "Home"
+msgstr "Back home"
