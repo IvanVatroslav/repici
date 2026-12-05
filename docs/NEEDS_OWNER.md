@@ -18,11 +18,9 @@ real link preview.
    in capitals, lookup by the start of the report's id, case ignored. Pick
    the shortest domain you can: the typed address is the domain plus seven
    characters.
-2. **"Riješeno" for now means "kod kuće" for a lost report** (the only
-   button says "Ljubimac je doma"), and "oglas je zatvoren" for found and
-   spotted reports. Part 2 gives a lost report two ways to end, "Kod kuće
-   je" and "Zatvori oglas", so "KOD KUĆE" is never printed over a sad
-   ending.
+2. **A lost report ends "Kod kuće je" or "Zatvori oglas"**, chosen on a
+   page after the resolve button; found and spotted reports only close.
+   Reports resolved before this was stored count as home when lost.
 3. **Not built: links to ordinary Facebook and Instagram posts** on a
    report, and the wording for posting on someone else's behalf. A linked
    post can show a phone number that the site's own text rules refuse; the

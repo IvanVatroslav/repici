@@ -464,7 +464,8 @@ are written on the site.
   and an hourly limit per conversation (`core/ratelimit.py`); either side can
   close or report a conversation; blocked addresses (hash of the normalised
   address) get a neutral error. The poster can mark the report resolved from
-  the thread.
+  the thread, through the same choice of ending as the manage page
+  ("Lifecycle").
 - **Unconfirmed senders** (`messaging/risk.py`, pure checks with unit
   tests): keyword lists lose, so the signal is the address. Every message
   of a sender who has not confirmed their address carries the badge
@@ -848,8 +849,8 @@ each under 300 KB because WhatsApp drops larger preview images):
   ([Facebook's sizes](https://developers.facebook.com/docs/sharing/webmasters/images)).
 
 A report that is no longer active gets a band: green "KOD KUĆE" for a
-resolved lost report, neutral for a resolved found or spotted one, grey
-for an expired one. The ETag holds everything drawn and the layout version
+report its owner ended "home", "OGLAS JE ZATVOREN" for one they closed
+(see "Lifecycle"), grey for an expired one. The ETag holds everything drawn and the layout version
 (`LAYOUT_VERSION`); download names are made of public details
 ("nestala-macka-mrkva-tresnjevka.jpg").
 
@@ -1031,6 +1032,22 @@ status. Expired reports stay viewable and are labelled; owners can extend
 (`review`) return 404 publicly but stay manageable by the owner. A report
 being checked does not expire while it waits; when a moderator keeps it,
 its date decides again. Its owner can mark it resolved meanwhile.
+
+**Ending a report.** No button resolves a report in one press. The resolve
+button on the manage page and on the conversation page, and a reminder's
+"home" link, open a page that asks how the search ended
+(`reports/templates/reports/_ending_choice.html`). A lost report ends
+"Kod kuće je" or "Zatvori oglas"; a found or spotted one only closes
+(`services.outcomes_for`). The choice is stored in `Report.outcome` with
+`resolved_at`. It decides the page's band, the pictures and the link
+preview (`PublicReport.ending`), so "KOD KUĆE" is never printed over a sad
+ending. A status set to resolved by hand in the admin gets "closed".
+
+A resolved report can be made active again (`services.reactivate_report`)
+while its contact record is kept. Its conversations, links and printed
+code stay as they were. `resolved_at` is cleared, so retention stops
+counting from it, and the report gets at least a full expiry period. A
+report being checked keeps the behaviour above and cannot be reactivated.
 
 ## Background jobs
 
