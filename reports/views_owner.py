@@ -18,6 +18,7 @@ from contacts import confirmation, disclosure, phones
 from contacts.models import PosterContact
 from core import ratelimit
 from core.net import client_network
+from flags import services as flag_services
 from jobs.queue import enqueue
 from messaging.services import owner_summaries
 
@@ -157,6 +158,7 @@ def manage(request, report):
             plan=shown_plan(report.effective_status, report.report_type, report.species),
             poster_url=poster_url(report.public_id, report.effective_status, report.report_type),
             lookalikes=_lookalikes(report),
+            held_by_site=flag_services.held_by_site(report),
         ),
     )
 
@@ -282,6 +284,7 @@ def edit(request, report):
             updated = form.save(commit=False)
             form.apply_to(updated)
             updated.save()
+            flag_services.screen_text(updated)
             if phone_form is not None:
                 services.save_phone(
                     contact,

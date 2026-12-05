@@ -118,7 +118,7 @@ Feature: Owning a report without an account
     And the report page shows 5 photos
 
   Scenario: The same photo is not added twice
-    When Ana adds the photos "ginger-cat.jpg" on the edit page
+    When Ana adds the photo of "Mrkva" on the edit page
     Then she is told "Preskočili smo fotografije koje su već u oglasu."
     And the report page shows 1 photo
 

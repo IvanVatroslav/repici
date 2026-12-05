@@ -83,6 +83,53 @@ the second part.
     the new card should say the animal is home. The old message and the
     old Facebook post keep the old picture (expected); tapping them should
     show "kod kuće" at the top of the page.
+## Scam safeguards after the user review (5 December 2026): confirm or change
+
+Your decisions on the scammer's and spammer's findings are built
+(`docs/DECISIONS.md`, "Contact and scams"). Seen only in the BDD suite and
+its mail catcher on the Windows laptop, never on a screen or a phone.
+
+### Decided for you on 5 December 2026, yours to reverse
+
+- **Warnings no longer depend on a confirmed address.** This changes what
+  you approved on 4 December ("warn on first messages"). A phone number or
+  a chat app in a message from the person who wrote to you always gets the
+  "Oprezno" box, worded as advice; a special-tariff number warns whoever
+  writes it; "nepotvrđena adresa" is gone. Reversing it is a change in
+  `messaging/risk.py` (`warning_signs`) and its two templates.
+
+### Only you can judge
+
+- **Whether the wider rules guess honest text well enough.** Each rule was
+  checked only against the honest sentences and names in the unit tests
+  (`messaging/tests/test_safety.py`, `test_risk.py`,
+  `reports/tests/test_public_text.py`, `flags/tests/test_screening.py`).
+  Known to warn or hold although honest: "trošak", "troškovi", "pare",
+  "benzin" and "gorivo" in any message ("pokrit ću troškove veterinara
+  sama" gets the money box); a found report whose text mentions a reward,
+  money or a code is held for a moderator; a number from a special-tariff
+  range warns even when a business uses it honestly. Known to pass
+  although a scam: a fee in other words, a code asked for over two
+  messages, text in another language. Refused names now include any word
+  starting with "admin", "moder", "podršk", "služb", "redar", "ambulant",
+  "vet." with a dot, "mup" as a word: a person named that way must write
+  another name.
+- **The site's name in a report's text counts only with a capital
+  letter.** "Repići" also means "little tails": "mačak s kratkim repićem"
+  would otherwise be refused. A scammer writing "repića podrška" in small
+  letters gets through that rule (the moderator words still catch
+  "moderator", "službena obavijest").
+- **When the copy comes first, the original waits.** A report whose photo
+  is already on another public report is held, whichever is honest. If a
+  scammer posts a copied photo before the owner posts her own report, her
+  report waits for a moderator. The moderator's list names the other report
+  in the note, so the two can be compared.
+- **Messages held after a report wait for a moderator however long that
+  takes.** No email tells moderators; the admin list of conversations has
+  the "reported" filter. A wrongly reported finder's messages are unseen
+  until then, and the finder is not told.
+- **The limit of 3 new conversations per report per connection a day** also
+  stops a family or an office on one connection after three people.
 
 ## Emails, the job queue and reports being checked (5 December 2026): confirm or change
 
@@ -528,17 +575,14 @@ Your four decisions are built. These are the choices made inside them.
    pisao o oglasu", the report's name and the link. One per report, ever:
    if the poster ignores it, a second finder sends nothing. One per
    conversation instead is a small change.
-4. **The warning looks at the address, not at the words.** A phone number
-   or a chat app in a message from a confirmed sender gets no warning.
-   A sender confirms by opening the emailed link in the browser he wrote
-   from, or with the button on its page, which a scammer with a real
-   mailbox can do; the label and warning then go away. The money and
-   code warnings stay for everybody.
+4. **The warning looked at the address, not at the words.** Changed on
+   5 December 2026 (top section): it now looks at the words and who wrote
+   them, and the label "nepotvrđena adresa" is gone.
 5. **Refused names**: veterinar, sklonište, azil, policija, udruga,
    moderator, administrator and the site's name, anywhere in the name. A
    real vet who writes as "Veterinarska stanica X" is refused too and must
    use a personal name. So is any name with a word that starts with one of
-   these stems.
+   these stems. The list grew on 5 December 2026 (top section).
 6. **One photo per message, same limits as report photos.** The photo's
    GPS is dropped, not kept.
 7. **Not seen by anybody**: the new pages and emails on a screen or a real

@@ -16,6 +16,13 @@ class Reason(models.TextChoices):
     SCAM = "scam", _("A scam or asking for money")
     OFFENSIVE = "offensive", _("Offensive or false content")
     NOT_ANIMAL = "not_animal", _("Not a report about an animal")
+    # Written by the site itself (flags/screening.py), never offered to visitors.
+    SAME_PHOTO = "same_photo", _("The same photo as in another report")
+    ASKS_MONEY = "asks_money", _("The text asks for money or a code")
+
+
+SITE_REASONS = (Reason.SAME_PHOTO, Reason.ASKS_MONEY)
+VISITOR_REASONS = [(value, label) for value, label in Reason.choices if value not in SITE_REASONS]
 
 
 class FlagStatus(models.TextChoices):
@@ -29,7 +36,8 @@ class ReportFlag(models.Model):
         Report, on_delete=models.CASCADE, related_name="flags", verbose_name=_("report")
     )
     reason = models.CharField(_("reason"), max_length=12, choices=Reason.choices)
-    note = models.TextField(_("what the visitor wrote"), blank=True)
+    # The visitor's words, or which report the site found the same photo on.
+    note = models.TextField(_("note"), blank=True)
     network_key = models.CharField(max_length=64, blank=True, editable=False)
     status = models.CharField(
         _("state"), max_length=10, choices=FlagStatus.choices, default=FlagStatus.OPEN

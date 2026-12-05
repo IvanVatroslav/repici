@@ -338,10 +338,62 @@ site emailed the pet owner. The owner decided: every path that hides a
 report closes its open conversations as closed by a moderator. While a
 report waits for a moderator after flags ("Na provjeri"), its conversations
 stay open (the report may be honest), but the other side's page and every
-new-message email to them say that visitors marked it as suspicious and
-repeat the money and code warning; keeping the report ends the notice.
+new-message email to them say that it is being checked (since 5 December
+2026 without saying that visitors marked it, as the site holds reports too)
+and repeat the money and code warning; keeping the report ends the notice.
 Putting a hidden report back does not reopen its conversations; nothing
 reopens a closed conversation (listed in `docs/NEEDS_OWNER.md`).
+
+### Warnings depend on the message and its author (5 December 2026)
+
+Changes the owner's rule of 4 December 2026 ("warn on first messages", that
+is, on messages of senders who have not confirmed their address). A tester
+playing a scammer confirmed his address with one click and every warning
+went, also from messages already shown as risky; honest finders, who cannot
+confirm before they write, carried "nepotvrđena adresa". The owner's work
+order of 5 December decided, and the builder wrote it in: a phone number or
+a chat app in a message from the person who wrote to the poster always gets
+the "Oprezno" box, worded as advice ("most people who do this mean well");
+a special-tariff number (060, 064 and the like) warns whoever writes it;
+the poster's own number earns nothing; the label "nepotvrđena adresa" and
+the sentence "Ta je osoba potvrdila svoju e-mail adresu" are gone. The
+email carries the same lines as the page. Rejected: keeping the label for
+unconfirmed senders, because it accuses the honest and a scammer sheds it
+in one click. Logged in `docs/NEEDS_OWNER.md` as decided for the owner,
+theirs to reverse.
+
+### The site holds reports for a moderator (5 December 2026)
+
+The tester posted twenty copies of a fake "found" report with an owner's own
+photo in two minutes, and found reports that asked for money, codes, or
+spoke as the site's moderators. The owner decided: a report whose photo has
+the sha256 or perceptual hash of a photo on another public report, and a
+found or spotted report whose public text has the message rules' money or
+code wording, go to "Na provjeri" with a flag the site writes itself, in
+the moderators' existing list, with its reason in plain words. Lost reports
+are exempt from the money rule because an owner may offer a reward. Text
+that poses as the site or its moderators is refused at the form in every
+public field of every type. The poster is told only that the report is
+being checked, never which report or which words, so the answer teaches a
+scammer nothing. Rejected: refusing the same photo at the form, because an
+owner reposting her own photo after a mistake would be stopped and the
+answer would tell a scammer the photo is known. Cost: when a scammer posts
+the copy first, it is the owner's real report that waits for a moderator
+(`docs/NEEDS_OWNER.md`).
+
+### Spam to one report is limited, grouped and held (5 December 2026)
+
+One connection started 26 conversations about one report from 26 invented
+addresses in ten seconds; the owner got 26 emails, and reporting a
+conversation did not stop its sender. The owner decided: at most
+`CONTACT_START_REPORT_LIMIT` (3) new conversations per report per network a
+day, answered with the same "too many" page as the other contact limits;
+new-message emails to a report's poster grouped per report per
+`MESSAGE_NOTIFY_INTERVAL_SECONDS`, like other grouped emails; after one side
+reports a conversation, the other side's new messages are held (not shown,
+not emailed) until a moderator clears the report, which passes them on.
+The writer is not told a message is held, so a scammer does not learn he
+was reported.
 
 ### Ids in addresses are checked by path converters (5 December 2026)
 

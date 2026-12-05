@@ -11,6 +11,9 @@
 {% if report.is_public %}<p><a href="{% url 'reports:detail' report.public_id %}">{% translate "See the public page" %}</a></p>{% endif %}
 {% if report.status == "hidden" %}
   <p class="notice">{% translate "A moderator has hidden this report. It is not visible to others. You can still delete it." %}</p>
+{% elif report.status == "review" and held_by_site %}
+  {# Held by the site's own checks (flags/screening.py): never which report or which words. #}
+  <p class="notice">{% translate "We are checking this report before others can see it. It has not been deleted: your report, photos and messages are kept, and you do not need to do anything." %}</p>
 {% elif report.status == "review" %}
   {# Flagged by several visitors (flags/): say plainly that nothing is lost. #}
   {% if report.said_resolved_in_review %}<p class="notice">{% translate "You marked this report as resolved and we have noted it. If the check finds nothing wrong, it will show as resolved." %}</p>{% endif %}
@@ -83,7 +86,7 @@
   <ul class="conversations">
     {% for c in conversations %}
     <li>
-      <p><strong>{{ c.other_label }}</strong>{% if c.sender_unverified %} · <span class="badge badge-unverified">{% translate "unconfirmed address" %}</span>{% endif %}{% if c.unread_count %} · <span class="badge badge-lost">{% blocktranslate count n=c.unread_count %}{{ n }} new{% plural %}{{ n }} new{% endblocktranslate %}</span>{% endif %}{% if not c.is_open %} · <span class="badge">{% translate "Closed" %}</span>{% endif %}{% if c.has_risky %} · <span class="badge badge-status">{% translate "Be careful" %}</span>{% endif %}</p>
+      <p><strong>{{ c.other_label }}</strong>{% if c.unread_count %} · <span class="badge badge-lost">{% blocktranslate count n=c.unread_count %}{{ n }} new{% plural %}{{ n }} new{% endblocktranslate %}</span>{% endif %}{% if not c.is_open %} · <span class="badge">{% translate "Closed" %}</span>{% endif %}{% if c.has_risky %} · <span class="badge badge-status">{% translate "Be careful" %}</span>{% endif %}</p>
       {% if c.last_excerpt %}<p class="help">{% if c.last_from_me %}{% translate "You:" %} {% endif %}{{ c.last_excerpt }}</p>{% endif %}
       <p><a class="button button-secondary" href="{% url 'messaging:thread' c.public_id %}">{% translate "Open the conversation" %}</a>
         <span class="help">{% blocktranslate count n=c.message_count %}{{ n }} message{% plural %}{{ n }} messages{% endblocktranslate %}{% if c.last_message_at %}, {{ c.last_message_at|date:"j. n. Y. H:i" }}{% endif %}</span></p>
