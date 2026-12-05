@@ -8,7 +8,15 @@ from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
 from . import risk, services
-from .models import BlockedEmail, ClosedBy, Conversation, Message, Participant, email_hash
+from .models import (
+    BlockedEmail,
+    ClosedBy,
+    Conversation,
+    Message,
+    Participant,
+    Role,
+    email_hash,
+)
 
 
 class ParticipantInline(admin.TabularInline):
@@ -52,9 +60,10 @@ RISK_LABELS = {
     "giftcard": _("gift cards"),
     "code": _("codes"),
 }
-LEAVING_SITE_LABELS = {
-    risk.PHONE: _("a phone number from an unconfirmed address"),
-    risk.OTHER_APP: _("another app, from an unconfirmed address"),
+WARNING_SIGN_LABELS = {
+    risk.PHONE: _("a phone number from the person who wrote"),
+    risk.OTHER_APP: _("another app, from the person who wrote"),
+    risk.SPECIAL_TARIFF: _("a special-tariff number"),
 }
 
 
@@ -63,18 +72,15 @@ def page_warnings(message):
     """What the recipient's conversation page warns about this message.
 
     The stored categories (messaging/safety.py, kept when the message was
-    written), and, as the page does, the phone number or other app checked
-    now while the author's address is unconfirmed (messaging/risk.py).
+    written), and the signs the page checks when it is built, by the same
+    call (messaging/views.py, ``risk.warning_signs``).
     """
     if not message.pk:
         return "-"
     # A category without a label (added to safety.py later) is shown as stored.
     labels = [str(RISK_LABELS.get(c, c)) for c in message.risk_categories]
-    author = message.conversation.participants.select_related("contact").get(
-        role=message.author_role
-    )
-    if not author.is_verified:
-        labels += [str(LEAVING_SITE_LABELS[s]) for s in risk.leaving_site_signs(message.body)]
+    signs = risk.warning_signs(message.body, message.author_role == Role.SENDER)
+    labels += [str(WARNING_SIGN_LABELS[s]) for s in signs]
     return ", ".join(labels) or "-"
 
 
@@ -89,6 +95,7 @@ class MessageInline(admin.TabularInline):
         photo_preview,
         page_warnings,
         "via_contact_form",
+        "held",
     )
     readonly_fields = fields
 
@@ -116,7 +123,10 @@ class ConversationAdmin(admin.ModelAdmin):
         "participants__email",
         "flag_reason",
     )
+    # "Reported" changes only through the actions, so held messages are never
+    # left behind (messaging.services.clear_reports).
     readonly_fields = (
+        "is_flagged",
         "public_id",
         "report",
         "sender_key",
@@ -131,7 +141,7 @@ class ConversationAdmin(admin.ModelAdmin):
         "created_at",
         "last_message_at",
     )
-    fields = ("is_flagged", *readonly_fields)
+    fields = readonly_fields
     inlines = [ParticipantInline, MessageInline]
     actions = ["close_conversations", "block_senders", "clear_flags"]
     date_hierarchy = "created_at"
@@ -159,9 +169,10 @@ class ConversationAdmin(admin.ModelAdmin):
             services.block_sender(conversation, note=f"admin: {request.user}")
         self.message_user(request, _("Senders blocked and conversations closed."), messages.SUCCESS)
 
-    @admin.action(description=_("Clear the reported flag"))
+    @admin.action(description=_("Clear the reported flag and pass on held messages"))
     def clear_flags(self, request, queryset):
-        queryset.update(is_flagged=False)
+        services.clear_reports(queryset)
+        self.message_user(request, _("Reports cleared."), messages.SUCCESS)
 
 
 @admin.register(Message)
@@ -178,6 +189,7 @@ class MessageAdmin(admin.ModelAdmin):
         page_warnings,
         "is_risky",
         "via_contact_form",
+        "held",
         "created_at",
     ]
     list_select_related = ("conversation",)

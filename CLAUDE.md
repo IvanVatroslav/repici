@@ -257,7 +257,8 @@ messages through the contact form but cannot read it
 only by `/razgovor/<id>/slika/<message>/` after a rights check, stored under
 a secret name in the same storage as public photos; messages from an
 unconfirmed sender are labelled "nepotvrđena adresa" and get a warning when
-they give a phone number or name a chat app, and names that pose as an
+they give a phone number or name a chat app (changed on 5 December 2026,
+see below: no label, the warning for every sender), and names that pose as an
 office are refused (`messaging/risk.py`). That day `make test` (189),
 `make lint`, `make check`, `make bdd` (234 passed, 4 tour scenarios skipped)
 and `make bdd-tour` (4) passed on native Windows. Seen only by the suite's
@@ -418,6 +419,29 @@ like GET. After merging `review-fixes` at `eb464e6`: `make test` (372),
 shards) and `make bdd-tour` (5) passed on native Windows. Looked at in
 headless Chrome at 375, 768 and 1280 px; never on a real phone, never
 posted to a social network, the poster never printed on paper.
+Fixed on 5 December 2026 after a tester played a scammer and a spammer
+(branch `worktree-agent-ac063543f18dcb522`), not yet reviewed by the owner:
+the message rules warn on transport and fuel fees and on SMS codes asked
+for without the word (`messaging/safety.py`); the "Oprezno" box goes by
+what a message says and who wrote it, not by a confirmed address, and
+"nepotvrđena adresa" is gone (`messaging/risk.py`, `warning_signs`, decided
+for the owner); more office names and names mixing alphabets are refused;
+public text that names the site or speaks for its moderators is refused
+(`reports/public_text.py`); a report with another public report's photo, or
+a found or spotted report whose text asks for money or a code, is held "Na
+provjeri" by a flag the site writes itself (`flags/screening.py`); at most
+`CONTACT_START_REPORT_LIMIT` (3) new conversations per report per
+connection a day; a poster's new-message emails are grouped per report
+(`PosterDigest`); after one side reports a conversation, the other side's
+messages wait for a moderator. That day on native Windows, after merging
+`review-fixes` at `eb464e6`: `make test` (368), `make lint` and `make
+check` passed; the whole suite in four shards had 422 passed, 5 skipped and
+13 failed, all of `matching.feature` because that run lacked the model
+files, and `matching.feature` then passed alone (13) after one scenario
+fix; every new scenario was seen failing against deliberately broken code.
+`make bdd-tour` (5) passed. Seen only by the suite's
+headless browser and mail catcher, never on a screen or a phone. Owner
+items are in `docs/NEEDS_OWNER.md`.
 
 What comes next is in `docs/NEXT.md`.
 

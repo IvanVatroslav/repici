@@ -8,6 +8,7 @@ from django.utils.html import format_html, format_html_join
 from django.utils.translation import gettext_lazy as _
 
 from contacts.models import PosterContact
+from flags import screening
 from flags import services as flag_services
 from flags.admin import ReportFlagInline, hide_after_confirming
 from messaging.services import close_for_hidden_reports
@@ -141,12 +142,17 @@ class ReportAdmin(admin.ModelAdmin):
     @admin.display(description=_("Same photo as"))
     def same_photo(self, obj):
         """Other reports with a photo of the same bytes (sha256) or the same
-        dHash, as links: twenty copies of one fake show as one group."""
+        dHash, as links: twenty copies of one fake show as one group.
+
+        The same relation as the site's "same photo" flag
+        (flags.screening.photo_twin), which names only the first public
+        twin of a new report; this lists every one, in any status, for
+        reports posted before that rule too."""
         photos = list(obj.photos.all())
         if not photos:
             return "-"
         same = Q(photos__sha256__in={p.sha256 for p in photos}) | Q(
-            photos__phash__in={p.phash for p in photos}
+            photos__phash__in={p.phash for p in photos if p.phash != screening.BLANK_PHASH}
         )
         others = (
             Report.objects.filter(same)

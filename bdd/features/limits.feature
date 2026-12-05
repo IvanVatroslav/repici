@@ -4,8 +4,9 @@ Feature: Limits against spam
   The test instance runs with small limits (see bdd/run.py): 5 new reports per
   hour from one connection, 5 reports per day with one email address (the
   production default), 12 forms with photos per hour from one connection,
-  3 new conversations per day from one connection, 2 new conversations per
-  day from one email address, and 8 messages per conversation per hour.
+  3 new conversations per day from one connection, 2 of them about one
+  report, 2 new conversations per day from one email address, and 8
+  messages per conversation per hour.
   People share one connection unless a step puts them on another. An IPv6
   connection is its whole /64: one phone or home line can use any address
   in it.
@@ -84,13 +85,12 @@ Feature: Limits against spam
     And Petra's manage page of "Crnka" lists no conversations
 
   Scenario: At the limit, the form does not tell who posted a report or who wrote about it
-    # Three new conversations per connection and day on the test instance.
-    # Past that, a poster's address and a finder's address must get the same
-    # answer as any other address.
+    # Two new conversations about one report per connection and day on the
+    # test instance. Past that, a poster's address and a finder's address
+    # must get the same answer as any other address.
     Given Ana has posted a lost cat report named "Mrkva"
     When Marko writes "Vidio sam je kod pekare." to the poster
     And Ivo writes "Vidio sam je u parku." to the poster
-    And Petra writes "Vidjela sam je na tramvajskoj stanici." to the poster
     And someone else tries to write "Je li ovo tvoja mačka?" to the poster with Ana's address
     Then he is told "Previše poruka"
     When someone else tries to write "Opet ja, o Mrkvi." to the poster with Marko's address
@@ -112,13 +112,32 @@ Feature: Limits against spam
     And Marko has received exactly 2 emails
 
   Scenario: Starting conversations is limited per connection
-    Given Ana has posted a lost cat report named "Mrkva"
-    When Marko writes "Vidio sam je kod pekare." to the poster
-    And Ivo writes "Vidio sam je u parku." to the poster
-    And Petra writes "Vidjela sam je na tramvajskoj stanici." to the poster
-    And Luka tries to write "I ja sam je vidio." to the poster
+    Given these reports were posted:
+      | poster | kind | animal | place      | name  |
+      | Ana    | lost | cat    | Trešnjevka | Mrkva |
+      | Ivo    | lost | dog    | Jarun      | Rex   |
+    When Marko writes "Vidio sam je kod pekare." to the poster of "Mrkva"
+    And Petra writes "Vidjela sam je u parku." to the poster of "Mrkva"
+    And Marko writes "Vidio sam i Rexa." to the poster of "Rex"
+    And Luka tries to write "Rex je kod mene." to the poster of "Rex"
     Then Luka is told "Previše poruka"
-    And Ana's manage page lists 3 conversations
+    And Ivo's manage page of "Rex" lists 1 conversation
+
+  Scenario: Starting conversations about one report is limited per connection
+    # A tester sent 26 messages from 26 invented addresses to one report in
+    # ten seconds on 5 December 2026, and its owner got 26 emails.
+    Given these reports were posted:
+      | poster | kind | animal | place      | name  |
+      | Ana    | lost | cat    | Trešnjevka | Mrkva |
+      | Ivo    | lost | dog    | Jarun      | Rex   |
+    When Marko writes "Vidio sam je kod pekare." to the poster of "Mrkva"
+    And Petra writes "Vidjela sam je u parku." to the poster of "Mrkva"
+    And Luka tries to write "I ja sam je vidio." to the poster of "Mrkva"
+    Then Luka is told "Previše poruka"
+    When Luka writes "Rex je kod mene." to the poster of "Rex"
+    And Luka moves to a connection of his own
+    And Luka writes "I ja sam vidio Mrkvu." to the poster of "Mrkva"
+    Then Ana's manage page of "Mrkva" lists 3 conversations
 
   Scenario: Messages in one conversation are limited per hour
     Given Ana has posted a lost cat report named "Mrkva"
@@ -168,6 +187,7 @@ Feature: Limits against spam
     Given Ana has posted a lost cat report named "Mrkva"
     And Marko has written "Vidio sam je kod tržnice." to the poster
     When Ivo writes "Ja sam Marko." to the poster 3 times with Marko's address
+    And Luka moves to a connection of his own
     And Luka writes "Vidio sam je i ja." to the poster
     Then Luka receives an email "Otvori da dobiješ odgovor o oglasu"
     And Marko has received exactly 1 email "Nova poveznica na tvoj razgovor"

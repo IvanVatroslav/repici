@@ -2,8 +2,8 @@
 
 A confirmed address is what lets mail flow and a phone go public: the
 reminders, the emails about finds nearby and about every new message, the
-opted-in phone on the report page and poster (contacts/disclosure.py), and
-no "nepotvrđena adresa" label on a sender's messages. All of them read
+opted-in phone on the report page and poster (contacts/disclosure.py). It
+takes no warning away (messaging/risk.py, ``warning_signs``). All of them read
 ``PosterContact.email_confirmed_at`` or ``Participant.email_verified_at``,
 and only the two functions below write them.
 

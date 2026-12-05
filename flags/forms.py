@@ -4,7 +4,7 @@ from django.utils.translation import gettext_lazy as _
 
 from core.forms import HoneypotMixin
 
-from .models import Reason
+from .models import VISITOR_REASONS
 
 
 class FlagForm(HoneypotMixin, forms.Form):
@@ -16,7 +16,7 @@ class FlagForm(HoneypotMixin, forms.Form):
 
     reason = forms.ChoiceField(
         label=_("What is wrong with this report?"),
-        choices=Reason.choices,
+        choices=VISITOR_REASONS,
         widget=forms.RadioSelect,
         error_messages={"required": _("Choose what is wrong with the report.")},
     )
