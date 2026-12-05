@@ -55,6 +55,36 @@ class LeavingTheSiteTests(SimpleTestCase):
         self.assertEqual(risk.leaving_site_signs(REVIEWERS_MESSAGE), (risk.PHONE, risk.OTHER_APP))
 
 
+class WarningSignsTests(SimpleTestCase):
+    def test_the_writer_to_the_poster_gets_the_box_for_a_number_or_an_app(self):
+        """A confirmed scammer lost his warnings with one click; who writes decides now."""
+        self.assertEqual(
+            risk.warning_signs(REVIEWERS_MESSAGE, by_sender=True), (risk.PHONE, risk.OTHER_APP)
+        )
+
+    def test_the_posters_own_number_earns_no_box(self):
+        """The poster answering with her number is the handover the site exists for."""
+        self.assertEqual(risk.warning_signs("Nazovi me na 091 234 5678.", by_sender=False), ())
+
+    def test_a_special_tariff_number_warns_whoever_writes_it(self):
+        """Calling 064 costs the owner money; a tester's "Nazovi me na 064 500 600" got no box."""
+        for by_sender in (True, False):
+            with self.subTest(by_sender=by_sender):
+                self.assertIn(
+                    risk.SPECIAL_TARIFF,
+                    risk.warning_signs("Imam je. Nazovi me odmah na 064 500 600", by_sender),
+                )
+        self.assertEqual(
+            risk.warning_signs("Nazovi me na 091 234 5678.", by_sender=True), (risk.PHONE,)
+        )
+
+    def test_an_honest_message_without_a_number_gets_no_box(self):
+        """House numbers and times are not phone numbers."""
+        for text in ("Vidio sam je kod broja 12.", "Dovest ću je večeras u 19:30."):
+            with self.subTest(text=text):
+                self.assertEqual(risk.warning_signs(text, by_sender=True), ())
+
+
 class AuthorityNameTests(SimpleTestCase):
     def test_an_ordinary_first_name_is_accepted(self):
         """Refusing real names would stop honest finders at the form."""

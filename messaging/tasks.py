@@ -67,15 +67,6 @@ def _report_in_review(participant: Participant) -> bool:
     )
 
 
-def _unconfirmed_author_leads_off_site(recipient: Participant, new_messages: list) -> bool:
-    """Whether the email should carry the "phone number or chat app from an
-    unconfirmed address" warning, as the conversation page does."""
-    author = recipient.conversation.participants.exclude(pk=recipient.pk).first()
-    if author is None or author.is_verified:
-        return False
-    return any(risk.leaving_site_signs(m.body) for m in new_messages)
-
-
 @task("messaging.send_sender_link")
 def send_sender_link(participant_id: int) -> None:
     """The one email a sender gets before they open it: their conversation link.
@@ -224,11 +215,12 @@ def notify(participant_id: int) -> None:
                                 "body": m.body,
                                 # The photo itself is never sent by email.
                                 "has_photo": bool(m.photo),
+                                # The conversation page's "Oprezno" box, in words.
+                                "signs": risk.warning_signs(m.body, m.author_role == Role.SENDER),
                             }
                             for m in new
                         ],
                         "any_risky": any(m.is_risky for m in new),
-                        "any_leaving_site": _unconfirmed_author_leads_off_site(participant, new),
                     },
                 )
             participant.last_notified_at = now

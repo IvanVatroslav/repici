@@ -113,10 +113,8 @@ class MessageView:
     risk: tuple[str, ...]
     show_risk: bool
     via_contact_form_note: bool
-    # The other person wrote it and has not confirmed their address.
-    author_unverified: bool
-    # messaging.risk signs (a phone number, a chat app), kept only for a
-    # message of such an author: between confirmed people they are ordinary.
+    # messaging.risk.warning_signs of the other person's message (a phone
+    # number, a chat app, a special tariff); empty for the viewer's own.
     leaving_site: tuple[str, ...]
     # Address of the rights-checked photo view, "" without a photo.
     photo_url: str
@@ -131,7 +129,6 @@ class ThreadView:
     is_open: bool
     closed_by: str
     other_label: str
-    other_verified: bool
     me_verified: bool
     report: PublicReport | None
     report_gone: bool
@@ -177,12 +174,10 @@ def build_thread_view(
     secret_mark = ""
     if is_poster and report is not None and report.report_type == ReportType.LOST:
         secret_mark = report.secret_mark
-    other_unverified = other is not None and not other.is_verified
     message_views = []
     for index, m in enumerate(conversation.messages.order_by("created_at", "id")):
         mine = m.author_role == viewer.role
-        author_unverified = other_unverified and not mine
-        leaving_site = risk.leaving_site_signs(m.body) if author_unverified else ()
+        leaving_site = () if mine else risk.warning_signs(m.body, m.author_role == Role.SENDER)
         message_views.append(
             MessageView(
                 mine=mine,
@@ -192,7 +187,6 @@ def build_thread_view(
                 risk=tuple(m.risk_categories),
                 show_risk=bool(m.risk_categories or leaving_site) and not mine,
                 via_contact_form_note=m.via_contact_form and index > 0,
-                author_unverified=author_unverified,
                 leaving_site=leaving_site,
                 photo_url=_photo_url(conversation, m),
                 photo_width=m.photo_width,
@@ -205,7 +199,6 @@ def build_thread_view(
         is_open=conversation.is_open,
         closed_by=conversation.closed_by,
         other_label=other_label,
-        other_verified=bool(other and other.is_verified),
         me_verified=viewer.is_verified,
         report=public,
         report_gone=report is None,

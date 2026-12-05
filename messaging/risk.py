@@ -1,18 +1,18 @@
 """Signs that a message leads off the site, and names that pose as an authority.
 
 Next to messaging/safety.py (what is refused, and wording about money and
-codes), these two checks cover what a keyword list cannot: the sender whose
-address nobody has confirmed.
+codes), these checks cover what a keyword list cannot.
 
-* ``leaving_site_signs``: a phone number, or the name of a chat app. Both are
-  ordinary between honest people, so nothing is refused. The conversation
-  page shows a warning on such a message only while its sender's address is
-  unconfirmed (messaging/views.py), because that is the documented opening
-  of a fake-finder scam: "write to me on WhatsApp" from an address that does
-  not exist.
-* ``poses_as_authority``: the optional first name on the contact form is
-  shown above every message, so "Veterinarska stanica" or the site's own
-  name would lend a stranger an authority nobody checked.
+* ``warning_signs``: a phone number or the name of a chat app in a message
+  from the person who wrote to the poster, and a special-tariff number from
+  anybody. Phone numbers and apps are ordinary between honest people, so
+  nothing is refused; the warning is advice, because "write to me on
+  WhatsApp" is the documented opening of a fake-finder scam. Confirming an
+  address takes one click, so it is no sign of honesty and plays no part.
+* ``poses_as_authority`` and ``mixes_alphabets``: the optional first name
+  on the contact form is shown above every message, so "Veterinarska
+  stanica", the site's own name or a name in disguise would lend a stranger
+  an authority nobody checked.
 """
 
 import re
@@ -24,6 +24,7 @@ from .safety import normalise
 
 PHONE = "phone"
 OTHER_APP = "other_app"
+SPECIAL_TARIFF = "special_tariff"
 
 # Written in the folded form normalise() produces (lower case, no diacritics),
 # without the ending, so "na Viberu" and "preko Telegrama" match too.
@@ -68,6 +69,21 @@ def leaving_site_signs(text: str) -> tuple[str, ...]:
         signs.append(PHONE)
     if OTHER_APP_PATTERN.search(normalise(text)):
         signs.append(OTHER_APP)
+    return tuple(signs)
+
+
+def warning_signs(text: str, by_sender: bool) -> tuple[str, ...]:
+    """What the "Oprezno" box says about a message, by what it says and who
+    wrote it, never by whether an address is confirmed (docs/DECISIONS.md,
+    "Warnings depend on the message and its author").
+
+    A phone number or a chat app counts only from the person who wrote to
+    the poster (``by_sender``): that is how a fake finder leads an owner off
+    the site. A special-tariff number counts from anybody.
+    """
+    signs = list(leaving_site_signs(text)) if by_sender else []
+    if phones.text_contains_special_tariff(text):
+        signs.append(SPECIAL_TARIFF)
     return tuple(signs)
 
 

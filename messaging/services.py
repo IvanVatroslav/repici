@@ -417,15 +417,13 @@ class ConversationSummary:
     last_excerpt: str
     last_from_me: bool
     has_risky: bool
-    sender_unverified: bool
 
 
-def _leads_off_site(conversation: Conversation, sender: Participant | None) -> bool:
-    """Whether an unconfirmed sender gave a phone number or named a chat app."""
-    if sender is None or sender.is_verified:
-        return False
+def _leads_off_site(conversation: Conversation) -> bool:
+    """Whether the sender's messages carry the conversation page's "Oprezno" box
+    (a phone number, a chat app, a special tariff)."""
     bodies = conversation.messages.filter(author_role=Role.SENDER).values_list("body", flat=True)
-    return any(risk.leaving_site_signs(body) for body in bodies)
+    return any(risk.warning_signs(body, by_sender=True) for body in bodies)
 
 
 def owner_summaries(report: Report, other_label_default: str) -> list[ConversationSummary]:
@@ -455,8 +453,7 @@ def owner_summaries(report: Report, other_label_default: str) -> list[Conversati
                 if last
                 else "",
                 last_from_me=bool(last and last.author_role == Role.POSTER),
-                has_risky=conv.has_risky or _leads_off_site(conv, sender),
-                sender_unverified=bool(sender and not sender.is_verified),
+                has_risky=conv.has_risky or _leads_off_site(conv),
             )
         )
     return out
