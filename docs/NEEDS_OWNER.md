@@ -32,6 +32,13 @@ never on a real phone.
    OpenStreetMap credit stays, as its licence requires.
 8. **"Provjeri e-mail" after a message** is one bold sentence, with the
    cases under "Zašto e-mail?". Still word for word the same for every case.
+9. **Second batch.** The resolve button is shortened to "Ljubimac je doma"
+   (outlined, no longer green). Your own messages in a conversation are
+   lavender with a violet left rule instead of filled violet. The manage
+   page opens the search plan at the part for the days since posting (day
+   0, days 1 and 2, days 3 to 6, then later; dogs: day 0, then later) and
+   folds the rest under "Cijeli plan". The safety advice in a conversation
+   moved under the messages: open while there is one message, folded after.
 
 ### Still open
 
