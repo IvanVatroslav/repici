@@ -1,7 +1,6 @@
 """Sign-up, confirmation, matching and retention for radius alerts."""
 
 import logging
-import math
 from datetime import timedelta
 
 from django.conf import settings
@@ -10,6 +9,7 @@ from django.db.models import F
 from django.utils import timezone
 
 from contacts.models import PosterContact
+from jobs import grouped
 from jobs.queue import enqueue
 from messaging.models import email_hash
 from reports.models import Report, Status
@@ -93,38 +93,20 @@ def queue_report(report: Report) -> int:
 
 
 def schedule(subscription: AlertSubscription) -> None:
-    """Queue a grouped alert email, like messaging.services.schedule_notification.
+    """Queue a grouped alert email (jobs/grouped.py).
 
     If one is already pending, the new report simply goes out with it.
     Otherwise it is due now, or when ALERT_MIN_INTERVAL_SECONDS since the
     last alert email have passed.
     """
-    due = due_after_interval(subscription.last_notified_at, timezone.now())
-    claim_and_queue(subscription, due, "alerts.send_alert")
+    due = due_after_interval(subscription.last_notified_at)
+    grouped.schedule(subscription, due, "alerts.send_alert", subscription_id=subscription.pk)
 
 
-def due_after_interval(last_notified_at, now):
+def due_after_interval(last_notified_at):
     """Now, or ALERT_MIN_INTERVAL_SECONDS after the last grouped email if that is later."""
     interval = timedelta(seconds=settings.ALERT_MIN_INTERVAL_SECONDS)
-    if last_notified_at and last_notified_at + interval > now:
-        return last_notified_at + interval
-    return now
-
-
-def claim_and_queue(subscription, due, task_name: str) -> None:
-    """Mark the grouped email as due and queue its job, unless one is already pending.
-
-    ``subscription`` is an ``AlertSubscription`` or a ``NearbyFindsSubscription``;
-    both have ``notify_due_at`` and a task that takes ``subscription_id``.
-    """
-    claimed = (
-        type(subscription)
-        .objects.filter(pk=subscription.pk, notify_due_at__isnull=True)
-        .update(notify_due_at=due)
-    )
-    if claimed:
-        delay = max(0, math.ceil((due - timezone.now()).total_seconds()))
-        enqueue(task_name, subscription_id=subscription.pk, delay_seconds=delay)
+    return grouped.due_after_interval(last_notified_at, timezone.now(), interval)
 
 
 def purge_unconfirmed() -> int:

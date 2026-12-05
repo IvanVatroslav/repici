@@ -378,6 +378,21 @@ def step_grouped_email(context, who, subject, one, two):
     context.first_notification, context.last_email = matching[0], email
 
 
+@given("the mail server keeps the next email to {who:Person} waiting")
+def step_hold_next(context, who):
+    context.mailbox.hold_next(person(context, who).email)
+
+
+@when("the email to {who:Person} is waiting at the mail server")
+def step_email_waiting(context, who):
+    context.mailbox.wait_until_held(person(context, who).email)
+
+
+@when("the mail server lets the email to {who:Person} through")
+def step_release(context, who):
+    context.mailbox.release(person(context, who).email)
+
+
 @then("it arrived no sooner than the notification interval after the first one")
 def step_interval(context):
     gap = context.last_email.received_at - context.first_notification.received_at

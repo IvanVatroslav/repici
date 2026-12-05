@@ -48,16 +48,37 @@ class Mailbox:
     def clear(self) -> None:
         self._request("DELETE")
 
-    def refuse_next(self, address: str) -> None:
-        """Make the mail server turn away the next email to ``address`` once."""
+    def _post(self, path: str, address: str) -> None:
         req = urllib.request.Request(
-            f"{self.api_url}/refuse",
+            f"{self.api_url}{path}",
             data=json.dumps({"to": address}).encode(),
             headers={"Content-Type": "application/json"},
             method="POST",
         )
         with urllib.request.urlopen(req, timeout=10):
             pass
+
+    def refuse_next(self, address: str) -> None:
+        """Make the mail server turn away the next email to ``address`` once."""
+        self._post("/refuse", address)
+
+    def hold_next(self, address: str) -> None:
+        """Make the mail server keep the next email to ``address`` waiting (see release)."""
+        self._post("/hold", address)
+
+    def release(self, address: str) -> None:
+        self._post("/release", address)
+
+    def wait_until_held(self, address: str, timeout: float = 30) -> None:
+        """Wait until an email to ``address`` is waiting at the mail server."""
+        deadline = time.monotonic() + timeout
+        while True:
+            with urllib.request.urlopen(f"{self.api_url}/held", timeout=10) as response:
+                if address.lower() in json.loads(response.read().decode()):
+                    return
+            if time.monotonic() > deadline:
+                raise AssertionError(f"No email to {address} reached the mail server in {timeout}s")
+            time.sleep(0.1)
 
     def all(self) -> list[Email]:
         return [

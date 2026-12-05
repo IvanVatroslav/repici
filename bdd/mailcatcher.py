@@ -16,10 +16,18 @@ HTTP API (JSON):
                        address with a temporary error (451), like a mail
                        server that is briefly unavailable; DELETE /messages
                        also forgets these
+    POST   /hold       body {"to": address}: keep the next email to that
+                       address waiting before it is accepted, like a slow
+                       mail server, until POST /release names the address
+                       or HOLD_SECONDS have passed; DELETE /messages lets
+                       a waiting email through and forgets the rest
+    GET    /held       the addresses whose email is waiting right now
+    POST   /release    body {"to": address}: accept the waiting email
     GET    /health     "ok"
 """
 
 import argparse
+import asyncio
 import email
 import email.policy
 import json
@@ -33,6 +41,11 @@ _lock = threading.Lock()
 _messages: list[dict] = []
 _next_id = 1
 _refuse: set[str] = set()
+_hold: set[str] = set()  # the next email to these addresses waits
+_held: set[str] = set()  # an email to these addresses is waiting now
+_released: set[str] = set()
+# Below the app's EMAIL_TIMEOUT (15 s), so a hold never makes the send fail.
+HOLD_SECONDS = 10
 
 
 def _text_body(msg) -> str:
@@ -42,10 +55,29 @@ def _text_body(msg) -> str:
     return part.get_content()
 
 
+async def _wait_if_held(recipients: list[str]) -> None:
+    with _lock:
+        held = _hold.intersection(recipients)
+        _hold.difference_update(held)
+        _held.update(held)
+    if not held:
+        return
+    deadline = time.monotonic() + HOLD_SECONDS
+    while time.monotonic() < deadline:
+        with _lock:
+            if held <= _released:
+                break
+        await asyncio.sleep(0.1)
+    with _lock:
+        _held.difference_update(held)
+        _released.difference_update(held)
+
+
 class Handler:
     async def handle_DATA(self, server, session, envelope):  # noqa: N802 (aiosmtpd API)
         global _next_id
         msg = email.message_from_bytes(envelope.original_content, policy=email.policy.default)
+        await _wait_if_held([t.lower() for t in envelope.rcpt_tos])
         with _lock:
             refused = _refuse.intersection(t.lower() for t in envelope.rcpt_tos)
             if refused:
@@ -81,6 +113,9 @@ class Api(BaseHTTPRequestHandler):
         elif self.path == "/messages":
             with _lock:
                 self._send(200, list(_messages))
+        elif self.path == "/held":
+            with _lock:
+                self._send(200, sorted(_held))
         else:
             self._send(404, {"error": "not found"})
 
@@ -89,17 +124,27 @@ class Api(BaseHTTPRequestHandler):
             with _lock:
                 _messages.clear()
                 _refuse.clear()
+                _hold.clear()
+                _released.update(_held)
             self._send(200, {"deleted": True})
         else:
             self._send(404, {"error": "not found"})
 
     def do_POST(self):  # noqa: N802 (http.server API)
+        length = int(self.headers.get("Content-Length", "0"))
+        address = json.loads(self.rfile.read(length) or b"{}").get("to", "").lower()
         if self.path == "/refuse":
-            length = int(self.headers.get("Content-Length", "0"))
-            address = json.loads(self.rfile.read(length) or b"{}").get("to", "")
             with _lock:
-                _refuse.add(address.lower())
+                _refuse.add(address)
             self._send(200, {"refusing": address})
+        elif self.path == "/hold":
+            with _lock:
+                _hold.add(address)
+            self._send(200, {"holding": address})
+        elif self.path == "/release":
+            with _lock:
+                _released.add(address)
+            self._send(200, {"released": address})
         else:
             self._send(404, {"error": "not found"})
 

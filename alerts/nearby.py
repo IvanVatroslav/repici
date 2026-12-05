@@ -23,9 +23,9 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from django.conf import settings
-from django.utils import timezone
 
 from contacts.models import PosterContact
+from jobs import grouped
 from messaging.models import email_hash
 from reports.models import Report, ReportType, Status
 
@@ -149,14 +149,42 @@ def queue_find(find: Report) -> int:
     return len(chosen)
 
 
+def queue_finds_from_before_confirmation(lost: Report) -> int:
+    """At the moment the owner confirms their address: queue the finds
+    posted since they asked to hear about them, which ``queue_find`` skipped
+    because the address was not confirmed yet. Finds already queued are
+    not queued twice."""
+    subscription = NearbyFindsSubscription.objects.filter(report=lost).first()
+    if subscription is None:
+        return 0
+    finds = (
+        Report.objects.currently_active()
+        .near(lost.public_location, settings.NEARBY_FINDS_RADIUS_M / 1000)
+        .filter(
+            report_type__in=FIND_TYPES,
+            species=lost.species,
+            created_at__gte=subscription.created_at,
+        )
+        .order_by("pk")
+    )
+    queued = 0
+    for find in finds:
+        if any(s.pk == subscription.pk for s in owners_to_tell(find)):
+            PendingNearbyFind.objects.get_or_create(subscription=subscription, report=find)
+            queued += 1
+    if queued:
+        schedule(subscription)
+    return queued
+
+
 def schedule(subscription: NearbyFindsSubscription) -> None:
     due = capped_due(
-        services.due_after_interval(subscription.last_notified_at, timezone.now()),
+        services.due_after_interval(subscription.last_notified_at),
         subscription.window_started_at,
         subscription.sent_in_window,
         settings.NEARBY_FINDS_DAILY_LIMIT,
     )
-    services.claim_and_queue(subscription, due, "alerts.send_nearby_finds")
+    grouped.schedule(subscription, due, "alerts.send_nearby_finds", subscription_id=subscription.pk)
 
 
 def count_sent(subscription: NearbyFindsSubscription, now: datetime) -> list[str]:

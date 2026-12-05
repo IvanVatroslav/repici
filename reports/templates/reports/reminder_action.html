@@ -9,7 +9,7 @@
   <h1>{% if action == "extend" %}{% translate "Still looking?" %}{% else %}{% translate "Is your pet home?" %}{% endif %}</h1>
   <p class="lead">{{ label }}</p>
   {% if not possible %}
-    <p class="notice">{% translate "This report is no longer active, so nothing was changed." %}</p>
+    <p class="notice">{{ unchanged }}</p>
   {% else %}
   <div class="next-step">
     {% if action == "extend" %}

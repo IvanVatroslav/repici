@@ -21,29 +21,39 @@ class Command(BaseCommand):
         self._stop = False
         signal.signal(signal.SIGTERM, self._request_stop)
         signal.signal(signal.SIGINT, self._request_stop)
+        # Per process: each worker runs every periodic task when it starts and
+        # then on its own clock. Every periodic task is safe to run twice at
+        # the same moment (docs/ARCHITECTURE.md, "Background jobs").
         last_run: dict[str, float] = {}
         self.stdout.write("Worker started")
         while not self._stop:
             if not once:
                 # Drop broken or expired DB connections between long-running loops.
                 close_old_connections()
-            now = time.monotonic()
-            for p in queue.periodic_tasks():
-                if now - last_run.get(p.name, -1e9) >= p.every_seconds:
-                    last_run[p.name] = now
-                    try:
-                        p.func()
-                    except Exception:
-                        logger.exception("Periodic task %s failed", p.name)
-            queue.requeue_stale()
+            self._run_due_periodic(last_run)
             worked = False
             while not self._stop and queue.run_once():
                 worked = True
+                # Also between jobs, so a backlog (thousands of photos to
+                # embed) never holds up expiry, retention or the sweeps.
+                self._run_due_periodic(last_run)
             if once:
                 break
             if not worked:
                 time.sleep(poll)
         self.stdout.write("Worker stopped")
+
+    def _run_due_periodic(self, last_run: dict[str, float]) -> None:
+        """Run each periodic task whose interval has passed, and put back stale jobs."""
+        now = time.monotonic()
+        for p in queue.periodic_tasks():
+            if now - last_run.get(p.name, -1e9) >= p.every_seconds:
+                last_run[p.name] = now
+                try:
+                    p.func()
+                except Exception:
+                    logger.exception("Periodic task %s failed", p.name)
+        queue.requeue_stale()
 
     def _request_stop(self, *_):
         self._stop = True
