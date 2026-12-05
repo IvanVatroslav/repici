@@ -557,6 +557,48 @@ owner approved "Tell owners of nearby finds": an opt-in on the lost report.
   grouping, against someone posting fake finds near a known lost report.
   Finds over the cap wait for the next window; none are dropped.
 
+## Sharing in layers (built 5 December 2026)
+
+The owner: sharing must be trivial from any app, with fallbacks down to
+copy and paste. A sharing audit wrote a layered design; how it works is in
+`docs/ARCHITECTURE.md`, "Sharing". The coordinator settled its open points
+on 5 December 2026; each is the owner's to reverse (`docs/NEEDS_OWNER.md`).
+
+- **Short address at the top level**, `host/KOD`: six characters printed in
+  capitals, looked up by prefix of the public id, case ignored. No
+  migration and nothing stored. A prefix such as `host/o/KOD` was not
+  taken: the whole typed address is the domain plus seven characters.
+- **"Resolved" means home only for a lost report.** Until a lost report can
+  end two ways ("Kod kuće je" and "Zatvori oglas", part 2, which needs a
+  stored value), a resolved lost report counts as home, because the only
+  button says "Ljubimac je doma". Resolved found and spotted reports get
+  neutral words ("Oglas je zatvoren").
+- **Not built: links to ordinary Facebook and Instagram posts, and wording
+  for posting on someone else's behalf** (the design's items 14 to 17). A
+  linked post can show a phone number that the site's own text rules
+  refuse, and the wording needs the lawyer's read.
+- **A `?v=` cache version on the preview image address**, from its ETag. It
+  identifies nobody; apps that keep a picture by its address fetch it again
+  after an edit or "home".
+- **No paste button** (clipboard-read permission), **no installable web app
+  with a share target** (Android only, after installing), **no QR code on
+  the 4:5 picture** (not seen on a phone).
+- **Instagram in part 1**, ahead of the design's order, because the owner
+  named it: the 9:16 story picture, the caption with the address to type,
+  the Link-sticker steps, and the short address printed on every picture.
+  A link in an Instagram caption cannot be tapped, so the typed address is
+  the way from Instagram to the page.
+- **No SMS and no Messenger button.** Both are reached through the phone's
+  share sheet; `sms:` with a body and no number is undocumented, and
+  Messenger's send dialog needs an app id and does not work on phones.
+- **Compression for Facebook's crawler is the proxy's job**, not the app's
+  (README, deployment notes).
+- **Coming in part 2** (after other branches are merged): the "open in your
+  browser" line by User-Agent in four places, an expired lost report
+  linking to posting a sighting with the contact form closed, the two ways
+  to end a lost report, the "Podijeli" pill in the first screen and which
+  button is filled where.
+
 ## Hosting plan (nothing is deployed yet)
 
 The app is containers plus Postgres, so it can run anywhere. The planned
