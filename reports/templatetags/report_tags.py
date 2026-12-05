@@ -6,6 +6,8 @@ from django.utils.timesince import timesince
 from django.utils.translation import gettext as _
 from django.utils.translation import npgettext_lazy
 
+from reports import codes
+
 register = template.Library()
 
 # Units for "how long ago": Croatian "prije" takes the genitive ("prije
@@ -18,6 +20,12 @@ AGO_UNITS = {
     "hour": npgettext_lazy("ago", "%(num)d hour", "%(num)d hours", "num"),
     "minute": npgettext_lazy("ago", "%(num)d minute", "%(num)d minutes", "num"),
 }
+
+
+@register.filter
+def looks_like_code(path):
+    """Whether a not-found address was probably a mistyped report code (reports/codes.py)."""
+    return codes.looks_like_code(str(path))
 
 
 @register.filter
