@@ -284,6 +284,13 @@ def step_visitor_told(context, text):
     expect(p.locator("#contact")).to_contain_text(text)
 
 
+@then('the report page no longer asks "{question:Q}"')
+def step_not_asked(context, question):
+    p = visitor(context).page
+    expect(p.locator("#contact")).to_be_visible()
+    expect(p.get_by_text(question, exact=True)).to_have_count(0)
+
+
 @then("the report page offers no contact form")
 def step_no_contact_form(context):
     p = visitor(context).page

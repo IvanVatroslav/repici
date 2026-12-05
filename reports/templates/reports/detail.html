@@ -110,7 +110,7 @@
   {% endif %}
   {# A resolved or expired report cannot be written to: no question asked above that sentence. #}
   {% if report.status == "active" or is_owner %}{% include "messaging/_contact_block.html" %}
-  {% else %}<p class="muted">{% translate "This report is no longer active, so it cannot be contacted through the site." %}</p>{% endif %}
+  {% else %}<p class="muted" id="contact">{% translate "This report is no longer active, so it cannot be contacted through the site." %}</p>{% endif %}
   </div>
 
   <div class="detail-more">

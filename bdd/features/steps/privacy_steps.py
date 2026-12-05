@@ -391,15 +391,19 @@ def step_offers_call(context, number):
     assert href[5:].replace("-", "") == digits, href
 
 
-@then('the tile of what to do offers "{call:Q}" beside "{write:Q}"')
+@then('the tile of what to do offers "{call:Q}" under "{write:Q}", on one line each')
 def step_tile_call(context, call, write):
+    # On a phone the two stack, so neither label wraps to a second line.
     tile = visitor(context).page.locator(".next-step")
     call_link = tile.get_by_role("link", name=call, exact=True)
     write_link = tile.get_by_role("link", name=write, exact=True)
     expect(call_link).to_have_attribute("href", re.compile(r"^tel:\+"))
     call_box, write_box = call_link.bounding_box(), write_link.bounding_box()
-    assert abs(call_box["y"] - write_box["y"]) < 2 and call_box["x"] > write_box["x"], (
-        f"{call!r} should sit right of {write!r}: {call_box}, {write_box}"
+    assert call_box["y"] >= write_box["y"] + write_box["height"], (
+        f"{call!r} should sit under {write!r}: {call_box}, {write_box}"
+    )
+    assert call_box["height"] <= 50 and write_box["height"] <= 50, (
+        f"A label wraps: {call_box}, {write_box}"
     )
 
 
