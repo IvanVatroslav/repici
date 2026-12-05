@@ -813,6 +813,26 @@ English, the English wording fixes and privacy text, `templates/500.html`,
 the English journey and the crawl. Never seen: the Dockerfile's changed
 compile step, a real search engine reading the alternates.
 
+Added on 5 December 2026 (English slice C, branch
+`worktree-agent-a54620301e04324d6`), not yet reviewed by the owner:
+sharing in English (`docs/DECISIONS.md`, D4 and D6). Croatian pages'
+share blocks are unchanged. An English page's (report page, after
+posting, manage page, a resolved report's update block) offers the
+Croatian set first under "In Croatian", its pictures, poster and texts
+labelled "(in Croatian)", then the English set folded under "In English"
+with the `/en/QD7JM8` link, the English poster and pictures and an
+outlined "Share" (`reports.sharing.offered`, `_share_set.html`,
+`_share_update_set.html`). QR codes and typed addresses carry no prefix.
+English share texts, image and poster say "this pet" and "it", never the
+Croatian noun's "him" or "her", and drop "colour:" (`locale/en`). On
+native Windows after merging `review-fixes`: `make test` (491), `make
+lint`, `make check` ("No changes detected"), `make bdd` without @tour and
+@matching (595 passed, 0 failed, 19 skipped, two shards, 1141 s) and
+`make bdd-tour` without @matching (5) passed; every new scenario and unit
+test was seen failing against broken code. Looked at in headless Chrome
+at 375 px (the block folded and open, the poster, the share image).
+Never seen: a real phone or app, a native British reader of the texts.
+
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
 
