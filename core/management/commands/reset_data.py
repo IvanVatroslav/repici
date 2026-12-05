@@ -1,4 +1,5 @@
-"""Delete every report, conversation, alert subscription, curated place, job and photo.
+"""Delete every report, conversation, alert subscription, curated place,
+first-aid entry, job and photo.
 Dev and BDD only.
 
 The BDD suite (bdd/) resets the data before every scenario so each one starts
@@ -28,6 +29,7 @@ from django.db import close_old_connections, connection, transaction
 
 from adapters.storage import private_storage
 from alerts.models import AlertSubscription
+from firstaid.models import FirstAidEntry
 from jobs.models import Job
 from messaging.models import BlockedEmail, Conversation
 from operations.models import OperatorNotice
@@ -70,6 +72,7 @@ def reset_everything() -> int:
                 Report.objects.all().delete()  # photos, contacts, match candidates
                 HomeTally.objects.all().delete()  # outlives reports on purpose
                 CuratedPlace.objects.all().delete()  # and their opening hours
+                FirstAidEntry.objects.all().delete()
                 Job.objects.all().delete()
                 Session.objects.all().delete()
                 LogEntry.objects.all().delete()

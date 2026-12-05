@@ -1,0 +1,72 @@
+"""firstaid/data/drafts.json: the drafts a vet has not read yet."""
+
+import json
+import re
+
+from django.core.exceptions import ValidationError
+from django.test import SimpleTestCase
+
+from firstaid.management.commands.load_first_aid import DRAFTS, entry_from
+from firstaid.models import LANGUAGES, validate_source_lines
+
+CROATIAN_LETTERS = re.compile("[čćđšžČĆĐŠŽ]")
+# A phone number: a run of digits, perhaps with spaces, slashes or dashes.
+PHONE_NUMBER = re.compile(r"\d[\d /-]{6,}\d")
+SHOWN_FIELDS = ("name", "summary", "do", "dont", "how_fast", "tell_vet")
+
+
+def records():
+    return json.loads(DRAFTS.read_text(encoding="utf-8"))
+
+
+def shown_text(entry, language):
+    return "\n".join(entry.text(field, language) for field in SHOWN_FIELDS)
+
+
+class DraftsTests(SimpleTestCase):
+    def test_no_draft_is_published_or_claims_a_vet_read_it(self):
+        """The file never publishes: only a vet, in the admin, does."""
+        entries = [entry_from(record) for record in records()]
+        self.assertEqual([e.slug for e in entries if e.is_published or e.vet_read_on], [])
+
+    def test_every_draft_is_complete_in_both_languages_with_sources(self):
+        """Each draft can be read by a vet in Croatian and English and says where it comes from."""
+        incomplete = [
+            record["slug"]
+            for record in records()
+            if not all(entry_from(record).has_language(code) for code in LANGUAGES)
+            or not record["sources"]
+        ]
+        self.assertEqual(incomplete, [])
+
+    def test_sources_are_web_addresses(self):
+        """The admin refuses a source line that is not an address; so must the file."""
+        for record in records():
+            with self.subTest(record["slug"]):
+                try:
+                    validate_source_lines("\n".join(record["sources"]))
+                except ValidationError as error:
+                    self.fail(str(error))
+
+    def test_english_text_has_no_croatian_letters(self):
+        """The English pages show only English (english.feature's crawl checks the same)."""
+        entries = [entry_from(record) for record in records()]
+        self.assertEqual(
+            [e.slug for e in entries if CROATIAN_LETTERS.search(shown_text(e, "en"))], []
+        )
+
+    def test_no_phone_number_in_any_entry(self):
+        """Numbers come from the checked places list, never from an entry."""
+        entries = [entry_from(record) for record in records()]
+        found = [
+            e.slug
+            for e in entries
+            for code in LANGUAGES
+            if PHONE_NUMBER.search(shown_text(e, code))
+        ]
+        self.assertEqual(found, [])
+
+    def test_addresses_are_unique(self):
+        """Two drafts with one address: the loader would keep only the first."""
+        slugs = [record["slug"] for record in records()]
+        self.assertEqual(len(slugs), len(set(slugs)))
