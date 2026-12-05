@@ -660,6 +660,27 @@ the report's id and the file name, and any other error propagates
 cached for up to an hour. Unit tests cover the reading; no test covers the
 view's branch. Never seen: a broken file through the running app, S3.
 
+Fixed on 5 December 2026 (branch `worktree-agent-a4652730a323d1078`), not
+yet reviewed by the owner: the map tiles sent no Referer, because the
+site's `Referrer-Policy: same-origin` strips it, and OpenStreetMap's tile
+policy requires one and may block such traffic without notice. Leaflet's
+tile layer in `static/js/map-base.js`, through which every map on the site
+loads its tiles, now sets `referrerPolicy: "strict-origin-when-cross-origin"`:
+the tiles send the site's origin, never the page's path; the site-wide
+policy is unchanged. The privacy page now says what the tile server learns
+(the visitor's address, the part of the map, this site's address).
+`.env.example`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` and an owner
+item on choosing a tile provider (`docs/NEEDS_OWNER.md`) say the rest. The
+new `security.feature` scenarios read the Referer the browser was about to
+send when the suite stopped the tile request: no header before the fix,
+the full report address with `unsafe-url`, the origin after it. On native
+Windows: `make test` (423), `make lint`, `make check` ("No changes
+detected") passed; with `BDD_SHARDS=1`, alerts, browsing, districts,
+links, navigation, owning, places, posting, privacy and security passed
+(274 of 274), and flags, moderation and sharing passed (114 of 114). The whole suite and
+`make bdd-tour` were not run. Never seen: a real tile server answering,
+production, any browser but the suite's Chromium.
+
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
 
