@@ -7,7 +7,7 @@ import re
 
 from behave import then, when
 from playwright.sync_api import expect
-from support import web
+from support import ui, web
 from support.scenario import page, person, report
 
 THREAD_LINK = re.compile(r"/razgovor/[A-Za-z0-9]+/[\w-]+/$")
@@ -67,22 +67,9 @@ def step_message_not_labelled(context):
     expect(context.last_message.locator(".msg-meta .badge")).to_have_count(0)
 
 
-TINT = "rgb(243, 238, 251)"
-
-
 @then('{who:Person}\'s page has one lavender tile, and it asks "{question:Q}"')
 def step_one_tile_asks(context, who, question):
-    tiles = (
-        page(context, who)
-        .locator("main")
-        .evaluate(
-            """(main, tint) => [...main.querySelectorAll('*')]
-            .filter(el => getComputedStyle(el).backgroundColor === tint
-                && parseFloat(getComputedStyle(el).borderTopLeftRadius) < 100)
-            .map(el => el.innerText)""",
-            TINT,
-        )
-    )
+    tiles = ui.lavender_tiles(page(context, who))
     assert len(tiles) == 1 and question in tiles[0], f"Expected one tile {question!r}: {tiles}"
     text = page(context, who).locator("main").inner_text()
     assert "Potvrdi svoju e-mail adresu" not in text, "The page also asks her to open the link"

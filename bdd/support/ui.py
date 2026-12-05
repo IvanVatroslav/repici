@@ -366,6 +366,22 @@ def visible_text(page: Page) -> str:
     return page.locator("body").inner_text()
 
 
+# The site's lavender, as the browser reports it: the one tile on a page and
+# the selected chips.
+TINT = "rgb(243, 238, 251)"
+
+
+def lavender_tiles(page: Page) -> list[str]:
+    """The texts of the lavender tiles in the page's main part (not its pills)."""
+    return page.locator("main").evaluate(
+        """(main, tint) => [...main.querySelectorAll('*')]
+            .filter(el => getComputedStyle(el).backgroundColor === tint
+                && parseFloat(getComputedStyle(el).borderTopLeftRadius) < 100)
+            .map(el => el.innerText)""",
+        TINT,
+    )
+
+
 # The HTTP status of the document the page shows (Navigation Timing).
 DOCUMENT_STATUS = "performance.getEntriesByType('navigation')[0]?.responseStatus ?? 0"
 
