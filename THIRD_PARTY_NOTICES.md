@@ -163,6 +163,8 @@ image.
 Map tiles: © OpenStreetMap contributors, ODbL. Attribution is shown on every
 map (`MAP_TILE_ATTRIBUTION`).
 
+Draft places' points (`places/data/drafts.json`): © OpenStreetMap contributors, ODbL, looked up through Nominatim.
+
 ### City district boundaries (`reports/data/zagreb_districts.geojson`)
 
 Granice gradskih četvrti: Grad Zagreb, Registar prostornih jedinica (stanje
