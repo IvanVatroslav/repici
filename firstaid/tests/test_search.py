@@ -1,17 +1,24 @@
 """firstaid/search.py: what a typed phrase finds among the drafts, best first.
 
-The table runs over the real drafts (firstaid/data/drafts.json) as the list
-page would see them if every draft were published. Each row names the entry
-the phrase must find first, or among the first three.
+The first tables run over the real first-aid drafts (firstaid/data/drafts.json)
+as the list page would see them if every draft were published. The tables
+of both parts add the guide's test entries (tests/data/guide-sample.json,
+test wording only: the real guide file is written elsewhere). Each row names
+the entry the phrase must find first, or among the first three.
 """
 
 import json
+from pathlib import Path
 
 from django.test import SimpleTestCase
 
-from firstaid.management.commands.load_first_aid import DRAFTS, entry_from
+from firstaid.loading import FIRST_AID_FILE as DRAFTS
+from firstaid.loading import first_aid_entry_from as entry_from
+from firstaid.loading import guide_entry_from
 from firstaid.public import to_document
-from firstaid.search import fold, rank, read_query, word_match
+from firstaid.search import AID, GUIDE, fold, rank, read_query, word_match
+
+GUIDE_SAMPLE = Path(__file__).resolve().parent / "data" / "guide-sample.json"
 
 
 def documents(language: str):
@@ -19,8 +26,19 @@ def documents(language: str):
     return [to_document(entry_from(record), language) for record in records]
 
 
+def guide_documents(language: str):
+    records = json.loads(GUIDE_SAMPLE.read_text(encoding="utf-8"))
+    return [to_document(guide_entry_from(record), language) for record in records]
+
+
+def slugs(found):
+    return [slug for _section, slug in found]
+
+
 HR = documents("hr")
 EN = documents("en")
+BOTH_HR = HR + guide_documents("hr")
+BOTH_EN = EN + guide_documents("en")
 
 # (phrase, the entry it must find, "first" or "top3")
 CROATIAN = [
@@ -104,6 +122,23 @@ ENGLISH = [
     ("burnt", "opekline", "first"),
 ]
 
+# Both parts: (phrase, (part, entry) it must find first).
+BOTH_CROATIAN = [
+    ("pas pojeo čokoladu", (AID, "cokolada")),
+    ("čokolada", (AID, "cokolada")),
+    ("smije li mačka tunu", (GUIDE, "probna-tuna")),
+    ("tuna", (GUIDE, "probna-tuna")),
+    ("smije li pas čokoladu", (GUIDE, "probna-cokolada")),
+    ("mogu li psu dati mrkvu", (GUIDE, "probna-mrkva")),
+]
+BOTH_ENGLISH = [
+    ("dog ate chocolate", (AID, "cokolada")),
+    ("my dog swallowed chocolate", (AID, "cokolada")),
+    ("can my cat have tuna", (GUIDE, "probna-tuna")),
+    ("is chocolate safe for dogs", (GUIDE, "probna-cokolada")),
+    ("can I give my dog carrots", (GUIDE, "probna-mrkva")),
+]
+
 NOTHING = [
     ("nogomet", HR),
     ("rođendanska zabava", HR),
@@ -120,7 +155,7 @@ class SearchTableTests(SimpleTestCase):
     def _check(self, rows, docs):
         failures = []
         for phrase, slug, place in rows:
-            found = rank(phrase, docs)
+            found = slugs(rank(phrase, docs))
             wanted = found[:1] if place == "first" else found[:3]
             if slug not in wanted:
                 failures.append(f"{phrase!r}: wanted {slug} {place}, got {found[:3]}")
@@ -133,6 +168,16 @@ class SearchTableTests(SimpleTestCase):
     def test_english_phrases_find_their_entry(self):
         """An English phrase finds the right entry on the English page."""
         self._check(ENGLISH, EN)
+
+    def test_both_parts_lead_with_what_the_phrase_asks(self):
+        """ "Ate it" leads with first aid, "may it have it" with the guide, in both languages."""
+        failures = [
+            f"{phrase!r}: wanted {wanted}, got {rank(phrase, docs)[:3]}"
+            for rows, docs in ((BOTH_CROATIAN, BOTH_HR), (BOTH_ENGLISH, BOTH_EN))
+            for phrase, wanted in rows
+            if rank(phrase, docs)[:1] != [wanted]
+        ]
+        self.assertEqual(failures, [])
 
     def test_unrelated_phrases_find_nothing(self):
         """A phrase about nothing on the list, or only filler and an animal, finds no entry."""
@@ -155,11 +200,11 @@ class SearchRuleTests(SimpleTestCase):
     def test_named_animal_is_not_searched_for(self):
         """ "Mačka" names the animal: it is kept aside, not matched against text."""
         query = read_query("Mačka je pojela ljiljan")
-        self.assertEqual((query.words, query.animal), (("ljiljan",), "cat"))
+        self.assertEqual((query.words, query.animal, query.favours), (("ljiljan",), "cat", AID))
 
     def test_side_word_matches_stay_out_of_the_results(self):
         """Entries that share only "auto" with the phrase do not bury the answer."""
-        found = rank("udario ga auto", HR)
+        found = slugs(rank("udario ga auto", HR))
         self.assertEqual(
             (found[0], [s for s in found if s in ("antifriz", "krpelj")]), ("udario-ga-auto", [])
         )

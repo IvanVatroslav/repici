@@ -1,9 +1,9 @@
-"""The first-aid search: which published entries a typed phrase finds, best first.
+"""The search of first aid and the food guide: which entries a typed phrase finds, best first.
 
-Pure functions over the page's own list (tens of entries, all loaded for the
-list anyway), standard library only. Each word of the phrase is compared
-with the words of an entry's name, its "words people type" and its summary
-line, in the page's language:
+Pure functions over the entries of both lists (tens of entries, loaded for
+the list anyway), standard library only. Each word of the phrase is
+compared with the words of an entry's name, its "words people type" and its
+summary line, in the page's language:
 
 - case, Croatian letters and "đ"/"dj" are folded ("cokolada" is "čokolada");
 - a word that shares all but its last two letters with another counts
@@ -13,7 +13,11 @@ line, in the page's language:
 - filler words and verbs people put round the thing are dropped
   ("pas pojeo čokoladu", "my cat is having tremors");
 - a named animal ("mačka", "dog") is not searched for, but an entry about
-  only the other animal counts half.
+  only the other animal counts half;
+- a phrase that says the pet already ate it ("pojeo", "swallowed") favours
+  first aid, a phrase that asks whether it may ("smije li", "is it safe")
+  favours the guide; with neither, or both, first aid wins a tie, because
+  the person may be in a hurry.
 
 Why not Postgres (``unaccent``, ``pg_trgm``): docs/DECISIONS.md, "First aid".
 """
@@ -41,6 +45,10 @@ MIN_SCORE = 1.0
 TAIL_FRACTION = 0.3
 # An entry about only the other animal than the one named counts this much.
 OTHER_ANIMAL_FACTOR = 0.5
+# An entry of the part the phrase asks for (first aid or the guide) counts this much more.
+INTENT_FACTOR = 1.5
+# The two parts the search covers.
+AID, GUIDE = "aid", "guide"
 MAX_QUERY_LENGTH = 200
 MAX_QUERY_WORDS = 12
 
@@ -57,16 +65,35 @@ FILLER_WORDS = frozenset(
         kako koji koja koje li me meni mi mo moj moja moje moju mu na nam nas nego neki
         nesto nije njegov njen od on ona ono oni pa po pod sa se si sta sto su sve ta
         taj te ti to toga uz vec za sam smo ste mora moze treba trebam sada sad danas
-        jucer malo puno vise jako odmah upravo pojeo pojela pojelo jeo jela progutao
-        progutala polizao polizala lizao lizala dobio dobila ima imao imala dogodilo
+        jucer malo puno vise jako odmah upravo dobio dobila ima imao imala dogodilo
         napravio napravila radi pomoc pomozite hitno molim ucinim uciniti uraditi radim
         napraviti an and are as at be been by can could did do does for from has have
         having he her his how if in into is it its just might my of on or our she should
         so some something that the their them then there this too was we what when which
-        who will with would you your ate eaten eat eating swallowed swallow licked lick
+        who will with would you your eat eating
         got gets get getting happened help think thinks maybe now please urgent urgently
         veterinar veterinara veterinaru vet vets ljubimac ljubimca pet pets zivotinja
         zivotinju zivotinje animal animals
+        """
+    )
+)
+
+# Already folded. Words that say the pet already ate or licked it: first
+# aid. Not searched for, like the filler words.
+EATEN_WORDS = frozenset(
+    _words(
+        """
+        pojeo pojela pojelo pojeli jeo jela progutao progutala progutalo polizao polizala
+        lizao lizala ate eaten swallowed swallow licked lick
+        """
+    )
+)
+# Words that ask whether it may have it: the guide. Still searched for.
+QUESTION_WORDS = frozenset(
+    _words(
+        """
+        smije smiju smijem smijes smijemo dati dam dajem dajes davati hraniti hranim
+        hranis safe allowed give giving feed feeding
         """
     )
 )
@@ -95,6 +122,8 @@ ANIMAL_WORDS = {
 class Document:
     """What the search reads of one entry, in one language."""
 
+    # AID or GUIDE.
+    section: str
     slug: str
     name: str
     words: str
@@ -122,20 +151,38 @@ class Query:
     words: tuple[str, ...]
     # "cat", "dog" or None when the phrase names neither or both.
     animal: str | None
+    # AID, GUIDE or None when the phrase says neither or both.
+    favours: str | None
+
+
+def _favoured(words: list[str]) -> str | None:
+    eaten = any(word in EATEN_WORDS for word in words)
+    asks = any(word in QUESTION_WORDS for word in words)
+    if eaten == asks:
+        return None
+    return AID if eaten else GUIDE
 
 
 def read_query(text: str) -> Query:
-    """The words worth searching for, and the animal the phrase names."""
+    """The words worth searching for, the animal the phrase names and the part it asks for."""
     named = set()
     kept = []
-    for word in words_of(text[:MAX_QUERY_LENGTH]):
+    every = words_of(text[:MAX_QUERY_LENGTH])
+    for word in every:
         animal = next((kind for kind, words in ANIMAL_WORDS.items() if word in words), None)
         if animal:
             named.add(animal)
-        elif word not in FILLER_WORDS and len(word) > 1 and word not in kept:
+        elif (
+            word not in FILLER_WORDS
+            and word not in EATEN_WORDS
+            and len(word) > 1
+            and word not in kept
+        ):
             kept.append(word)
     return Query(
-        words=tuple(kept[:MAX_QUERY_WORDS]), animal=named.pop() if len(named) == 1 else None
+        words=tuple(kept[:MAX_QUERY_WORDS]),
+        animal=named.pop() if len(named) == 1 else None,
+        favours=_favoured(every),
     )
 
 
@@ -177,11 +224,13 @@ def score(query: Query, document: Document) -> float:
     )
     if query.animal and document.animal not in (query.animal, "both"):
         total *= OTHER_ANIMAL_FACTOR
+    if query.favours == document.section:
+        total *= INTENT_FACTOR
     return total
 
 
-def rank(text: str, documents: list[Document]) -> list[str]:
-    """The slugs of the entries ``text`` finds, best first; empty if none."""
+def rank(text: str, documents: list[Document]) -> list[tuple[str, str]]:
+    """(section, slug) of the entries ``text`` finds, best first; empty if none."""
     query = read_query(text)
     if not query.words:
         return []
@@ -191,10 +240,19 @@ def rank(text: str, documents: list[Document]) -> list[str]:
         if points >= MIN_SCORE:
             # An entry about exactly the animal named wins a tie over "both".
             exact_animal = query.animal is not None and document.animal == query.animal
-            scored.append((-points, not exact_animal, fold(document.name), document.slug))
+            # Then first aid before the guide: the person may be in a hurry.
+            scored.append(
+                (
+                    -points,
+                    not exact_animal,
+                    document.section != AID,
+                    fold(document.name),
+                    (document.section, document.slug),
+                )
+            )
     if not scored:
         return []
     # Entries that share only a side word with the phrase ("auto" in "udario
     # ga auto") would bury the answer under a long list.
     floor = min(scored)[0] * TAIL_FRACTION
-    return [slug for points, *_order, slug in sorted(scored) if points <= floor]
+    return [key for points, *_order, key in sorted(scored) if points <= floor]
