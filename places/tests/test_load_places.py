@@ -106,6 +106,12 @@ class PlaceFromRecordTests(SimpleTestCase):
         """Half a point would be stored as no point or a wrong one."""
         self.assert_refused(changed(longitude=None), "longitude")
 
+    def test_a_point_in_split_is_kept_and_one_in_vienna_refused(self):
+        """Places cover all of Croatia (PLACES_AREA_BBOX), never a point abroad."""
+        place, _hours = place_from(changed(latitude=43.508, longitude=16.44))
+        self.assertEqual((place.location.y, place.location.x), (43.508, 16.44))
+        self.assert_refused(changed(latitude=48.2082, longitude=16.3738), "latitude")
+
     def test_a_field_the_file_does_not_have_is_refused(self):
         """The public notes are the owner's to write; a typo is never ignored."""
         self.assert_refused(changed(note="Javna napomena"), "note")

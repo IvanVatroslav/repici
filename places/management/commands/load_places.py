@@ -26,7 +26,7 @@ from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from places.models import CuratedHours, CuratedPlace, is_in_service_area
+from places.models import CuratedHours, CuratedPlace, is_in_places_area
 from reports.geo import make_point
 
 DRAFTS = Path(__file__).resolve().parents[2] / "data" / "drafts.json"
@@ -77,7 +77,7 @@ def _point(record: dict):
     for field, value in (("latitude", latitude), ("longitude", longitude)):
         if isinstance(value, bool) or not isinstance(value, int | float):
             raise _refuse(field, "must be a number, or null together with the other coordinate")
-    if not is_in_service_area(latitude, longitude):
+    if not is_in_places_area(latitude, longitude):
         raise _refuse("latitude", "the point is outside the area this site covers")
     return make_point(latitude, longitude)
 

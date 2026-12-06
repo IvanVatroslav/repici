@@ -19,7 +19,7 @@ from django.utils.translation import gettext_lazy as _
 from firstaid.models import lines
 from reports.geo import make_point
 
-from .models import CuratedHours, CuratedPlace, is_in_service_area
+from .models import CuratedHours, CuratedPlace, is_in_places_area
 
 WEEK = 7
 # A plain link: nothing loads from OpenStreetMap until staff follow it.
@@ -92,7 +92,7 @@ class CuratedPlaceForm(forms.ModelForm):
             missing = "latitude" if latitude is None else "longitude"
             self.add_error(missing, _("Fill in both coordinates, or neither."))
             return cleaned
-        if not is_in_service_area(latitude, longitude):
+        if not is_in_places_area(latitude, longitude):
             self.add_error("latitude", _("The place is outside the area this site covers."))
             return cleaned
         self.instance.location = make_point(latitude, longitude)

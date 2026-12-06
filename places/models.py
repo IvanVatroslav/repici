@@ -1,15 +1,17 @@
-"""Vets and shelters that staff entered by hand and checked by phone.
+"""Vets and shelters that staff keep in the admin.
 
 A place may wait in the admin as an unpublished draft (for example one
 collected from the place's own website by ``load_places``) without its
-point, the day of the phone check or who made the call. A published place
-needs all three (``clean`` and a check constraint), so "Checked by phone
-on <date>" is true of everything public.
+point or a phone check. A published place needs its point and either a
+phone check (the day of the call and who made it) or sources that were
+read (their addresses and the day), checked by ``clean`` and by check
+constraints. The public line says which one it is and never claims more:
+"Checked by phone on <date>" only where someone phoned.
 
 Public pages never get these model instances: places/public.py builds a
 ``PublicPlace`` from an explicit list of fields, so ``checked_by`` (who made
-the call), the sources of a draft and unpublished places stay inside the
-admin.
+the call), the source addresses and their note, and unpublished places
+stay inside the admin.
 """
 
 from django.conf import settings
@@ -54,8 +56,9 @@ def validate_not_in_future(day) -> None:
         raise ValidationError(_("The check cannot be in the future."), code="future")
 
 
-def is_in_service_area(latitude: float, longitude: float) -> bool:
-    south, west, north, east = settings.SERVICE_AREA_BBOX
+def is_in_places_area(latitude: float, longitude: float) -> bool:
+    """Whether a point is inside PLACES_AREA_BBOX, the box vets and shelters may be in."""
+    south, west, north, east = settings.PLACES_AREA_BBOX
     return south <= latitude <= north and west <= longitude <= east
 
 
@@ -111,8 +114,8 @@ class CuratedPlace(models.Model):
         _("published"),
         default=False,
         help_text=_(
-            "Only published places are shown on the site. Needs the point, the day of "
-            "the phone check and who checked."
+            "Only published places are shown on the site. Needs the point, and a phone "
+            "check or sources that were read; the page says which."
         ),
     )
     # Where a draft came from (load_places). Internal: never on a public page.
@@ -151,16 +154,37 @@ class CuratedPlace(models.Model):
         verbose_name = _("place")
         verbose_name_plural = _("places")
         constraints = [
-            # The rule of clean() again, so no path round the admin can break it.
+            # The rules of clean() again, so no path round the admin can break them.
+            # A phone check is whole or absent, so the public "Checked by
+            # phone" line can rely on last_checked alone.
+            models.CheckConstraint(
+                condition=Q(last_checked__isnull=True, checked_by="")
+                | (Q(last_checked__isnull=False) & ~Q(checked_by="")),
+                name="places_phone_check_whole",
+            ),
             models.CheckConstraint(
                 condition=Q(is_published=False)
-                | (Q(location__isnull=False) & Q(last_checked__isnull=False) & ~Q(checked_by="")),
-                name="places_published_needs_phone_check",
+                | (
+                    Q(location__isnull=False)
+                    & (
+                        Q(last_checked__isnull=False)
+                        | (~Q(sources="") & Q(source_read_on__isnull=False))
+                    )
+                ),
+                name="places_published_needs_point_and_check",
             ),
         ]
 
     def __str__(self):
         return self.name
+
+    @property
+    def is_phone_checked(self) -> bool:
+        return self.last_checked is not None and bool(self.checked_by.strip())
+
+    @property
+    def has_read_sources(self) -> bool:
+        return bool(self.sources.strip()) and self.source_read_on is not None
 
     def clean(self):
         errors = {}
@@ -168,31 +192,46 @@ class CuratedPlace(models.Model):
             self.phone = phones.clean(self.phone)
         except ValidationError as error:
             errors["phone"] = error
-        if self.is_published:
+        errors.update(self._half_phone_check())
+        if self.is_published and not errors:
             errors.update(self._missing_for_publishing())
         if errors:
             raise ValidationError(errors)
 
+    def _half_phone_check(self) -> dict:
+        """A day of a call without who made it, or the reverse, is no check."""
+        if self.last_checked is not None and not self.checked_by.strip():
+            return {
+                "checked_by": ValidationError(
+                    _("Fill in who phoned the place, or leave the day of the call empty."),
+                    code="no_checker",
+                )
+            }
+        if self.last_checked is None and self.checked_by.strip():
+            return {
+                "last_checked": ValidationError(
+                    _("Fill in the day of the call, or leave who phoned empty."),
+                    code="no_call_day",
+                )
+            }
+        return {}
+
     def _missing_for_publishing(self) -> dict:
-        """What a place needs before it is public, by field: nothing public
-        may claim a phone check that did not happen."""
+        """What a place needs before it is public, by field: its point, and a
+        phone check or sources that were read. The page then says which one."""
         missing = {}
         if self.location is None:
             missing["location"] = ValidationError(
                 _("A place can be published only with its point. Fill in both coordinates."),
                 code="no_point",
             )
-        if self.last_checked is None:
+        if not (self.is_phone_checked or self.has_read_sources):
             missing["last_checked"] = ValidationError(
                 _(
-                    "A place can be published only after someone phoned it. "
-                    "Fill in the day of the call."
+                    "A place can be published only after someone phoned it, or with sources "
+                    "that were read. Fill in the day of the call and who called."
                 ),
                 code="not_checked",
-            )
-        if not self.checked_by.strip():
-            missing["checked_by"] = ValidationError(
-                _("Fill in who phoned the place before publishing."), code="no_checker"
             )
         return missing
 

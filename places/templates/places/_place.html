@@ -11,5 +11,6 @@
     {# A plain link: nothing loads from Google until it is followed. #}
     <a class="button" href="{{ p.directions_url }}" rel="noopener">{% translate "Directions" %}</a>
   </p>
-  <p class="place-checked">{% blocktranslate with date=p.last_checked|full_date %}Checked by phone on {{ date }}{% endblocktranslate %}{% if p.website %} · <a href="{{ p.website }}" rel="noopener nofollow">{% translate "Website" %}</a>{% endif %}</p>
+  {# Says how the data is known and never more: a phone call only where someone phoned. #}
+  <p class="place-checked">{% if p.is_phone_checked %}{% blocktranslate with date=p.checked_on|full_date %}Checked by phone on {{ date }}{% endblocktranslate %}{% else %}{% blocktranslate with date=p.checked_on|full_date %}According to their website, read on {{ date }}. Call before you go.{% endblocktranslate %}{% endif %}{% if p.website %} · <a href="{{ p.website }}" rel="noopener nofollow">{% translate "Website" %}</a>{% endif %}</p>
 </li>

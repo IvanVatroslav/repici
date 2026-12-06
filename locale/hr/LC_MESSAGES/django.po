@@ -3372,11 +3372,11 @@ msgid "published"
 msgstr "objavljeno"
 
 msgid ""
-"Only published places are shown on the site. Needs the point, the day of the "
-"phone check and who checked."
+"Only published places are shown on the site. Needs the point, and a phone "
+"check or sources that were read; the page says which."
 msgstr ""
-"Na stranici se prikazuju samo objavljena mjesta. Za objavu trebaju točka, dan "
-"provjere telefonom i tko je provjerio."
+"Na stranici se prikazuju samo objavljena mjesta. Za objavu trebaju točka i "
+"provjera telefonom ili pročitani izvori; stranica kaže što od toga."
 
 msgid "Lowercase letters without diacritics, digits and hyphens only."
 msgstr "Samo mala slova bez dijakritičkih znakova, brojke i crtice."
@@ -3406,13 +3406,17 @@ msgid "A place can be published only with its point. Fill in both coordinates."
 msgstr "Mjesto se može objaviti samo s točkom na karti. Upiši obje koordinate."
 
 msgid ""
-"A place can be published only after someone phoned it. Fill in the day of "
-"the call."
+"A place can be published only after someone phoned it, or with sources that "
+"were read. Fill in the day of the call and who called."
 msgstr ""
-"Mjesto se može objaviti tek nakon što ga je netko nazvao. Upiši dan poziva."
+"Mjesto se može objaviti tek nakon što ga je netko nazvao ili s pročitanim "
+"izvorima. Upiši dan poziva i tko je nazvao."
 
-msgid "Fill in who phoned the place before publishing."
-msgstr "Prije objave upiši tko je nazvao mjesto."
+msgid "Fill in who phoned the place, or leave the day of the call empty."
+msgstr "Upiši tko je nazvao mjesto ili ostavi dan poziva prazan."
+
+msgid "Fill in the day of the call, or leave who phoned empty."
+msgstr "Upiši dan poziva ili ostavi prazno tko je nazvao."
 
 msgid "Fill in both coordinates, or neither."
 msgstr "Upiši obje koordinate ili nijednu."
@@ -3491,6 +3495,11 @@ msgstr "Upute"
 #, python-format
 msgid "Checked by phone on %(date)s"
 msgstr "Provjereno telefonom: %(date)s"
+
+# The Croatian date ends with a dot, which also ends the first sentence.
+#, python-format
+msgid "According to their website, read on %(date)s. Call before you go."
+msgstr "Prema njihovoj stranici, pročitano %(date)s Nazovi prije dolaska."
 
 msgid "Website"
 msgstr "Web-stranica"

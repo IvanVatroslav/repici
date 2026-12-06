@@ -122,6 +122,190 @@ def step_admin_row_order(context, first, second):
     assert order[0] < order[1], f"The rows are in this order: {rows}"
 
 
+# --- Drafts loaded from a file (load_places) --------------------------------------
+
+
+@given("these draft places are loaded from a file:")
+def step_drafts_loaded(context):
+    drafts = []
+    for row in context.table:
+        has_point = "point" not in row.headings or row["point"] == "yes"
+        place = curated.draft(_next_index(context), row["name"], has_point=has_point)
+        drafts.append(_remember(context, place))
+    context.draft_file = drafts
+    curated.load_drafts(context.cfg.manage, drafts)
+
+
+@when('the same file is loaded again with one more draft "{name:Q}"')
+def step_drafts_loaded_again(context, name):
+    extra = _remember(context, curated.draft(_next_index(context), name))
+    context.draft_file = [*context.draft_file, extra]
+    curated.load_drafts(context.cfg.manage, context.draft_file)
+
+
+@when('the moderator opens "{name:Q}" in the administration')
+def step_open_in_admin(context, name):
+    curated.open_in_admin(_moderator_page(context), context.base_url, name)
+
+
+@when('the moderator changes the address of "{name:Q}" to "{address:Q}"')
+def step_change_address(context, name, address):
+    p = _moderator_page(context)
+    curated.open_in_admin(p, context.base_url, name)
+    curated.fill(p, "Adresa", address)
+    curated.save(p)
+    expect(p.locator(".messagelist .success")).to_contain_text(name)
+
+
+@when('the moderator publishes "{name:Q}" without a phone call')
+def step_publish_unchecked(context, name):
+    p = _moderator_page(context)
+    curated.open_in_admin(p, context.base_url, name)
+    curated.tick_published(p)
+    curated.save(p)
+
+
+@when('the moderator publishes "{name:Q}" with today\'s phone check by "{who:Q}"')
+def step_publish_checked(context, name, who):
+    p = _moderator_page(context)
+    curated.open_in_admin(p, context.base_url, name)
+    curated.fill_phone_check(p, who)
+    context.places[name].checked_by = who
+    curated.save(p)
+
+
+@when('he enters the point of "{name:Q}" and saves')
+def step_enter_point(context, name):
+    p = page(context, "the moderator")
+    curated.fill_point(p, context.places[name])
+    curated.save(p)
+
+
+@then('the administration has saved "{name:Q}" as published')
+def step_saved_published(context, name):
+    p = page(context, "the moderator")
+    try:
+        expect(p.locator(".messagelist .success")).to_contain_text(name)
+    except AssertionError as exc:
+        errors = p.locator(".errornote, .errorlist").all_inner_texts()
+        raise AssertionError(f"{name!r} was not saved: {errors}") from exc
+    context.places[name].is_published = True
+
+
+@given('the moderator has published "{name:Q}" with today\'s phone check by "{who:Q}"')
+def step_has_published(context, name, who):
+    step_publish_checked(context, name, who)
+    step_saved_published(context, name)
+
+
+@given('the moderator has published "{name:Q}" without a phone call')
+def step_has_published_unchecked(context, name):
+    step_publish_unchecked(context, name)
+    step_saved_published(context, name)
+
+
+@then("no place says it was checked by phone")
+def step_none_phoned(context):
+    text = ui.visible_text(page(context, "he"))
+    assert "Provjereno telefonom" not in text, "A place nobody phoned says it was checked by phone"
+
+
+# Split, inside Croatia and far from Zagreb, and Vienna, outside it.
+SPLIT = (43.508, 16.44)
+VIENNA = (48.2082, 16.3738)
+
+
+@when('he tries to add the vet "{name:Q}", published with neither a phone check nor sources')
+def step_add_unchecked(context, name):
+    p = page(context, "the moderator")
+    place = curated.numbered(1, name, checked_days_ago=None, checked_by="")
+    curated.fill_form(p, context.base_url, place)
+    curated.save(p)
+
+
+@when('he tries to add the vet "{name:Q}" with the day of a call but not who called')
+def step_add_half_check(context, name):
+    p = page(context, "the moderator")
+    place = curated.numbered(1, name, checked_by="", is_published=False)
+    curated.fill_form(p, context.base_url, place)
+    curated.save(p)
+
+
+@when('he adds the vet "{name:Q}" in Split, open round the clock, in the administration')
+def step_add_split(context, name):
+    context.moderator_signed_in = True  # the step before this one signed in
+    place = curated.numbered(_next_index(context), name, latitude=SPLIT[0], longitude=SPLIT[1])
+    curated.add(page(context, "the moderator"), context.base_url, place)
+    _remember(context, place)
+
+
+@when('he tries to add the vet "{name:Q}" in Vienna')
+def step_add_vienna(context, name):
+    p = page(context, "the moderator")
+    place = curated.numbered(1, name, latitude=VIENNA[0], longitude=VIENNA[1])
+    curated.fill_form(p, context.base_url, place)
+    curated.save(p)
+
+
+@then('he is told "{text:Q}" at the field "{label:Q}"')
+def step_told_at_field(context, text, label):
+    shown = curated.field_error(page(context, "the moderator"), label)
+    assert text in shown, f"The field {label!r} says {shown!r}, not {text!r}"
+
+
+@then("the administration's list of places has exactly these places: {names}")
+def step_admin_has_exactly(context, names):
+    p = _moderator_page(context)
+    p.goto(context.base_url + curated.ADMIN_LIST_PATH)
+    links = p.locator("#result_list tbody tr th a").all_inner_texts()
+    shown = sorted(text.strip() for text in links)
+    assert shown == sorted(split_list(names)), f"The administration lists {shown}"
+
+
+@then('the administration has "{address:Q}" as the address of "{name:Q}"')
+def step_admin_address(context, address, name):
+    p = _moderator_page(context)
+    curated.open_in_admin(p, context.base_url, name)
+    shown = curated.field_value(p, "Adresa")
+    assert shown == address, f"The address of {name!r} is {shown!r}"
+
+
+def _assert_new_tab_without_referrer(link) -> None:
+    expect(link).to_have_attribute("target", "_blank")
+    rel = set((link.get_attribute("rel") or "").split())
+    assert {"noopener", "noreferrer"} <= rel, f"The link's rel is {rel}"
+
+
+@then('the page links each source of "{name:Q}", to open in a new tab without a referrer')
+def step_admin_source_links(context, name):
+    p = page(context, "the moderator")
+    for source in context.places[name].sources:
+        link = p.get_by_role("link", name=source, exact=True)
+        expect(link).to_have_attribute("href", source)
+        _assert_new_tab_without_referrer(link)
+
+
+@then('the page shows the day the sources of "{name:Q}" were read and what they say')
+def step_admin_source_note(context, name):
+    text = ui.visible_text(page(context, "the moderator"))
+    # Django's Croatian date format for the day curated.SOURCES_READ_ON.
+    for expected in ("30. studenoga 2026.", context.places[name].source_note):
+        assert expected in text, f"The page does not show {expected!r}"
+
+
+@then('the page links the point of "{name:Q}" on OpenStreetMap, to open in a new tab')
+def step_admin_point_link(context, name):
+    place = context.places[name]
+    lat, lng = f"{place.latitude:.6f}", f"{place.longitude:.6f}"
+    link = page(context, "the moderator").get_by_role(
+        "link", name="Otvori spremljenu točku na openstreetmap.org", exact=True
+    )
+    expect(link).to_have_attribute(
+        "href", f"https://www.openstreetmap.org/?mlat={lat}&mlon={lng}#map=18/{lat}/{lng}"
+    )
+    _assert_new_tab_without_referrer(link)
+
+
 # --- Opening the pages ------------------------------------------------------------
 
 

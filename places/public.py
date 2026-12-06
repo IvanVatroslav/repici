@@ -20,7 +20,8 @@ from reports.public import PublicPhone
 from . import opening
 from .models import CuratedHours, CuratedPlace
 
-# Columns a public query may load. checked_by is deliberately absent.
+# Columns a public query may load. checked_by, sources, source_note and
+# import_key are deliberately absent.
 PUBLIC_FIELDS = (
     "id",
     "name",
@@ -34,6 +35,7 @@ PUBLIC_FIELDS = (
     "hours_note",
     "note",
     "last_checked",
+    "source_read_on",
 )
 
 # A plain link: nothing is requested from Google until the visitor follows it.
@@ -58,7 +60,9 @@ class PublicPlace:
     website: str
     hours_note: str
     note: str
-    last_checked: date
+    # True: phoned on checked_on. False: its website, read on checked_on.
+    is_phone_checked: bool
+    checked_on: date
     # opening.OPEN, CLOSED or UNKNOWN, at the moment the page was built.
     state: str
     state_line: str
@@ -120,11 +124,14 @@ def _public_phone(stored: str) -> PublicPhone | None:
 def to_public(place: CuratedPlace, now: datetime) -> PublicPlace:
     """The public representation of ``place`` at the moment ``now`` (with a time zone)."""
     rows = tuple(opening.Hours(row.weekday, row.opens, row.closes) for row in place.hours.all())
+    # Check constraints: a phone check is whole, else sources were read.
+    is_phone_checked = place.last_checked is not None
+    checked_on = place.last_checked if is_phone_checked else place.source_read_on
     state = opening.open_state(
         opening.PlaceHours(
             is_round_the_clock=place.is_round_the_clock,
             holiday_rule=place.holiday_rule,
-            last_checked=place.last_checked,
+            confirmed_on=checked_on,
             hours=rows,
         ),
         now,
@@ -141,7 +148,8 @@ def to_public(place: CuratedPlace, now: datetime) -> PublicPlace:
         website=place.website,
         hours_note=place.hours_note,
         note=place.note,
-        last_checked=place.last_checked,
+        is_phone_checked=is_phone_checked,
+        checked_on=checked_on,
         state=state.state,
         state_line=state_line(state, now),
         is_round_the_clock=place.is_round_the_clock and state.reason != opening.STALE,
