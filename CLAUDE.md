@@ -390,6 +390,19 @@ poster's email. After merging `review-fixes` at `b5f91c5`: `make bdd` 344
 passed, 5 skipped in 5.5 minutes; `BDD_SHARDS=1` the same in 15 minutes;
 `make test`, `make lint` and `make bdd-tour` (5) passed. The SIGTERM path that stops shards on Linux and the CI
 workflow with shards have never run.
+Fixed on 6 December 2026 (test tooling only, not yet reviewed by the
+owner): the data reset deleted the row of a job queued during the reset
+and claimed by the worker, which crashed the worker at the job's final
+save and failed every later email scenario of its shard. `reset_data` now
+never deletes a running job and undoes and repeats the reset when one
+started meanwhile; `bdd/run.py` stops behave with one `FAILED:` line when
+the web, worker, mail catcher or reset helper exits during the run. Seen
+with a two-connection scratch script (the job deleted before, kept after),
+`make test` (574), `make lint`, `make check`, contact and operator
+(`BDD_SHARDS=1`, 82 passed, 1 failed: `contact.feature:170`, the
+"Šaljem..." button, which then passed alone) and a worker killed by hand
+in one and in two shards; the whole suite was not run, and the race was
+never seen inside a BDD run after the fix.
 
 Fixed on 5 December 2026 after a security review (branch
 `worktree-agent-a438b3a84569a2695`), not yet reviewed by the owner: an
