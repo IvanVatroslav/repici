@@ -4,19 +4,21 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
-## Intent (6 December 2026): three questions
+## Intent (6 December 2026): two questions
 
-The intent is the short section at the top of `CLAUDE.md`. It leaves three
-things open. Nothing was built on a guess for any of them.
+The intent is the short section at the top of `CLAUDE.md`. It leaves two
+things open. Nothing was built on a guess for either.
 
-1. "Utočišta": only registered shelters in the places list, or also people
-   who offer a temporary home for a found animal, and associations that take
-   animals in?
-2. "Donacije": only a fundraiser on a report and support for the site (both
+1. "Donacije": only a fundraiser on a report and support for the site (both
    built, both switched off), or also a place that lists animals or
    associations that need help?
-3. Reports are Zagreb first, while the vets database covers Croatia. Should
+2. Reports are Zagreb first, while the vets database covers Croatia. Should
    reports open to the whole country too?
+
+Answered the same day: homes. People who have room, for good or for a
+while, and people looking for a place for an animal are to find each other
+on the site. Nothing of it is built or planned yet; a plan comes after the
+survey of what already exists in Croatia.
 ## First aid for staff, and no empty section (6 December 2026): read the new Croatian
 
 Built from your decisions of 6 December 2026. Visitors get no first-aid
