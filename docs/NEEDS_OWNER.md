@@ -4,7 +4,57 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
-## What already exists in Croatia (6 December 2026): two questions
+## The sources' terms of use (6 December 2026): decide before any text is shown
+
+The first-aid drafts and the food guide were written by an AI builder from
+the pages of the sites below, in our own words, each entry naming its
+pages. The sites' terms were read only afterwards (a planner, raw text, 6
+December 2026; their exact words and addresses are in
+`.dev/evidence/sources-terms.md` on your machine, not in the repository).
+No lawyer has read them. In short:
+
+- Free to reuse: fda.gov (public domain unless a page says otherwise).
+- Forbid automated tools outright: vcahospitals.com (a notice on its
+  articles forbids using artificial intelligence or automated tools to
+  rewrite or adapt them), merckvetmanual.com (its terms forbid bots and
+  data mining, the training of AI models included, and reuse, translation
+  or adaptation without written permission), aspca.org (no robot or other
+  automatic device may copy the site; no reuse or derivative works without
+  written permission).
+- Forbid reuse without permission and do not mention automated tools:
+  pdsa.org.uk (copies for personal use only, PDSA named as the source),
+  cats.org.uk (no reproducing on the internet or altering without
+  permission), dogstrust.org.uk (no altering or republishing without
+  written permission; it welcomes links), icatcare.org (personal use only;
+  links only to its home page).
+- No terms page found: vet.cornell.edu, petpoisonhelpline.com. Not read:
+  rspca.org.uk, esccap.org.
+
+Where things stand:
+
+- `firstaid/data/drafts.json` (42 drafts, on GitHub since 5 December 2026,
+  never shown to visitors) names Merck in 18 entries, PDSA in 17, ASPCA in
+  10, Cats Protection in 7, Cornell, RSPCA and VCA in 6 each, Pet Poison
+  Helpline in 5.
+- The food guide (41 drafts) names PDSA in 28 entries, Cats Protection in
+  27, Dogs Trust in 15, ASPCA in 13, FDA in 9, Merck in 7. It was kept out
+  of the repository (`.dev/evidence/guide-drafts.json`).
+- The first-aid drafts rewritten line by line against their sources
+  (branch `worktree-agent-a1dd075bc4aad4232`) are not merged. Two
+  independent reviewers found 27 of their 367 lines still outside their
+  sources; the fix is on hold.
+- Nothing of either is shown to visitors. The pages that would show it are
+  built and switched off (`FIRST_AID_VISIBLE=0`).
+
+Whether restating a page's facts in our own words with a link is "reuse"
+under these terms is a lawyer's question. Yours to decide:
+
+1. Which sources may be used at all: only FDA, or also the sites that do
+   not forbid automated tools, or all of them.
+2. Whether to write to the sites for permission first (a draft of the
+   letter can be written for you to send).
+3. What happens to the first-aid drafts already on GitHub.
+
 ## Vets from the Ministry's registers (6 December 2026): call, then publish
 
 `places/data/register-drafts.json` holds 464 vets from the Ministry of
@@ -59,8 +109,14 @@ Nobody has phoned any of them, and the register gives no hours.
    new place nor a source of either draft until you say which it is.
 6. **35 rows without a usable number** (no phone, or digits that are not a
    whole number) are left out; the converter's output lists them.
+7. **Publish at most a county until "Hitno" is rebuilt.** `/hitno/` and
+   `/veterinari/` show every published place on one page: with 63 places
+   published on a private instance (Grad Zagreb and Ličko-senjska, through
+   the admin's action), the page was 25,000 px tall on a 375 px phone. The
+   page that leads to the nearest places and a county choice is the next
+   build.
 
-## Intent (6 December 2026): three questions
+## What already exists in Croatia (6 December 2026): two questions
 
 A planner looked for similar services that day. Front pages only, most
 through a fetch tool that summarises; only the law was read as raw text.
@@ -87,6 +143,7 @@ Not read: Facebook groups, Njuškalo, the subpages of ŠAPICE.HR, the by-laws.
    same Art. 61 conditions of a keeper of more than nine dogs or cats older
    than six months kept for rehoming. Cats first and dogs after a lawyer's
    read, or both at once? Nothing of homes is built.
+
 ## The about page in your words (6 December 2026): read it as your statement
 
 From your words of 6 December 2026 ("da nemam namjeru monetizirati ovo
@@ -135,6 +192,7 @@ Answered the same day: homes. People who have room, for good or for a
 while, and people looking for a place for an animal are to find each other
 on the site. Nothing of it is built or planned yet; a plan comes after the
 survey of what already exists in Croatia.
+
 ## First aid for staff, and no empty section (6 December 2026): read the new Croatian
 
 Built from your decisions of 6 December 2026. Visitors get no first-aid
