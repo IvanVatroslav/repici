@@ -4,6 +4,33 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## What already exists in Croatia (6 December 2026): two questions
+
+A planner looked for similar services that day. Front pages only, most
+through a fetch tool that summarises; only the law was read as raw text.
+Not read: Facebook groups, Njuškalo, the subpages of ŠAPICE.HR, the by-laws.
+
+- Lost and found exists: vratisekuci.com (free, map, sightings, QR poster,
+  email notices; its page names one private person behind it),
+  izgubljenpas.com (free, no ads, alerts by area), nestaopas.com (dogs).
+- sapice.hr comes closest to several jobs in one: adoption search, lost
+  and found, pages for associations, donations, a guide to safe food.
+  Operator not named, sponsorship packages offered.
+- Not found: a current page for an emergency with the nearest vet to call,
+  first aid for owners in Croatian, and a place where private people offer
+  or look for a home for an animal.
+
+1. The lost and found sites: leave them alone, link to them from a report
+   ("post it there too"), or write to the people behind them? Nothing on
+   the site mentions them until you decide.
+2. Homes and the law (Zakon o zaštiti životinja, NN 102/17, 32/19, 78/24):
+   Art. 66(3) asks anyone who houses abandoned or lost dogs for rehoming to
+   meet the shelter conditions of Art. 61; Art. 74(3) asks an ad for a dog
+   "u svrhu prodaje ili promjene vlasništva" to give the microchip numbers
+   of the dog and its mother; Art. 55 limits one person to nine dogs or
+   cats older than six months kept for rehoming. Cats first and dogs after
+   a lawyer's read, or both at once? Nothing of homes is built.
+
 ## Intent (6 December 2026): two questions
 
 The intent is the short section at the top of `CLAUDE.md`. It leaves two
