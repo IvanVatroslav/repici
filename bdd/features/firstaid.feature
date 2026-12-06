@@ -65,7 +65,7 @@ Feature: First aid and poisons
     And the page says "Ne čekaj da vidiš što će biti: znakovi mogu doći satima kasnije."
     And the list has these entries under these kinds:
       | kind              | entry                   | animal      | urgency          |
-      | Otrovi            | Čokolada, kava i kofein | Psi         | Odmah veterinaru |
+      | Otrovi            | Čokolada, kava i kofein | Mačke i psi | Odmah veterinaru |
       | Ozljede i bolesti | Udario ga je auto       | Mačke i psi | Odmah veterinaru |
 
   Scenario: With no place published, the vet tile says to call your own vet
@@ -180,10 +180,10 @@ Feature: First aid and poisons
     Given a vet has read and published the first-aid entry "cokolada"
     When Marko opens the first-aid entry "cokolada"
     Then he sees the heading "Čokolada, kava i kofein"
-    And the entry is marked "Odmah veterinaru" and "Psi" before the box "Prvo nazovi veterinara"
+    And the entry is marked "Odmah veterinaru" and "Mačke i psi" before the box "Prvo nazovi veterinara"
     And the entry has the parts "Učini", "Nemoj", "Koliko brzo", "Ponesi ili reci veterinaru" and "Izvori", in this order
-    And under "Učini" it says "Odmah nazovi veterinara, i ako se pas čini dobro."
-    And the sources link to "merckvetmanual.com" and "aspca.org" outside the site
+    And under "Učini" it says "Odmah nazovi veterinara, i ako se ljubimac čini dobro."
+    And the sources link to "pdsa.org.uk", "pdsa.org.uk", "dogstrust.org.uk" and "cats.org.uk" outside the site
     And the entry says a vet read it yesterday
     And the page says "Ovo je prva pomoć dok ne stigneš do veterinara, a ne liječenje."
 
@@ -193,7 +193,7 @@ Feature: First aid and poisons
     Given the first-aid entry "cokolada" is published as compared with its sources
     When Marko opens the first-aid entry "cokolada"
     Then the entry says it was put together from its sources and no vet has read it
-    And the sources link to "merckvetmanual.com" and "aspca.org" outside the site
+    And the sources link to "pdsa.org.uk", "pdsa.org.uk", "dogstrust.org.uk" and "cats.org.uk" outside the site
     When Marko opens the English first-aid entry "cokolada"
     Then the English entry says it was put together from its sources and no vet has read it
 
@@ -224,7 +224,7 @@ Feature: First aid and poisons
     Then the list has only the entry "Chocolate, coffee and caffeine"
     When Marko opens the English first-aid entry "cokolada"
     Then he sees the heading "Chocolate, coffee and caffeine"
-    And the page says "Call a vet now, even if your dog seems fine."
+    And the page says "Call a vet now, even if your pet seems fine."
     And the English entry "ljiljani" does not exist
     When Marko opens the first-aid entry "ljiljani"
     Then he sees the heading "Ljiljani"
