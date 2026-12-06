@@ -24,23 +24,39 @@ def step_drafts_loaded(context):
     first_aid.load(context, list(first_aid.drafts().values()))
 
 
-@given('a vet has read and published the first-aid entry "{slug:Q}"')
-@given("a vet has read and published the first-aid entries {slugs}")
-def step_published(context, slug=None, slugs=None):
+@given('the first-aid entry "{slug:Q}" is published as compared with its sources')
+@given("the first-aid entries {slugs} are published as compared with their sources")
+def step_checked(context, slug=None, slugs=None):
     drafts = first_aid.drafts()
     chosen = [slug] if slug else _quoted(slugs)
-    first_aid.load(context, [first_aid.published(drafts[name]) for name in chosen])
+    first_aid.load(context, [first_aid.checked(drafts[name]) for name in chosen])
 
 
-@given('a vet has read and published the first-aid entry "{slug:Q}" without its English text')
-def step_published_without_english(context, slug):
+@given(
+    'the first-aid entry "{slug:Q}" is published as compared with its sources, '
+    "without its English text"
+)
+def step_checked_without_english(context, slug):
     record = first_aid.without_english(first_aid.drafts()[slug])
-    first_aid.load(context, [first_aid.published(record)])
+    first_aid.load(context, [first_aid.checked(record)])
 
 
-@given("a vet has read and published all the first-aid drafts")
-def step_all_published(context):
-    first_aid.load(context, [first_aid.published(r) for r in first_aid.drafts().values()])
+@given("all the first-aid drafts are published as compared with their sources")
+def step_all_checked(context):
+    first_aid.load(context, [first_aid.checked(r) for r in first_aid.drafts().values()])
+
+
+@given('a vet has read and published the first-aid entry "{slug:Q}"')
+def step_vet_read(context, slug):
+    record = first_aid.drafts()[slug]
+    first_aid.load(context, [record])
+    first_aid.enter_vet_reading(
+        page(context, "the editor"),
+        context.cfg,
+        context.base_url,
+        first_aid.ADMIN_LIST_PATH,
+        record["hr"]["name"],
+    )
 
 
 # --- Opening and searching ---------------------------------------------------------
@@ -222,7 +238,7 @@ def step_sources(context, hosts):
 
 @then("the entry says a vet read it yesterday")
 def step_read_yesterday(context):
-    day = first_aid.vet_read_on()
+    day = first_aid.yesterday()
     # Croatian dates read "4. 12. 2026" (core/dates.py).
     expected = f"Veterinar je ovo pročitao {day.day}. {day.month}. {day.year}."
     expect(page(context, "he").locator(".aid-read")).to_have_text(expected)
@@ -239,10 +255,6 @@ def step_no_twin(context):
 # --- Where things exist ------------------------------------------------------------
 
 
-def _status(url: str) -> int:
-    return web.get(url).status
-
-
 def _off_url(context) -> str:
     off = context.cfg.short_expiry_url
     assert off, "This needs the second app instance (BDD_SHORT_EXPIRY_URL)"
@@ -252,14 +264,14 @@ def _off_url(context) -> str:
 @then('the first-aid list and the entry "{slug:Q}" exist where the section is on')
 def step_exist_on(context, slug):
     for path in (first_aid.LIST_PATH, first_aid.entry_path(slug)):
-        status = _status(context.base_url + path)
+        status = first_aid.status(context.base_url + path)
         assert status == 200, f"{path} answered {status}"
 
 
 @then('the first-aid list and the entry "{slug:Q}" do not exist where the section is off')
 def step_exist_off(context, slug):
     for path in (first_aid.LIST_PATH, first_aid.entry_path(slug), ENGLISH + first_aid.LIST_PATH):
-        status = _status(_off_url(context) + path)
+        status = first_aid.status(_off_url(context) + path)
         assert status == 404, f"{path} answered {status} where the section is off"
 
 
@@ -299,49 +311,44 @@ def step_no_heading(context, who, text):
 def step_missing_everywhere(context, slug):
     for prefix in ("", ENGLISH):
         for path in (first_aid.LIST_PATH, first_aid.entry_path(slug)):
-            status = _status(context.base_url + prefix + path)
+            status = first_aid.status(context.base_url + prefix + path)
             assert status == 404, f"{prefix}{path} answered {status}"
 
 
 @then("the English first-aid list does not exist")
 def step_english_list_missing(context):
-    status = _status(context.base_url + ENGLISH + first_aid.LIST_PATH)
+    status = first_aid.status(context.base_url + ENGLISH + first_aid.LIST_PATH)
     assert status == 404, f"The English first-aid list answered {status}"
 
 
 @then("the sitemap lists no first-aid page")
 def step_sitemap_none(context):
-    listed = [path for path in _sitemap_paths(context.base_url) if first_aid.LIST_PATH in path]
+    listed = [
+        path for path in first_aid.sitemap_paths(context.base_url) if first_aid.LIST_PATH in path
+    ]
     source = web.get(f"{context.base_url}/sitemap.xml").text
     assert not listed and first_aid.LIST_PATH not in source, f"The sitemap lists {listed}"
 
 
 @then("the sitemap lists the first-aid list only in Croatian")
 def step_sitemap_list_croatian(context):
-    paths = _sitemap_paths(context.base_url)
+    paths = first_aid.sitemap_paths(context.base_url)
     assert first_aid.LIST_PATH in paths, "The first-aid list is missing from the sitemap"
     source = web.get(f"{context.base_url}/sitemap.xml").text
     assert ENGLISH + first_aid.LIST_PATH not in source, "The sitemap names the English list"
 
 
-def _sitemap_paths(base: str) -> set[str]:
-    response = web.get(f"{base}/sitemap.xml")
-    assert response.status == 200, f"/sitemap.xml answered {response.status}"
-    return {
-        re.sub(r"^https?://[^/]+", "", loc)
-        for loc in re.findall(r"<loc>([^<]+)</loc>", response.text)
-    }
-
-
 @then("the sitemap where the section is off lists no first-aid page")
 def step_sitemap_off(context):
-    listed = [path for path in _sitemap_paths(_off_url(context)) if first_aid.LIST_PATH in path]
+    listed = [
+        path for path in first_aid.sitemap_paths(_off_url(context)) if first_aid.LIST_PATH in path
+    ]
     assert not listed, f"The sitemap lists {listed}"
 
 
 @then('the sitemap lists the first-aid list and the entry "{slug:Q}", in Croatian and in English')
 def step_sitemap_lists(context, slug):
-    paths = _sitemap_paths(context.base_url)
+    paths = first_aid.sitemap_paths(context.base_url)
     wanted = [first_aid.LIST_PATH, first_aid.entry_path(slug)]
     missing = [path for path in [*wanted, *(ENGLISH + p for p in wanted)] if path not in paths]
     assert not missing, f"Missing from the sitemap: {missing}"
@@ -351,7 +358,7 @@ def step_sitemap_lists(context, slug):
 def step_sitemap_not_lists(context, slug):
     listed = [
         path
-        for path in _sitemap_paths(context.base_url)
+        for path in first_aid.sitemap_paths(context.base_url)
         if path.endswith(first_aid.entry_path(slug))
     ]
     assert not listed, f"The sitemap lists {listed}"
@@ -359,7 +366,7 @@ def step_sitemap_not_lists(context, slug):
 
 @then('the sitemap lists the entry "{slug:Q}" only in Croatian')
 def step_sitemap_croatian_only(context, slug):
-    paths = _sitemap_paths(context.base_url)
+    paths = first_aid.sitemap_paths(context.base_url)
     path = first_aid.entry_path(slug)
     assert path in paths, f"{path} is missing from the sitemap"
     assert ENGLISH + path not in paths, f"The sitemap lists {ENGLISH + path}"
@@ -370,19 +377,19 @@ def step_sitemap_croatian_only(context, slug):
 @then('the entry "{slug:Q}" does not exist, in Croatian or in English')
 def step_entry_missing(context, slug):
     for prefix in ("", ENGLISH):
-        status = _status(context.base_url + prefix + first_aid.entry_path(slug))
+        status = first_aid.status(context.base_url + prefix + first_aid.entry_path(slug))
         assert status == 404, f"{prefix}{first_aid.entry_path(slug)} answered {status}"
 
 
 @then('the English entry "{slug:Q}" does not exist')
 def step_english_missing(context, slug):
-    status = _status(context.base_url + ENGLISH + first_aid.entry_path(slug))
+    status = first_aid.status(context.base_url + ENGLISH + first_aid.entry_path(slug))
     assert status == 404, f"The English entry answered {status}"
 
 
 @then('the entry "{slug:Q}" exists')
 def step_entry_exists(context, slug):
-    status = _status(context.base_url + first_aid.entry_path(slug))
+    status = first_aid.status(context.base_url + first_aid.entry_path(slug))
     assert status == 200, f"The entry answered {status}"
 
 
@@ -476,7 +483,8 @@ def step_staff_headers(context):
 
 def _row(p, name: str):
     row = p.locator(".aid-row").filter(
-        has=p.locator(".aid-row-name", has_text=re.compile(rf"^{re.escape(name)}\b"))
+        # The whole name, then no letter: "\b" would never match after "(probni unos)".
+        has=p.locator(".aid-row-name", has_text=re.compile(rf"^{re.escape(name)}(?!\w)"))
     )
     expect(row).to_have_count(1)
     return row
@@ -553,7 +561,7 @@ def step_admin_publish(context, label, name):
 @when('he fills in yesterday as the day a vet read it, ticks "{label:Q}" and saves it')
 def step_admin_publish_with_date(context, label):
     p = _moderator(context)
-    p.get_by_label("Veterinar pročitao:", exact=True).fill(first_aid.vet_read_on().isoformat())
+    p.get_by_label(first_aid.VET_DATE_LABEL, exact=True).fill(first_aid.yesterday().isoformat())
     p.get_by_label(label, exact=True).check()
     ui.click_and_wait(p, p.locator("input[name=_continue]"))
     expect(p.locator(".errornote")).to_have_count(0)
@@ -598,3 +606,111 @@ def step_crawl_reached_first_aid(context):
     ]
     missing = [path for path in wanted if path not in reached]
     assert not missing, f"The crawl did not reach {missing}"
+
+
+@when(
+    'he fills in yesterday as the day it was compared with its sources, ticks "{label:Q}" '
+    "and saves it"
+)
+def step_admin_publish_checked(context, label):
+    p = _moderator(context)
+    p.get_by_label(first_aid.CHECKED_DATE_LABEL, exact=True).fill(first_aid.yesterday().isoformat())
+    p.get_by_label(label, exact=True).check()
+    ui.click_and_wait(p, p.locator("input[name=_continue]"))
+    expect(p.locator(".errornote")).to_have_count(0)
+
+
+# --- How an entry is known -----------------------------------------------------------
+
+
+def _says_from_sources(context, sentence: str) -> None:
+    p = page(context, "he")
+    expect(p.locator(".aid-read")).to_have_text(sentence)
+    text = ui.visible_text(p)
+    for words in ("Veterinar je ovo pročitao", "Read by a vet"):
+        assert words not in text, f"{p.url} says {words!r}"
+
+
+@then("the entry says it was put together from its sources and no vet has read it")
+def step_from_sources(context):
+    _says_from_sources(context, first_aid.FROM_SOURCES)
+
+
+@then("the English entry says it was put together from its sources and no vet has read it")
+def step_from_sources_english(context):
+    _says_from_sources(context, first_aid.FROM_SOURCES_EN)
+
+
+# --- The loader ----------------------------------------------------------------------
+
+
+REFUSED_RECORDS = {
+    "says a vet read it": lambda record: {
+        **record,
+        "vet_read_on": first_aid.yesterday().isoformat(),
+    },
+    "says only that it is published": lambda record: {**record, "published": True},
+}
+
+
+@when('a first-aid file whose entry "{slug:Q}" {what} is loaded, the loader refuses it')
+def step_loader_refuses(context, slug, what):
+    record = REFUSED_RECORDS[what](first_aid.drafts()[slug])
+    try:
+        output = first_aid.run_loader(context, "load_first_aid", [record])
+    except AssertionError as refused:
+        assert "not valid" in str(refused), f"The loader failed for another reason: {refused}"
+        return
+    raise AssertionError(f"The loader accepted the file: {output}")
+
+
+def _renamed(slug: str, name: str) -> dict:
+    record = first_aid.drafts()[slug]
+    return {**record, "hr": {**record["hr"], "name": name}}
+
+
+@given(
+    'the first-aid file is loaded with the name of "{first:Q}" as "{first_name:Q}" '
+    'and of "{second:Q}" as "{second_name:Q}"'
+)
+def step_load_renamed(context, first, first_name, second, second_name):
+    first_aid.load(context, [_renamed(first, first_name), _renamed(second, second_name)])
+
+
+@when('he saves the first-aid entry "{name:Q}" in the administration without changing it')
+def step_admin_save_unchanged(context, name):
+    p = _moderator(context)
+    _open_entry_in_admin(p, context.base_url, name)
+    ui.click_and_wait(p, p.locator("input[name=_continue]"))
+    expect(p.locator(".errornote")).to_have_count(0)
+
+
+REPLACE_DRAFTS = "--replace-drafts"
+
+
+@when(
+    "the first-aid file is loaded again with --replace-drafts, the names of {slugs} "
+    'ending in "{suffix:Q}"'
+)
+def step_reload_replacing(context, slugs, suffix):
+    drafts = first_aid.drafts()
+    records = [_renamed(slug, f"{drafts[slug]['hr']['name']}, {suffix}") for slug in _quoted(slugs)]
+    first_aid.load(context, records, REPLACE_DRAFTS)
+
+
+@when(
+    'the first-aid file is loaded again without --replace-drafts, the name of "{slug:Q}" '
+    'ending in "{suffix:Q}"'
+)
+def step_reload_keeping(context, slug, suffix):
+    name = first_aid.drafts()[slug]["hr"]["name"]
+    first_aid.load(context, [_renamed(slug, f"{name}, {suffix}")])
+
+
+@then('the first-aid entry "{slug:Q}" is named "{name:Q}" in the administration')
+def step_named_in_admin(context, slug, name):
+    p = _moderator(context)
+    p.goto(f"{context.base_url}{first_aid.ADMIN_LIST_PATH}?slug__exact={slug}")
+    rows = p.locator("#result_list tbody tr")
+    expect(rows).to_have_count(1)
+    expect(rows.locator("th a")).to_have_text(name)

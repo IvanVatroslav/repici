@@ -1,0 +1,4 @@
+{% load i18n dates %}{# The sources of a first-aid or guide entry, and how the entry is known: "read by a vet" only with a vet's date, "put together from the sources" for an entry published as compared with them, nothing for a draft (firstaid.public.Reading). Each source opens in a new tab and is told nothing about this page. #}
+{% if entry.sources %}<h2>{% translate "Sources" %}</h2>
+{% if entry.reading.vet_read_on %}<p class="aid-read">{% blocktranslate with date=entry.reading.vet_read_on|full_date_before_stop %}Read by a vet on {{ date }}.{% endblocktranslate %}</p>{% elif entry.reading.is_from_sources %}<p class="aid-read">{% translate "Put together from the sources below. No vet has read this." %}</p>{% endif %}
+<ul class="aid-sources">{% for source in entry.sources %}<li><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer nofollow">{{ source.host }}</a></li>{% endfor %}</ul>{% endif %}

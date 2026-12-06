@@ -25,6 +25,9 @@ CAST = {
     "a stranger": {"email": "", "first_name": ""},
     # The app's OPERATOR_EMAIL (bdd/run.py): the moderator runs the site too.
     "the moderator": {"email": "operater@bdd.example.test", "first_name": ""},
+    # Staff who enter a vet's reading of first-aid and guide entries in the
+    # administration (bdd/support/first_aid.py), in a browser of their own.
+    "the editor": {"email": "", "first_name": ""},
 }
 PERSON_PATTERN = "|".join(re.escape(name) for name in CAST)
 
@@ -145,7 +148,7 @@ class Cast:
         if person.browser_context is not None:
             person.browser_context.close()
         if viewport is None:
-            viewport = DESKTOP if person.name == "the moderator" else PHONE
+            viewport = DESKTOP if person.name in ("the moderator", "the editor") else PHONE
         options = {"user_agent": user_agent} if user_agent else {}
         if phone:
             options["device_scale_factor"] = 2

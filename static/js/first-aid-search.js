@@ -14,13 +14,20 @@
   var timer = null;
   var pending = null;
 
-  function addressFor(text) {
-    var trimmed = text.trim();
-    return form.action + (trimmed ? "?q=" + encodeURIComponent(trimmed) : "");
+  // The address the form would open: its fields (the food guide's animal
+  // too), the phrase trimmed, empty fields left out.
+  function formAddress() {
+    var params = new URLSearchParams();
+    new FormData(form).forEach(function (value, name) {
+      var trimmed = String(value).trim();
+      if (trimmed) params.append(name, trimmed);
+    });
+    var query = params.toString();
+    return form.action + (query ? "?" + query : "");
   }
 
   function refresh() {
-    var address = addressFor(input.value);
+    var address = formAddress();
     if (pending) pending.abort();
     pending = new AbortController();
     fetch(address, { signal: pending.signal, headers: { Accept: "text/html" } })

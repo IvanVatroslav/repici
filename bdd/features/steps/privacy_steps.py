@@ -150,6 +150,9 @@ def _public_url(context, name: str) -> str:
         "the first-aid list": f"{base}{first_aid.LIST_PATH}",
         "the first-aid search for chocolate": f"{base}{first_aid.LIST_PATH}?q=cokolada",
         "the first-aid entry about chocolate": f"{base}{first_aid.entry_path('cokolada')}",
+        "the guide list": f"{base}{first_aid.GUIDE_PATH}",
+        "the guide search for tuna": f"{base}{first_aid.GUIDE_PATH}?q=tuna",
+        "the guide entry about tuna": f"{base}{first_aid.guide_path('probna-tuna')}",
     }[name]
 
 

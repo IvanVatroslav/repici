@@ -1,12 +1,16 @@
-"""The public representation of a first-aid entry, in one language.
+"""The public representation of first-aid and guide entries, in one language.
 
-Pages only ever receive ``PublicEntry`` objects, never ``FirstAidEntry``
-instances (the idea of reports/public.py and places/public.py). Each field
-is copied explicitly: the editor's note and the words people type are not
-among them. Visitors' pages load only published entries; the staff's view
-(``staff_section``, ``staff_entry``) loads drafts too, marked ``is_draft``
-and without a vet's date. An entry exists in a language only when that
-language's name, line and "do" are filled.
+Pages only ever receive ``PublicEntry`` and ``PublicGuideEntry`` objects,
+never model instances (the idea of reports/public.py and places/public.py).
+Each field is copied explicitly: the editor's note, the claims used for
+checking and the words people type are not among them. Visitors' pages
+load only published entries; the staff's view (``staff=True``) loads
+drafts too, marked ``is_draft`` and with no reading claimed. An entry
+exists in a language only when that language's required texts are filled.
+
+How a published entry is known (``Reading``) is the one thing a page says
+about its checking: "read by a vet" only with a vet's date, otherwise
+"put together from the sources", and nothing at all for a draft.
 """
 
 from dataclasses import dataclass
@@ -14,35 +18,51 @@ from datetime import date
 from urllib.parse import urlsplit
 
 from django.conf import settings
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
-from .models import LANGUAGES, FirstAidEntry, Kind, Urgency, lines
-from .search import Document
-
-# Columns a public query may load. editor_note is deliberately absent.
-PUBLIC_FIELDS = (
-    "slug",
-    "kind",
-    "animal",
-    "urgency",
-    "sources",
-    "vet_read_on",
-    "is_published",
-    "updated_at",
-    *(
-        f"{field}_{language}"
-        for language in LANGUAGES
-        for field in ("name", "summary", "do", "dont", "how_fast", "tell_vet", "search_words")
-    ),
+from .models import (
+    GUIDE_TEXT_FIELDS,
+    LANGUAGES,
+    TEXT_FIELDS,
+    CuratedText,
+    FirstAidEntry,
+    GuideEntry,
+    Kind,
+    Urgency,
+    Verdict,
+    lines,
 )
-# The order of the kinds on the list page.
+from .search import AID, GUIDE, Document
+
+# Columns a public query may load. editor_note and claims are deliberately absent.
+REVIEW_COLUMNS = ("slug", "animal", "sources", "vet_read_on", "is_published", "updated_at")
+PUBLIC_FIELDS = (
+    *REVIEW_COLUMNS,
+    "kind",
+    "urgency",
+    *(f"{field}_{language}" for language in LANGUAGES for field in TEXT_FIELDS),
+)
+GUIDE_PUBLIC_FIELDS = (
+    *REVIEW_COLUMNS,
+    "verdict",
+    "see_also",
+    *(f"{field}_{language}" for language in LANGUAGES for field in GUIDE_TEXT_FIELDS),
+)
+# The order of the kinds on the first-aid list, and of the verdicts on the guide's.
 KIND_ORDER = (Kind.POISON, Kind.EMERGENCY, Kind.FOUND_INJURED, Kind.PREVENTION)
+VERDICT_ORDER = (Verdict.NEVER, Verdict.CAREFUL, Verdict.FINE)
 # The chip in lists and under an entry's title: one or two words of one
 # pattern, so the chips line up (the admin keeps the model's longer labels).
 URGENCY_CHIP = {
     Urgency.VET_NOW: _("Vet now"),
     Urgency.VET_TODAY: _("Vet today"),
     Urgency.WATCH: _("Watch closely"),
+}
+VERDICT_CHIP = {
+    Verdict.NEVER: _("Not safe"),
+    Verdict.CAREFUL: _("Careful"),
+    Verdict.FINE: _("Safe"),
 }
 # The sentence under an entry's title, where there is room for it.
 URGENCY_ADVICE = {
@@ -65,6 +85,24 @@ def source(url: str) -> Source:
 
 
 @dataclass(frozen=True)
+class Reading:
+    """How a page may say the entry is known. Both false for a draft."""
+
+    # The day a vet read it, for a published entry a vet read.
+    vet_read_on: date | None
+    # Published as compared with its sources, and no vet has read it.
+    is_from_sources: bool
+
+
+def reading(entry: CuratedText) -> Reading:
+    # An unpublished entry may carry dates, but nothing is claimed for
+    # anything visitors cannot see as published.
+    if not entry.is_published:
+        return Reading(vet_read_on=None, is_from_sources=False)
+    return Reading(vet_read_on=entry.vet_read_on, is_from_sources=entry.vet_read_on is None)
+
+
+@dataclass(frozen=True)
 class PublicEntry:
     slug: str
     kind: str
@@ -81,10 +119,56 @@ class PublicEntry:
     how_fast: tuple[str, ...]
     tell_vet: tuple[str, ...]
     sources: tuple[Source, ...]
-    # None for a draft: a page says "read by a vet" only for a published entry.
-    vet_read_on: date | None
+    reading: Reading
     # Shown only to staff, under the staff band.
     is_draft: bool
+
+    section = AID
+
+    @property
+    def url(self) -> str:
+        return reverse("firstaid:detail", args=[self.slug])
+
+    @property
+    def chip_label(self) -> str:
+        return self.urgency_label
+
+    @property
+    def chip_class(self) -> str:
+        return f"aid-urgency aid-urgency-{self.urgency}"
+
+
+@dataclass(frozen=True)
+class PublicGuideEntry:
+    slug: str
+    animal: str
+    animal_label: str
+    verdict: str
+    verdict_label: str
+    name: str
+    summary: str
+    why: tuple[str, ...]
+    instead: tuple[str, ...]
+    if_eaten: tuple[str, ...]
+    # First-aid addresses; a page links only those it may show (``aid_links``).
+    see_also: tuple[str, ...]
+    sources: tuple[Source, ...]
+    reading: Reading
+    is_draft: bool
+
+    section = GUIDE
+
+    @property
+    def url(self) -> str:
+        return reverse("firstaid:guide_detail", args=[self.slug])
+
+    @property
+    def chip_label(self) -> str:
+        return self.verdict_label
+
+    @property
+    def chip_class(self) -> str:
+        return f"aid-verdict aid-verdict-{self.verdict}"
 
 
 def to_public(entry: FirstAidEntry, language: str) -> PublicEntry:
@@ -104,16 +188,34 @@ def to_public(entry: FirstAidEntry, language: str) -> PublicEntry:
         how_fast=tuple(lines(entry.text("how_fast", language))),
         tell_vet=tuple(lines(entry.text("tell_vet", language))),
         sources=tuple(source(url) for url in lines(entry.sources)),
-        # An unpublished entry may carry a date, but no vet's reading is
-        # claimed for anything visitors cannot see as published.
-        vet_read_on=entry.vet_read_on if entry.is_published else None,
+        reading=reading(entry),
         is_draft=not entry.is_published,
     )
 
 
-def to_document(entry: FirstAidEntry, language: str) -> Document:
-    """What the search reads of the entry: its words people type included."""
+def to_public_guide(entry: GuideEntry, language: str) -> PublicGuideEntry:
+    return PublicGuideEntry(
+        slug=entry.slug,
+        animal=entry.animal,
+        animal_label=str(entry.get_animal_display()),
+        verdict=entry.verdict,
+        verdict_label=str(VERDICT_CHIP[entry.verdict]),
+        name=entry.text("name", language).strip(),
+        summary=entry.text("summary", language).strip(),
+        why=tuple(lines(entry.text("why", language))),
+        instead=tuple(lines(entry.text("instead", language))),
+        if_eaten=tuple(lines(entry.text("if_eaten", language))),
+        see_also=tuple(lines(entry.see_also)),
+        sources=tuple(source(url) for url in lines(entry.sources)),
+        reading=reading(entry),
+        is_draft=not entry.is_published,
+    )
+
+
+def to_document(entry: CuratedText, language: str) -> Document:
+    """What the search reads of an entry: its words people type included."""
     return Document(
+        section=GUIDE if isinstance(entry, GuideEntry) else AID,
         slug=entry.slug,
         name=entry.text("name", language),
         words=entry.text("search_words", language),
@@ -122,13 +224,20 @@ def to_document(entry: FirstAidEntry, language: str) -> Document:
     )
 
 
-def _every_entry():
-    """Drafts included: for the staff's view only."""
-    return FirstAidEntry.objects.only(*PUBLIC_FIELDS)
+def _first_aid_rows(*, staff: bool):
+    rows = FirstAidEntry.objects.only(*PUBLIC_FIELDS)
+    return rows if staff else rows.filter(is_published=True)
 
 
-def _published():
-    return _every_entry().filter(is_published=True)
+def _guide_rows(*, staff: bool):
+    rows = GuideEntry.objects.only(*GUIDE_PUBLIC_FIELDS)
+    return rows if staff else rows.filter(is_published=True)
+
+
+def _shown(rows, language: str) -> bool:
+    if not settings.FIRST_AID_VISIBLE:
+        return False
+    return any(row.has_language(language) for row in rows)
 
 
 def section_shown(language: str) -> bool:
@@ -137,14 +246,18 @@ def section_shown(language: str) -> bool:
     published entry exists in that language. No page is an empty shell
     (docs/DECISIONS.md, "No empty shell"); the views, the sitemap and the
     context processor ask this, never a template on its own."""
-    if not settings.FIRST_AID_VISIBLE:
-        return False
-    return any(row.has_language(language) for row in _published())
+    return _shown(_first_aid_rows(staff=False), language)
+
+
+def guide_shown(language: str) -> bool:
+    """The same for the food guide: FIRST_AID_VISIBLE, which switches both
+    on and off, and a published guide entry in ``language``."""
+    return _shown(_guide_rows(staff=False), language)
 
 
 @dataclass(frozen=True)
 class Section:
-    entries: list[PublicEntry]
+    entries: list
     documents: list[Document]
 
     @property
@@ -152,9 +265,10 @@ class Section:
         return any(entry.is_draft for entry in self.entries)
 
 
-def _section(rows, language: str) -> Section:
-    """The entries of ``rows`` that exist in ``language``, by kind, then name."""
-    rows = [row for row in rows if row.has_language(language)]
+def first_aid_section(language: str, *, staff: bool) -> Section:
+    """The first-aid entries that exist in ``language``, by kind, then name;
+    drafts only for ``staff``."""
+    rows = [row for row in _first_aid_rows(staff=staff) if row.has_language(language)]
     rows.sort(key=lambda row: (KIND_ORDER.index(row.kind), row.text("name", language).casefold()))
     return Section(
         entries=[to_public(row, language) for row in rows],
@@ -162,38 +276,73 @@ def _section(rows, language: str) -> Section:
     )
 
 
-def published_section(language: str) -> Section:
-    """Every published entry that exists in ``language``."""
-    return _section(_published(), language)
+def guide_section(language: str, *, staff: bool) -> Section:
+    """The guide entries that exist in ``language``, by verdict, then name."""
+    rows = [row for row in _guide_rows(staff=staff) if row.has_language(language)]
+    rows.sort(
+        key=lambda row: (VERDICT_ORDER.index(row.verdict), row.text("name", language).casefold())
+    )
+    return Section(
+        entries=[to_public_guide(row, language) for row in rows],
+        documents=[to_document(row, language) for row in rows],
+    )
 
 
-def staff_section(language: str) -> Section:
-    """Every entry that exists in ``language``, drafts included."""
-    return _section(_every_entry(), language)
-
-
-def _entry(rows, slug: str, language: str) -> tuple[PublicEntry, bool] | None:
+def _entry(rows, slug: str, language: str, build):
     row = rows.filter(slug=slug).first()
     if row is None or not row.has_language(language):
         return None
     other = next(code for code in LANGUAGES if code != language)
-    return to_public(row, language), row.has_language(other)
+    return build(row, language), row.has_language(other)
 
 
-def published_entry(slug: str, language: str) -> tuple[PublicEntry, bool] | None:
-    """The published entry in ``language`` and whether it also exists in the
-    other one; None when it is not published or not in this language."""
-    return _entry(_published(), slug, language)
+def first_aid_entry(slug: str, language: str, *, staff: bool) -> tuple[PublicEntry, bool] | None:
+    """The entry in ``language`` and whether it also exists in the other one;
+    None when it is not there (or, for visitors, not published) in this language."""
+    return _entry(_first_aid_rows(staff=staff), slug, language, to_public)
 
 
-def staff_entry(slug: str, language: str) -> tuple[PublicEntry, bool] | None:
-    """The same as ``published_entry``, drafts included."""
-    return _entry(_every_entry(), slug, language)
+def guide_entry(slug: str, language: str, *, staff: bool) -> tuple[PublicGuideEntry, bool] | None:
+    """The same for a guide entry."""
+    return _entry(_guide_rows(staff=staff), slug, language, to_public_guide)
 
 
-def sitemap_items() -> list[tuple[str, tuple[str, ...], object]]:
+@dataclass(frozen=True)
+class Link:
+    name: str
+    url: str
+
+
+def aid_links(slugs: tuple[str, ...], language: str, *, staff: bool) -> list[Link]:
+    """The first-aid entries of ``slugs`` that the page may link to, in that order."""
+    rows = {row.slug: row for row in _first_aid_rows(staff=staff).filter(slug__in=slugs)}
+    return [
+        Link(
+            name=rows[slug].text("name", language).strip(), url=to_public(rows[slug], language).url
+        )
+        for slug in slugs
+        if slug in rows and rows[slug].has_language(language)
+    ]
+
+
+def guide_links(aid_slug: str, language: str, *, staff: bool) -> list[Link]:
+    """The guide entries that name this first-aid entry under "if it has already eaten it"."""
+    found = [
+        row
+        for row in _guide_rows(staff=staff)
+        if aid_slug in lines(row.see_also) and row.has_language(language)
+    ]
+    found.sort(key=lambda row: row.text("name", language).casefold())
+    return [
+        Link(name=row.text("name", language).strip(), url=to_public_guide(row, language).url)
+        for row in found
+    ]
+
+
+def sitemap_items(model) -> list[tuple[str, tuple[str, ...], object]]:
     """(slug, the languages it exists in, when it last changed) per published entry."""
+    rows = _first_aid_rows(staff=False) if model is FirstAidEntry else _guide_rows(staff=False)
     return [
         (row.slug, tuple(code for code in LANGUAGES if row.has_language(code)), row.updated_at)
-        for row in _published().order_by("slug")
+        for row in rows.order_by("slug")
     ]

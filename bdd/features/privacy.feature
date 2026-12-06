@@ -447,7 +447,7 @@ Feature: Privacy on public pages
   Scenario Outline: <first-aid page> shows nothing private, no editor's note, no hidden search words and no draft
     # An entry's note for the editor and its "words people type" never
     # reach a page; neither does an entry a vet has not read.
-    Given a vet has read and published the first-aid entry "cokolada"
+    Given the first-aid entry "cokolada" is published as compared with its sources
     And the first-aid drafts are loaded
     When a visitor opens <first-aid page>
     Then none of the private details appear on the page or in its source
@@ -469,6 +469,31 @@ Feature: Privacy on public pages
     Then the moderator's page has neither the editor's note nor the hidden search words of "ljiljani"
     When the moderator opens the first-aid list
     Then the moderator's page has neither the editor's note nor the hidden search words of "ljiljani"
+
+  Scenario Outline: <guide page> shows nothing private, no editor's note, no hidden search words and no draft
+    # The guide's note for the editor and its "words people type" never
+    # reach a page; neither does an entry nobody has checked.
+    Given the guide's test entries are published as compared with their sources, "probna-mrkva" left a draft
+    When a visitor opens <guide page>
+    Then none of the private details appear on the page or in its source
+    And the page's source has neither the guide's editor's note nor the hidden search words of "probna-tuna", nor the draft "probna-mrkva"
+
+    Examples:
+      | guide page                         |
+      | the guide list                     |
+      | the guide search for tuna          |
+      | the guide entry about tuna         |
+      | the English guide list             |
+      | the English guide search for tuna  |
+      | the English guide entry about tuna |
+
+  Scenario: The staff's view of a guide draft shows neither its editor's note nor its hidden search words
+    Given the guide's test entries are loaded as drafts
+    When the moderator signs in to the administration
+    And the moderator opens the guide entry "probna-tuna"
+    Then the moderator's page has neither the guide's editor's note nor the hidden search words of "probna-tuna"
+    When the moderator opens the guide list
+    Then the moderator's page has neither the guide's editor's note nor the hidden search words of "probna-tuna"
 
   Scenario: Fresh links go to each stored spelling of an address with only its own reports
     # The database compares addresses without case, and with some locales it

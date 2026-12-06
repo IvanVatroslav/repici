@@ -50,13 +50,15 @@ Feature: The site in English, from posting to "back home"
       | lost    | cat    | Biscuit |
       | found   | dog    |         |
       | spotted | cat    |         |
-    And a vet has read and published all the first-aid drafts
+    And all the first-aid drafts are published as compared with their sources
+    And the guide's test entries are published as compared with their sources
     And the moderator has added these places:
       | name            | address                   | hours           |
       | Test Vet Clinic | 1 Invented Street, Zagreb | round the clock |
     When a visitor whose browser prefers English follows every link of the English site from its home page
     Then the crawl reached the English home page, list, map, the three forms, alerts, "send me my links", about, support, privacy, the vets and the emergency page, each report's page and pictures, and the lost report's poster
     And the crawl reached the English first-aid list and every first-aid entry
+    And the crawl reached the English guide list and every guide entry
     And every page the crawl reached is in English
     And the English map marks lost, found and spotted reports with the letters "L", "F" and "S"
     And the English "page not found", "no access" and "form expired" pages are in English

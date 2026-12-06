@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{{ entry.name }} · {% translate "What's safe and what isn't" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+{# "entry" is a firstaid.public.PublicGuideEntry: never the model, its claims or the editor's note. #}
+{% if staff_band %}{% translate "Staff only: a draft. Visitors do not see this page." as draft_line %}{% translate "Visitors do not see the food guide." as off_line %}{% include "firstaid/_staff_band.html" %}{% endif %}
+<p class="aid-back"><a href="{% url 'firstaid:guide_list' %}">{% translate "What's safe and what isn't" %}</a></p>
+<h1>{{ entry.name }}</h1>
+<p class="aid-meta"><span class="chip {{ entry.chip_class }}">{{ entry.chip_label }}</span> <span class="aid-animal">{{ entry.animal_label }}</span></p>
+<p class="lead">{{ entry.summary }}</p>
+{% if entry.why %}<h2>{% translate "Why" %}</h2>
+<ul class="aid-list">{% for item in entry.why %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
+{% if entry.instead %}<h2>{% translate "What to give instead" %}</h2>
+<ul class="aid-list">{% for item in entry.instead %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
+{% if entry.if_eaten %}<h2>{% translate "What to watch for" %}</h2>
+<ul class="aid-list">{% for item in entry.if_eaten %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
+{# Only first-aid entries this page may show; none, no heading. #}
+{% if aid_links %}<h2>{% translate "If it has already eaten it" %}</h2>
+<ul class="aid-list aid-links">{% for link in aid_links %}<li><a href="{{ link.url }}">{{ link.name }}</a></li>{% endfor %}</ul>{% endif %}
+{% include "firstaid/_sources.html" %}
+{% endblock %}

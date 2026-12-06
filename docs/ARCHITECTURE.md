@@ -881,10 +881,14 @@ shell").
   already published and how many it skipped, with each reason and its
   count. Nothing else publishes a place.
 
-## First aid and poisons
+## First aid and poisons, and the food guide
 
-`firstaid/`; why in `docs/DECISIONS.md`, "First aid". Shown in a language
-only while `firstaid.public.section_shown(language)` is true:
+`firstaid/`; why in `docs/DECISIONS.md`, "First aid". Two parts in one app
+that share everything but their texts: first aid (`FirstAidEntry`,
+`/prva-pomoc/`) and the food guide, what cats and dogs may and may not be
+given (`GuideEntry`, `/sto-smije/`, "Što smije, a što ne"). First aid is
+shown in a language only while `firstaid.public.section_shown(language)` is
+true:
 `FIRST_AID_VISIBLE` is on (off by default) and at least one published entry
 exists in that language. Otherwise `/prva-pomoc/` and `/prva-pomoc/<slug>/`
 answer 404 in that language, the sitemap lists neither and no template
@@ -894,7 +898,9 @@ injured-animal line, the vets pages' "call first" tile and the privacy
 page's first-aid section). No page is an empty shell (`docs/DECISIONS.md`,
 "No empty shell"). English is the same under `/en/`; the path words stay
 Croatian. A Croatian list whose English twin does not exist calls
-`leave_out_twin`.
+`leave_out_twin`. The guide follows the same rule through
+`guide_shown(language)` and the `GUIDE_VISIBLE` context variable (the
+footer and the privacy page); `FIRST_AID_VISIBLE` switches both parts.
 
 - **Data.** `FirstAidEntry`, kept in the admin: `slug` (the address), kind
   (poison, injury or illness, a found injured animal, prevention), animal
@@ -902,22 +908,40 @@ Croatian. A Croatian list whose English twin does not exist calls
   language (`_hr`, `_en`) the name, one summary line, "do", "do not", "how
   fast", "bring or tell the vet" (plain text, one item per line, escaped
   like any template text) and "words people type" (searched, never shown).
-  Plus `sources` (one address per line, validated), `editor_note`
-  (internal), `vet_read_on` (never in the future) and `is_published`.
-- **A vet first.** `clean()` refuses `is_published` without `vet_read_on`
-  or without the Croatian name, line and "do"; a check constraint
-  (`firstaid_published_needs_vet_read`) refuses the first even past the
-  admin. An entry exists in a language only when that language's name,
-  line and "do" are filled (`has_language`).
+  `GuideEntry`: `slug`, animal, verdict (`never`, `careful`, `fine`),
+  `see_also` (first-aid slugs, one per line) and per language the name,
+  one summary line, "why", "what to give instead", "what to watch for"
+  and the words people type. Both share the abstract `CuratedText`:
+  `sources` (one address per line, validated), `claims` (internal: for
+  each shown line its field, its number and the page it rests on, shown
+  only in the admin; no words copied from a source page are kept in the
+  repository or the database, because they are other people's text), `editor_note` (internal), `vet_read_on` and
+  `sources_checked_on` (never in the future), `is_published` and
+  `loaded_from_file` (set by the loader, cleared by any admin save).
+- **Checked first, and said how.** `clean()` refuses `is_published`
+  without its sources, without either date (a vet's reading or the day
+  someone compared every shown line with its sources) or without the
+  Croatian required texts (first aid: name, line and "do"; guide: name
+  and line); a check constraint per model
+  (`firstaid_firstaidentry_published_needs_reading`,
+  `firstaid_guideentry_published_needs_reading`) refuses the first two
+  even past the admin. An entry exists in a language only when that
+  language's required texts are filled (`has_language`).
 - **Public boundary.** Templates get only `firstaid.public.PublicEntry`
-  objects, built field by field from published entries
-  (`published_section`, `published_entry`). `editor_note` is never loaded;
-  the words people type go only to the search's `Document`. A
-  `PublicEntry` of an unpublished entry has `is_draft` and no
-  `vet_read_on`, even when a date was typed in, and the entry page shows
-  "read by a vet on" only with a date.
+  and `PublicGuideEntry` objects, built field by field
+  (`first_aid_section`, `guide_section`, `first_aid_entry`,
+  `guide_entry`); `editor_note` and `claims` are never loaded, and the
+  words people type go only to the search's `Document`. How an entry is
+  known is a `Reading`: a published entry with a vet's date has
+  `vet_read_on`, one published from its sources alone `is_from_sources`,
+  and a draft neither, even when a date was typed in. Under "Izvori"
+  (`_sources.html`) the page says "Veterinar je ovo pročitao <date>."
+  only with a vet's date, otherwise "Sastavljeno iz navedenih izvora.
+  Veterinar ovo nije pročitao.", then each source on its own line, the
+  host as the link text, in a new tab with `rel="noopener noreferrer
+  nofollow"`.
 - **The staff's view of drafts.** A browser signed in to the admin with
-  the view permission on entries (`firstaid.view_firstaidentry`; asked only
+  the view permission on entries (`firstaid.view_firstaidentry` or `firstaid.view_guideentry`; asked only
   when the request carries a session cookie, so a visitor's page never
   loads a session) opens the list and every entry whatever
   `FIRST_AID_VISIBLE` says, drafts included (`staff_section`,
@@ -929,18 +953,34 @@ Croatian. A Croatian list whose English twin does not exist calls
   open is the visitors' page, without a band. Every staff page is sent
   with Django's never-cache headers (`no-store`), keeps `X-Robots-Tag:
   noindex` and is never in the sitemap.
-- **The drafts.** `firstaid/data/drafts.json` holds the unpublished
-  drafts, both languages, with sources and an `editor_note` that lists
-  what was left out for the vet. `manage.py load_first_aid [--file PATH]`
-  adds the entries whose slug the database does not have and leaves every
-  existing one as it is; each is validated like the admin does, so a file
-  cannot publish without a vet's date. A command, not a data migration:
-  the drafts are content the editor may delete, and a migration would
-  bring them back into every new database.
+- **The drafts.** `firstaid/data/drafts.json` holds the first-aid drafts
+  and firstaid/data/guide-drafts.json the guide's, both languages, with
+  sources, claims and an `editor_note`. `manage.py load_first_aid` and
+  `manage.py load_guide` (`[--file PATH] [--replace-drafts]`,
+  `firstaid/loading.py`) add the entries whose slug the database does not
+  have; each is validated like the admin does, and one invalid record
+  adds nothing. A record with `sources_checked_on` is added published
+  that way; `vet_read_on`, `published` and unknown keys are refused, so a
+  file can never say a vet read an entry. Every existing entry is left as
+  it is, except with `--replace-drafts` one that is unpublished and still
+  `loaded_from_file`: it is replaced by the file's record. Published
+  entries, entries added or saved in the admin and entries the file does
+  not name are never touched, and nothing is deleted. A command, not a
+  data migration: the drafts are content the editor may delete, and a
+  migration would bring them back into every new database.
 - **The search** (`firstaid/search.py`, pure, unit-tested with a table of
-  75 phrases and 8 that must find nothing in `firstaid/tests/test_search.py`).
-  It reads the page language's name, words people type and summary of
-  every published entry (the list loads them all anyway). Words are
+  phrases over the first-aid drafts, a table over the guide's test entries
+  and both together, and phrases that must find nothing, in
+  `firstaid/tests/test_search.py`). One search answers on both lists from
+  both parts: it reads the page language's name, words people type and
+  summary of every published entry of each (the lists load them all
+  anyway). Each `Document` knows its part: a phrase that says the pet
+  already ate it ("pojeo", "ate", "swallowed") multiplies first aid's
+  scores by 1.5, one that asks whether it may ("smije", "can", "give")
+  the guide's, and on an equal score first aid comes first. The words
+  that only say this are not searched themselves. On the guide list the
+  chosen animal also filters what was found (entries for both animals
+  stay). Words are
   folded (case, Croatian letters, "đ" and "dj"); filler words and the
   verbs people put round the thing are dropped; a named animal is kept
   aside and halves the score of an entry about only the other animal.
@@ -971,12 +1011,31 @@ Croatian. A Croatian list whose English twin does not exist calls
   brzo", "Ponesi ili reci veterinaru", "Izvori" (the host of each address,
   `rel="noopener noreferrer nofollow"`), "read by a vet on" through
   `core/dates.py`, and the line that this is first aid, not treatment.
+- **The guide's pages.** `/sto-smije/` (`firstaid:guide_list`): the h1,
+  the line "Je li već pojeo nešto opasno?" with the link to first aid
+  (while it is shown), the search form with the animal (`?zivotinja=macka`
+  or `pas`, the site's chip system; a tap shows the result through
+  `js/filter-chips.js`, which reads the field's name from
+  `data-submit-on-type`), and the entries grouped by verdict, never first,
+  as rows of first aid's shape with a verdict chip of the urgency chip's
+  width (`VERDICT_CHIP`: "Ne smije", "Oprezno", "Smije"; "Not
+  safe", "Careful", "Safe"; red only for "never", nothing green).
+  `js/first-aid-search.js` sends every field of the form, so the animal
+  holds as you type. `/sto-smije/<slug>/` (`firstaid:guide_detail`): the
+  verdict and the animal first, the summary, "Zašto", "Što umjesto
+  toga", "Na što paziti", then "Ako je već pojeo" with each `see_also`
+  first-aid entry published in the page's language, then the sources
+  block. A first-aid entry lists the guide entries that name it, after
+  "Ponesi ili reci veterinaru". The first-aid list links the guide once,
+  at its foot.
 - **Languages.** An entry without English answers 404 under `/en/`, and
   its Croatian page calls `leave_out_twin`, so it has no English alternate
   and the switch leads to the English home page. The sitemap lists each
-  entry only in the languages it has (`FirstAidPages` in
+  entry only in the languages it has (`FirstAidPages` and `GuidePages` in
   `firstaid/sitemaps.py`, `get_languages_for_item`).
-- **Links.** The footer, the home page's line about an injured animal
+- **Links.** The guide: the footer's "Pomoć" group, the first-aid list
+  and first-aid entries, each only while the guide is shown in the page's
+  language. First aid: the footer, the home page's line about an injured animal
   ("Prva pomoć"), the "Always call before you go" tile on `/hitno/` and
   `/veterinari/` and the privacy page's section about the search, each
   only while the section is shown in the page's language.

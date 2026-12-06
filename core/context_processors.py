@@ -2,7 +2,7 @@ from django.conf import settings
 from django.utils import translation
 from django.utils.functional import SimpleLazyObject
 
-from firstaid.public import section_shown
+from firstaid.public import guide_shown, section_shown
 from places.public import places_shown
 
 from .in_app import is_in_app_browser
@@ -25,6 +25,8 @@ def site(request):
         # switched on and an entry published in the page's language. Asked
         # only by a page that uses it, in the language it is rendered in.
         "FIRST_AID_VISIBLE": SimpleLazyObject(lambda: section_shown(translation.get_language())),
+        # The same for the food guide (/sto-smije/).
+        "GUIDE_VISIBLE": SimpleLazyObject(lambda: guide_shown(translation.get_language())),
         # Whether templates may link to the support page (/podrzi/).
         "SUPPORT_PAGE_VISIBLE": settings.SUPPORT_PAGE_VISIBLE,
         # The address people write to about the site (footer, privacy, manage page).

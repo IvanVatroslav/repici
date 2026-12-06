@@ -1208,6 +1208,43 @@ and `make bdd-tour` were not run. Never seen: a register place on a
 screen or a phone, the register's data checked by a call, the English
 line read by anyone, the credit read by a lawyer, the new admin filters
 and action used by a person.
+Added on 6 December 2026 after the owner's decisions of that day (branch
+`worktree-agent-a4f29d317acfa907d`), not yet reviewed by the owner, and
+still behind `FIRST_AID_VISIBLE=0`: a second way for a first-aid entry
+to be public, and the food guide. An entry is published with its sources
+and either the date a vet read it or the date someone compared every line
+with its sources (`sources_checked_on`, `clean()` and a check
+constraint); the page says "Veterinar je ovo pročitao <date>." only with
+a vet's date, otherwise "Sastavljeno iz navedenih izvora. Veterinar ovo
+nije pročitao.", with each source linked under "Izvori". The loaders
+(`load_first_aid`, new `load_guide`, `firstaid/loading.py`) add a
+record with the source check published that way, refuse a vet's date or
+"published" in a file, and with `--replace-drafts` replace only
+unpublished entries nobody saved in the admin. The guide (`GuideEntry`,
+`/sto-smije/`, "Što smije, a što ne") lists entries by verdict ("Ne
+smije", "Oprezno", "Smije") with a cat and dog chip filter; an entry
+gives the verdict, why, what instead, what to watch for and "Ako je već
+pojeo" with its first-aid entries. One search answers from both parts on
+both lists, favouring first aid for "pojeo" and the guide for "smije
+li"; the parts link to each other once; the footer, the sitemap and the
+English crawl cover the guide, each part only while it has something
+public in that language. A record's `claims` keep the field, the line
+and the source page only, never words copied from the page.
+firstaid/data/guide-drafts.json is on `review-fixes`, not on this
+branch: its 41 records were built and validated by the loader outside the
+database, and the guide was seen only with the suite's three "probni
+unos" entries (`firstaid/tests/data/`). On
+native Windows: `make test` (542), `make lint` and `make check` ("No
+changes detected") passed; with `BDD_SHARDS=1` guide with firstaid
+passed (46 of 46, after a fix to one step), guide, firstaid_layout,
+privacy, navigation, discovery, english, languages and layout had 233 of
+234 (the English heading moved the search at 320 px; fixed, then guide
+with firstaid_layout passed, 33 of 33), and the tour's guide scenario
+passed; after the claims lost their quotes, guide and the first-aid and
+guide privacy rows passed (32 of 32). The whole suite was not run. Every
+new unit test and scenario was seen failing against broken code. Looked at in the tour pictures at 375 and
+1280 px in both languages; never on a real phone, the Croatian never
+read by a native speaker, no real guide entry ever shown.
 
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
@@ -1246,7 +1283,8 @@ environment that made them.
   other language (the owner's decision of 5 December 2026, evening). The
   footer is a thin line, the mark, one sentence and a labelled `nav` of
   two groups: "Pomoć" (Hitno when the vets pages are shown, Prva pomoć i
-  otrovi when the first-aid section is shown, Obavijesti e-mailom,
+  otrovi when the first-aid section is shown, Što smije, a što ne when
+  the food guide is shown, Obavijesti e-mailom,
   Pošalji mi moje poveznice) and "O stranici" (O nama, Podrži stranicu
   when set up, Privatnost, Piši nam); each list is named by its label, not
   a heading. Posting, the reports and the map are in the header only,
@@ -1353,7 +1391,8 @@ environment that made them.
   6rem), so nothing in it moves between languages.
 - Round is for things you press: buttons and chips are pills, 48px tall,
   bold. Tiles, cards, photos and fields have an 8px corner. The small
-  chips and badges (a card's type, a first-aid urgency) are one height:
+  chips and badges (a card's type, a first-aid urgency, a food guide
+  verdict) are one height:
   each has a 1px border, transparent unless the chip colours it. A help
   line under a button, or under the map's legend, stands 8px under it.
   "Kopiraj IBAN" stands on its own line 8px under the number, at every

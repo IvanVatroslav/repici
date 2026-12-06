@@ -1,14 +1,22 @@
-"""firstaid/public.py: what a page may say about an entry."""
+"""firstaid/public.py: what a page may say about an entry and how it is known."""
 
 import json
+from dataclasses import fields
 from datetime import date
 
 from django.test import SimpleTestCase
+from django.utils import translation
 
-from firstaid.management.commands.load_first_aid import DRAFTS, entry_from
-from firstaid.public import to_public
+from firstaid.loading import FIRST_AID_FILE as DRAFTS
+from firstaid.loading import first_aid_entry_from as entry_from
+from firstaid.loading import guide_entry_from
+from firstaid.public import PublicEntry, PublicGuideEntry, Reading, to_public, to_public_guide
+
+from .test_search import GUIDE_SAMPLE
 
 READ_ON = date(2026, 12, 1)
+CHECKED_ON = date(2026, 12, 2)
+NOT_PUBLIC = {"claims", "editor_note", "search_words", "words", "loaded_from_file"}
 
 
 def lilies():
@@ -18,18 +26,59 @@ def lilies():
     return entry_from(record)
 
 
-class ToPublicTests(SimpleTestCase):
-    def test_a_draft_with_a_date_typed_in_claims_no_vet_reading(self):
-        """A page never says "read by a vet" for an entry that is not published."""
-        entry = lilies()
-        entry.vet_read_on = READ_ON
-        public = to_public(entry, "hr")
-        self.assertEqual((public.vet_read_on, public.is_draft), (None, True))
+def tuna():
+    record = next(
+        r
+        for r in json.loads(GUIDE_SAMPLE.read_text(encoding="utf-8"))
+        if r["slug"] == "probna-tuna"
+    )
+    return guide_entry_from(record)
 
-    def test_a_published_entry_keeps_its_vet_date(self):
-        """Visitors see the real day a vet read a published entry."""
+
+class ToPublicTests(SimpleTestCase):
+    def test_a_draft_with_dates_typed_in_claims_no_reading(self):
+        """A page never says how an entry is known when it is not published."""
         entry = lilies()
         entry.vet_read_on = READ_ON
+        entry.sources_checked_on = CHECKED_ON
+        public = to_public(entry, "hr")
+        self.assertEqual((public.reading, public.is_draft), (Reading(None, False), True))
+
+    def test_a_published_entry_a_vet_read_keeps_its_vet_date(self):
+        """Visitors see the real day a vet read a published entry, even if it was also checked."""
+        entry = lilies()
+        entry.vet_read_on = READ_ON
+        entry.sources_checked_on = CHECKED_ON
         entry.is_published = True
         public = to_public(entry, "hr")
-        self.assertEqual((public.vet_read_on, public.is_draft), (READ_ON, False))
+        self.assertEqual((public.reading, public.is_draft), (Reading(READ_ON, False), False))
+
+    def test_an_entry_published_from_its_sources_says_no_vet_read_it(self):
+        """Without a vet's date a published guide entry is "put together from the sources"."""
+        entry = tuna()
+        entry.sources_checked_on = CHECKED_ON
+        entry.is_published = True
+        self.assertEqual(to_public_guide(entry, "hr").reading, Reading(None, True))
+
+    def test_public_entries_carry_no_internal_field(self):
+        """The claims, the editor's note and the words people type never reach a template."""
+        names = {field.name for cls in (PublicEntry, PublicGuideEntry) for field in fields(cls)}
+        self.assertEqual(names & NOT_PUBLIC, set())
+
+    def test_a_guide_entry_keeps_its_lines_and_first_aid_addresses(self):
+        """The guide's page gets each line of "why" and the first-aid entries it points to."""
+        record = json.loads(GUIDE_SAMPLE.read_text(encoding="utf-8"))[1]
+        record["see_also"] = ["cokolada", "ljiljani"]
+        record["en"]["why"] = ["A first test line.", "A second test line."]
+        with translation.override("en"):
+            public = to_public_guide(guide_entry_from(record), "en")
+        self.assertEqual(
+            (public.name, public.why, public.instead, public.see_also, public.verdict_label),
+            (
+                "Chocolate (test entry)",
+                ("A first test line.", "A second test line."),
+                (),
+                ("cokolada", "ljiljani"),
+                "Not safe",
+            ),
+        )
