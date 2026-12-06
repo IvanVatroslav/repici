@@ -28,10 +28,10 @@
       {# The first item has a short form for narrow screens, seen only: the full label stays its name, heard at every width (site.css). #}
       {% with here=request.resolver_match.view_name twin=LANGUAGE_LINKS.switch_code %}
       <nav aria-label="{% translate 'Main navigation' %}">
-        <ul class="nav">
+        <ul class="nav{% if PLACES_VISIBLE %} nav-with-urgent{% endif %}">
           <li><a href="{% url 'reports:home' %}"{% if here == "reports:home" %} aria-current="page"{% elif here == "reports:create" %} aria-current="true"{% endif %}><span class="nav-full" data-label="{% translate "Post a report" %}" data-twin="{% language twin %}{% translate "Post a report" %}{% endlanguage %}">{% translate "Post a report" %}</span><span class="nav-short" aria-hidden="true" data-label="{% translate "Post" context "header: the short form of Post a report" %}" data-twin="{% language twin %}{% translate "Post" context "header: the short form of Post a report" %}{% endlanguage %}">{% translate "Post" context "header: the short form of Post a report" %}</span></a></li>
           <li><a href="{% url 'reports:list' %}"{% if here == "reports:list" %} aria-current="page"{% elif here == "reports:detail" %} aria-current="true"{% endif %} data-label="{% translate "Reports" %}" data-twin="{% language twin %}{% translate "Reports" %}{% endlanguage %}">{% translate "Reports" %}</a></li>
-          {# From 48rem only: on a phone the list page's own list and map switch leads to the map (site.css). #}
+          {# With "Hitno", from 48rem only: on a phone the list page's own list and map switch leads to the map (site.css). #}
           <li class="nav-map"><a href="{% url 'reports:map' %}"{% if here == "reports:map" %} aria-current="page"{% endif %} data-label="{% translate "Map" %}" data-twin="{% language twin %}{% translate "Map" %}{% endlanguage %}">{% translate "Map" %}</a></li>
           {% if PLACES_VISIBLE %}<li><a href="{% url 'places:emergency' %}"{% if here == "places:emergency" %} aria-current="page"{% elif here == "places:list" or here == "firstaid:list" or here == "firstaid:detail" %} aria-current="true"{% endif %} data-label="{% translate "Urgent" context "header: the emergency page" %}" data-twin="{% language twin %}{% translate "Urgent" context "header: the emergency page" %}{% endlanguage %}">{% translate "Urgent" context "header: the emergency page" %}</a></li>{% endif %}
         </ul>

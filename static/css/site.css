@@ -219,8 +219,10 @@ summary:hover { text-decoration: underline; text-decoration-thickness: 2px; text
    it shows from 25rem (400px); below that it shows its short form
    ("Objavi", "Post"). The site's name then needs about 347px, so it shows
    from 22.5rem (360px); only below that is the brand its mark alone (the
-   name stays for screen readers). bdd/features/languages.feature sweeps
-   320 to 480px. */
+   name stays for screen readers). Without "Hitno" the items are "Objavi
+   oglas", "Oglasi" and "Karta", which need about 10px less at each step
+   (336, 377, 425px), so the same breakpoints hold.
+   bdd/features/languages.feature sweeps 320 to 480px in both states. */
 @media (max-width: 29.99rem) {
   .header-inner { gap: 0 .375rem; }
   .brand { font-size: var(--font-size-20); gap: .125rem; margin-right: .25rem; }
@@ -228,11 +230,11 @@ summary:hover { text-decoration: underline; text-decoration-thickness: 2px; text
   .nav a { padding: 0 .4375rem; }
   .language-switch { width: 1.75rem; }
 }
-/* "Karta" from 48rem only: on a phone the list page's own list and map
-   switch leads to the map. */
-.nav > .nav-map { display: none; }
-@media (min-width: 48rem) {
-  .nav > .nav-map { display: flex; }
+/* With "Hitno" in the header, "Karta" is there from 48rem only: on a phone
+   the list page's own list and map switch leads to the map. Without
+   "Hitno", "Karta" stays at every width. */
+@media (max-width: 47.99rem) {
+  .nav-with-urgent > .nav-map { display: none; }
 }
 @media (max-width: 24.99rem) {
   .nav-full { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

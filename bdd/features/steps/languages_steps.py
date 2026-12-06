@@ -96,8 +96,8 @@ SWEPT_PAGES = {
     "the home page": "/",
     "the list of reports": "/oglasi/",
     "the map": "/oglasi/karta/",
-    "the emergency page": "/hitno/",
 }
+EMERGENCY_PAGE = {"the emergency page": "/hitno/"}
 HEADER_HEIGHT_MAX = 66
 # Where the reading column (44rem plus the margins) gets narrower than the
 # content, so its h1 leaves the brand's edge.
@@ -107,7 +107,8 @@ BRAND_GAP_MIN = 16
 LABEL_GAP_MIN = 14
 # Below this width the brand may be its mark alone (site.css).
 NAME_SHOWN_FROM = 360
-# "Karta" is in the header from this width (site.css); "Hitno" is last.
+# With "Hitno" (last), "Karta" is in the header from this width (site.css);
+# without it, at every width.
 MAP_ITEM_FROM = 768
 ITEMS = {
     "Croatian": ["Objavi oglas", "Oglasi", "Karta", "Hitno"],
@@ -240,19 +241,39 @@ def _moved(croatian: dict, english: dict) -> list[str]:
     return moved
 
 
+def _wanted_items(language: str, width: int, with_urgent: bool) -> list[str]:
+    urgent, karta = ITEMS[language][3], ITEMS[language][2]
+    if not with_urgent:
+        return [i for i in ITEMS[language] if i != urgent]
+    return [i for i in ITEMS[language] if width >= MAP_ITEM_FROM or i != karta]
+
+
 @when(
     "{who:Person} opens the home page, the list of reports, the map and the emergency "
     "page in Croatian and in English at every width from 320 to 1280 px"
 )
-def step_sweep(context, who):
+def step_sweep_with_urgent(context, who):
+    _sweep(context, who, {**SWEPT_PAGES, **EMERGENCY_PAGE})
+
+
+@when(
+    "{who:Person} opens the home page, the list of reports and the map in Croatian "
+    "and in English at every width from 320 to 1280 px"
+)
+def step_sweep_without_urgent(context, who):
+    _sweep(context, who, SWEPT_PAGES)
+
+
+def _sweep(context, who, pages):
     someone = person(context, who)
     problems = context.sweep_problems = {}
+    seen_items = context.sweep_items = {}
     for widths, phone in ((PHONE_WIDTHS, True), (DESK_WIDTHS, False)):
         viewport = {"width": widths[0], "height": 800}
         p = context.cast.new_browser(someone, viewport=viewport, phone=phone)
         for width in widths:
             p.set_viewport_size({"width": width, "height": 800})
-            for name, path in SWEPT_PAGES.items():
+            for name, path in pages.items():
                 found = {}
                 for language, prefix in (("Croatian", ""), ("English", "/en")):
                     p.goto(f"{context.base_url}{prefix}{path}")
@@ -262,14 +283,7 @@ def step_sweep(context, who):
                     first = p.locator("header .nav li:first-child")
                     if first.get_by_role("link", name=full, exact=True).count() != 1:
                         wrongs.append(f'the first item is not named "{full}"')
-                    wanted = [
-                        i
-                        for i in ITEMS[language]
-                        if width >= MAP_ITEM_FROM or i not in ("Karta", "Map")
-                    ]
-                    seen = _item_names(p)
-                    if seen != wanted:
-                        wrongs.append(f"the items are {seen}, not {wanted}")
+                    seen_items[(width, name, language)] = _item_names(p)
                     for wrong in wrongs:
                         problems.setdefault(width, []).append(f"{name} in {language}: {wrong}")
                 moved = _moved(found["Croatian"]["places"], found["English"]["places"])
@@ -279,17 +293,35 @@ def step_sweep(context, who):
                     )
 
 
-@then(
+SWEEP_CLEAN = (
     "at every width the header is one line inside its margins on a page no wider "
     "than the screen, lined up with the page's content, the site's name seen from "
-    '360 px, "Karta" among its items from 768 px and "Hitno" last, its first '
+    "360 px, {items}, its first "
     "item at least 16 px from the brand and named in full, its "
     "words at least 14 px apart and no gap more than twice another, its tap targets "
     "at least 44 px tall, the contact address one line, and nothing in the header "
     "or the footer moves between the languages"
 )
-def step_sweep_clean(context):
+
+
+@then(SWEEP_CLEAN.format(items='"Karta" among its items from 768 px and "Hitno" last'))
+def step_sweep_clean_with_urgent(context):
+    _sweep_clean(context, with_urgent=True)
+
+
+@then(SWEEP_CLEAN.format(items='"Karta" among its items at every width and no "Hitno"'))
+def step_sweep_clean_without_urgent(context):
+    _sweep_clean(context, with_urgent=False)
+
+
+def _sweep_clean(context, with_urgent):
     problems = context.sweep_problems
+    for (width, name, language), seen in context.sweep_items.items():
+        wanted = _wanted_items(language, width, with_urgent)
+        if seen != wanted:
+            problems.setdefault(width, []).append(
+                f"{name} in {language}: the items are {seen}, not {wanted}"
+            )
     assert not problems, f"Wrong at {sorted(problems)} px: " + " | ".join(
         f"{width}: {'; '.join(found[:3])}" for width, found in sorted(problems.items())
     )

@@ -42,8 +42,11 @@ Feature: The site in Croatian and in English
       | English  | 375   | HR   | Hrvatski |
       | English  | 1280  | HR   | Hrvatski |
 
-  Scenario: The header fits and the chrome stays where it is at every width, in both languages
-    # A published vet, so the header has "Hitno" (places.feature).
+  Scenario: In both of its states the header fits and the chrome stays where it is at every width, in both languages
+    # First no published vet, so no "Hitno": the phone header keeps "Karta".
+    When Marko opens the home page, the list of reports and the map in Croatian and in English at every width from 320 to 1280 px
+    Then at every width the header is one line inside its margins on a page no wider than the screen, lined up with the page's content, the site's name seen from 360 px, "Karta" among its items at every width and no "Hitno", its first item at least 16 px from the brand and named in full, its words at least 14 px apart and no gap more than twice another, its tap targets at least 44 px tall, the contact address one line, and nothing in the header or the footer moves between the languages
+    # Then a published vet, so the header has "Hitno" (places.feature).
     Given the moderator has added these places:
       | name                      | hours           |
       | Izmišljena ambulanta Šapa | round the clock |

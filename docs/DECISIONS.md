@@ -221,9 +221,11 @@ orchestrator decided the rest:
   steps stay near the top; the full cards are on `/hitno/`.
 - **The header item** (the orchestrator's decision J, 6 December 2026):
   "Hitno" / "Urgent" is the last item, plain, while the vets pages are
-  shown. With four items the header no longer fits a phone, so "Karta"
-  is in the header from 48rem only (the list page's own switch leads to
-  the map) and the breakpoints moved by the rule "measured need plus at
+  shown. With four items the header no longer fits a phone, so while
+  "Hitno" is there "Karta" is in the header from 48rem only (the list
+  page's own switch leads to the map); without "Hitno" (no published vet)
+  "Karta" stays at every width, so a phone never loses it for nothing.
+  The breakpoints moved by the rule "measured need plus at
   least 12 px": the site's name from 22.5rem (needs 347 px, was 340 px),
   the first item's full label from 25rem (needs 388 px). Rejected: hiding
   the site's name on phones, and a "Karta" that comes and goes by width

@@ -1298,12 +1298,15 @@ environment that made them.
   site's one language switch, "EN" or "HR" (heard as "English" or
   "Hrvatski"), on every screen. The items are "Objavi oglas", "Oglasi",
   "Karta" and, while the vets pages are shown, "Hitno" ("Urgent" in
-  English; the page itself is "Hitno: veterinari"). "Karta" is there from
-  48rem only: on a phone the list page's own list and map switch leads to
-  the map. The header is one line inside its side
+  English; the page itself is "Hitno: veterinari"). While "Hitno" is in
+  the header, "Karta" is there from 48rem only (on a phone the list page's
+  own list and map switch leads to the map); without it, "Karta" stays at
+  every width. The header is one line inside its side
   margins at every width from 320 px up, the brand on the page content's
   left edge and the switch's code on its right edge. Measured on a page of
-  each item and one of none, in both languages (6 December 2026): the
+  each item and one of none, in both languages (6 December 2026), with
+  "Hitno" (the larger need; with "Karta" instead each step needs about
+  10 px less: 336, 377 and 425 px, and 480 px on a desk): the
   phone header needs 436 px with the larger brand, so it starts at 30rem
   (480 px); below that the brand is a size smaller and the links closer
   (7 px each side). Below 25rem (400 px; the full label needs 388 px) the
@@ -1311,7 +1314,8 @@ environment that made them.
   report"); the short form is only seen, the link's name and what a screen
   reader hears stay the full label. The site's name is shown from 22.5rem
   (360 px; it needs 347 px); only below that is the brand its mark alone.
-  From 48rem, with "Karta", the header needs 555 px. Labels are centred in their
+  From 48rem, with "Karta" and "Hitno", the header needs 555 px. One set
+  of breakpoints serves both states. Labels are centred in their
   reserved boxes, which gives the more even gaps: at least 14 px between
   the words, none more than twice another, 16 px after the name. The
   breakpoints are the measured needs plus at least 12 px, never single
@@ -1344,7 +1348,7 @@ environment that made them.
   inside its track.
   `languages.feature` sweeps 320 to 480 px in 10 px steps plus common
   phones, in a phone-like browser, and 600 to 1280 px, on the home, list,
-  map and emergency pages.
+  map and emergency pages, with "Hitno" and without it.
 - One violet for every action: one filled button per page or form, every
   other action outlined. Deep indigo headings. At most one lavender tile per
   page, for what most needs setting apart (the next step or search plan, the
