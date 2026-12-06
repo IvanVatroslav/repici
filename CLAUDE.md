@@ -543,8 +543,8 @@ sends fresh links to the address's confirmed open conversations; the
 safety advice is chosen by the reader's side of the report
 (`messaging/advice.py`); the edit page saves the details and new photos in
 one form; and small texts (the contact box of a poster who cannot be
-written to, a line on the home page pointing to the vets on duty when
-`PLACES_VISIBLE` is on, plain bullets in the finder's "Što sada?"). The
+written to, a line on the home page pointing to the vets (since 6
+December 2026 "Najbliži veterinari") when `PLACES_VISIBLE` is on, plain bullets in the finder's "Što sada?"). The
 builder's own full run had 1 failure, the share image's race that the
 design merge later fixed, and did not run the tour. On `6c7d6a6`, native
 Windows, four shards: `make bdd` 488 passed, 1 failed (a video-player row
@@ -1262,13 +1262,24 @@ first-aid tile has the same block with three places. The map data
 carries each place's lines ready in the page's language (`knownLine`,
 `stateLine`, `generatedAt`, `snapshotLine`); the privacy page has "Tvoj
 položaj" and a sentence that the reports' "U mojoj blizini" puts the
-position in the address. Slice 3 (the header item, the footer, the home
-page, `/veterinari/` by county) was not built: "Hitno" does not fit in
-the header below about 424 px without hiding the site's name (measured
-numbers in the builder's report); the orchestrator decides. On native
+position in the address. On native
 Windows: `make test` (583), `make lint`, `make check` passed; with
 `BDD_SHARDS=1` places, privacy and firstaid passed (159 of 159); every
-new scenario and unit test was seen failing against broken code. Looked
+new scenario and unit test was seen failing against broken code. Slice 3
+(`68f473b`, then `243ecf0` and `e0eb21c`) after the orchestrator's
+decision J: "Hitno" is the header's last item while the vets pages are
+shown, and "Karta" leaves the phone header only then; the footer and the
+home page's quiet link to `/hitno/` are gone; `/veterinari/` lists a
+county's places five at a time with `/hitno/`'s paging; the first-aid
+tile's places are compact. With `BDD_SHARDS=1` eleven features passed
+(320 of 320) on `34758d6`, and languages, navigation, places, layout and
+english (146 of 146) with the two fixes. Round 2 after a design
+reviewer's look in Chrome: an open place more than 30 km away is never
+first; the nearest block comes before the call-first tile; open places
+drawn above the others on the map; county rows wholly their links; the
+focus on the refused sentence; "Najbliži veterinari" on the home page;
+the footer's new sentence. Only `places.feature` was run for it (see the
+report). Looked
 at in headless Chrome at 320, 375, 768 and 1280 px in both languages,
 with the position granted, refused and with JavaScript off, on a scratch
 database with Grad Zagreb's 36 register vets published. Never seen: a
@@ -1321,7 +1332,9 @@ environment that made them.
   breakpoints are the measured needs plus at least 12 px, never single
   test widths. Nothing else offers the
   other language (the owner's decision of 5 December 2026, evening). The
-  footer is a thin line, the mark, one sentence and a labelled `nav` of
+  footer is a thin line, the mark, one sentence ("Besplatna,
+  nekomercijalna stranica za ljubimce u nevolji.", in two lines' room)
+  and a labelled `nav` of
   two groups: "Pomoć" (Prva pomoć i
   otrovi when the first-aid section is shown, Što smije, a što ne when
   the food guide is shown, Obavijesti e-mailom,
@@ -1374,7 +1387,11 @@ environment that made them.
   tamo gdje si dijelio/la" is the filled button and reactivation is
   outlined under it.
   On a phone a form's filled
-  button runs the full width. On /hitno/ and /veterinari/ only the first
+  button runs the full width. On /hitno/ the places (or the button that
+  finds them) come right under the h1 and the lavender tile after them,
+  so the first "Nazovi" is on a phone's first screen; the home page's
+  line under its buttons links "Najbliži veterinari", never vets "on
+  duty". On /hitno/ and /veterinari/ only the first
   place's "Nazovi" is filled.
 - The share block is short: the share sheet's button, the WhatsApp, Viber
   and Facebook pills (16/24 bold like every other button; side by side

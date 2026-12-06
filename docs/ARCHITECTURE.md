@@ -873,9 +873,13 @@ shell").
   with JavaScript, "Pronađi najbliže veterinare"
   (`places/templates/places/_nearest.html`, `static/js/nearest-vets.js`).
   The script fetches the vets' map data and sorts it by straight-line
-  distance in the browser. Open places come first (at most three), closed
-  ones last in each group shown; five show at first, ten more per "Prikaži
-  još". The position lives in one variable of the script
+  distance in the browser. Open places at most 30 km away come first (at
+  most three), closed ones last in each group shown; five show at first,
+  ten more per "Prikaži još". With no open place that near the order is
+  plain distance, and the nearest open place anywhere is shown once after
+  the first five. The block stands right under the h1; the script moves
+  the call-first tile and the "as of" line from after the counties to
+  before them, so without it the counties come first. The position lives in one variable of the script
   and is never sent or stored. It asks only after the press, or at once
   when the permission was granted before. With `?zupanija=` the page lists
   that county's vets on the server, round-the-clock first, then open now,
@@ -907,7 +911,7 @@ shell").
   every page while `places_shown()`, the current section on `/hitno/`,
   `/veterinari/` and the first-aid pages; the first-aid tile's button and "Više veterinara"; the
   finder's "Što sada?" box and the vet and shelter steps of the search
-  plan (`Step.link == "places"`); on the home page also "Dežurni
+  plan (`Step.link == "places"`); on the home page also "Najbliži
   veterinari" in the line under its buttons. Not the footer, and no longer
   the home page's quiet link: the header is on every page.
 - **Admin.** The list is ordered by `last_checked`, oldest first (places

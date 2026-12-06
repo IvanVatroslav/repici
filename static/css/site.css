@@ -856,6 +856,9 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
 .county-title { margin: var(--space-32) 0 0; }
 .county-links { list-style: none; margin: var(--space-8) 0 0; padding: 0; border-top: 1px solid var(--line); }
 .county-links li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-16); max-width: none; min-height: var(--tap); padding: var(--space-8) 0; border-bottom: 1px solid var(--line); }
+/* The whole 48px row is the county link's target, by a layer that moves nothing. */
+.county-links li { position: relative; }
+.county-links a::after { content: ""; position: absolute; inset: 0; }
 .county-count { color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; white-space: nowrap; }
 /* In the first-aid tile: the three nearest under the button, on the tile's tint. */
 .nearest-tile { margin: 0 0 var(--space-16); }

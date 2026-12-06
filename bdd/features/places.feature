@@ -138,6 +138,7 @@ Feature: Vets and shelters for emergencies
     When Marko opens the page of vets and shelters
     Then he sees no places
     And the page offers only these counties: Grad Zagreb (2 mjesta), Istarska županija (1 mjesto)
+    And every county's whole row, at least 48 px tall, is its link
     And the map of places shows 3 squares
     When he picks the county "Istarska županija"
     Then he sees only these places: Probna ambulanta Brk
@@ -211,14 +212,17 @@ Feature: Vets and shelters for emergencies
     Given Ana has posted a lost cat report named "Mrkva"
     And the moderator has added these places:
       | name                      | hours      |
-      | Izmišljena ambulanta Šapa | open now   |
       | Probna ambulanta Brk      | closed now |
+      | Izmišljena ambulanta Šapa | open now   |
     When Marko opens the page of vets and shelters
     Then the map of places shows 2 squares
     And 1 square is filled and 1 is only outlined
+    # The open place is north of the closed one, so the map's own order
+    # (south above north) would draw it under.
+    And the filled squares are drawn above the outlined ones
     And the legend of the map of places names "Otvoreno sada, Zatvoreno ili nepotvrđeno" with square marks like the places
     When he taps the filled square
-    Then a popup names "Izmišljena ambulanta Šapa" with a link that dials "tel:+385-91-555-0101"
+    Then a popup names "Izmišljena ambulanta Šapa" with a link that dials "tel:+385-91-555-0102"
     When he opens the map
     Then the map shows 1 places
     And the places of reports are round, with round marks in the legend
@@ -296,6 +300,44 @@ Feature: Vets and shelters for emergencies
     And the focus is on the place "Probna ambulanta 6"
     And the page's one filled button is "Nazovi 091 555 0101"
 
+  Scenario: An open vet more than 30 km away is never first; it is shown once, after the nearest five
+    # 30 km is a guess (docs/DECISIONS.md, "Hitno"). From Gospić a Zagreb
+    # clinic 144 km away was first, the practice 0.5 km away third.
+    Given Marko's browser knows he is in the centre of Zagreb and lets the site know
+    And the moderator has added these places:
+      | name                      | hours    | away  |
+      | Probna ambulanta 1        | none     | 1 km  |
+      | Probna ambulanta 2        | none     | 2 km  |
+      | Probna ambulanta 3        | none     | 3 km  |
+      | Probna ambulanta 4        | none     | 4 km  |
+      | Probna ambulanta 5        | none     | 5 km  |
+      | Probna ambulanta 6        | none     | 6 km  |
+      | Izmišljena ambulanta Šapa | open now | 31 km |
+    When Marko opens the emergency page
+    Then the nearest vets come under the headings "Najbliži veterinari", "Najbliži otvoreni, prema našim podacima"
+    And the nearest vets are, in this order: Probna ambulanta 1, Probna ambulanta 2, Probna ambulanta 3, Probna ambulanta 4, Probna ambulanta 5, Izmišljena ambulanta Šapa
+    And the page's one filled button is "Nazovi 091 555 0101"
+    When he presses "Prikaži još" on the page
+    Then the nearest vets are, in this order: Probna ambulanta 1, Probna ambulanta 2, Probna ambulanta 3, Probna ambulanta 4, Probna ambulanta 5, Izmišljena ambulanta Šapa, Probna ambulanta 6
+    And the focus is on the place "Probna ambulanta 6"
+    Given the moderator has added these places:
+      | name                 | hours    | away  |
+      | Probna ambulanta Brk | open now | 29 km |
+    When Marko opens the emergency page
+    Then the nearest vets come under the headings "Najbliži otvoreni, prema našim podacima", "Ostali najbliži veterinari"
+    And the nearest vets are, in this order: Probna ambulanta Brk, Probna ambulanta 1, Probna ambulanta 2, Probna ambulanta 3, Probna ambulanta 4
+    And the page's one filled button is "Nazovi 091 555 0108"
+
+  Scenario: With the nearest vets shown, the first call button is on a phone's first screen, before the tile
+    Given Marko's browser knows he is in the centre of Zagreb and lets the site know
+    And the moderator has added these places:
+      | name                                                                  | hours | away |
+      | Izmišljena veterinarska ambulanta za male i velike životinje Šapica   | none  | 1 km |
+      | Probna ambulanta Brk                                                  | none  | 2 km |
+    When Marko opens the emergency page
+    Then on a phone 375 and 320 px wide and 667 px tall, in Croatian and in English, the filled call button ends inside the first screen
+    And the emergency page's parts are, in this order: the nearest vets, the call-first tile, the counties
+
   Scenario: A visitor who does not let the site know where he is picks his county instead
     Given Marko's browser knows he is in the centre of Zagreb, but he does not let the site know
     And the moderator has added these places:
@@ -308,6 +350,8 @@ Feature: Vets and shelters for emergencies
     And the emergency page offers only these counties: Grad Zagreb (1 veterinar), Istarska županija (1 veterinar)
     When he presses "Pronađi najbliže veterinare" on the page
     Then the page says, where the button was, "Bez tvog položaja ne znamo koji su ti veterinari blizu. Odaberi županiju." with no link in it
+    And the focus is on that sentence, which is read out as a status
+    And every county's whole row, at least 48 px tall, is its link
     When he picks the county "Istarska županija"
     Then the vets listed are headed "Istarska županija"
     And he sees only these places: Probna ambulanta Brk
@@ -328,8 +372,10 @@ Feature: Vets and shelters for emergencies
       | Probna ambulanta 7 | none  |
     When Marko opens the emergency page
     Then the page offers no button to find the nearest vets
+    And the emergency page's parts are, in this order: the counties, the call-first tile
     When he picks the county "Grad Zagreb"
     Then the places are in this order: Probna ambulanta 1, Probna ambulanta 2, Probna ambulanta 3, Probna ambulanta 4, Probna ambulanta 5
+    And the emergency page's parts are, in this order: the county's places, the call-first tile
     And the place "Probna ambulanta 1" has the button "Nazovi 091 555 0101" that dials "tel:+385-91-555-0101"
     When he follows "Prikaži još"
     Then the places are in this order: Probna ambulanta 1, Probna ambulanta 2, Probna ambulanta 3, Probna ambulanta 4, Probna ambulanta 5, Probna ambulanta 6, Probna ambulanta 7
@@ -541,9 +587,10 @@ Feature: Vets and shelters for emergencies
       | Izmišljena ambulanta Šapa | round the clock |
     When Marko opens the home page
     Then the header's last item links "Hitno" to the emergency page
-    And the line right under the three buttons says "Ozlijeđena životinja?" and links "Dežurni veterinari" to the emergency page
+    And the line right under the three buttons says "Ozlijeđena životinja?" and links "Najbliži veterinari" to the emergency page
     And the page's main part links to the emergency page only from that line
     And the footer has no link to the emergency page
+    And the footer says "Besplatna, nekomercijalna stranica za ljubimce u nevolji."
     When he follows "Hitno" in the header
     Then he sees the heading "Hitno: veterinari"
     And the header marks "Hitno" as the section he is in

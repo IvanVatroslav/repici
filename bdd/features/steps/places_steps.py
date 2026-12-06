@@ -1065,3 +1065,98 @@ def step_action_rows(context):
                 if any(abs(a[k] - b[k]) > 1 for k in ("left", "below", "width")):
                     wrong.append(f"{width}: a button moves between the languages")
     assert not wrong, "; ".join(sorted(set(wrong))[:8])
+
+
+# --- Round 2 of Hitno: the first screen, the page's order, targets, focus --------
+
+FIRST_SCREEN = """() => {
+  const b = [...document.querySelectorAll('main .nearest-results .button-primary')]
+    .find(el => el.checkVisibility());
+  return b ? b.getBoundingClientRect().bottom : null;
+}"""
+
+
+@then(
+    "on a phone 375 and 320 px wide and 667 px tall, in Croatian and in English, "
+    "the filled call button ends inside the first screen"
+)
+def step_call_in_first_screen(context):
+    p = page(context, "he")
+    wrong = []
+    for width in (375, 320):
+        p.set_viewport_size({"width": width, "height": 667})
+        for prefix in ("", "/en"):
+            p.goto(f"{context.base_url}{prefix}{curated.EMERGENCY_PATH}")
+            expect(p.locator("main .nearest-results .button-primary")).to_be_visible()
+            p.evaluate("document.fonts.ready")
+            bottom = p.evaluate(FIRST_SCREEN)
+            if bottom > 667:
+                wrong.append(f"{width} px {prefix or 'hr'}: the button ends at {bottom:.0f} px")
+    p.set_viewport_size(PHONE)
+    assert not wrong, "; ".join(wrong)
+
+
+EMERGENCY_PARTS = {
+    "the nearest vets": "main .nearest",
+    "the call-first tile": "main .call-first",
+    "the counties": "main #zupanije",
+    "the county's places": "main .county-places",
+}
+
+
+@then("the emergency page's parts are, in this order: {names}")
+def step_emergency_parts_order(context, names):
+    p = page(context, "he")
+    for name in split_list(names):
+        expect(p.locator(EMERGENCY_PARTS[name])).to_have_count(1)
+    in_order = p.evaluate(
+        "sels => sels.every((s, i) => i === 0 || "
+        "document.querySelector(sels[i - 1]).compareDocumentPosition(document.querySelector(s)) "
+        "& Node.DOCUMENT_POSITION_FOLLOWING)",
+        [EMERGENCY_PARTS[name] for name in split_list(names)],
+    )
+    assert in_order, f"The page's parts are not in the order {names}"
+
+
+@then("the focus is on that sentence, which is read out as a status")
+def step_focus_on_denied(context):
+    p = page(context, "he")
+    denied = p.locator(f"{NEAREST} .nearest-denied")
+    expect(denied).to_be_focused()
+    expect(denied).to_have_attribute("role", "status")
+
+
+ROW_TARGETS = """() => [...document.querySelectorAll('main .county-links li')].map(li => {
+  li.scrollIntoView({block: 'center'});
+  const r = li.getBoundingClientRect();
+  const a = li.querySelector('a');
+  const hit = (x, y) => a.contains(document.elementFromPoint(x, y));
+  return {name: a.textContent, height: r.height,
+          whole: hit(r.right - 2, r.top + 2) && hit(r.right - 2, r.bottom - 2)
+                 && hit(r.left + 2, r.bottom - 2)};
+})"""
+
+
+@then("every county's whole row, at least 48 px tall, is its link")
+def step_county_rows_are_links(context):
+    rows = page(context, "he").evaluate(ROW_TARGETS)
+    assert rows, "The page offers no counties"
+    wrong = [r["name"] for r in rows if r["height"] < 48 or not r["whole"]]
+    assert not wrong, f"These counties' rows are not wholly their links: {wrong}"
+
+
+@then("the filled squares are drawn above the outlined ones")
+def step_open_squares_above(context):
+    p = page(context, "he")
+    layers = [
+        (square.evaluate(IS_FILLED), int(square.evaluate("el => el.style.zIndex || 0")))
+        for square in p.locator(SQUARES).all()
+    ]
+    lowest_open = min(z for filled, z in layers if filled)
+    highest_other = max(z for filled, z in layers if not filled)
+    assert lowest_open > highest_other, f"Filled or not, the squares' layers are {layers}"
+
+
+@then('the footer says "{text:Q}"')
+def step_footer_says(context, text):
+    expect(page(context, "he").locator("footer .footer-about p + p")).to_have_text(text)

@@ -203,14 +203,32 @@ orchestrator decided the rest:
   sentence and the counties. Alternative: send the position and sort on
   the server, as the reports' "U mojoj blizini" does; rejected, because
   the address would carry where a person is.
-- **Order.** The nearest places that are open by our data come first (at
-  most three, under "Najbliži otvoreni, prema našim podacima"), then the
-  nearest others; closed places come last inside each group shown at once
-  (the first five, then ten per "Prikaži još"), so a closed place next
-  door never falls behind one far away. When no place is known to be open
-  there is one list, "Najbliži veterinari", and never an empty heading.
-  Places from the registers have no hours, so in most of Croatia that is
-  the case. Alternative: strict distance, which may put a closed vet first.
+- **Order.** The nearest places that are open by our data and at most
+  30 km away in a straight line come first (at most three, under
+  "Najbliži otvoreni, prema našim podacima"), then the nearest others;
+  closed places come last inside each group shown at once (the first
+  five, then ten per "Prikaži još"), so a closed place next door never
+  falls behind one far away. With no open place that near the list is
+  plain distance order under "Najbliži veterinari", and the filled
+  "Nazovi" is the nearest place's; the nearest place known open anywhere
+  is then shown once, after the first five and before "Prikaži još",
+  under "Najbliži otvoreni, prema našim podacima", with an outlined
+  "Nazovi". The first-aid tile follows the same order with its three
+  places and leaves the far one to "Više veterinara". 30 km is a guess
+  (`NEAR_OPEN_KM` in the script): from Gospić a Zagreb clinic 144 km away
+  was first and the practice 0.5 km away third. Places from the
+  registers have no hours, so in most of Croatia the list is distance
+  order. Alternative: strict distance, which may put a closed vet first.
+- **The page's order.** The places come first, so the first "Nazovi" is
+  on a phone's first screen: on `/hitno/` the nearest block stands right
+  under the h1 (the button, then the results in its place), then the
+  call-first tile and the "Otvoreno i zatvoreno računamo za" line, then
+  the counties. Without the script the counties come right after the h1,
+  then the tile; with `?zupanija=` the county's places, then the tile.
+  The script moves the tile and the line before the counties, so the
+  page without it needs no second template. Measured with the register's
+  Zagreb vets: the filled "Nazovi" ends at 444 px on a 375x667 phone and
+  at 444 to 468 px at 320 px wide, about 524 px with a three-line name.
 - **Ready lines from the server.** The map data carries each place's
   state line and how it is known ("knownLine") in the address's language;
   the script words nothing about a place itself.
@@ -232,8 +250,11 @@ orchestrator decided the rest:
   band. The English label is "Urgent", shorter than "Emergency", so the
   reserved width stays that of "Hitno" / "Urgent" in bold.
 - **The footer and the home page's quiet link** to `/hitno/` are gone:
-  the header is on every page (the home page keeps "Dežurni veterinari"
-  in the line under its buttons). `/veterinari/` lists rows only for a chosen
+  the header is on every page (the home page keeps a link in the line
+  under its buttons, "Najbliži veterinari" since 6 December 2026: the page
+  does not know who is on duty). The footer's sentence says "Besplatna,
+  nekomercijalna stranica za ljubimce u nevolji.", no longer "lost and
+  found animals in Zagreb". `/veterinari/` lists rows only for a chosen
   county, as `/hitno/` does, a few at a time with the same paging (Grad
   Zagreb was 57 places, a 20,392 px page on a 375 px phone); the map keeps
   every point.

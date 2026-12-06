@@ -11,9 +11,9 @@
     {% else %}<button type="button" class="button button-primary nearest-find">{% translate "Find the nearest vets" %}</button>{% endif %}
     <p class="help nearest-help"{% if tile %} hidden{% endif %}>{% translate "Your location stays in your browser and is sent to no one." %}</p>
   </div>
-  {# On /hitno/ the counties stand right under it: plain words. In the tile, a link to them. #}
-  <p class="nearest-denied" hidden>{% translate "Without your location we cannot tell which vets are near you." %} {% if tile %}<a href="{% url 'places:emergency' %}#zupanije">{{ choose_county }}</a>{% else %}{% translate "Choose a county." %}{% endif %}</p>
-  <p class="nearest-failed" hidden>{% translate "The list of vets did not load." %} {% if tile %}<a href="{% url 'places:emergency' %}#zupanije">{{ choose_county }}</a>{% else %}{% translate "Choose a county." %}{% endif %}</p>
+  {# On /hitno/ the counties follow on the page: plain words, and the focus comes here after a press (role status, so it is read). In the tile, a link to them. #}
+  <p class="nearest-denied" tabindex="-1" role="status" hidden>{% translate "Without your location we cannot tell which vets are near you." %} {% if tile %}<a href="{% url 'places:emergency' %}#zupanije">{{ choose_county }}</a>{% else %}{% translate "Choose a county." %}{% endif %}</p>
+  <p class="nearest-failed" tabindex="-1" role="status" hidden>{% translate "The list of vets did not load." %} {% if tile %}<a href="{% url 'places:emergency' %}#zupanije">{{ choose_county }}</a>{% else %}{% translate "Choose a county." %}{% endif %}</p>
   <div class="nearest-results" tabindex="-1"></div>
   {% if tile %}<p class="nearest-all" hidden><a class="link-action" href="{% url 'places:emergency' %}">{% translate "More vets" %}</a></p>{% endif %}
   {% if not tile %}<div class="nearest-credit" hidden>{% register_credit %}</div>{% endif %}

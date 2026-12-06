@@ -37,7 +37,9 @@
       if (!data.features.length) { document.getElementById("map-empty").hidden = false; return; }
       var layer = L.geoJSON(data, {
         pointToLayer: function (f, latlng) {
-          return L.marker(latlng, { icon: pin(f.properties.state === "open"), title: f.properties.name });
+          // Open places drawn above the others, which often overlap them at the first zoom.
+          var open = f.properties.state === "open";
+          return L.marker(latlng, { icon: pin(open), title: f.properties.name, zIndexOffset: open ? 10000 : 0 });
         },
         onEachFeature: function (f, l) { l.bindPopup(popup(f.properties)); }
       }).addTo(map);

@@ -14,9 +14,17 @@
    JavaScript. Distances are in a straight line, never by road.
 
    Order (docs/DECISIONS.md, "Hitno"): the nearest places that are open by our
-   data first, at most three; then the nearest others, closed ones last among
-   each group shown at once (the first few, then each "Show more"), so a
-   closed place next door is never pushed behind one far away.
+   data and at most NEAR_OPEN_KM away first, at most three; then the nearest
+   others, closed ones last among each group shown at once (the first few,
+   then each "Show more"), so a closed place next door is never pushed behind
+   one far away. With no open place that near the list is plain distance
+   order, and on /hitno/ the nearest place known open anywhere is shown once,
+   after the first five, under its own heading; the tile leaves it to
+   "More vets".
+
+   On /hitno/ the script puts the lavender tile and the "open and closed as
+   of" line after this block and before the counties; without the script the
+   counties come first, as the block is empty.
 
    In the first-aid tile a place is compact: its name, the distance and
    "Call"; a line that is the same for every place shown (how it is known,
@@ -29,6 +37,9 @@
 
   var EARTH_KM = 6371;
   var MOST_OPEN = 3;
+  // An open place farther than this is never first. 30 km is a guess, not a
+  // measure of how far someone in a hurry can go (docs/DECISIONS.md, "Hitno").
+  var NEAR_OPEN_KM = 30;
   // A list older than this is fetched again when the page is looked at again.
   var STALE_MS = 15 * 60 * 1000;
   var POSITION = { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 };
@@ -60,18 +71,28 @@
     return (a.state === "closed") - (b.state === "closed") || a.km - b.km;
   }
 
-  // The nearest open places first (at most MOST_OPEN), then the rest by
-  // distance, cut into the groups shown at once (sizes: the first, then
-  // "step" each), closed places last inside each group.
+  function isNearOpen(p) {
+    return p.state === "open" && p.km <= NEAR_OPEN_KM;
+  }
+
+  // The nearest open places within NEAR_OPEN_KM first (at most MOST_OPEN),
+  // then the rest by distance, cut into the groups shown at once (sizes: the
+  // first, then "step" each), closed places last inside each group. With no
+  // open place that near: plain distance order, and "far" is the nearest
+  // place known open anywhere, kept out of the rest so it is shown once.
   function ordered(places, first, step) {
     var byDistance = places.slice().sort(function (a, b) { return a.km - b.km; });
-    var open = byDistance.filter(function (p) { return p.state === "open"; }).slice(0, MOST_OPEN);
+    var open = byDistance.filter(isNearOpen).slice(0, MOST_OPEN);
+    if (!open.length) {
+      var far = byDistance.filter(function (p) { return p.state === "open"; })[0] || null;
+      return { open: [], far: far, rest: byDistance.filter(function (p) { return p !== far; }) };
+    }
     var others = byDistance.filter(function (p) { return open.indexOf(p) < 0; });
     var rest = [];
     for (var at = 0, size = first; at < others.length; at += size, size = step) {
       rest = rest.concat(others.slice(at, at + size).sort(closedLast));
     }
-    return { open: open, rest: rest };
+    return { open: open, far: null, rest: rest };
   }
 
   function Nearest(block) {
@@ -81,6 +102,8 @@
     this.results = block.querySelector(".nearest-results");
     this.credit = block.querySelector(".nearest-credit") || document.querySelector(".nearest-credit");
     this.tile = block.dataset.oneTitle === undefined;
+    // On /hitno/ the "open and closed as of" line stands after the call-first tile.
+    this.snapshotLine = this.tile ? null : document.querySelector(".nearest-snapshot");
     this.limit = parseInt(this.data.limit, 10);
     this.here = null;
     this.places = null;
@@ -90,6 +113,7 @@
 
   Nearest.prototype.start = function () {
     var self = this;
+    if (!this.tile) reorderPage();
     this.block.querySelector(".nearest-start").hidden = false;
     var help = this.block.querySelector(".nearest-help");
     if (help) help.hidden = false;
@@ -111,11 +135,25 @@
     });
   };
 
+  // With the script the nearest block is the page's first part: the tile and
+  // the "as of" line move from after the counties to before them.
+  function reorderPage() {
+    var counties = document.getElementById("zupanije");
+    if (!counties) return;
+    [".call-first", ".nearest-snapshot"].forEach(function (selector) {
+      var part = document.querySelector(selector);
+      if (part) counties.parentNode.insertBefore(part, counties);
+    });
+  }
+
   // One sentence instead of the button: refused, or the list did not load.
-  Nearest.prototype.show = function (selector) {
+  // After a press the focus goes to it, so the reader goes on from there.
+  Nearest.prototype.show = function (selector, moveFocus) {
     this.busy = false;
     this.block.querySelector(".nearest-start").hidden = true;
-    this.block.querySelector(selector).hidden = false;
+    var said = this.block.querySelector(selector);
+    said.hidden = false;
+    if (moveFocus) said.focus();
   };
 
   Nearest.prototype.load = function () {
@@ -150,9 +188,9 @@
     loaded.catch(function () {});
     navigator.geolocation.getCurrentPosition(function (position) {
       self.here = { lat: position.coords.latitude, lng: position.coords.longitude };
-      loaded.then(function () { self.render(moveFocus); }, function () { self.show(".nearest-failed"); });
+      loaded.then(function () { self.render(moveFocus); }, function () { self.show(".nearest-failed", moveFocus); });
     }, function () {
-      self.show(".nearest-denied");
+      self.show(".nearest-denied", moveFocus);
     }, POSITION);
   };
 
@@ -213,13 +251,18 @@
     return li;
   };
 
-  // A titled list of places (no title in the tile); nothing when empty.
-  Nearest.prototype.list = function (title, places, firstIsFilled) {
+  // A titled list of places. "items" collects the rest's places in order,
+  // for the focus after "Show more".
+  Nearest.prototype.list = function (title, places, firstIsFilled, items) {
     var self = this;
     var part = element("div", "nearest-list");
-    if (title) part.appendChild(element("h2", "nearest-title", title));
+    part.appendChild(element("h2", "nearest-title", title));
     var ul = element("ul", "places");
-    places.forEach(function (p, i) { ul.appendChild(self.card(p, firstIsFilled && i === 0)); });
+    places.forEach(function (p, i) {
+      var li = self.card(p, firstIsFilled && i === 0);
+      ul.appendChild(li);
+      if (items) items.push(li);
+    });
     part.appendChild(ul);
     return part;
   };
@@ -247,27 +290,38 @@
     var self = this;
     var here = this.here;
     this.places.forEach(function (p) { p.km = km(here, p); });
-    var open = this.places.filter(function (p) { return p.state === "open"; }).length;
-    var first = this.limit - Math.min(open, MOST_OPEN);
+    var near = this.places.filter(isNearOpen).length;
+    var first = this.limit - Math.min(near, MOST_OPEN);
     var order = ordered(this.places, first, parseInt(this.data.moreStep || first, 10));
     this.results.textContent = "";
     // Said only when a place shown is known open or closed (as on the server).
-    var snapshot = element("p", "places-snapshot", this.snapshot);
-    this.results.appendChild(snapshot);
+    var snapshot = this.snapshotLine || element("p", "places-snapshot");
+    snapshot.textContent = this.snapshot;
+    if (!this.snapshotLine) this.results.appendChild(snapshot);
     var shown = [];
+    var items = [];
     if (this.tile) {
-      shown = order.open.concat(order.rest).slice(0, this.limit);
+      // No block for a far open place here: plain distance order, "More vets" leads to it.
+      var all = order.far ? order.rest.concat([order.far]).sort(function (a, b) { return a.km - b.km; }) : order.open.concat(order.rest);
+      shown = all.slice(0, this.limit);
       this.results.appendChild(this.compactList(shown));
     } else {
       var restCount = this.restShown || first;
       var rest = order.rest.slice(0, restCount);
       if (order.open.length) {
         this.results.appendChild(this.list(this.data.openTitle, order.open, true));
-        if (rest.length) this.results.appendChild(this.list(this.data.othersTitle, rest, false));
+        if (rest.length) this.results.appendChild(this.list(this.data.othersTitle, rest, false, items));
+      } else if (order.far) {
+        // The nearest open place, too far to be first: once, after the first five.
+        this.results.appendChild(this.list(this.data.oneTitle, rest.slice(0, first), true, items));
+        this.results.appendChild(this.list(this.data.openTitle, [order.far], false));
+        if (rest.length > first) {
+          this.results.appendChild(this.list(this.data.othersTitle, rest.slice(first), false, items));
+        }
       } else {
-        this.results.appendChild(this.list(this.data.oneTitle, rest, true));
+        this.results.appendChild(this.list(this.data.oneTitle, rest, true, items));
       }
-      shown = order.open.concat(rest);
+      shown = order.open.concat(rest, order.far ? [order.far] : []);
       if (order.rest.length > rest.length) {
         var more = element("button", "button nearest-more", this.data.more);
         more.type = "button";
@@ -289,8 +343,7 @@
     this.block.querySelector(".nearest-start").hidden = true;
     if (!moveFocus) return;
     // The focus goes to the results, or after "Show more" to the first new place.
-    var lists = this.results.querySelectorAll(".nearest-list ul");
-    var newName = this.firstNew && lists[lists.length - 1].children[this.firstNew];
+    var newName = this.firstNew && items[this.firstNew];
     var target = newName ? newName.querySelector(".place-name") : this.results;
     if (newName) target.tabIndex = -1;
     target.focus();

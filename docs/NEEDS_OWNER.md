@@ -1865,6 +1865,10 @@ were chosen for you while rolling it out to the rest:
    connection (60 a day, 3 a day about one report) and per sender address
    (5 a day), so many connections and addresses can each start a
    conversation with one poster.
+5. **What the site says it is for.** The about page's first sentence and
+   the page description still say Zagreb; the footer now says pets in
+   trouble ("Besplatna, nekomercijalna stranica za ljubimce u nevolji.",
+   6 December 2026). Your own words decide both.
 
 ## Things only you can do
 

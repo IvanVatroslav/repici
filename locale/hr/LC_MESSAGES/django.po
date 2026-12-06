@@ -2726,10 +2726,8 @@ msgctxt "header: the short form of Post a report"
 msgid "Post"
 msgstr "Objavi"
 
-msgid "A free, non-commercial site for lost and found animals in Zagreb."
-msgstr ""
-"Besplatna, nekomercijalna stranica za izgubljene i pronađene životinje u "
-"Zagrebu."
+msgid "A free, non-commercial site for pets in trouble."
+msgstr "Besplatna, nekomercijalna stranica za ljubimce u nevolji."
 
 msgid "Stay safe:"
 msgstr "Čuvaj se prijevara:"
@@ -4157,8 +4155,8 @@ msgstr "Jedan detalj zadrži za sebe."
 msgid "Injured animal?"
 msgstr "Ozlijeđena životinja?"
 
-msgid "Vets on duty"
-msgstr "Dežurni veterinari"
+msgid "Nearest vets"
+msgstr "Najbliži veterinari"
 
 msgid "You only wrote messages about a report, or told us about one, and want that deleted? Write to us and say which report it was; for messages, write from the address you used."
 msgstr "Samo si pisao/la poruke o nekom oglasu ili nam ga prijavio/la, a želiš da to obrišemo? Piši nam i navedi o kojem je oglasu riječ; za poruke piši s adrese koju si koristio/la."
