@@ -4,21 +4,29 @@
 
 The owner, 6 December 2026: "intent je prvenstveno da bude uputa i mjesto za
 ljude da se snađu oko nevolja oko ljubimaca i općenito da ljudi pomažu
-međusobno, em s donacijama em s utočištima."
+međusobno, em s donacijama em s utočištima", and "da se pomogne životinjama
+što više, to je ideja."
 
 Repići is where a person turns when something goes wrong with a pet, and
-where people help each other:
+where people help each other help animals:
 
 1. Lost or found: the pet gets home.
 2. Hurt or poisoned: what to do this minute, and the nearest vet to call
    now, wherever in Croatia the person is.
 3. Everyday questions: what cats and dogs may and may not be given, and why.
-4. People help each other, with donations and shelters.
+4. An animal needs a home, for good or for a while: people with room and
+   people looking for a place for it find each other.
+5. Donations and shelters: people help each other.
 
 It is built for someone in a panic, on a phone, who has never seen the site.
 So every page leads to the one thing to press next, every sentence is true
 and says how it is known, and a new part is designed with the whole site in
 mind, never as a piece on its own.
+
+It is not a business: "nemam namjeru monetizirati ovo ... prvenstveno je
+stvarno moja plemenita želja pomoći životinjama." No ads, nothing sold;
+donations at most, to pay for the servers if traffic ever needs it. The
+site says so itself.
 
 ## What exists
 
