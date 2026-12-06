@@ -1,4 +1,4 @@
-Feature: The first-aid pages hold their shape on a phone and on a desk
+Feature: The first-aid and guide pages hold their shape on a phone and on a desk
   The list is long and read in a panic, so nothing on it may be uneven:
   every row has the same shape, the chips line up, the page is one column,
   no page is wider than the phone it is read on, and the search and the
@@ -6,7 +6,7 @@ Feature: The first-aid pages hold their shape on a phone and on a desk
   measurements are also written to bdd/artifacts/first-aid-layout.json.
 
   Background:
-    Given a vet has read and published all the first-aid drafts
+    Given all the first-aid drafts are published as compared with their sources
 
   Scenario: No first-aid page is wider than a phone's screen
     When a phone visitor opens the first-aid list, a search that finds entries, a search that finds nothing and an entry, in Croatian and in English, on screens 320, 360, 375, 390, 412 and 430 px wide
@@ -47,4 +47,38 @@ Feature: The first-aid pages hold their shape on a phone and on a desk
 
   Scenario: The first-aid urgency chips are one height
     When Marko checks that "every chip is one height" on the first-aid page at 320, 375 and 1280 px, in Croatian and in English
+    Then nothing breaks it
+
+  Scenario: No guide page is wider than a phone's screen
+    Given the guide's test entries are published as compared with their sources
+    When a phone visitor opens the guide list, a search on it and a guide entry, in Croatian and in English, on screens 320, 360, 375, 390, 412 and 430 px wide
+    Then no part of any of those pages below the header reaches past the screen's right edge
+
+  Scenario: The guide's rows have the first-aid rows' shape, and its verdict chips one width
+    Given the guide's test entries are published as compared with their sources
+    When a phone visitor opens the guide list in Croatian and in English on screens 320 and 375 px wide
+    Then every row shows its name on its own line and the animal and the chip together on the line under it
+    And the chips line up under each other
+    And every chip is one line
+    When a desk visitor opens the guide list in Croatian and in English
+    Then every row shows its name at the left and the animal and the chip in columns at the right
+    And the chips line up under each other
+    And every chip is one line
+
+  Scenario: Urgency and verdict chips line up among the same search's results
+    Given the guide's test entries are published as compared with their sources
+    When a visitor searches the guide list for "cokolada" in Croatian and for "chocolate" in English, on a phone 320 px wide and on a desk
+    Then the chips line up under each other
+    And every chip is one line
+
+  Scenario: The guide's search field keeps its place between Croatian and English
+    Given the guide's test entries are published as compared with their sources
+    When a visitor opens the guide list in Croatian and in English on phones 320 and 375 px wide and on a desk 1280 px wide
+    Then the search field has the same top in both languages
+
+  Scenario: The guide's chips are one height, and its search label has every form label's weight
+    Given the guide's test entries are published as compared with their sources
+    When Marko checks that "every chip is one height" on the guide page at 320, 375 and 1280 px, in Croatian and in English
+    Then nothing breaks it
+    When Marko checks that "every form label is 500" on the guide page at 375 and 1280 px, in Croatian and in English
     Then nothing breaks it

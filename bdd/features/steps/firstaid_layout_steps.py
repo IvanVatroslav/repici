@@ -1,4 +1,4 @@
-"""Steps for firstaid_layout.feature: the shape of the first-aid pages.
+"""Steps for firstaid_layout.feature: the shape of the first-aid and guide pages.
 
 Each "opens" step loads the pages in fresh browsers of the given size and
 keeps what MEASURE found; the "then" steps judge those numbers. Phones are
@@ -19,8 +19,8 @@ DESK = {"width": 1280, "height": 900}
 PHONE_HEIGHT = 812
 LANGUAGES = {"hr": "", "en": "/en"}
 SEARCHES = {
-    "hr": {"found": "pas pojeo cokoladu", "nothing": "nogomet"},
-    "en": {"found": "dog ate chocolate", "nothing": "football"},
+    "hr": {"found": "pas pojeo cokoladu", "nothing": "nogomet", "guide-found": "cokolada"},
+    "en": {"found": "dog ate chocolate", "nothing": "football", "guide-found": "chocolate"},
 }
 # Within this many pixels two edges count as the same.
 SAME = 1.0
@@ -49,8 +49,9 @@ MEASURE = """() => {
     pastEdgeInHeader: past.filter(el => el.closest('header')).map(name),
     rows: [...document.querySelectorAll('.aid-row')].map(row => ({
       row: box(row), name: box(row.querySelector('.aid-row-name')),
-      animal: box(row.querySelector('.aid-animal')), chip: box(row.querySelector('.aid-urgency')),
-      chipLines: textLines(row.querySelector('.aid-urgency'))})),
+      animal: box(row.querySelector('.aid-animal')),
+      chip: box(row.querySelector('.aid-urgency, .aid-verdict')),
+      chipLines: textLines(row.querySelector('.aid-urgency, .aid-verdict'))})),
     column: {tile: one('.aid-vet-first'), search: one('.aid-search'), rows: one('.aid-rows'),
              closing: one('.aid-not-treatment')},
     controls: {field: one('#aid-q'), button: one('.aid-search-row .button'),
@@ -105,6 +106,12 @@ def _path(label: str, language: str) -> str:
         return first_aid.entry_path("cokolada")
     if label in ("found", "nothing"):
         return f"{first_aid.LIST_PATH}?q={SEARCHES[language][label]}"
+    if label == "guide":
+        return first_aid.GUIDE_PATH
+    if label == "guide-found":
+        return f"{first_aid.GUIDE_PATH}?q={SEARCHES[language][label]}"
+    if label == "guide-entry":
+        return first_aid.guide_path("probna-cokolada")
     return first_aid.LIST_PATH
 
 
@@ -176,6 +183,43 @@ def step_open_first_screen(context):
 )
 def step_open_phone_and_desk(context):
     _measure(context, _both("list"), _phones([375]) + [(DESK, False)])
+
+
+@when(
+    "a phone visitor opens the guide list, a search on it and a guide entry, in Croatian and "
+    "in English, on screens 320, 360, 375, 390, 412 and 430 px wide"
+)
+def step_open_guide_every_phone(context):
+    pages = [pair for label in ("guide", "guide-found", "guide-entry") for pair in _both(label)]
+    _measure(context, pages, _phones([320, 360, 375, 390, 412, 430]))
+
+
+@when(
+    "a phone visitor opens the guide list in Croatian and in English on screens 320 and 375 px wide"
+)
+def step_open_guide_phones(context):
+    _measure(context, _both("guide"), _phones([320, 375]))
+
+
+@when("a desk visitor opens the guide list in Croatian and in English")
+def step_open_guide_desk(context):
+    _measure(context, _both("guide"), [(DESK, False)])
+
+
+@when(
+    'a visitor searches the guide list for "cokolada" in Croatian and for "chocolate" in '
+    "English, on a phone 320 px wide and on a desk"
+)
+def step_search_guide_sizes(context):
+    _measure(context, _both("guide-found"), _phones([320]) + [(DESK, False)])
+
+
+@when(
+    "a visitor opens the guide list in Croatian and in English on phones 320 and 375 px wide "
+    "and on a desk 1280 px wide"
+)
+def step_open_guide_sizes(context):
+    _measure(context, _both("guide"), _phones([320, 375]) + [(DESK, False)])
 
 
 # --- Judging ------------------------------------------------------------------------

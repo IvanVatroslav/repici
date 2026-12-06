@@ -35,12 +35,13 @@ Feature: Finding your way around
     Given the moderator has added these places:
       | name                      | hours           |
       | Izmišljena ambulanta Šapa | round the clock |
-    And a vet has read and published the first-aid entry "cokolada"
+    And the first-aid entry "cokolada" is published as compared with its sources
+    And the guide's test entries are published as compared with their sources
     When Marko opens the home page
     Then the footer's navigation has these groups, in this order:
-      | group      | links                                                                                              |
-      | Pomoć      | Hitno: veterinari i skloništa, Prva pomoć i otrovi, Obavijesti e-mailom, Pošalji mi moje poveznice |
-      | O stranici | O nama, Podrži stranicu, Privatnost, kontakt@bdd.example.test                                      |
+      | group      | links                                                                                                                  |
+      | Pomoć      | Hitno: veterinari i skloništa, Prva pomoć i otrovi, Što smije, a što ne, Obavijesti e-mailom, Pošalji mi moje poveznice |
+      | O stranici | O nama, Podrži stranicu, Privatnost, kontakt@bdd.example.test                                                          |
     And the footer links to neither the home page, the list of reports nor the map
 
   Scenario: A page that does not exist offers the main ways on

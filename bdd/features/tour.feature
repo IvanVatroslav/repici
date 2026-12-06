@@ -206,3 +206,21 @@ Feature: Screenshot tour
     Then the tour saves the moderator's page as "27-first-aid-entry-en" at 375 px wide
     And the tour saves the moderator's page as "27b-first-aid-entry-en-768" at 768 px wide
     And the tour saves the moderator's page as "27c-first-aid-entry-en-1280" at 1280 px wide
+
+  Scenario: Taking the screenshots of the food guide
+    # From the suite's own test entries ("probni unos"), published as
+    # compared with their sources, so the pictures show the visitors' pages
+    # and their "No vet has read this" line, never a vet's date.
+    Given the guide's test entries are published as compared with their sources
+    When Marko opens the guide list
+    Then the tour saves Marko's page as "35-guide" at 375 px wide
+    And the tour saves Marko's page as "35c-guide-1280" at 1280 px wide
+    When Marko opens the English guide list
+    Then the tour saves Marko's page as "35-guide-en" at 375 px wide
+    And the tour saves Marko's page as "35c-guide-en-1280" at 1280 px wide
+    When Marko opens the guide entry "probna-cokolada"
+    Then the tour saves Marko's page as "36-guide-entry" at 375 px wide
+    And the tour saves Marko's page as "36c-guide-entry-1280" at 1280 px wide
+    When Marko opens the English guide entry "probna-cokolada"
+    Then the tour saves Marko's page as "36-guide-entry-en" at 375 px wide
+    And the tour saves Marko's page as "36c-guide-entry-en-1280" at 1280 px wide
