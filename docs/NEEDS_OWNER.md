@@ -5,6 +5,62 @@ blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
 ## What already exists in Croatia (6 December 2026): two questions
+## Vets from the Ministry's registers (6 December 2026): call, then publish
+
+`places/data/register-drafts.json` holds 464 vets from the Ministry of
+Agriculture's registers (`places/data/REGISTER.md`), all unpublished. To
+load them: `python manage.py load_places --file
+places/data/register-drafts.json`. In the admin, "Veterinari i skloništa"
+filters them by county and by "kako je poznato", and "Objavi odabrana
+mjesta" publishes the selected ones that have a point and skips the rest,
+saying why (95 have no point). A published one says "Prema Upisniku
+Ministarstva poljoprivrede, preuzeto 6. 12. 2026. Nazovi prije dolaska."
+Nobody has phoned any of them, and the register gives no hours.
+
+1. **Calls for the 21 Zagreb drafts**, from the reviewer's list, most
+   dangerous first:
+   - Veterinarski fakultet: is the emergency reception really walk-in
+     0-24 (now `is_round_the_clock` true)? Its phone `+385 1 2390 111` is
+     the switchboard, and the page says the emergency staff do not answer
+     calls. Write a public note ("come in without calling, entrance from
+     Ulica Charlesa Darwina") or drop the number. The page's words are in
+     the draft's `source_note`.
+   - Buba clinic: the phone is now the clinic's `+385 1 2310 537`; the 060
+     duty line (nights, weekends, holidays) is in `source_note`. Should the
+     duty line go in a public note?
+   - Dumovec: the stored hours are winter visiting hours; the phone is the
+     Infocentar line, whose hours differ.
+   - Vet-svijet: an undated notice says it is shut at weekends during
+     holidays; the Saturday row may be wrong.
+   - Sesvete (both): the .com pages could not be read; Mala ambulanta's
+     hours rest on a page from 2008.
+   - Points: Dumovec and Ambulanta Sesvete are 202 m and 233 m from the
+     register's points; the faculty's point is on Heinzelova, its emergency
+     entrance on Darwinova. Five drafts (Dubrava, Fabela, Nera, Vet-iva,
+     LunimirVet) now have the register's point, marked in `source_note`;
+     Nera's is given for "151a", the site says 149.
+   - Numbers the register and the sites disagree on (Vet-iva, LunimirVet,
+     DON, Vet-svijet, Fabela, Dubrava, Špansko): which ones are answered?
+   - Vet-point and Buba ambulanta once had other addresses; Klinika
+     Kreszinger joined Buba (its register row has a note).
+2. **Names in capitals.** Many names and addresses are written in capitals
+   ("VETERINARSKA STANICA VARAŽDIN d.o.o.", "TRG IVANA PERKOVCA 24"). The
+   page shows them as the register wrote them and says so. Keep, or let
+   staff retype them when they call (then the note "as the register wrote
+   them" is still true only for the others)?
+3. **"Službe" left out.** The register of veterinary services (70 rows) was
+   not converted: nobody has checked what they are (one row is the Zagreb
+   zoo's veterinary service at Dumovec). Include any of them?
+4. **Farm-animal practices.** Only "prakse" have a type in the register;
+   ambulante, stanice, klinike and bolnice do not say whether they treat
+   pets. Some on the list may treat only farm animals. Ask when you call.
+5. **One row left unmatched.** Prakse row 166 (Br. 863) has the address of
+   Veterina Branimir Prečko and the phone of Vet-point. It is neither a
+   new place nor a source of either draft until you say which it is.
+6. **35 rows without a usable number** (no phone, or digits that are not a
+   whole number) are left out; the converter's output lists them.
+
+## Intent (6 December 2026): three questions
 
 A planner looked for similar services that day. Front pages only, most
 through a fetch tool that summarises; only the law was read as raw text.

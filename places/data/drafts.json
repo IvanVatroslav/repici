@@ -4,25 +4,29 @@
     "name": "Sveučilišna veterinarska bolnica Veterinarskog fakulteta Sveučilišta u Zagrebu",
     "kind": "vet",
     "address": "Heinzelova 55, 10000 Zagreb",
+    "county": "grad-zagreb",
     "latitude": 45.8063054,
     "longitude": 16.0073075,
     "phone": "+385 1 2390 111",
     "website": "https://www.vef.unizg.hr/usluge/sveucilisna-veterinarska-bolnica/",
-    "is_round_the_clock": false,
+    "is_round_the_clock": true,
     "holiday_rule": null,
     "hours": [],
     "sources": [
       "https://www.vef.unizg.hr/usluge/sveucilisna-veterinarska-bolnica/",
-      "https://nominatim.openstreetmap.org/search?q=Heinzelova+55%2C+10000+Zagreb&format=json&limit=1&addressdetails=1"
+      "https://nominatim.openstreetmap.org/search?q=Heinzelova+55%2C+10000+Zagreb&format=json&limit=1&addressdetails=1",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#04_2026_upisnik-veterinarskih-klinika.xlsx,row=8"
     ],
     "source_read_on": "2026-12-06",
-    "source_note": "name: https://www.vef.unizg.hr/usluge/sveucilisna-veterinarska-bolnica/: \"Sveučilišna veterinarska bolnica Veterinarskog fakulteta Sveučilišta u Zagrebu hitne pacijente prima bez telefonske najave od 0-24.\"\naddress: https://www.vef.unizg.hr/usluge/sveucilisna-veterinarska-bolnica/ (footer): \"Heinzelova 55\" \"10000 Zagreb\"\nphone: https://www.vef.unizg.hr/usluge/sveucilisna-veterinarska-bolnica/ (footer): \"tel. +385 (0)1 2390 111\". This is the faculty's general number; the page says the emergency staff do not answer the phone: \"Djelatnici hitnog prijema nisu u mogućnosti odgovarati na telefonske pozive i ne odlaze u kućne posjete.\"\nemergencies: https://www.vef.unizg.hr/usluge/sveucilisna-veterinarska-bolnica/: heading \"PRIJEM HITNIH PACIJENATA 0-24\"; \"hitne pacijente prima bez telefonske najave od 0-24.\"; entrance: \"Ulaz za hitne pacijente je iz ulice Charlesa Darwina – južni ulaz u Veterinarski fakultet.\"; \"U slučaju nemogućnosti dolaska pomoć možete potražiti kod najbližeg dežurnog veterinara.\"\nis_round_the_clock: false although the emergency reception is \"0-24\": the page does not say every day in words. Reviewer and owner: decide whether \"0-24\" counts; if yes, this should be true.\nhours: empty. The record is the emergency reception. The news page https://www.vef.unizg.hr/novosti/promjene-u-nacinu-rada-sveucilisne-veterinarske-bolnice-od-4-svibnja-2020/ (dated 2020 by its address) gives clinic hours such as \"Radno vrijeme: PON – PET 9:00 – 11:00 i 16:00 – 18:00, SUB (dežurstvo) 9:00 – 11:00 i 16:00 – 18:00, NED (dežurstvo) 9:00 – 11:00.\" for specialist patients; not stored because it is from 2020 and is about the clinics' outpatient hours, not the emergency reception.\npoint: OpenStreetMap Nominatim, the result names the same street and house number: 'Ulica Vjekoslava Heinzela 55', 45.8063054, 16.0073075.\nConfirmed in raw HTML: name, address, phone, emergency reception 0-24 (note only).\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: what a walk-in emergency at night costs; holidays (the page says 0-24 but not every day or holidays in words); whether cats and dogs are both taken at night; a phone number that is answered for emergencies."
+    "source_note": "name: https://www.vef.unizg.hr/usluge/sveucilisna-veterinarska-bolnica/: \"Sveučilišna veterinarska bolnica Veterinarskog fakulteta Sveučilišta u Zagrebu hitne pacijente prima bez telefonske najave od 0-24.\"\naddress: https://www.vef.unizg.hr/usluge/sveucilisna-veterinarska-bolnica/ (footer): \"Heinzelova 55\" \"10000 Zagreb\"\nphone: https://www.vef.unizg.hr/usluge/sveucilisna-veterinarska-bolnica/ (footer): \"tel. +385 (0)1 2390 111\". This is the faculty's general number; the page says the emergency staff do not answer the phone: \"Djelatnici hitnog prijema nisu u mogućnosti odgovarati na telefonske pozive i ne odlaze u kućne posjete.\"\nemergencies: https://www.vef.unizg.hr/usluge/sveucilisna-veterinarska-bolnica/: heading \"PRIJEM HITNIH PACIJENATA 0-24\"; \"hitne pacijente prima bez telefonske najave od 0-24.\"; entrance: \"Ulaz za hitne pacijente je iz ulice Charlesa Darwina – južni ulaz u Veterinarski fakultet.\"; \"U slučaju nemogućnosti dolaska pomoć možete potražiti kod najbližeg dežurnog veterinara.\"\nis_round_the_clock: true, from the page's heading \"PRIJEM HITNIH PACIJENATA 0-24\" and \"hitne pacijente prima bez telefonske najave od 0-24.\" (set after the review of 6 December 2026; the first collection had false because the page does not say every day in words). The record has no hours, and without this it would never read as open.\nfor the owner's public note (not written; the note is the owner's to write): the page says the emergency staff do not answer the phone, \"Djelatnici hitnog prijema nisu u mogućnosti odgovarati na telefonske pozive i ne odlaze u kućne posjete.\", and where to go in, \"Ulaz za hitne pacijente je iz ulice Charlesa Darwina – južni ulaz u Veterinarski fakultet.\" The stored phone is the faculty's switchboard, which may not be answered at night.\nhours: empty. The record is the emergency reception. The news page https://www.vef.unizg.hr/novosti/promjene-u-nacinu-rada-sveucilisne-veterinarske-bolnice-od-4-svibnja-2020/ (dated 2020 by its address) gives clinic hours such as \"Radno vrijeme: PON – PET 9:00 – 11:00 i 16:00 – 18:00, SUB (dežurstvo) 9:00 – 11:00 i 16:00 – 18:00, NED (dežurstvo) 9:00 – 11:00.\" for specialist patients; not stored because it is from 2020 and is about the clinics' outpatient hours, not the emergency reception.\npoint: OpenStreetMap Nominatim, the result names the same street and house number: 'Ulica Vjekoslava Heinzela 55', 45.8063054, 16.0073075.\nConfirmed in raw HTML: name, address, phone, emergency reception 0-24 (note only).\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: what a walk-in emergency at night costs; holidays (the page says 0-24 but not every day or holidays in words); whether cats and dogs are both taken at night; a phone number that is answered for emergencies.\nregister: 04_2026_upisnik-veterinarskih-klinika.xlsx row 8 (Br. 614): \"KLINIKA VETERINARSKOG FAKULTETA SVEUČILIŠTA U ZAGREBU\", address \"HEINZELOVA 55, 10000 Zagreb\", phone \"01/2390-111\"",
+    "known_from": "website"
   },
   {
     "key": "dumovec-skloniste",
     "name": "Sklonište za nezbrinute životinje Grada Zagreba",
     "kind": "shelter",
     "address": "Franjčevićeva 43, Dumovec",
+    "county": "grad-zagreb",
     "latitude": 45.8045269,
     "longitude": 16.1607697,
     "phone": "+385 1 2008 354",
@@ -74,16 +78,18 @@
       "https://nominatim.openstreetmap.org/search?q=Franj%C4%8Devi%C4%87eva+43%2C+Dumovec%2C+Zagreb&format=json&limit=1&addressdetails=1"
     ],
     "source_read_on": "2026-12-06",
-    "source_note": "name: https://www.dumovec.hr/ (footer): \"Ustanova Zoološki vrt Grada Zagreba\" \"Sklonište za nezbrinute životinje Grada Zagreba\"\naddress: https://www.dumovec.hr/ and https://www.dumovec.hr/kontakt/ (footer): \"Adresa:\" \"Franjčevićeva 43, Dumovec\". No postcode is given in the page text.\nphone: https://www.dumovec.hr/ and https://www.dumovec.hr/kontakt/: \"Telefon:\" \"+385 1 2008 354\"; also \"Nazovi naš Infocentar na broj:\" \"01 2008 354\". Fax \"+385 1 2063 998\". https://www.dumovec.hr/o-nama/infocentar-za-izgubljene-i-pronadene-zivotinje/ gives a second number for reporting a lost pet: \"a) nazivanjem broja 01 2008 352\".\nhours (the shelter's visiting hours, \"Posjeti Sklonište!\"): https://www.dumovec.hr/ and https://www.dumovec.hr/kontakt/: \"Radnim danom: 13 – 17 h\" \"Subotom: 10 – 14 h\" \"Nedjeljom i praznicima: 10 – 12 h\". https://www.dumovec.hr/2026/10/23/novo-radno-vrijeme-za-posjetitelje/ (23.10.2026) agrees: \"Sklonište će za posjetitelje od idućeg tjedna biti otvoreno radnim danom od 13 do 17, subotom između 10 i 14 te nedjeljom od 10 do 12 sati.\"\nholiday_rule: sunday, from \"Nedjeljom i praznicima: 10 – 12 h\" (visiting hours).\nInfocentar (the phone line for lost and found animals) has other hours. https://www.dumovec.hr/ and https://www.dumovec.hr/kontakt/: \"Radnim danom: 8 – 19 h\" \"Subotom: 8 – 14 h\", no Sunday shown; https://www.dumovec.hr/o-nama/infocentar-za-izgubljene-i-pronadene-zivotinje/: \"Radno vrijeme Infocentra\" \"Radnim danom: 8 – 19 h\" \"Subotom: 8 – 14 h\" \"Nedjeljom: 8 – 12 h\". The home page leaves out the Sunday hours the Infocentar page gives; not stored.\nout of hours: https://www.dumovec.hr/: \"Izvan radnog vremena Infocentra hitnu intervenciju za ozlijeđenu životinju prijavi u Centar 112.\" https://www.dumovec.hr/o-nama/infocentar-za-izgubljene-i-pronadene-zivotinje/: \"Centar 112 potom će kontaktirati dežurnog djelatnika terenske službe Skloništa za nezbrinute životinje Grada Zagreba.\"\nvet service for adopted animals: https://www.dumovec.hr/: \"Veterinarska služba za udomljene pse i mačke\" \"Radnim danom: 15 – 17 h\" \"Subotom: 10 – 12 h\".\npoint: OpenStreetMap Nominatim, the result names the same street and house number: 'Sklonište za nezbrinute životinje Dumovec, 43, Franjčevićeva ulica, ... Gradska četvrt Sesvete, ... Grad Zagreb, 10361', 45.8045269, 16.1607697.\nConfirmed in raw HTML: name, address, phone, hours, holiday_rule.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: whether the Infocentar answers on Sundays and holidays (the pages differ by omission); whether 01 2008 354 or 01 2008 352 is the number to publish; whether an owner may come to look for a lost pet outside visiting hours; the postcode."
+    "source_note": "name: https://www.dumovec.hr/ (footer): \"Ustanova Zoološki vrt Grada Zagreba\" \"Sklonište za nezbrinute životinje Grada Zagreba\"\naddress: https://www.dumovec.hr/ and https://www.dumovec.hr/kontakt/ (footer): \"Adresa:\" \"Franjčevićeva 43, Dumovec\". No postcode is given in the page text.\nphone: https://www.dumovec.hr/ and https://www.dumovec.hr/kontakt/: \"Telefon:\" \"+385 1 2008 354\"; also \"Nazovi naš Infocentar na broj:\" \"01 2008 354\". Fax \"+385 1 2063 998\". https://www.dumovec.hr/o-nama/infocentar-za-izgubljene-i-pronadene-zivotinje/ gives a second number for reporting a lost pet: \"a) nazivanjem broja 01 2008 352\".\nhours (the shelter's visiting hours, \"Posjeti Sklonište!\"): https://www.dumovec.hr/ and https://www.dumovec.hr/kontakt/: \"Radnim danom: 13 – 17 h\" \"Subotom: 10 – 14 h\" \"Nedjeljom i praznicima: 10 – 12 h\". https://www.dumovec.hr/2026/10/23/novo-radno-vrijeme-za-posjetitelje/ (23.10.2026) agrees: \"Sklonište će za posjetitelje od idućeg tjedna biti otvoreno radnim danom od 13 do 17, subotom između 10 i 14 te nedjeljom od 10 do 12 sati.\"\nholiday_rule: sunday, from \"Nedjeljom i praznicima: 10 – 12 h\" (visiting hours).\nInfocentar (the phone line for lost and found animals) has other hours. https://www.dumovec.hr/ and https://www.dumovec.hr/kontakt/: \"Radnim danom: 8 – 19 h\" \"Subotom: 8 – 14 h\", no Sunday shown; https://www.dumovec.hr/o-nama/infocentar-za-izgubljene-i-pronadene-zivotinje/: \"Radno vrijeme Infocentra\" \"Radnim danom: 8 – 19 h\" \"Subotom: 8 – 14 h\" \"Nedjeljom: 8 – 12 h\". The home page leaves out the Sunday hours the Infocentar page gives; not stored.\nout of hours: https://www.dumovec.hr/: \"Izvan radnog vremena Infocentra hitnu intervenciju za ozlijeđenu životinju prijavi u Centar 112.\" This home page sentence is the general out-of-hours line. (The first collection also quoted, from https://www.dumovec.hr/o-nama/infocentar-za-izgubljene-i-pronadene-zivotinje/, \"Centar 112 potom će kontaktirati dežurnog djelatnika terenske službe Skloništa za nezbrinute životinje Grada Zagreba.\"; the review of 6 December 2026 found that this sentence answers the question about sick or injured wild animals, \"bolesne ili ozlijeđene divlje životinje\", not pets.)\nvet service for adopted animals: https://www.dumovec.hr/: \"Veterinarska služba za udomljene pse i mačke\" \"Radnim danom: 15 – 17 h\" \"Subotom: 10 – 12 h\".\npoint: OpenStreetMap Nominatim, the result names the same street and house number: 'Sklonište za nezbrinute životinje Dumovec, 43, Franjčevićeva ulica, ... Gradska četvrt Sesvete, ... Grad Zagreb, 10361', 45.8045269, 16.1607697.\nConfirmed in raw HTML: name, address, phone, hours, holiday_rule.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: whether the Infocentar answers on Sundays and holidays (the pages differ by omission); whether 01 2008 354 or 01 2008 352 is the number to publish; whether an owner may come to look for a lost pet outside visiting hours; the postcode.",
+    "known_from": "website"
   },
   {
     "key": "buba-veterinarska-klinika",
     "name": "Veterinarska klinika BUBA",
     "kind": "vet",
     "address": "Riječka ulica 10, 10000 Zagreb",
+    "county": "grad-zagreb",
     "latitude": 45.7783471,
     "longitude": 15.9483567,
-    "phone": "+385 60 600 100",
+    "phone": "+385 1 2310 537",
     "website": "https://vetti-buba.hr/",
     "is_round_the_clock": true,
     "holiday_rule": "open",
@@ -92,16 +98,19 @@
       "https://vetti-buba.hr/",
       "https://vetti-buba.hr/kontakt/",
       "https://vetti-buba.hr/dezurstvo/",
-      "https://nominatim.openstreetmap.org/search?q=Rije%C4%8Dka+ulica+10%2C+10000+Zagreb&format=json&limit=1&addressdetails=1"
+      "https://nominatim.openstreetmap.org/search?q=Rije%C4%8Dka+ulica+10%2C+10000+Zagreb&format=json&limit=1&addressdetails=1",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#04_2026_upisnik-veterinarskih-klinika.xlsx,row=7"
     ],
     "source_read_on": "2026-12-06",
-    "source_note": "name and address: https://vetti-buba.hr/kontakt/ and https://vetti-buba.hr/: \"Veterinarska klinika BUBA\" \"0-24\" \"Riječka ulica 10\" \"10000 Zagreb\". (www.buba-vet.hr, linked from www.vetti-group.hr, and klinika-kreszinger.com both redirect to https://vetti-buba.hr/.)\nphone: https://vetti-buba.hr/kontakt/: \"Dežurno radno vrijeme:\" \"Tel: 060 600 100\" \"radnim danom od 20h – 08h\" \"subotom od 13:30h, nedjeljom, državnim praznikom i blagdanom\". The same page under the ambulanta: \"Za hitne slučajeve i izvan radnog vremena javite se u Veterinarsku Kliniku BUBA na broj telefona: 060 600 100\". Regular number: \"tel:\" \"01/2310-537\" (also \"+385 1 2310 537\" in the page header).\nis_round_the_clock: true. https://vetti-buba.hr/kontakt/: \"RADNO VRIJEME 0-24\" \"Redovno radno vrijeme:\" \"pon-pet: 8 - 20h\" \"subotom: 8:30 - 13:30h\" plus the duty hours above, which cover every other hour, Sundays and holidays. https://vetti-buba.hr/dezurstvo/: \"24/7 dežurna veterinarska služba\"; \"Naša dežurna veterinarska klinika pruža vrhunsku veterinarsku uslugu 0 – 24, osiguravajući da su vaši kućni ljubimci zbrinuti u svakom trenutku, bez obzira na doba dana ili noći.\"\nholiday_rule: open, from \"subotom od 13:30h, nedjeljom, državnim praznikom i blagdanom\" (duty hours).\nappointments: https://vetti-buba.hr/kontakt/: \"Molimo da se za sve preglede, zahvate i usluge koje nisu hitni slučajevi prethodno naručite.\" \"Hitni slučajevi imaju prednost nad prethodno dogovorenim terminima.\"\nhours: empty because the place is round the clock; the regular hours are quoted above.\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '10, Riječka ulica, Mjesni odbor Kajzerica, Gradska četvrt Novi Zagreb - zapad', 45.7783471, 15.9483567.\nConfirmed in raw HTML: name, address, phone, is_round_the_clock, is_round_the_clock, holiday_rule, regular hours.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: what a call to 060 600 100 costs (060 is not an ordinary landline prefix; the site gives no price); whether a night visit has a surcharge; whether 01/2310-537 is answered at night."
+    "source_note": "name and address: https://vetti-buba.hr/kontakt/ and https://vetti-buba.hr/: \"Veterinarska klinika BUBA\" \"0-24\" \"Riječka ulica 10\" \"10000 Zagreb\". (www.buba-vet.hr, linked from www.vetti-group.hr, and klinika-kreszinger.com both redirect to https://vetti-buba.hr/.)\nphone: the clinic's own number, https://vetti-buba.hr/kontakt/: \"tel:\" \"01/2310-537\" (also \"+385 1 2310 537\" in the page header, \"01/2310-537 Kontakt centar\"). Changed after the review of 6 December 2026 from the duty line below, which the page gives only for the duty hours and which is a 060 number (special tariff; the site does not accept such numbers for a call button).\nduty line, not stored: https://vetti-buba.hr/kontakt/: \"Dežurno radno vrijeme:\" \"Tel: 060 600 100\" \"radnim danom od 20h – 08h\" \"subotom od 13:30h, nedjeljom, državnim praznikom i blagdanom\"; header \"060 600 100 Dežurni veterinar\". The same page under the ambulanta: \"Za hitne slučajeve i izvan radnog vremena javite se u Veterinarsku Kliniku BUBA na broj telefona: 060 600 100\". The site gives no price for it.\nis_round_the_clock: true. https://vetti-buba.hr/kontakt/: \"RADNO VRIJEME 0-24\" \"Redovno radno vrijeme:\" \"pon-pet: 8 - 20h\" \"subotom: 8:30 - 13:30h\" plus the duty hours above, which cover every other hour, Sundays and holidays. https://vetti-buba.hr/dezurstvo/: \"24/7 dežurna veterinarska služba\"; \"Naša dežurna veterinarska klinika pruža vrhunsku veterinarsku uslugu 0 – 24, osiguravajući da su vaši kućni ljubimci zbrinuti u svakom trenutku, bez obzira na doba dana ili noći.\"\nholiday_rule: open, from \"subotom od 13:30h, nedjeljom, državnim praznikom i blagdanom\" (duty hours).\nappointments: https://vetti-buba.hr/kontakt/: \"Molimo da se za sve preglede, zahvate i usluge koje nisu hitni slučajevi prethodno naručite.\" \"Hitni slučajevi imaju prednost nad prethodno dogovorenim terminima.\"\nhours: empty because the place is round the clock; the regular hours are quoted above.\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '10, Riječka ulica, Mjesni odbor Kajzerica, Gradska četvrt Novi Zagreb - zapad', 45.7783471, 15.9483567.\nConfirmed in raw HTML: name, address, phone, is_round_the_clock, is_round_the_clock, holiday_rule, regular hours.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: what a call to 060 600 100 costs (060 is not an ordinary landline prefix; the site gives no price); whether a night visit has a surcharge; whether 01/2310-537 is answered at night.\nregister: 04_2026_upisnik-veterinarskih-klinika.xlsx row 7 (Br. 392): \"Veterinarska klinika Buba\", address \"Riječka 10, 10000 Zagreb\", phone \"01/2310-537\"",
+    "known_from": "website"
   },
   {
     "key": "buba-veterinarska-ambulanta",
     "name": "Veterinarska ambulanta i ljekarna BUBA",
     "kind": "vet",
     "address": "Ulica Dore Pfanove 11, 10000 Zagreb",
+    "county": "grad-zagreb",
     "latitude": 45.8021725,
     "longitude": 15.9421547,
     "phone": "+385 1 3771 761",
@@ -143,16 +152,21 @@
     "sources": [
       "https://vetti-buba.hr/kontakt/",
       "https://vetti-buba.hr/",
-      "https://nominatim.openstreetmap.org/search?q=Ulica+Dore+Pfanove+11%2C+10000+Zagreb&format=json&limit=1&addressdetails=1"
+      "https://nominatim.openstreetmap.org/search?q=Ulica+Dore+Pfanove+11%2C+10000+Zagreb&format=json&limit=1&addressdetails=1",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#02_2026_upisnik-veterinarskih-praksi.xlsx,row=35",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#02_2026_upisnik-veterinarskih-praksi.xlsx,row=141",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#02_2026_upisnik-veterinarskih-praksi.xlsx,row=158"
     ],
     "source_read_on": "2026-12-06",
-    "source_note": "name, address, phone: https://vetti-buba.hr/kontakt/: \"Veterinarska ambulanta i ljekarna BUBA\" \"Ulica Dore Pfanove 11\" \"10000 Zagreb\" \"tel:\" \"01/3771-761\"\nhours: https://vetti-buba.hr/kontakt/ and https://vetti-buba.hr/: \"Radno vrijeme:\" \"Radnim danom: od 08:00 do 20:00\" \"Subota: od 09:00 do 14:00\" \"Nedjelja ne radimo\"\nemergencies: https://vetti-buba.hr/kontakt/: \"Za hitne slučajeve i izvan radnog vremena javite se u Veterinarsku Kliniku BUBA na broj telefona: 060 600 100\". The stored phone is the ambulanta's own number, because the emergency number belongs to the clinic at Riječka ulica 10 (its own record).\npoint: OpenStreetMap Nominatim, the result names the same street and house number: 'Buba, 11, Ulica Dore Pfanove, ... Gradska četvrt Trešnjevka - sjever', 45.8021725, 15.9421547.\nConfirmed in raw HTML: name, address, phone, hours.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: holidays; whether walk-ins are taken."
+    "source_note": "name, address, phone: https://vetti-buba.hr/kontakt/: \"Veterinarska ambulanta i ljekarna BUBA\" \"Ulica Dore Pfanove 11\" \"10000 Zagreb\" \"tel:\" \"01/3771-761\"\nhours: https://vetti-buba.hr/kontakt/ and https://vetti-buba.hr/: \"Radno vrijeme:\" \"Radnim danom: od 08:00 do 20:00\" \"Subota: od 09:00 do 14:00\" \"Nedjelja ne radimo\"\nemergencies: https://vetti-buba.hr/kontakt/: \"Za hitne slučajeve i izvan radnog vremena javite se u Veterinarsku Kliniku BUBA na broj telefona: 060 600 100\". The stored phone is the ambulanta's own number, because the emergency number belongs to the clinic at Riječka ulica 10 (its own record).\npoint: OpenStreetMap Nominatim, the result names the same street and house number: 'Buba, 11, Ulica Dore Pfanove, ... Gradska četvrt Trešnjevka - sjever', 45.8021725, 15.9421547.\nConfirmed in raw HTML: name, address, phone, hours.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: holidays; whether walk-ins are taken.\nregister: 02_2026_upisnik-veterinarskih-praksi.xlsx row 35 (Br. 189): \"Opća veterinarska praksa za male životinje BUBA\", address \"Dore Pfanove 11, 10000 Zagreb\", type \"Opća veterinarska praksa za male životinje\", active \"Da\", phone \"+38513771761;  +385992140026\"\nregister: 02_2026_upisnik-veterinarskih-praksi.xlsx row 141 (Br. 832): \"VETTI GROUP d.o.o., Veterinarska ambulanta BUBA\", address \"Dore Pfanove 11, 10000 Zagreb\", type \"Opća veterinarska praksa za male i velike životinje\", active \"Da\", phone \"01/3771-761\"\nregister: 02_2026_upisnik-veterinarskih-praksi.xlsx row 158 (Br. 854): \"BUBA, vl. Bruno Ljolje\", address \"ILICA 184, 10000 Zagreb\", type \"Opća veterinarska praksa za male i velike životinje\", active \"Da\", phone \"01/3771-761; 098/703-009\"",
+    "known_from": "website"
   },
   {
     "key": "vsgz-ambulanta-heinzelova",
     "name": "Veterinarska stanica grada Zagreba, veterinarska ambulanta u sjedištu",
     "kind": "vet",
     "address": "Heinzelova 68, 10000 Zagreb",
+    "county": "grad-zagreb",
     "latitude": 45.8059956,
     "longitude": 16.0064605,
     "phone": "+385 1 6040 186",
@@ -199,18 +213,22 @@
     "sources": [
       "https://www.vs-grada-zagreba.hr/veterinarske-ambulante/",
       "https://www.vs-grada-zagreba.hr/kontakt/",
-      "https://nominatim.openstreetmap.org/search?q=Heinzelova+68%2C+10000+Zagreb&format=json&limit=1&addressdetails=1"
+      "https://nominatim.openstreetmap.org/search?q=Heinzelova+68%2C+10000+Zagreb&format=json&limit=1&addressdetails=1",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#06_2026_upisnik-veterinarskih-ambulanti.xlsx,row=87",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#03_2026_upisnik-veterinarskih-stanica.xlsx,row=51"
     ],
     "source_read_on": "2026-12-06",
-    "source_note": "name, address, phone: https://www.vs-grada-zagreba.hr/veterinarske-ambulante/: \"VETERINARSKA AMBULANTA U SJEDIŠTU\" \"Heinzelova 68\" \"tel: 01/6040-186; 01/6040-187\". Second number 01/6040-187 not stored. https://www.vs-grada-zagreba.hr/kontakt/ also gives \"Uprava : 01 / 6040 149\" and \"Veterinar u pripravnosti : 098 / 339 671\" for the company, without saying what the on-call vet is for.\nhours: https://www.vs-grada-zagreba.hr/veterinarske-ambulante/: \"Pon – pet : 07.00 – 20:00 h\" \"Subota : 08.00 – 14.00 h.\" \"Nedjeljom, blagdanom i praznikom : 08:00 – 12:00 h\"\nholiday_rule: sunday, from \"Nedjeljom, blagdanom i praznikom : 08:00 – 12:00 h\".\nemergencies: https://www.vs-grada-zagreba.hr/veterinarske-ambulante/: \"Za hitne slučajeve i izvan radnog vremena javite se u Veterinarska klinika Buba\" \"Riječka ulica 10\" \"na broj telefona: 060 600 100.\" The stored phone is the ambulanta's own number, because the emergency number belongs to another place.\nout of date: https://www.vs-grada-zagreba.hr/kontakt/ still shows a notice \"Važna obavijest\" with summer hours \"3.8.-31.8.2026.\" for the Dubrava ambulanta and pharmacies; that period is over.\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '68, Ulica Vjekoslava Heinzela, ... Gradska četvrt Peščenica - Žitnjak', 45.8059956, 16.0064605.\nConfirmed in raw HTML: name, address, phone, hours, holiday_rule.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: what the company's on-call number 098 / 339 671 is for and whether pet owners may use it."
+    "source_note": "name, address, phone: https://www.vs-grada-zagreba.hr/veterinarske-ambulante/: \"VETERINARSKA AMBULANTA U SJEDIŠTU\" \"Heinzelova 68\" \"tel: 01/6040-186; 01/6040-187\". Second number 01/6040-187 not stored. https://www.vs-grada-zagreba.hr/kontakt/ also gives \"Uprava : 01 / 6040 149\" and \"Veterinar u pripravnosti : 098 / 339 671\" for the company, without saying what the on-call vet is for.\nhours: https://www.vs-grada-zagreba.hr/veterinarske-ambulante/: \"Pon – pet : 07.00 – 20:00 h\" \"Subota : 08.00 – 14.00 h.\" \"Nedjeljom, blagdanom i praznikom : 08:00 – 12:00 h\"\nholiday_rule: sunday, from \"Nedjeljom, blagdanom i praznikom : 08:00 – 12:00 h\".\nemergencies: https://www.vs-grada-zagreba.hr/veterinarske-ambulante/: \"Za hitne slučajeve i izvan radnog vremena javite se u Veterinarska klinika Buba\" \"Riječka ulica 10\" \"na broj telefona: 060 600 100.\" The stored phone is the ambulanta's own number, because the emergency number belongs to another place.\nout of date: https://www.vs-grada-zagreba.hr/kontakt/ still shows a notice \"Važna obavijest\" with summer hours \"3.8.-31.8.2026.\" for the Dubrava ambulanta and pharmacies; that period is over.\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '68, Ulica Vjekoslava Heinzela, ... Gradska četvrt Peščenica - Žitnjak', 45.8059956, 16.0064605.\nConfirmed in raw HTML: name, address, phone, hours, holiday_rule.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: what the company's on-call number 098 / 339 671 is for and whether pet owners may use it.\nregister: 06_2026_upisnik-veterinarskih-ambulanti.xlsx row 87 (Br. 185): \"VETERINARSKA STANICA GRADA ZAGREBA d.o.o., Ambulanta u sjedištu stanice\", address \"Heinzelova 68, 10000 Zagreb\", phone \"01/6040-149; 098/339-671\"\nregister: 03_2026_upisnik-veterinarskih-stanica.xlsx row 51 (Br. 624): \"VETERINARSKA STANICA GRADA ZAGREBA d.o.o. za veterinarstvo, trgovinu i usluge u zaštiti okoliša\", address \"Vjekoslava Heinzela 68, 10000 Zagreb\", phone \"01/6040-186;  01/6040-149\"",
+    "known_from": "website"
   },
   {
     "key": "vsgz-ambulanta-dubrava",
     "name": "Veterinarska stanica grada Zagreba, veterinarska ambulanta Dubrava",
     "kind": "vet",
     "address": "Dankovečka ul. 9, 10040 Zagreb",
-    "latitude": null,
-    "longitude": null,
+    "county": "grad-zagreb",
+    "latitude": 45.83187236430063,
+    "longitude": 16.05553330471394,
     "phone": "+385 1 2987 983",
     "website": "https://www.vs-grada-zagreba.hr/",
     "is_round_the_clock": false,
@@ -248,16 +266,19 @@
       }
     ],
     "sources": [
-      "https://www.vs-grada-zagreba.hr/veterinarske-ambulante/"
+      "https://www.vs-grada-zagreba.hr/veterinarske-ambulante/",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#06_2026_upisnik-veterinarskih-ambulanti.xlsx,row=89"
     ],
     "source_read_on": "2026-12-06",
-    "source_note": "name, address, phone: https://www.vs-grada-zagreba.hr/veterinarske-ambulante/: \"Veterinarska ambulanta – DUBRAVA\" \"Dankovečka ul. 9, 10040, Zagreb\" \"Tel:01 2987 983\"\nhours: https://www.vs-grada-zagreba.hr/veterinarske-ambulante/: \"pon-pet : 07.00 – 20.00 h\" \"sub : 08.00 – 14.00 h\" \"Nedjeljom, blagdanom i praznikom : Ne radimo\"\nholiday_rule: closed, from \"Nedjeljom, blagdanom i praznikom : Ne radimo\".\nemergencies: https://www.vs-grada-zagreba.hr/veterinarske-ambulante/: \"Za hitne slučajeve i izvan radnog vremena javite se u Veterinarska klinika Buba\" \"Riječka ulica 10\" \"na broj telefona: 060 600 100.\" The stored phone is the ambulanta's own number, because the emergency number belongs to another place.\nout of date: https://www.vs-grada-zagreba.hr/kontakt/ shows a past notice with other hours for this ambulanta, \"Radno vrijeme 3.8.-31.8.2026.\" \"Ponedjeljak, srijeda, petak: 07:00-13:30h\" \"Utorak, četvrtak: 13:00-20:00h\"; that period is over, so the hours above are stored.\npoint: null. Nominatim (Dankovečka ulica 9, 10040 Zagreb) answered with the street only, without the house number, so no point is stored.\nConfirmed in raw HTML: name, address, phone, hours, holiday_rule.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: nothing missing beyond confirming the hours."
+    "source_note": "name, address, phone: https://www.vs-grada-zagreba.hr/veterinarske-ambulante/: \"Veterinarska ambulanta – DUBRAVA\" \"Dankovečka ul. 9, 10040, Zagreb\" \"Tel:01 2987 983\"\nhours: https://www.vs-grada-zagreba.hr/veterinarske-ambulante/: \"pon-pet : 07.00 – 20.00 h\" \"sub : 08.00 – 14.00 h\" \"Nedjeljom, blagdanom i praznikom : Ne radimo\"\nholiday_rule: closed, from \"Nedjeljom, blagdanom i praznikom : Ne radimo\".\nemergencies: https://www.vs-grada-zagreba.hr/veterinarske-ambulante/: \"Za hitne slučajeve i izvan radnog vremena javite se u Veterinarska klinika Buba\" \"Riječka ulica 10\" \"na broj telefona: 060 600 100.\" The stored phone is the ambulanta's own number, because the emergency number belongs to another place.\nout of date: https://www.vs-grada-zagreba.hr/kontakt/ shows a past notice with other hours for this ambulanta, \"Radno vrijeme 3.8.-31.8.2026.\" \"Ponedjeljak, srijeda, petak: 07:00-13:30h\" \"Utorak, četvrtak: 13:00-20:00h\"; that period is over, so the hours above are stored.\npoint: null. Nominatim (Dankovečka ulica 9, 10040 Zagreb) answered with the street only, without the house number, so no point is stored.\nConfirmed in raw HTML: name, address, phone, hours, holiday_rule.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: nothing missing beyond confirming the hours.\nregister: 06_2026_upisnik-veterinarskih-ambulanti.xlsx row 89 (Br. 191): \"VETERINARSKA STANICA GRADA ZAGREBA d.o.o., Područna veterinarska ambulanta Dankovečka\", address \"Dankovečka 9, 10000 Zagreb\", phone \"01/6040-149; 098/339-671\"\npoint from the register: 06_2026_upisnik-veterinarskih-ambulanti.xlsx row 89 (Br. 191), given for \"Dankovečka 9, 10000 Zagreb\"",
+    "known_from": "website"
   },
   {
     "key": "vsgz-ambulanta-spansko",
     "name": "Veterinarska stanica grada Zagreba, veterinarska ambulanta Špansko",
     "kind": "vet",
     "address": "Ul. Jurja Šižgorića 21, 10000 Zagreb",
+    "county": "grad-zagreb",
     "latitude": 45.8035119,
     "longitude": 15.9028991,
     "phone": "+385 1 3897 522",
@@ -298,16 +319,19 @@
     ],
     "sources": [
       "https://www.vs-grada-zagreba.hr/veterinarske-ambulante/",
-      "https://nominatim.openstreetmap.org/search?q=Ulica+Jurja+%C5%A0i%C5%BEgori%C4%87a+21%2C+10000+Zagreb&format=json&limit=1&addressdetails=1"
+      "https://nominatim.openstreetmap.org/search?q=Ulica+Jurja+%C5%A0i%C5%BEgori%C4%87a+21%2C+10000+Zagreb&format=json&limit=1&addressdetails=1",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#02_2026_upisnik-veterinarskih-praksi.xlsx,row=49"
     ],
     "source_read_on": "2026-12-06",
-    "source_note": "name, address, phone: https://www.vs-grada-zagreba.hr/veterinarske-ambulante/: \"Veterinarska ambulanta – ŠPANSKO\" \"Ul. Jurja Šižgorića 21, 10000, Zagreb\" \"Tel: 01 3897-522\"\nhours: https://www.vs-grada-zagreba.hr/veterinarske-ambulante/: \"Pon – pet : 07.00 – 20:00 h\" \"Subota : 08.00 – 13.00 h.\" \"Nedjeljom, blagdanom i praznikom : Ne radimo\"\nholiday_rule: closed, from \"Nedjeljom, blagdanom i praznikom : Ne radimo\".\nemergencies: https://www.vs-grada-zagreba.hr/veterinarske-ambulante/: \"Za hitne slučajeve i izvan radnog vremena javite se u Veterinarska klinika Buba\" \"Riječka ulica 10\" \"na broj telefona: 060 600 100.\" The stored phone is the ambulanta's own number, because the emergency number belongs to another place.\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '21, Ulica Jurja Šižgorića, Mjesni odbor Špansko - sjever, Gradska četvrt Stenjevec', 45.8035119, 15.9028991.\nConfirmed in raw HTML: name, address, phone, hours, holiday_rule.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: nothing missing beyond confirming the hours."
+    "source_note": "name, address, phone: https://www.vs-grada-zagreba.hr/veterinarske-ambulante/: \"Veterinarska ambulanta – ŠPANSKO\" \"Ul. Jurja Šižgorića 21, 10000, Zagreb\" \"Tel: 01 3897-522\"\nhours: https://www.vs-grada-zagreba.hr/veterinarske-ambulante/: \"Pon – pet : 07.00 – 20:00 h\" \"Subota : 08.00 – 13.00 h.\" \"Nedjeljom, blagdanom i praznikom : Ne radimo\"\nholiday_rule: closed, from \"Nedjeljom, blagdanom i praznikom : Ne radimo\".\nemergencies: https://www.vs-grada-zagreba.hr/veterinarske-ambulante/: \"Za hitne slučajeve i izvan radnog vremena javite se u Veterinarska klinika Buba\" \"Riječka ulica 10\" \"na broj telefona: 060 600 100.\" The stored phone is the ambulanta's own number, because the emergency number belongs to another place.\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '21, Ulica Jurja Šižgorića, Mjesni odbor Špansko - sjever, Gradska četvrt Stenjevec', 45.8035119, 15.9028991.\nConfirmed in raw HTML: name, address, phone, hours, holiday_rule.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: nothing missing beyond confirming the hours.\nregister: 02_2026_upisnik-veterinarskih-praksi.xlsx row 49 (Br. 292): \"VETERINARSKA STANICA GRADA ZAGREBA d.o.o., Specijalistička veterinarska praksa za male životinje\", address \"Jurja Šižgorića 21, 10000 Zagreb\", type \"Specijalistička veterinarska praksa za male životinje\", active \"Da\", phone \"01/6040-149; 098/339-671\"",
+    "known_from": "website"
   },
   {
     "key": "veterina-branimir-laniste",
     "name": "Veterina Branimir Lanište",
     "kind": "vet",
     "address": "Jaruščica 9e, 10000 Zagreb",
+    "county": "grad-zagreb",
     "latitude": 45.7678208,
     "longitude": 15.9425079,
     "phone": "+385 99 3887 542",
@@ -349,16 +373,19 @@
     "sources": [
       "https://www.veterinabranimir.hr/",
       "https://www.veterinabranimir.hr/dezurni-veterinar-zagreb/",
-      "https://nominatim.openstreetmap.org/search?q=Jaru%C5%A1%C4%8Dica+9e%2C+10000+Zagreb&format=json&limit=1&addressdetails=1"
+      "https://nominatim.openstreetmap.org/search?q=Jaru%C5%A1%C4%8Dica+9e%2C+10000+Zagreb&format=json&limit=1&addressdetails=1",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#02_2026_upisnik-veterinarskih-praksi.xlsx,row=22"
     ],
     "source_read_on": "2026-12-06",
-    "source_note": "name and address: https://www.veterinabranimir.hr/dezurni-veterinar-zagreb/: \"Veterina Branimir Lanište\" \"Jaruščica 9e, 10000 Zagreb\" \"Lanište, Novi Zagreb\"\nother number: https://www.veterinabranimir.hr/: \"Lanište 01 3887 543\"\nphone: https://www.veterinabranimir.hr/: \"Hitno: 099 3887 542\"; https://www.veterinabranimir.hr/dezurni-veterinar-zagreb/: \"Dežurni veterinar za hitna stanja dostupan 7 dana u tjednu 00-24. Nazovite 099 3887 542\" \"Obavezna telefonska najava i potvrda ambulante u koju dolazite!\"\nhours: https://www.veterinabranimir.hr/dezurni-veterinar-zagreb/: \"Ponedjeljak-petak: 09:00-20:00\" \"Subota: 09:00-13:00\" \"Izvan toga: dežurni veterinar 00-24\"; https://www.veterinabranimir.hr/: \"Pon-Pet 09-20 · Sub 09-13\"; \"Isti tim i radno vrijeme u obje ordinacije.\"\nis_round_the_clock: false. The night service is an on-call vet by phone, not an open door: https://www.veterinabranimir.hr/dezurni-veterinar-zagreb/: \"Dostupan je 7 dana u tjednu, 00-24, noću, vikendom i blagdanima. Prije dolaska obavezno nazovite: dežurni veterinar će procijeniti stanje i potvrditi dolazite li u ordinaciju na Laništu ili na Prečkom.\" \"Mogu li doći bez najave?\" \"Ne.\"\nsurcharge: https://www.veterinabranimir.hr/dezurni-veterinar-zagreb/: \"Izvan radnog vremena plaćate dolazak dežurnog veterinara, 100 €, i pregled, 39 €. Pretrage, lijekovi i zahvati naplaćuju se dodatno, prema cjeniku\"\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '9e, Jaruščica, Mjesni odbor Remetinec, Gradska četvrt Novi Zagreb - zapad', 45.7678208, 15.9425079.\nConfirmed in raw HTML: name, address, phone, hours.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: regular hours on public holidays (only the on-call vet is said to work on holidays); whether closed on Sundays (the site gives no Sunday hours)."
+    "source_note": "name and address: https://www.veterinabranimir.hr/dezurni-veterinar-zagreb/: \"Veterina Branimir Lanište\" \"Jaruščica 9e, 10000 Zagreb\" \"Lanište, Novi Zagreb\"\nother number: https://www.veterinabranimir.hr/: \"Lanište 01 3887 543\"\nphone: https://www.veterinabranimir.hr/: \"Hitno: 099 3887 542\"; https://www.veterinabranimir.hr/dezurni-veterinar-zagreb/: \"Dežurni veterinar za hitna stanja dostupan 7 dana u tjednu 00-24. Nazovite 099 3887 542\" \"Obavezna telefonska najava i potvrda ambulante u koju dolazite!\"\nhours: https://www.veterinabranimir.hr/dezurni-veterinar-zagreb/: \"Ponedjeljak-petak: 09:00-20:00\" \"Subota: 09:00-13:00\" \"Izvan toga: dežurni veterinar 00-24\"; https://www.veterinabranimir.hr/: \"Pon-Pet 09-20 · Sub 09-13\"; \"Isti tim i radno vrijeme u obje ordinacije.\"\nis_round_the_clock: false. The night service is an on-call vet by phone, not an open door: https://www.veterinabranimir.hr/dezurni-veterinar-zagreb/: \"Dostupan je 7 dana u tjednu, 00-24, noću, vikendom i blagdanima. Prije dolaska obavezno nazovite: dežurni veterinar će procijeniti stanje i potvrditi dolazite li u ordinaciju na Laništu ili na Prečkom.\" \"Mogu li doći bez najave?\" \"Ne.\"\nsurcharge: https://www.veterinabranimir.hr/dezurni-veterinar-zagreb/: \"Izvan radnog vremena plaćate dolazak dežurnog veterinara, 100 €, i pregled, 39 €. Pretrage, lijekovi i zahvati naplaćuju se dodatno, prema cjeniku\"\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '9e, Jaruščica, Mjesni odbor Remetinec, Gradska četvrt Novi Zagreb - zapad', 45.7678208, 15.9425079.\nConfirmed in raw HTML: name, address, phone, hours.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: regular hours on public holidays (only the on-call vet is said to work on holidays); whether closed on Sundays (the site gives no Sunday hours).\nregister: 02_2026_upisnik-veterinarskih-praksi.xlsx row 22 (Br. 96): \"Specijalistička veterinarska praksa za male životinje VETERINA BRANIMIR Jaruščica\", address \"Jaruščica 9E, 10000 Zagreb\", type \"Specijalistička veterinarska praksa za male životinje\", active \"Da\", phone \"099/3887-542;  01/3887-543\"",
+    "known_from": "website"
   },
   {
     "key": "veterina-branimir-precko",
     "name": "Veterina Branimir Prečko",
     "kind": "vet",
     "address": "Dekanići 15, 10000 Zagreb",
+    "county": "grad-zagreb",
     "latitude": 45.7939571,
     "longitude": 15.9040972,
     "phone": "+385 99 3887 542",
@@ -400,18 +427,21 @@
     "sources": [
       "https://www.veterinabranimir.hr/",
       "https://www.veterinabranimir.hr/dezurni-veterinar-zagreb/",
-      "https://nominatim.openstreetmap.org/search?q=Dekani%C4%87i+15%2C+10000+Zagreb&format=json&limit=1&addressdetails=1"
+      "https://nominatim.openstreetmap.org/search?q=Dekani%C4%87i+15%2C+10000+Zagreb&format=json&limit=1&addressdetails=1",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#02_2026_upisnik-veterinarskih-praksi.xlsx,row=83"
     ],
     "source_read_on": "2026-12-06",
-    "source_note": "name and address: https://www.veterinabranimir.hr/dezurni-veterinar-zagreb/: \"Veterina Branimir Prečko\" \"Dekanići 15, 10000 Zagreb\" \"Prečko, Zagreb\"\nother number: https://www.veterinabranimir.hr/: \"Prečko 01 3887 542\"\nphone: https://www.veterinabranimir.hr/: \"Hitno: 099 3887 542\"; https://www.veterinabranimir.hr/dezurni-veterinar-zagreb/: \"Dežurni veterinar za hitna stanja dostupan 7 dana u tjednu 00-24. Nazovite 099 3887 542\" \"Obavezna telefonska najava i potvrda ambulante u koju dolazite!\"\nhours: https://www.veterinabranimir.hr/dezurni-veterinar-zagreb/: \"Ponedjeljak-petak: 09:00-20:00\" \"Subota: 09:00-13:00\" \"Izvan toga: dežurni veterinar 00-24\"; https://www.veterinabranimir.hr/: \"Pon-Pet 09-20 · Sub 09-13\"; \"Isti tim i radno vrijeme u obje ordinacije.\"\nis_round_the_clock: false. The night service is an on-call vet by phone, not an open door: https://www.veterinabranimir.hr/dezurni-veterinar-zagreb/: \"Dostupan je 7 dana u tjednu, 00-24, noću, vikendom i blagdanima. Prije dolaska obavezno nazovite: dežurni veterinar će procijeniti stanje i potvrditi dolazite li u ordinaciju na Laništu ili na Prečkom.\" \"Mogu li doći bez najave?\" \"Ne.\"\nsurcharge: https://www.veterinabranimir.hr/dezurni-veterinar-zagreb/: \"Izvan radnog vremena plaćate dolazak dežurnog veterinara, 100 €, i pregled, 39 €. Pretrage, lijekovi i zahvati naplaćuju se dodatno, prema cjeniku\"\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '15, Dekanići, Mjesni odbor Prečko, Gradska četvrt Trešnjevka - jug', 45.7939571, 15.9040972.\nConfirmed in raw HTML: name, address, phone, hours.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: regular hours on public holidays (only the on-call vet is said to work on holidays); whether closed on Sundays (the site gives no Sunday hours)."
+    "source_note": "name and address: https://www.veterinabranimir.hr/dezurni-veterinar-zagreb/: \"Veterina Branimir Prečko\" \"Dekanići 15, 10000 Zagreb\" \"Prečko, Zagreb\"\nother number: https://www.veterinabranimir.hr/: \"Prečko 01 3887 542\"\nphone: https://www.veterinabranimir.hr/: \"Hitno: 099 3887 542\"; https://www.veterinabranimir.hr/dezurni-veterinar-zagreb/: \"Dežurni veterinar za hitna stanja dostupan 7 dana u tjednu 00-24. Nazovite 099 3887 542\" \"Obavezna telefonska najava i potvrda ambulante u koju dolazite!\"\nhours: https://www.veterinabranimir.hr/dezurni-veterinar-zagreb/: \"Ponedjeljak-petak: 09:00-20:00\" \"Subota: 09:00-13:00\" \"Izvan toga: dežurni veterinar 00-24\"; https://www.veterinabranimir.hr/: \"Pon-Pet 09-20 · Sub 09-13\"; \"Isti tim i radno vrijeme u obje ordinacije.\"\nis_round_the_clock: false. The night service is an on-call vet by phone, not an open door: https://www.veterinabranimir.hr/dezurni-veterinar-zagreb/: \"Dostupan je 7 dana u tjednu, 00-24, noću, vikendom i blagdanima. Prije dolaska obavezno nazovite: dežurni veterinar će procijeniti stanje i potvrditi dolazite li u ordinaciju na Laništu ili na Prečkom.\" \"Mogu li doći bez najave?\" \"Ne.\"\nsurcharge: https://www.veterinabranimir.hr/dezurni-veterinar-zagreb/: \"Izvan radnog vremena plaćate dolazak dežurnog veterinara, 100 €, i pregled, 39 €. Pretrage, lijekovi i zahvati naplaćuju se dodatno, prema cjeniku\"\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '15, Dekanići, Mjesni odbor Prečko, Gradska četvrt Trešnjevka - jug', 45.7939571, 15.9040972.\nConfirmed in raw HTML: name, address, phone, hours.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: regular hours on public holidays (only the on-call vet is said to work on holidays); whether closed on Sundays (the site gives no Sunday hours).\nregister: 02_2026_upisnik-veterinarskih-praksi.xlsx row 83 (Br. 503): \"Specijalistička veterinarska praksa VETERINA BRANIMIR Dekanići\", address \"Dekanići 15, 10000 Zagreb\", type \"Specijalistička veterinarska praksa za male životinje\", active \"Da\", phone \"01/3887-542\"",
+    "known_from": "website"
   },
   {
     "key": "fabela",
     "name": "FABELA - Veterinarska ambulanta za male životinje",
     "kind": "vet",
     "address": "Tratinska 53/I, 10000 Zagreb",
-    "latitude": null,
-    "longitude": null,
+    "county": "grad-zagreb",
+    "latitude": 45.8012022,
+    "longitude": 15.9583673,
     "phone": "+385 1 3095 340",
     "website": "https://www.fabela.hr/",
     "is_round_the_clock": false,
@@ -449,18 +479,21 @@
       }
     ],
     "sources": [
-      "https://www.fabela.hr/"
+      "https://www.fabela.hr/",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#02_2026_upisnik-veterinarskih-praksi.xlsx,row=97"
     ],
     "source_read_on": "2026-12-06",
-    "source_note": "name: https://www.fabela.hr/: page title \"FABELA - Veterinarska ambulanta za male životinje\"\naddress: https://www.fabela.hr/: \"Adresa\" \"Tratinska 53/I, 10000 Zagreb\" (header); \"Tratinska 53/I, Zagreb\" (contact strip)\nphone: https://www.fabela.hr/: \"Telefon\" \"+385 1 3095 340\"; \"Dežurstvo 00-24\" \"+385 1 3095 340\" (the same number)\nhours: https://www.fabela.hr/: \"Radno vrijeme\" \"Pon-Pet 9:00-19:30 / Sub 9:00-11:30\" (header and the hours box). The HTML also holds older summer hours inside comments, which visitors do not see; not stored.\nis_round_the_clock: false; \"Dežurstvo 00-24\" is an on-call line.\npoint: null. Nominatim (Tratinska 53, 10000 Zagreb) answered with house number 53/2 on Tratinska ulica, which is not clearly the site's 53/I, so no point is stored.\npoint: null. Nominatim (Tratinska 53, 10000 Zagreb) answered with the street only, without the house number, so no point is stored.\nConfirmed in raw HTML: name, address, phone, hours.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: what the on-call service (Dežurstvo 00-24) covers and costs, and whether one can come in at night; holidays; whether closed on Sundays (no Sunday hours given); what \"53/I\" means (floor or building)."
+    "source_note": "name: https://www.fabela.hr/: page title \"FABELA - Veterinarska ambulanta za male životinje\"\naddress: https://www.fabela.hr/: \"Adresa\" \"Tratinska 53/I, 10000 Zagreb\" (header); \"Tratinska 53/I, Zagreb\" (contact strip)\nphone: https://www.fabela.hr/: \"Telefon\" \"+385 1 3095 340\"; \"Dežurstvo 00-24\" \"+385 1 3095 340\" (the same number)\nhours: https://www.fabela.hr/: \"Radno vrijeme\" \"Pon-Pet 9:00-19:30 / Sub 9:00-11:30\" (header and the hours box). The HTML also holds older summer hours inside comments, which visitors do not see; not stored.\nis_round_the_clock: false; \"Dežurstvo 00-24\" is an on-call line.\npoint: none from OpenStreetMap. The first collection wrote two notes on Nominatim's answer that contradict each other (one said house number 53/2, the other the street only); the review of 6 December 2026 found the contradiction and neither note is kept. The point below comes from the register.\nConfirmed in raw HTML: name, address, phone, hours.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: what the on-call service (Dežurstvo 00-24) covers and costs, and whether one can come in at night; holidays; whether closed on Sundays (no Sunday hours given); what \"53/I\" means (floor or building).\nregister: 02_2026_upisnik-veterinarskih-praksi.xlsx row 97 (Br. 613): \"VETERINARSKA AMBULANTA ZA MALE ŽIVOTINJE \"FABELA\", USLUŽNO TRGOVAČKI OBRT, VL. ALAN JURCA\", address \"Tratinska 53/I, 10000 Zagreb\", type \"Opća veterinarska praksa za male životinje\", active \"Da\", phone \"01/3095-340;  091/5195-118\"\npoint from the register: 02_2026_upisnik-veterinarskih-praksi.xlsx row 97 (Br. 613), given for \"Tratinska 53/I, 10000 Zagreb\"",
+    "known_from": "website"
   },
   {
     "key": "nera",
     "name": "Veterinarska ambulanta Nera",
     "kind": "vet",
     "address": "Avenija Dubrava 149, 10000 Zagreb",
-    "latitude": null,
-    "longitude": null,
+    "county": "grad-zagreb",
+    "latitude": 45.829499,
+    "longitude": 16.0599657,
     "phone": "+385 1 2915 988",
     "website": "https://nera-vet.hr/",
     "is_round_the_clock": false,
@@ -523,18 +556,22 @@
       }
     ],
     "sources": [
-      "https://nera-vet.hr/"
+      "https://nera-vet.hr/",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#02_2026_upisnik-veterinarskih-praksi.xlsx,row=102",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#02_2026_upisnik-veterinarskih-praksi.xlsx,row=174"
     ],
     "source_read_on": "2026-12-06",
-    "source_note": "name: https://nera-vet.hr/: page title \"Nera | Veterinarska ambulanta Nera Zagreb Dubrava\"; \"VET. AMBULANTA NERA\"; \"Veterinarska ambulanta privatne prakse za male životinje\"\naddress and phone: https://nera-vet.hr/: \"Adresa: Avenija Dubrava 149, 10000 Zagreb\" \"Telefon: 01 2915 988\" \"Mobitel: 091 545 7954\"\nhours: https://nera-vet.hr/: \"Radno vrijeme ambulante NERA\" \"PAUZA\" \"13:00 h – 14:00 h\" \"PONEDJELJAK\" \"9:00 h – 20:00 h\" (the same for UTORAK to PETAK) \"SUBOTA\" \"9:00 h – 13:00 h\" \"NEDJELJA\" \"Zatvoreno\". Stored as two rows a weekday around the break.\nThe page still holds template text, Lorem ipsum, in several sections, so it may not be finished.\nemergencies: the site says nothing about emergencies or on-call service.\npoint: null. Nominatim (Avenija Dubrava 149, 10000 Zagreb) answered with the street only, without the house number, so no point is stored.\nConfirmed in raw HTML: name, address, phone, hours.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: holidays; emergencies or on-call service; whether the 13:00 to 14:00 break applies every weekday."
+    "source_note": "name: https://nera-vet.hr/: page title \"Nera | Veterinarska ambulanta Nera Zagreb Dubrava\"; \"VET. AMBULANTA NERA\"; \"Veterinarska ambulanta privatne prakse za male životinje\"\naddress and phone: https://nera-vet.hr/: \"Adresa: Avenija Dubrava 149, 10000 Zagreb\" \"Telefon: 01 2915 988\" \"Mobitel: 091 545 7954\"\nhours: https://nera-vet.hr/: \"Radno vrijeme ambulante NERA\" \"PAUZA\" \"13:00 h – 14:00 h\" \"PONEDJELJAK\" \"9:00 h – 20:00 h\" (the same for UTORAK to PETAK) \"SUBOTA\" \"9:00 h – 13:00 h\" \"NEDJELJA\" \"Zatvoreno\". Stored as two rows a weekday around the break.\nThe page still holds template text, Lorem ipsum, in several sections, so it may not be finished.\nemergencies: the site says nothing about emergencies or on-call service.\npoint: null. Nominatim (Avenija Dubrava 149, 10000 Zagreb) answered with the street only, without the house number, so no point is stored.\nConfirmed in raw HTML: name, address, phone, hours.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: holidays; emergencies or on-call service; whether the 13:00 to 14:00 break applies every weekday.\nregister: 02_2026_upisnik-veterinarskih-praksi.xlsx row 102 (Br. 625): \"VETERINARSKA AMBULANTA NERA, OBRT ZA USLUGE I TRGOVINU, VL. DRAGAN PETROVIĆ\", address \"Avenija Dubrava 149, 10000 Zagreb\", type \"Opća veterinarska praksa za male životinje\", active \"Da\", phone \"01/2915-988\"\nregister: 02_2026_upisnik-veterinarskih-praksi.xlsx row 174 (Br. 877): \"NERA, vl. Dragan Petrović\", address \"Avenija Dubrava 151a, 10000 Zagreb\", type \"Opća veterinarska praksa za male i velike životinje\", active \"Da\", phone \"01/2915-988 091/545-7954\"\npoint from the register: 02_2026_upisnik-veterinarskih-praksi.xlsx row 174 (Br. 877), given for \"Avenija Dubrava 151a, 10000 Zagreb\"",
+    "known_from": "website"
   },
   {
     "key": "vet-iva",
     "name": "Vet-iva pet d.o.o., specijalistička veterinarska ambulanta privatne prakse",
     "kind": "vet",
     "address": "Ul. Josipa Kozarca 38, 10000 Zagreb",
-    "latitude": null,
-    "longitude": null,
+    "county": "grad-zagreb",
+    "latitude": 45.8222051,
+    "longitude": 15.9617084,
     "phone": "+385 99 2503 208",
     "website": "https://vetiva.hr/",
     "is_round_the_clock": false,
@@ -574,16 +611,19 @@
     "sources": [
       "https://vetiva.hr/kontakt/",
       "https://vetiva.hr/",
-      "https://vetiva.hr/o-nama/"
+      "https://vetiva.hr/o-nama/",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#02_2026_upisnik-veterinarskih-praksi.xlsx,row=65"
     ],
     "source_read_on": "2026-12-06",
-    "source_note": "name: https://vetiva.hr/kontakt/: \"Vet-iva pet d.o.o. | Specijalistička veterinarska ambulanta privatne prakse\"\naddress: https://vetiva.hr/kontakt/: \"Ul. Josipa Kozarca 38, 10000 Zagreb\"; also \"Kozarčeva Ul. 38, 10 000 Zagreb\"\nphone: https://vetiva.hr/kontakt/: \"Broj za hitne slučajeve:\" \"099/2503–208\"; main number \"Tel:\" \"01/4823-730\"\nhours: https://vetiva.hr/kontakt/: \"Radno vrijeme:\" \"Pon-pet: 8-20h | Sub: 9-13h\" and \"Pon-pet: 8-20, Sub: 9-13\"; the home page and https://vetiva.hr/o-nama/ say \"Pon-pet: 8-20, Sub: 9-13\".\npoint: null. Nominatim (Ulica Josipa Kozarca 38, 10000 Zagreb) answered with the street only, without the house number, so no point is stored.\nConfirmed in raw HTML: name, address, phone, hours.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: when the emergency number 099/2503-208 is answered (the site gives no hours for it) and whether one can come in outside hours; holidays; whether closed on Sundays (no Sunday hours given)."
+    "source_note": "name: https://vetiva.hr/kontakt/: \"Vet-iva pet d.o.o. | Specijalistička veterinarska ambulanta privatne prakse\"\naddress: https://vetiva.hr/kontakt/: \"Ul. Josipa Kozarca 38, 10000 Zagreb\"; also \"Kozarčeva Ul. 38, 10 000 Zagreb\"\nphone: https://vetiva.hr/kontakt/: \"Broj za hitne slučajeve:\" \"099/2503–208\"; main number \"Tel:\" \"01/4823-730\"\nhours: https://vetiva.hr/kontakt/: \"Radno vrijeme:\" \"Pon-pet: 8-20h | Sub: 9-13h\" and \"Pon-pet: 8-20, Sub: 9-13\"; the home page and https://vetiva.hr/o-nama/ say \"Pon-pet: 8-20, Sub: 9-13\".\npoint: null. Nominatim (Ulica Josipa Kozarca 38, 10000 Zagreb) answered with the street only, without the house number, so no point is stored.\nConfirmed in raw HTML: name, address, phone, hours.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: when the emergency number 099/2503-208 is answered (the site gives no hours for it) and whether one can come in outside hours; holidays; whether closed on Sundays (no Sunday hours given).\nregister: 02_2026_upisnik-veterinarskih-praksi.xlsx row 65 (Br. 389): \"VET-IVA PET d.o.o., Specijalistička veterinarska praksa VET-IVA PET\", address \"Kozarčeva 38, 10000 Zagreb\", type \"Specijalistička veterinarska praksa za male životinje\", active \"Da\", phone \"01/4823-730;  091/4823-730\"\npoint from the register: 02_2026_upisnik-veterinarskih-praksi.xlsx row 65 (Br. 389), given for \"Kozarčeva 38, 10000 Zagreb\"",
+    "known_from": "website"
   },
   {
     "key": "vet-svijet",
     "name": "Veterinarska ambulanta Vet-svijet",
     "kind": "vet",
     "address": "Rudeška cesta 81A, 10000 Zagreb",
+    "county": "grad-zagreb",
     "latitude": 45.7962107,
     "longitude": 15.9202608,
     "phone": "+385 1 3816 842",
@@ -624,16 +664,19 @@
     ],
     "sources": [
       "https://vet-svijet.hr/",
-      "https://nominatim.openstreetmap.org/search?q=Rude%C5%A1ka+cesta+81A%2C+10000+Zagreb&format=json&limit=1&addressdetails=1"
+      "https://nominatim.openstreetmap.org/search?q=Rude%C5%A1ka+cesta+81A%2C+10000+Zagreb&format=json&limit=1&addressdetails=1",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#02_2026_upisnik-veterinarskih-praksi.xlsx,row=47"
     ],
     "source_read_on": "2026-12-06",
-    "source_note": "name, address, phone: https://vet-svijet.hr/: \"Veterinarska ambulanta Vet-svijet\" (heading) and \"Veterinarska ambulanta Vet – svijet\" (footer); \"Rudeška cesta 81A\" \"10000, Zagreb\" \"Tel:\" \"01 3816 842\"\nhours: https://vet-svijet.hr/: \"Radno Vrijeme\" \"Pon-Pet:\" \"08:00 do 20:00\" \"Subota:\" \"08:00 do 12:00\" \"Nedjelja:\" \"Zatvoreno\"; the top of the page agrees: \"Pon – Pet 08:00 do 20:00 Subota 08:00 do 12:00\"\nemergencies: https://vet-svijet.hr/: an undated notice: \"Zbog korištenja godišnjih odmora molimo Vas da tijekom vikenda i praznika za hitne intervencije kontaktirate Veterinarski fakultet ili Vetti group.\" A heading \"Broj za hitne slučajeve\" stands with no number under it. The notice may be out of date (it names holidays but no dates).\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '81a, Rudeška cesta, Mjesni odbor Rudeš, Gradska četvrt Trešnjevka - sjever', 45.7962107, 15.9202608.\nConfirmed in raw HTML: name, address, phone, hours.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: whether the holiday notice still holds; holidays; an emergency number, if any."
+    "source_note": "name, address, phone: https://vet-svijet.hr/: \"Veterinarska ambulanta Vet-svijet\" (heading) and \"Veterinarska ambulanta Vet – svijet\" (footer); \"Rudeška cesta 81A\" \"10000, Zagreb\" \"Tel:\" \"01 3816 842\"\nhours: https://vet-svijet.hr/: \"Radno Vrijeme\" \"Pon-Pet:\" \"08:00 do 20:00\" \"Subota:\" \"08:00 do 12:00\" \"Nedjelja:\" \"Zatvoreno\"; the top of the page agrees: \"Pon – Pet 08:00 do 20:00 Subota 08:00 do 12:00\"\nemergencies: https://vet-svijet.hr/: an undated notice: \"Zbog korištenja godišnjih odmora molimo Vas da tijekom vikenda i praznika za hitne intervencije kontaktirate Veterinarski fakultet ili Vetti group.\" A heading \"Broj za hitne slučajeve\" stands with no number under it. The notice may be out of date (it names holidays but no dates).\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '81a, Rudeška cesta, Mjesni odbor Rudeš, Gradska četvrt Trešnjevka - sjever', 45.7962107, 15.9202608.\nConfirmed in raw HTML: name, address, phone, hours.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: whether the holiday notice still holds; holidays; an emergency number, if any.\nregister: 02_2026_upisnik-veterinarskih-praksi.xlsx row 47 (Br. 288): \"VET-svijet d.o.o., Veterinarska praksa za male životinje\", address \"Rudeška 81A, 10000 Zagreb\", type \"Opća veterinarska praksa za male životinje\", active \"Da\", phone \"01/3816-842;  098/9240-567\"",
+    "known_from": "website"
   },
   {
     "key": "sapa",
     "name": "Veterinarska ambulanta Šapa",
     "kind": "vet",
     "address": "Taborska 5a, Zagreb",
+    "county": "grad-zagreb",
     "latitude": 45.8001563,
     "longitude": 15.9516845,
     "phone": "+385 1 3098 038",
@@ -699,16 +742,19 @@
     ],
     "sources": [
       "https://sapa-vet.hr/",
-      "https://nominatim.openstreetmap.org/search?q=Taborska+5a%2C+Zagreb&format=json&limit=1&addressdetails=1"
+      "https://nominatim.openstreetmap.org/search?q=Taborska+5a%2C+Zagreb&format=json&limit=1&addressdetails=1",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#02_2026_upisnik-veterinarskih-praksi.xlsx,row=80"
     ],
     "source_read_on": "2026-12-06",
-    "source_note": "name: https://sapa-vet.hr/: \"VETERINARSKA AMBULANTA ŠAPA\"; the page also says \"STRANICE U IZRADI\" (site under construction), and this one page is all there is.\naddress and phone: https://sapa-vet.hr/: \"Adresa: Taborska 5a, Zagreb\" \"Telefon: 01 3098 038\"\nhours: https://sapa-vet.hr/: \"RADNO VRIJEME\" \"PON - PET: 08:00 do 14:00\" \"15:00 do 20:00\" \"SUB: 09:00 - 12:00\"\nemergencies: the site says nothing about emergencies.\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '5A, Taborska ulica, Mjesni odbor Nikola Tesla, Gradska četvrt Trešnjevka - sjever', 45.8001563, 15.9516845.\nConfirmed in raw HTML: name, address, phone, hours.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: holidays; whether closed on Sundays (no Sunday hours given); emergencies; the postcode."
+    "source_note": "name: https://sapa-vet.hr/: \"VETERINARSKA AMBULANTA ŠAPA\"; the page also says \"STRANICE U IZRADI\" (site under construction), and this one page is all there is.\naddress and phone: https://sapa-vet.hr/: \"Adresa: Taborska 5a, Zagreb\" \"Telefon: 01 3098 038\"\nhours: https://sapa-vet.hr/: \"RADNO VRIJEME\" \"PON - PET: 08:00 do 14:00\" \"15:00 do 20:00\" \"SUB: 09:00 - 12:00\"\nemergencies: the site says nothing about emergencies.\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '5A, Taborska ulica, Mjesni odbor Nikola Tesla, Gradska četvrt Trešnjevka - sjever', 45.8001563, 15.9516845.\nConfirmed in raw HTML: name, address, phone, hours.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: holidays; whether closed on Sundays (no Sunday hours given); emergencies; the postcode.\nregister: 02_2026_upisnik-veterinarskih-praksi.xlsx row 80 (Br. 498): \"VETERINARSKA AMBULANTA ŠAPA, OBRT ZA USLUGE I TRGOVINU, VL. BORIS LJUBIĆ\", address \"Taborska 5a, 10000 Zagreb\", type \"Opća veterinarska praksa za male životinje\", active \"Da\", phone \"01/3098-038;  091/2337-868\"",
+    "known_from": "website"
   },
   {
     "key": "don",
     "name": "Veterinarska ambulanta \"DON\"",
     "kind": "vet",
     "address": "Lašćinska cesta 82, Zagreb",
+    "county": "grad-zagreb",
     "latitude": 45.8262234,
     "longitude": 15.9974129,
     "phone": "+385 1 2346 622",
@@ -718,16 +764,20 @@
     "hours": [],
     "sources": [
       "https://www.donvetzagreb.com/kontakt-radno-vrijeme-i-kako-do-nas",
-      "https://nominatim.openstreetmap.org/search?q=La%C5%A1%C4%87inska+cesta+82%2C+Zagreb&format=json&limit=1&addressdetails=1"
+      "https://nominatim.openstreetmap.org/search?q=La%C5%A1%C4%87inska+cesta+82%2C+Zagreb&format=json&limit=1&addressdetails=1",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#02_2026_upisnik-veterinarskih-praksi.xlsx,row=86",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#02_2026_upisnik-veterinarskih-praksi.xlsx,row=173"
     ],
     "source_read_on": "2026-12-06",
-    "source_note": "name: https://www.donvetzagreb.com/kontakt-radno-vrijeme-i-kako-do-nas: 'VETERINARSKA AMBULANTA: \"DON\"' (quoted as a whole because the name has its own quotes)\naddress: https://www.donvetzagreb.com/kontakt-radno-vrijeme-i-kako-do-nas: \"KAKO DO NAS?\" \"LAŠĆINSKA CESTA 82 - ZAGREB - HRVATSKA\" (written in capitals; stored in ordinary case, no postcode given)\nphone: https://www.donvetzagreb.com/kontakt-radno-vrijeme-i-kako-do-nas: \"Telefonski broj ambulante :\" \"01 2346 622\" \"Mob. :\" \"091 5395 132\"\nhours: empty, because appointments are required: https://www.donvetzagreb.com/kontakt-radno-vrijeme-i-kako-do-nas: \"OBAVEZNO JE NARUČIVANJE\". The page gives \"RADNO VRIJEME:\" \"PON-PET\" \"9:00-11:00\" \"16:00-20:00\" \"SUB\" \"9:00-12:00\".\nout of date: https://www.donvetzagreb.com/kontakt-radno-vrijeme-i-kako-do-nas still says \"U SUBOTU 16.08. I U PONEDJELJAK 18.08 UJUTRO NE RADIMO.\"\nemergencies: the site says nothing about emergencies.\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '82, Laščinska cesta, Laščina, ... Gradska četvrt Maksimir', 45.8262234, 15.9974129 (OSM spells the street Laščinska, the site LAŠĆINSKA).\nConfirmed in raw HTML: name, address, phone, appointments.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: whether an emergency without an appointment is seen; holidays; emergencies outside hours."
+    "source_note": "name: https://www.donvetzagreb.com/kontakt-radno-vrijeme-i-kako-do-nas: 'VETERINARSKA AMBULANTA: \"DON\"' (quoted as a whole because the name has its own quotes)\naddress: https://www.donvetzagreb.com/kontakt-radno-vrijeme-i-kako-do-nas: \"KAKO DO NAS?\" \"LAŠĆINSKA CESTA 82 - ZAGREB - HRVATSKA\" (written in capitals; stored in ordinary case, no postcode given)\nphone: https://www.donvetzagreb.com/kontakt-radno-vrijeme-i-kako-do-nas: \"Telefonski broj ambulante :\" \"01 2346 622\" \"Mob. :\" \"091 5395 132\"\nhours: empty, because appointments are required: https://www.donvetzagreb.com/kontakt-radno-vrijeme-i-kako-do-nas: \"OBAVEZNO JE NARUČIVANJE\". The page gives \"RADNO VRIJEME:\" \"PON-PET\" \"9:00-11:00\" \"16:00-20:00\" \"SUB\" \"9:00-12:00\".\nout of date: https://www.donvetzagreb.com/kontakt-radno-vrijeme-i-kako-do-nas still says \"U SUBOTU 16.08. I U PONEDJELJAK 18.08 UJUTRO NE RADIMO.\"\nemergencies: the site says nothing about emergencies.\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '82, Laščinska cesta, Laščina, ... Gradska četvrt Maksimir', 45.8262234, 15.9974129 (OSM spells the street Laščinska, the site LAŠĆINSKA).\nConfirmed in raw HTML: name, address, phone, appointments.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: whether an emergency without an appointment is seen; holidays; emergencies outside hours.\nregister: 02_2026_upisnik-veterinarskih-praksi.xlsx row 86 (Br. 509): \"Specijalizirana veterinarska ambulanta za mesojede i druge male životinje \"DON\"\", address \"LAŠĆINSKA CESTA 82, 10000 Zagreb\", type \"Specijalistička veterinarska praksa za male životinje\", active \"Da\", phone \"01/2346-622;  091/5395-132\"\nregister: 02_2026_upisnik-veterinarskih-praksi.xlsx row 173 (Br. 876): \"DON, vl. Nenad Domjan\", address \"Lašćinska cesta 82, 10000 Zagreb\", type \"Opća veterinarska praksa za male i velike životinje\", active \"Da\", phone \"01/234-6622 091/555-4202\"",
+    "known_from": "website"
   },
   {
     "key": "vet-point",
     "name": "Veterinarska ambulanta za kućne ljubimce Vet-point",
     "kind": "vet",
     "address": "Ratarska ul. 35, 10000 Zagreb",
+    "county": "grad-zagreb",
     "latitude": 45.7977722,
     "longitude": 15.9167728,
     "phone": "+385 91 633 8896",
@@ -739,16 +789,19 @@
       "https://vetpoint.hr/contact/",
       "https://vetpoint.hr/",
       "https://vetpoint.hr/hitna-pomoc/",
-      "https://nominatim.openstreetmap.org/search?q=Ratarska+ulica+35%2C+10000+Zagreb&format=json&limit=1&addressdetails=1"
+      "https://nominatim.openstreetmap.org/search?q=Ratarska+ulica+35%2C+10000+Zagreb&format=json&limit=1&addressdetails=1",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#02_2026_upisnik-veterinarskih-praksi.xlsx,row=36"
     ],
     "source_read_on": "2026-12-06",
-    "source_note": "name and address: https://vetpoint.hr/contact/ (footer): \"Veterinarska ambulanta za kućne ljubimce Vet-point vl. Žarko Ćirić Ratarska ul. 35, 10000, Zagreb\"\nphone: https://vetpoint.hr/contact/: \"Hitni slučajevi\" \"Svaki dan:\" \"0 - 24\" \"Telefon:\" \"091 633 88 96\"; booking number: \"Broj telefona za naručivanje:\" \"01 3883 403\"\nis_round_the_clock: false; \"Svaki dan: 0 - 24\" belongs to the emergency phone line. https://vetpoint.hr/hitna-pomoc/: \"HITNI SLUČAJEVI Svaki dan 0-24\"\nhours: empty. The site gives no opening hours, and https://vetpoint.hr/contact/: \"Naručivanje je obavezno osim za hitne slučajeve.\"\npoint: OpenStreetMap Nominatim, the result names the same street and house number: 'Vet-Point, 35, Ratarska ulica, Mjesni odbor Rudeš, Gradska četvrt Trešnjevka - sjever', 45.7977722, 15.9167728.\nConfirmed in raw HTML: name and address, phone, appointments.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: opening hours; whether one can come in at night or only call; holidays; any night surcharge."
+    "source_note": "name and address: https://vetpoint.hr/contact/ (footer): \"Veterinarska ambulanta za kućne ljubimce Vet-point vl. Žarko Ćirić Ratarska ul. 35, 10000, Zagreb\"\nphone: https://vetpoint.hr/contact/: \"Hitni slučajevi\" \"Svaki dan:\" \"0 - 24\" \"Telefon:\" \"091 633 88 96\"; booking number: \"Broj telefona za naručivanje:\" \"01 3883 403\"\nis_round_the_clock: false; \"Svaki dan: 0 - 24\" belongs to the emergency phone line. https://vetpoint.hr/hitna-pomoc/: \"HITNI SLUČAJEVI Svaki dan 0-24\"\nhours: empty. The site gives no opening hours, and https://vetpoint.hr/contact/: \"Naručivanje je obavezno osim za hitne slučajeve.\"\npoint: OpenStreetMap Nominatim, the result names the same street and house number: 'Vet-Point, 35, Ratarska ulica, Mjesni odbor Rudeš, Gradska četvrt Trešnjevka - sjever', 45.7977722, 15.9167728.\nConfirmed in raw HTML: name and address, phone, appointments.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: opening hours; whether one can come in at night or only call; holidays; any night surcharge.\nregister: 02_2026_upisnik-veterinarskih-praksi.xlsx row 36 (Br. 190): \"Veterinarska praksa za male životinje \"VET POINT\"\", address \"Ratarska 35, 10000 Zagreb\", type \"Opća veterinarska praksa za male životinje\", active \"Da\", phone \"01/3883-403\"",
+    "known_from": "website"
   },
   {
     "key": "stelar",
     "name": "Stelar, specijalistička veterinarska praksa",
     "kind": "vet",
     "address": "Frana Krste Frankopana 5, (Borovje), Zagreb",
+    "county": "grad-zagreb",
     "latitude": 45.7904649,
     "longitude": 16.0087777,
     "phone": "+385 95 350 1475",
@@ -789,16 +842,20 @@
     ],
     "sources": [
       "https://stelar.hr/contact.html",
-      "https://nominatim.openstreetmap.org/search?q=Frana+Krste+Frankopana+5%2C+Zagreb&format=json&limit=1&addressdetails=1"
+      "https://nominatim.openstreetmap.org/search?q=Frana+Krste+Frankopana+5%2C+Zagreb&format=json&limit=1&addressdetails=1",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#02_2026_upisnik-veterinarskih-praksi.xlsx,row=85",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#02_2026_upisnik-veterinarskih-praksi.xlsx,row=145"
     ],
     "source_read_on": "2026-12-06",
-    "source_note": "name and address: https://stelar.hr/contact.html: \"Stelar, specijalistička veterinarska praksa\" \"Frana Krste Frankopana 5, (Borovje), Zagreb\"\nphone: https://stelar.hr/contact.html: \"Pripravnost 24/7\" \"+385 95 350 1475\"; \"Ambulanta 09:00-20:00\" \"+385 1 4111 122\"\nhours: https://stelar.hr/contact.html: \"Radno vrijeme\" \"Ponedjeljak – petak : 09:00 – 20:00 | Subota: 10:00 – 15:00\"\nout of hours: https://stelar.hr/contact.html: \"Izvan redovnog radnog vremena i u ostale dane, uključujući praznike i blagdane po dogovoru pozivom na dežurni telefon +385 95 350 1475\". is_round_the_clock: false (on call by arrangement); holiday_rule: null (by arrangement is not one of the rules).\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '5, Ulica Frana Krste Frankopana, Mjesni odbor Folnegovićevo naselje, Gradska četvrt Peščenica - Žitnjak', 45.7904649, 16.0087777.\nConfirmed in raw HTML: name, address, phone, hours.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: what an on-call visit costs; the postcode."
+    "source_note": "name and address: https://stelar.hr/contact.html: \"Stelar, specijalistička veterinarska praksa\" \"Frana Krste Frankopana 5, (Borovje), Zagreb\"\nphone: https://stelar.hr/contact.html: \"Pripravnost 24/7\" \"+385 95 350 1475\"; \"Ambulanta 09:00-20:00\" \"+385 1 4111 122\"\nhours: https://stelar.hr/contact.html: \"Radno vrijeme\" \"Ponedjeljak – petak : 09:00 – 20:00 | Subota: 10:00 – 15:00\"\nout of hours: https://stelar.hr/contact.html: \"Izvan redovnog radnog vremena i u ostale dane, uključujući praznike i blagdane po dogovoru pozivom na dežurni telefon +385 95 350 1475\". is_round_the_clock: false (on call by arrangement); holiday_rule: null (by arrangement is not one of the rules).\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '5, Ulica Frana Krste Frankopana, Mjesni odbor Folnegovićevo naselje, Gradska četvrt Peščenica - Žitnjak', 45.7904649, 16.0087777.\nConfirmed in raw HTML: name, address, phone, hours.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: what an on-call visit costs; the postcode.\nregister: 02_2026_upisnik-veterinarskih-praksi.xlsx row 85 (Br. 506): \"STELAR d.o.o., Specijalistička veterinarska praksa za male životinje - naziva Specijalistička veterinarska praksa Stelar\", address \"Ulica Frana Krste Frankopana 5, 10000 Zagreb\", type \"Specijalistička veterinarska praksa za male životinje\", active \"Da\", phone \"095/3501-475\"\nregister: 02_2026_upisnik-veterinarskih-praksi.xlsx row 145 (Br. 838): \"Stelar, društvo s ograničenom odgovornošću, specijalistička veterinarska praksa\", address \"Frana Krste Frankopana 5, 10000 Zagreb\", type \"Opća veterinarska praksa za male i velike životinje\", active \"Da\", phone \"01/4111-122;  095/3501-475\"",
+    "known_from": "website"
   },
   {
     "key": "galavet",
     "name": "Galavet, privatna veterinarska ambulanta dr. Vicković",
     "kind": "vet",
     "address": "Bachova ulica 5, Zagreb",
+    "county": "grad-zagreb",
     "latitude": 45.7911527,
     "longitude": 16.0051519,
     "phone": "+385 1 6145 444",
@@ -808,34 +865,40 @@
     "hours": [],
     "sources": [
       "https://www.galavet.hr/veterinar-za-macke-i-pse",
-      "https://nominatim.openstreetmap.org/search?q=Bachova+ulica+5%2C+Zagreb&format=json&limit=1&addressdetails=1"
+      "https://nominatim.openstreetmap.org/search?q=Bachova+ulica+5%2C+Zagreb&format=json&limit=1&addressdetails=1",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#02_2026_upisnik-veterinarskih-praksi.xlsx,row=64"
     ],
     "source_read_on": "2026-12-06",
-    "source_note": "name: https://www.galavet.hr/veterinar-za-macke-i-pse: page title \"Privatna veterinarska ambulanta | dr. Vicković | Bachova 5 | Zagreb\"; footer \"Galavet d.o.o.\"\naddress: https://www.galavet.hr/veterinar-za-macke-i-pse: \"Bachova ulica 5, Zagreb\"\nphone: https://www.galavet.hr/veterinar-za-macke-i-pse: \"Telefon:\" \"01.61.45.444\"; also \"Mobitel:\" \"091.61.45.444\" \"isključivo POZIVI\". The site names neither as the emergency number.\nhours: empty, because examinations are by appointment only: https://www.galavet.hr/veterinar-za-macke-i-pse: \"Ugovaranje termina pregleda moguće je samo putem osobnog poziva\". The page gives \"Ponedjeljak - Petak\" \"08:30 - 11:30 prije podne\" \"16:00 - 19:30 poslije podne\" \"Subota\" \"09:00 - 12:00\".\nemergencies: https://www.galavet.hr/veterinar-za-macke-i-pse: \"Nedjelja, blagdani hitni slučajevi\" \"Cijeli dan - ISKLJUČIVO UZ PRETHODNI DOGOVOR\". holiday_rule: null (emergencies by arrangement is not one of the rules).\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '5, Bachova ulica, Mjesni odbor Folnegovićevo naselje, Gradska četvrt Peščenica - Žitnjak', 45.7911527, 16.0051519.\nConfirmed in raw HTML: name, address, phone, appointments.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: which number to call for an emergency on a Sunday or holiday; whether emergencies on weekdays outside hours are taken; the postcode."
+    "source_note": "name: composed, not one literal string on the page (found by the review of 6 December 2026): from the page title \"Privatna veterinarska ambulanta | dr. Vicković | Bachova 5 | Zagreb\" and the footer \"Galavet d.o.o.\", https://www.galavet.hr/veterinar-za-macke-i-pse. The page also says \"VETERINARSKA AMBULANTA GALAVET\".\naddress: https://www.galavet.hr/veterinar-za-macke-i-pse: \"Bachova ulica 5, Zagreb\"\nphone: https://www.galavet.hr/veterinar-za-macke-i-pse: \"Telefon:\" \"01.61.45.444\"; also \"Mobitel:\" \"091.61.45.444\" \"isključivo POZIVI\". The site names neither as the emergency number.\nhours: empty, because examinations are by appointment only: https://www.galavet.hr/veterinar-za-macke-i-pse: \"Ugovaranje termina pregleda moguće je samo putem osobnog poziva\". The page gives \"Ponedjeljak - Petak\" \"08:30 - 11:30 prije podne\" \"16:00 - 19:30 poslije podne\" \"Subota\" \"09:00 - 12:00\".\nemergencies: https://www.galavet.hr/veterinar-za-macke-i-pse: \"Nedjelja, blagdani hitni slučajevi\" \"Cijeli dan - ISKLJUČIVO UZ PRETHODNI DOGOVOR\". holiday_rule: null (emergencies by arrangement is not one of the rules).\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '5, Bachova ulica, Mjesni odbor Folnegovićevo naselje, Gradska četvrt Peščenica - Žitnjak', 45.7911527, 16.0051519.\nConfirmed in raw HTML: name, address, phone, appointments.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: which number to call for an emergency on a Sunday or holiday; whether emergencies on weekdays outside hours are taken; the postcode.\nregister: 02_2026_upisnik-veterinarskih-praksi.xlsx row 64 (Br. 388): \"Galavet d.o.o., Specijalistička veterinarska praksa za male životinje\", address \"Bachova 5, 10000 Zagreb\", type \"Specijalistička veterinarska praksa za male životinje\", active \"Da\", phone \"01/6145-444\"",
+    "known_from": "website"
   },
   {
     "key": "lunimirvet",
     "name": "LunimirVet, specijalistička veterinarska praksa",
     "kind": "vet",
     "address": "Ulica Miroslava Kraljevića 20, 10000 Zagreb",
-    "latitude": null,
-    "longitude": null,
+    "county": "grad-zagreb",
+    "latitude": 45.820035,
+    "longitude": 16.011521,
     "phone": "+385 1 7079 888",
     "website": "https://lunimirvet.vet/",
     "is_round_the_clock": false,
     "holiday_rule": null,
     "hours": [],
     "sources": [
-      "https://lunimirvet.vet/kontakt-radno-vrijeme/"
+      "https://lunimirvet.vet/kontakt-radno-vrijeme/",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#02_2026_upisnik-veterinarskih-praksi.xlsx,row=84"
     ],
     "source_read_on": "2026-12-06",
-    "source_note": "name, address, phone: https://lunimirvet.vet/kontakt-radno-vrijeme/: \"LunimirVet\" \"_Specijalistička veterinarska praksa\" \"Ulica Miroslava Kraljevića 20, 10000 Zagreb\" \"+385 1 7079888\" \"+385 91 6069888\"\nhours: empty, for two reasons. The page contradicts itself: one block says \"Ponedeljak – 9-17h\" \"Utorak – 13-20h\" \"Srijeda – 13-20h\" \"Četvrtak -9-17h\" \"Petak – 9-17h\", the other \"pon, uto, pet : 9-17h\" \"sri, čet : 13-20h\" (Tuesday and Thursday swapped). And appointments are required: \"*OBAVEZNO JE NARUČIVANJE*\".\nout of date: https://lunimirvet.vet/kontakt-radno-vrijeme/ still says \"LunimirVet u petak, 23.10.2026. godine NE RADI!\". The page also carries unrelated advertising text (\"affordable papers\"), which suggests the site is not well kept.\nemergencies: the site says nothing about emergencies.\npoint: null. Nominatim (Ulica Miroslava Kraljevića 20, 10000 Zagreb) answered with the street only, without the house number, so no point is stored.\nConfirmed in raw HTML: name, address, phone.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: the real weekly hours (Tuesday and Thursday); Saturday; holidays; emergencies."
+    "source_note": "name, address, phone: https://lunimirvet.vet/kontakt-radno-vrijeme/: \"LunimirVet\" \"_Specijalistička veterinarska praksa\" \"Ulica Miroslava Kraljevića 20, 10000 Zagreb\" \"+385 1 7079888\" \"+385 91 6069888\"\nhours: empty, for two reasons. The page contradicts itself: one block says \"Ponedeljak – 9-17h\" \"Utorak – 13-20h\" \"Srijeda – 13-20h\" \"Četvrtak -9-17h\" \"Petak – 9-17h\", the other \"pon, uto, pet : 9-17h\" \"sri, čet : 13-20h\" (Tuesday and Thursday swapped). And appointments are required: \"*OBAVEZNO JE NARUČIVANJE*\".\nout of date: https://lunimirvet.vet/kontakt-radno-vrijeme/ still says \"LunimirVet u petak, 23.10.2026. godine NE RADI!\". The page also carries unrelated advertising text (\"affordable papers\"), which suggests the site is not well kept.\nemergencies: the site says nothing about emergencies.\npoint: null. Nominatim (Ulica Miroslava Kraljevića 20, 10000 Zagreb) answered with the street only, without the house number, so no point is stored.\nConfirmed in raw HTML: name, address, phone.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: the real weekly hours (Tuesday and Thursday); Saturday; holidays; emergencies.\nregister: 02_2026_upisnik-veterinarskih-praksi.xlsx row 84 (Br. 504): \"LunimirVet j.d.o.o., Specijalistička veterinarska praksa za male životinje Lunimirvet j.d.o.o.\", address \"Kraljevićeva 20, 10000 Zagreb\", type \"Specijalistička veterinarska praksa za male životinje\", active \"Da\", phone \"091 5925821\"\npoint from the register: 02_2026_upisnik-veterinarskih-praksi.xlsx row 84 (Br. 504), given for \"Kraljevićeva 20, 10000 Zagreb\"",
+    "known_from": "website"
   },
   {
     "key": "vs-sesvete-ambulanta-sesvete",
     "name": "Veterinarska ambulanta Sesvete (Veterinarska stanica Sesvete d.o.o.)",
     "kind": "vet",
     "address": "Jelkovečka 2, 10360 Sesvete",
+    "county": "grad-zagreb",
     "latitude": 45.8247944,
     "longitude": 16.1150941,
     "phone": "+385 1 2000 191",
@@ -848,16 +911,20 @@
       "https://vs-sesvete.com/kontakt/",
       "http://www.vs-sesvete.hr/kontakti.html",
       "http://www.vs-sesvete.hr/amb_sesvete.html",
-      "https://nominatim.openstreetmap.org/search?q=Jelkove%C4%8Dka+2%2C+10360+Sesvete&format=json&limit=1&addressdetails=1"
+      "https://nominatim.openstreetmap.org/search?q=Jelkove%C4%8Dka+2%2C+10360+Sesvete&format=json&limit=1&addressdetails=1",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#06_2026_upisnik-veterinarskih-ambulanti.xlsx,row=269",
+      "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi#03_2026_upisnik-veterinarskih-stanica.xlsx,row=50"
     ],
     "source_read_on": "2026-12-06",
-    "source_note": "The station has two websites: vs-sesvete.com (copyright 2021) and the older www.vs-sesvete.hr (copyright 2008). Both use @vs-sesvete.hr email addresses.\nname: https://vs-sesvete.com/veterinarska-abulanta-sesvete/: \"Veterinarska ambulanta Sesvete\"\naddress: http://www.vs-sesvete.hr/kontakti.html: \"Veterinarska stanica Sesvete\" \"Jelkovečka 2\" \"10360 Sesvete\" (vs-sesvete.com gives no street address)\nphone: https://vs-sesvete.com/veterinarska-abulanta-sesvete/: \"+ 385 (01)2000 191\"; https://vs-sesvete.com/kontakt/: \"U slučaju hitnog stanja nazovite, netko će Vam se uvijek javiti.\" \"+385 (01)2000 - 191\"; http://www.vs-sesvete.hr/amb_sesvete.html: \"Dežurni telefon za hitne intervencije izvan radnog vremena - 00385 1 2000 191 (0-24)\"\nhours: empty, because the two sites contradict each other on weekends. https://vs-sesvete.com/veterinarska-abulanta-sesvete/: \"Radno vrijeme: Pon-Petak 08:00-19:00 Subota 08:00-12:00 Nedjelja 09:00-12:00\". http://www.vs-sesvete.hr/amb_sesvete.html: \"Radno vrijeme:\" \"Ponedjeljak - Petak: 08:00 -19:00\" \"Subotom i nedjeljom: 08:00 - 12:00\".\nis_round_the_clock: false; the 0-24 number is an on-call phone.\nhttps://vs-sesvete.com/veterinarska-abulanta-sesvete/: the ambulanta treats \"velikih i malih životinja\" (large and small animals).\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '2, Jelkovečka cesta, Mjesni odbor Centar, Gradska četvrt Sesvete, Sesvete, Grad Zagreb, 10360', 45.8247944, 16.1150941.\nConfirmed in raw HTML: name, address, phone.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: Sunday hours (09:00 or 08:00 opening); holidays; whether the on-call vet sees pets at night at the ambulanta."
+    "source_note": "The station has two websites: vs-sesvete.com (copyright 2021) and the older www.vs-sesvete.hr (copyright 2008). Both use @vs-sesvete.hr email addresses.\nname: https://vs-sesvete.com/veterinarska-abulanta-sesvete/: \"Veterinarska ambulanta Sesvete\"\naddress: http://www.vs-sesvete.hr/kontakti.html: \"Veterinarska stanica Sesvete\" \"Jelkovečka 2\" \"10360 Sesvete\" (vs-sesvete.com gives no street address)\nphone: https://vs-sesvete.com/veterinarska-abulanta-sesvete/: \"+ 385 (01)2000 191\"; https://vs-sesvete.com/kontakt/: \"U slučaju hitnog stanja nazovite, netko će Vam se uvijek javiti.\" \"+385 (01)2000 - 191\"; http://www.vs-sesvete.hr/amb_sesvete.html: \"Dežurni telefon za hitne intervencije izvan radnog vremena - 00385 1 2000 191 (0-24)\"\nhours: empty, because the two sites contradict each other on weekends. https://vs-sesvete.com/veterinarska-abulanta-sesvete/: \"Radno vrijeme: Pon-Petak 08:00-19:00 Subota 08:00-12:00 Nedjelja 09:00-12:00\". http://www.vs-sesvete.hr/amb_sesvete.html: \"Radno vrijeme:\" \"Ponedjeljak - Petak: 08:00 -19:00\" \"Subotom i nedjeljom: 08:00 - 12:00\".\nis_round_the_clock: false; the 0-24 number is an on-call phone.\nhttps://vs-sesvete.com/veterinarska-abulanta-sesvete/: the ambulanta treats \"velikih i malih životinja\" (large and small animals).\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '2, Jelkovečka cesta, Mjesni odbor Centar, Gradska četvrt Sesvete, Sesvete, Grad Zagreb, 10360', 45.8247944, 16.1150941.\nConfirmed in raw HTML: name, address, phone.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: Sunday hours (09:00 or 08:00 opening); holidays; whether the on-call vet sees pets at night at the ambulanta.\nregister: 06_2026_upisnik-veterinarskih-ambulanti.xlsx row 269 (Br. 591): \"VETERINARSKA STANICA SESVETE d.o.o., Ambulanta u sjedištu stanice Sesvete\", address \"Jelkovečka 2, 10360 Zagreb\", phone \"01/2000-191\"\nregister: 03_2026_upisnik-veterinarskih-stanica.xlsx row 50 (Br. 592): \"VETERINARSKA STANICA SESVETE, društvo s ograničenom odgovornošću\", address \"Jelkovečka cesta 2, 10360 Zagreb\", phone \"01/2000-191\"",
+    "known_from": "website"
   },
   {
     "key": "vs-sesvete-mala-ambulanta",
     "name": "Veterinarska ambulanta \"Mala ambulanta\" (Veterinarska stanica Sesvete d.o.o.)",
     "kind": "vet",
     "address": "Kašinska 27a, 10360 Sesvete",
+    "county": "grad-zagreb",
     "latitude": 45.8318177,
     "longitude": 16.1095583,
     "phone": "+385 1 2010 170",
@@ -903,6 +970,7 @@
       "https://nominatim.openstreetmap.org/search?q=Ka%C5%A1inska+27a%2C+10360+Sesvete&format=json&limit=1&addressdetails=1"
     ],
     "source_read_on": "2026-12-06",
-    "source_note": "name: http://www.vs-sesvete.hr/amb_mala.html and http://www.vs-sesvete.hr/kontakti.html: 'Veterinarska ambulanta \"Mala ambulanta\"' (quoted as a whole because the name has its own quotes); \"Luka Sesvete\"\naddress: http://www.vs-sesvete.hr/kontakti.html and http://www.vs-sesvete.hr/amb_mala.html: \"Kašinska 27a\" \"10360 Sesvete\"\nphone: https://vs-sesvete.com/veterinarska-abulanta-mala-ambulanta/: \"+ 385 (01)201 0170\"; http://www.vs-sesvete.hr/amb_mala.html: \"T - 00385 1 2010 170\"\nhours: https://vs-sesvete.com/veterinarska-abulanta-mala-ambulanta/: \"Radno vrijeme: Pon-Petak 08:00-20:00 Subota 08:00-12:00\" \"Nedjeljom ne radimo\"; http://www.vs-sesvete.hr/amb_mala.html agrees: \"Ponedjeljak - Petak: 08:00 -20:00\" \"Subotom: 08:00 - 12:00\"\nemergencies: http://www.vs-sesvete.hr/amb_mala.html: \"Dežurni telefon za hitne intervencije izvan radnog vremena - 00385 1 2000 191 (0-24)\" (the station's number, stored on the Ambulanta Sesvete record). The stored phone is this ambulanta's own.\nhttp://www.vs-sesvete.hr/amb_mala.html: \"Mala ambulanta je specijalizirana ambulanta za male životinje.\"\nThe two sites disagree on the founding date (\"13.12.1995\" on https://vs-sesvete.com/veterinarska-abulanta-mala-ambulanta/, \"13.12.1997.\" on http://www.vs-sesvete.hr/amb_mala.html); not a stored field.\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '27A, Kašinska cesta, Mjesni odbor Luka, Gradska četvrt Sesvete, Sesvete, Grad Zagreb, 10360', 45.8318177, 16.1095583.\nConfirmed in raw HTML: name, address, phone, hours.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: holidays."
+    "source_note": "name: http://www.vs-sesvete.hr/amb_mala.html and http://www.vs-sesvete.hr/kontakti.html: 'Veterinarska ambulanta \"Mala ambulanta\"' (quoted as a whole because the name has its own quotes); \"Luka Sesvete\"\naddress: http://www.vs-sesvete.hr/kontakti.html and http://www.vs-sesvete.hr/amb_mala.html: \"Kašinska 27a\" \"10360 Sesvete\"\nphone: https://vs-sesvete.com/veterinarska-abulanta-mala-ambulanta/: \"+ 385 (01)201 0170\"; http://www.vs-sesvete.hr/amb_mala.html: \"T - 00385 1 2010 170\"\nhours: https://vs-sesvete.com/veterinarska-abulanta-mala-ambulanta/: \"Radno vrijeme: Pon-Petak 08:00-20:00 Subota 08:00-12:00\" \"Nedjeljom ne radimo\"; http://www.vs-sesvete.hr/amb_mala.html agrees: \"Ponedjeljak - Petak: 08:00 -20:00\" \"Subotom: 08:00 - 12:00\"\nemergencies: http://www.vs-sesvete.hr/amb_mala.html: \"Dežurni telefon za hitne intervencije izvan radnog vremena - 00385 1 2000 191 (0-24)\" (the station's number, stored on the Ambulanta Sesvete record). The stored phone is this ambulanta's own.\nhttp://www.vs-sesvete.hr/amb_mala.html: \"Mala ambulanta je specijalizirana ambulanta za male životinje.\"\nThe two sites disagree on the founding date (\"13.12.1995\" on https://vs-sesvete.com/veterinarska-abulanta-mala-ambulanta/, \"13.12.1997.\" on http://www.vs-sesvete.hr/amb_mala.html); not a stored field.\npoint: OpenStreetMap Nominatim, the result names the same street and house number: '27A, Kašinska cesta, Mjesni odbor Luka, Gradska četvrt Sesvete, Sesvete, Grad Zagreb, 10360', 45.8318177, 16.1095583.\nConfirmed in raw HTML: name, address, phone, hours.\nSeen only in the fetch tool's summary, removed: none (every stored value was read from the raw HTML fetched with curl).\nNot on their site, ask on the phone: holidays.",
+    "known_from": "website"
   }
 ]

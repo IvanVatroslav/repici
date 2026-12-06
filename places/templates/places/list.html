@@ -28,6 +28,7 @@
 </form>
 {% if places %}
   <ul class="places">{% for p in places %}{% include "places/_place.html" %}{% endfor %}</ul>
+  {% if register_dataset_url %}{% include "places/_register_credit.html" %}{% endif %}
 {% else %}
   <div class="empty">
     <p>{% if filter.is_set %}{% translate "No place matches these filters." %}{% else %}{% translate "No place has been checked yet." %}{% endif %}</p>

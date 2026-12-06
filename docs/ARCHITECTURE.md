@@ -783,7 +783,7 @@ that uses it). No page is an empty shell (`docs/DECISIONS.md`, "No empty
 shell").
 
 - **Data.** Staff keep each `CuratedPlace` in the admin: name, kind (vet or
-  shelter), address, a point (typed as latitude and longitude, inside
+  shelter), address, county (one of the 21 in `places/counties.py`), a point (typed as latitude and longitude, inside
   `PLACES_AREA_BBOX`, Croatia by default; report pins use
   `SERVICE_AREA_BBOX`), phone (normalised by `contacts/phones.py`), optional
   website, `is_round_the_clock`, `holiday_rule`, two public notes,
@@ -793,16 +793,33 @@ shell").
   midnight, equal times are refused. Nothing is fetched from OpenStreetMap
   or anywhere else.
 - **Drafts and their sources.** A place may be an unpublished draft
-  without its point or a phone check. Four internal fields say where a
+  without its point or a phone check. Five internal fields say where a
   draft came from: `sources` (addresses, one per line), `source_read_on`,
-  `source_note` (what the pages say, quoted, and what they do not) and a
-  unique `import_key`. `manage.py load_places [--file PATH]` (default
-  places/data/drafts.json, not yet in the repository) adds the records whose `key` is not in the
-  database yet, unpublished; it never overwrites or deletes, validates
-  each record and its hours with `full_clean`, refuses a point outside
-  `PLACES_AREA_BBOX`, a field the file does not have, `"published": true`,
-  `last_checked` and `checked_by`, and one bad record adds nothing.
-  `place_from` (pure) turns a record into an unsaved place and hours rows.
+  `known_from` ("website" or "register"), `source_note` (what the sources
+  say, quoted, and what they do not) and a unique `import_key`. `manage.py
+  load_places [--file PATH]` (default places/data/drafts.json, the 21
+  Zagreb drafts read on their websites; places/data/register-drafts.json
+  for the register) adds the records whose `key` is not in the database
+  yet, unpublished; it never overwrites or deletes, validates each record
+  and its hours with `full_clean`, requires `county` and `known_from`,
+  refuses a point outside `PLACES_AREA_BBOX`, a field the file does not
+  have, `"published": true`, `last_checked` and `checked_by`, and one bad
+  record adds nothing. `place_from` (pure) turns a record into an unsaved
+  place and hours rows.
+- **The Ministry's registers.** `manage.py convert_vet_registers <folder>
+  [--out PATH] [--drafts PATH]` reads the six XLSX files of the data.gov.hr
+  dataset "Veterinarstvo" with the standard library (`zipfile`,
+  `xml.etree`; `places/registers.py`, pure apart from the command) and
+  writes `places/data/register-drafts.json`. It refuses a file whose size
+  or SHA-256 is not the listed download, leaves out "službe", never reads
+  the e-mail column, reads the OIB only to match rows and stores it nowhere
+  (a rerun replaces each row's line in a draft's note), merges rows that
+  are one place (same address with the same OIB or a phone number in
+  common) into one record that lists every row, and adds rows that are one
+  of the Zagreb drafts to that draft as a source instead of a new place,
+  filling its null point. Every change to the data is in
+  `places/data/REGISTER.md`. Its records have no hours and are never round
+  the clock.
 - **Two ways to be public.** A phone check is whole or absent: the day of
   the call and who made it together (`clean()` and the check constraint
   `places_phone_check_whole`). Publishing needs the point and either a
@@ -827,12 +844,21 @@ shell").
 - **Public boundary.** Templates and the GeoJSON get only
   `places.public.PublicPlace` objects, built field by field from published
   places. `checked_by`, `sources`, `source_note` and `import_key` are not
-  among the fields; `PublicPlace.is_phone_checked` and `checked_on` say
-  how the data is known. The pages show the time of the snapshot, for each
-  place either "Provjereno telefonom: <date>" (phoned) or "Prema njihovoj
-  stranici, pročitano <date> Nazovi prije dolaska." (sources only, never
-  a phone claim), and "always call before you go"; there is no medical
-  advice. The GeoJSON carries neither line.
+  among the fields; `PublicPlace.is_phone_checked`, `is_from_register` and
+  `checked_on` say how the data is known. The pages show the time of the
+  snapshot, for each place "Provjereno telefonom: <date>" (phoned),
+  "Prema Upisniku Ministarstva poljoprivrede, preuzeto <date> Nazovi prije
+  dolaska." (nobody phoned, `known_from` "register") or "Prema njihovoj
+  stranici, pročitano <date> Nazovi prije dolaska." (nobody phoned, read on
+  its website, also when the register is a further source), never a
+  stronger claim, and "always call before you go"; a place with no hours
+  says "Radno vrijeme nije potvrđeno, nazovi prvo", never closed; there is
+  no medical advice. The GeoJSON carries none of these lines.
+  `public_places` asks the database whether the register is among a
+  place's sources (`PublicPlace.uses_register`) without loading them; a
+  page that shows such a place ends its list with the licence's credit
+  (`_register_credit.html`: the source, a link to the dataset, names and
+  addresses as the register wrote them, our changes).
 - **Pages.** `/hitno/` lists every published place: round-the-clock first,
   then open now, then the rest. `/veterinari/` adds GET filters
   (`?otvoreno=1`, `?0-24=1`, `?vrsta=veterinar|skloniste`, read by
@@ -848,7 +874,12 @@ shell").
 - **Admin.** The list is ordered by `last_checked`, oldest first (places
   nobody phoned last), and its "Provjera" column says "Istekla: nazovi
   ponovno", the day the check stops counting, or "Nije provjereno
-  telefonom".
+  telefonom". It filters by published, county, how a place is known
+  (phoned, its own website, the register only) and kind. "Objavi odabrana
+  mjesta" publishes each selected place that passes the checks of a save
+  by hand (`full_clean`) and says how many it published, how many were
+  already published and how many it skipped, with each reason and its
+  count. Nothing else publishes a place.
 
 ## First aid and poisons
 

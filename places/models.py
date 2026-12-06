@@ -1,12 +1,14 @@
 """Vets and shelters that staff keep in the admin.
 
-A place may wait in the admin as an unpublished draft (for example one
-collected from the place's own website by ``load_places``) without its
-point or a phone check. A published place needs its point and either a
-phone check (the day of the call and who made it) or sources that were
-read (their addresses and the day), checked by ``clean`` and by check
+A place may wait in the admin as an unpublished draft (one collected from
+the place's own website, or one known only from the Ministry of
+Agriculture's register, both loaded by ``load_places``) without its point
+or a phone check. A published place needs its point and either a phone
+check (the day of the call and who made it) or sources that were read
+(their addresses and the day), checked by ``clean`` and by check
 constraints. The public line says which one it is and never claims more:
-"Checked by phone on <date>" only where someone phoned.
+"Checked by phone on <date>" only where someone phoned, else the website
+or the register, by ``known_from``.
 
 Public pages never get these model instances: places/public.py builds a
 ``PublicPlace`` from an explicit list of fields, so ``checked_by`` (who made
@@ -29,7 +31,7 @@ from contacts import phones
 from firstaid.models import validate_not_in_future as validate_date_not_in_future
 from firstaid.models import validate_source_lines
 
-from . import opening
+from . import counties, opening, registers
 
 # The loader's stable name for a record: lowercase ASCII words joined by hyphens.
 validate_import_key = RegexValidator(
@@ -42,6 +44,13 @@ validate_import_key = RegexValidator(
 class PlaceKind(models.TextChoices):
     VET = "vet", _("Vet")
     SHELTER = "shelter", _("Shelter")
+
+
+class KnownFrom(models.TextChoices):
+    """What a place nobody phoned is known from; the public line says it."""
+
+    WEBSITE = registers.KNOWN_FROM_WEBSITE, _("Its own website")
+    REGISTER = registers.KNOWN_FROM_REGISTER, _("The Ministry of Agriculture's register only")
 
 
 class HolidayRule(models.TextChoices):
@@ -63,9 +72,13 @@ def is_in_places_area(latitude: float, longitude: float) -> bool:
 
 
 class CuratedPlace(models.Model):
-    name = models.CharField(_("name"), max_length=120)
+    # Long enough for a name as the register writes it (up to 126 characters).
+    name = models.CharField(_("name"), max_length=200)
     kind = models.CharField(_("kind"), max_length=10, choices=PlaceKind.choices)
     address = models.CharField(_("address"), max_length=200)
+    county = models.CharField(
+        _("county"), max_length=counties.MAX_CODE_LENGTH, choices=counties.COUNTIES
+    )
     # The place's own public address, so this point is shown exactly. Only a
     # draft may lack it.
     location = gis_models.PointField(
@@ -131,6 +144,16 @@ class CuratedPlace(models.Model):
         blank=True,
         validators=[validate_date_not_in_future],
         help_text=_("Internal. The day the sources were read."),
+    )
+    # Read by the public line of a place nobody phoned: a place known from
+    # both (a website draft with the register as a further source) is
+    # "website", and the website line is the one shown.
+    known_from = models.CharField(
+        _("known from"),
+        max_length=10,
+        choices=KnownFrom.choices,
+        default=KnownFrom.WEBSITE,
+        help_text=_("Internal. What the sources are, for a place nobody has phoned."),
     )
     source_note = models.TextField(
         _("what the sources say"),

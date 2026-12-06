@@ -4,7 +4,10 @@
 
 The file (places/data/drafts.json by default) holds vets and shelters
 collected from each place's own website, each with its sources and the day
-they were read. Every draft is added unpublished and unchecked: the file
+they were read; places/data/register-drafts.json (convert_vet_registers)
+holds the places known only from the Ministry of Agriculture's register.
+Each record names its county and what it is known from ("known_from":
+"website" or "register"). Every draft is added unpublished and unchecked: the file
 can never publish a place and can never claim a phone check (a record with
 "published": true, "last_checked" or "checked_by" is refused). Someone
 phones the place, corrects what differs and publishes it in the admin.
@@ -30,7 +33,7 @@ from places.models import CuratedHours, CuratedPlace, is_in_places_area
 from reports.geo import make_point
 
 DRAFTS = Path(__file__).resolve().parents[2] / "data" / "drafts.json"
-REQUIRED_TEXT = ("key", "name", "kind", "address", "phone")
+REQUIRED_TEXT = ("key", "name", "kind", "address", "county", "phone", "known_from")
 OPTIONAL_TEXT = ("website", "source_note")
 OTHER_KEYS = (
     "latitude",
@@ -141,7 +144,9 @@ def place_from(record: dict) -> tuple[CuratedPlace, list[CuratedHours]]:
         name=_text(record, "name", required=True),
         kind=_text(record, "kind", required=True),
         address=_text(record, "address", required=True),
+        county=_text(record, "county", required=True),
         phone=_text(record, "phone", required=True),
+        known_from=_text(record, "known_from", required=True),
         website=_text(record, "website", required=False),
         location=_point(record),
         is_round_the_clock=is_round_the_clock,

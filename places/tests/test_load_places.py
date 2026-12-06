@@ -14,6 +14,7 @@ RECORD = {
     "name": "Probna ambulanta Test",
     "kind": "vet",
     "address": "Izmišljena ulica 12, 10000 Zagreb",
+    "county": "grad-zagreb",
     "latitude": 45.81,
     "longitude": 15.97,
     "phone": "+385 1 234 5678",
@@ -27,6 +28,7 @@ RECORD = {
     "sources": ["https://ambulanta.example.test/kontakt", "https://ambulanta.example.test/rv"],
     "source_read_on": "2026-12-06",
     "source_note": "Kontakt stranica navodi broj; blagdani se ne spominju.",
+    "known_from": "website",
 }
 
 
@@ -111,6 +113,18 @@ class PlaceFromRecordTests(SimpleTestCase):
         place, _hours = place_from(changed(latitude=43.508, longitude=16.44))
         self.assertEqual((place.location.y, place.location.x), (43.508, 16.44))
         self.assert_refused(changed(latitude=48.2082, longitude=16.3738), "latitude")
+
+    def test_a_record_without_its_county_or_what_it_is_known_from_is_refused(self):
+        """Every place has a county, and its public line must know website from register."""
+        self.assert_refused(changed(county=""), "county")
+        record = dict(RECORD)
+        del record["known_from"]
+        self.assert_refused(record, "known_from")
+
+    def test_the_county_and_what_it_is_known_from_land_in_their_columns(self):
+        """A register record keeps its county and is shown with the register's line."""
+        place, _hours = place_from(changed(county="istarska", known_from="register"))
+        self.assertEqual((place.county, place.known_from), ("istarska", "register"))
 
     def test_a_field_the_file_does_not_have_is_refused(self):
         """The public notes are the owner's to write; a typo is never ignored."""

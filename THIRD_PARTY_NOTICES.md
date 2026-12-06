@@ -163,7 +163,23 @@ image.
 Map tiles: © OpenStreetMap contributors, ODbL. Attribution is shown on every
 map (`MAP_TILE_ATTRIBUTION`).
 
-Draft places' points (`places/data/drafts.json`): © OpenStreetMap contributors, ODbL, looked up through Nominatim.
+Draft places' points (`places/data/drafts.json`): © OpenStreetMap contributors, ODbL, looked up through Nominatim, except the five marked "point from the register" in their note (below).
+
+### Veterinary organisations (`places/data/register-drafts.json`)
+
+Upisnici veterinarskih organizacija (prakse, stanice, klinike, bolnice,
+ambulante): Ministarstvo poljoprivrede, šumarstva i ribarstva, preuzeto 6.
+12. 2026., pretvoreno i izmijenjeno. Sadrži informacije tijela javne vlasti
+u skladu s Otvorenom dozvolom.
+
+- Dataset "Veterinarstvo": https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi
+- Licence (Otvorena dozvola): https://data.gov.hr/otvorena-dozvola
+
+Converted by `manage.py convert_vet_registers`; the files, their SHA-256 and
+every change to the data are in `places/data/REGISTER.md`. The vets pages
+show the same credit wherever a place uses the register
+(`places/templates/places/_register_credit.html`). The register also gave
+points and sources to some of the Zagreb drafts in `places/data/drafts.json`.
 
 ### City district boundaries (`reports/data/zagreb_districts.geojson`)
 

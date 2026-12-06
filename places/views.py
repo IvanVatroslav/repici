@@ -13,10 +13,12 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_safe
 
 from adapters.maps import map_config
+from core.dates import full_date, full_date_before_stop
 from core.search_engines import open_to_search_engines
 
+from . import registers
 from .filters import KIND_CHOICES, PlaceFilter
-from .public import places_shown, public_places
+from .public import credits_register, places_shown, public_places
 
 
 def _visible_or_404() -> None:
@@ -24,12 +26,30 @@ def _visible_or_404() -> None:
         raise Http404
 
 
+def _register_credit(places) -> dict:
+    """What the register's credit says, when a place on the page uses the
+    register: the dataset's address and how old the data is. Else nothing."""
+    if not credits_register(places):
+        return {}
+    return {
+        "register_dataset_url": registers.DATASET_URL,
+        "register_oldest_version": full_date(min(registers.FILE_VERSIONS)),
+        "register_newest_version": full_date(max(registers.FILE_VERSIONS)),
+        "register_downloaded_on": full_date_before_stop(registers.DAY_OF_DOWNLOAD),
+    }
+
+
 @require_safe
 @open_to_search_engines
 def emergency(request):
     _visible_or_404()
     now = timezone.localtime()
-    return render(request, "places/emergency.html", {"places": public_places(now), "now": now})
+    places = public_places(now)
+    return render(
+        request,
+        "places/emergency.html",
+        {"places": places, "now": now, **_register_credit(places)},
+    )
 
 
 def _filtered(request, now):
@@ -52,6 +72,7 @@ def place_list(request):
             "filter": chosen,
             "kind_choices": KIND_CHOICES,
             "map_config": map_config(),
+            **_register_credit(places),
         },
     )
 

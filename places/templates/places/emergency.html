@@ -6,6 +6,7 @@
 {% include "places/_call_first.html" %}
 {# Never empty: without a published place the page does not exist (places.public.places_shown). #}
 <ul class="places">{% for p in places %}{% include "places/_place.html" %}{% endfor %}</ul>
+{% if register_dataset_url %}{% include "places/_register_credit.html" %}{% endif %}
 <p><a class="link-action" href="{% url 'places:list' %}">{% translate "Show on a map, with filters" %}</a></p>
 </div>
 {% endblock %}
