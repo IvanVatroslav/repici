@@ -889,7 +889,9 @@ shell").
   (`?otvoreno=1`, `?0-24=1`, `?vrsta=veterinar|skloniste`, `?zupanija=`,
   read by `places/filters.py`) and a Leaflet map (`static/js/places-map.js`)
   fed by the GeoJSON with the same filters. It lists places only for a
-  chosen county; without one it offers the counties that have a place the
+  chosen county, five at a time with "Prikaži još" adding ten (`?broj=`,
+  the same `_paged` as `/hitno/`, keeping the other filters); without one
+  it offers the counties that have a place the
   other filters keep, each with its count, and the map still shows every
   place they keep. On `/hitno/` the cards leave out the kind chip (it lists
   only vets), and "Nazovi" and "Upute" share one row in fixed tracks from

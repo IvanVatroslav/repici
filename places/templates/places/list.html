@@ -36,6 +36,7 @@
 </form>
 {% if places %}
   <ul class="places">{% for p in places %}{% include "places/_place.html" %}{% endfor %}</ul>
+  {% if more_url %}<p class="places-more"><a class="button" href="{{ more_url }}">{% translate "Show more" %}</a></p>{% endif %}
   {% if show_register_credit %}{% register_credit %}{% endif %}
 {% elif any_place and not filter.county %}
   {# Hundreds of places: rows only for a chosen county; the map still has them all. #}

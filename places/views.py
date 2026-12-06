@@ -5,7 +5,8 @@ the counties and, with JavaScript, the nearest vets (js/nearest-vets.js,
 which sorts the map data in the browser: the visitor's position never
 reaches the server). With ``?zupanija=`` it lists that county's vets, a few
 at a time (``?broj=``), so it works without JavaScript and without a
-position.
+position. The page of vets and shelters pages a county's places the same
+way (``_paged``).
 
 Public and read-only. They work only with places.public.PublicPlace objects;
 do not pass CuratedPlace instances to templates. Every view answers 404
@@ -45,20 +46,25 @@ def _visible_or_404() -> None:
         raise Http404
 
 
+def _paged(request, places, query: str) -> tuple[list, str]:
+    """The first few of a list (``?broj=``), and the address that shows more
+    while there are more; "query" is the list's own filters, kept in it."""
+    count = shown_count(request.GET.get(SHOWN_PARAMETER))
+    if len(places) <= count:
+        return places, ""
+    # The anchor is the first place not shown yet, so the page opens there.
+    more = urlencode({SHOWN_PARAMETER: count + MORE_SHOWN})
+    return places[:count], f"?{query}&{more}#place-{count + 1}"
+
+
 def _county_list(request, vets) -> dict:
-    """One county's vets for the emergency page: the first few, and the
-    address that shows more while there are more. Nothing without a county."""
+    """One county's vets for the emergency page, a few at a time. Nothing
+    without a county."""
     county = PlaceFilter.from_query(request.GET).county
     if not county:
         return {}
     in_county = [place for place in vets if place.county == county]
-    count = shown_count(request.GET.get(SHOWN_PARAMETER))
-    shown = in_county[:count]
-    more_url = ""
-    if len(in_county) > count:
-        # The anchor is the first place not shown yet, so the page opens there.
-        more = urlencode({COUNTY_PARAMETER: county, SHOWN_PARAMETER: count + MORE_SHOWN})
-        more_url = f"?{more}#place-{count + 1}"
+    shown, more_url = _paged(request, in_county, urlencode({COUNTY_PARAMETER: county}))
     return {
         "county": county,
         "county_name": dict(counties.COUNTIES)[county],
@@ -90,12 +96,15 @@ def _filtered(request, now):
 @require_safe
 @open_to_search_engines
 def place_list(request):
-    """Rows only for a chosen county; without one, the counties that have a
-    place the other filters keep. The map gets every place they keep."""
+    """Rows only for a chosen county, a few at a time; without one, the
+    counties that have a place the other filters keep. The map gets every
+    place they keep."""
     _visible_or_404()
     now = timezone.localtime()
     chosen, places = _filtered(request, now)
-    shown = places if chosen.county else []
+    shown, more_url = ([], "")
+    if chosen.county:
+        shown, more_url = _paged(request, places, chosen.query_string)
     prefix = f"?{chosen.query_string}&" if chosen.query_string else "?"
     county_links = [
         (f"{prefix}{COUNTY_PARAMETER}={code}", name, count)
@@ -106,6 +115,7 @@ def place_list(request):
         "places/list.html",
         {
             "places": shown,
+            "more_url": more_url,
             "any_place": bool(places),
             "county_links": county_links,
             "county_options": county_choices(public_places(now)),

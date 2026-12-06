@@ -182,6 +182,31 @@ Feature: Vets and shelters for emergencies
     And the place "Izmišljeno sklonište Rep" shows "Sklonište"
     And the map of places shows 1 square
 
+  Scenario: The page of vets and shelters shows a county a few places at a time, keeping its filters, and its map has them all
+    # Grad Zagreb alone has dozens of places: one list was a 20,000 px page
+    # on a phone. The same paging as the emergency page (places/views.py).
+    Given the moderator has added these places:
+      | name               | kind    | hours |
+      | Probna ambulanta 1 | vet     | none  |
+      | Probna ambulanta 2 | vet     | none  |
+      | Probna ambulanta 3 | vet     | none  |
+      | Probna ambulanta 4 | vet     | none  |
+      | Probna ambulanta 5 | vet     | none  |
+      | Probna ambulanta 6 | vet     | none  |
+      | Probna ambulanta 7 | vet     | none  |
+      | Probno sklonište   | shelter | none  |
+    When Marko opens the page of vets and shelters and chooses "Grad Zagreb"
+    And he chooses "Veterinari" for "Vrsta mjesta"
+    And he presses "Primijeni"
+    Then the places are in this order: Probna ambulanta 1, Probna ambulanta 2, Probna ambulanta 3, Probna ambulanta 4, Probna ambulanta 5
+    And the page's one filled button is "Nazovi 091 555 0101"
+    And the map of places shows 7 squares
+    When he follows "Prikaži još"
+    Then the places are in this order: Probna ambulanta 1, Probna ambulanta 2, Probna ambulanta 3, Probna ambulanta 4, Probna ambulanta 5, Probna ambulanta 6, Probna ambulanta 7
+    And he sees no link "Prikaži još"
+    And the page's one filled button is "Nazovi 091 555 0101"
+    And the map of places shows 7 squares
+
   Scenario: The map shows a square for every place, with a legend, unlike the round places of reports
     Given Ana has posted a lost cat report named "Mrkva"
     And the moderator has added these places:

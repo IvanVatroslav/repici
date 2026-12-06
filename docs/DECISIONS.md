@@ -234,7 +234,9 @@ orchestrator decided the rest:
 - **The footer and the home page's quiet link** to `/hitno/` are gone:
   the header is on every page (the home page keeps "Dežurni veterinari"
   in the line under its buttons). `/veterinari/` lists rows only for a chosen
-  county, as `/hitno/` does; the map keeps every point.
+  county, as `/hitno/` does, a few at a time with the same paging (Grad
+  Zagreb was 57 places, a 20,392 px page on a 375 px phone); the map keeps
+  every point.
 
 ## First aid (built 5 December 2026, switched off)
 
