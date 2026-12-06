@@ -4,56 +4,29 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
-## The sources' terms of use (6 December 2026): decide before any text is shown
+## The sources' terms of use (6 December 2026): waiting for the charities
 
 The first-aid drafts and the food guide were written by an AI builder from
-the pages of the sites below, in our own words, each entry naming its
-pages. The sites' terms were read only afterwards (a planner, raw text, 6
-December 2026; their exact words and addresses are in
-`.dev/evidence/sources-terms.md` on your machine, not in the repository).
-No lawyer has read them. In short:
+the pages of other sites, in our own words, each entry naming its pages.
+The sites' terms were read only afterwards (their words are in
+`.dev/evidence/sources-terms.md` on your machine). No lawyer has read them.
 
-- Free to reuse: fda.gov (public domain unless a page says otherwise).
-- Forbid automated tools outright: vcahospitals.com (a notice on its
-  articles forbids using artificial intelligence or automated tools to
-  rewrite or adapt them), merckvetmanual.com (its terms forbid bots and
-  data mining, the training of AI models included, and reuse, translation
-  or adaptation without written permission), aspca.org (no robot or other
-  automatic device may copy the site; no reuse or derivative works without
-  written permission).
-- Forbid reuse without permission and do not mention automated tools:
-  pdsa.org.uk (copies for personal use only, PDSA named as the source),
-  cats.org.uk (no reproducing on the internet or altering without
-  permission), dogstrust.org.uk (no altering or republishing without
-  written permission; it welcomes links), icatcare.org (personal use only;
-  links only to its home page).
-- No terms page found: vet.cornell.edu, petpoisonhelpline.com. Not read:
-  rspca.org.uk, esccap.org.
+You decided on 6 December 2026: ask the charities for permission, show
+nothing until they answer, and stop using the sources that forbid
+automated tools. So vcahospitals.com, merckvetmanual.com (and
+msdvetmanual.com), aspca.org and esccap.org are withdrawn
+(`docs/DECISIONS.md`, "Sources that forbid automated tools are not
+used"). ESCCAP's terms, read that day, forbid gathering the site's content
+by any manual or automatic device without written consent. RSPCA's terms,
+also read that day, forbid reproduction without written permission and do
+not mention automated tools; it is no longer a source.
 
-Where things stand:
-
-- `firstaid/data/drafts.json` (42 drafts, on GitHub since 5 December 2026,
-  never shown to visitors) names Merck in 18 entries, PDSA in 17, ASPCA in
-  10, Cats Protection in 7, Cornell, RSPCA and VCA in 6 each, Pet Poison
-  Helpline in 5.
-- The food guide (41 drafts) names PDSA in 28 entries, Cats Protection in
-  27, Dogs Trust in 15, ASPCA in 13, FDA in 9, Merck in 7. It was kept out
-  of the repository (`.dev/evidence/guide-drafts.json`).
-- The first-aid drafts rewritten line by line against their sources
-  (branch `worktree-agent-a1dd075bc4aad4232`) are not merged. Two
-  independent reviewers found 27 of their 367 lines still outside their
-  sources; the fix is on hold.
-- Nothing of either is shown to visitors. The pages that would show it are
-  built and switched off (`FIRST_AID_VISIBLE=0`).
-
-Whether restating a page's facts in our own words with a link is "reuse"
-under these terms is a lawyer's question. Yours to decide:
-
-1. Which sources may be used at all: only FDA, or also the sites that do
-   not forbid automated tools, or all of them.
-2. Whether to write to the sites for permission first (a draft of the
-   letter can be written for you to send).
-3. What happens to the first-aid drafts already on GitHub.
+The sources that stay, pending the answers: pdsa.org.uk, cats.org.uk,
+dogstrust.org.uk and icatcare.org (they forbid reuse without permission
+and do not mention automated tools), fda.gov (public domain),
+vet.cornell.edu and petpoisonhelpline.com (no terms page found), and
+zakon.hr. Nothing of either part is shown to visitors
+(`FIRST_AID_VISIBLE=0`, no entry published).
 
 ## Vets from the Ministry's registers (6 December 2026): call, then publish
 
@@ -252,7 +225,9 @@ any page when the language was switched.
 Built and switched off (`FIRST_AID_VISIBLE=0`; `docs/ARCHITECTURE.md`,
 "First aid and poisons"). 42 drafts wait unpublished, in Croatian and
 English, written from two research passes (UK and US veterinary bodies,
-the Croatian Animal Protection Act and Zagreb pages). The question box or
+the Croatian Animal Protection Act and Zagreb pages) and then rewritten
+line by line against the pages that stay a source (see "The sources'
+terms of use"). The question box or
 chatbot stays in the backlog, as you said.
 
 **How an entry is published** (changed on 6 December 2026, your words:
@@ -290,7 +265,7 @@ footer's "Pomoć" group after first aid; its verdict chips read "Ne smije",
 smije" and nothing green; the list is grouped by verdict, "Ne smije"
 first; one search answers from first aid and the guide on both lists; a
 source's link text is its web address's host (for example
-"merckvetmanual.com"), not a name typed by hand; the guide's test
+"pdsa.org.uk"), not a name typed by hand; the guide's test
 entries for the suite are obviously labelled "probni unos" and live only
 in `firstaid/tests/data/`, never in a real database.
 

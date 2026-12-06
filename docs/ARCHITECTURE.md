@@ -954,7 +954,9 @@ footer and the privacy page); `FIRST_AID_VISIBLE` switches both parts.
   with Django's never-cache headers (`no-store`), keeps `X-Robots-Tag:
   noindex` and is never in the sitemap.
 - **The drafts.** `firstaid/data/drafts.json` holds the first-aid drafts,
-  both languages, with sources and an `editor_note`. The guide's file,
+  both languages, with sources, `claims` (the field, the line and the page
+  each shown line rests on, never the page's words) and an `editor_note`.
+  The guide's file,
   firstaid/data/guide-drafts.json (the same shape, with `claims`), is not
   in the repository yet: `load_guide` without `--file` stops with "Cannot
   read the data file". `manage.py load_first_aid` and

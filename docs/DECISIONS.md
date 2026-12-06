@@ -222,13 +222,24 @@ backlog, not here.
   file in the repository through `load_first_aid`, which only adds what is
   missing. A data migration was the other way; it would bring a deleted
   draft back into every new database.
-- **Drafts only from the research notes.** Every sentence traces to a line
-  of the two notes files (UK, US and EU sources; none of them Croatian
-  practice). Where the notes say a source was only a search snippet, a
-  number came from a summary, or the sources disagree (ice, the seizure
-  time limit, cooling a dog), the sentence is left out of the public text
-  and listed in the entry's note for the vet. No doses, no phone numbers,
-  no clinic names, no brands.
+- **Every line rests on a page** (changed on 6 December 2026). The
+  drafts began from two research notes and were then rewritten line by
+  line against the pages themselves (UK and US sources; none of them
+  Croatian practice). Each record's `claims` name the field, the line and
+  the page it rests on; the pages' own words behind each claim are kept
+  outside the repository, because they are other people's text. Where no
+  page read says it, or the sources disagree, the sentence is left out of
+  the public text and listed in the entry's note for the vet. No doses,
+  no phone numbers, no clinic names, no brands.
+- **Sources that forbid automated tools are not used** (the owner's
+  decision of 6 December 2026). The drafts were written by an AI builder,
+  and the sites' terms were read only afterwards. vcahospitals.com,
+  merckvetmanual.com and msdvetmanual.com, aspca.org and esccap.org forbid
+  robots, automated tools or AI adaptation without written permission, so
+  no line rests on them and their pages are not requested again. The
+  charities that stay are asked for permission, and nothing is shown
+  until they answer (`docs/NEEDS_OWNER.md`). A line no staying page
+  carries comes out.
 - **One page per entry, a list with a search.** Each entry has its own
   address to link and share; the list is read top to bottom by a person in
   a panic, so a vet to call and the three rules every source agrees on
