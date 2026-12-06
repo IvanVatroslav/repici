@@ -4,6 +4,20 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## Intent (6 December 2026): three questions
+
+The intent is the short section at the top of `CLAUDE.md`. It leaves three
+things open. Nothing was built on a guess for any of them.
+
+1. "Utočišta": only registered shelters in the places list, or also people
+   who offer a temporary home for a found animal, and associations that take
+   animals in?
+2. "Donacije": only a fundraiser on a report and support for the site (both
+   built, both switched off), or also a place that lists animals or
+   associations that need help?
+3. Reports are Zagreb first, while the vets database covers Croatia. Should
+   reports open to the whole country too?
+
 ## Third design review (5 December 2026): read two labels
 
 Two pill labels took two lines on a phone. They are shorter now, and the
