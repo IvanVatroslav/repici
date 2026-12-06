@@ -1357,10 +1357,11 @@ at `b4103f4` (830 passed, 0 failed, 10 skipped, 955 s; `make bdd-tour`
 10), before the three later commits. After them only the builder's own
 runs with `BDD_SHARDS=1`: languages, navigation, places, layout and
 english (146 of 146) with `243ecf0` and `e0eb21c`, and `places.feature`
-(44 of 44) with `ccb8ba6`; the other features that open the changed
-footer, home line and script were not run again (the owner's limit of
-that day on full runs). At `1c28c8b` `make test` (584), `make lint` and
-`make check` passed. Every new scenario and unit test was seen failing
+(44 of 44) with `ccb8ba6`. The orchestrator then ran, at `cf23d8e`, only
+the nine scenarios of firstaid, privacy, navigation and languages that
+use the changed script, footer and home line (9 of 9, 74 s); nothing
+else was run again (the owner's limit of that day on full runs). At
+`1c28c8b` `make test` (584), `make lint` and `make check` passed. Every new scenario and unit test was seen failing
 against broken code. The design reviewer looked at the trial merge of
 `e0eb21c` at 320 to 1280 px in both languages; the orchestrator looked
 at each fix of `ccb8ba6` in Chrome at 320 and 375 px on the register's
