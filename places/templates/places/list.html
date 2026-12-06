@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load i18n static %}
+{% extends "base.html" %}{% load i18n static places_credit %}
 {% block title %}{% translate "Vets and shelters" %} · {{ SITE_NAME }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
 {% block wrap %}wrap{% endblock %}
@@ -7,6 +7,7 @@
 <div class="places-layout">
 <div class="places-main">
 {% include "places/_call_first.html" %}
+{% include "places/_snapshot.html" %}
 {# Plain GET, so the filters work without JavaScript (places/filters.py). #}
 <form method="get" class="filters place-filters" id="place-filters">
   <fieldset class="field">
@@ -28,7 +29,7 @@
 </form>
 {% if places %}
   <ul class="places">{% for p in places %}{% include "places/_place.html" %}{% endfor %}</ul>
-  {% if register_dataset_url %}{% include "places/_register_credit.html" %}{% endif %}
+  {% if show_register_credit %}{% register_credit %}{% endif %}
 {% else %}
   <div class="empty">
     <p>{% if filter.is_set %}{% translate "No place matches these filters." %}{% else %}{% translate "No place has been checked yet." %}{% endif %}</p>

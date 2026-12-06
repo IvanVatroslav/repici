@@ -1,6 +1,6 @@
-{% load i18n %}{# One vet or shelter. "p" is a places.public.PublicPlace. Only the first place's call button is filled (the page's one filled button); the rest are outlined. Included inside the list's for loop. #}
-<li class="place place-{{ p.state }}">
-  <h2 class="place-name">{{ p.name }}</h2>
+{% load i18n %}{# One vet or shelter. "p" is a places.public.PublicPlace. Only the first place's call button is filled (the page's one filled button); the rest are outlined. Included inside the list's for loop; "heading" is the name's level ("h2" unless given). js/nearest-vets.js builds the same row. #}
+<li class="place place-{{ p.state }}" id="place-{{ forloop.counter }}">
+  <{{ heading|default:"h2" }} class="place-name">{{ p.name }}</{{ heading|default:"h2" }}>
   <p class="place-chips"><span class="chip">{{ p.kind_label }}</span>{% if p.is_round_the_clock %} <span class="chip chip-round">{% translate "Round the clock" %}</span>{% endif %}</p>
   <p class="place-state">{{ p.state_line }}</p>
   <p class="place-address">{{ p.address }}</p>

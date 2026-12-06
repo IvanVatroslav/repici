@@ -59,7 +59,7 @@ Feature: First aid and poisons
     When Marko opens the emergency page
     Then the box about calling first links to the first-aid list
     When Marko opens the first-aid list
-    Then the first thing under the heading is "Prvo nazovi veterinara" with the link "Dežurni veterinari" to the emergency page
+    Then the first thing under the heading is "Prvo nazovi veterinara" with the link "Pronađi najbliže veterinare" to the emergency page
     And the page says "Ne izazivaj povraćanje, osim ako ti veterinar to kaže."
     And the page says "Ne daj mu nikakav lijek za ljude."
     And the page says "Ne čekaj da vidiš što će biti: znakovi mogu doći satima kasnije."
@@ -67,6 +67,25 @@ Feature: First aid and poisons
       | kind              | entry                   | animal      | urgency          |
       | Otrovi            | Čokolada, kava i kofein | Psi         | Odmah veterinaru |
       | Ozljede i bolesti | Udario ga je auto       | Mačke i psi | Odmah veterinaru |
+
+  Scenario: The vet tile finds the three nearest vets on the page itself
+    # The same script and data as the emergency page (places.feature); the
+    # places are invented.
+    Given the first-aid entry "cokolada" is published as compared with its sources
+    And Marko's browser knows he is in the centre of Zagreb and lets the site know
+    And the moderator has added these places:
+      | name                      | hours | away |
+      | Probna ambulanta Zvono    | none  | 2 km |
+      | Izmišljena ambulanta Šapa | none  | 1 km |
+      | Probna ambulanta Brk      | none  | 4 km |
+      | Probna ambulanta Rep      | none  | 3 km |
+    When Marko opens the first-aid entry "cokolada"
+    Then the page's one filled button is "Pronađi najbliže veterinare"
+    When he presses "Pronađi najbliže veterinare" on the page
+    Then the nearest vets are, in this order: Izmišljena ambulanta Šapa, Probna ambulanta Zvono, Probna ambulanta Rep
+    And the place "Izmišljena ambulanta Šapa" shows "1,0 km zračnom linijom"
+    And the page's one filled button is "Nazovi 091 555 0102"
+    And the vet tile links "Više veterinara" to the emergency page
 
   Scenario: With no place published, the vet tile says to call your own vet
     Given the first-aid entry "cokolada" is published as compared with its sources

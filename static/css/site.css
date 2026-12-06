@@ -818,6 +818,30 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
 .place-pin-open { background: var(--head); }
 .legend-place-open, .legend-place-other { border-radius: 2px; border: 2px solid var(--head); outline: 0; background: var(--page); }
 .legend-place-open { background: var(--head); }
+/* Hitno: the nearest vets (js/nearest-vets.js), then the counties. The
+   button is as wide as a place's buttons; the results' lists are headed
+   like the page's other parts, the places in them are the rows above. */
+.nearest { margin: var(--space-24) 0 0; }
+.nearest-start .button { width: 100%; max-width: 24rem; }
+.nearest-results:focus { outline: none; }
+.nearest-results:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.nearest-title { margin: var(--space-32) 0 0; }
+.nearest-results > .places-snapshot:first-child { margin-top: var(--space-16); }
+.place-distance { margin: var(--space-8) 0 0; font-weight: 700; color: var(--head); }
+.places-more { margin: var(--space-16) 0 0; }
+.places-more .button { width: 100%; max-width: 24rem; }
+.places-more + .places-credit, .nearest-credit .places-credit { margin-top: var(--space-24); }
+.county-title { margin: var(--space-32) 0 0; }
+.county-links { list-style: none; margin: var(--space-8) 0 0; padding: 0; border-top: 1px solid var(--line); }
+.county-links li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-16); max-width: none; min-height: var(--tap); padding: var(--space-8) 0; border-bottom: 1px solid var(--line); }
+.county-count { color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; white-space: nowrap; }
+/* In the first-aid tile: the three nearest under the button, on the tile's tint. */
+.nearest-tile { margin: 0 0 var(--space-16); }
+.nearest-tile .places { margin-top: var(--space-8); }
+/* The kind chip is the tile's own tint: white on it, so it still reads as a chip. */
+.nearest-tile .chip { background: var(--page); }
+.nearest-tile .place:last-child { border-bottom: 0; padding-bottom: 0; }
+.nearest-tile .nearest-help, .nearest-tile .nearest-denied, .nearest-tile .nearest-failed, .nearest-tile .nearest-all { margin: var(--space-8) 0 0; }
 
 /* First aid (firstaid/): the vet tile first, then the search, the kinds as
    jump links and the entries as plain rows. The urgency chip says it in
@@ -831,7 +855,7 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
 :root:lang(en) { --aid-chip: 7rem; }
 .call-first .call-first-aid { margin-top: var(--space-16); }
 .aid-vet-first { margin-top: 1rem; }
-.aid-vet-first p { margin: 0 0 var(--space-16); }
+.aid-vet-first > p { margin: 0 0 var(--space-16); }
 .aid-rules { margin: 1rem 0 0; padding-left: 1.35rem; font-weight: 700; color: var(--head); }
 .aid-search { margin: 1.5rem 0 0; }
 .aid-search-label { display: block; font-weight: 500; margin: 0 0 .35rem; }

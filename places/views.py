@@ -1,11 +1,20 @@
 """The emergency page and the page of vets and shelters.
 
+The emergency page (/hitno/) lists vets only. Without a county it offers
+the counties and, with JavaScript, the nearest vets (js/nearest-vets.js,
+which sorts the map data in the browser: the visitor's position never
+reaches the server). With ``?zupanija=`` it lists that county's vets, a few
+at a time (``?broj=``), so it works without JavaScript and without a
+position.
+
 Public and read-only. They work only with places.public.PublicPlace objects;
 do not pass CuratedPlace instances to templates. Every view answers 404
 while places.public.places_shown() is false: until PLACES_VISIBLE is on
-(staff fill in and phone-check the list first) and while no place is
+(staff fill in and phone-check the list first) and while no vet is
 published, because a page with nothing on it is never shown.
 """
+
+from urllib.parse import urlencode
 
 from django.http import Http404, JsonResponse
 from django.shortcuts import render
@@ -15,12 +24,20 @@ from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET, require_safe
 
 from adapters.maps import map_config
-from core.dates import TIME_FORMAT, full_date, full_date_before_stop
+from core.dates import TIME_FORMAT
 from core.search_engines import open_to_search_engines
 
-from . import registers
-from .filters import KIND_CHOICES, PlaceFilter
-from .public import credits_register, places_shown, public_places
+from . import counties
+from .filters import (
+    COUNTY_PARAMETER,
+    KIND_CHOICES,
+    MORE_SHOWN,
+    SHOWN_PARAMETER,
+    PlaceFilter,
+    shown_count,
+)
+from .models import PlaceKind
+from .public import county_choices, credits_register, places_shown, public_places
 
 
 def _visible_or_404() -> None:
@@ -28,16 +45,26 @@ def _visible_or_404() -> None:
         raise Http404
 
 
-def _register_credit(places) -> dict:
-    """What the register's credit says, when a place on the page uses the
-    register: the dataset's address and how old the data is. Else nothing."""
-    if not credits_register(places):
+def _county_list(request, vets) -> dict:
+    """One county's vets for the emergency page: the first few, and the
+    address that shows more while there are more. Nothing without a county."""
+    county = PlaceFilter.from_query(request.GET).county
+    if not county:
         return {}
+    in_county = [place for place in vets if place.county == county]
+    count = shown_count(request.GET.get(SHOWN_PARAMETER))
+    shown = in_county[:count]
+    more_url = ""
+    if len(in_county) > count:
+        # The anchor is the first place not shown yet, so the page opens there.
+        more = urlencode({COUNTY_PARAMETER: county, SHOWN_PARAMETER: count + MORE_SHOWN})
+        more_url = f"?{more}#place-{count + 1}"
     return {
-        "register_dataset_url": registers.DATASET_URL,
-        "register_oldest_version": full_date(min(registers.FILE_VERSIONS)),
-        "register_newest_version": full_date(max(registers.FILE_VERSIONS)),
-        "register_downloaded_on": full_date_before_stop(registers.DAY_OF_DOWNLOAD),
+        "county": county,
+        "county_name": dict(counties.COUNTIES)[county],
+        "places": shown,
+        "more_url": more_url,
+        "show_register_credit": credits_register(shown),
     }
 
 
@@ -46,11 +73,11 @@ def _register_credit(places) -> dict:
 def emergency(request):
     _visible_or_404()
     now = timezone.localtime()
-    places = public_places(now)
+    vets = [place for place in public_places(now) if place.kind == PlaceKind.VET]
     return render(
         request,
         "places/emergency.html",
-        {"places": places, "now": now, **_register_credit(places)},
+        {"now": now, "counties": county_choices(vets), **_county_list(request, vets)},
     )
 
 
@@ -74,7 +101,7 @@ def place_list(request):
             "filter": chosen,
             "kind_choices": KIND_CHOICES,
             "map_config": map_config(),
-            **_register_credit(places),
+            "show_register_credit": credits_register(places),
         },
     )
 

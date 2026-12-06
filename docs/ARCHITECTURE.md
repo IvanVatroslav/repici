@@ -867,8 +867,21 @@ shell").
   page that shows such a place ends its list with the licence's credit
   (`_register_credit.html`: the source, a link to the dataset, names and
   addresses as the register wrote them, our changes).
-- **Pages.** `/hitno/` lists every published place: round-the-clock first,
-  then open now, then the rest. `/veterinari/` adds GET filters
+- **Pages.** `/hitno/` (why in `docs/DECISIONS.md`, "Hitno") lists vets
+  only. Without a county it offers the counties with a published vet
+  (`county_choices`: Grad Zagreb first, then by name, with counts) and,
+  with JavaScript, "Pronađi najbliže veterinare"
+  (`places/templates/places/_nearest.html`, `static/js/nearest-vets.js`).
+  The script fetches the vets' map data and sorts it by straight-line
+  distance in the browser. Open places come first (at most three), closed
+  ones last in each group shown; five show at first, ten more per "Prikaži
+  još". The position lives in one variable of the script
+  and is never sent or stored. It asks only after the press, or at once
+  when the permission was granted before. With `?zupanija=` the page lists
+  that county's vets on the server, round-the-clock first, then open now,
+  then the rest, five at a time (`?broj=`), which works without JavaScript.
+  The first-aid tile includes the same block with three places.
+  `/veterinari/` adds GET filters
   (`?otvoreno=1`, `?0-24=1`, `?vrsta=veterinar|skloniste`, read by
   `places/filters.py`) and a Leaflet map (`static/js/places-map.js`) fed by
   the GeoJSON with the same filters. Both work without JavaScript; only the
@@ -1002,9 +1015,11 @@ footer and the privacy page); `FIRST_AID_VISIBLE` switches both parts.
   all, and at least 0.3 of the best entry's score, to be found. Standard
   library only.
 - **Pages.** `/prva-pomoc/` (`firstaid:list`): the lavender "Prvo nazovi
-  veterinara" tile with the link to `/hitno/` as the one filled button
-  when the vets pages are shown (`places_shown()`; otherwise "Nazovi svog veterinara.") and the
-  three rules, then the search form (GET, `?q=`), the kinds as plain jump
+  veterinara" tile with "Pronađi najbliže veterinare" as the one filled
+  button when the vets pages are shown (`places_shown()`; otherwise
+  "Nazovi svog veterinara."). The button links to `/hitno/`; with
+  JavaScript it shows the three nearest vets in the tile
+  (`places/templates/places/_nearest.html`). Then the three rules, then the search form (GET, `?q=`), the kinds as plain jump
   links in one wrapping line, and the entries as rows of one shape (the
   name; the animal and the urgency chip in fixed columns, under the name on
   a phone, at the right from 48rem). The chip is one of three short labels

@@ -1248,6 +1248,32 @@ new unit test and scenario was seen failing against broken code. Looked at in th
 1280 px in both languages; never on a real phone, the Croatian never
 read by a native speaker, no real guide entry ever shown.
 
+Added on 6 December 2026 (branch `worktree-agent-a18cbac609c85c307`, on
+`review-fixes` at `0388b19`), not yet reviewed by the owner, and still
+behind `PLACES_VISIBLE`: Hitno, the nearest vet to call, slices 1 and 2
+of 3 (`docs/DECISIONS.md`, "Hitno"). `/hitno/` lists vets only: the
+counties that have a published vet, and with JavaScript "Pronađi
+najbliže veterinare", which sorts the vets' map data by straight-line
+distance in the browser (`static/js/nearest-vets.js`: open places first,
+at most three; closed last in each group; five, then ten more per
+"Prikaži još"); the position is never sent or stored. `?zupanija=` lists
+a county's vets on the server, five at a time, without JavaScript. The
+first-aid tile has the same block with three places. The map data
+carries each place's lines ready in the page's language (`knownLine`,
+`stateLine`, `generatedAt`, `snapshotLine`); the privacy page has "Tvoj
+položaj" and a sentence that the reports' "U mojoj blizini" puts the
+position in the address. Slice 3 (the header item, the footer, the home
+page, `/veterinari/` by county) was not built: "Hitno" does not fit in
+the header below about 424 px without hiding the site's name (measured
+numbers in the builder's report); the orchestrator decides. On native
+Windows: `make test` (583), `make lint`, `make check` passed; with
+`BDD_SHARDS=1` places, privacy and firstaid passed (159 of 159); every
+new scenario and unit test was seen failing against broken code. Looked
+at in headless Chrome at 320, 375, 768 and 1280 px in both languages,
+with the position granted, refused and with JavaScript off, on a scratch
+database with Grad Zagreb's 36 register vets published. Never seen: a
+real phone, a real GPS fix, iOS Safari's prompt, an app's own browser.
+
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
 

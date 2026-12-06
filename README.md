@@ -155,11 +155,12 @@ and leaves it off in the second one.
 
 ## Vets and shelters
 
-`/hitno/` (the emergency page) and `/veterinari/` (list, filters and map)
-show vets and shelters that staff enter in the admin and check by phone
-(`places/`). Switched off: set `PLACES_VISIBLE=1` once the list is filled
-in; until then, and while no place is published, both pages answer 404
-and nothing links to them.
+`/hitno/` (the emergency page: the nearest vets, worked out in the
+browser, or a county's vets) and `/veterinari/` (vets and shelters, list,
+filters and map) show the places staff publish in the admin (`places/`).
+Switched off: set `PLACES_VISIBLE=1` once the list is filled in; until
+then, and while no vet is published, both pages answer 404 and nothing
+links to them.
 `PLACES_CHECK_VALID_DAYS` (default 60) is how long a phone check (or, for
 a place nobody phoned, the reading of its website) counts before a place's
 hours are shown as unknown. `PLACES_AREA_BBOX` (default: Croatia) is the
@@ -462,7 +463,7 @@ commits and the person who merges compiles and commits them.
 | `/izgubljena-poveznica/` | "Pošalji mi moje poveznice": new owner and conversation links by email; delete-my-data path |
 | `/obavijesti/` | Radius alerts sign-up (confirm and stop links under `/obavijesti/potvrdi/…` and `/obavijesti/odjava/…`) |
 | `/oglas/<id>/sumnjiv/` | "Sumnjiv oglas? Javi nam": flag a report for the moderators (thank-you page at `/sumnjiv-oglas/hvala/`) |
-| `/hitno/` | Emergency page: vets and shelters, who is open now (only with `PLACES_VISIBLE=1` and a published place) |
+| `/hitno/` | Emergency page: the nearest vets to call, or a county's (`?zupanija=`); only with `PLACES_VISIBLE=1` and a published vet |
 | `/veterinari/` | Vets and shelters with filters and a map (`/veterinari/karta.geojson` behind it; only with `PLACES_VISIBLE=1` and a published place) |
 | `/prva-pomoc/` | First aid and poisons, with a search (`?q=`); `/prva-pomoc/<slug>/` is one entry (only with `FIRST_AID_VISIBLE=1` and an entry published in the page's language) |
 | `/privatnost/` | Privacy summary (draft) |

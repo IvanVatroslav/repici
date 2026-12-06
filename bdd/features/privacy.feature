@@ -403,7 +403,7 @@ Feature: Privacy on public pages
       | name                      | hours           | published |
       | Izmišljena ambulanta Šapa | round the clock | yes       |
       | Probna ambulanta Brk      | round the clock | no        |
-    When a visitor opens the emergency page
+    When a visitor opens the emergency page for Grad Zagreb
     Then none of the private details appear on the page or in its source
     And the page and its source name "Izmišljena ambulanta Šapa" but neither who checked it nor the unpublished place
     When a visitor opens the page of vets and shelters
@@ -415,6 +415,19 @@ Feature: Privacy on public pages
     And the map data has only these keys: type, generatedAt, snapshotLine, features
     And each place in the map data has only these properties: name, kind, kindLabel, address, state, stateLine, roundTheClock, phone, phoneHref, directions, hoursNote, note, website, knownLine, usesRegister
 
+  Scenario: Asking for the location sends it nowhere
+    # The nearest vets are worked out in the browser (static/js/nearest-vets.js):
+    # where the visitor is never goes into an address, a request, a cookie,
+    # the browser's storage or the page. The place is invented.
+    Given Marko's browser knows he is in the centre of Zagreb and lets the site know
+    And the moderator has added these places:
+      | name                      | hours |
+      | Izmišljena ambulanta Šapa | none  |
+    When Marko opens the emergency page and the nearest vets are shown
+    Then no request his browser made carries where he is
+    And his browser has asked no other site for anything
+    And his position is in no cookie, no storage and nowhere in the page
+
   Scenario: A published place shows nothing of where its draft was collected from
     # A draft's source addresses, what they say and its key in the drafts
     # file stay in the administration, also when the place is published from
@@ -424,7 +437,7 @@ Feature: Privacy on public pages
       | name                   |
       | Probna nacrt ambulanta |
     And the moderator has published "Probna nacrt ambulanta" without a phone call
-    When a visitor opens the emergency page
+    When a visitor opens the emergency page for Grad Zagreb
     Then the page and its source name "Probna nacrt ambulanta" but nothing of where it was collected from
     When a visitor opens the page of vets and shelters
     Then the page and its source name "Probna nacrt ambulanta" but nothing of where it was collected from
@@ -439,7 +452,7 @@ Feature: Privacy on public pages
       | name                         |
       | Probna ambulanta iz upisnika |
     And the moderator has published "Probna ambulanta iz upisnika" without a phone call
-    When a visitor opens the emergency page
+    When a visitor opens the emergency page for Grad Zagreb
     Then the page and its source name "Probna ambulanta iz upisnika" but nothing of where it was collected from
     When a visitor opens the page of vets and shelters
     Then the page and its source name "Probna ambulanta iz upisnika" but nothing of where it was collected from

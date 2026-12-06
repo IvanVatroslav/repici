@@ -164,7 +164,8 @@ especially for emergencies".
   Herzegovina (Sarajevo is inside it).
 - **No empty shell** (5 December 2026, after the owner opened an empty
   `/hitno/` and asked where the map was). A page with nothing to show does
-  not exist: while no place is published, the pages answer 404 as if
+  not exist: while no vet is published (since 6 December 2026 `/hitno/`
+  lists vets only, so a shelter alone does not count), the pages answer 404 as if
   switched off and every link to them goes too. Decided once, in
   `places.public.places_shown()`, which the views, the sitemap and the
   context processor use, never in each template. Alternative: an empty
@@ -174,6 +175,52 @@ especially for emergencies".
   exist only in Croatian). Before it, with `FIRST_AID_VISIBLE` on and
   nothing published, visitors got a search box over "No entry has been
   read by a vet yet."
+
+## Hitno: the nearest vet to call (6 December 2026)
+
+Job 2 of the intent: "the nearest vet to call now, wherever in Croatia the
+person is". With hundreds of places from the registers, one list of every
+place was about 25,000 px tall on a phone. The owner decided: all of
+Croatia; a place may be public before anyone phoned it, with the true line
+saying how it is known; "Hitno" in the header on every page. The
+orchestrator decided the rest:
+
+- **`/hitno/` is the one page, vets only.** Shelters stay on
+  `/veterinari/`. Without a county it offers the counties that have a
+  published vet (Grad Zagreb first, then by name, each with its count)
+  and, with JavaScript, "Pronađi najbliže veterinare". With `?zupanija=`
+  it lists that county's vets, five at a time (`?broj=`, "Prikaži još"),
+  which works without JavaScript and without a position. A county with no
+  vet is never offered; typed by hand it says so (200); an unknown code
+  means no county.
+- **The position stays in the browser.** `static/js/nearest-vets.js`
+  fetches the same map data for everyone (`/veterinari/karta.geojson`,
+  `max-age=60`) and works out the distances itself, in a straight line
+  ("km zračnom linijom", never by road). The position is never in an
+  address, a request, a cookie, storage or the page; `privacy.feature`
+  checks all five. The browser asks only after a press, or at once if the
+  visitor allowed it before. Refused, too slow (8 s) or impossible: one
+  sentence and the counties. Alternative: send the position and sort on
+  the server, as the reports' "U mojoj blizini" does; rejected, because
+  the address would carry where a person is.
+- **Order.** The nearest places that are open by our data come first (at
+  most three, under "Najbliži otvoreni, prema našim podacima"), then the
+  nearest others; closed places come last inside each group shown at once
+  (the first five, then ten per "Prikaži još"), so a closed place next
+  door never falls behind one far away. When no place is known to be open
+  there is one list, "Najbliži veterinari", and never an empty heading.
+  Places from the registers have no hours, so in most of Croatia that is
+  the case. Alternative: strict distance, which may put a closed vet first.
+- **Ready lines from the server.** The map data carries each place's
+  state line and how it is known ("knownLine") in the address's language;
+  the script words nothing about a place itself.
+- **No advice and no 112 line**: no vet has read the page.
+- **The first-aid tile** offers the same block, from the same script and
+  data: a link to `/hitno/` that, with JavaScript, shows the three nearest
+  vets in the tile.
+- **Not built yet**: the header item, the footer and home page changes and
+  `/veterinari/` by county. "Hitno" does not fit in the header below about
+  424 px without hiding the site's name, which is a decision of its own.
 
 ## First aid (built 5 December 2026, switched off)
 

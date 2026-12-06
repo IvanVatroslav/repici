@@ -35,4 +35,4 @@
 {% include "firstaid/_not_treatment.html" %}
 {% if has_guide %}<p class="aid-other">{% translate "Everyday questions about food:" %} <a href="{% url 'firstaid:guide_list' %}">{% translate "What's safe and what isn't" %}</a></p>{% endif %}
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/first-aid-search.js' %}"></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/first-aid-search.js' %}"></script>{% if PLACES_VISIBLE %}<script src="{% static 'js/nearest-vets.js' %}"></script>{% endif %}{% endblock %}

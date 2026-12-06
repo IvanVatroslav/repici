@@ -49,6 +49,13 @@ def _from_row(context, row) -> curated.Place:
         fields["address"] = row["address"]
     if "note" in row.headings:
         fields["hours_note"] = row["note"]
+    if "county" in row.headings:
+        by_label = {label: code for code, label in curated.COUNTY_LABEL.items()}
+        fields["county"] = by_label[row["county"]]
+    if "away" in row.headings:
+        # "4 km": that far due south of where the visitor's browser says he is.
+        latitude, longitude = curated.south_of_here(float(row["away"].removesuffix(" km")))
+        fields.update(latitude=latitude, longitude=longitude)
     return curated.numbered(_next_index(context), row["name"], **fields)
 
 
@@ -422,6 +429,36 @@ def step_open_emergency(context, who):
     page(context, who).goto(context.base_url + curated.EMERGENCY_PATH)
 
 
+def _county_link(p, county: str):
+    return p.locator(".county-links").get_by_role("link", name=county, exact=True)
+
+
+@when('{who:Person} picks the county "{county:Q}"')
+def step_pick_county(context, who, county):
+    p = page(context, who)
+    ui.click_and_wait(p, _county_link(p, county))
+
+
+@when('{who:Person} opens the emergency page and chooses "{county:Q}"')
+def step_open_emergency_county(context, who, county):
+    p = page(context, who)
+    p.goto(context.base_url + curated.EMERGENCY_PATH)
+    ui.click_and_wait(p, _county_link(p, county))
+
+
+@then("the emergency page offers only these counties: {items}")
+def step_counties_offered(context, items):
+    rows = page(context, "he").locator(".county-links li")
+    shown = [" ".join(text.split()) for text in rows.all_inner_texts()]
+    expected = [item.replace(" (", " ").removesuffix(")") for item in split_list(items)]
+    assert shown == expected, f"The page offers the counties {shown}"
+
+
+@then('the vets listed are headed "{name:Q}"')
+def step_county_heading(context, name):
+    expect(page(context, "he").locator("h2.county-title")).to_have_text(name)
+
+
 @when("{who:Person} opens the page of vets and shelters")
 def step_open_places(context, who):
     page(context, who).goto(context.base_url + curated.LIST_PATH)
@@ -729,3 +766,151 @@ def step_no_link(context, who):
     text = ui.visible_text(p)
     for words in (curated.EMERGENCY_TITLE, curated.LIST_TITLE):
         assert words not in text, f"{p.url} still says {words!r}"
+
+
+# --- The nearest vets (js/nearest-vets.js) ----------------------------------------
+
+NEAREST = "main .nearest"
+
+
+def _browser_in_zagreb(context, who):
+    someone = person(context, who)
+    page(context, who)  # his browser, if he has none yet
+    latitude, longitude = curated.HERE
+    someone.browser_context.set_geolocation({"latitude": latitude, "longitude": longitude})
+    return someone
+
+
+@given("{who:Person}'s browser knows he is in the centre of Zagreb and lets the site know")
+def step_location_allowed(context, who):
+    someone = _browser_in_zagreb(context, who)
+    someone.browser_context.grant_permissions(["geolocation"], origin=context.base_url)
+
+
+@given(
+    "{who:Person}'s browser knows he is in the centre of Zagreb, but he does not let the site know"
+)
+def step_location_refused(context, who):
+    someone = _browser_in_zagreb(context, who)
+    someone.browser_context.clear_permissions()
+
+
+@when('{who:Person} presses "{text:Q}" on the page')
+def step_press_on_page(context, who, text):
+    main = page(context, who).locator("main")
+    # A button, or the first-aid tile's link that the script turns into one.
+    button = main.get_by_role("button", name=text, exact=True)
+    button.or_(main.get_by_role("link", name=text, exact=True)).first.click()
+
+
+@then("the nearest vets are, in this order: {names}")
+def step_nearest_order(context, names):
+    shown = page(context, "he").locator(f"{NEAREST} ul.places > li.place .place-name")
+    expect(shown).to_have_text(split_list(names))
+
+
+@then("the nearest vets come under the headings {titles}")
+def step_nearest_titles(context, titles):
+    titles = re.findall(r'"([^"]*)"', titles)
+    expect(page(context, "he").locator(f"{NEAREST} .nearest-title")).to_have_text(titles)
+
+
+@then('the page\'s one filled button is "{label:Q}"')
+def step_one_filled(context, label):
+    p = page(context, "he")
+    # Wait for the label first: the script may still be changing the page.
+    expect(p.locator("main .button-primary", has_text=label).first).to_be_visible()
+    shown = p.locator("main .button-primary").evaluate_all(
+        "els => els.filter(el => el.checkVisibility()).map(el => el.textContent.trim())"
+    )
+    assert shown == [label], f"The page's filled buttons are {shown}"
+
+
+@then('the page says, where the button was, "{text:Q}"')
+def step_said_instead(context, text):
+    p = page(context, "he")
+    expect(p.locator(f"{NEAREST} .nearest-denied")).to_be_visible()
+    expect(p.locator(f"{NEAREST} .nearest-denied")).to_contain_text(text)
+    expect(p.locator(f"{NEAREST} .nearest-find")).to_be_hidden()
+
+
+@then("the page offers no button to find the nearest vets")
+def step_no_find_button(context):
+    p = page(context, "he")
+    expect(p.locator(NEAREST)).to_have_count(1)
+    expect(p.locator(f"{NEAREST} .nearest-find")).to_be_hidden()
+    filled = p.locator("main .button-primary").evaluate_all(
+        "els => els.filter(el => el.checkVisibility()).length"
+    )
+    assert not filled, "A filled button shows without JavaScript"
+
+
+@then('the focus is on the place "{name:Q}"')
+def step_focus_on_place(context, name):
+    focused = page(context, "he").evaluate("document.activeElement.textContent.trim()")
+    assert focused == name, f"The focus is on {focused!r}"
+
+
+@when('{who:Person} opens the emergency page for the county "{code:Q}"')
+def step_open_county_address(context, who, code):
+    page(context, who).goto(f"{context.base_url}{curated.EMERGENCY_PATH}?zupanija={code}")
+
+
+@then('{who:Person} sees no link "{text:Q}"')
+def step_no_link_named(context, who, text):
+    expect(page(context, who).locator("main").get_by_role("link", name=text)).to_have_count(0)
+
+
+@then("{who:Person} sees no places")
+def step_no_places(context, who):
+    expect(curated.cards(page(context, who))).to_have_count(0)
+
+
+# --- Where the visitor is stays in his browser ------------------------------------
+
+# How the position of curated.HERE could be written, with a dot or a comma.
+HERE_WRITTEN = ("45.813", "45,813", "15.977", "15,977")
+
+
+@when("{who:Person} opens the emergency page and the nearest vets are shown")
+def step_open_and_locate(context, who):
+    p = page(context, who)
+    context.requests_made = []
+    p.on("request", lambda request: context.requests_made.append(request))
+    p.goto(context.base_url + curated.EMERGENCY_PATH)
+    expect(curated.cards(p).first).to_be_visible()
+    person(context, who).wait_until_settled()
+
+
+@then("no request his browser made carries where he is")
+def step_no_request_carries(context):
+    assert context.requests_made, "The browser made no request at all"
+    for request in context.requests_made:
+        sent = " ".join([request.url, request.post_data or "", *request.all_headers().values()])
+        found = [text for text in HERE_WRITTEN if text in sent]
+        assert not found, f"A request carries {found}: {request.method} {request.url}"
+
+
+@then("his position is in no cookie, no storage and nowhere in the page")
+def step_position_kept_nowhere(context):
+    someone = person(context, "he")
+    p = someone.page
+    kept = {
+        "cookies": " ".join(f"{c['name']}={c['value']}" for c in someone.browser_context.cookies()),
+        "the page's cookies": p.evaluate("document.cookie"),
+        "storage": p.evaluate("JSON.stringify([{...localStorage}, {...sessionStorage}])"),
+        "the page": p.evaluate("document.documentElement.outerHTML"),
+        "the address": p.url,
+    }
+    for where, text in kept.items():
+        found = [written for written in HERE_WRITTEN if written in text]
+        assert not found, f"{where} holds {found}"
+    assert p.url == context.base_url + curated.EMERGENCY_PATH, f"The address is now {p.url}"
+
+
+@then('the vet tile links "{text:Q}" to the emergency page')
+def step_tile_links(context, text):
+    tile = page(context, "he").locator("main .aid-vet-first")
+    link = tile.get_by_role("link", name=text, exact=True)
+    expect(link).to_be_visible()
+    expect(link).to_have_attribute("href", curated.EMERGENCY_PATH)

@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n static %}
 {% block title %}{{ entry.name }} · {% translate "First aid" %} · {{ SITE_NAME }}{% endblock %}
 {% block content %}
 {# "entry" is a firstaid.public.PublicEntry: never the model, never the editor's note. #}
@@ -22,3 +22,4 @@
 {% include "firstaid/_sources.html" %}
 {% include "firstaid/_not_treatment.html" %}
 {% endblock %}
+{% block scripts %}{% if PLACES_VISIBLE %}<script src="{% static 'js/nearest-vets.js' %}"></script>{% endif %}{% endblock %}

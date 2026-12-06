@@ -1,0 +1,255 @@
+/* The nearest vets, on /hitno/ and in the first-aid tile (places/_nearest.html).
+
+   Where the visitor's position lives: in the variable "here" of this script,
+   for as long as the page is open. It is never put in an address, a request,
+   a cookie, localStorage or sessionStorage, or the page itself; the request
+   for the vets is the same for everyone (the map data, places:geojson), and
+   the distances are worked out here. Closing or reloading the page forgets
+   it. "Upute" is Google's directions to the place only, never from here.
+
+   The browser asks for the position only when the button is pressed, or at
+   once on /hitno/ (data-auto) if the visitor allowed it before. Refused, out
+   of time or impossible: the counties, which work without a position. Without
+   fetch or geolocation the script does nothing and the page is as without
+   JavaScript. Distances are in a straight line, never by road.
+
+   Order (docs/DECISIONS.md, "Hitno"): the nearest places that are open by our
+   data first, at most three; then the nearest others, closed ones last among
+   each group shown at once (the first few, then each "Show more"), so a
+   closed place next door is never pushed behind one far away. */
+(function () {
+  "use strict";
+  var blocks = document.querySelectorAll("[data-nearest]");
+  if (!blocks.length || !window.fetch || !navigator.geolocation) return;
+
+  var EARTH_KM = 6371;
+  var MOST_OPEN = 3;
+  // A list older than this is fetched again when the page is looked at again.
+  var STALE_MS = 15 * 60 * 1000;
+  var POSITION = { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 };
+  var language = document.documentElement.lang || "hr";
+
+  function km(a, b) {
+    var rad = Math.PI / 180;
+    var dLat = (b.lat - a.lat) * rad;
+    var dLng = (b.lng - a.lng) * rad;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * EARTH_KM * Math.asin(Math.sqrt(h));
+  }
+
+  function distanceText(template, value) {
+    var digits = value < 10 ? 1 : 0;
+    var shown = value.toLocaleString(language, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    return template.replace("%(km)s", shown);
+  }
+
+  function element(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function closedLast(a, b) {
+    return (a.state === "closed") - (b.state === "closed") || a.km - b.km;
+  }
+
+  // The nearest open places first (at most MOST_OPEN), then the rest by
+  // distance, cut into the groups shown at once (sizes: the first, then
+  // "step" each), closed places last inside each group.
+  function ordered(places, first, step) {
+    var byDistance = places.slice().sort(function (a, b) { return a.km - b.km; });
+    var open = byDistance.filter(function (p) { return p.state === "open"; }).slice(0, MOST_OPEN);
+    var others = byDistance.filter(function (p) { return open.indexOf(p) < 0; });
+    var rest = [];
+    for (var at = 0, size = first; at < others.length; at += size, size = step) {
+      rest = rest.concat(others.slice(at, at + size).sort(closedLast));
+    }
+    return { open: open, rest: rest };
+  }
+
+  function Nearest(block) {
+    this.block = block;
+    this.data = block.dataset;
+    this.find = block.querySelector(".nearest-find");
+    this.results = block.querySelector(".nearest-results");
+    this.limit = parseInt(this.data.limit, 10);
+    this.here = null;
+    this.places = null;
+    this.fetchedAt = 0;
+    this.busy = false;
+  }
+
+  Nearest.prototype.start = function () {
+    var self = this;
+    this.block.querySelector(".nearest-start").hidden = false;
+    var help = this.block.querySelector(".nearest-help");
+    if (help) help.hidden = false;
+    this.find.addEventListener("click", function (event) {
+      event.preventDefault();
+      self.locate(true);
+    });
+    if (this.data.auto !== undefined && navigator.permissions) {
+      navigator.permissions.query({ name: "geolocation" }).then(function (status) {
+        // Allowed before: located at once, and the focus stays where it is.
+        if (status.state === "granted") self.locate(false);
+        else if (status.state === "denied") self.show(".nearest-denied");
+      }, function () { /* No answer: the button stays, as without the permissions API. */ });
+    }
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible" && self.here && Date.now() - self.fetchedAt > STALE_MS) {
+        self.load().then(function () { self.render(false); }, function () { /* The shown list stays. */ });
+      }
+    });
+  };
+
+  // One sentence instead of the button: refused, or the list did not load.
+  Nearest.prototype.show = function (selector) {
+    this.busy = false;
+    this.block.querySelector(".nearest-start").hidden = true;
+    this.block.querySelector(selector).hidden = false;
+  };
+
+  Nearest.prototype.load = function () {
+    var self = this;
+    return fetch(this.data.geojson, { headers: { Accept: "application/json" }, credentials: "omit" })
+      .then(function (response) {
+        if (!response.ok) throw new Error("the vets' data answered " + response.status);
+        return response.json();
+      })
+      .then(function (data) {
+        self.snapshot = data.snapshotLine;
+        self.places = data.features.map(function (f) {
+          var p = f.properties;
+          p.lat = f.geometry.coordinates[1];
+          p.lng = f.geometry.coordinates[0];
+          return p;
+        });
+        self.fetchedAt = Date.now();
+      });
+  };
+
+  Nearest.prototype.locate = function (moveFocus) {
+    if (this.busy) return;
+    var self = this;
+    this.busy = true;
+    this.label = this.find.textContent;
+    this.find.textContent = this.data.waiting;
+    this.find.setAttribute("aria-disabled", "true");
+    if (this.find.tagName === "BUTTON") this.find.disabled = true;
+    var loaded = this.load();
+    // Refused before the list arrived: its failure needs no answer then.
+    loaded.catch(function () {});
+    navigator.geolocation.getCurrentPosition(function (position) {
+      self.here = { lat: position.coords.latitude, lng: position.coords.longitude };
+      loaded.then(function () { self.render(moveFocus); }, function () { self.show(".nearest-failed"); });
+    }, function () {
+      self.show(".nearest-denied");
+    }, POSITION);
+  };
+
+  Nearest.prototype.card = function (p, isFirst) {
+    var d = this.data;
+    var li = element("li", "place place-" + p.state);
+    li.appendChild(element("h3", "place-name", p.name));
+    li.appendChild(element("p", "place-distance", distanceText(d.distance, p.km)));
+    var chips = element("p", "place-chips");
+    chips.appendChild(element("span", "chip", p.kindLabel));
+    if (p.roundTheClock) {
+      chips.appendChild(document.createTextNode(" "));
+      chips.appendChild(element("span", "chip chip-round", d.round));
+    }
+    li.appendChild(chips);
+    li.appendChild(element("p", "place-state", p.stateLine));
+    li.appendChild(element("p", "place-address", p.address));
+    if (p.hoursNote) li.appendChild(element("p", "place-note", p.hoursNote));
+    if (p.note) li.appendChild(element("p", "place-note", p.note));
+    var actions = element("p", "place-actions");
+    if (p.phoneHref) {
+      var call = element("a", "button" + (isFirst ? " button-primary" : ""), d.call.replace("%(number)s", p.phone));
+      call.href = p.phoneHref;
+      actions.appendChild(call);
+    }
+    var directions = element("a", "button", d.directions);
+    directions.href = p.directions;
+    directions.rel = "noopener";
+    actions.appendChild(directions);
+    li.appendChild(actions);
+    var known = element("p", "place-checked", p.knownLine);
+    if (p.website) {
+      known.appendChild(document.createTextNode(" · "));
+      var site = element("a", "", d.website);
+      site.href = p.website;
+      site.rel = "noopener nofollow";
+      known.appendChild(site);
+    }
+    li.appendChild(known);
+    return li;
+  };
+
+  // A titled list of places (no title in the tile); nothing when empty.
+  Nearest.prototype.list = function (title, places, firstIsFilled) {
+    var self = this;
+    var part = element("div", "nearest-list");
+    if (title) part.appendChild(element("h2", "nearest-title", title));
+    var ul = element("ul", "places");
+    places.forEach(function (p, i) { ul.appendChild(self.card(p, firstIsFilled && i === 0)); });
+    part.appendChild(ul);
+    return part;
+  };
+
+  Nearest.prototype.render = function (moveFocus) {
+    var self = this;
+    var here = this.here;
+    this.places.forEach(function (p) { p.km = km(here, p); });
+    var open = this.places.filter(function (p) { return p.state === "open"; }).length;
+    var first = this.limit - Math.min(open, MOST_OPEN);
+    var order = ordered(this.places, first, parseInt(this.data.moreStep || first, 10));
+    this.results.textContent = "";
+    this.results.appendChild(element("p", "places-snapshot", this.snapshot));
+    var shown = [];
+    var tile = this.data.oneTitle === undefined;
+    if (tile) {
+      shown = order.open.concat(order.rest).slice(0, this.limit);
+      this.results.appendChild(this.list("", shown, true));
+    } else {
+      var restCount = this.restShown || first;
+      var rest = order.rest.slice(0, restCount);
+      if (order.open.length) {
+        this.results.appendChild(this.list(this.data.openTitle, order.open, true));
+        if (rest.length) this.results.appendChild(this.list(this.data.othersTitle, rest, false));
+      } else {
+        this.results.appendChild(this.list(this.data.oneTitle, rest, true));
+      }
+      shown = order.open.concat(rest);
+      if (order.rest.length > rest.length) {
+        var more = element("button", "button nearest-more", this.data.more);
+        more.type = "button";
+        more.addEventListener("click", function () {
+          self.firstNew = rest.length;
+          self.restShown = rest.length + parseInt(self.data.moreStep, 10);
+          self.render(true);
+        });
+        var line = element("p", "places-more");
+        line.appendChild(more);
+        this.results.appendChild(line);
+      }
+    }
+    this.block.querySelector(".nearest-credit").hidden = !shown.some(function (p) { return p.usesRegister; });
+    var all = this.block.querySelector(".nearest-all");
+    if (all) all.hidden = false;
+    this.busy = false;
+    this.block.querySelector(".nearest-start").hidden = true;
+    if (!moveFocus) return;
+    // The focus goes to the results, or after "Show more" to the first new place.
+    var lists = this.results.querySelectorAll(".nearest-list ul");
+    var newName = this.firstNew && lists[lists.length - 1].children[this.firstNew];
+    var target = newName ? newName.querySelector(".place-name") : this.results;
+    if (newName) target.tabIndex = -1;
+    target.focus();
+    this.firstNew = 0;
+  };
+
+  Array.prototype.forEach.call(blocks, function (block) { new Nearest(block).start(); });
+})();

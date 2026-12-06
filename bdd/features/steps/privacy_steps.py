@@ -144,6 +144,9 @@ def _public_url(context, name: str) -> str:
         "the flag page": f"{report(context).url}sumnjiv/",
         "the page after flagging": f"{base}/sumnjiv-oglas/hvala/",
         "the emergency page": f"{base}{curated.EMERGENCY_PATH}",
+        "the emergency page for Grad Zagreb": (
+            f"{base}{curated.EMERGENCY_PATH}?zupanija=grad-zagreb"
+        ),
         "the page of vets and shelters": f"{base}{curated.LIST_PATH}",
         "the sitemap": f"{base}/sitemap.xml",
         "the robots file": f"{base}/robots.txt",
