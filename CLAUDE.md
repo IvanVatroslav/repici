@@ -1,23 +1,24 @@
 # Repići: working notes for Claude
 
-## Intent: the first document, always
-
-`docs/INTENT.md` is the first document behind all work here. Read it before
-anything else, start every brief to a builder or reviewer by pointing to it,
-and check every proposal and every change against its seven tests. When the
-owner says something new about what the site is for, add it there the same
-day, with the date and their words.
+## Intent (read this first)
 
 The owner, 6 December 2026: "intent je prvenstveno da bude uputa i mjesto za
 ljude da se snađu oko nevolja oko ljubimaca i općenito da ljudi pomažu
-međusobno, em s donacijama em s utočištima." Repići is where a person turns
-when something goes wrong with a pet, and where people help each other: a
-lost or found pet gets home; a hurt or poisoned pet gets "what to do now" and
-the nearest vet to call, anywhere in Croatia; everyday questions get a plain
-answer (what cats and dogs may and may not be given, and why); people help
-each other with donations and shelters. The person it is built for is in a
-panic, on a phone, and has never seen the site. A new part is designed
-together with the whole site, never as a piece on its own.
+međusobno, em s donacijama em s utočištima."
+
+Repići is where a person turns when something goes wrong with a pet, and
+where people help each other:
+
+1. Lost or found: the pet gets home.
+2. Hurt or poisoned: what to do this minute, and the nearest vet to call
+   now, wherever in Croatia the person is.
+3. Everyday questions: what cats and dogs may and may not be given, and why.
+4. People help each other, with donations and shelters.
+
+It is built for someone in a panic, on a phone, who has never seen the site.
+So every page leads to the one thing to press next, every sentence is true
+and says how it is known, and a new part is designed with the whole site in
+mind, never as a piece on its own.
 
 ## What exists
 
@@ -27,8 +28,8 @@ spotted reports with photos and a map pin, with no accounts, and a finder and
 an owner can write to each other through the site without seeing each other's
 contact details.
 
-Read `docs/INTENT.md`, then `README.md`, `docs/ARCHITECTURE.md`,
-`docs/DECISIONS.md` and `docs/NEXT.md` before changing anything.
+Read `README.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` and
+`docs/NEXT.md` before changing anything.
 
 ## The owner's rules (do not bend these)
 
