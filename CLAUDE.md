@@ -48,7 +48,15 @@ Read `README.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` and
    Anything a person does through the UI is tested
    only by the Gherkin scenarios in `bdd/features/`, run through a real
    browser against the really running app with `make bdd`. Every new
-   behaviour ships with scenarios, and the whole suite must pass. The BDD
+   behaviour ships with a scenario. The owner on 6 December 2026, when the
+   suite had 830 scenarios and had run whole four times that day: "prekini
+   toliko testova nemrem, ili ih ne runnaj stalno to je previse". Until
+   the owner says more, the orchestrator reads that so: one scenario per
+   behaviour with its boundaries, never a table of widths, languages or
+   values that repeats one behaviour; a change is proven by the feature
+   files it touches, run once by whoever made it, and nobody repeats that
+   run; the whole suite runs at most once a day, before that day's push to
+   `main`, or when the owner asks. The BDD
    steps never import the app's code or read its database. Unit tests
    (`<app>/tests/test_<module>.py`, Django's `SimpleTestCase`, `make test`,
    seconds) are only for functions that take values and return values with
