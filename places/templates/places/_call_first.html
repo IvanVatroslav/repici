@@ -4,4 +4,3 @@
   <p>{% translate "Hours and night duties change, and on the phone you find out at once whether they can take your animal now." %}</p>
   {% if FIRST_AID_VISIBLE %}<p class="call-first-aid"><a href="{% url 'firstaid:list' %}">{% translate "First aid and poisons: what to do on the way" %}</a></p>{% endif %}
 </section>
-<p class="places-snapshot">{% blocktranslate with time=now|date:"H:i" %}Open and closed as of {{ time }}{% endblocktranslate %}</p>

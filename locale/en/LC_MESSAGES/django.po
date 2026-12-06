@@ -700,8 +700,6 @@ msgstr "A vet will say whether to come in now and what to do on the way."
 msgid "Tell me when something turns up nearby"
 msgstr "Email me about reports nearby"
 
-msgid "Emergency: vets and shelters"
-msgstr "Emergency: vets & shelters"
 
 # The first of the four type chips, in the narrowest of their fixed tracks
 # (site.css, .filters .choices-type), like the Croatian "Sve".

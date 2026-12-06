@@ -35,6 +35,8 @@ COUNTIES = (
     ("grad-zagreb", _("City of Zagreb")),
 )
 CODES = frozenset(code for code, _name in COUNTIES)
+# Offered first wherever a visitor chooses a county (the owner: Zagreb first).
+CITY_OF_ZAGREB = "grad-zagreb"
 MAX_CODE_LENGTH = max(len(code) for code in CODES)
 
 

@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n static places_credit %}
 {% block title %}{{ entry.name }} · {% translate "First aid" %} · {{ SITE_NAME }}{% endblock %}
 {% block content %}
 {# "entry" is a firstaid.public.PublicEntry: never the model, never the editor's note. #}
@@ -21,4 +21,7 @@
 {% if guide_links %}<p class="aid-other aid-guide-links">{% translate "What's safe and what isn't:" %} {% for link in guide_links %}<a href="{{ link.url }}">{{ link.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 {% include "firstaid/_sources.html" %}
 {% include "firstaid/_not_treatment.html" %}
+{# The register's credit ends the page when the tile shows a register place (js/nearest-vets.js). #}
+{% if PLACES_VISIBLE %}<div class="nearest-credit" hidden>{% register_credit %}</div>{% endif %}
 {% endblock %}
+{% block scripts %}{% if PLACES_VISIBLE %}<script src="{% static 'js/nearest-vets.js' %}"></script>{% endif %}{% endblock %}

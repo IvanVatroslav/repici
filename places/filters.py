@@ -2,7 +2,8 @@
 
 Plain GET parameters, so the filters work without JavaScript and a filtered
 page can be linked to: ``?otvoreno=1`` (open now), ``?0-24=1`` (round the
-clock) and ``?vrsta=veterinar`` or ``?vrsta=skloniste``.
+clock), ``?vrsta=veterinar`` or ``?vrsta=skloniste`` and ``?zupanija=`` with
+a county's code (places/counties.py).
 """
 
 from dataclasses import dataclass
@@ -10,12 +11,14 @@ from urllib.parse import urlencode
 
 from django.utils.translation import gettext_lazy as _
 
+from . import counties
 from .models import PlaceKind
 from .public import PublicPlace
 
 OPEN_PARAMETER = "otvoreno"
 ROUND_THE_CLOCK_PARAMETER = "0-24"
 KIND_PARAMETER = "vrsta"
+COUNTY_PARAMETER = "zupanija"
 ON = "1"
 # The words in the address are Croatian, like the paths.
 KIND_BY_SLUG = {"veterinar": PlaceKind.VET.value, "skloniste": PlaceKind.SHELTER.value}
@@ -29,15 +32,19 @@ class PlaceFilter:
     round_the_clock: bool = False
     # A key of KIND_BY_SLUG, or "" for every kind.
     kind_slug: str = ""
+    # A code of places/counties.py, or "" for every county.
+    county: str = ""
 
     @classmethod
     def from_query(cls, query) -> "PlaceFilter":
         """From a request's GET. Anything unreadable means "not filtered"."""
         slug = query.get(KIND_PARAMETER, "")
+        county = query.get(COUNTY_PARAMETER, "")
         return cls(
             open_now=query.get(OPEN_PARAMETER) == ON,
             round_the_clock=query.get(ROUND_THE_CLOCK_PARAMETER) == ON,
             kind_slug=slug if slug in KIND_BY_SLUG else "",
+            county=county if county in counties.CODES else "",
         )
 
     def keeps(self, place: PublicPlace) -> bool:
@@ -45,11 +52,13 @@ class PlaceFilter:
             return False
         if self.round_the_clock and not place.is_round_the_clock:
             return False
+        if self.county and place.county != self.county:
+            return False
         return not self.kind_slug or place.kind == KIND_BY_SLUG[self.kind_slug]
 
     @property
     def is_set(self) -> bool:
-        return self.open_now or self.round_the_clock or bool(self.kind_slug)
+        return self.open_now or self.round_the_clock or bool(self.kind_slug or self.county)
 
     @property
     def query_string(self) -> str:
@@ -61,4 +70,22 @@ class PlaceFilter:
             pairs.append((ROUND_THE_CLOCK_PARAMETER, ON))
         if self.kind_slug:
             pairs.append((KIND_PARAMETER, self.kind_slug))
+        if self.county:
+            pairs.append((COUNTY_PARAMETER, self.county))
         return urlencode(pairs)
+
+
+# A county's list on /hitno/ shows this many places first, then this many
+# more each time "Show more" is pressed (``?broj=``), so a long county is
+# never one very tall page.
+SHOWN_PARAMETER = "broj"
+FIRST_SHOWN = 5
+MORE_SHOWN = 10
+
+
+def shown_count(raw: str | None) -> int:
+    """How many places of a list to show, from ``?broj=``: at least
+    FIRST_SHOWN; anything unreadable means FIRST_SHOWN."""
+    if raw is None or not (raw.isascii() and raw.isdigit()) or len(raw) > 4:
+        return FIRST_SHOWN
+    return max(FIRST_SHOWN, int(raw))

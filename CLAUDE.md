@@ -564,8 +564,8 @@ sends fresh links to the address's confirmed open conversations; the
 safety advice is chosen by the reader's side of the report
 (`messaging/advice.py`); the edit page saves the details and new photos in
 one form; and small texts (the contact box of a poster who cannot be
-written to, a line on the home page pointing to the vets on duty when
-`PLACES_VISIBLE` is on, plain bullets in the finder's "Što sada?"). The
+written to, a line on the home page pointing to the vets (since 6
+December 2026 "Najbliži veterinari") when `PLACES_VISIBLE` is on, plain bullets in the finder's "Što sada?"). The
 builder's own full run had 1 failure, the share image's race that the
 design merge later fixed, and did not run the tour. On `6c7d6a6`, native
 Windows, four shards: `make bdd` 488 passed, 1 failed (a video-player row
@@ -1325,6 +1325,43 @@ new unit test and scenario was seen failing against broken code. Looked at in th
 1280 px in both languages; never on a real phone, the Croatian never
 read by a native speaker, no real guide entry ever shown.
 
+Added on 6 December 2026 (branch `worktree-agent-a18cbac609c85c307`, on
+`review-fixes` at `0388b19`), not yet reviewed by the owner, and still
+behind `PLACES_VISIBLE`: Hitno, the nearest vet to call, slices 1 and 2
+of 3 (`docs/DECISIONS.md`, "Hitno"). `/hitno/` lists vets only: the
+counties that have a published vet, and with JavaScript "Pronađi
+najbliže veterinare", which sorts the vets' map data by straight-line
+distance in the browser (`static/js/nearest-vets.js`: open places first,
+at most three; closed last in each group; five, then ten more per
+"Prikaži još"); the position is never sent or stored. `?zupanija=` lists
+a county's vets on the server, five at a time, without JavaScript. The
+first-aid tile has the same block with three places. The map data
+carries each place's lines ready in the page's language (`knownLine`,
+`stateLine`, `generatedAt`, `snapshotLine`); the privacy page has "Tvoj
+položaj" and a sentence that the reports' "U mojoj blizini" puts the
+position in the address. On native
+Windows: `make test` (583), `make lint`, `make check` passed; with
+`BDD_SHARDS=1` places, privacy and firstaid passed (159 of 159); every
+new scenario and unit test was seen failing against broken code. Slice 3
+(`68f473b`, then `243ecf0` and `e0eb21c`) after the orchestrator's
+decision J: "Hitno" is the header's last item while the vets pages are
+shown, and "Karta" leaves the phone header only then; the footer and the
+home page's quiet link to `/hitno/` are gone; `/veterinari/` lists a
+county's places five at a time with `/hitno/`'s paging; the first-aid
+tile's places are compact. With `BDD_SHARDS=1` eleven features passed
+(320 of 320) on `34758d6`, and languages, navigation, places, layout and
+english (146 of 146) with the two fixes. Round 2 after a design
+reviewer's look in Chrome: an open place more than 30 km away is never
+first; the nearest block comes before the call-first tile; open places
+drawn above the others on the map; county rows wholly their links; the
+focus on the refused sentence; "Najbliži veterinari" on the home page;
+the footer's new sentence. Only `places.feature` was run for it (see the
+report). Looked
+at in headless Chrome at 320, 375, 768 and 1280 px in both languages,
+with the position granted, refused and with JavaScript off, on a scratch
+database with Grad Zagreb's 36 register vets published. Never seen: a
+real phone, a real GPS fix, iOS Safari's prompt, an app's own browser.
+
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
 
@@ -1347,27 +1384,42 @@ environment that made them.
   the section you are in (`aria-current`, violet, bold, underlined). At its
   far right, behind a thin divider and in the navigation's manner, is the
   site's one language switch, "EN" or "HR" (heard as "English" or
-  "Hrvatski"), on every screen. The header is one line inside its side
+  "Hrvatski"), on every screen. The items are "Objavi oglas", "Oglasi",
+  "Karta" and, while the vets pages are shown, "Hitno" ("Urgent" in
+  English; the page itself is "Hitno: veterinari"). While "Hitno" is in
+  the header, "Karta" is there from 48rem only (on a phone the list page's
+  own list and map switch leads to the map); without it, "Karta" stays at
+  every width. The header is one line inside its side
   margins at every width from 320 px up, the brand on the page content's
-  left edge and the switch's code on its right edge. Below 30rem the brand
-  is a size smaller and the links closer. Below 24.25rem (388 px) the
+  left edge and the switch's code on its right edge. Measured on a page of
+  each item and one of none, in both languages (6 December 2026), with
+  "Hitno" (the larger need; with "Karta" instead each step needs about
+  10 px less: 336, 377 and 425 px, and 480 px on a desk): the
+  phone header needs 436 px with the larger brand, so it starts at 30rem
+  (480 px); below that the brand is a size smaller and the links closer
+  (7 px each side). Below 25rem (400 px; the full label needs 388 px) the
   first item shows "Objavi" ("Post") instead of "Objavi oglas" ("Post a
   report"); the short form is only seen, the link's name and what a screen
-  reader hears stay the full label. The site's name is shown from 340 px;
-  only below that is the brand its mark alone. Labels are centred in their
+  reader hears stay the full label. The site's name is shown from 22.5rem
+  (360 px; it needs 347 px); only below that is the brand its mark alone.
+  From 48rem, with "Karta" and "Hitno", the header needs 555 px. One set
+  of breakpoints serves both states. Labels are centred in their
   reserved boxes, which gives the more even gaps: at least 14 px between
   the words, none more than twice another, 16 px after the name. The
   breakpoints are the measured needs plus at least 12 px, never single
   test widths. Nothing else offers the
   other language (the owner's decision of 5 December 2026, evening). The
-  footer is a thin line, the mark, one sentence and a labelled `nav` of
-  two groups: "Pomoć" (Hitno when the vets pages are shown, Prva pomoć i
+  footer is a thin line, the mark, one sentence ("Besplatna,
+  nekomercijalna stranica za ljubimce u nevolji.", in two lines' room)
+  and a labelled `nav` of
+  two groups: "Pomoć" (Prva pomoć i
   otrovi when the first-aid section is shown, Što smije, a što ne when
   the food guide is shown, Obavijesti e-mailom,
   Pošalji mi moje poveznice) and "O stranici" (O nama, Podrži stranicu
   when set up, Privatnost, Piši nam); each list is named by its label, not
   a heading. Posting, the reports and the map are in the header only,
-  never in the footer (the owner's decision of 6 December 2026). The
+  never in the footer (the owner's decision of 6 December 2026), and so
+  is "Hitno". The
   groups stand one under the other below 32rem (two columns would break
   the longest links on a phone), side by side from 32rem, and beside the
   brand block on a desk.
@@ -1385,8 +1437,8 @@ environment that made them.
   an address of up to 30 characters is never broken, a longer one breaks
   inside its track.
   `languages.feature` sweeps 320 to 480 px in 10 px steps plus common
-  phones, in a phone-like browser, and 600 to 1280 px, on the home, list
-  and map pages.
+  phones, in a phone-like browser, and 600 to 1280 px, on the home, list,
+  map and emergency pages, with "Hitno" and without it.
 - One violet for every action: one filled button per page or form, every
   other action outlined. Deep indigo headings. At most one lavender tile per
   page, for what most needs setting apart (the next step or search plan, the
@@ -1412,7 +1464,11 @@ environment that made them.
   tamo gdje si dijelio/la" is the filled button and reactivation is
   outlined under it.
   On a phone a form's filled
-  button runs the full width. On /hitno/ and /veterinari/ only the first
+  button runs the full width. On /hitno/ the places (or the button that
+  finds them) come right under the h1 and the lavender tile after them,
+  so the first "Nazovi" is on a phone's first screen; the home page's
+  line under its buttons links "Najbliži veterinari", never vets "on
+  duty". On /hitno/ and /veterinari/ only the first
   place's "Nazovi" is filled.
 - The share block is short: the share sheet's button, the WhatsApp, Viber
   and Facebook pills (16/24 bold like every other button; side by side

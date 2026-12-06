@@ -26,7 +26,7 @@ GEOJSON_PATH = "/veterinari/karta.geojson"
 ADMIN_LIST_PATH = "/admin/places/curatedplace/"
 ADMIN_ADD_PATH = ADMIN_LIST_PATH + "add/"
 
-EMERGENCY_TITLE = "Hitno: veterinari i skloništa"
+EMERGENCY_TITLE = "Hitno: veterinari"
 LIST_TITLE = "Veterinari i skloništa"
 KIND_LABEL = {"vet": "Veterinar", "shelter": "Sklonište"}
 COUNTY_LABEL = {
@@ -43,6 +43,10 @@ WEEK = range(7)
 # Around the centre of Zagreb, a few hundred metres apart.
 FIRST_POINT = (45.8100, 15.9700)
 POINT_STEP = 0.0040
+# The visitor's position (Trg bana Jelačića) and a degree of latitude in km
+# on the page's 6371 km sphere.
+HERE = (45.8131, 15.9772)
+KM_PER_DEGREE = 6371 * 3.141592653589793 / 180
 
 
 @dataclass
@@ -83,6 +87,11 @@ class Place:
 
 def zagreb_now() -> datetime:
     return datetime.now(ui.ZAGREB)
+
+
+def south_of_here(km: float) -> tuple[float, float]:
+    """A point this many km in a straight line due south of HERE."""
+    return round(HERE[0] - km / KM_PER_DEGREE, 6), HERE[1]
 
 
 def numbered(index: int, name: str, **fields) -> Place:

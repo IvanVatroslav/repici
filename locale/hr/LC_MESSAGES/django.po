@@ -2726,10 +2726,8 @@ msgctxt "header: the short form of Post a report"
 msgid "Post"
 msgstr "Objavi"
 
-msgid "A free, non-commercial site for lost and found animals in Zagreb."
-msgstr ""
-"Besplatna, nekomercijalna stranica za izgubljene i pronađene životinje u "
-"Zagrebu."
+msgid "A free, non-commercial site for pets in trouble."
+msgstr "Besplatna, nekomercijalna stranica za ljubimce u nevolji."
 
 msgid "Stay safe:"
 msgstr "Čuvaj se prijevara:"
@@ -3504,8 +3502,6 @@ msgstr "Prema njihovoj stranici, pročitano %(date)s Nazovi prije dolaska."
 msgid "Website"
 msgstr "Web-stranica"
 
-msgid "Emergency: vets and shelters"
-msgstr "Hitno: veterinari i skloništa"
 
 msgid "No place has been checked yet."
 msgstr "Još nema provjerenih mjesta."
@@ -3544,8 +3540,6 @@ msgstr "Zatvoreno ili nepotvrđeno"
 msgid "The map needs JavaScript. The list works without it."
 msgstr "Karta treba JavaScript. Popis radi i bez njega."
 
-msgid "Who is open now, with the number to call."
-msgstr "Tko je sada otvoren, s brojem koji možeš nazvati."
 msgid ""
 "Write your own first name. Names of offices and organisations are not "
 "accepted, because we cannot check who is writing."
@@ -4161,8 +4155,8 @@ msgstr "Jedan detalj zadrži za sebe."
 msgid "Injured animal?"
 msgstr "Ozlijeđena životinja?"
 
-msgid "Vets on duty"
-msgstr "Dežurni veterinari"
+msgid "Nearest vets"
+msgstr "Najbliži veterinari"
 
 msgid "You only wrote messages about a report, or told us about one, and want that deleted? Write to us and say which report it was; for messages, write from the address you used."
 msgstr "Samo si pisao/la poruke o nekom oglasu ili nam ga prijavio/la, a želiš da to obrišemo? Piši nam i navedi o kojem je oglasu riječ; za poruke piši s adrese koju si koristio/la."
@@ -6325,3 +6319,85 @@ msgstr "Svakodnevna pitanja o hrani:"
 msgctxt "cats and dogs"
 msgid "All"
 msgstr "Sve"
+
+# Hitno: the nearest vet to call (places/templates/places/emergency.html,
+# _nearest.html, js/nearest-vets.js) and the privacy page's location section
+msgid "Emergency: vets"
+msgstr "Hitno: veterinari"
+
+msgid "Show more"
+msgstr "Prikaži još"
+
+msgid "We have no vets for this county yet."
+msgstr "Za ovu županiju još nemamo nijednog veterinara."
+
+msgid "Choose another county"
+msgstr "Odaberi drugu županiju"
+
+msgid "Choose a county"
+msgstr "Odaberi županiju"
+
+msgid "%(n)s vet"
+msgid_plural "%(n)s vets"
+msgstr[0] "%(n)s veterinar"
+msgstr[1] "%(n)s veterinara"
+msgstr[2] "%(n)s veterinara"
+
+msgid "%(km)s km in a straight line"
+msgstr "%(km)s km zračnom linijom"
+
+msgid "Finding your location..."
+msgstr "Tražim tvoj položaj..."
+
+msgid "The nearest vets"
+msgstr "Najbliži veterinari"
+
+msgid "Nearest open, according to our data"
+msgstr "Najbliži otvoreni, prema našim podacima"
+
+msgid "Other nearest vets"
+msgstr "Ostali najbliži veterinari"
+
+msgid "Find the nearest vets"
+msgstr "Pronađi najbliže veterinare"
+
+msgid "Your location stays in your browser and is sent to no one."
+msgstr "Tvoj položaj ostaje u tvom pregledniku i ne šalje se nikome."
+
+msgid "Without your location we cannot tell which vets are near you."
+msgstr "Bez tvog položaja ne znamo koji su ti veterinari blizu."
+
+msgid "The list of vets did not load."
+msgstr "Popis veterinara se nije učitao."
+
+msgid "More vets"
+msgstr "Više veterinara"
+
+msgid "Your location"
+msgstr "Tvoj položaj"
+
+msgid "When you press “Find the nearest vets”, your browser asks whether this site may know where you are; if you allowed it before, the emergency page uses your location as soon as it opens. Your browser then works out how far each vet is. The page does not send your location to us or to anyone else, does not save it, and forgets it when you close the page. “Directions” opens Google Maps only when you tap it, and its link carries the vet's place, never yours."
+msgstr "Kad pritisneš „Pronađi najbliže veterinare”, preglednik te pita smije li ova stranica znati gdje si; ako si to već prije dopustio/la, stranica Hitno koristi tvoj položaj čim se otvori. Tvoj preglednik zatim izračuna koliko je koji veterinar udaljen. Stranica tvoj položaj ne šalje nama ni ikome drugome, ne sprema ga i zaboravlja ga kad je zatvoriš. „Upute” otvaraju Google Maps tek kad ih dodirneš, a njihova poveznica nosi mjesto veterinara, nikad tvoje."
+
+msgid "The “Near me” button on the list of reports works differently: it puts your location in the page's address, to five decimal places (about a metre), so it reaches our server to find the reports near you, and your browser's history keeps it."
+msgstr "Gumb „U mojoj blizini” na popisu oglasa radi drukčije: tvoj položaj stavlja u adresu stranice, na pet decimala (oko metar), pa ga naš poslužitelj dobiva da nađe oglase u tvojoj blizini, a pamti ga i povijest tvog preglednika."
+
+# Hitno, slice 3: the header item, /veterinari/ by county, the refused line
+msgctxt "header: the emergency page"
+msgid "Urgent"
+msgstr "Hitno"
+
+msgid "Choose a county."
+msgstr "Odaberi županiju."
+
+msgid "County"
+msgstr "Županija"
+
+msgid "Every county"
+msgstr "Sve županije"
+
+msgid "%(n)s place"
+msgid_plural "%(n)s places"
+msgstr[0] "%(n)s mjesto"
+msgstr[1] "%(n)s mjesta"
+msgstr[2] "%(n)s mjesta"

@@ -5,6 +5,27 @@ blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
 ## The sources' terms of use (6 December 2026): six letters for you to send
+## Hitno (6 December 2026): read the new Croatian, one question
+
+Built: `/hitno/` finds the nearest vets in the visitor's browser, or by
+county without a position; "Hitno" in the header (`docs/DECISIONS.md`,
+"Hitno").
+
+1. **"U mojoj blizini" on the list of reports sends where a person is.**
+   It puts the position, to five decimals (about a metre), in the page's
+   address, so our server receives it and the browser's history keeps it
+   (`static/js/near-filter.js`). Hitno does the opposite. The privacy page
+   now says so in one sentence. Should that filter work in the browser
+   too, or at least round the position to a few hundred metres? Nothing
+   was changed.
+2. **The new Croatian sentences** (the page, the first-aid tile, the
+   privacy page's "Tvoj položaj") were written by an AI builder and read
+   by no native speaker.
+3. Never seen: a real phone, a real GPS fix indoors (the 8-second wait is
+   a guess), iOS Safari's prompt, an app's own browser (Facebook and
+   Instagram often refuse the position; the page then offers counties).
+
+## The sources' terms of use (6 December 2026): decide before any text is shown
 
 The first-aid drafts and the food guide were written by an AI builder from
 the pages of other sites, in our own words, each entry naming its pages.
@@ -1842,6 +1863,10 @@ were chosen for you while rolling it out to the rest:
    connection (60 a day, 3 a day about one report) and per sender address
    (5 a day), so many connections and addresses can each start a
    conversation with one poster.
+5. **What the site says it is for.** The about page's first sentence and
+   the page description still say Zagreb; the footer now says pets in
+   trouble ("Besplatna, nekomercijalna stranica za ljubimce u nevolji.",
+   6 December 2026). Your own words decide both.
 
 ## Things only you can do
 

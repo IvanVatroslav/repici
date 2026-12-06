@@ -246,8 +246,10 @@ PAGES.update(
         "the flag form": "{report}sumnjiv/",
         "the manage page": "{manage}",
         "the page that asks how the search ended": "{manage}rijeseno/",
-        "the vets page": "/veterinari/",
+        # Rows only for a chosen county (places/views.py).
+        "the vets page": "/veterinari/?zupanija=grad-zagreb",
         "the emergency page": "/hitno/",
+        "the emergency page for Grad Zagreb": "/hitno/?zupanija=grad-zagreb",
     }
 )
 
@@ -260,6 +262,7 @@ CONTROL_SETS = {
     "the form for a lost pet": "main .choices label",
     "the vets page": "main .choices label, main .place-actions .button",
     "the emergency page": "main .place-actions .button",
+    "the emergency page for Grad Zagreb": "main .place-actions .button",
 }
 
 # [group, left, top within its group, width, height, label] of each visible

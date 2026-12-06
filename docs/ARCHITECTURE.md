@@ -775,7 +775,8 @@ page.
 
 `places/`; why in `docs/DECISIONS.md`. Shown only while
 `places.public.places_shown()` is true: `PLACES_VISIBLE` is on (off by
-default) and at least one place is published. Otherwise `/hitno/`,
+default) and at least one vet is published (`/hitno/` lists vets only, so
+a published shelter alone would leave it empty). Otherwise `/hitno/`,
 `/veterinari/` and `/veterinari/karta.geojson` answer 404, the sitemap
 leaves them out and no template links to them (the `PLACES_VISIBLE`
 context variable, which is that function's answer, asked only by a page
@@ -845,7 +846,9 @@ shell").
   `places.public.PublicPlace` objects, built field by field from published
   places. `checked_by`, `sources`, `source_note` and `import_key` are not
   among the fields; `PublicPlace.is_phone_checked`, `is_from_register` and
-  `checked_on` say how the data is known. The pages show the time of the
+  `checked_on` say how the data is known, and `known_line`
+  (`places.public.known_line`) says it in the page's language. The pages
+  show the time of the
   snapshot, for each place "Provjereno telefonom: <date>" (phoned),
   "Prema Upisniku Ministarstva poljoprivrede, preuzeto <date> Nazovi prije
   dolaska." (nobody phoned, `known_from` "register") or "Prema njihovoj
@@ -853,24 +856,64 @@ shell").
   its website, also when the register is a further source), never a
   stronger claim, and "always call before you go"; a place with no hours
   says "Radno vrijeme nije potvrđeno, nazovi prvo", never closed; there is
-  no medical advice. The GeoJSON carries none of these lines.
+  no medical advice. The GeoJSON (`Cache-Control: max-age=60`) gives each
+  place the lines as the page writes them in the address's language
+  (`stateLine`, `knownLine`), the public notes, the website,
+  `usesRegister`, the phone and the directions link. At the top it gives
+  `generatedAt` and `snapshotLine`, the time "open" and "closed" were
+  worked out. `privacy.feature` pins the list of keys.
   `public_places` asks the database whether the register is among a
   place's sources (`PublicPlace.uses_register`) without loading them; a
   page that shows such a place ends its list with the licence's credit
   (`_register_credit.html`: the source, a link to the dataset, names and
   addresses as the register wrote them, our changes).
-- **Pages.** `/hitno/` lists every published place: round-the-clock first,
-  then open now, then the rest. `/veterinari/` adds GET filters
-  (`?otvoreno=1`, `?0-24=1`, `?vrsta=veterinar|skloniste`, read by
-  `places/filters.py`) and a Leaflet map (`static/js/places-map.js`) fed by
-  the GeoJSON with the same filters. Both work without JavaScript; only the
+- **Pages.** `/hitno/` (why in `docs/DECISIONS.md`, "Hitno") lists vets
+  only. Without a county it offers the counties with a published vet
+  (`county_choices`: Grad Zagreb first, then by name, with counts) and,
+  with JavaScript, "Pronađi najbliže veterinare"
+  (`places/templates/places/_nearest.html`, `static/js/nearest-vets.js`).
+  The script fetches the vets' map data and sorts it by straight-line
+  distance in the browser. Open places at most 30 km away come first (at
+  most three), closed ones last in each group shown; five show at first,
+  ten more per "Prikaži još". With no open place that near the order is
+  plain distance, and the nearest open place anywhere is shown once after
+  the first five. The block stands right under the h1; the script moves
+  the call-first tile and the "as of" line from after the counties to
+  before them, so without it the counties come first. The position lives in one variable of the script
+  and is never sent or stored. It asks only after the press, or at once
+  when the permission was granted before. With `?zupanija=` the page lists
+  that county's vets on the server, round-the-clock first, then open now,
+  then the rest, five at a time (`?broj=`), which works without JavaScript.
+  The first-aid tile includes the same block with three places, compact:
+  each a name, the distance and one "Nazovi <number>" (the first filled),
+  then how they are known once when it is the same for all three, and
+  "Više veterinara" to `/hitno/`. The register's credit ends the entry's
+  page, after its content, when a register place is shown.
+  `/veterinari/` adds GET filters
+  (`?otvoreno=1`, `?0-24=1`, `?vrsta=veterinar|skloniste`, `?zupanija=`,
+  read by `places/filters.py`) and a Leaflet map (`static/js/places-map.js`)
+  fed by the GeoJSON with the same filters. It lists places only for a
+  chosen county, five at a time with "Prikaži još" adding ten (`?broj=`,
+  the same `_paged` as `/hitno/`, keeping the other filters); without one
+  it offers the counties that have a place the
+  other filters keep, each with its count, and the map still shows every
+  place they keep. On `/hitno/` the cards leave out the kind chip (it lists
+  only vets), and "Nazovi" and "Upute" share one row in fixed tracks from
+  23rem ("Upute" 7rem), one under the other below it. The line "Otvoreno i
+  zatvoreno računamo za HH:MM" shows only when a place shown has a known
+  open or closed state (`places.public.shows_open_state`, the script the
+  same). Both work without JavaScript; only the
   map needs it. Places are squares (filled when open now, outlined
   otherwise), reports are circles. The call button is a `tel:` link and
   "Upute" is a plain link to Google Maps directions: nothing loads from
   Google until it is followed.
-- **Links to `/hitno/`.** The home page, the footer, the finder's "Što
-  sada?" box and the vet and shelter steps of the search plan
-  (`Step.link == "places"`), never the top navigation.
+- **Links to `/hitno/`.** The header's last item "Hitno" ("Urgent"), on
+  every page while `places_shown()`, the current section on `/hitno/`,
+  `/veterinari/` and the first-aid pages; the first-aid tile's button and "Više veterinara"; the
+  finder's "Što sada?" box and the vet and shelter steps of the search
+  plan (`Step.link == "places"`); on the home page also "Najbliži
+  veterinari" in the line under its buttons. Not the footer, and no longer
+  the home page's quiet link: the header is on every page.
 - **Admin.** The list is ordered by `last_checked`, oldest first (places
   nobody phoned last), and its "Provjera" column says "Istekla: nazovi
   ponovno", the day the check stops counting, or "Nije provjereno
@@ -996,9 +1039,11 @@ footer and the privacy page); `FIRST_AID_VISIBLE` switches both parts.
   all, and at least 0.3 of the best entry's score, to be found. Standard
   library only.
 - **Pages.** `/prva-pomoc/` (`firstaid:list`): the lavender "Prvo nazovi
-  veterinara" tile with the link to `/hitno/` as the one filled button
-  when the vets pages are shown (`places_shown()`; otherwise "Nazovi svog veterinara.") and the
-  three rules, then the search form (GET, `?q=`), the kinds as plain jump
+  veterinara" tile with "Pronađi najbliže veterinare" as the one filled
+  button when the vets pages are shown (`places_shown()`; otherwise
+  "Nazovi svog veterinara."). The button links to `/hitno/`; with
+  JavaScript it shows the three nearest vets in the tile
+  (`places/templates/places/_nearest.html`). Then the three rules, then the search form (GET, `?q=`), the kinds as plain jump
   links in one wrapping line, and the entries as rows of one shape (the
   name; the animal and the urgency chip in fixed columns, under the name on
   a phone, at the right from 48rem). The chip is one of three short labels

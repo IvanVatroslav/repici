@@ -144,7 +144,13 @@ def _public_url(context, name: str) -> str:
         "the flag page": f"{report(context).url}sumnjiv/",
         "the page after flagging": f"{base}/sumnjiv-oglas/hvala/",
         "the emergency page": f"{base}{curated.EMERGENCY_PATH}",
+        "the emergency page for Grad Zagreb": (
+            f"{base}{curated.EMERGENCY_PATH}?zupanija=grad-zagreb"
+        ),
         "the page of vets and shelters": f"{base}{curated.LIST_PATH}",
+        "the page of vets and shelters for Grad Zagreb": (
+            f"{base}{curated.LIST_PATH}?zupanija=grad-zagreb"
+        ),
         "the sitemap": f"{base}/sitemap.xml",
         "the robots file": f"{base}/robots.txt",
         "the first-aid list": f"{base}{first_aid.LIST_PATH}",
@@ -685,6 +691,24 @@ def step_places_data_internal(context, name):
     assert name in decoded, f"The map data does not name {name!r}"
     found = _internal_of_places(context, shown + decoded)
     assert not found, f"Internal data of places is in the map data: {found}"
+
+
+@then("the map data has only these keys: {keys}")
+def step_places_data_keys(context, keys):
+    found = sorted(context.geojson.json())
+    assert found == sorted(split_list(keys)), f"The map data has the keys {found}"
+
+
+@then("each place in the map data has only these properties: {names}")
+def step_places_data_properties(context, names):
+    features = context.geojson.json()["features"]
+    assert features, "The map data has no place, so the check proves nothing"
+    allowed = sorted(split_list(names))
+    for feature in features:
+        parts = sorted(feature)
+        assert parts == ["geometry", "properties", "type"], f"A place has {parts}"
+        found = sorted(feature["properties"])
+        assert found == allowed, f"A place in the map data has the properties {found}"
 
 
 def _where_places_came_from(context, shown: str) -> list[str]:

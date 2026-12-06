@@ -164,7 +164,8 @@ especially for emergencies".
   Herzegovina (Sarajevo is inside it).
 - **No empty shell** (5 December 2026, after the owner opened an empty
   `/hitno/` and asked where the map was). A page with nothing to show does
-  not exist: while no place is published, the pages answer 404 as if
+  not exist: while no vet is published (since 6 December 2026 `/hitno/`
+  lists vets only, so a shelter alone does not count), the pages answer 404 as if
   switched off and every link to them goes too. Decided once, in
   `places.public.places_shown()`, which the views, the sitemap and the
   context processor use, never in each template. Alternative: an empty
@@ -174,6 +175,89 @@ especially for emergencies".
   exist only in Croatian). Before it, with `FIRST_AID_VISIBLE` on and
   nothing published, visitors got a search box over "No entry has been
   read by a vet yet."
+
+## Hitno: the nearest vet to call (6 December 2026)
+
+Job 2 of the intent: "the nearest vet to call now, wherever in Croatia the
+person is". With hundreds of places from the registers, one list of every
+place was about 25,000 px tall on a phone. The owner decided: all of
+Croatia; a place may be public before anyone phoned it, with the true line
+saying how it is known; "Hitno" in the header on every page. The
+orchestrator decided the rest:
+
+- **`/hitno/` is the one page, vets only.** Shelters stay on
+  `/veterinari/`. Without a county it offers the counties that have a
+  published vet (Grad Zagreb first, then by name, each with its count)
+  and, with JavaScript, "Pronađi najbliže veterinare". With `?zupanija=`
+  it lists that county's vets, five at a time (`?broj=`, "Prikaži još"),
+  which works without JavaScript and without a position. A county with no
+  vet is never offered; typed by hand it says so (200); an unknown code
+  means no county.
+- **The position stays in the browser.** `static/js/nearest-vets.js`
+  fetches the same map data for everyone (`/veterinari/karta.geojson`,
+  `max-age=60`) and works out the distances itself, in a straight line
+  ("km zračnom linijom", never by road). The position is never in an
+  address, a request, a cookie, storage or the page; `privacy.feature`
+  checks all five. The browser asks only after a press, or at once if the
+  visitor allowed it before. Refused, too slow (8 s) or impossible: one
+  sentence and the counties. Alternative: send the position and sort on
+  the server, as the reports' "U mojoj blizini" does; rejected, because
+  the address would carry where a person is.
+- **Order.** The nearest places that are open by our data and at most
+  30 km away in a straight line come first (at most three, under
+  "Najbliži otvoreni, prema našim podacima"), then the nearest others;
+  closed places come last inside each group shown at once (the first
+  five, then ten per "Prikaži još"), so a closed place next door never
+  falls behind one far away. With no open place that near the list is
+  plain distance order under "Najbliži veterinari", and the filled
+  "Nazovi" is the nearest place's; the nearest place known open anywhere
+  is then shown once, after the first five and before "Prikaži još",
+  under "Najbliži otvoreni, prema našim podacima", with an outlined
+  "Nazovi". The first-aid tile follows the same order with its three
+  places and leaves the far one to "Više veterinara". 30 km is a guess
+  (`NEAR_OPEN_KM` in the script): from Gospić a Zagreb clinic 144 km away
+  was first and the practice 0.5 km away third. Places from the
+  registers have no hours, so in most of Croatia the list is distance
+  order. Alternative: strict distance, which may put a closed vet first.
+- **The page's order.** The places come first, so the first "Nazovi" is
+  on a phone's first screen: on `/hitno/` the nearest block stands right
+  under the h1 (the button, then the results in its place), then the
+  call-first tile and the "Otvoreno i zatvoreno računamo za" line, then
+  the counties. Without the script the counties come right after the h1,
+  then the tile; with `?zupanija=` the county's places, then the tile.
+  The script moves the tile and the line before the counties, so the
+  page without it needs no second template. Measured with the register's
+  Zagreb vets: the filled "Nazovi" ends at 444 px on a 375x667 phone and
+  at 444 to 468 px at 320 px wide, about 524 px with a three-line name.
+- **Ready lines from the server.** The map data carries each place's
+  state line and how it is known ("knownLine") in the address's language;
+  the script words nothing about a place itself.
+- **No advice and no 112 line**: no vet has read the page.
+- **The first-aid tile** offers the same block, from the same script and
+  data: a link to `/hitno/` that, with JavaScript, shows the three nearest
+  vets in the tile, compact (name, distance, "Nazovi"), so the entry's own
+  steps stay near the top; the full cards are on `/hitno/`.
+- **The header item** (the orchestrator's decision J, 6 December 2026):
+  "Hitno" / "Urgent" is the last item, plain, while the vets pages are
+  shown. With four items the header no longer fits a phone, so while
+  "Hitno" is there "Karta" is in the header from 48rem only (the list
+  page's own switch leads to the map); without "Hitno" (no published vet)
+  "Karta" stays at every width, so a phone never loses it for nothing.
+  The breakpoints moved by the rule "measured need plus at
+  least 12 px": the site's name from 22.5rem (needs 347 px, was 340 px),
+  the first item's full label from 25rem (needs 388 px). Rejected: hiding
+  the site's name on phones, and a "Karta" that comes and goes by width
+  band. The English label is "Urgent", shorter than "Emergency", so the
+  reserved width stays that of "Hitno" / "Urgent" in bold.
+- **The footer and the home page's quiet link** to `/hitno/` are gone:
+  the header is on every page (the home page keeps a link in the line
+  under its buttons, "Najbliži veterinari" since 6 December 2026: the page
+  does not know who is on duty). The footer's sentence says "Besplatna,
+  nekomercijalna stranica za ljubimce u nevolji.", no longer "lost and
+  found animals in Zagreb". `/veterinari/` lists rows only for a chosen
+  county, as `/hitno/` does, a few at a time with the same paging (Grad
+  Zagreb was 57 places, a 20,392 px page on a 375 px phone); the map keeps
+  every point.
 
 ## First aid (built 5 December 2026, switched off)
 
