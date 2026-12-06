@@ -1,13 +1,34 @@
 # Repići: working notes for Claude
 
-Repići ("little tails") is a free website for Zagreb, Croatia that helps lost
-pets get home. Cats come first, dogs are included. People post lost, found or
+## Intent: the first document, always
+
+`docs/INTENT.md` is the first document behind all work here. Read it before
+anything else, start every brief to a builder or reviewer by pointing to it,
+and check every proposal and every change against its seven tests. When the
+owner says something new about what the site is for, add it there the same
+day, with the date and their words.
+
+The owner, 6 December 2026: "intent je prvenstveno da bude uputa i mjesto za
+ljude da se snađu oko nevolja oko ljubimaca i općenito da ljudi pomažu
+međusobno, em s donacijama em s utočištima." Repići is where a person turns
+when something goes wrong with a pet, and where people help each other: a
+lost or found pet gets home; a hurt or poisoned pet gets "what to do now" and
+the nearest vet to call, anywhere in Croatia; everyday questions get a plain
+answer (what cats and dogs may and may not be given, and why); people help
+each other with donations and shelters. The person it is built for is in a
+panic, on a phone, and has never seen the site. A new part is designed
+together with the whole site, never as a piece on its own.
+
+## What exists
+
+Repići ("little tails") is a free website that started with lost pets in
+Zagreb, Croatia. Cats come first, dogs are included. People post lost, found or
 spotted reports with photos and a map pin, with no accounts, and a finder and
 an owner can write to each other through the site without seeing each other's
 contact details.
 
-Read `README.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` and
-`docs/NEXT.md` before changing anything.
+Read `docs/INTENT.md`, then `README.md`, `docs/ARCHITECTURE.md`,
+`docs/DECISIONS.md` and `docs/NEXT.md` before changing anything.
 
 ## The owner's rules (do not bend these)
 
