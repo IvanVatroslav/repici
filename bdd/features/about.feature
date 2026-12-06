@@ -47,11 +47,16 @@ Feature: About the site, and supporting it
     Then he sees the notice "Stranica nije registrirana humanitarna organizacija ni udruga."
     And he sees the notice "Donacija ide osobi koja vodi stranicu."
     And he sees the notice "Za donaciju ne dobivaš potvrdu za porezne svrhe."
+    And Marko sees "Donacije plaćaju samo poslužitelj, domenu i slanje e-mailova."
+    And Marko does not see "vrijeme osobe"
     And Marko sees "Donacijom ne kupuješ ništa"
     And the one filled button on Marko's page is "Doniraj"
     And "Doniraj" on Marko's page opens "https://example.org/repici/doniraj", named "example.org" under it
     And Marko's page gives the recipient "Ivo Izmišljeni" and the IBAN "LT52 9999 9000 0000 4242"
     And Marko sees "Nikad ne tražimo novac u poruci, e-mailu ni oglasu."
+    When Marko opens the English support page
+    Then Marko sees "Donations pay only for the server, the domain and sending email."
+    And Marko does not see "the time of the person"
 
   Scenario: Where donations are not set up, the support page does not exist and nothing links to it
     Then the support page does not exist where donations are not set up

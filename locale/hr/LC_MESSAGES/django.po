@@ -5369,8 +5369,8 @@ msgstr "Ako želiš pomoći s tim troškovima, pogledaj <a href=\"%(support_url)
 msgid "Support the site"
 msgstr "Podrži stranicu"
 
-msgid "The site is free and has no ads. Donations pay for the server, the domain, sending email and the time of the person who runs it."
-msgstr "Stranica je besplatna i nema reklama. Donacije plaćaju poslužitelj, domenu, slanje e-mailova i vrijeme osobe koja je vodi."
+msgid "The site is free and has no ads. Donations pay only for the server, the domain and sending email."
+msgstr "Stranica je besplatna i nema reklama. Donacije plaćaju samo poslužitelj, domenu i slanje e-mailova."
 
 msgid "The site is not a registered charity or association. A donation goes to the person who runs it. You get no receipt for tax purposes."
 msgstr "Stranica nije registrirana humanitarna organizacija ni udruga. Donacija ide osobi koja vodi stranicu. Za donaciju ne dobivaš potvrdu za porezne svrhe."

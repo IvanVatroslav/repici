@@ -1074,6 +1074,10 @@ free, and for a page for donations towards the hosting and his costs.
   giving. The page also says a donation buys nothing, and that the site
   never asks for money in a message, an email or a report, which is what
   the scam rules (`messaging/safety.py`, `reports/public_text.py`) assume.
+- **Donations pay for the servers only.** Since 6 December 2026 the page
+  says donations pay only for the server, the domain and sending email,
+  not the time of the person who runs it, after the owner's intent (no
+  business; donations at most pay for the servers).
 - **Separate from `FUNDRAISING`.** That switch is for fundraisers on
   reports; the support page neither reads nor changes it.
 

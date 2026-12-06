@@ -53,6 +53,11 @@ def step_open_home_off(context, who):
     page(context, who).goto(_off_url(context) + "/")
 
 
+@when("{who:Person} opens the English support page")
+def step_open_support_english(context, who):
+    page(context, who).goto(context.base_url + "/en" + SUPPORT_PATH)
+
+
 @when("{who:Person} opens the support page")
 def step_open_support(context, who):
     page(context, who).goto(context.base_url + SUPPORT_PATH)

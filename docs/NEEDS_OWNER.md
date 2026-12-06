@@ -27,6 +27,12 @@ statement and say what to change. Nothing else was added to it.
    donations or find another way to pay for the servers. Making money is
    not the aim.")
 
+The support page (`/podrzi/`, hidden until set up) said donations also
+pay for "vrijeme osobe koja je vodi". It now says only: "Stranica je
+besplatna i nema reklama. Donacije plaćaju samo poslužitelj, domenu i
+slanje e-mailova." ("The site is free and has no ads. Donations pay only
+for the server, the domain and sending email.")
+
 The tile ("Besplatno, i tako ostaje"), the privacy line and "Piši nam"
 still say "we" ("Ako ikad dodamo", "Što o tebi čuvamo"); they were left
 as they are.
