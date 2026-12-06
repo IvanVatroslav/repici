@@ -4,22 +4,23 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
-## The sources' terms of use (6 December 2026): waiting for the charities
+## The sources' terms of use (6 December 2026): six letters for you to send
 
 The first-aid drafts and the food guide were written by an AI builder from
 the pages of other sites, in our own words, each entry naming its pages.
 The sites' terms were read only afterwards (their words are in
 `.dev/evidence/sources-terms.md` on your machine). No lawyer has read them.
 
-You decided on 6 December 2026: ask the charities for permission, show
-nothing until they answer, and stop using the sources that forbid
-automated tools. So vcahospitals.com, merckvetmanual.com (and
-msdvetmanual.com), aspca.org and esccap.org are withdrawn
-(`docs/DECISIONS.md`, "Sources that forbid automated tools are not
-used"). ESCCAP's terms, read that day, forbid gathering the site's content
-by any manual or automatic device without written consent. RSPCA's terms,
-also read that day, forbid reproduction without written permission and do
-not mention automated tools; it is no longer a source.
+You decided on 6 December 2026 ("Traži dopuštenje"): ask for permission
+and show nothing until the answers come. With that, the orchestrator
+stopped using the sources whose terms forbid automated tools, and told you
+so the same day; you did not decide that part. vcahospitals.com,
+merckvetmanual.com (and msdvetmanual.com), aspca.org and esccap.org are
+withdrawn (`docs/DECISIONS.md`, "Sources that forbid automated tools are
+not used"). ESCCAP's terms, read that day, forbid gathering the site's
+content by any manual or automatic device without written consent. RSPCA's
+terms, also read that day, forbid reproduction without written permission
+and do not mention automated tools; it is no longer a source.
 
 The sources that stay, pending the answers: pdsa.org.uk, cats.org.uk,
 dogstrust.org.uk and icatcare.org (they forbid reuse without permission
@@ -27,6 +28,21 @@ and do not mention automated tools), fda.gov (public domain),
 vet.cornell.edu and petpoisonhelpline.com (no terms page found), and
 zakon.hr. Nothing of either part is shown to visitors
 (`FIRST_AID_VISIBLE=0`, no entry published).
+
+1. **Send the letters.** Six drafts in English are on your machine, in the
+   file permission-letters.md of the folder .dev/letters (not in the
+   repository): PDSA, Cats Protection, Dogs Trust and International Cat
+   Care, whose terms ask for written permission, and Pet Poison Helpline
+   and Cornell, where no terms page was found. Each lists the pages of
+   theirs that the entries rest on. Read each one first: it speaks in your
+   name and says that an AI assistant wrote the entries and that no vet
+   has read them. No letter has been sent.
+2. **The first-aid drafts on GitHub meanwhile.** `firstaid/data/drafts.json`
+   is public as a data file the site does not show. Since 6 December 2026
+   it names only the sources that stay; the versions before that, which
+   named the withdrawn ones, remain in the repository's history. The
+   letters offer to take out what rests on a source's pages if it asks.
+   Removing the file, or its history, is yours to ask for.
 
 ## Vets from the Ministry's registers (6 December 2026): call, then publish
 
@@ -296,8 +312,9 @@ in the repository; this list stands on its own):
    after two minutes (PDSA) or five (Cornell); the entry follows PDSA. The
    minoxidil entry gives no time window, only "do not wait for signs".
 5. **Heatstroke cooling**: ice packs, cold-water immersion and water on
-   the head (PDSA, VCA, RVC and Merck disagree). The entry gives only what
-   they share; the vet writes the rest. Whether one may break a car
+   the head (the sources read earlier disagreed). The entry now rests on
+   PDSA's heatstroke page alone and leaves those methods out; the vet
+   writes the rest. Whether one may break a car
    window to free a dog in Croatia is a legal question.
 6. **Snakes**: the horned viper (poskok) and the common viper, local
    antivenom advice, and whether a wrapped ice pack belongs on a bite

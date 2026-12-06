@@ -231,14 +231,16 @@ backlog, not here.
   page read says it, or the sources disagree, the sentence is left out of
   the public text and listed in the entry's note for the vet. No doses,
   no phone numbers, no clinic names, no brands.
-- **Sources that forbid automated tools are not used** (the owner's
-  decision of 6 December 2026). The drafts were written by an AI builder,
-  and the sites' terms were read only afterwards. vcahospitals.com,
-  merckvetmanual.com and msdvetmanual.com, aspca.org and esccap.org forbid
-  robots, automated tools or AI adaptation without written permission, so
-  no line rests on them and their pages are not requested again. The
-  charities that stay are asked for permission, and nothing is shown
-  until they answer (`docs/NEEDS_OWNER.md`). A line no staying page
+- **Sources that forbid automated tools are not used** (6 December 2026).
+  The drafts were written by an AI builder, and the sites' terms were read
+  only afterwards. The owner chose to ask the sources for permission and
+  to show nothing until they answer. Withdrawing the sources below was the
+  orchestrator's step, told to the owner that day, not the owner's choice.
+  vcahospitals.com, merckvetmanual.com and msdvetmanual.com, aspca.org and
+  esccap.org forbid robots, automated tools or AI adaptation without
+  written permission, so no line rests on them and their pages are not
+  requested again. The owner asks the sources that stay for permission
+  (`docs/NEEDS_OWNER.md` says how far that is). A line no staying page
   carries comes out.
 - **One page per entry, a list with a search.** Each entry has its own
   address to link and share; the list is read top to bottom by a person in

@@ -1173,12 +1173,14 @@ the new Croatian has not been read by a native speaker
 (`docs/NEEDS_OWNER.md`).
 
 Written on 6 December 2026, not yet reviewed by the owner and not in the
-repository: 41 draft entries on what cats and dogs may and may not be
-given (19 never, 10 careful, 12 fine), in Croatian and English, every
-visitor line with the page it rests on (`claims`). The file stays on the
-owner's machine (`.dev/evidence/guide-drafts.json`, with the pages' own
-words behind each line, 323 quotes, in `.dev/evidence/guide-claims.json`)
-until the owner decides what the sources' terms allow
+repository: draft entries on what cats and dogs may and may not be
+given, in Croatian and English, every visitor line with the page it rests
+on (`claims`). The first version had 41 entries (19 never, 10 careful, 12
+fine); since the withdrawn sources came out that day (next paragraph) it
+has 40 (18 never, 10 careful, 12 fine). The file stays on the owner's
+machine (`.dev/evidence/guide-drafts.json`, with the pages' own words
+behind each line, 311 quotes, in `.dev/evidence/guide-claims.json`) until
+the sources answer the owner's request for permission
 (`docs/NEEDS_OWNER.md`, "The sources' terms of use"); `load_guide --file`
 loads it. A first
 reviewer compared all 201 lines of the first version with their pages: 288
@@ -1188,18 +1190,22 @@ more back inside their sources' hedges. A second, stricter reviewer judged
 every changed line and all 38 unchanged lines that say safe, fine, treat
 or an amount, in three rounds, the last with none unsupported. About 126
 unchanged lines rest on the first review and the builder's own pass. The
-sources are charities, veterinary schools, the Merck manual and
-regulators; some charity pages name no author. The sources' own terms
+first version's sources were charities, veterinary schools, the Merck
+manual and regulators; some charity pages name no author. The sources' own terms
 were read only after the entries were written, and most restrict reuse.
 No vet has read any entry. No source read mentions sunflower oil: the tuna entry
 says water, not oil or brine, and not regularly.
-Changed on 6 December 2026 (branch `firstaid-clean`, from `review-fixes`
-at `0388b19`), not yet reviewed by the owner, nothing shown to visitors:
+Changed on 6 December 2026 (branch `firstaid-clean`, merged into
+`review-fixes` at `e8d4a76`), not yet reviewed by the owner, nothing shown
+to visitors:
 the 42 first-aid drafts in `firstaid/data/drafts.json`, rewritten by an AI
 builder line by line against their pages. Two independent reviewers had
 read all 367 lines of the previous version against their pages and found
-27 outside them; those were fixed. Then, by the owner's decision of that
-day, vcahospitals.com, merckvetmanual.com, msdvetmanual.com, aspca.org
+27 outside them; those were fixed. Then the owner chose that day to ask
+the sources for permission and to show nothing until they answer, and
+the orchestrator withdrew the sources whose terms forbid automated tools
+(its own step, told to the owner): vcahospitals.com, merckvetmanual.com,
+msdvetmanual.com, aspca.org
 and esccap.org stopped being sources (`docs/DECISIONS.md`): every claim
 on them was removed, and each line left without one was rewritten from a
 page that stays or taken out. The builder found each of the 186 quotes
@@ -1218,11 +1224,21 @@ petpoisonhelpline.com, cats.org.uk, vet.cornell.edu, icatcare.org,
 dogstrust.org.uk, fda.gov and zakon.hr; no entry carries
 `sources_checked_on`, so a load publishes nothing. The pages' own words
 behind the claims (523 quotes) are kept outside the repository, because
-they are other people's text. No reviewer has read the fourth round yet,
-and no vet has read any entry. The food guide's copy outside the
+they are other people's text. The same reviewer then judged the fourth
+round's 30 changed lines (20 of first aid, 10 of the guide): 29 within
+their pages and one guide line that named no animal, which the
+orchestrator narrowed to dogs along with one Croatian wording, as the
+reviewer proposed; nobody read those two edits again. Lines a round did
+not change were not judged again in it, and no vet has read any entry.
+The food guide's copy outside the
 repository was cleaned the same way: 40 entries (18 never, 10 careful,
 12 fine), 200 lines, 311 quotes; the liver entry came out whole, raw eggs
-and raw fish are for cats only, and salty food is "careful".
+and raw fish are for cats only, and salty food is "careful". Six letters
+asking the sources that stay for permission are drafted on the owner's
+machine for the owner to send; none has been sent. On the branch, on
+native Windows: `make test` (574), `make lint` and `make check` passed,
+and with `BDD_SHARDS=1` firstaid, guide and english (49 of 49) and the
+first-aid and guide rows of privacy (14 of 14).
 Added on 6 December 2026 (branch `worktree-agent-a63bfeef155eccec4`, on
 `review-fixes` at `07692b4`), not yet reviewed by the owner: vets from the
 Ministry of Agriculture's registers, for job 2 of the intent.
