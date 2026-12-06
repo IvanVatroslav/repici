@@ -9,8 +9,9 @@
   <section class="county-places" aria-labelledby="county-title">
     <h2 class="county-title" id="county-title">{{ county_name }}</h2>
     {% if places %}
-      {% include "places/_snapshot.html" %}
-      <ul class="places">{% for p in places %}{% include "places/_place.html" with heading="h3" %}{% endfor %}</ul>
+      {% if show_snapshot %}{% include "places/_snapshot.html" %}{% endif %}
+      {# Vets only: no kind chip (places/_place.html). #}
+      <ul class="places">{% for p in places %}{% include "places/_place.html" with heading="h3" vets_only=True %}{% endfor %}</ul>
       {% if more_url %}<p class="places-more"><a class="button" href="{{ more_url }}">{% translate "Show more" %}</a></p>{% endif %}
       {% if show_register_credit %}{% register_credit %}{% endif %}
     {% else %}

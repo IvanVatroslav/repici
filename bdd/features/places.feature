@@ -19,7 +19,9 @@ Feature: Vets and shelters for emergencies
     Then the vets listed are headed "Grad Zagreb"
     And he sees only these places: Izmišljena ambulanta Šapa
     And the place "Izmišljena ambulanta Šapa" shows "Izmišljena ulica 1, Zagreb"
-    And the place "Izmišljena ambulanta Šapa" shows "Veterinar"
+    And the place "Izmišljena ambulanta Šapa" is not marked "Veterinar"
+    When he opens the page of vets and shelters and chooses "Grad Zagreb"
+    Then the place "Izmišljena ambulanta Šapa" is marked "Veterinar"
 
   Scenario: The administration refuses a phone number that cannot be one
     When the moderator signs in to the administration
@@ -39,7 +41,7 @@ Feature: Vets and shelters for emergencies
       | Probna ambulanta Brk      | round the clock | no        |
     When Marko opens the emergency page and chooses "Grad Zagreb"
     Then he sees only these places: Izmišljena ambulanta Šapa
-    When he opens the page of vets and shelters
+    When he opens the page of vets and shelters and chooses "Grad Zagreb"
     Then he sees only these places: Izmišljena ambulanta Šapa
     And the map data of vets and shelters has only these places: Izmišljena ambulanta Šapa
 
@@ -65,6 +67,7 @@ Feature: Vets and shelters for emergencies
     When Marko opens the emergency page and chooses "Grad Zagreb"
     Then the place "Izmišljena ambulanta Šapa" shows "Radno vrijeme nije potvrđeno, nazovi prvo"
     And no place says it is open
+    And the page does not say what time its state is from
 
   Scenario: A round-the-clock place is marked 0-24 and comes first
     Given the moderator has added these places:
@@ -89,11 +92,11 @@ Feature: Vets and shelters for emergencies
     And the place "Izmišljena ambulanta Šapa" is not marked "0-24"
     And the place "Probna ambulanta Brk" shows "Radno vrijeme nismo nedavno provjerili, nazovi prvo"
     And the place "Probna ambulanta Zvono" says it is open now, until the time its hours end
-    When he opens the page of vets and shelters
+    When he opens the page of vets and shelters and chooses "Grad Zagreb"
     And he ticks "Otvoreno sada"
     And he presses "Primijeni"
     Then he sees only these places: Probna ambulanta Zvono
-    When he opens the page of vets and shelters
+    When he opens the page of vets and shelters and chooses "Grad Zagreb"
     And he ticks "0-24"
     And he presses "Primijeni"
     Then he is told "Nema mjesta za odabrane filtre."
@@ -109,7 +112,7 @@ Feature: Vets and shelters for emergencies
     And the place "Izmišljena ambulanta Šapa" says it was checked by phone 3 days ago
     And the place "Probna ambulanta Brk" says it was checked by phone 0 days ago
     And the place "Izmišljena ambulanta Šapa" shows "Noću se naplaćuje hitni dolazak."
-    When he opens the page of vets and shelters
+    When he opens the page of vets and shelters and chooses "Grad Zagreb"
     Then he sees "Uvijek nazovi prije dolaska."
     And the place "Izmišljena ambulanta Šapa" says it was checked by phone 3 days ago
 
@@ -121,6 +124,24 @@ Feature: Vets and shelters for emergencies
     Then the place "Izmišljena ambulanta Šapa" has the button "Nazovi 091 555 0101" that dials "tel:+385-91-555-0101"
     And the place "Izmišljena ambulanta Šapa" has the link "Upute" to Google's directions for its coordinates
     And his browser has asked no other site for anything
+    When Marko measures the action rows of the emergency page for Grad Zagreb at every width from 320 to 480 px and at 768 and 1280 px, in Croatian and in English
+    Then each place's call and "Upute" share one row from 368 px and stand one under the other below it, every label fits its button, and nothing in the row moves between the languages
+
+  Scenario: Without a county, the page of vets and shelters offers the counties, and its map has every place
+    # Hundreds of places in Croatia: rows only for a chosen county. The
+    # places are invented.
+    Given the moderator has added these places:
+      | name                      | kind    | hours           | county            |
+      | Izmišljena ambulanta Šapa | vet     | round the clock | Grad Zagreb       |
+      | Probna ambulanta Brk      | vet     | none            | Istarska županija |
+      | Izmišljeno sklonište Rep  | shelter | round the clock | Grad Zagreb       |
+    When Marko opens the page of vets and shelters
+    Then he sees no places
+    And the page offers only these counties: Grad Zagreb (2 mjesta), Istarska županija (1 mjesto)
+    And the map of places shows 3 squares
+    When he picks the county "Istarska županija"
+    Then he sees only these places: Probna ambulanta Brk
+    And the map of places shows 1 square
 
   Scenario: The "open now" filter hides closed places in the list and on the map
     Given the moderator has added these places:
@@ -129,7 +150,7 @@ Feature: Vets and shelters for emergencies
       | Probna ambulanta Brk      | closed now      |
       | Probna ambulanta Zvono    | round the clock |
       | Izmišljeno sklonište Rep  | none            |
-    When Marko opens the page of vets and shelters
+    When Marko opens the page of vets and shelters and chooses "Grad Zagreb"
     Then he sees only these places: Probna ambulanta Zvono, Izmišljena ambulanta Šapa, Izmišljeno sklonište Rep, Probna ambulanta Brk
     And the map of places shows 4 squares
     When he ticks "Otvoreno sada"
@@ -143,7 +164,7 @@ Feature: Vets and shelters for emergencies
       | name                      | hours           |
       | Izmišljena ambulanta Šapa | open now        |
       | Probna ambulanta Zvono    | round the clock |
-    When Marko opens the page of vets and shelters
+    When Marko opens the page of vets and shelters and chooses "Grad Zagreb"
     And he ticks "0-24"
     And he presses "Primijeni"
     Then he sees only these places: Probna ambulanta Zvono
@@ -154,7 +175,7 @@ Feature: Vets and shelters for emergencies
       | name                      | kind    | hours           |
       | Izmišljena ambulanta Šapa | vet     | round the clock |
       | Izmišljeno sklonište Rep  | shelter | round the clock |
-    When Marko opens the page of vets and shelters
+    When Marko opens the page of vets and shelters and chooses "Grad Zagreb"
     And he chooses "Skloništa" for "Vrsta mjesta"
     And he presses "Primijeni"
     Then he sees only these places: Izmišljeno sklonište Rep
@@ -187,7 +208,7 @@ Feature: Vets and shelters for emergencies
     When Marko opens the emergency page and chooses "Grad Zagreb"
     Then he sees only these places: Probna ambulanta Zvono, Izmišljena ambulanta Šapa, Probna ambulanta Brk
     And the place "Probna ambulanta Zvono" has the button "Nazovi 091 555 0103" that dials "tel:+385-91-555-0103"
-    When he opens the page of vets and shelters
+    When he opens the page of vets and shelters and chooses "Grad Zagreb"
     Then he sees only these places: Probna ambulanta Zvono, Izmišljena ambulanta Šapa, Probna ambulanta Brk
     And he sees no map, and is told "Karta treba JavaScript. Popis radi i bez njega."
     When he ticks "Otvoreno sada"
@@ -261,7 +282,7 @@ Feature: Vets and shelters for emergencies
     Then the page's one filled button is "Pronađi najbliže veterinare"
     And the emergency page offers only these counties: Grad Zagreb (1 veterinar), Istarska županija (1 veterinar)
     When he presses "Pronađi najbliže veterinare" on the page
-    Then the page says, where the button was, "Bez tvog položaja ne znamo koji su ti veterinari blizu."
+    Then the page says, where the button was, "Bez tvog položaja ne znamo koji su ti veterinari blizu. Odaberi županiju." with no link in it
     When he picks the county "Istarska županija"
     Then the vets listed are headed "Istarska županija"
     And he sees only these places: Probna ambulanta Brk
@@ -339,7 +360,7 @@ Feature: Vets and shelters for emergencies
     And no place says it was checked by phone
     And no place says it comes from the register
     And the page does not credit the register
-    When he opens the page of vets and shelters
+    When he opens the page of vets and shelters and chooses "Grad Zagreb"
     Then the place "Probna nacrt ambulanta" shows "Prema njihovoj stranici, pročitano 30. 11. 2026. Nazovi prije dolaska."
     And no place says it was checked by phone
     And the page does not credit the register
@@ -357,7 +378,7 @@ Feature: Vets and shelters for emergencies
     And no place says it was checked by phone
     And no place says it was read on its own website
     And the page credits the register, with a link to its dataset
-    When he opens the page of vets and shelters
+    When he opens the page of vets and shelters and chooses "Grad Zagreb"
     Then the place "Probna ambulanta iz upisnika" shows "Prema Upisniku Ministarstva poljoprivrede, preuzeto 30. 11. 2026. Nazovi prije dolaska."
     And the page credits the register, with a link to its dataset
 
@@ -483,21 +504,28 @@ Feature: Vets and shelters for emergencies
       | name                      | hours           |
       | Izmišljena ambulanta Šapa | round the clock |
     When Marko opens the home page
-    Then the footer links "Hitno: veterinari i skloništa" to the emergency page
-    When he follows "Hitno: veterinari i skloništa"
+    Then the header's last item links "Hitno" to the emergency page
+    When he follows "Hitno" in the header
     Then the emergency page offers only these counties: Grad Zagreb (1 veterinar)
 
-  Scenario: The emergency page is linked from the home page, the footer, the finder's box and a lost dog's search plan
+  Scenario: The emergency page is "Hitno" in the header, once on the home page, in the finder's box and in a lost dog's search plan
+    # One place per function: the header on every page, the home page's line
+    # under its buttons, never the footer (docs/DECISIONS.md, "Hitno").
     Given the moderator has added these places:
       | name                      | hours           |
       | Izmišljena ambulanta Šapa | round the clock |
     When Marko opens the home page
-    Then the page's main part links "Hitno: veterinari i skloništa" to the emergency page
+    Then the header's last item links "Hitno" to the emergency page
     And the line right under the three buttons says "Ozlijeđena životinja?" and links "Dežurni veterinari" to the emergency page
-    And the footer links "Hitno: veterinari i skloništa" to the emergency page
-    And the header has no link to the emergency page
-    When he follows "Hitno: veterinari i skloništa"
+    And the page's main part links to the emergency page only from that line
+    And the footer has no link to the emergency page
+    When he follows "Hitno" in the header
     Then he sees the heading "Hitno: veterinari"
+    And the header marks "Hitno" as the section he is in
+    When Marko opens the English home page
+    Then the header's last item links "Urgent" to the emergency page
+    When he follows "Urgent" in the header
+    Then he sees the heading "Emergency: vets"
     Given Ana has posted a found dog report
     When Ana opens the report page
     Then the box "Što sada?" links "Veterinari i skloništa" to the emergency page

@@ -246,7 +246,8 @@ PAGES.update(
         "the flag form": "{report}sumnjiv/",
         "the manage page": "{manage}",
         "the page that asks how the search ended": "{manage}rijeseno/",
-        "the vets page": "/veterinari/",
+        # Rows only for a chosen county (places/views.py).
+        "the vets page": "/veterinari/?zupanija=grad-zagreb",
         "the emergency page": "/hitno/",
         "the emergency page for Grad Zagreb": "/hitno/?zupanija=grad-zagreb",
     }

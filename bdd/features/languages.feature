@@ -12,8 +12,12 @@ Feature: The site in Croatian and in English
     Given Ana has posted a lost cat report named "Mrkva"
 
   Scenario: The English home page is in English
+    # On a phone: "Map" is in the header from 768 px only.
+    Given the moderator has added these places:
+      | name                      | hours           |
+      | Izmišljena ambulanta Šapa | round the clock |
     When a visitor opens the English home page
-    Then the page is in English and its navigation reads "Post a report", "Reports" and "Map"
+    Then the page is in English and its navigation reads "Post a report", "Reports" and "Urgent"
     And its header offers the Croatian home page as "HR", named "Hrvatski"
 
   Scenario: The switch leads to the same report in the other language and back
@@ -39,8 +43,12 @@ Feature: The site in Croatian and in English
       | English  | 1280  | HR   | Hrvatski |
 
   Scenario: The header fits and the chrome stays where it is at every width, in both languages
-    When Marko opens the home page, the list of reports and the map in Croatian and in English at every width from 320 to 1280 px
-    Then at every width the header is one line inside its margins on a page no wider than the screen, lined up with the page's content, the site's name seen from 340 px, its first item at least 16 px from the brand and named in full, its words at least 14 px apart and no gap more than twice another, its tap targets at least 44 px tall, the contact address one line, and nothing in the header or the footer moves between the languages
+    # A published vet, so the header has "Hitno" (places.feature).
+    Given the moderator has added these places:
+      | name                      | hours           |
+      | Izmišljena ambulanta Šapa | round the clock |
+    When Marko opens the home page, the list of reports, the map and the emergency page in Croatian and in English at every width from 320 to 1280 px
+    Then at every width the header is one line inside its margins on a page no wider than the screen, lined up with the page's content, the site's name seen from 360 px, "Karta" among its items from 768 px and "Hitno" last, its first item at least 16 px from the brand and named in full, its words at least 14 px apart and no gap more than twice another, its tap targets at least 44 px tall, the contact address one line, and nothing in the header or the footer moves between the languages
 
   Scenario: Whatever language the browser prefers, the switch is the only link to the other language
     Then a browser that prefers English finds one link to the other language on the Croatian page of "Mrkva"

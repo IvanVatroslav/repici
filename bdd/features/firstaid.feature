@@ -85,7 +85,23 @@ Feature: First aid and poisons
     Then the nearest vets are, in this order: Izmišljena ambulanta Šapa, Probna ambulanta Zvono, Probna ambulanta Rep
     And the place "Izmišljena ambulanta Šapa" shows "1,0 km zračnom linijom"
     And the page's one filled button is "Nazovi 091 555 0102"
+    And each place in the vet tile shows only its name, its distance and one call button
+    And the vet tile says once, under its places, "Radno vrijeme nije potvrđeno, nazovi prvo"
     And the vet tile links "Više veterinara" to the emergency page
+    And the page does not credit the register
+
+  Scenario: The vet tile says how a register place is known, and the page ends with the register's credit
+    Given the first-aid entry "cokolada" is published as compared with its sources
+    And Marko's browser knows he is in the centre of Zagreb and lets the site know
+    And these register places are loaded from a file:
+      | name                         |
+      | Probna ambulanta iz upisnika |
+    And the moderator has published "Probna ambulanta iz upisnika" without a phone call
+    When Marko opens the first-aid entry "cokolada"
+    And he presses "Pronađi najbliže veterinare" on the page
+    Then the nearest vets are, in this order: Probna ambulanta iz upisnika
+    And the vet tile says once, under its places, "Prema Upisniku Ministarstva poljoprivrede, preuzeto 30. 11. 2026. Nazovi prije dolaska."
+    And the page ends with the register's credit, outside the vet tile
 
   Scenario: With no place published, the vet tile says to call your own vet
     Given the first-aid entry "cokolada" is published as compared with its sources

@@ -1296,27 +1296,36 @@ environment that made them.
   the section you are in (`aria-current`, violet, bold, underlined). At its
   far right, behind a thin divider and in the navigation's manner, is the
   site's one language switch, "EN" or "HR" (heard as "English" or
-  "Hrvatski"), on every screen. The header is one line inside its side
+  "Hrvatski"), on every screen. The items are "Objavi oglas", "Oglasi",
+  "Karta" and, while the vets pages are shown, "Hitno" ("Urgent" in
+  English; the page itself is "Hitno: veterinari"). "Karta" is there from
+  48rem only: on a phone the list page's own list and map switch leads to
+  the map. The header is one line inside its side
   margins at every width from 320 px up, the brand on the page content's
-  left edge and the switch's code on its right edge. Below 30rem the brand
-  is a size smaller and the links closer. Below 24.25rem (388 px) the
+  left edge and the switch's code on its right edge. Measured on a page of
+  each item and one of none, in both languages (6 December 2026): the
+  phone header needs 436 px with the larger brand, so it starts at 30rem
+  (480 px); below that the brand is a size smaller and the links closer
+  (7 px each side). Below 25rem (400 px; the full label needs 388 px) the
   first item shows "Objavi" ("Post") instead of "Objavi oglas" ("Post a
   report"); the short form is only seen, the link's name and what a screen
-  reader hears stay the full label. The site's name is shown from 340 px;
-  only below that is the brand its mark alone. Labels are centred in their
+  reader hears stay the full label. The site's name is shown from 22.5rem
+  (360 px; it needs 347 px); only below that is the brand its mark alone.
+  From 48rem, with "Karta", the header needs 555 px. Labels are centred in their
   reserved boxes, which gives the more even gaps: at least 14 px between
   the words, none more than twice another, 16 px after the name. The
   breakpoints are the measured needs plus at least 12 px, never single
   test widths. Nothing else offers the
   other language (the owner's decision of 5 December 2026, evening). The
   footer is a thin line, the mark, one sentence and a labelled `nav` of
-  two groups: "Pomoć" (Hitno when the vets pages are shown, Prva pomoć i
+  two groups: "Pomoć" (Prva pomoć i
   otrovi when the first-aid section is shown, Što smije, a što ne when
   the food guide is shown, Obavijesti e-mailom,
   Pošalji mi moje poveznice) and "O stranici" (O nama, Podrži stranicu
   when set up, Privatnost, Piši nam); each list is named by its label, not
   a heading. Posting, the reports and the map are in the header only,
-  never in the footer (the owner's decision of 6 December 2026). The
+  never in the footer (the owner's decision of 6 December 2026), and so
+  is "Hitno". The
   groups stand one under the other below 32rem (two columns would break
   the longest links on a phone), side by side from 32rem, and beside the
   brand block on a desk.
@@ -1334,8 +1343,8 @@ environment that made them.
   an address of up to 30 characters is never broken, a longer one breaks
   inside its track.
   `languages.feature` sweeps 320 to 480 px in 10 px steps plus common
-  phones, in a phone-like browser, and 600 to 1280 px, on the home, list
-  and map pages.
+  phones, in a phone-like browser, and 600 to 1280 px, on the home, list,
+  map and emergency pages.
 - One violet for every action: one filled button per page or form, every
   other action outlined. Deep indigo headings. At most one lavender tile per
   page, for what most needs setting apart (the next step or search plan, the

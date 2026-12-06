@@ -148,6 +148,9 @@ def _public_url(context, name: str) -> str:
             f"{base}{curated.EMERGENCY_PATH}?zupanija=grad-zagreb"
         ),
         "the page of vets and shelters": f"{base}{curated.LIST_PATH}",
+        "the page of vets and shelters for Grad Zagreb": (
+            f"{base}{curated.LIST_PATH}?zupanija=grad-zagreb"
+        ),
         "the sitemap": f"{base}/sitemap.xml",
         "the robots file": f"{base}/robots.txt",
         "the first-aid list": f"{base}{first_aid.LIST_PATH}",

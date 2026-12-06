@@ -37,7 +37,7 @@ from .filters import (
     shown_count,
 )
 from .models import PlaceKind
-from .public import county_choices, credits_register, places_shown, public_places
+from .public import county_choices, credits_register, places_shown, public_places, shows_open_state
 
 
 def _visible_or_404() -> None:
@@ -64,6 +64,7 @@ def _county_list(request, vets) -> dict:
         "county_name": dict(counties.COUNTIES)[county],
         "places": shown,
         "more_url": more_url,
+        "show_snapshot": shows_open_state(shown),
         "show_register_credit": credits_register(shown),
     }
 
@@ -89,19 +90,31 @@ def _filtered(request, now):
 @require_safe
 @open_to_search_engines
 def place_list(request):
+    """Rows only for a chosen county; without one, the counties that have a
+    place the other filters keep. The map gets every place they keep."""
     _visible_or_404()
     now = timezone.localtime()
     chosen, places = _filtered(request, now)
+    shown = places if chosen.county else []
+    prefix = f"?{chosen.query_string}&" if chosen.query_string else "?"
+    county_links = [
+        (f"{prefix}{COUNTY_PARAMETER}={code}", name, count)
+        for code, name, count in county_choices(places)
+    ]
     return render(
         request,
         "places/list.html",
         {
-            "places": places,
+            "places": shown,
+            "any_place": bool(places),
+            "county_links": county_links,
+            "county_options": county_choices(public_places(now)),
             "now": now,
             "filter": chosen,
             "kind_choices": KIND_CHOICES,
             "map_config": map_config(),
-            "show_register_credit": credits_register(places),
+            "show_snapshot": shows_open_state(shown),
+            "show_register_credit": credits_register(shown),
         },
     )
 

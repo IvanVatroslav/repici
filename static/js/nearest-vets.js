@@ -16,7 +16,12 @@
    Order (docs/DECISIONS.md, "Hitno"): the nearest places that are open by our
    data first, at most three; then the nearest others, closed ones last among
    each group shown at once (the first few, then each "Show more"), so a
-   closed place next door is never pushed behind one far away. */
+   closed place next door is never pushed behind one far away.
+
+   In the first-aid tile a place is compact: its name, the distance and
+   "Call"; a line that is the same for every place shown (how it is known,
+   "hours not confirmed") is said once under the list. The full rows are
+   on /hitno/. The register's credit ends the page wherever it stands. */
 (function () {
   "use strict";
   var blocks = document.querySelectorAll("[data-nearest]");
@@ -74,6 +79,8 @@
     this.data = block.dataset;
     this.find = block.querySelector(".nearest-find");
     this.results = block.querySelector(".nearest-results");
+    this.credit = block.querySelector(".nearest-credit") || document.querySelector(".nearest-credit");
+    this.tile = block.dataset.oneTitle === undefined;
     this.limit = parseInt(this.data.limit, 10);
     this.here = null;
     this.places = null;
@@ -149,28 +156,46 @@
     }, POSITION);
   };
 
+  function callButton(d, p, isFirst) {
+    var call = element("a", "button" + (isFirst ? " button-primary" : ""), d.call.replace("%(number)s", p.phone));
+    call.href = p.phoneHref;
+    return call;
+  }
+
+  // The tile's place: the name, the distance, "Call", and the lines that are
+  // not the same for every place shown ("shared").
+  Nearest.prototype.compact = function (p, isFirst, shared) {
+    var d = this.data;
+    var li = element("li", "place place-compact place-" + p.state);
+    li.appendChild(element("h3", "place-name", p.name));
+    li.appendChild(element("p", "place-distance", distanceText(d.distance, p.km)));
+    if (!shared.stateLine) li.appendChild(element("p", "place-state", p.stateLine));
+    if (!shared.knownLine) li.appendChild(element("p", "place-checked", p.knownLine));
+    if (p.phoneHref) {
+      var actions = element("p", "place-actions place-actions-compact");
+      actions.appendChild(callButton(d, p, isFirst));
+      li.appendChild(actions);
+    }
+    return li;
+  };
+
   Nearest.prototype.card = function (p, isFirst) {
     var d = this.data;
     var li = element("li", "place place-" + p.state);
     li.appendChild(element("h3", "place-name", p.name));
     li.appendChild(element("p", "place-distance", distanceText(d.distance, p.km)));
-    var chips = element("p", "place-chips");
-    chips.appendChild(element("span", "chip", p.kindLabel));
+    // Vets only here: the kind chip would say nothing.
     if (p.roundTheClock) {
-      chips.appendChild(document.createTextNode(" "));
+      var chips = element("p", "place-chips");
       chips.appendChild(element("span", "chip chip-round", d.round));
+      li.appendChild(chips);
     }
-    li.appendChild(chips);
     li.appendChild(element("p", "place-state", p.stateLine));
     li.appendChild(element("p", "place-address", p.address));
     if (p.hoursNote) li.appendChild(element("p", "place-note", p.hoursNote));
     if (p.note) li.appendChild(element("p", "place-note", p.note));
-    var actions = element("p", "place-actions");
-    if (p.phoneHref) {
-      var call = element("a", "button" + (isFirst ? " button-primary" : ""), d.call.replace("%(number)s", p.phone));
-      call.href = p.phoneHref;
-      actions.appendChild(call);
-    }
+    var actions = element("p", "place-actions" + (p.phoneHref ? "" : " place-actions-no-call"));
+    if (p.phoneHref) actions.appendChild(callButton(d, p, isFirst));
     var directions = element("a", "button", d.directions);
     directions.href = p.directions;
     directions.rel = "noopener";
@@ -199,6 +224,25 @@
     return part;
   };
 
+  // The value every place shares for this field, or "" when they differ.
+  function sharedLine(places, field) {
+    var first = places.length ? places[0][field] : "";
+    return places.every(function (p) { return p[field] === first; }) ? first : "";
+  }
+
+  // The tile's list: compact places, then the lines they all share.
+  Nearest.prototype.compactList = function (places) {
+    var self = this;
+    var shared = { stateLine: sharedLine(places, "stateLine"), knownLine: sharedLine(places, "knownLine") };
+    var part = element("div", "nearest-list");
+    var ul = element("ul", "places");
+    places.forEach(function (p, i) { ul.appendChild(self.compact(p, i === 0, shared)); });
+    part.appendChild(ul);
+    if (shared.stateLine) part.appendChild(element("p", "place-state nearest-shared", shared.stateLine));
+    if (shared.knownLine) part.appendChild(element("p", "place-checked nearest-shared", shared.knownLine));
+    return part;
+  };
+
   Nearest.prototype.render = function (moveFocus) {
     var self = this;
     var here = this.here;
@@ -207,12 +251,13 @@
     var first = this.limit - Math.min(open, MOST_OPEN);
     var order = ordered(this.places, first, parseInt(this.data.moreStep || first, 10));
     this.results.textContent = "";
-    this.results.appendChild(element("p", "places-snapshot", this.snapshot));
+    // Said only when a place shown is known open or closed (as on the server).
+    var snapshot = element("p", "places-snapshot", this.snapshot);
+    this.results.appendChild(snapshot);
     var shown = [];
-    var tile = this.data.oneTitle === undefined;
-    if (tile) {
+    if (this.tile) {
       shown = order.open.concat(order.rest).slice(0, this.limit);
-      this.results.appendChild(this.list("", shown, true));
+      this.results.appendChild(this.compactList(shown));
     } else {
       var restCount = this.restShown || first;
       var rest = order.rest.slice(0, restCount);
@@ -236,7 +281,8 @@
         this.results.appendChild(line);
       }
     }
-    this.block.querySelector(".nearest-credit").hidden = !shown.some(function (p) { return p.usesRegister; });
+    snapshot.hidden = !shown.some(function (p) { return p.state !== "unknown"; });
+    if (this.credit) this.credit.hidden = !shown.some(function (p) { return p.usesRegister; });
     var all = this.block.querySelector(".nearest-all");
     if (all) all.hidden = false;
     this.busy = false;

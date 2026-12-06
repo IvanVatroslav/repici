@@ -217,10 +217,22 @@ orchestrator decided the rest:
 - **No advice and no 112 line**: no vet has read the page.
 - **The first-aid tile** offers the same block, from the same script and
   data: a link to `/hitno/` that, with JavaScript, shows the three nearest
-  vets in the tile.
-- **Not built yet**: the header item, the footer and home page changes and
-  `/veterinari/` by county. "Hitno" does not fit in the header below about
-  424 px without hiding the site's name, which is a decision of its own.
+  vets in the tile, compact (name, distance, "Nazovi"), so the entry's own
+  steps stay near the top; the full cards are on `/hitno/`.
+- **The header item** (the orchestrator's decision J, 6 December 2026):
+  "Hitno" / "Urgent" is the last item, plain, while the vets pages are
+  shown. With four items the header no longer fits a phone, so "Karta"
+  is in the header from 48rem only (the list page's own switch leads to
+  the map) and the breakpoints moved by the rule "measured need plus at
+  least 12 px": the site's name from 22.5rem (needs 347 px, was 340 px),
+  the first item's full label from 25rem (needs 388 px). Rejected: hiding
+  the site's name on phones, and a "Karta" that comes and goes by width
+  band. The English label is "Urgent", shorter than "Emergency", so the
+  reserved width stays that of "Hitno" / "Urgent" in bold.
+- **The footer and the home page's quiet link** to `/hitno/` are gone:
+  the header is on every page (the home page keeps "Dežurni veterinari"
+  in the line under its buttons). `/veterinari/` lists rows only for a chosen
+  county, as `/hitno/` does; the map keeps every point.
 
 ## First aid (built 5 December 2026, switched off)
 

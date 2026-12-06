@@ -30,7 +30,6 @@
   {% if home_count %}<p class="home-count">{% include "reports/_home_count.html" %}</p>{% endif %}
 </section>
 <div class="quiet-links">
-{% if PLACES_VISIBLE %}<p class="quiet-link"><a class="link-action" href="{% url 'places:emergency' %}">{% translate "Emergency: vets and shelters" %}</a><span class="muted">{% translate "Who is open now, with the number to call." %}</span></p>{% endif %}
 <p class="quiet-link"><a class="link-action" href="{% url 'alerts:signup' %}">{% translate "Tell me when something turns up nearby" %}</a><span class="muted">{% translate "An email when a cat or dog is reported near your street." %}</span></p>
 </div>
 {% endblock %}

@@ -89,16 +89,30 @@ def step_one_language_link(context, code, name):
 # a tablet and desks. The phone widths run in a browser that behaves as a
 # phone, whose viewport grows to fit content wider than the screen.
 PHONE_WIDTHS = sorted(
-    {*range(320, 481, 10), 339, 360, 375, 384, 387, 388, 390, 393, 412, 414, 428, 430, 479}
+    {*range(320, 481, 10), 339, 359, 375, 384, 390, 393, 399, 412, 414, 428, 430, 479}
 )
 DESK_WIDTHS = [600, 768, 1024, 1280]
-SWEPT_PAGES = {"the home page": "/", "the list of reports": "/oglasi/", "the map": "/oglasi/karta/"}
+SWEPT_PAGES = {
+    "the home page": "/",
+    "the list of reports": "/oglasi/",
+    "the map": "/oglasi/karta/",
+    "the emergency page": "/hitno/",
+}
 HEADER_HEIGHT_MAX = 66
+# Where the reading column (44rem plus the margins) gets narrower than the
+# content, so its h1 leaves the brand's edge.
+READING_COLUMN_FROM = 768
 TAP_HEIGHT_MIN = 44
 BRAND_GAP_MIN = 16
 LABEL_GAP_MIN = 14
 # Below this width the brand may be its mark alone (site.css).
-NAME_SHOWN_FROM = 340
+NAME_SHOWN_FROM = 360
+# "Karta" is in the header from this width (site.css); "Hitno" is last.
+MAP_ITEM_FROM = 768
+ITEMS = {
+    "Croatian": ["Objavi oglas", "Oglasi", "Karta", "Hitno"],
+    "English": ["Post a report", "Reports", "Map", "Urgent"],
+}
 FIRST_ITEM = {"Croatian": "Objavi oglas", "English": "Post a report"}
 
 # The chrome's measures. The header's parts keep their whole box. In the
@@ -126,13 +140,15 @@ CHROME = """async () => {
     const seen = [...a.querySelectorAll('.nav-full, .nav-short')].find(unclipped);
     return seen ? seen.firstChild : a.firstChild; };
   const parts = [box('header .brand'), box('header nav'), box('header .language-switch')];
-  const targets = [...document.querySelectorAll('header .nav a, header .language-switch')];
+  // "Karta" is not drawn below 48rem: only the items a visitor sees count.
+  const items = [...document.querySelectorAll('header .nav a')].filter(a => a.getClientRects().length);
+  const targets = [...items, document.querySelector('header .language-switch')];
   const inner = document.querySelector('.header-inner');
   const margin = parseFloat(getComputedStyle(inner).paddingRight);
   const name = document.querySelector('header .brand-name');
   const nameShown = unclipped(name)
     && name.getBoundingClientRect().right <= box('header .brand').right + 0.5;
-  const words = [...document.querySelectorAll('header .nav a')].map(a => textOf(shown(a)));
+  const words = items.map(a => textOf(shown(a)));
   words.push(textBox('header .language-switch'));
   const brandEnd = nameShown ? textOf(name.firstChild).right : box('header .brand-mark').right;
   const address = document.querySelector('footer a[href^="mailto:"]');
@@ -147,6 +163,9 @@ CHROME = """async () => {
     switchRight: box('header .language-switch').right,
     brandLeft: box('header .brand').left,
     headingLeft: box('main h1').left,
+    // A page in the centred reading column (the emergency page) starts its
+    // h1 at the column's edge on a desk, not at the brand's.
+    readingColumn: !!document.querySelector('main h1').closest('.wrap-reading'),
     switchTextRight: textBox('header .language-switch').right,
     contentRight: inner.getBoundingClientRect().right - margin,
     nameShown,
@@ -160,6 +179,15 @@ CHROME = """async () => {
 }"""
 
 
+def _item_names(p) -> list[str]:
+    """The header's visible items, by the names a screen reader hears."""
+    links = p.get_by_role("navigation", name=re.compile("^(Glavna navigacija|Main navigation)$"))
+    return links.get_by_role("link").evaluate_all(
+        "links => links.map(a => a.getAttribute('aria-label') || "
+        "(a.querySelector('.nav-full') || a).firstChild.textContent.trim())"
+    )
+
+
 def _misfits(found: dict, width: int) -> list[str]:
     """What is wrong with the header at this width, in words."""
     wrong = []
@@ -171,7 +199,8 @@ def _misfits(found: dict, width: int) -> list[str]:
         wrong.append(f"the header is not one line ({found['headerHeight']} px)")
     if found["lowestTarget"] < TAP_HEIGHT_MIN:
         wrong.append(f"a tap target is {found['lowestTarget']:.1f} px tall")
-    if abs(found["brandLeft"] - found["headingLeft"]) > 1:
+    lined_up = not found["readingColumn"] or found["documentWidth"] < READING_COLUMN_FROM
+    if lined_up and abs(found["brandLeft"] - found["headingLeft"]) > 1:
         wrong.append(
             f"the brand starts at {found['brandLeft']:.1f}, the h1 at {found['headingLeft']:.1f}"
         )
@@ -211,8 +240,8 @@ def _moved(croatian: dict, english: dict) -> list[str]:
 
 
 @when(
-    "{who:Person} opens the home page, the list of reports and the map in Croatian "
-    "and in English at every width from 320 to 1280 px"
+    "{who:Person} opens the home page, the list of reports, the map and the emergency "
+    "page in Croatian and in English at every width from 320 to 1280 px"
 )
 def step_sweep(context, who):
     someone = person(context, who)
@@ -232,6 +261,14 @@ def step_sweep(context, who):
                     first = p.locator("header .nav li:first-child")
                     if first.get_by_role("link", name=full, exact=True).count() != 1:
                         wrongs.append(f'the first item is not named "{full}"')
+                    wanted = [
+                        i
+                        for i in ITEMS[language]
+                        if width >= MAP_ITEM_FROM or i not in ("Karta", "Map")
+                    ]
+                    seen = _item_names(p)
+                    if seen != wanted:
+                        wrongs.append(f"the items are {seen}, not {wanted}")
                     for wrong in wrongs:
                         problems.setdefault(width, []).append(f"{name} in {language}: {wrong}")
                 moved = _moved(found["Croatian"]["places"], found["English"]["places"])
@@ -244,7 +281,8 @@ def step_sweep(context, who):
 @then(
     "at every width the header is one line inside its margins on a page no wider "
     "than the screen, lined up with the page's content, the site's name seen from "
-    "340 px, its first item at least 16 px from the brand and named in full, its "
+    '360 px, "Karta" among its items from 768 px and "Hitno" last, its first '
+    "item at least 16 px from the brand and named in full, its "
     "words at least 14 px apart and no gap more than twice another, its tap targets "
     "at least 44 px tall, the contact address one line, and nothing in the header "
     "or the footer moves between the languages"

@@ -22,11 +22,27 @@ def step_nav_current(context, section):
     assert current.count() == 1, f"No header link {section!r}"
     marked = current.get_attribute("aria-current")
     assert marked in ("page", "true"), f"{section!r} has aria-current={marked!r}"
-    others = [links.nth(i) for i in range(links.count()) if links.nth(i).inner_text() != section]
+    others = [
+        links.nth(i)
+        for i in range(links.count())
+        if links.nth(i).get_attribute("aria-current") is None
+    ]
     looks = {o.evaluate(LINK_LOOK) for o in others}
     assert current.evaluate(LINK_LOOK) not in looks, (
         f"{section!r} looks the same as the other header links"
     )
+
+
+@then('the header\'s items read "{items}" on a screen {width:d} px wide')
+def step_nav_items(context, items, width):
+    p = page(context, "he")
+    p.set_viewport_size({"width": width, "height": 800})
+    links = _nav_links(p)
+    wanted = [item.strip() for item in items.split(",")]
+    expect(links).to_have_count(len(wanted))
+    for number, name in enumerate(wanted):
+        expect(links.nth(number)).to_have_accessible_name(name)
+        expect(links.nth(number)).to_be_visible()
 
 
 @then("the header marks no other section")

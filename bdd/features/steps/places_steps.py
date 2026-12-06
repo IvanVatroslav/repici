@@ -280,7 +280,22 @@ def step_credits_register(context):
 @then("the page does not credit the register")
 def step_no_register_credit(context):
     expect(page(context, "he").locator("main")).to_have_count(1)
-    expect(_register_credit(context)).to_have_count(0)
+    # The first-aid pages hold it hidden until the vet tile shows a register place.
+    seen = _register_credit(context).evaluate_all(
+        "els => els.filter(el => el.checkVisibility()).length"
+    )
+    assert not seen, "The page credits the register"
+
+
+@then("the page ends with the register's credit, outside the vet tile")
+def step_credit_ends_page(context):
+    p = page(context, "he")
+    credit = _register_credit(context)
+    expect(credit).to_be_visible()
+    expect(credit).to_contain_text("Otvorenom dozvolom")
+    expect(p.locator("main .aid-vet-first .places-credit")).to_have_count(0)
+    last = p.locator("main > .wrap > *:visible").last
+    expect(last.locator(".places-credit")).to_have_count(1)
 
 
 @when('the moderator runs "{action:Q}" on every place in the administration\'s list')
@@ -447,6 +462,7 @@ def step_open_emergency_county(context, who, county):
 
 
 @then("the emergency page offers only these counties: {items}")
+@then("the page offers only these counties: {items}")
 def step_counties_offered(context, items):
     rows = page(context, "he").locator(".county-links li")
     shown = [" ".join(text.split()) for text in rows.all_inner_texts()]
@@ -462,6 +478,13 @@ def step_county_heading(context, name):
 @when("{who:Person} opens the page of vets and shelters")
 def step_open_places(context, who):
     page(context, who).goto(context.base_url + curated.LIST_PATH)
+
+
+@when('{who:Person} opens the page of vets and shelters and chooses "{county:Q}"')
+def step_open_places_county(context, who, county):
+    p = page(context, who)
+    p.goto(context.base_url + curated.LIST_PATH)
+    ui.click_and_wait(p, _county_link(p, county))
 
 
 # --- What a place shows -----------------------------------------------------------
@@ -532,6 +555,16 @@ def _croatian_date(moment: datetime) -> str:
 def step_place_checked(context, name, days):
     day = curated.zagreb_now() - timedelta(days=days)
     expect(_card(context, name)).to_contain_text(f"Provjereno telefonom: {_croatian_date(day)}")
+
+
+@then("the page does not say what time its state is from")
+def step_no_snapshot_time(context):
+    p = page(context, "he")
+    expect(curated.cards(p).first).to_be_visible()
+    text = ui.visible_text(p)
+    assert "Otvoreno i zatvoreno računamo za" not in text, (
+        "The page says what time its state is from"
+    )
 
 
 @then("the page says what time its state is from")
@@ -673,13 +706,6 @@ def _emergency_links(scope):
     return scope.locator(f'a[href="{curated.EMERGENCY_PATH}"]')
 
 
-@then('the page\'s main part links "{text:Q}" to the emergency page')
-def step_main_links(context, text):
-    link = _emergency_links(page(context, "he").locator("main")).filter(has_text=text)
-    expect(link).to_have_count(1)
-    expect(link).to_be_visible()
-
-
 @then(
     'the line right under the three buttons says "{question:Q}" '
     'and links "{text:Q}" to the emergency page'
@@ -692,15 +718,30 @@ def step_hero_line_links(context, question, text):
     expect(_emergency_links(line).filter(has_text=text)).to_have_count(1)
 
 
-@then('the footer links "{text:Q}" to the emergency page')
-def step_footer_links(context, text):
-    link = _emergency_links(page(context, "he").locator("footer")).filter(has_text=text)
-    expect(link).to_have_count(1)
+@then('the header\'s last item links "{text:Q}" to the emergency page')
+def step_header_last_item(context, text):
+    last = page(context, "he").locator("header .nav > li").last.locator("a")
+    expect(last).to_have_text(text)
+    expect(last).to_be_visible()
+    expect(last).to_have_attribute("href", re.compile(r"^(/en)?/hitno/$"))
 
 
-@then("the header has no link to the emergency page")
-def step_header_no_link(context):
-    expect(_emergency_links(page(context, "he").locator("header"))).to_have_count(0)
+@when('{who:Person} follows "{text:Q}" in the header')
+def step_follow_in_header(context, who, text):
+    p = page(context, who)
+    ui.click_and_wait(p, p.locator("header").get_by_role("link", name=text, exact=True))
+
+
+@then("the page's main part links to the emergency page only from that line")
+def step_main_only_hero_line(context):
+    p = page(context, "he")
+    expect(_emergency_links(p.locator("main"))).to_have_count(1)
+    expect(_emergency_links(p.locator(".hero .entry-choices + p"))).to_have_count(1)
+
+
+@then("the footer has no link to the emergency page")
+def step_footer_no_link(context):
+    expect(_emergency_links(page(context, "he").locator("footer"))).to_have_count(0)
 
 
 @then('the box "{title:Q}" links "{text:Q}" to the emergency page')
@@ -834,6 +875,50 @@ def step_said_instead(context, text):
     expect(p.locator(f"{NEAREST} .nearest-find")).to_be_hidden()
 
 
+@then('the page says, where the button was, "{text:Q}" with no link in it')
+def step_said_instead_plainly(context, text):
+    step_said_instead(context, text)
+    denied = page(context, "he").locator(f"{NEAREST} .nearest-denied")
+    expect(denied).to_have_text(text)
+    expect(denied.locator("a")).to_have_count(0)
+
+
+# --- The first-aid tile's compact places ------------------------------------------
+
+TILE = "main .aid-vet-first"
+
+
+@then("each place in the vet tile shows only its name, its distance and one call button")
+def step_tile_compact(context):
+    p = page(context, "he")
+    places = p.locator(f"{TILE} ul.places > li.place")
+    expect(places.first).to_be_visible()
+    parts = places.evaluate_all(
+        "lis => lis.map(li => [...li.children].map("
+        "c => c.className + ':' + c.querySelectorAll('a').length))"
+    )
+    for shown in parts:
+        compact = ["place-name:0", "place-distance:0", "place-actions place-actions-compact:1"]
+        assert shown == compact, f"A place in the tile shows {shown}"
+    expect(p.locator(f"{TILE} .chip")).to_have_count(0)
+    expect(p.locator(f"{TILE} .place-address")).to_have_count(0)
+    expect(p.locator(TILE).get_by_role("link", name="Upute")).to_have_count(0)
+    filled = p.locator(f"{TILE} .place .button-primary")
+    expect(filled).to_have_count(1)
+    expect(places.first.locator(".button-primary")).to_have_count(1)
+
+
+@then('the vet tile says once, under its places, "{text:Q}"')
+def step_tile_shared_line(context, text):
+    p = page(context, "he")
+    shared = p.locator(
+        f"{TILE} .nearest-list > ul.places + p, {TILE} .nearest-list > ul.places + p + p"
+    )
+    expect(shared.filter(has_text=text)).to_have_count(1)
+    inside = p.locator(f"{TILE} ul.places").inner_text()
+    assert text not in inside, f"A place in the tile repeats {text!r}"
+
+
 @then("the page offers no button to find the nearest vets")
 def step_no_find_button(context):
     p = page(context, "he")
@@ -914,3 +999,69 @@ def step_tile_links(context, text):
     link = tile.get_by_role("link", name=text, exact=True)
     expect(link).to_be_visible()
     expect(link).to_have_attribute("href", curated.EMERGENCY_PATH)
+
+
+# --- The places' action row ------------------------------------------------------
+
+# One row from 23rem (site.css, .place-actions): the longest call of the
+# register's places plus "Upute" in its 7rem track, plus 12 px.
+ACTIONS_ONE_ROW_FROM = 368
+ACTION_ROW_WIDTHS = [*range(320, 481, 10), 359, 367, 368, 375, 412, 768, 1280]
+ACTION_ROWS = """async () => {
+  await document.fonts.ready;
+  return [...document.querySelectorAll('main .place-actions')].map(row =>
+    [...row.querySelectorAll('.button')].map(b => {
+      const r = b.getBoundingClientRect();
+      const first = row.querySelector('.button').getBoundingClientRect();
+      return {left: r.left, top: r.top, width: r.width, bottom: r.bottom,
+              below: r.top - first.top, fits: b.scrollWidth <= b.clientWidth + 0.5};
+    }));
+}"""
+
+
+@when(
+    "{who:Person} measures the action rows of the emergency page for Grad Zagreb at every "
+    "width from 320 to 480 px and at 768 and 1280 px, in Croatian and in English"
+)
+def step_measure_action_rows(context, who):
+    someone = person(context, who)
+    p = context.cast.new_browser(someone, viewport={"width": 320, "height": 800}, phone=True)
+    context.action_rows = {}
+    for width in ACTION_ROW_WIDTHS:
+        p.set_viewport_size({"width": width, "height": 800})
+        for prefix in ("", "/en"):
+            p.goto(f"{context.base_url}{prefix}{curated.EMERGENCY_PATH}?zupanija=grad-zagreb")
+            context.action_rows[(width, "en" if prefix else "hr")] = p.evaluate(ACTION_ROWS)
+
+
+def _action_row_wrongs(width: int, language: str, row: list[dict]) -> list[str]:
+    call, directions = row
+    one_row = abs(call["top"] - directions["top"]) < 1
+    wrong = []
+    if one_row != (width >= ACTIONS_ONE_ROW_FROM):
+        wrong.append(f"{width} {language}: {'one row' if one_row else 'two rows'}")
+    if not one_row and directions["top"] < call["bottom"]:
+        wrong.append(f"{width} {language}: the buttons overlap")
+    if not (call["fits"] and directions["fits"]):
+        wrong.append(f"{width} {language}: a label does not fit its button")
+    return wrong
+
+
+@then(
+    'each place\'s call and "Upute" share one row from 368 px and stand one under the other '
+    "below it, every label fits its button, and nothing in the row moves between the languages"
+)
+def step_action_rows(context):
+    wrong = []
+    for (width, language), rows in context.action_rows.items():
+        assert rows, f"No place's actions at {width} px in {language}"
+        for row in rows:
+            wrong += _action_row_wrongs(width, language, row)
+        if language != "hr":
+            continue
+        for here, there in zip(rows, context.action_rows[(width, "en")], strict=True):
+            for a, b in zip(here, there, strict=True):
+                # The row's own top may move with the lines above it.
+                if any(abs(a[k] - b[k]) > 1 for k in ("left", "below", "width")):
+                    wrong.append(f"{width}: a button moves between the languages")
+    assert not wrong, "; ".join(sorted(set(wrong))[:8])

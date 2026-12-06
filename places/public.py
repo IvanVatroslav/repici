@@ -253,6 +253,12 @@ def county_choices(places: list[PublicPlace]) -> list[tuple[str, str, int]]:
     return sorted(chosen, key=lambda row: (row[0] != zagreb, counties.fold(row[1])))
 
 
+def shows_open_state(places: list[PublicPlace]) -> bool:
+    """Whether a list of ``places`` needs the line saying when "open" and
+    "closed" were worked out: only if one of them is known to be either."""
+    return any(place.state != opening.UNKNOWN for place in places)
+
+
 def credits_register(places: list[PublicPlace]) -> bool:
     """Whether a page showing ``places`` must credit the register."""
     return any(place.uses_register for place in places)

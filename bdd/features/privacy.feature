@@ -406,7 +406,7 @@ Feature: Privacy on public pages
     When a visitor opens the emergency page for Grad Zagreb
     Then none of the private details appear on the page or in its source
     And the page and its source name "Izmišljena ambulanta Šapa" but neither who checked it nor the unpublished place
-    When a visitor opens the page of vets and shelters
+    When a visitor opens the page of vets and shelters for Grad Zagreb
     Then none of the private details appear on the page or in its source
     And the page and its source name "Izmišljena ambulanta Šapa" but neither who checked it nor the unpublished place
     When a visitor downloads the map data of vets and shelters
@@ -439,7 +439,7 @@ Feature: Privacy on public pages
     And the moderator has published "Probna nacrt ambulanta" without a phone call
     When a visitor opens the emergency page for Grad Zagreb
     Then the page and its source name "Probna nacrt ambulanta" but nothing of where it was collected from
-    When a visitor opens the page of vets and shelters
+    When a visitor opens the page of vets and shelters for Grad Zagreb
     Then the page and its source name "Probna nacrt ambulanta" but nothing of where it was collected from
     When a visitor downloads the map data of vets and shelters
     Then the map data names "Probna nacrt ambulanta" but nothing of where it was collected from
@@ -454,7 +454,7 @@ Feature: Privacy on public pages
     And the moderator has published "Probna ambulanta iz upisnika" without a phone call
     When a visitor opens the emergency page for Grad Zagreb
     Then the page and its source name "Probna ambulanta iz upisnika" but nothing of where it was collected from
-    When a visitor opens the page of vets and shelters
+    When a visitor opens the page of vets and shelters for Grad Zagreb
     Then the page and its source name "Probna ambulanta iz upisnika" but nothing of where it was collected from
     When a visitor downloads the map data of vets and shelters
     Then the map data names "Probna ambulanta iz upisnika" but nothing of where it was collected from

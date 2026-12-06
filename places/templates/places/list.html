@@ -7,7 +7,7 @@
 <div class="places-layout">
 <div class="places-main">
 {% include "places/_call_first.html" %}
-{% include "places/_snapshot.html" %}
+{% if show_snapshot %}{% include "places/_snapshot.html" %}{% endif %}
 {# Plain GET, so the filters work without JavaScript (places/filters.py). #}
 <form method="get" class="filters place-filters" id="place-filters">
   <fieldset class="field">
@@ -18,6 +18,13 @@
       {% endfor %}
     </div></div>
   </fieldset>
+  <p class="field">
+    <label for="place-county">{% translate "County" %}</label>
+    <select id="place-county" name="zupanija">
+      <option value="">{% translate "Every county" %}</option>
+      {% for code, name, count in county_options %}<option value="{{ code }}"{% if filter.county == code %} selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </p>
   <fieldset class="field">
     <legend>{% translate "Show only" %}</legend>
     <div class="choices"><div>
@@ -30,6 +37,14 @@
 {% if places %}
   <ul class="places">{% for p in places %}{% include "places/_place.html" %}{% endfor %}</ul>
   {% if show_register_credit %}{% register_credit %}{% endif %}
+{% elif any_place and not filter.county %}
+  {# Hundreds of places: rows only for a chosen county; the map still has them all. #}
+  <section class="counties" aria-labelledby="counties-title">
+    <h2 id="counties-title">{% translate "Choose a county" %}</h2>
+    <ul class="county-links">{% for url, name, count in county_links %}
+      <li><a href="{{ url }}">{{ name }}</a> <span class="county-count">{% blocktranslate count n=count %}{{ n }} place{% plural %}{{ n }} places{% endblocktranslate %}</span></li>{% endfor %}
+    </ul>
+  </section>
 {% else %}
   <div class="empty">
     <p>{% if filter.is_set %}{% translate "No place matches these filters." %}{% else %}{% translate "No place has been checked yet." %}{% endif %}</p>

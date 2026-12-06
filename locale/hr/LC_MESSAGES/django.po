@@ -3504,8 +3504,6 @@ msgstr "Prema njihovoj stranici, pročitano %(date)s Nazovi prije dolaska."
 msgid "Website"
 msgstr "Web-stranica"
 
-msgid "Emergency: vets and shelters"
-msgstr "Hitno: veterinari i skloništa"
 
 msgid "No place has been checked yet."
 msgstr "Još nema provjerenih mjesta."
@@ -3544,8 +3542,6 @@ msgstr "Zatvoreno ili nepotvrđeno"
 msgid "The map needs JavaScript. The list works without it."
 msgstr "Karta treba JavaScript. Popis radi i bez njega."
 
-msgid "Who is open now, with the number to call."
-msgstr "Tko je sada otvoren, s brojem koji možeš nazvati."
 msgid ""
 "Write your own first name. Names of offices and organisations are not "
 "accepted, because we cannot check who is writing."
@@ -6387,3 +6383,23 @@ msgstr "Kad pritisneš „Pronađi najbliže veterinare”, preglednik te pita s
 
 msgid "The “Near me” button on the list of reports works differently: it puts your location in the page's address, to five decimal places (about a metre), so it reaches our server to find the reports near you, and your browser's history keeps it."
 msgstr "Gumb „U mojoj blizini” na popisu oglasa radi drukčije: tvoj položaj stavlja u adresu stranice, na pet decimala (oko metar), pa ga naš poslužitelj dobiva da nađe oglase u tvojoj blizini, a pamti ga i povijest tvog preglednika."
+
+# Hitno, slice 3: the header item, /veterinari/ by county, the refused line
+msgctxt "header: the emergency page"
+msgid "Urgent"
+msgstr "Hitno"
+
+msgid "Choose a county."
+msgstr "Odaberi županiju."
+
+msgid "County"
+msgstr "Županija"
+
+msgid "Every county"
+msgstr "Sve županije"
+
+msgid "%(n)s place"
+msgid_plural "%(n)s places"
+msgstr[0] "%(n)s mjesto"
+msgstr[1] "%(n)s mjesta"
+msgstr[2] "%(n)s mjesta"

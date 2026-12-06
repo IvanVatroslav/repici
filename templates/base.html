@@ -31,7 +31,9 @@
         <ul class="nav">
           <li><a href="{% url 'reports:home' %}"{% if here == "reports:home" %} aria-current="page"{% elif here == "reports:create" %} aria-current="true"{% endif %}><span class="nav-full" data-label="{% translate "Post a report" %}" data-twin="{% language twin %}{% translate "Post a report" %}{% endlanguage %}">{% translate "Post a report" %}</span><span class="nav-short" aria-hidden="true" data-label="{% translate "Post" context "header: the short form of Post a report" %}" data-twin="{% language twin %}{% translate "Post" context "header: the short form of Post a report" %}{% endlanguage %}">{% translate "Post" context "header: the short form of Post a report" %}</span></a></li>
           <li><a href="{% url 'reports:list' %}"{% if here == "reports:list" %} aria-current="page"{% elif here == "reports:detail" %} aria-current="true"{% endif %} data-label="{% translate "Reports" %}" data-twin="{% language twin %}{% translate "Reports" %}{% endlanguage %}">{% translate "Reports" %}</a></li>
-          <li><a href="{% url 'reports:map' %}"{% if here == "reports:map" %} aria-current="page"{% endif %} data-label="{% translate "Map" %}" data-twin="{% language twin %}{% translate "Map" %}{% endlanguage %}">{% translate "Map" %}</a></li>
+          {# From 48rem only: on a phone the list page's own list and map switch leads to the map (site.css). #}
+          <li class="nav-map"><a href="{% url 'reports:map' %}"{% if here == "reports:map" %} aria-current="page"{% endif %} data-label="{% translate "Map" %}" data-twin="{% language twin %}{% translate "Map" %}{% endlanguage %}">{% translate "Map" %}</a></li>
+          {% if PLACES_VISIBLE %}<li><a href="{% url 'places:emergency' %}"{% if here == "places:emergency" %} aria-current="page"{% elif here == "places:list" or here == "firstaid:list" or here == "firstaid:detail" %} aria-current="true"{% endif %} data-label="{% translate "Urgent" context "header: the emergency page" %}" data-twin="{% language twin %}{% translate "Urgent" context "header: the emergency page" %}{% endlanguage %}">{% translate "Urgent" context "header: the emergency page" %}</a></li>{% endif %}
         </ul>
       </nav>
       {% endwith %}
@@ -67,7 +69,6 @@
         <div class="footer-group">
           <p class="footer-label" id="footer-help">{% translate "Help" %}</p>
           <ul class="footer-links" aria-labelledby="footer-help">
-            {% if PLACES_VISIBLE %}<li><a href="{% url 'places:emergency' %}">{% translate "Emergency: vets and shelters" %}</a></li>{% endif %}
             {% if FIRST_AID_VISIBLE %}<li><a href="{% url 'firstaid:list' %}">{% translate "First aid and poisons" %}</a></li>{% endif %}
             {% if GUIDE_VISIBLE %}<li><a href="{% url 'firstaid:guide_list' %}">{% translate "What's safe and what isn't" %}</a></li>{% endif %}
             <li><a href="{% url 'alerts:signup' %}">{% translate "Email alerts" %}</a></li>

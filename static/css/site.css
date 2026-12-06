@@ -210,14 +210,17 @@ summary:hover { text-decoration: underline; text-decoration-thickness: 2px; text
    by a layer that moves nothing (::before is the divider). */
 .language-switch::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2.75rem; margin-left: -1.375rem; }
 /* Phones, with the page's own margins at every width. What the header needs
-   was measured in a phone-like browser, in both languages, on the home, list
-   and map pages (their bold current item differs), and each step starts at
-   least 12px above it. The full header needs about 428px, so it starts at
-   30rem (480px). Below that the brand is a size smaller and the links
-   closer: about 375px, so from 24.25rem (388px). Below that the first item
-   shows its short form ("Objavi", "Post"): about 328px, so from 21.25rem
-   (340px). Only below that is the brand its mark alone (the name stays for
-   screen readers). bdd/features/languages.feature sweeps 320 to 480px. */
+   was measured in a phone-like browser, in both languages, on a page of
+   each item (its bold current item differs) and one of none, and each step
+   starts at least 12px above it. Below 48rem the items are "Objavi oglas",
+   "Oglasi" and "Hitno". With the larger brand they need about 436px, so
+   it starts at 30rem (480px). Below that the brand is a size smaller and
+   the links closer, and the first item's full label needs about 388px, so
+   it shows from 25rem (400px); below that it shows its short form
+   ("Objavi", "Post"). The site's name then needs about 347px, so it shows
+   from 22.5rem (360px); only below that is the brand its mark alone (the
+   name stays for screen readers). bdd/features/languages.feature sweeps
+   320 to 480px. */
 @media (max-width: 29.99rem) {
   .header-inner { gap: 0 .375rem; }
   .brand { font-size: var(--font-size-20); gap: .125rem; margin-right: .25rem; }
@@ -225,12 +228,17 @@ summary:hover { text-decoration: underline; text-decoration-thickness: 2px; text
   .nav a { padding: 0 .4375rem; }
   .language-switch { width: 1.75rem; }
 }
-@media (max-width: 24.24rem) {
-  .nav a { padding: 0 .375rem; }
+/* "Karta" from 48rem only: on a phone the list page's own list and map
+   switch leads to the map. */
+.nav > .nav-map { display: none; }
+@media (min-width: 48rem) {
+  .nav > .nav-map { display: flex; }
+}
+@media (max-width: 24.99rem) {
   .nav-full { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .nav-short { display: flex; }
 }
-@media (max-width: 21.24rem) {
+@media (max-width: 22.49rem) {
   .brand-name { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .brand-mark { width: 24px; height: 24px; }
   /* The mark alone is 24px: its tap target is 44px all round, drawn by a
@@ -803,8 +811,20 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
 .place-open .place-state { color: var(--found); }
 .place-address, .place-note { margin: .15rem 0 0; }
 .place-note { color: var(--muted); }
-/* One button to a row, of one width, so "Upute" never moves when "Nazovi 091..." becomes "Call 091...". */
-.place-actions { margin: 1rem 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; max-width: 24rem; }
+/* "Nazovi" and "Upute" share one row in fixed tracks, as the report page's
+   action row: "Upute" in the small track, 7rem, as wide as the wider of
+   "Upute" / "Directions" (about 104px; 6rem would cut "Directions"); the
+   call takes the rest. Nothing moves when "Nazovi 091..." becomes "Call
+   091...". The longest call of the register's places, "Nazovi 091 504
+   5704", is about 185px, so the row needs about 305px of content, a 353px
+   screen: one row from 23rem (368px), one under the other below it. */
+.place-actions { margin: 1rem 0 0; display: grid; grid-template-columns: minmax(0, 1fr) 7rem; gap: .5rem; max-width: 24rem; }
+.place-actions .button { width: 100%; min-width: 0; padding-left: .75rem; padding-right: .75rem; white-space: nowrap; }
+.place-actions-no-call { grid-template-columns: 7rem; }
+.place-actions-compact { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 22.99rem) {
+  .place-actions { grid-template-columns: minmax(0, 1fr); }
+}
 .place-checked { margin: var(--space-16) 0 0; color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
 /* As wide as the places' buttons (24rem): both rows of chips and the buttons end at one edge. */
 .place-filters { margin-top: 1.5rem; margin-bottom: 0; border-bottom: 0; max-width: 24rem; }
@@ -838,9 +858,16 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
 /* In the first-aid tile: the three nearest under the button, on the tile's tint. */
 .nearest-tile { margin: 0 0 var(--space-16); }
 .nearest-tile .places { margin-top: var(--space-8); }
-/* The kind chip is the tile's own tint: white on it, so it still reads as a chip. */
-.nearest-tile .chip { background: var(--page); }
-.nearest-tile .place:last-child { border-bottom: 0; padding-bottom: 0; }
+/* Compact rows: a name, the distance and "Nazovi"; the lines they share
+   stand once under the list. */
+.nearest-tile .place { padding: var(--space-16) 0; }
+.nearest-tile .place-name { font-size: var(--font-size-16); line-height: 1.5rem; }
+.nearest-tile .place-distance { margin-top: 0; }
+.nearest-tile .place-state { margin-top: var(--space-8); }
+.nearest-tile .place-checked { margin-top: var(--space-8); }
+.nearest-tile .place-actions { margin-top: var(--space-8); }
+.nearest-tile .places { border-bottom: 1px solid var(--line); }
+.nearest-tile .place:last-child { border-bottom: 0; }
 .nearest-tile .nearest-help, .nearest-tile .nearest-denied, .nearest-tile .nearest-failed, .nearest-tile .nearest-all { margin: var(--space-8) 0 0; }
 
 /* First aid (firstaid/): the vet tile first, then the search, the kinds as

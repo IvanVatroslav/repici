@@ -1,4 +1,5 @@
-"""places/public.py: what a place says about how it is known, and the counties offered."""
+"""places/public.py: what a place says about how it is known, the counties offered and the
+"open and closed as of" line."""
 
 from dataclasses import replace
 from datetime import date
@@ -7,7 +8,7 @@ from django.test import SimpleTestCase
 from django.utils import translation
 
 from places import opening
-from places.public import PublicPlace, county_choices, known_line
+from places.public import PublicPlace, county_choices, known_line, shows_open_state
 
 DAY = date(2026, 12, 3)
 # An invented place; only its county and name matter here.
@@ -92,3 +93,13 @@ class CountyChoicesTests(SimpleTestCase):
     def test_no_place_means_no_county(self):
         """A county without a place is never offered."""
         self.assertEqual(county_choices([]), [])
+
+
+class ShowsOpenStateTests(SimpleTestCase):
+    def test_the_time_line_shows_only_when_a_place_is_known_open_or_closed(self):
+        """Only "hours not confirmed" places: no "open and closed as of" line, it would be noise."""
+        unknown = [PLACE, replace(PLACE, name="Druga")]
+        self.assertFalse(shows_open_state(unknown))
+        self.assertFalse(shows_open_state([]))
+        for state in (opening.OPEN, opening.CLOSED):
+            self.assertTrue(shows_open_state([*unknown, replace(PLACE, state=state)]))

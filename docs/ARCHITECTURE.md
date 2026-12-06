@@ -880,18 +880,34 @@ shell").
   when the permission was granted before. With `?zupanija=` the page lists
   that county's vets on the server, round-the-clock first, then open now,
   then the rest, five at a time (`?broj=`), which works without JavaScript.
-  The first-aid tile includes the same block with three places.
+  The first-aid tile includes the same block with three places, compact:
+  each a name, the distance and one "Nazovi <number>" (the first filled),
+  then how they are known once when it is the same for all three, and
+  "Više veterinara" to `/hitno/`. The register's credit ends the entry's
+  page, after its content, when a register place is shown.
   `/veterinari/` adds GET filters
-  (`?otvoreno=1`, `?0-24=1`, `?vrsta=veterinar|skloniste`, read by
-  `places/filters.py`) and a Leaflet map (`static/js/places-map.js`) fed by
-  the GeoJSON with the same filters. Both work without JavaScript; only the
+  (`?otvoreno=1`, `?0-24=1`, `?vrsta=veterinar|skloniste`, `?zupanija=`,
+  read by `places/filters.py`) and a Leaflet map (`static/js/places-map.js`)
+  fed by the GeoJSON with the same filters. It lists places only for a
+  chosen county; without one it offers the counties that have a place the
+  other filters keep, each with its count, and the map still shows every
+  place they keep. On `/hitno/` the cards leave out the kind chip (it lists
+  only vets), and "Nazovi" and "Upute" share one row in fixed tracks from
+  23rem ("Upute" 7rem), one under the other below it. The line "Otvoreno i
+  zatvoreno računamo za HH:MM" shows only when a place shown has a known
+  open or closed state (`places.public.shows_open_state`, the script the
+  same). Both work without JavaScript; only the
   map needs it. Places are squares (filled when open now, outlined
   otherwise), reports are circles. The call button is a `tel:` link and
   "Upute" is a plain link to Google Maps directions: nothing loads from
   Google until it is followed.
-- **Links to `/hitno/`.** The home page, the footer, the finder's "Što
-  sada?" box and the vet and shelter steps of the search plan
-  (`Step.link == "places"`), never the top navigation.
+- **Links to `/hitno/`.** The header's last item "Hitno" ("Urgent"), on
+  every page while `places_shown()`, the current section on `/hitno/`,
+  `/veterinari/` and the first-aid pages; the first-aid tile's button and "Više veterinara"; the
+  finder's "Što sada?" box and the vet and shelter steps of the search
+  plan (`Step.link == "places"`); on the home page also "Dežurni
+  veterinari" in the line under its buttons. Not the footer, and no longer
+  the home page's quiet link: the header is on every page.
 - **Admin.** The list is ordered by `last_checked`, oldest first (places
   nobody phoned last), and its "Provjera" column says "Istekla: nazovi
   ponovno", the day the check stops counting, or "Nije provjereno
