@@ -3,6 +3,7 @@
 {% block content %}
 <h1>{% translate "About" %}</h1>
 <p>{% blocktranslate %}{{ SITE_NAME }}: a site that helps lost pets in Zagreb get home.{% endblocktranslate %} {% translate "Here you can post a lost, found or spotted animal with photos and a place on the map, and look through what others have posted. Cats come first, and dogs are here too." %}</p>
+<p>{% translate "I build this site out of one wish: to help animals as much as I can. I do not intend to make money from it." %}</p>
 <p>{% translate "The person who found an animal and its owner write to each other through the site, without seeing each other's email address or phone number." %}</p>
 {% if home_count %}<p class="home-count">{% include "reports/_home_count.html" %}</p>{% endif %}
 
@@ -15,10 +16,11 @@
 </section>
 
 <h2>{% translate "Who is behind it" %}</h2>
-<p>{% translate "There is no company and no association behind the site. One person builds and runs it." %}</p>
+<p>{% translate "There is no company and no association behind the site. I build and run it as a private person." %}</p>
 
 <h2>{% translate "What it costs" %}</h2>
-<p>{% translate "Running the site costs money: a server, a domain and sending email. The person who runs it pays for them." %}</p>
+<p>{% translate "Running the site costs money: a server, a domain and sending email. I pay for them myself." %}</p>
+<p>{% translate "If the site ever grows so much that I cannot, I will ask for donations or find another way to pay for the servers. Making money is not the aim." %}</p>
 {% if SUPPORT_PAGE_VISIBLE %}<p>{% url 'reports:support' as support_url %}{% blocktranslate %}If you want to help with these costs, see <a href="{{ support_url }}">how to support the site</a>.{% endblocktranslate %}</p>{% endif %}
 
 <h2>{% translate "Contact" %}</h2>

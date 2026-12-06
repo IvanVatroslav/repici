@@ -959,8 +959,9 @@ Why in `docs/DECISIONS.md`. Two plain pages in `reports/views_public.py`,
 linked from the footer, with no tables and no script of their own.
 
 - **`/o-nama/`** (`reports:about`, always on): what the site is for, the
-  promise in the page's one lavender tile, that one person runs it, what it
-  costs and `CONTACT_EMAIL`. It has no filled button.
+  promise in the page's one lavender tile, why the site exists and that it
+  is not there to make money (in the owner's voice, first person), that a
+  private person runs it, what it costs and `CONTACT_EMAIL`. It has no filled button.
 - **`/podrzi/`** (`reports:support`): visible only when
   `SUPPORT_PAGE_VISIBLE`, which `core/settings.py` sets when `DONATION_URL`
   or the pair `DONATION_IBAN` and `DONATION_RECIPIENT` is set. The three are
