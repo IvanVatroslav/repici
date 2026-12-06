@@ -775,7 +775,8 @@ page.
 
 `places/`; why in `docs/DECISIONS.md`. Shown only while
 `places.public.places_shown()` is true: `PLACES_VISIBLE` is on (off by
-default) and at least one place is published. Otherwise `/hitno/`,
+default) and at least one vet is published (`/hitno/` lists vets only, so
+a published shelter alone would leave it empty). Otherwise `/hitno/`,
 `/veterinari/` and `/veterinari/karta.geojson` answer 404, the sitemap
 leaves them out and no template links to them (the `PLACES_VISIBLE`
 context variable, which is that function's answer, asked only by a page
@@ -845,7 +846,9 @@ shell").
   `places.public.PublicPlace` objects, built field by field from published
   places. `checked_by`, `sources`, `source_note` and `import_key` are not
   among the fields; `PublicPlace.is_phone_checked`, `is_from_register` and
-  `checked_on` say how the data is known. The pages show the time of the
+  `checked_on` say how the data is known, and `known_line`
+  (`places.public.known_line`) says it in the page's language. The pages
+  show the time of the
   snapshot, for each place "Provjereno telefonom: <date>" (phoned),
   "Prema Upisniku Ministarstva poljoprivrede, preuzeto <date> Nazovi prije
   dolaska." (nobody phoned, `known_from` "register") or "Prema njihovoj
@@ -853,7 +856,12 @@ shell").
   its website, also when the register is a further source), never a
   stronger claim, and "always call before you go"; a place with no hours
   says "Radno vrijeme nije potvrđeno, nazovi prvo", never closed; there is
-  no medical advice. The GeoJSON carries none of these lines.
+  no medical advice. The GeoJSON (`Cache-Control: max-age=60`) gives each
+  place the lines as the page writes them in the address's language
+  (`stateLine`, `knownLine`), the public notes, the website,
+  `usesRegister`, the phone and the directions link. At the top it gives
+  `generatedAt` and `snapshotLine`, the time "open" and "closed" were
+  worked out. `privacy.feature` pins the list of keys.
   `public_places` asks the database whether the register is among a
   place's sources (`PublicPlace.uses_register`) without loading them; a
   page that shows such a place ends its list with the licence's credit

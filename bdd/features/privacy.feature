@@ -412,6 +412,8 @@ Feature: Privacy on public pages
     When a visitor downloads the map data of vets and shelters
     Then none of the private details appear in it
     And the map data names "Izmišljena ambulanta Šapa" but neither who checked it nor the unpublished place
+    And the map data has only these keys: type, generatedAt, snapshotLine, features
+    And each place in the map data has only these properties: name, kind, kindLabel, address, state, stateLine, roundTheClock, phone, phoneHref, directions, hoursNote, note, website, knownLine, usesRegister
 
   Scenario: A published place shows nothing of where its draft was collected from
     # A draft's source addresses, what they say and its key in the drafts

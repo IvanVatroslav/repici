@@ -687,6 +687,24 @@ def step_places_data_internal(context, name):
     assert not found, f"Internal data of places is in the map data: {found}"
 
 
+@then("the map data has only these keys: {keys}")
+def step_places_data_keys(context, keys):
+    found = sorted(context.geojson.json())
+    assert found == sorted(split_list(keys)), f"The map data has the keys {found}"
+
+
+@then("each place in the map data has only these properties: {names}")
+def step_places_data_properties(context, names):
+    features = context.geojson.json()["features"]
+    assert features, "The map data has no place, so the check proves nothing"
+    allowed = sorted(split_list(names))
+    for feature in features:
+        parts = sorted(feature)
+        assert parts == ["geometry", "properties", "type"], f"A place has {parts}"
+        found = sorted(feature["properties"])
+        assert found == allowed, f"A place in the map data has the properties {found}"
+
+
 def _where_places_came_from(context, shown: str) -> list[str]:
     """What of the drafts' internal origin is in a text: their sources (the
     addresses and their host), what the sources say (a register row's line

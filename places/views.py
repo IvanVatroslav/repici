@@ -9,11 +9,13 @@ published, because a page with nothing on it is never shown.
 
 from django.http import Http404, JsonResponse
 from django.shortcuts import render
-from django.utils import timezone
+from django.utils import dateformat, timezone
+from django.utils.translation import gettext as _
+from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET, require_safe
 
 from adapters.maps import map_config
-from core.dates import full_date, full_date_before_stop
+from core.dates import TIME_FORMAT, full_date, full_date_before_stop
 from core.search_engines import open_to_search_engines
 
 from . import registers
@@ -77,9 +79,22 @@ def place_list(request):
     )
 
 
+# The open state is worked out when the data is built: a minute old at most.
 @require_GET
+@cache_control(max_age=60)
 def place_geojson(request):
+    """Every published place the filters keep, for the map and for the
+    nearest vets (js/nearest-vets.js), which sorts them in the browser. The
+    snapshot line says when "open" and "closed" were worked out."""
     _visible_or_404()
-    _chosen, places = _filtered(request, timezone.localtime())
-    features = [place.as_geojson_feature() for place in places]
-    return JsonResponse({"type": "FeatureCollection", "features": features})
+    now = timezone.localtime()
+    _chosen, places = _filtered(request, now)
+    snapshot = _("Open and closed as of %(time)s") % {"time": dateformat.format(now, TIME_FORMAT)}
+    return JsonResponse(
+        {
+            "type": "FeatureCollection",
+            "generatedAt": now.isoformat(),
+            "snapshotLine": snapshot,
+            "features": [place.as_geojson_feature() for place in places],
+        }
+    )
