@@ -1152,13 +1152,15 @@ a search). The whole suite and the rest of `make bdd-tour` were not run;
 the new Croatian has not been read by a native speaker
 (`docs/NEEDS_OWNER.md`).
 
-Added on 6 December 2026, data only, loaded by no code yet and not yet
-reviewed by the owner: `firstaid/data/guide-drafts.json`, 41 draft entries
-on what cats and dogs may and may not be given (19 never, 10 careful, 12
-fine), in Croatian and English, every visitor line with the page it rests
-on (`claims`). The pages' own words behind each line (323 quotes) are not
-in the repository, which is public: they are other people's text and stay
-in `.dev/evidence/guide-claims.json` on the owner's machine. A first
+Written on 6 December 2026, not yet reviewed by the owner and not in the
+repository: 41 draft entries on what cats and dogs may and may not be
+given (19 never, 10 careful, 12 fine), in Croatian and English, every
+visitor line with the page it rests on (`claims`). The file stays on the
+owner's machine (`.dev/evidence/guide-drafts.json`, with the pages' own
+words behind each line, 323 quotes, in `.dev/evidence/guide-claims.json`)
+until the owner decides what the sources' terms allow
+(`docs/NEEDS_OWNER.md`, "The sources' terms of use"); `load_guide --file`
+loads it. A first
 reviewer compared all 201 lines of the first version with their pages: 288
 of 288 quotes literal, 13 lines said more than their quotes. The builder
 fixed them, then compared every line with its own quotes and brought 34
@@ -1167,9 +1169,9 @@ every changed line and all 38 unchanged lines that say safe, fine, treat
 or an amount, in three rounds, the last with none unsupported. About 126
 unchanged lines rest on the first review and the builder's own pass. The
 sources are charities, veterinary schools, the Merck manual and
-regulators; some charity pages name no author, and what the sources' own
-terms say about reuse had not been read when this was written. No vet has
-read any entry. No source read mentions sunflower oil: the tuna entry
+regulators; some charity pages name no author. The sources' own terms
+were read only after the entries were written, and most restrict reuse.
+No vet has read any entry. No source read mentions sunflower oil: the tuna entry
 says water, not oil or brine, and not regularly.
 Added on 6 December 2026 (branch `worktree-agent-a63bfeef155eccec4`, on
 `review-fixes` at `07692b4`), not yet reviewed by the owner: vets from the
@@ -1230,10 +1232,10 @@ li"; the parts link to each other once; the footer, the sitemap and the
 English crawl cover the guide, each part only while it has something
 public in that language. A record's `claims` keep the field, the line
 and the source page only, never words copied from the page.
-firstaid/data/guide-drafts.json is on `review-fixes`, not on this
-branch: its 41 records were built and validated by the loader outside the
-database, and the guide was seen only with the suite's three "probni
-unos" entries (`firstaid/tests/data/`). On
+The guide's own 41 records are not in the repository (see above): the
+loader built and validated them outside the database, and the guide was
+seen only with the suite's three "probni unos" entries
+(`firstaid/tests/data/`). On
 native Windows: `make test` (542), `make lint` and `make check` ("No
 changes detected") passed; with `BDD_SHARDS=1` guide with firstaid
 passed (46 of 46, after a fix to one step), guide, firstaid_layout,

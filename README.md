@@ -181,7 +181,8 @@ published only with its sources and either the date a vet read it or the
 date someone compared every line with its sources; the page says which.
 `python manage.py load_first_aid` adds the drafts in
 `firstaid/data/drafts.json` that the database does not have yet, and
-`python manage.py load_guide` those in firstaid/data/guide-drafts.json.
+`python manage.py load_guide --file PATH` those of a guide file (its
+default, firstaid/data/guide-drafts.json, is not in the repository yet).
 A record with `sources_checked_on` is added published that way; a file can
 never say a vet read an entry. Neither ever changes an entry that is
 already there, so both are safe to run again (`--file PATH` loads another

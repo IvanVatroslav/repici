@@ -953,9 +953,11 @@ footer and the privacy page); `FIRST_AID_VISIBLE` switches both parts.
   open is the visitors' page, without a band. Every staff page is sent
   with Django's never-cache headers (`no-store`), keeps `X-Robots-Tag:
   noindex` and is never in the sitemap.
-- **The drafts.** `firstaid/data/drafts.json` holds the first-aid drafts
-  and firstaid/data/guide-drafts.json the guide's, both languages, with
-  sources, claims and an `editor_note`. `manage.py load_first_aid` and
+- **The drafts.** `firstaid/data/drafts.json` holds the first-aid drafts,
+  both languages, with sources and an `editor_note`. The guide's file,
+  firstaid/data/guide-drafts.json (the same shape, with `claims`), is not
+  in the repository yet: `load_guide` without `--file` stops with "Cannot
+  read the data file". `manage.py load_first_aid` and
   `manage.py load_guide` (`[--file PATH] [--replace-drafts]`,
   `firstaid/loading.py`) add the entries whose slug the database does not
   have; each is validated like the admin does, and one invalid record
