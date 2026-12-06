@@ -293,15 +293,16 @@ in the repository; this list stands on its own):
 3. **Free microchip reading** for a finder: no source says any vet or the
    shelter does it free.
 4. **Time limits the sources disagree on**: a seizure is an emergency
-   after two minutes (PDSA) or five (Cornell, Blue Cross); minoxidil signs
-   up to 12 hours (ASPCA) or heart signs 12 to 24 hours (Merck).
+   after two minutes (PDSA) or five (Cornell); the entry follows PDSA. The
+   minoxidil entry gives no time window, only "do not wait for signs".
 5. **Heatstroke cooling**: ice packs, cold-water immersion and water on
    the head (PDSA, VCA, RVC and Merck disagree). The entry gives only what
    they share; the vet writes the rest. Whether one may break a car
    window to free a dog in Croatia is a legal question.
 6. **Snakes**: the horned viper (poskok) and the common viper, local
-   antivenom advice, and whether a cold pack belongs on a bite (PDSA yes,
-   Merck no).
+   antivenom advice, and whether a wrapped ice pack belongs on a bite
+   (PDSA's bite-wound page says yes; its snake bite pages do not mention
+   it, and the entry leaves it out).
 7. **Ticks**: whether babesiosis is common in continental Croatia, which
    ticks, and how fast a sick dog needs a vet. No Croatian source was read.
 8. **Wording the sources did not quite say**: "male" cat straining to
@@ -325,6 +326,10 @@ in the repository; this list stands on its own):
     zinc oxide creams, cat fight abscesses, nicotine pouches and patches,
     CPR and the choking technique (the entries send the reader to a vet's
     phone instead).
+13. **Gaps no staying source fills** (6 December 2026, each in its
+    entry's note): what to do with an object stuck in a wound
+    (`krvarenje`); an amount or a time for paracetamol in dogs; raw eggs
+    and raw fish for dogs (the guide's entries are for cats only).
 
 ## An animal found dead (5 December 2026): read and confirm
 

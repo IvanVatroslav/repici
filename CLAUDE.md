@@ -1182,18 +1182,27 @@ read all 367 lines of the previous version against their pages and found
 day, vcahospitals.com, merckvetmanual.com, msdvetmanual.com, aspca.org
 and esccap.org stopped being sources (`docs/DECISIONS.md`): every claim
 on them was removed, and each line left without one was rewritten from a
-page that stays or taken out. Now 42 entries, 339 lines and 419 claims
-(field, line, page) on 60 pages of pdsa.org.uk, petpoisonhelpline.com,
-cats.org.uk, vet.cornell.edu, icatcare.org, dogstrust.org.uk, fda.gov and
-zakon.hr; no entry carries `sources_checked_on`, so a load publishes
-nothing. The pages' own words behind the claims (501 quotes) are kept
-outside the repository, because they are other people's text. The
-builder found each of the 186 quotes added in this pass (first aid and
-the guide together) word for word in its page's raw text, read over the
-network that day; no reviewer has read the rewritten lines yet, and no
-vet has read any entry. The food guide's copy outside the repository was
-cleaned the same way (40 entries, 195 lines, 303 quotes; the liver entry
-came out whole).
+page that stays or taken out. The builder found each of the 186 quotes
+added in that pass (first aid and the guide together) word for word in
+its page's raw text, read over the network that day. An independent
+reviewer then judged the 160 changed lines: 152 within their pages, 8
+beyond them, and some entries' animal or urgency wider than their pages.
+A fourth round fixed those: a line says no more than its quotes and is
+about no other animal than they are; "Što šteti, i kad je iz dobre
+namjere" now says to call a vet at once and is "now"; the snake bite
+entry rests on PDSA's pages for dogs and for cats; paracetamol's dog line
+rests on Pet Poison Helpline; gaps a vet must judge are named in the
+entries' editor notes. Now 42 entries (40 "now", 2 "watch"), 340 lines
+and 435 claims (field, line, page) on 62 pages of pdsa.org.uk,
+petpoisonhelpline.com, cats.org.uk, vet.cornell.edu, icatcare.org,
+dogstrust.org.uk, fda.gov and zakon.hr; no entry carries
+`sources_checked_on`, so a load publishes nothing. The pages' own words
+behind the claims (523 quotes) are kept outside the repository, because
+they are other people's text. No reviewer has read the fourth round yet,
+and no vet has read any entry. The food guide's copy outside the
+repository was cleaned the same way: 40 entries (18 never, 10 careful,
+12 fine), 200 lines, 311 quotes; the liver entry came out whole, raw eggs
+and raw fish are for cats only, and salty food is "careful".
 Added on 6 December 2026 (branch `worktree-agent-a63bfeef155eccec4`, on
 `review-fixes` at `07692b4`), not yet reviewed by the owner: vets from the
 Ministry of Agriculture's registers, for job 2 of the intent.
