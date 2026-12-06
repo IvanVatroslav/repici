@@ -2145,8 +2145,11 @@ pure logic" below). Pieces:
 - `bdd/features/environment.py`: one Chrome (Playwright) for the run; before
   each scenario a reset through `manage.py reset_data --listen`, one process
   `run.py` starts per environment, answering on a local port (refuses unless
-  `ALLOW_DATA_RESET=1`; waits for a running job, locks the queue, deletes
-  reports, conversations, jobs, sessions, rate-limit counters, admin login
+  `ALLOW_DATA_RESET=1`; waits for a running job, locks the queued jobs,
+  deletes reports, conversations, jobs other than a running one (a job
+  queued and claimed during the reset undoes it, and it waits for that job
+  too, so a worker never loses the row of the job it runs), sessions,
+  rate-limit counters, admin login
   lockouts and stored photos, public and private, keeps admin users; on any
   failure it answers with the reason and exits, and the run aborts);
   against an outside instance `BDD_MANAGE reset_data` instead; and an empty

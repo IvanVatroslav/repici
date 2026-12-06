@@ -310,7 +310,10 @@ reports expire in about 26 seconds and whose owners see no look-alikes,
 and `manage.py reset_data --listen`, one process that empties the site each
 time behave asks before a scenario (if a reset fails it says why and exits,
 and the run stops), runs behave, stops everything and exits with behave's
-code. Logs are in `bdd/artifacts/logs/`, behave's JSON report and each
+code. If the web, the worker, the mail catcher or the reset helper exits
+while behave runs, it stops behave at once, prints one `FAILED:` line
+naming the process and its log, and exits 1 (a sharded run repeats that
+line in its summary). Logs are in `bdd/artifacts/logs/`, behave's JSON report and each
 scenario's and step's time (`timings.jsonl`) in `bdd/artifacts/`; a failing
 step saves a screenshot and the page HTML of every person's browser in
 `bdd/artifacts/failures/` (git-ignored).
