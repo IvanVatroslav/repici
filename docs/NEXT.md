@@ -361,6 +361,42 @@ Not code, the owner's own: one real run on a server with a real mailbox
 and a real phone, and finding the first reports (the city shelter, vets,
 the people who run the Facebook groups).
 
+## Left open by the design review of 6 December 2026
+
+A design reviewer looked at Hitno, the vets pages, first aid and the food
+guide in a real Chrome (320 to 1280 px, both languages, first aid and the
+guide as staff with every draft). These were seen and are not built:
+
+Before first aid and the food guide are shown to visitors:
+
+1. The search ranks badly for whole sentences. "dog is vomiting" shows
+   "Cat grass (Safe)" first on both lists and does not find the bloat
+   entry, which "pas povraća" finds first; "cat not breathing" shows "Cat
+   grass" third; "snake bit my dog" shows "Alcohol and raw dough" second;
+   "pas povraća" shows broccoli and carrot second and third. Earlier
+   looks: "smije" matches "zmije", and a "can ... eat" question should
+   favour the guide. A safe food must never stand above an emergency
+   entry for a symptom.
+2. Sources show the host name only, so one entry lists "cats.org.uk"
+   three times and "pdsa.org.uk" three times with nothing to tell them
+   apart.
+3. On the first-aid list the search field starts at 790 px on a 375x800
+   phone (466 px on the guide's list).
+4. After its button is pressed, the first-aid entry's vet tile is 1028 to
+   1140 px tall with three places and moves "Učini" down by 768 px at
+   375 px.
+
+Polish on the vets pages:
+
+5. A county with six vets shows five and a "Prikaži još" for the sixth.
+6. Each place says to call first three times (the hours line, the button,
+   the known line) under a tile that says it too.
+7. On a phone, while "Hitno" is in the header, the map page marks no
+   header item ("Karta" is not shown there).
+8. The staff band starts on the header's edge with no gap.
+9. Many pins of one town overlap at the map's first zoom: 52 of Grad
+   Zagreb's 57. Grouping pins needs a library, the owner's call.
+
 ## Backlog (ideas, not started)
 
 - A question box or chatbot on the first-aid page that takes a whole
