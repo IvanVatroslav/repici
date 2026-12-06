@@ -169,36 +169,40 @@ Feature: Screenshot tour
     Then the tour saves "34-found-dead-card"
 
   Scenario: Taking the screenshots of first aid
-    Given a vet has read and published all the first-aid drafts
-    When Marko opens the first-aid list
-    Then the tour saves Marko's page as "24-first-aid" at 375 px wide
-    And the tour saves Marko's page as "24b-first-aid-768" at 768 px wide
-    And the tour saves Marko's page as "24c-first-aid-1280" at 1280 px wide
-    When Marko opens the English first-aid list
-    Then the tour saves Marko's page as "24-first-aid-en" at 375 px wide
-    And the tour saves Marko's page as "24b-first-aid-en-768" at 768 px wide
-    And the tour saves Marko's page as "24c-first-aid-en-1280" at 1280 px wide
-    When Marko searches the first-aid list for "pas pojeo cokoladu"
-    Then the tour saves Marko's page as "25-first-aid-search" at 375 px wide
-    And the tour saves Marko's page as "25b-first-aid-search-768" at 768 px wide
-    And the tour saves Marko's page as "25c-first-aid-search-1280" at 1280 px wide
-    When Marko searches the English first-aid list for "dog ate chocolate"
-    Then the tour saves Marko's page as "25-first-aid-search-en" at 375 px wide
-    And the tour saves Marko's page as "25b-first-aid-search-en-768" at 768 px wide
-    And the tour saves Marko's page as "25c-first-aid-search-en-1280" at 1280 px wide
-    When Marko searches the first-aid list for "nogomet"
-    Then the tour saves Marko's page as "26-first-aid-nothing" at 375 px wide
-    And the tour saves Marko's page as "26b-first-aid-nothing-768" at 768 px wide
-    And the tour saves Marko's page as "26c-first-aid-nothing-1280" at 1280 px wide
-    When Marko searches the English first-aid list for "football"
-    Then the tour saves Marko's page as "26-first-aid-nothing-en" at 375 px wide
-    And the tour saves Marko's page as "26b-first-aid-nothing-en-768" at 768 px wide
-    And the tour saves Marko's page as "26c-first-aid-nothing-en-1280" at 1280 px wide
-    When Marko opens the first-aid entry "cokolada"
-    Then the tour saves Marko's page as "27-first-aid-entry" at 375 px wide
-    And the tour saves Marko's page as "27b-first-aid-entry-768" at 768 px wide
-    And the tour saves Marko's page as "27c-first-aid-entry-1280" at 1280 px wide
-    When Marko opens the English first-aid entry "cokolada"
-    Then the tour saves Marko's page as "27-first-aid-entry-en" at 375 px wide
-    And the tour saves Marko's page as "27b-first-aid-entry-en-768" at 768 px wide
-    And the tour saves Marko's page as "27c-first-aid-entry-en-1280" at 1280 px wide
+    # From the staff's view of the drafts, under the staff band: no vet has
+    # read them, so no picture may show a vet's date (firstaid.feature checks
+    # the published pages without pictures).
+    Given the first-aid drafts are loaded
+    When the moderator signs in to the administration
+    And the moderator opens the first-aid list
+    Then the tour saves the moderator's page as "24-first-aid" at 375 px wide
+    And the tour saves the moderator's page as "24b-first-aid-768" at 768 px wide
+    And the tour saves the moderator's page as "24c-first-aid-1280" at 1280 px wide
+    When the moderator opens the English first-aid list
+    Then the tour saves the moderator's page as "24-first-aid-en" at 375 px wide
+    And the tour saves the moderator's page as "24b-first-aid-en-768" at 768 px wide
+    And the tour saves the moderator's page as "24c-first-aid-en-1280" at 1280 px wide
+    When the moderator searches the first-aid list for "pas pojeo cokoladu"
+    Then the tour saves the moderator's page as "25-first-aid-search" at 375 px wide
+    And the tour saves the moderator's page as "25b-first-aid-search-768" at 768 px wide
+    And the tour saves the moderator's page as "25c-first-aid-search-1280" at 1280 px wide
+    When the moderator searches the English first-aid list for "dog ate chocolate"
+    Then the tour saves the moderator's page as "25-first-aid-search-en" at 375 px wide
+    And the tour saves the moderator's page as "25b-first-aid-search-en-768" at 768 px wide
+    And the tour saves the moderator's page as "25c-first-aid-search-en-1280" at 1280 px wide
+    When the moderator searches the first-aid list for "nogomet"
+    Then the tour saves the moderator's page as "26-first-aid-nothing" at 375 px wide
+    And the tour saves the moderator's page as "26b-first-aid-nothing-768" at 768 px wide
+    And the tour saves the moderator's page as "26c-first-aid-nothing-1280" at 1280 px wide
+    When the moderator searches the English first-aid list for "football"
+    Then the tour saves the moderator's page as "26-first-aid-nothing-en" at 375 px wide
+    And the tour saves the moderator's page as "26b-first-aid-nothing-en-768" at 768 px wide
+    And the tour saves the moderator's page as "26c-first-aid-nothing-en-1280" at 1280 px wide
+    When the moderator opens the first-aid entry "cokolada"
+    Then the tour saves the moderator's page as "27-first-aid-entry" at 375 px wide
+    And the tour saves the moderator's page as "27b-first-aid-entry-768" at 768 px wide
+    And the tour saves the moderator's page as "27c-first-aid-entry-1280" at 1280 px wide
+    When the moderator opens the English first-aid entry "cokolada"
+    Then the tour saves the moderator's page as "27-first-aid-entry-en" at 375 px wide
+    And the tour saves the moderator's page as "27b-first-aid-entry-en-768" at 768 px wide
+    And the tour saves the moderator's page as "27c-first-aid-entry-en-1280" at 1280 px wide

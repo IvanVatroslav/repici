@@ -248,23 +248,24 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 /* Two lines kept for the sentence in either language, so the groups under it do not move. */
 .footer-about p + p { min-height: 2.5rem; }
 .footer-brand { display: flex; align-items: center; gap: .35rem; font-size: var(--font-size-20); font-weight: 800; letter-spacing: -.03em; color: var(--accent); }
-/* Three groups, the basics first: two columns on a phone, one row on a desk. */
-/* One column up to 360px; then two, the first as wide as its longest link
-   ("Post a report") and the second the rest, wide enough that no link of
-   either language takes two lines, so the rows keep one rhythm. */
+/* Two groups, "Help" then "About the site" (posting, the reports and the
+   map are in the header only). One under the other on a phone, where two
+   columns would break the longest links (168px in the suite); side by
+   side from 32rem, the second track 14rem like on a desk, so no link of
+   either language takes two lines and the groups do not move between
+   languages. */
 .footer-nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem 1.5rem; margin-top: 1rem; }
-@media (min-width: 22.5rem) {
-  .footer-nav { grid-template-columns: 6.5rem minmax(0, 1fr); }
+@media (min-width: 32rem) {
+  .footer-nav { grid-template-columns: minmax(0, 1fr) 14rem; }
 }
 .footer-label { margin: 0 0 .25rem; color: var(--head); font-weight: 700; }
 .footer-links { list-style: none; margin: 0; padding: 0; }
 .footer-links a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); font-weight: 400; }
 .footer-write { padding-block: .75rem; overflow-wrap: anywhere; }
 /* The address on its own line under the label in both languages, whatever
-   its length (a setting). Its group spans the phone's two columns and has
-   the widest desk track, so an address of up to 30 characters stays whole;
-   only a longer one breaks, inside its track, never past it. */
-.footer-group:last-child { grid-column: 1 / -1; }
+   its length (a setting). Its group has the whole column on a phone and a
+   14rem track from 32rem, so an address of up to 30 characters stays
+   whole; only a longer one breaks, inside its track, never past it. */
 .footer-links .footer-write a { display: block; min-height: 0; position: relative; }
 /* The address is one 20px line: its tap target reaches 44px over the
    padding around it, without moving anything. */
@@ -857,6 +858,8 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
 }
 .aid-urgency-vet_now { background: var(--danger-soft); color: var(--danger); }
 .aid-urgency-watch { background: var(--page); border-color: var(--line); }
+/* Staff only: a draft no vet has read, after its name in the list. */
+.aid-draft { background: var(--page); border-color: var(--danger); color: var(--danger); font-weight: 700; vertical-align: 1px; }
 .aid-back { margin: 1rem 0 0; font-size: var(--font-size-14); line-height: 1.25rem; }
 .aid-list { padding-left: 1.35rem; max-width: 34rem; }
 .aid-list li { margin: var(--space-8) 0; }
@@ -1111,8 +1114,7 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
   .nav a { font-size: var(--font-size-16); padding: 0 .75rem; }
   .language-switch { font-size: var(--font-size-16); width: 2.25rem; }
   /* Fixed tracks, never the labels' width, so the groups stay put between languages. */
-  .footer-nav { grid-template-columns: 8rem 12rem 14rem; gap: 0 2rem; }
-  .footer-group:last-child { grid-column: auto; }
+  .footer-nav { grid-template-columns: 14rem 14rem; gap: 0 2rem; }
   .footer-links a { min-height: 2.25rem; }
   .footer-write { padding-block: .5rem; }
   .button-large { width: auto; padding-left: 2.5rem; padding-right: 2.5rem; }

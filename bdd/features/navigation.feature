@@ -28,17 +28,20 @@ Feature: Finding your way around
     When Marko opens a page that does not exist
     Then the footer links "kontakt@bdd.example.test" as an email address
 
-  Scenario: The footer puts the basics first, in three labelled groups
+  Scenario: The footer has two labelled groups, and the report links only in the header
     # A place is published, so the emergency page exists (places.feature).
+    # The owner's decision of 6 December 2026: posting, the reports and the
+    # map are in the header only, never twice on one page.
     Given the moderator has added these places:
       | name                      | hours           |
       | Izmišljena ambulanta Šapa | round the clock |
+    And a vet has read and published the first-aid entry "cokolada"
     When Marko opens the home page
     Then the footer's navigation has these groups, in this order:
       | group      | links                                                                                              |
-      | Oglasi     | Objavi oglas, Svi oglasi, Karta                                                                    |
       | Pomoć      | Hitno: veterinari i skloništa, Prva pomoć i otrovi, Obavijesti e-mailom, Pošalji mi moje poveznice |
       | O stranici | O nama, Podrži stranicu, Privatnost, kontakt@bdd.example.test                                      |
+    And the footer links to neither the home page, the list of reports nor the map
 
   Scenario: A page that does not exist offers the main ways on
     When Marko opens a page that does not exist

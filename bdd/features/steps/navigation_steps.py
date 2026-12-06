@@ -170,6 +170,13 @@ def step_footer_groups(context):
     assert found == expected, f"The footer's groups are {found}"
 
 
+@then("the footer links to neither the home page, the list of reports nor the map")
+def step_footer_without_report_links(context):
+    footer = page(context, "he").locator("footer")
+    for path in ("/", "/oglasi/", "/oglasi/karta/"):
+        expect(footer.locator(f'a[href="{path}"]')).to_have_count(0)
+
+
 @then('the footer links "{address:Q}" as an email address')
 def step_footer_mailto(context, address):
     link = page(context, "he").locator(f'footer a[href="mailto:{address}"]')

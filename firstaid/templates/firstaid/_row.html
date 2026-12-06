@@ -1,7 +1,7 @@
-{# One entry in a list. "entry" is a firstaid.public.PublicEntry. Every row has the same shape: the name, then the animal and the chip in fixed columns (site.css, "First aid"). #}
+{% load i18n %}{# One entry in a list. "entry" is a firstaid.public.PublicEntry. Every row has the same shape: the name, then the animal and the chip in fixed columns (site.css, "First aid"). A draft (staff only) carries the "Draft" chip after its name. #}
 <li class="aid-row">
   <a class="aid-row-link" href="{% url 'firstaid:detail' entry.slug %}">
-    <span class="aid-row-name">{{ entry.name }}</span>
+    <span class="aid-row-name">{{ entry.name }}{% if entry.is_draft %} <span class="chip aid-draft">{% translate "Draft" context "first aid: an entry no vet has read" %}</span>{% endif %}</span>
     <span class="aid-animal">{{ entry.animal_label }}</span>
     <span class="chip aid-urgency aid-urgency-{{ entry.urgency }}">{{ entry.urgency_label }}</span>
   </a>

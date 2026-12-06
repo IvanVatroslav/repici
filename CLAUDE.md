@@ -1106,6 +1106,28 @@ code. The whole suite and `make bdd-tour` were not run. Never seen: the
 real drafts file, a published website-only place on a screen or a phone,
 the English website line read by anyone, the admin's new block looked at
 by a person.
+Changed on 6 December 2026 after three owner decisions (branch
+`worktree-agent-a1f7dbbab1b48ede6`), not yet reviewed by the owner: the
+footer lost its "Oglasi" group (posting, the reports and the map are in
+the header only); the first-aid section exists for visitors only while
+`FIRST_AID_VISIBLE` is on and an entry is published in the page's
+language (`firstaid.public.section_shown`; otherwise every page answers
+404 and the footer, the home line, the vets pages' tile, the privacy
+section and the sitemap leave it out); signed-in staff read the list and
+every entry, drafts included, under the red staff band, with a "Nacrt"
+chip and no "read by a vet" line, sent `no-store` and `noindex`; the
+tour's first-aid pictures come from that staff view. The first-aid
+pages leading to named vets was withdrawn by the orchestrator and not
+built. On native Windows: `make test` (519), `make lint`, `make check`
+("No changes detected"), and with `BDD_SHARDS=1` navigation, languages,
+layout, firstaid, firstaid_layout, places, privacy, discovery, english,
+about and security (278 of 278, 816 s) and the tour's first-aid scenario
+passed; every new scenario and unit test was seen failing against
+unfixed or broken code. Looked at in headless Chrome at 320, 375 and
+1280 px in both languages (the footer, the staff list, a draft entry and
+a search). The whole suite and the rest of `make bdd-tour` were not run;
+the new Croatian has not been read by a native speaker
+(`docs/NEEDS_OWNER.md`).
 
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
@@ -1143,13 +1165,15 @@ environment that made them.
   test widths. Nothing else offers the
   other language (the owner's decision of 5 December 2026, evening). The
   footer is a thin line, the mark, one sentence and a labelled `nav` of
-  three groups, the basics first: "Oglasi" (Objavi oglas, Svi oglasi,
-  Karta), "Pomoć" (Hitno when the vets pages are shown, Obavijesti e-mailom,
+  two groups: "Pomoć" (Hitno when the vets pages are shown, Prva pomoć i
+  otrovi when the first-aid section is shown, Obavijesti e-mailom,
   Pošalji mi moje poveznice) and "O stranici" (O nama, Podrži stranicu
   when set up, Privatnost, Piši nam); each list is named by its label, not
-  a heading. One column below 360 px, then two on a phone (the first
-  6.5rem, so no link of either language takes two lines and the rows keep
-  one rhythm), one row on a desk.
+  a heading. Posting, the reports and the map are in the header only,
+  never in the footer (the owner's decision of 6 December 2026). The
+  groups stand one under the other below 32rem (two columns would break
+  the longest links on a phone), side by side from 32rem, and beside the
+  brand block on a desk.
   The chrome does not move between languages or between pages: pressing
   the switch changes only the words. Each header item reserves the wider
   of its two labels in bold, the current item's weight (the shown label in
@@ -1157,11 +1181,12 @@ environment that made them.
   at no height and hidden), so the header is identical on every page; the
   switch has one fixed width (its tap target is 44px wide, drawn by a
   layer that moves nothing), the footer's groups
-  sit in fixed tracks (`8rem 12rem 12rem` from 48rem), its sentence
-  keeps two lines, and "Piši nam" has its label on one line and the
-  address (a setting) under it, in "O stranici", which spans both phone
-  columns and has the widest desk track (`14rem`): an address of up to
-  30 characters is never broken, a longer one breaks inside its track.
+  sit in fixed tracks (`minmax(0, 1fr) 14rem` from 32rem, `14rem 14rem`
+  from 48rem), its sentence keeps two lines, and "Piši nam" has its label
+  on one line and the address (a setting) under it, in "O stranici",
+  which has the whole column on a phone and a `14rem` track from 32rem:
+  an address of up to 30 characters is never broken, a longer one breaks
+  inside its track.
   `languages.feature` sweeps 320 to 480 px in 10 px steps plus common
   phones, in a phone-like browser, and 600 to 1280 px, on the home, list
   and map pages.
@@ -1226,7 +1251,8 @@ environment that made them.
   components (button and chip padding, borders, icon gaps) has its own
   values. A page ends 32px above the footer. Form labels are 500.
 - No page is an empty shell: a page with nothing to show does not exist
-  and nothing links to it (`places.public.places_shown()`).
+  and nothing links to it (`places.public.places_shown()`,
+  `firstaid.public.section_shown()`).
 - The home page's three choices stand one under the other at every width
   (a pill never wraps); on a desk the words start at the top and the intro
   keeps two lines, so the heading and buttons sit still between languages.

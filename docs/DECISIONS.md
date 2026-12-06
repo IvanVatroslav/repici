@@ -148,7 +148,12 @@ especially for emergencies".
   switched off and every link to them goes too. Decided once, in
   `places.public.places_shown()`, which the views, the sitemap and the
   context processor use, never in each template. Alternative: an empty
-  page with a note, which is the dead end the owner rejected.
+  page with a note, which is the dead end the owner rejected. The same
+  rule holds for first aid since 6 December 2026
+  (`firstaid.public.section_shown()`, per language, because an entry may
+  exist only in Croatian). Before it, with `FIRST_AID_VISIBLE` on and
+  nothing published, visitors got a search box over "No entry has been
+  read by a vet yet."
 
 ## First aid (built 5 December 2026, switched off)
 
@@ -199,6 +204,13 @@ backlog, not here.
   in English at all.
 - **Nothing typed is kept.** The phrase is only in the address; no access
   log is written by the app.
+- **Drafts on the real pages, for staff only** (the owner's decision of 6
+  December 2026). The owner must see the drafts as a visitor would, without
+  one false sentence on any page. Staff with the admin's view permission
+  see drafts on `/prva-pomoc/` under the staff band, with no "read by a
+  vet" line, never cached and never indexed. Alternatives: a preview inside
+  the admin (a second template to keep in step with the real one), or
+  publishing to a test instance (a vet's date would have to be invented).
 
 ## Video and fundraiser links (built 4 December 2026)
 
@@ -1293,6 +1305,16 @@ longer alive".
 - **Unticking** makes an ordinary report again even without a photo: the
   poster chose to post without one, and asking for one then would lose
   the report's edits.
+
+## The report links in the header only (6 December 2026)
+
+The owner's decision of 6 December 2026: the footer's first group,
+"Oglasi" (Objavi oglas, Svi oglasi, Karta), repeated the header's three
+links on every page, and the owner refuses the same link in two places
+(one place per function, like the one language switch). The footer keeps
+two groups, "Pomoć" and "O stranici". Alternative: keep the group for a
+visitor who scrolled to the bottom; rejected by the owner as clutter, the
+header being on every page at every width from 320 px.
 
 ## Hosting plan (nothing is deployed yet)
 

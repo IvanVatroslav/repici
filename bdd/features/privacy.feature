@@ -447,6 +447,14 @@ Feature: Privacy on public pages
       | the English first-aid search for chocolate  |
       | the English first-aid entry about chocolate |
 
+  Scenario: The staff's view of a first-aid draft shows neither its editor's note nor its hidden search words
+    Given the first-aid drafts are loaded
+    When the moderator signs in to the administration
+    And the moderator opens the first-aid entry "ljiljani"
+    Then the moderator's page has neither the editor's note nor the hidden search words of "ljiljani"
+    When the moderator opens the first-aid list
+    Then the moderator's page has neither the editor's note nor the hidden search words of "ljiljani"
+
   Scenario: Fresh links go to each stored spelling of an address with only its own reports
     # The database compares addresses without case, and with some locales it
     # also takes a dotless "ı" for an "i". Links never go to another stored

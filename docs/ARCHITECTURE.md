@@ -852,11 +852,18 @@ shell").
 
 ## First aid and poisons
 
-`firstaid/`; why in `docs/DECISIONS.md`, "First aid". Behind
-`FIRST_AID_VISIBLE` (off by default): when off, `/prva-pomoc/` and
-`/prva-pomoc/<slug>/` answer 404, the sitemap lists neither and no template
-links to them (the `FIRST_AID_VISIBLE` context variable). English is the
-same under `/en/`; the path words stay Croatian.
+`firstaid/`; why in `docs/DECISIONS.md`, "First aid". Shown in a language
+only while `firstaid.public.section_shown(language)` is true:
+`FIRST_AID_VISIBLE` is on (off by default) and at least one published entry
+exists in that language. Otherwise `/prva-pomoc/` and `/prva-pomoc/<slug>/`
+answer 404 in that language, the sitemap lists neither and no template
+links to them (the `FIRST_AID_VISIBLE` context variable, which is that
+function's answer for the page's language: the footer, the home page's
+injured-animal line, the vets pages' "call first" tile and the privacy
+page's first-aid section). No page is an empty shell (`docs/DECISIONS.md`,
+"No empty shell"). English is the same under `/en/`; the path words stay
+Croatian. A Croatian list whose English twin does not exist calls
+`leave_out_twin`.
 
 - **Data.** `FirstAidEntry`, kept in the admin: `slug` (the address), kind
   (poison, injury or illness, a found injured animal, prevention), animal
@@ -874,7 +881,23 @@ same under `/en/`; the path words stay Croatian.
 - **Public boundary.** Templates get only `firstaid.public.PublicEntry`
   objects, built field by field from published entries
   (`published_section`, `published_entry`). `editor_note` is never loaded;
-  the words people type go only to the search's `Document`.
+  the words people type go only to the search's `Document`. A
+  `PublicEntry` of an unpublished entry has `is_draft` and no
+  `vet_read_on`, even when a date was typed in, and the entry page shows
+  "read by a vet on" only with a date.
+- **The staff's view of drafts.** A browser signed in to the admin with
+  the view permission on entries (`firstaid.view_firstaidentry`; asked only
+  when the request carries a session cookie, so a visitor's page never
+  loads a session) opens the list and every entry whatever
+  `FIRST_AID_VISIBLE` says, drafts included (`staff_section`,
+  `staff_entry`), and the search covers the drafts. The house's red staff
+  band stands first: "Samo za osoblje: nacrt..." on a draft, "...popis
+  pokazuje i nacrte..." on a list with drafts, and "Prva pomoć je za
+  posjetitelje isključena." while the section is a 404 for visitors; a
+  draft's row carries the chip "Nacrt". A published entry the visitors can
+  open is the visitors' page, without a band. Every staff page is sent
+  with Django's never-cache headers (`no-store`), keeps `X-Robots-Tag:
+  noindex` and is never in the sitemap.
 - **The drafts.** `firstaid/data/drafts.json` holds the unpublished
   drafts, both languages, with sources and an `editor_note` that lists
   what was left out for the vet. `manage.py load_first_aid [--file PATH]`
@@ -899,7 +922,7 @@ same under `/en/`; the path words stay Croatian.
   library only.
 - **Pages.** `/prva-pomoc/` (`firstaid:list`): the lavender "Prvo nazovi
   veterinara" tile with the link to `/hitno/` as the one filled button
-  when `PLACES_VISIBLE` is on (otherwise "Nazovi svog veterinara.") and the
+  when the vets pages are shown (`places_shown()`; otherwise "Nazovi svog veterinara.") and the
   three rules, then the search form (GET, `?q=`), the kinds as plain jump
   links in one wrapping line, and the entries as rows of one shape (the
   name; the animal and the urgency chip in fixed columns, under the name on
@@ -908,9 +931,6 @@ same under `/en/`; the path words stay Croatian.
   veterinaru", "Veterinaru danas", "Prati stanje"; "Vet now", "Vet today",
   "Watch closely"); the admin keeps the model's longer labels. Everything
   on the page shares one column's edges. With `?q=` the page
-  when the vets pages are shown (`places_shown()`) (otherwise "Nazovi svog veterinara.") and the
-  three rules, then the search form (GET, `?q=`), the kinds as jump links
-  and the entries as rows (name, animal, urgency). With `?q=` the page
   shows what was found; when nothing is found it says so and shows the
   whole list under it. `static/js/first-aid-search.js` fetches the same
   address while you type, swaps `#aid-results`, replaces the address and
@@ -926,8 +946,9 @@ same under `/en/`; the path words stay Croatian.
   entry only in the languages it has (`FirstAidPages` in
   `firstaid/sitemaps.py`, `get_languages_for_item`).
 - **Links.** The footer, the home page's line about an injured animal
-  ("Prva pomoć") and the "Always call before you go" tile on `/hitno/` and
-  `/veterinari/`.
+  ("Prva pomoć"), the "Always call before you go" tile on `/hitno/` and
+  `/veterinari/` and the privacy page's section about the search, each
+  only while the section is shown in the page's language.
 - **Nothing typed is stored.** The phrase lives only in the address; the
   app writes no access log (gunicorn runs without one) and Django logs
   only the path of a 404.
@@ -1034,7 +1055,7 @@ Why in `docs/DECISIONS.md`. Tested by `bdd/features/discovery.feature`;
   the home page, the list, the map, the three posting forms, the alerts
   form, about, privacy, support, `/hitno/` and `/veterinari/` (both
   404 unless `places_shown()`), and `/prva-pomoc/` and each published
-  entry (404 unless `FIRST_AID_VISIBLE`; a search, `?q=`, is not a plain
+  entry (404 unless `firstaid.public.section_shown()`; a search, `?q=`, is not a plain
   address and says noindex). The report page opens itself only while
   the report is active and never for a staff preview. No template carries
   a robots meta tag. A new view is noindex until it opts in.
