@@ -15,7 +15,7 @@
       "summary": "Opasna je za pse i mačke. Što je čokolada tamnija, to je vjerojatno opasnija.",
       "do": ["Odmah nazovi veterinara, i ako se ljubimac čini dobro.", "Ponesi omot ili ga fotografiraj."],
       "dont": ["Ne izazivaj povraćanje, osim ako veterinar to kaže.", "Ne čekaj da se pojave znakovi."],
-      "how_fast": ["Znakovi se obično pojave za dva do četiri sata, ali mogu i tek za 12 sati.", "Kava i hrana s kofeinom mogu naškoditi psu, a mački mogu biti jako otrovne."],
+      "how_fast": ["Kod psa se znakovi obično pojave za dva do četiri sata, ali mogu i tek za 12 sati.", "Kava i hrana s kofeinom mogu naškoditi psu, a mački mogu biti jako otrovne."],
       "tell_vet": ["Koja je to čokolada.", "Koliko je pojeo i kada.", "Koliko je ljubimac velik."],
       "words": "cokolada cokoladu cokolade kakao kava kave kofein praline bombon kolac torta keks desert slatkis"
     },
@@ -24,7 +24,7 @@
       "summary": "Dangerous for dogs and cats. The darker the chocolate, the more harmful it is likely to be.",
       "do": ["Call a vet now, even if your pet seems fine.", "Bring the wrapper or take a photo of it."],
       "dont": ["Do not make your pet sick unless a vet tells you to.", "Do not wait for signs."],
-      "how_fast": ["Signs usually start within two to four hours but can take up to 12 hours.", "Coffee and foods with caffeine can harm a dog and can be very toxic to a cat."],
+      "how_fast": ["In dogs, signs usually start within two to four hours but can take up to 12 hours.", "Coffee and foods with caffeine can harm a dog and can be very toxic to a cat."],
       "tell_vet": ["The type of chocolate.", "How much and when.", "How big your pet is."],
       "words": "chocolate cocoa coffee caffeine brownie cake biscuit sweets candy dessert"
     },
@@ -43,7 +43,7 @@
       {"field": "tell_vet", "line": 1, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/chocolate-poisoning-in-cats-and-dogs"},
       {"field": "tell_vet", "line": 2, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/chocolate-poisoning-in-cats-and-dogs"}
     ],
-    "editor_note": "Left out: an amount for a given weight; PDSA offers a calculator for dogs only.\nLeft out: how long the signs last; no staying source gives it.\nCoffee and caffeine: Dogs Trust for dogs, Cats Protection for cats.\nThe entry is for dogs and cats (PDSA: toxic for dogs, cats and rabbits)."
+    "editor_note": "Left out: an amount for a given weight; PDSA offers a calculator for dogs only.\nLeft out: how long the signs last; no staying source gives it.\nCoffee and caffeine: Dogs Trust for dogs, Cats Protection for cats.\nThe entry is for dogs and cats (PDSA: toxic for dogs, cats and rabbits).\nThe time to signs is from PDSA's page on dogs; no staying page gives one for cats."
   },
   {
     "slug": "ksilitol",
@@ -277,43 +277,49 @@
       "https://www.cats.org.uk/poisoning",
       "https://www.pdsa.org.uk/pet-help-and-advice/looking-after-your-pet/all-pets/poisons-and-hazards-for-your-pets",
       "https://icatcare.org/articles/paracetamol-poisoning-in-cats",
-      "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/other-veterinary-advice/first-aid-for-poisons-and-toxins"
+      "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/other-veterinary-advice/first-aid-for-poisons-and-toxins",
+      "https://www.petpoisonhelpline.com/poison/acetaminophen/"
     ],
     "hr": {
       "name": "Paracetamol",
-      "summary": "Lijek protiv bolova. Mački i dio jedne tablete može biti smrtonosan.",
+      "summary": "Lijek protiv bolova koji može naškoditi i psu, a za mačku je posebno opasan: mački i dio jedne tablete može biti smrtonosan.",
       "do": ["Odmah nazovi veterinara i kreni. Rano liječenje je važno.", "Ponesi kutiju lijeka."],
-      "dont": ["Nikad ne daj mački paracetamol, a ljubimcu nijedan lijek koji mu nije propisao veterinar.", "Ne izazivaj povraćanje kod kuće."],
-      "how_fast": ["Kod mačke: smeđe desni i jezik, slabost, umor, ubrzan rad srca, brzo i otežano disanje, povraćanje.", "Kod mačke se znakovi obično vide unutar 4 sata, a gotovo uvijek unutar 6 do 24 sata."],
+      "dont": ["Nikad ne daj mački paracetamol, a ljubimcu nijedan lijek koji mu nije propisao veterinar.", "Ne izazivaj povraćanje, osim ako veterinar to kaže."],
+      "how_fast": ["Kod mačke: smeđe desni i jezik, slabost, umor, ubrzan rad srca, brzo i otežano disanje, povraćanje.", "Kod mačke se znakovi obično vide unutar 4 sata, a gotovo uvijek unutar 6 do 24 sata.", "Znakovi mogu biti i probavne tegobe, promjene u krvi i zatajenje jetre."],
       "tell_vet": ["Koji lijek, koliko tableta i kada."],
       "words": "paracetamol lijek protiv bolova tableta tablete lijek za temperaturu sirup za djecu"
     },
     "en": {
       "name": "Paracetamol",
-      "summary": "A painkiller. Even part of one tablet can kill a cat.",
+      "summary": "A painkiller that can harm a dog too and is especially dangerous for a cat: even part of one tablet can kill a cat.",
       "do": ["Call a vet now and set off. Early treatment matters.", "Bring the box."],
-      "dont": ["Never give a cat paracetamol, or any pet a medicine a vet has not prescribed.", "Do not make your pet sick at home."],
-      "how_fast": ["In cats: brown gums and tongue, weakness, tiredness, a fast heart rate, fast laboured breathing, vomiting.", "In cats, signs can usually be seen within 4 hours, and almost always within 6 to 24 hours."],
+      "dont": ["Never give a cat paracetamol, or any pet a medicine a vet has not prescribed.", "Do not make your pet sick unless a vet tells you to."],
+      "how_fast": ["In cats: brown gums and tongue, weakness, tiredness, a fast heart rate, fast laboured breathing, vomiting.", "In cats, signs can usually be seen within 4 hours, and almost always within 6 to 24 hours.", "Signs can also include an upset stomach and gut, blood changes and liver failure."],
       "tell_vet": ["Which medicine, how many tablets and when."],
       "words": "paracetamol acetaminophen painkiller tablet tablets pill pills fever medicine"
     },
     "claims": [
       {"field": "summary", "line": 0, "source": "https://icatcare.org/articles/paracetamol-poisoning-in-cats"},
       {"field": "summary", "line": 0, "source": "https://www.cats.org.uk/poisoning"},
+      {"field": "summary", "line": 0, "source": "https://www.petpoisonhelpline.com/poison/acetaminophen/"},
       {"field": "how_fast", "line": 0, "source": "https://icatcare.org/articles/paracetamol-poisoning-in-cats"},
       {"field": "how_fast", "line": 1, "source": "https://icatcare.org/articles/paracetamol-poisoning-in-cats"},
+      {"field": "how_fast", "line": 2, "source": "https://www.petpoisonhelpline.com/poison/acetaminophen/"},
       {"field": "do", "line": 0, "source": "https://www.cats.org.uk/poisoning"},
       {"field": "do", "line": 0, "source": "https://icatcare.org/articles/paracetamol-poisoning-in-cats"},
       {"field": "do", "line": 0, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/other-veterinary-advice/first-aid-for-poisons-and-toxins"},
+      {"field": "do", "line": 0, "source": "https://www.petpoisonhelpline.com/poison/acetaminophen/"},
       {"field": "do", "line": 1, "source": "https://www.cats.org.uk/poisoning"},
       {"field": "do", "line": 1, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/other-veterinary-advice/first-aid-for-poisons-and-toxins"},
       {"field": "dont", "line": 0, "source": "https://www.cats.org.uk/poisoning"},
       {"field": "dont", "line": 0, "source": "https://www.pdsa.org.uk/pet-help-and-advice/looking-after-your-pet/all-pets/poisons-and-hazards-for-your-pets"},
       {"field": "dont", "line": 1, "source": "https://www.cats.org.uk/poisoning"},
+      {"field": "dont", "line": 1, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/other-veterinary-advice/first-aid-for-poisons-and-toxins"},
       {"field": "tell_vet", "line": 0, "source": "https://www.cats.org.uk/poisoning"},
-      {"field": "tell_vet", "line": 0, "source": "https://icatcare.org/articles/paracetamol-poisoning-in-cats"}
+      {"field": "tell_vet", "line": 0, "source": "https://icatcare.org/articles/paracetamol-poisoning-in-cats"},
+      {"field": "tell_vet", "line": 0, "source": "https://www.petpoisonhelpline.com/poison/acetaminophen/"}
     ],
-    "editor_note": "Left out: an amount for dogs; no staying source gives one, and the line on dogs came out.\nOpen: which painkillers are sold over the counter in Croatia."
+    "editor_note": "Dogs: Pet Poison Helpline says paracetamol has a narrower margin of safety in dogs than in people and lists signs for pets; every other danger line and both times are for cats. No staying page gives an amount or a time for dogs.\nOpen: which painkillers are sold over the counter in Croatia."
   },
   {
     "slug": "lijekovi-protiv-bolova",
@@ -1017,7 +1023,7 @@
       {"field": "dont", "line": 0, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/medications/first-aid-for-bleeding"},
       {"field": "dont", "line": 1, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/medications/first-aid-for-bleeding"}
     ],
-    "editor_note": "Left out: tourniquets, adding layers and objects stuck in a wound; the staying page does not cover them.\nOpen: what to tell the vet; no staying source says."
+    "editor_note": "Missing, for the vet: what to do when an object is stuck in a wound (for example in the head, chest or belly). No staying page read covers it, so the text says nothing about it. A vet should decide whether to add it.\nLeft out: tourniquets and adding layers; the staying page does not cover them.\nOpen: what to tell the vet; no staying source says."
   },
   {
     "slug": "toplinski-udar",
@@ -1134,7 +1140,7 @@
       {"field": "tell_vet", "line": 1, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/other-veterinary-advice/first-aid-for-fitsseizures-in-pets"},
       {"field": "tell_vet", "line": 2, "source": "https://www.vet.cornell.edu/departments-centers-and-institutes/riney-canine-health-center/canine-health-topics/managing-seizures"}
     ],
-    "editor_note": "When to call at once follows PDSA (more than two minutes, or not the first seizure in 24 hours). Cornell (dogs) says go to the clinic after five minutes. Please confirm.\nKept: do not drive during the seizure unless the vet says so (PDSA)."
+    "editor_note": "Two cited pages differ on when to go at once: PDSA says after two minutes, or if it is not the first seizure in 24 hours; Cornell (dogs) says after five minutes. The text follows PDSA; a vet decides.\nKept: do not drive during the seizure unless the vet says so (PDSA)."
   },
   {
     "slug": "opekline",
@@ -1260,18 +1266,18 @@
     "hr": {
       "name": "Ubod pčele ili ose i oteklina lica",
       "summary": "Kod psa oteklina lica, vrata ili grla znači: odmah veterinaru. Psa ili mačku s više uboda ili znakovima alergijske reakcije odmah vodi veterinaru.",
-      "do": ["Kod blage reakcije: ako je žalac ostao, sastruži ga rubom kartice.", "Stavi hladnu mokru krpu ili led umotan u krpu, ako to dopušta."],
+      "do": ["Kod blage reakcije: ako je žalac ostao, podvuci rub kartice pod vrećicu s otrovom i vrlo ga nježno sastruži.", "Stavi hladnu mokru krpu ili led umotan u krpu, ako to dopušta."],
       "dont": ["Ne vadi žalac pincetom ni prstima: možeš istisnuti još otrova.", "Ne daj mu lijek protiv alergije prije nego što pitaš veterinara."],
-      "how_fast": ["Odmah veterinaru: više uboda, koprivnjača ili jak osip, brza ili jaka oteklina, ubrzano ili otežano disanje, kolaps, povraćanje i proljev; kod psa i oteklina lica, vrata ili grla.", "Pažljivo prati ljubimca: ako se pojave znakovi alergijske reakcije, odmah nazovi veterinara.", "Blaga reakcija, npr. blaga oteklina, lizanje mjesta ili šepanje, može se zbrinuti kod kuće uz pažljivo praćenje."],
+      "how_fast": ["Odmah veterinaru: više uboda, koprivnjača ili jak osip, brza oteklina oko uboda (kod mačke jaka i brza), ubrzano ili otežano disanje, kolaps, povraćanje i proljev; kod psa i oteklina lica, vrata ili grla.", "Pažljivo prati ljubimca: ako se pojave znakovi alergijske reakcije, odmah nazovi veterinara.", "Blaga reakcija, npr. blaga oteklina, lizanje mjesta ili šepanje, može se zbrinuti kod kuće uz pažljivo praćenje."],
       "tell_vet": [],
       "words": "ubod pcela pcele osa ose stršljen strsljen uboden ubola ga osa oteklina otekao otekla otekla njuska oteklo lice alergija zalac"
     },
     "en": {
       "name": "Bee or wasp sting and a swollen face",
       "summary": "For a dog, a swollen face, neck or throat means a vet now. A dog or cat with several stings or signs of an allergic reaction needs a vet now.",
-      "do": ["For a mild reaction: if the sting is still there, scrape it off with the edge of a card.", "Hold a cold damp cloth or ice wrapped in a cloth on it, if your pet lets you."],
+      "do": ["For a mild reaction: if the sting is still there, slide the edge of a card under the venom sac and scrape it out very gently.", "Hold a cold damp cloth or ice wrapped in a cloth on it, if your pet lets you."],
       "dont": ["Do not pull the sting out with tweezers or fingers: that can squeeze in more venom.", "Do not give an allergy tablet before asking a vet."],
-      "how_fast": ["A vet now: several stings, hives or a severe rash, fast or severe swelling, fast or difficult breathing, collapse, vomiting and diarrhoea; in a dog also a swollen face, neck or throat.", "Keep a close eye on your pet: if signs of an allergic reaction appear, call a vet now.", "A mild reaction, such as mild swelling, licking the spot or limping, can be managed at home while you watch closely."],
+      "how_fast": ["A vet now: several stings, hives or a severe rash, rapid swelling around the sting (in a cat, severe and rapid), fast or difficult breathing, collapse, vomiting and diarrhoea; in a dog also a swollen face, neck or throat.", "Keep a close eye on your pet: if signs of an allergic reaction appear, call a vet now.", "A mild reaction, such as mild swelling, licking the spot or limping, can be managed at home while you watch closely."],
       "tell_vet": [],
       "words": "sting stung bee wasp hornet swelling swollen face swollen muzzle allergic reaction allergy hives"
     },
@@ -1302,40 +1308,48 @@
     "urgency": "vet_now",
     "sources": [
       "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/snake-bites-in-dogs",
-      "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/medications/first-aid-for-bite-wounds"
+      "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/medications/first-aid-for-bite-wounds",
+      "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/snake-bites-in-cats"
     ],
     "hr": {
       "name": "Ugriz zmije",
       "summary": "Hitan slučaj. Drži životinju što mirnije i odmah idi veterinaru.",
-      "do": ["Ostani miran i drži životinju što mirnije.", "Nazovi veterinara da znaju da dolaziš.", "Dovezi auto do nje ili je nosi, da ne hoda."],
+      "do": ["Ostani miran i drži životinju što mirnije.", "Nazovi veterinara da znaju da dolaziš.", "Psu, ako možeš, dovezi auto ili ga, ovisno o težini, odnesi do auta."],
       "dont": ["Ne traži, ne diraj i ne ubijaj zmiju.", "Ne previjaj ugriz i ne stavljaj podvez.", "Ne pokušavaj je liječiti kod kuće."],
-      "how_fast": ["Kod psa kojeg je ugrizla riđovka znakovi se mogu pojaviti za nekoliko minuta do sat vremena."],
-      "tell_vet": ["Gdje je ugrizena.", "Kako je zmija izgledala, ako si vidio."],
+      "how_fast": ["Nakon ugriza riđovke znakovi se kod psa i mačke mogu pojaviti za nekoliko minuta do sat vremena."],
+      "tell_vet": ["Kako je zmija izgledala, ako si vidio."],
       "words": "zmija zmije ugriz zmije ugrizla ga zmija poskok riđovka ridovka otrovnica guja"
     },
     "en": {
       "name": "Snake bite",
       "summary": "An emergency. Keep the animal as still as you can and see a vet now.",
-      "do": ["Stay calm and keep the animal as still as you can.", "Call a vet to say you are coming.", "Bring the car to it or carry it, so it does not walk."],
+      "do": ["Stay calm and keep the animal as still as you can.", "Call a vet to say you are coming.", "For a dog, if you can, bring the car to it or, depending on its weight, carry it to the car."],
       "dont": ["Do not look for, touch or kill the snake.", "Do not bandage the bite or use a tourniquet.", "Do not try to treat it at home."],
-      "how_fast": ["In a dog bitten by an adder, signs can take from a few minutes to an hour to appear."],
-      "tell_vet": ["Where it was bitten.", "What the snake looked like, if you saw it."],
+      "how_fast": ["After an adder bite, signs in a dog or a cat can take from a few minutes to an hour to appear."],
+      "tell_vet": ["What the snake looked like, if you saw it."],
       "words": "snake snakes snake bite bitten by a snake viper adder venom venomous"
     },
     "claims": [
       {"field": "summary", "line": 0, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/snake-bites-in-dogs"},
       {"field": "summary", "line": 0, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/medications/first-aid-for-bite-wounds"},
+      {"field": "summary", "line": 0, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/snake-bites-in-cats"},
       {"field": "how_fast", "line": 0, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/snake-bites-in-dogs"},
+      {"field": "how_fast", "line": 0, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/snake-bites-in-cats"},
       {"field": "do", "line": 0, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/snake-bites-in-dogs"},
+      {"field": "do", "line": 0, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/snake-bites-in-cats"},
       {"field": "do", "line": 1, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/snake-bites-in-dogs"},
+      {"field": "do", "line": 1, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/snake-bites-in-cats"},
       {"field": "do", "line": 2, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/snake-bites-in-dogs"},
       {"field": "dont", "line": 0, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/snake-bites-in-dogs"},
+      {"field": "dont", "line": 0, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/snake-bites-in-cats"},
       {"field": "dont", "line": 1, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/snake-bites-in-dogs"},
+      {"field": "dont", "line": 1, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/snake-bites-in-cats"},
       {"field": "dont", "line": 2, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/snake-bites-in-dogs"},
+      {"field": "dont", "line": 2, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/snake-bites-in-cats"},
       {"field": "tell_vet", "line": 0, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/snake-bites-in-dogs"},
-      {"field": "tell_vet", "line": 1, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/snake-bites-in-dogs"}
+      {"field": "tell_vet", "line": 0, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/snake-bites-in-cats"}
     ],
-    "editor_note": "Left out, because the sources disagree: a cold pack on the bite (PDSA's bite-wound page says yes; PDSA's snake page does not mention it).\nLeft out: times for antivenom; no staying source gives them.\nOpen: the horned viper (poskok) and the common viper in Croatia; PDSA's page is about the UK adder and dogs. Local antivenom advice."
+    "editor_note": "One cited PDSA page (bite wounds) says to put a wrapped ice pack on a snakebite; PDSA's snake bite pages for dogs and for cats do not mention it. It is left out of the text: a vet must decide.\nBringing the car or carrying the animal is on the dog page only, so that line speaks of a dog.\nLeft out: times for antivenom; no staying source gives them.\nOpen: the horned viper (poskok) and the common viper in Croatia; PDSA's pages are about the UK adder. Local antivenom advice."
   },
   {
     "slug": "krpelj",
@@ -1688,7 +1702,7 @@
     "slug": "dobre-namjere",
     "kind": "prevention",
     "animal": "both",
-    "urgency": "watch",
+    "urgency": "vet_now",
     "sources": [
       "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/medications/first-aid-for-burns",
       "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/other-veterinary-advice/first-aid-for-poisons-and-toxins",
@@ -1697,13 +1711,14 @@
       "https://www.dogstrust.org.uk/dog-advice/health-wellbeing/at-home/toxic-foods",
       "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/ibuprofen-poisoning-in-dogs-and-cats",
       "https://www.petpoisonhelpline.com/poison/salt/",
-      "https://www.cats.org.uk/help-and-advice/diet/cats-and-human-foods"
+      "https://www.cats.org.uk/help-and-advice/diet/cats-and-human-foods",
+      "https://icatcare.org/articles/paracetamol-poisoning-in-cats"
     ],
     "hr": {
       "name": "Što šteti, i kad je iz dobre namjere",
       "summary": "Lijekovi za ljude, neka hrana za ljude i neki kućni savjeti mogu ljubimcu naškoditi.",
-      "do": ["Daj mu samo lijekove koje je propisao veterinar."],
-      "dont": ["Ne daj ibuprofen ni psu ni mački, a mački ni paracetamol: mačke su na njih jako osjetljive.", "Ne daj slanu vodu da izazoveš povraćanje, i ne izazivaj ga osim ako veterinar to kaže.", "Ne daj kosti: psu mogu začepiti grlo ili crijeva, a mački sirove kosti mogu zapeti ili začepiti želudac.", "Mački ne daj sirovo meso, ribu ni jaja: mogu sadržavati bakterije i parazite.", "Mački ne daj mliječne proizvode: većina mačaka ne podnosi laktozu i može je boljeti trbuh.", "Ne stavljaj mački sredstvo protiv buha ili krpelja namijenjeno psima.", "Ne stavljaj kremu ni led na opeklinu."],
+      "do": ["Ako je ljubimac već dobio ili pojeo ibuprofen, mačka paracetamol, ili nešto drugo otrovno, odmah nazovi veterinara i ne čekaj da se pojave znakovi.", "Daj mu samo lijekove koje je propisao veterinar."],
+      "dont": ["Ne daj ibuprofen ni psu ni mački, a mački ni paracetamol: mačke su na njih jako osjetljive.", "Ne daj slanu vodu da izazoveš povraćanje, i ne izazivaj ga osim ako veterinar to kaže.", "Ne daj kosti: psu mogu začepiti grlo ili crijeva, a mački sirove kosti povećavaju rizik od gušenja ili začepljenja želuca.", "Mački ne daj sirovo meso, ribu ni jaja: mogu sadržavati bakterije i parazite.", "Mački ne daj mliječne proizvode: većina mačaka ne podnosi laktozu, a mliječni proizvodi mogu joj pokvariti želudac.", "Ne stavljaj mački sredstvo protiv buha ili krpelja namijenjeno psima.", "Ne stavljaj kremu ni led na opeklinu."],
       "how_fast": [],
       "tell_vet": [],
       "words": "dobra namjera kucni lijek kucni lijekovi savjet mlijeko kost kosti sirovo meso jaje jaja slana voda izazvati povracanje"
@@ -1711,8 +1726,8 @@
     "en": {
       "name": "What harms, even with good intentions",
       "summary": "Human medicines, some human foods and some home remedies can harm a pet.",
-      "do": ["Only give it medicines a vet has prescribed."],
-      "dont": ["Do not give ibuprofen to a dog or a cat, or paracetamol to a cat: cats are very sensitive to them.", "Do not give salt water to make your pet sick, and do not make it sick unless a vet tells you to.", "Do not give bones: in a dog they can block the throat or gut, and raw bones can choke a cat or block its stomach.", "Do not give a cat raw meat, fish or eggs: they may carry bacteria and parasites.", "Do not give a cat dairy: most cats are lactose intolerant and it can upset their stomach.", "Do not use a flea or tick treatment meant for dogs on a cat.", "Do not put cream or ice on a burn."],
+      "do": ["If your pet has already been given or eaten ibuprofen, your cat paracetamol, or anything else poisonous, call a vet now; do not wait for signs.", "Only give it medicines a vet has prescribed."],
+      "dont": ["Do not give ibuprofen to a dog or a cat, or paracetamol to a cat: cats are very sensitive to them.", "Do not give salt water to make your pet sick, and do not make it sick unless a vet tells you to.", "Do not give bones: in a dog they can block the throat or gut, and raw bones raise a cat's risk of choking or a blocked stomach.", "Do not give a cat raw meat, fish or eggs: they may carry bacteria and parasites.", "Do not give a cat dairy: most cats are lactose intolerant and it can upset their stomach.", "Do not use a flea or tick treatment meant for dogs on a cat.", "Do not put cream or ice on a burn."],
       "how_fast": [],
       "tell_vet": [],
       "words": "good intentions home remedy remedies advice milk bone bones raw meat egg eggs salt water make it sick"
@@ -1721,7 +1736,11 @@
       {"field": "summary", "line": 0, "source": "https://www.pdsa.org.uk/pet-help-and-advice/looking-after-your-pet/all-pets/poisons-and-hazards-for-your-pets"},
       {"field": "summary", "line": 0, "source": "https://www.dogstrust.org.uk/dog-advice/health-wellbeing/at-home/toxic-foods"},
       {"field": "summary", "line": 0, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/other-veterinary-advice/first-aid-for-poisons-and-toxins"},
-      {"field": "do", "line": 0, "source": "https://www.pdsa.org.uk/pet-help-and-advice/looking-after-your-pet/all-pets/poisons-and-hazards-for-your-pets"},
+      {"field": "do", "line": 0, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/ibuprofen-poisoning-in-dogs-and-cats"},
+      {"field": "do", "line": 0, "source": "https://icatcare.org/articles/paracetamol-poisoning-in-cats"},
+      {"field": "do", "line": 0, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/other-veterinary-advice/first-aid-for-poisons-and-toxins"},
+      {"field": "do", "line": 0, "source": "https://www.cats.org.uk/poisoning"},
+      {"field": "do", "line": 1, "source": "https://www.pdsa.org.uk/pet-help-and-advice/looking-after-your-pet/all-pets/poisons-and-hazards-for-your-pets"},
       {"field": "dont", "line": 0, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/ibuprofen-poisoning-in-dogs-and-cats"},
       {"field": "dont", "line": 0, "source": "https://www.cats.org.uk/poisoning"},
       {"field": "dont", "line": 1, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/other-veterinary-advice/first-aid-for-poisons-and-toxins"},
@@ -1733,6 +1752,6 @@
       {"field": "dont", "line": 5, "source": "https://www.cats.org.uk/poisoning"},
       {"field": "dont", "line": 6, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/medications/first-aid-for-burns"}
     ],
-    "editor_note": "Left out: raw meat, eggs and milk for dogs; the staying sources read speak of cats only.\nLeft out: oil, alcohol or ether on a tick; no staying source says.\nLeft out: butter on a burn and flame on a tick: no source."
+    "editor_note": "Urgency: now, because its pages say to call a vet at once after ibuprofen, after paracetamol in a cat, or after a poison; the first line says so.\nLeft out: raw meat, eggs and milk for dogs; the staying sources read speak of cats only.\nLeft out: oil, alcohol or ether on a tick; no staying source says.\nLeft out: butter on a burn and flame on a tick: no source."
   }
 ]
