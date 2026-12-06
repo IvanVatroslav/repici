@@ -160,8 +160,15 @@ show vets and shelters that staff enter in the admin and check by phone
 (`places/`). Switched off: set `PLACES_VISIBLE=1` once the list is filled
 in; until then, and while no place is published, both pages answer 404
 and nothing links to them.
-`PLACES_CHECK_VALID_DAYS` (default 60) is how long a phone check counts
-before a place's hours are shown as unknown. `make bdd` turns the pages on
+`PLACES_CHECK_VALID_DAYS` (default 60) is how long a phone check (or, for
+a place nobody phoned, the reading of its website) counts before a place's
+hours are shown as unknown. `PLACES_AREA_BBOX` (default: Croatia) is the
+box a place's point must be in. `python manage.py load_places` adds the
+draft places in places/data/drafts.json (written separately, not yet in the repository; `--file PATH` for another file
+of the same shape) that the database does not have yet, all unpublished
+and never checked by phone; it never changes a place that is already
+there. A place is published in the admin, after a phone call or from its
+sources alone, and its page says which. `make bdd` turns the pages on
 in the main test instance and leaves them off in the second one.
 
 ## First aid and poisons

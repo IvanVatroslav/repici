@@ -96,15 +96,18 @@ especially for emergencies".
 - **A list staff keep, not OpenStreetMap.** OSM has no tag for emergency
   service, and its opening hours for Zagreb are sparse and old. A wrong
   "open" at night sends someone with an injured animal to a locked door,
-  so every place is entered by hand and checked by phone. OSM pins for
+  so every place is kept by hand in the admin, checked by phone or (since
+  6 December 2026, see below) shown as known only from its own website.
+  OSM pins for
   ordinary vets are a later slice: a stored copy brings ODbL duties that
   need a legal read first.
 - **Structured hours, not a parser.** Staff enter weekday, opens, closes.
   The `opening_hours` syntax is large, and a parser's mistake would be
   invisible; three fields per row cannot be misread. Past midnight is
   "closes before it opens".
-- **Three answers, not two.** Open, closed, or unknown. A phone check
-  counts for 60 days (`PLACES_CHECK_VALID_DAYS`); after that the page says
+- **Three answers, not two.** Open, closed, or unknown. A phone check (or,
+  for a place not phoned, the reading of its website) counts for 60 days
+  (`PLACES_CHECK_VALID_DAYS`); after that the page says
   the data is old, never "open", and the admin lists the place first.
 - **Holidays by rule.** Each place says what holds on a public holiday:
   Sunday's hours (the default), closed, or open all day. The dates come
@@ -116,7 +119,29 @@ especially for emergencies".
   Google before the click. Alternatives: an OpenStreetMap link, or a `geo:`
   URI (opens the phone's own maps app, but does nothing on most desktops).
 - **Off until checked.** `PLACES_VISIBLE` stays off until the owner has
-  phoned each place and a vet has read the wording.
+  published places in the admin and a vet has read the wording.
+- **Drafts from each place's own website, published in the admin** (the
+  owner's decisions of 6 December 2026). Zagreb's vets first, then all of
+  Croatia, are collected from each place's official website with every
+  fact's source and the day it was read, and loaded unpublished by
+  `load_places`. The file can never publish a place or claim a phone call.
+  The owner publishes in the admin, and a place may be public in one of
+  two ways, each said truthfully on the page: phoned ("Provjereno
+  telefonom: <date>"), or known only from its website ("Prema njihovoj
+  stranici, pročitano <date> Nazovi prije dolaska."). A phone check, where
+  one exists, is the line shown; for a place not phoned, the 60 days
+  before its hours count as old run from the day the sources were read.
+  The source addresses and the note stay in the admin. Alternatives:
+  publish only after a call (the rule until then, which kept the list
+  empty), or load from OpenStreetMap (ODbL duties, older hours).
+- **A loader, not a data migration**, for the reasons of `load_first_aid`:
+  it only adds what is missing, so a draft the owner deleted does not
+  come back and an edited one is never overwritten.
+- **An area of their own.** Places may be anywhere in `PLACES_AREA_BBOX`
+  (Croatia by default), separate from `SERVICE_AREA_BBOX` for report pins,
+  so the two can differ. Both defaults are the same rough box today; it
+  also takes in parts of Slovenia, Hungary, Serbia and Bosnia and
+  Herzegovina (Sarajevo is inside it).
 - **No empty shell** (5 December 2026, after the owner opened an empty
   `/hitno/` and asked where the map was). A page with nothing to show does
   not exist: while no place is published, the pages answer 404 as if

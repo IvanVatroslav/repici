@@ -18,7 +18,7 @@ system ("Languages").
 | `flags/` | "Sumnjiv oglas? Javi nam": `ReportFlag`, the form and thank-you page (`views.py`), the keyed hash of a visitor's network (`network.py`), the hide rule (`decision.py`), storing, hiding, keeping and retention (`services.py`, `tasks.py`), the moderators' list (`admin.py`). |
 | `messaging/` | Contact through the site: conversations, participants, messages, the email blocklist. Rules and writes (`services.py`), scam rules (`safety.py`), the safety advice by reader (`advice.py`), page access (`access.py`), views, notification and retention jobs (`tasks.py`), admin. |
 | `operations/` | For the person who runs the site (`OPERATOR_EMAIL`): the "something waits for you" email (`notice.py`, `tasks.py`), the counts it shares with the admin's front page (`waiting.py`), error alerts (`error_alerts.py`, a logging handler), the health address (`views.py`, verdict in `health.py`) and the worker's heartbeat. See "Telling the person who runs the site". |
-| `places/` | Vets and shelters that staff keep by hand: `CuratedPlace` and `CuratedHours`, whether a place is open now (`opening.py`, pure), the public data builder (`public.py`), GET filters (`filters.py`), the emergency page and the page with the map (`views.py`), admin. |
+| `places/` | Vets and shelters that staff keep by hand: `CuratedPlace` and `CuratedHours`, whether a place is open now (`opening.py`, pure), the public data builder (`public.py`), GET filters (`filters.py`), the emergency page and the page with the map (`views.py`), the drafts' loader (`load_places`), admin. |
 | `firstaid/` | First aid and poisons, kept by staff and read by a vet: `FirstAidEntry`, the public data builder (`public.py`), the search (`search.py`, pure), the list and entry pages (`views.py`), the sitemap (`sitemaps.py`), the drafts (`data/drafts.json`) and their loader (`load_first_aid`), admin. See "First aid and poisons". |
 | `templates/`, `reports/templates/` | Base layout, emails, report pages. |
 | `static/` | `css/site.css`, small JS files, vendored Leaflet. |
@@ -782,8 +782,9 @@ context variable, which is that function's answer, asked only by a page
 that uses it). No page is an empty shell (`docs/DECISIONS.md`, "No empty
 shell").
 
-- **Data.** Staff enter each `CuratedPlace` in the admin: name, kind (vet or
+- **Data.** Staff keep each `CuratedPlace` in the admin: name, kind (vet or
   shelter), address, a point (typed as latitude and longitude, inside
+  `PLACES_AREA_BBOX`, Croatia by default; report pins use
   `SERVICE_AREA_BBOX`), phone (normalised by `contacts/phones.py`), optional
   website, `is_round_the_clock`, `holiday_rule`, two public notes,
   `last_checked` (the day of the last phone call, never in the future),
@@ -791,20 +792,47 @@ shell").
   weekday, opens, closes; a closing time before the opening time runs past
   midnight, equal times are refused. Nothing is fetched from OpenStreetMap
   or anywhere else.
+- **Drafts and their sources.** A place may be an unpublished draft
+  without its point or a phone check. Four internal fields say where a
+  draft came from: `sources` (addresses, one per line), `source_read_on`,
+  `source_note` (what the pages say, quoted, and what they do not) and a
+  unique `import_key`. `manage.py load_places [--file PATH]` (default
+  places/data/drafts.json, not yet in the repository) adds the records whose `key` is not in the
+  database yet, unpublished; it never overwrites or deletes, validates
+  each record and its hours with `full_clean`, refuses a point outside
+  `PLACES_AREA_BBOX`, a field the file does not have, `"published": true`,
+  `last_checked` and `checked_by`, and one bad record adds nothing.
+  `place_from` (pure) turns a record into an unsaved place and hours rows.
+- **Two ways to be public.** A phone check is whole or absent: the day of
+  the call and who made it together (`clean()` and the check constraint
+  `places_phone_check_whole`). Publishing needs the point and either a
+  phone check or sources that were read (`sources` and `source_read_on`):
+  `clean()` with the error at the field, and the check constraint
+  `places_published_needs_point_and_check`. The admin shows a draft's
+  sources as links (new tab, `rel="noopener noreferrer"`), the day they
+  were read, the note, and a plain link to the saved point on
+  openstreetmap.org; its list shows the phone check's day and the day the
+  sources were read.
 - **Open now.** `places/opening.py` `open_state(place, now)` is pure and
   returns OPEN (with the closing time), CLOSED or UNKNOWN. It works in
   Europe/Zagreb, refuses a naive `now`, counts the opening minute as open
   and the closing minute as closed, includes the previous day's rows that
   run past midnight, and on Croatian public holidays (the `holidays`
   library) applies the place's rule: Sunday's rows, closed, or open all
-  day. It answers UNKNOWN when there are no rows, and whenever
-  `last_checked` is older than `PLACES_CHECK_VALID_DAYS` (60), also for a
-  round-the-clock place: old data never says "open".
+  day. It answers UNKNOWN when there are no rows, and whenever the day the
+  hours were confirmed (`PlaceHours.confirmed_on`: the phone check, or
+  `source_read_on` for a place nobody phoned) is older than
+  `PLACES_CHECK_VALID_DAYS` (60), also for a round-the-clock place: old
+  data never says "open".
 - **Public boundary.** Templates and the GeoJSON get only
   `places.public.PublicPlace` objects, built field by field from published
-  places. `checked_by` is not among the fields. The pages show the time of
-  the snapshot, each place's last-checked date and "always call before you
-  go"; there is no medical advice.
+  places. `checked_by`, `sources`, `source_note` and `import_key` are not
+  among the fields; `PublicPlace.is_phone_checked` and `checked_on` say
+  how the data is known. The pages show the time of the snapshot, for each
+  place either "Provjereno telefonom: <date>" (phoned) or "Prema njihovoj
+  stranici, pročitano <date> Nazovi prije dolaska." (sources only, never
+  a phone claim), and "always call before you go"; there is no medical
+  advice. The GeoJSON carries neither line.
 - **Pages.** `/hitno/` lists every published place: round-the-clock first,
   then open now, then the rest. `/veterinari/` adds GET filters
   (`?otvoreno=1`, `?0-24=1`, `?vrsta=veterinar|skloniste`, read by
@@ -817,9 +845,10 @@ shell").
 - **Links to `/hitno/`.** The home page, the footer, the finder's "Što
   sada?" box and the vet and shelter steps of the search plan
   (`Step.link == "places"`), never the top navigation.
-- **Admin.** The list is ordered by `last_checked`, oldest first, and its
-  "Provjera" column says "Istekla: nazovi ponovno" or the day the check
-  stops counting.
+- **Admin.** The list is ordered by `last_checked`, oldest first (places
+  nobody phoned last), and its "Provjera" column says "Istekla: nazovi
+  ponovno", the day the check stops counting, or "Nije provjereno
+  telefonom".
 
 ## First aid and poisons
 

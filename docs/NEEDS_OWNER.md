@@ -1209,14 +1209,38 @@ number is in the repository.
 
 ### Only you can do, before switching it on
 
-- **Phone every place and enter it** in the admin (Veterinari i skloništa):
-  name, address, the point, the number, the hours as they tell you, what
-  holds on holidays, any night surcharge. The date of the call goes in
-  "Zadnja provjera telefonom".
+- **Draft places wait for you in the admin** (since 6 December 2026, your
+  decisions of that day). Vets collected from each place's own website,
+  Zagreb first and then all of Croatia, are loaded with `python manage.py
+  load_places` (from places/data/drafts.json, which another builder
+  writes), every one unpublished. Until you publish one it is
+  unconfirmed and on no page. For each draft, in "Veterinari i
+  skloništa": open its sources (the links under "Odakle je nacrt
+  (interno)"), read what they say and do not say, check the pin with
+  "Otvori spremljenu točku na openstreetmap.org", correct what differs,
+  then publish in one of two ways:
+  - **after a phone call**: fill in "Zadnja provjera telefonom" and
+    "Provjerio/la"; the page says "Provjereno telefonom: <date>";
+  - **without a call**: just tick "Objavljeno"; the page says "Prema
+    njihovoj stranici, pročitano <date> Nazovi prije dolaska." and never
+    claims a call. Its hours count as old 60 days after the sources were
+    read.
+  A place without its point, or with neither a call nor sources, cannot
+  be published. The public notes ("napomena") are yours to write; the
+  file never fills them.
+- **Or enter a place by hand**: name, address, the point, the number, the
+  hours as they tell you, what holds on holidays, any night surcharge.
+  The date of the call goes in "Zadnja provjera telefonom"; a place
+  entered by hand has no sources, so it needs the call.
+- **Chosen for you, change if you like:** the website line's wording; a
+  place may be anywhere in `PLACES_AREA_BBOX` (a rough box round Croatia
+  that also takes in parts of the neighbours, Sarajevo included); the
+  file may not carry the public notes or any field it does not name.
 - **Have a vet read the wording** of both pages. They say only "always call
   before you go" and one sentence why; there is no medical advice.
 - Then set `PLACES_VISIBLE=1`.
-- **Asked on 5 December 2026, not answered:** you opened `/hitno/` in the
+- **Asked on 5 December 2026; (a) answered on 6 December 2026** (drafts
+  from each clinic's own website, above), (b) still open: you opened `/hitno/` in the
   local preview (the local launcher switches it on) and asked "where is
   the map". The page shows an empty list and only a link to a map. Two
   things to decide: (a) fill the list from public sources (OpenStreetMap
@@ -1231,7 +1255,8 @@ number is in the repository.
   Google before the click). Alternatives: an OpenStreetMap link, or a
   `geo:` URI that opens the phone's own maps app but does nothing on most
   desktops.
-- **A phone check counts for 60 days** (`PLACES_CHECK_VALID_DAYS`). After
+- **A phone check counts for 60 days** (`PLACES_CHECK_VALID_DAYS`; for a
+  place not phoned, from the day its website was read). After
   that the place shows "Radno vrijeme nismo nedavno provjerili, nazovi prvo", never
   "open", and stays on the page with its number. Shorter is safer and more
   work for you.

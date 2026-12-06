@@ -106,8 +106,8 @@ only, double opt-in, grouped, matched on the public point, one-click stop
 link). Alerts have only been seen in the BDD mail catcher. Also built (4
 December 2026) and hidden until `PLACES_VISIBLE=1` and a place is published: the vets and shelters
 pages (`places/`, `/hitno/`, `/veterinari/`, `bdd/features/places.feature`);
-the list stays empty until the owner phones each place
-(`docs/NEEDS_OWNER.md`).
+the list stays empty until the owner publishes places in the admin, after a
+phone call or from the drafts' sources alone (`docs/NEEDS_OWNER.md`).
 
 Also built (2 December 2026, slice 3): the cats-first search plan for lost
 cat and dog reports and reminder emails on days 1, 3, 7 and 30 with signed
@@ -1056,6 +1056,34 @@ page's "one rule after the share block" passed there and was never seen
 failing. On native Windows: `make test` (517), `make lint`, `make check`
 and layout, links, owning and sharing (`BDD_SHARDS=1`, 189 of 189)
 passed. The whole suite and `make bdd-tour` were not run.
+
+Added on 6 December 2026 (branch `worktree-agent-a73b39403e06adea9`, on
+`review-fixes` at `cdc04e0`), not yet reviewed by the owner: draft vets
+and shelters, and two ways for a place to be public (the owner's
+decisions of that day). A place may be an unpublished draft without its
+point or a phone check; `sources`, `source_read_on`, `source_note` and a
+unique `import_key` say where it came from and stay in the admin
+(migration `places/0002`). `manage.py load_places [--file PATH]` adds the
+records of places/data/drafts.json (not in this branch; another builder
+writes it) whose key is new, unpublished; it never overwrites or deletes
+and refuses `"published": true`, `last_checked`, `checked_by`, unknown
+fields and points outside `PLACES_AREA_BBOX` (new, Croatia by default,
+separate from `SERVICE_AREA_BBOX`, which was already Croatia). A phone
+check is whole or absent; publishing needs the point and a phone check or
+read sources (`clean()` at the field and two check constraints). The
+public line says "Provjereno telefonom: <date>" only where someone phoned,
+else "Prema njihovoj stranici, pročitano <date> Nazovi prije dolaska.",
+and the 60 days run from the day the sources were read
+(`PublicPlace.is_phone_checked`, `checked_on`). The admin links the
+sources (new tab, no referrer) and the saved point on openstreetmap.org.
+On native Windows: `make test` (527), `make lint`, `make check` ("No
+changes detected") and, with `BDD_SHARDS=1`, places, privacy, moderation,
+english, security and discovery (169 of 169) passed. 10 new unit tests
+and 8 new scenarios were each seen failing against deliberately broken
+code. The whole suite and `make bdd-tour` were not run. Never seen: the
+real drafts file, a published website-only place on a screen or a phone,
+the English website line read by anyone, the admin's new block looked at
+by a person.
 
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
