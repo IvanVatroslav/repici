@@ -2,7 +2,7 @@
 
 from behave import then, when
 from playwright.sync_api import expect
-from support import ui, web
+from support import english, ui, web
 from support.scenario import page
 
 ABOUT_PATH = "/o-nama/"
@@ -40,7 +40,7 @@ def step_open_about(context, who):
 
 @when("{who:Person} opens the English about page")
 def step_open_about_english(context, who):
-    page(context, who).goto(context.base_url + "/en" + ABOUT_PATH)
+    page(context, who).goto(context.base_url + english.PREFIX + ABOUT_PATH)
 
 
 @when("{who:Person} opens the about page where donations are not set up")
@@ -55,7 +55,7 @@ def step_open_home_off(context, who):
 
 @when("{who:Person} opens the English support page")
 def step_open_support_english(context, who):
-    page(context, who).goto(context.base_url + "/en" + SUPPORT_PATH)
+    page(context, who).goto(context.base_url + english.PREFIX + SUPPORT_PATH)
 
 
 @when("{who:Person} opens the support page")
