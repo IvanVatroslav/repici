@@ -25,11 +25,12 @@ Not read: Facebook groups, Njuškalo, the subpages of ŠAPICE.HR, the by-laws.
    the site mentions them until you decide.
 2. Homes and the law (Zakon o zaštiti životinja, NN 102/17, 32/19, 78/24):
    Art. 66(3) asks anyone who houses abandoned or lost dogs for rehoming to
-   meet the shelter conditions of Art. 61; Art. 74(3) asks an ad for a dog
-   "u svrhu prodaje ili promjene vlasništva" to give the microchip numbers
-   of the dog and its mother; Art. 55 limits one person to nine dogs or
-   cats older than six months kept for rehoming. Cats first and dogs after
-   a lawyer's read, or both at once? Nothing of homes is built.
+   meet the conditions of Art. 61 (Art. 61 itself was not read); Art. 74(3)
+   asks an ad for a dog "u svrhu prodaje ili promjene vlasništva" to give
+   the microchip numbers of the dog and its mother; Art. 55(1) asks the
+   same Art. 61 conditions of a keeper of more than nine dogs or cats older
+   than six months kept for rehoming. Cats first and dogs after a lawyer's
+   read, or both at once? Nothing of homes is built.
 
 ## Intent (6 December 2026): two questions
 
