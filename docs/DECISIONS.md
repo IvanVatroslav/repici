@@ -163,10 +163,40 @@ minoxidil for cats), with content we control and build over time, fast to
 search and to link. A chatbot or a sentence-understanding box is in the
 backlog, not here.
 
-- **A vet reads everything first.** An entry is published only with the
-  date a vet read it (`clean()` and a check constraint), and
-  `FIRST_AID_VISIBLE` stays off until the owner has entries read and
-  published (`docs/NEEDS_OWNER.md`, "First aid").
+- **Checked before it is public, and said how** (changed on 6 December
+  2026). At first an entry was published only with the date a vet read
+  it. The owner, 6 December 2026: "mogu pisati informacije pogotovo
+  provjerene, ali ne piši da je veterinar pregledao kada nije." Now an
+  entry (first aid and the food guide alike) is published with its
+  sources and either the date a vet read it or the date someone who did
+  not write it compared every shown line with its sources
+  (`sources_checked_on`; `clean()` and a check constraint). The page says
+  only what happened: "Veterinar je ovo pročitao <date>." with a vet's
+  date, otherwise "Sastavljeno iz navedenih izvora. Veterinar ovo nije
+  pročitao." A data file may carry the source check, never a vet's
+  reading; that is entered in the admin. `FIRST_AID_VISIBLE` stays off
+  until the owner switches it on (`docs/NEEDS_OWNER.md`, "First aid").
+- **The food guide is part of the same app** (6 December 2026). The
+  owner asked for "što da što ne" for cats and dogs, with the why. It
+  shares first aid's way to be public, its admin manner, its public
+  dataclass boundary, its loader and its search, so it lives in
+  `firstaid/` as `GuideEntry` beside `FirstAidEntry` (one abstract base,
+  `CuratedText`) rather than in a new app. One search answers from both,
+  because a person does not know which part holds the answer; the chip on
+  each result (urgency or verdict) says which. A phrase that says the pet
+  already ate it favours first aid, one that asks whether it may have it
+  favours the guide (`firstaid/search.py`). The two lists link to each
+  other once: the guide above its search ("Je li već pojeo nešto
+  opasno?"), because a person whose pet already ate it needs first aid
+  first, and first aid at its foot, after the line that it is not
+  treatment, because there the panic comes first. A guide entry links its "if it has already
+  eaten it" first-aid entries and a first-aid entry the guide entries that
+  point to it, each only while published in that language.
+- **Loading corrected drafts again.** `--replace-drafts` replaces only
+  entries that are unpublished and still as a file added them
+  (`loaded_from_file`, cleared by any save in the admin), so a reviewer's
+  corrections reach the database without touching anything a person
+  changed or published.
 - **Entries in the database, kept in the admin**, like the places list:
   the owner and a vet edit text without a deploy. Drafts come from a data
   file in the repository through `load_first_aid`, which only adds what is

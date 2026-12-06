@@ -79,13 +79,22 @@ English, written from two research passes (UK and US veterinary bodies,
 the Croatian Animal Protection Act and Zagreb pages). The question box or
 chatbot stays in the backlog, as you said.
 
-**How a vet reads and publishes.** Run `python manage.py load_first_aid`
-once on the server (it adds the drafts and never changes an entry that is
-already there). In the admin, "Unosi prve pomoći" lists them. With the vet,
-open each entry, read both languages and the "Bilješka za urednika i veterinara" box
-(what was left out and why, and the open questions), correct the text,
-fill in "Veterinar pročitao" and tick "Objavljeno". The
-admin refuses "Objavljeno" without that date. When enough entries are
+**How an entry is published** (changed on 6 December 2026, your words:
+"ne piši da je veterinar pregledao kada nije"). Run `python manage.py
+load_first_aid` and `python manage.py load_guide` once on the server
+(they add the drafts and never change an entry that is already there;
+`--replace-drafts` also replaces drafts nobody has changed since, for
+corrected files). In the admin, "Unosi prve pomoći" and "Unosi vodiča o
+hrani" list them. There are two ways to publish an entry, and the page
+says which: fill in "Veterinar pročitao" after a vet has read both
+languages and the "Bilješka za urednika i veterinara" box, and the page
+says "Veterinar je ovo pročitao <datum>."; or fill in "Uspoređeno s
+izvorima" after someone who did not write it compared every line with
+its sources, and the page says "Sastavljeno iz navedenih izvora.
+Veterinar ovo nije pročitao." Then tick "Objavljeno". The admin refuses
+"Objavljeno" without its sources and one of the two dates. A data file
+may carry the second date (`sources_checked_on`), never the first.
+When enough entries are
 published, set `FIRST_AID_VISIBLE=1`; until one is published the section
 stays a 404 for visitors either way. An entry shows in English only when
 its English name, summary and "do" are filled; empty them to keep an entry
@@ -97,6 +106,17 @@ numbers, clinic names or brands in any entry; "go to a vet now" is the
 default urgency where a source said "urgent" without a time; the page
 says it is first aid until a vet is reached, not treatment, and that the
 site is not a veterinary service (have this read with the privacy page).
+
+Decided for you about the food guide (6 December 2026), say if you want
+otherwise: it lives at `/sto-smije/`, headed "Što smije, a što ne", in the
+footer's "Pomoć" group after first aid; its verdict chips read "Ne smije",
+"Oprezno" and "Smije" ("Not safe", "Careful", "Safe"), red only for "Ne
+smije" and nothing green; the list is grouped by verdict, "Ne smije"
+first; one search answers from first aid and the guide on both lists; a
+source's link text is its web address's host (for example
+"merckvetmanual.com"), not a name typed by hand; the guide's test
+entries for the suite are obviously labelled "probni unos" and live only
+in `firstaid/tests/data/`, never in a real database.
 
 Facts only you or a Croatian vet can confirm (the research notes are not
 in the repository; this list stands on its own):

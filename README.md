@@ -173,16 +173,25 @@ in the main test instance and leaves them off in the second one.
 
 ## First aid and poisons
 
-`/prva-pomoc/` lists first-aid and poison entries with a search, and each
-entry has its own page (`firstaid/`). Staff keep the entries in the admin
-("Unosi prve pomoći"); one is published only with the date a vet read it.
+`/prva-pomoc/` lists first-aid and poison entries, and `/sto-smije/` (the
+food guide) what cats and dogs may and may not be given; one search answers
+from both, and each entry has its own page (`firstaid/`). Staff keep the
+entries in the admin ("Unosi prve pomoći", "Unosi vodiča o hrani"). One is
+published only with its sources and either the date a vet read it or the
+date someone compared every line with its sources; the page says which.
 `python manage.py load_first_aid` adds the drafts in
-`firstaid/data/drafts.json` that the database does not have yet, all
-unpublished, and never changes an entry that is already there, so it is
-safe to run again (`--file PATH` loads another file of the same shape).
-Switched off: set `FIRST_AID_VISIBLE=1` once entries are read and
-published; until then, and while no entry is published, the pages answer
-404 to visitors and nothing links to them.
+`firstaid/data/drafts.json` that the database does not have yet, and
+`python manage.py load_guide` those in firstaid/data/guide-drafts.json.
+A record with `sources_checked_on` is added published that way; a file can
+never say a vet read an entry. Neither ever changes an entry that is
+already there, so both are safe to run again (`--file PATH` loads another
+file of the same shape). With `--replace-drafts` they also replace entries
+that are unpublished and unchanged since a file added them; they leave
+published entries, entries added or saved in the admin, and entries the
+file does not name exactly as they are, and they delete nothing.
+Switched off: set `FIRST_AID_VISIBLE=1` once entries are published; until
+then, and in each language while that part has no published entry in it,
+its pages answer 404 to visitors and nothing links to them.
 `make bdd` turns the section on in the main test instance and leaves it
 off in the second one.
 
