@@ -56,32 +56,52 @@ def _delete_tree(storage, path: str) -> int:
     return count
 
 
+class JobStartedDuringReset(Exception):
+    """A worker claimed a job queued after the reset locked the queue."""
+
+
+def _delete_data() -> None:
+    """Delete every row the reset empties, never a running job's.
+
+    A job queued after the reset locked the queued rows is not locked, so a
+    worker can claim it meanwhile; deleting its row would crash the worker
+    at the job's final save. Under READ COMMITTED a DELETE that meets a row
+    being claimed waits, then re-checks its WHERE on the claimed row, so the
+    running job stays; and a job running then undoes the whole reset.
+    """
+    Conversation.objects.all().delete()
+    AlertSubscription.objects.all().delete()
+    BlockedEmail.objects.all().delete()
+    Report.objects.all().delete()  # photos, contacts, match candidates
+    HomeTally.objects.all().delete()  # outlives reports on purpose
+    CuratedPlace.objects.all().delete()  # and their opening hours
+    FirstAidEntry.objects.all().delete()
+    GuideEntry.objects.all().delete()
+    Job.objects.exclude(status=Job.Status.RUNNING).delete()
+    if Job.objects.filter(status=Job.Status.RUNNING).exists():
+        raise JobStartedDuringReset
+    Session.objects.all().delete()
+    LogEntry.objects.all().delete()
+    # Its one row stays (operations/models.py); a pending email is forgotten.
+    OperatorNotice.objects.update(notify_due_at=None, last_sent_at=None, last_event_at=None)
+
+
 def reset_everything() -> int:
     """Delete the data; return how many stored files were deleted."""
     deadline = time.monotonic() + WAIT_SECONDS
     while True:
-        with transaction.atomic():
-            # Lock the queue so no worker can claim a job while we delete,
-            # and wait for a job that is already running to finish, so it
-            # cannot send an email about data from before the reset.
-            list(Job.objects.select_for_update().values_list("pk", flat=True))
-            if not Job.objects.filter(status=Job.Status.RUNNING).exists():
-                Conversation.objects.all().delete()
-                AlertSubscription.objects.all().delete()
-                BlockedEmail.objects.all().delete()
-                Report.objects.all().delete()  # photos, contacts, match candidates
-                HomeTally.objects.all().delete()  # outlives reports on purpose
-                CuratedPlace.objects.all().delete()  # and their opening hours
-                FirstAidEntry.objects.all().delete()
-                GuideEntry.objects.all().delete()
-                Job.objects.all().delete()
-                Session.objects.all().delete()
-                LogEntry.objects.all().delete()
-                # Its one row stays (operations/models.py); a pending email is forgotten.
-                OperatorNotice.objects.update(
-                    notify_due_at=None, last_sent_at=None, last_event_at=None
-                )
-                break
+        try:
+            with transaction.atomic():
+                # Lock the queued jobs so no worker can claim one while we
+                # delete, and wait for a job that is already running to
+                # finish, so it cannot send an email about data from before
+                # the reset.
+                list(Job.objects.select_for_update().values_list("pk", flat=True))
+                if not Job.objects.filter(status=Job.Status.RUNNING).exists():
+                    _delete_data()
+                    break
+        except JobStartedDuringReset:
+            pass  # rolled back; wait for that job like any running one
         if time.monotonic() > deadline:
             raise CommandError("A background job is still running; try again.")
         time.sleep(0.1)
