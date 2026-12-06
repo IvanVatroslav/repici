@@ -223,6 +223,15 @@ def run_all(shards: list[Shard], commands: dict, envs: dict, cwd: Path, log) -> 
     return crashed
 
 
+def _failure_lines(shard: Shard) -> list[str]:
+    """The lines where the shard's run.py said why it failed (a process that exited)."""
+    log_path = shard.folder / "run.log"
+    if not log_path.exists():
+        return []
+    text = log_path.read_text(encoding="utf-8", errors="replace")
+    return [line for line in text.splitlines() if line.startswith("[bdd] FAILED:")]
+
+
 def summary(
     shards: list[Shard], crashed: list[Shard], left_out: int, started: float
 ) -> tuple[str, bool]:
@@ -259,6 +268,7 @@ def summary(
         lines += failing
     for shard in crashed:
         lines.append(f"shard {shard.number} did not finish; see {shard.folder / 'run.log'}")
+        lines += [f"  {line}" for line in _failure_lines(shard)]
     lines.append("PASSED" if ok else "FAILED")
     return "\n".join(lines), ok
 

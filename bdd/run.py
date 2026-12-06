@@ -28,7 +28,9 @@ environment, runs behave against it and tears everything down again:
    site whenever behave asks before a scenario;
 7. behave, with the addresses of all of the above in its environment.
 
-The exit code is behave's. Logs of every process are in bdd/artifacts/logs/,
+The exit code is behave's. If one of the processes above exits while behave
+runs (a worker that crashed), the run stops at once with one line naming it
+and exits 1. Logs of every process are in bdd/artifacts/logs/,
 behave's JSON report and the timings in bdd/artifacts/ (bdd/results.py).
 
 Shards: unless the arguments name feature files or scenarios, the suite runs
@@ -361,8 +363,28 @@ def names_a_format(args: list[str]) -> bool:
     return any(a in ("-f", "--format") or a.startswith(("-f", "--format=")) for a in args)
 
 
-def run_behave(env: dict, args: list[str]) -> int:
-    """Run behave; its JSON report and the timings go to the artifacts folder."""
+def wait_for_behave(behave: subprocess.Popen, watched: list) -> int:
+    """behave's exit code; if a watched process exits first, say which, stop behave, 1."""
+    while behave.poll() is None:
+        for name, proc in watched:
+            if proc.poll() is not None:
+                log(
+                    f"FAILED: the {name} process exited (code {proc.returncode}) during the "
+                    f"run; stopping behave; see {LOGS}/{name}.log"
+                )
+                if WINDOWS:
+                    shards.kill_tree_windows(behave.pid)
+                else:
+                    behave.terminate()
+                behave.wait()
+                return 1
+        time.sleep(1)
+    return behave.returncode
+
+
+def run_behave(env: dict, args: list[str], watched: list = ()) -> int:
+    """Run behave; its JSON report and the timings go to the artifacts folder.
+    A process in ``watched`` that exits stops the run at once (wait_for_behave)."""
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     for old in (ARTIFACTS / results.BEHAVE_JSON, ARTIFACTS / results.TIMINGS):
         old.unlink(missing_ok=True)
@@ -379,9 +401,8 @@ def run_behave(env: dict, args: list[str]) -> int:
         *args,
     ]
     log("running: " + shlex.join(cmd))
-    code = subprocess.run(
-        cmd, cwd=BDD, env={**env, "BDD_ARTIFACTS_DIR": str(ARTIFACTS)}, check=False
-    ).returncode
+    with subprocess.Popen(cmd, cwd=BDD, env={**env, "BDD_ARTIFACTS_DIR": str(ARTIFACTS)}) as behave:
+        code = wait_for_behave(behave, list(watched))
     records = results.read_timings([ARTIFACTS / results.TIMINGS])
     log(results.slowest_report(records))
     durations = ARTIFACTS / DURATIONS_FILE
@@ -526,7 +547,7 @@ def local(args: list[str]) -> int:
         for key in ("BDD_BROWSER_CHANNEL", "BDD_HEADED", "BDD_SLOWMO"):
             if key in os.environ:
                 behave_env[key] = os.environ[key]
-        code = run_behave(behave_env, args)
+        code = run_behave(behave_env, args, procs)
         if reset_helper.poll() is not None:
             log(f"FAILED: the reset helper stopped during the run; see {LOGS}/reset-helper.log")
             code = code or 1
