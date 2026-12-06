@@ -141,7 +141,8 @@ CHROME = """async () => {
     return seen ? seen.firstChild : a.firstChild; };
   const parts = [box('header .brand'), box('header nav'), box('header .language-switch')];
   // "Karta" is not drawn below 48rem: only the items a visitor sees count.
-  const items = [...document.querySelectorAll('header .nav a')].filter(a => a.getClientRects().length);
+  const items = [...document.querySelectorAll('header .nav a')]
+    .filter(a => a.getClientRects().length);
   const targets = [...items, document.querySelector('header .language-switch')];
   const inner = document.querySelector('.header-inner');
   const margin = parseFloat(getComputedStyle(inner).paddingRight);
