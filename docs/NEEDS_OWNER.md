@@ -4,8 +4,7 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
-## The sources' terms of use (6 December 2026): six letters for you to send
-## Hitno (6 December 2026): read the new Croatian, one question
+## Hitno (6 December 2026): read the new Croatian, decisions to confirm
 
 Built: `/hitno/` finds the nearest vets in the visitor's browser, or by
 county without a position; "Hitno" in the header (`docs/DECISIONS.md`,
@@ -24,8 +23,41 @@ county without a position; "Hitno" in the header (`docs/DECISIONS.md`,
 3. Never seen: a real phone, a real GPS fix indoors (the 8-second wait is
    a guess), iOS Safari's prompt, an app's own browser (Facebook and
    Instagram often refuse the position; the page then offers counties).
+4. **A place known to be open comes first only within 30 km** (the
+   orchestrator's decision, the number is a guess). A design reviewer saw
+   the filled "Nazovi" call a Zagreb clinic 144 km away from Gospić, with
+   the Gospić practice 0.5 km away third. Now the nearest place is first
+   unless an open one is within 30 km in a straight line, and the nearest
+   open place anywhere shows once after the first five. Say if 30 km is
+   wrong.
+5. **What the site says it is for.** The about page's first sentence and
+   the page description still say Zagreb; the footer now says pets in
+   trouble ("Besplatna, nekomercijalna stranica za ljubimce u nevolji.",
+   the orchestrator's wording, because the old sentence stood under vets
+   in Lika). Your own words decide all three.
+6. **What "Hitno" in the header costs.** While the vets pages are shown,
+   "Karta" is not in the header below 768 px (the map is reached from the
+   switch on the list of reports), the site's name shows from 360 px
+   instead of 340 px, and the full "Objavi oglas" from 400 px. In English
+   the item is "Urgent". The home page's line now says "Najbliži
+   veterinari", because the page does not know who is on duty.
+7. **Three register numbers carry another county's area code.** Of 442
+   register drafts with a fixed-line number: BOSGEN d.o.o. (Branimirova
+   65, Zagreb, 031 859 056, Osijek's code), ISTRAVET (Draga 8, Kutjevo,
+   052 452 976, Istria's code) and VETERINARSKA AMBULANTA PAG d.o.o.
+   (Obilaznica 86, Novalja, 023 600 438, Zadar's code, which may be right
+   on Pag). They are as the register wrote them. Call before publishing
+   any of the three: from one point in the centre of Zagreb BOSGEN was
+   among the five nearest.
+8. **The faculty hospital would lead the list in Zagreb.** As drafted
+   (0-24), it is the first "open now" place with the filled "Nazovi 01
+   2390 111", and its own page says the emergency staff do not answer
+   calls (item 1 of the register section below). Settle that before
+   publishing it.
+9. A design reviewer's other findings, seen and not built, are in
+   `docs/NEXT.md`, "Left open by the design review of 6 December 2026".
 
-## The sources' terms of use (6 December 2026): decide before any text is shown
+## The sources' terms of use (6 December 2026): six letters for you to send
 
 The first-aid drafts and the food guide were written by an AI builder from
 the pages of other sites, in our own words, each entry naming its pages.
@@ -1863,10 +1895,6 @@ were chosen for you while rolling it out to the rest:
    connection (60 a day, 3 a day about one report) and per sender address
    (5 a day), so many connections and addresses can each start a
    conversation with one poster.
-5. **What the site says it is for.** The about page's first sentence and
-   the page description still say Zagreb; the footer now says pets in
-   trouble ("Besplatna, nekomercijalna stranica za ljubimce u nevolji.",
-   6 December 2026). Your own words decide both.
 
 ## Things only you can do
 

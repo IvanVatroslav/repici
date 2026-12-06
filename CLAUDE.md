@@ -1325,42 +1325,48 @@ new unit test and scenario was seen failing against broken code. Looked at in th
 1280 px in both languages; never on a real phone, the Croatian never
 read by a native speaker, no real guide entry ever shown.
 
-Added on 6 December 2026 (branch `worktree-agent-a18cbac609c85c307`, on
-`review-fixes` at `0388b19`), not yet reviewed by the owner, and still
-behind `PLACES_VISIBLE`: Hitno, the nearest vet to call, slices 1 and 2
-of 3 (`docs/DECISIONS.md`, "Hitno"). `/hitno/` lists vets only: the
+Added on 6 December 2026 (branch `worktree-agent-a18cbac609c85c307`,
+merged into `review-fixes` at `1c28c8b`), not yet reviewed by the owner,
+and still behind `PLACES_VISIBLE`: Hitno, the nearest vet to call
+(`docs/DECISIONS.md`, "Hitno"). `/hitno/` lists vets only: the
 counties that have a published vet, and with JavaScript "Pronađi
 najbliže veterinare", which sorts the vets' map data by straight-line
-distance in the browser (`static/js/nearest-vets.js`: open places first,
-at most three; closed last in each group; five, then ten more per
-"Prikaži još"); the position is never sent or stored. `?zupanija=` lists
+distance in the browser (`static/js/nearest-vets.js`: places known to be
+open and at most 30 km away first, at most three; with none that near,
+the nearest first and the nearest open place anywhere once after the
+first five; five, then ten more per "Prikaži još"); the position is
+never sent or stored. `?zupanija=` lists
 a county's vets on the server, five at a time, without JavaScript. The
 first-aid tile has the same block with three places. The map data
 carries each place's lines ready in the page's language (`knownLine`,
 `stateLine`, `generatedAt`, `snapshotLine`); the privacy page has "Tvoj
 položaj" and a sentence that the reports' "U mojoj blizini" puts the
-position in the address. On native
-Windows: `make test` (583), `make lint`, `make check` passed; with
-`BDD_SHARDS=1` places, privacy and firstaid passed (159 of 159); every
-new scenario and unit test was seen failing against broken code. Slice 3
-(`68f473b`, then `243ecf0` and `e0eb21c`) after the orchestrator's
-decision J: "Hitno" is the header's last item while the vets pages are
-shown, and "Karta" leaves the phone header only then; the footer and the
-home page's quiet link to `/hitno/` are gone; `/veterinari/` lists a
-county's places five at a time with `/hitno/`'s paging; the first-aid
-tile's places are compact. With `BDD_SHARDS=1` eleven features passed
-(320 of 320) on `34758d6`, and languages, navigation, places, layout and
-english (146 of 146) with the two fixes. Round 2 after a design
-reviewer's look in Chrome: an open place more than 30 km away is never
-first; the nearest block comes before the call-first tile; open places
+position in the address. "Hitno" ("Urgent") is the header's last item
+while the vets pages are shown, and "Karta" leaves the phone header only
+then (`68f473b`, `243ecf0`); the footer's and the home page's quiet links
+to `/hitno/` are gone; `/veterinari/` lists a county's places five at a
+time with `/hitno/`'s paging (`e0eb21c`). After a design reviewer's look
+in Chrome (`ccb8ba6`): the 30 km limit; the places before the call-first
+tile, so the first "Nazovi" is on a phone's first screen; open places
 drawn above the others on the map; county rows wholly their links; the
 focus on the refused sentence; "Najbliži veterinari" on the home page;
-the footer's new sentence. Only `places.feature` was run for it (see the
-report). Looked
-at in headless Chrome at 320, 375, 768 and 1280 px in both languages,
-with the position granted, refused and with JavaScript off, on a scratch
-database with Grad Zagreb's 36 register vets published. Never seen: a
-real phone, a real GPS fix, iOS Safari's prompt, an app's own browser.
+the footer's sentence "za ljubimce u nevolji". Run on native Windows:
+the whole suite once on a trial merge of `34758d6` with `review-fixes`
+at `b4103f4` (830 passed, 0 failed, 10 skipped, 955 s; `make bdd-tour`
+10), before the three later commits. After them only the builder's own
+runs with `BDD_SHARDS=1`: languages, navigation, places, layout and
+english (146 of 146) with `243ecf0` and `e0eb21c`, and `places.feature`
+(44 of 44) with `ccb8ba6`; the other features that open the changed
+footer, home line and script were not run again (the owner's limit of
+that day on full runs). At `1c28c8b` `make test` (584), `make lint` and
+`make check` passed. Every new scenario and unit test was seen failing
+against broken code. The design reviewer looked at the trial merge of
+`e0eb21c` at 320 to 1280 px in both languages; the orchestrator looked
+at each fix of `ccb8ba6` in Chrome at 320 and 375 px on the register's
+vets of Grad Zagreb and Ličko-senjska, published on a scratch instance
+only: the position granted from Zagreb, Gospić and Split, refused, and
+with JavaScript off. Never seen: a real phone, a real GPS fix, iOS
+Safari's prompt, an app's own browser, the order in daytime.
 
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
