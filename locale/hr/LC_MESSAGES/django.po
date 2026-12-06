@@ -5943,9 +5943,6 @@ msgstr ""
 msgid "Footer links"
 msgstr "Poveznice u podnožju"
 
-msgid "All reports"
-msgstr "Svi oglasi"
-
 msgid "Help"
 msgstr "Pomoć"
 

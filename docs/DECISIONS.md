@@ -1269,6 +1269,16 @@ longer alive".
   poster chose to post without one, and asking for one then would lose
   the report's edits.
 
+## The report links in the header only (6 December 2026)
+
+The owner's decision of 6 December 2026: the footer's first group,
+"Oglasi" (Objavi oglas, Svi oglasi, Karta), repeated the header's three
+links on every page, and the owner refuses the same link in two places
+(one place per function, like the one language switch). The footer keeps
+two groups, "Pomoć" and "O stranici". Alternative: keep the group for a
+visitor who scrolled to the bottom; rejected by the owner as clutter, the
+header being on every page at every width from 320 px.
+
 ## Hosting plan (nothing is deployed yet)
 
 The app is containers plus Postgres, so it can run anywhere. The planned

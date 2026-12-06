@@ -1093,13 +1093,15 @@ environment that made them.
   test widths. Nothing else offers the
   other language (the owner's decision of 5 December 2026, evening). The
   footer is a thin line, the mark, one sentence and a labelled `nav` of
-  three groups, the basics first: "Oglasi" (Objavi oglas, Svi oglasi,
-  Karta), "Pomoć" (Hitno when the vets pages are shown, Obavijesti e-mailom,
+  two groups: "Pomoć" (Hitno when the vets pages are shown, Prva pomoć i
+  otrovi when the first-aid section is shown, Obavijesti e-mailom,
   Pošalji mi moje poveznice) and "O stranici" (O nama, Podrži stranicu
   when set up, Privatnost, Piši nam); each list is named by its label, not
-  a heading. One column below 360 px, then two on a phone (the first
-  6.5rem, so no link of either language takes two lines and the rows keep
-  one rhythm), one row on a desk.
+  a heading. Posting, the reports and the map are in the header only,
+  never in the footer (the owner's decision of 6 December 2026). The
+  groups stand one under the other below 32rem (two columns would break
+  the longest links on a phone), side by side from 32rem, and beside the
+  brand block on a desk.
   The chrome does not move between languages or between pages: pressing
   the switch changes only the words. Each header item reserves the wider
   of its two labels in bold, the current item's weight (the shown label in
@@ -1107,11 +1109,12 @@ environment that made them.
   at no height and hidden), so the header is identical on every page; the
   switch has one fixed width (its tap target is 44px wide, drawn by a
   layer that moves nothing), the footer's groups
-  sit in fixed tracks (`8rem 12rem 12rem` from 48rem), its sentence
-  keeps two lines, and "Piši nam" has its label on one line and the
-  address (a setting) under it, in "O stranici", which spans both phone
-  columns and has the widest desk track (`14rem`): an address of up to
-  30 characters is never broken, a longer one breaks inside its track.
+  sit in fixed tracks (`minmax(0, 1fr) 14rem` from 32rem, `14rem 14rem`
+  from 48rem), its sentence keeps two lines, and "Piši nam" has its label
+  on one line and the address (a setting) under it, in "O stranici",
+  which has the whole column on a phone and a `14rem` track from 32rem:
+  an address of up to 30 characters is never broken, a longer one breaks
+  inside its track.
   `languages.feature` sweeps 320 to 480 px in 10 px steps plus common
   phones, in a phone-like browser, and 600 to 1280 px, on the home, list
   and map pages.

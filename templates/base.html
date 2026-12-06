@@ -62,16 +62,8 @@
         <p class="footer-brand"><img class="brand-mark" src="{% static 'img/mark.svg' %}" alt="" width="24" height="24">{{ SITE_NAME }}</p>
         <p>{% translate "A free, non-commercial site for lost and found animals in Zagreb." %}</p>
       </div>
-      {# Three groups, the basics first; each list is named by its label, not a heading, so no page gets headings it did not ask for. #}
+      {# Two groups; posting, the reports and the map are in the header only (one place per function). Each list is named by its label, not a heading, so no page gets headings it did not ask for. #}
       <nav class="footer-nav" aria-label="{% translate 'Footer links' %}">
-        <div class="footer-group">
-          <p class="footer-label" id="footer-reports">{% translate "Reports" %}</p>
-          <ul class="footer-links" aria-labelledby="footer-reports">
-            <li><a href="{% url 'reports:home' %}">{% translate "Post a report" %}</a></li>
-            <li><a href="{% url 'reports:list' %}">{% translate "All reports" %}</a></li>
-            <li><a href="{% url 'reports:map' %}">{% translate "Map" %}</a></li>
-          </ul>
-        </div>
         <div class="footer-group">
           <p class="footer-label" id="footer-help">{% translate "Help" %}</p>
           <ul class="footer-links" aria-labelledby="footer-help">
