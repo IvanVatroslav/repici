@@ -5878,11 +5878,8 @@ msgstr ""
 "Dan kad je veterinar pročitao ovaj unos, na svakom jeziku koji ima, i složio "
 "se s njim."
 
-msgid ""
-"Only published entries are shown on the site. Needs the date a vet read it."
-msgstr ""
-"Na stranici se prikazuju samo objavljeni unosi. Treba datum kad ga je "
-"veterinar pročitao."
+msgid "Only published entries are shown on the site. Needs its sources and the date a vet read it or the date it was compared with its sources."
+msgstr "Na stranici se prikazuju samo objavljeni unosi. Trebaju izvori i datum kad ga je veterinar pročitao ili datum kad je uspoređen s izvorima."
 
 msgid "first-aid entry"
 msgstr "unos prve pomoći"
@@ -5890,13 +5887,11 @@ msgstr "unos prve pomoći"
 msgid "first-aid entries"
 msgstr "unosi prve pomoći"
 
-msgid ""
-"An entry can be published only after a vet has read it. Fill in the date "
-"first."
-msgstr "Unos se može objaviti tek kad ga veterinar pročita. Prvo upiši datum."
+msgid "An entry can be published only after a vet has read it or every line was compared with its sources. Fill in one of the two dates first."
+msgstr "Unos se može objaviti tek kad ga veterinar pročita ili kad se svaki redak usporedi s izvorima. Prvo upiši jedan od ta dva datuma."
 
-msgid "Fill in the Croatian name, line and \"do\" before publishing."
-msgstr "Prije objave ispuni hrvatski naziv, redak i „učini”."
+msgid "Fill in the Croatian texts before publishing."
+msgstr "Prije objave ispuni hrvatske tekstove."
 
 msgid "Croatian"
 msgstr "Hrvatski"
@@ -5965,8 +5960,8 @@ msgstr ""
 msgid "Kinds"
 msgstr "Vrste"
 
-msgid "No entry has been read by a vet yet."
-msgstr "Veterinar još nije pročitao nijedan unos."
+msgid "There are no entries yet."
+msgstr "Još nema unosa."
 
 msgid "Staff only: the list includes drafts no vet has read. Visitors do not see them."
 msgstr ""
@@ -6015,17 +6010,11 @@ msgstr "Veterinar je ovo pročitao %(date)s."
 msgid "First aid and poisons: what to do on the way"
 msgstr "Prva pomoć i otrovi: što raditi usput"
 
-msgid "First-aid search"
-msgstr "Pretraživanje prve pomoći"
+msgid "Searching first aid and the food guide"
+msgstr "Pretraživanje prve pomoći i vodiča o hrani"
 
-msgid ""
-"The site does not save or log what you type into the first-aid search. The "
-"words are part of the page's address, so your browser's history keeps them, "
-"as with any search."
-msgstr ""
-"Stranica ne sprema i ne bilježi što upišeš u pretraživanje prve pomoći. "
-"Riječi su dio adrese stranice, pa ih pamti povijest tvog preglednika, kao "
-"kod svakog pretraživanja."
+msgid "The site does not save or log what you type into the search of first aid and the food guide. The words are part of the page's address, so your browser's history keeps them, as with any search."
+msgstr "Stranica ne sprema i ne bilježi što upišeš u pretraživanje prve pomoći i vodiča o hrani. Riječi su dio adrese stranice, pa ih pamti povijest tvog preglednika, kao kod svakog pretraživanja."
 # The footer's three groups (templates/base.html)
 msgid "Footer links"
 msgstr "Poveznice u podnožju"
@@ -6051,3 +6040,128 @@ msgstr "Može i otprilike."
 
 msgid "Use my location"
 msgstr "Koristi moju lokaciju"
+
+# The food guide and the second way to publish (firstaid/, 6 December 2026)
+msgid "claims for checking"
+msgstr "tvrdnje za provjeru"
+
+msgid "Internal. Never shown on the site: for each shown line, the page it rests on."
+msgstr "Interno. Nikad se ne prikazuje na stranici: za svaki prikazani redak stranica na kojoj se temelji."
+
+msgid "Never give it"
+msgstr "Nikad ne daj"
+
+msgid "Only with care"
+msgstr "Samo uz oprez"
+
+msgid "Fine to give"
+msgstr "Smije se dati"
+
+msgid "Each line must be one first-aid address: %(line)s"
+msgstr "Svaki redak mora biti jedna adresa unosa prve pomoći: %(line)s"
+
+msgid "compared with its sources on"
+msgstr "uspoređeno s izvorima"
+
+msgid "The day someone who did not write the entry compared every shown line, in every language it has, with its sources and found each one there. The page then says \"Put together from the sources below. No vet has read this.\""
+msgstr "Dan kad je netko tko nije pisao unos usporedio svaki prikazani redak, na svakom jeziku koji unos ima, s izvorima i svaki ondje pronašao. Stranica tada kaže „Sastavljeno iz navedenih izvora. Veterinar ovo nije pročitao.”"
+
+msgid "as loaded from the file"
+msgstr "kako je učitan iz datoteke"
+
+msgid "Set by the loader, cleared when the entry is saved in the admin. Only an unpublished entry with this mark is replaced when the file is loaded again with --replace-drafts."
+msgstr "Postavlja ga učitavanje, a briše se kad se unos spremi u administraciji. Samo neobjavljeni unos s ovom oznakom zamjenjuje se kad se datoteka ponovno učita s --replace-drafts."
+
+msgid "A published entry lists its sources."
+msgstr "Objavljeni unos navodi svoje izvore."
+
+msgid "The end of the page's address, without Croatian letters: /sto-smije/<address>/."
+msgstr "Kraj adrese stranice, bez hrvatskih slova: /sto-smije/<adresa>/."
+
+msgid "verdict"
+msgstr "procjena"
+
+msgid "if it has already eaten it: first-aid entries"
+msgstr "ako je već pojeo: unosi prve pomoći"
+
+msgid "One first-aid address per line. Linked only while that entry is published in the page's language."
+msgstr "Jedna adresa unosa prve pomoći u retku. Poveznica se prikazuje samo dok je taj unos objavljen na jeziku stranice."
+
+msgid "why (Croatian), one item per line"
+msgstr "zašto (hrvatski), jedna stavka u retku"
+
+msgid "what to give instead (Croatian), one item per line"
+msgstr "što umjesto toga (hrvatski), jedna stavka u retku"
+
+msgid "what to watch for (Croatian), one item per line"
+msgstr "na što paziti (hrvatski), jedna stavka u retku"
+
+msgid "why (English), one item per line"
+msgstr "zašto (engleski), jedna stavka u retku"
+
+msgid "what to give instead (English), one item per line"
+msgstr "što umjesto toga (engleski), jedna stavka u retku"
+
+msgid "what to watch for (English), one item per line"
+msgstr "na što paziti (engleski), jedna stavka u retku"
+
+msgid "food guide entry"
+msgstr "unos vodiča o hrani"
+
+msgid "food guide entries"
+msgstr "unosi vodiča o hrani"
+
+msgid "Not safe"
+msgstr "Ne smije"
+
+msgid "Careful"
+msgstr "Oprezno"
+
+msgid "Safe"
+msgstr "Smije"
+
+msgid "Put together from the sources below. No vet has read this."
+msgstr "Sastavljeno iz navedenih izvora. Veterinar ovo nije pročitao."
+
+msgid "What's safe and what isn't:"
+msgstr "Što smije, a što ne:"
+
+msgid "What's safe and what isn't"
+msgstr "Što smije, a što ne"
+
+msgid "Staff only: a draft. Visitors do not see this page."
+msgstr "Samo za osoblje: nacrt. Posjetitelji ne vide ovu stranicu."
+
+msgid "Visitors do not see the food guide."
+msgstr "Posjetitelji ne vide stranice „Što smije, a što ne”."
+
+msgid "Why"
+msgstr "Zašto"
+
+msgid "What to give instead"
+msgstr "Što umjesto toga"
+
+msgid "What to watch for"
+msgstr "Na što paziti"
+
+msgid "If it has already eaten it"
+msgstr "Ako je već pojeo"
+
+msgid "Staff only: the list includes drafts. Visitors do not see them."
+msgstr "Samo za osoblje: popis pokazuje i nacrte. Posjetitelji ih ne vide."
+
+msgid "Has it already eaten something dangerous?"
+msgstr "Je li već pojeo nešto opasno?"
+
+msgid "What would you like to know? For example: can a cat have tuna"
+msgstr "Što te zanima? Na primjer: smije li mačka tunu"
+
+msgid "Everything in the guide is listed below."
+msgstr "Sve što imamo popisano je ispod."
+
+msgid "Everyday questions about food:"
+msgstr "Svakodnevna pitanja o hrani:"
+
+msgctxt "cats and dogs"
+msgid "All"
+msgstr "Sve"

@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% load i18n static %}
+{% block title %}{% translate "What's safe and what isn't" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+{% if staff_band %}{% translate "Staff only: the list includes drafts. Visitors do not see them." as draft_line %}{% translate "Visitors do not see the food guide." as off_line %}{% include "firstaid/_staff_band.html" %}{% endif %}
+<h1 class="guide-title">{% translate "What's safe and what isn't" %}</h1>
+{# For someone whose pet has already eaten something: first aid, before anything else. #}
+{% if has_first_aid %}<p class="aid-other aid-other-first">{% translate "Has it already eaten something dangerous?" %} <a href="{% url 'firstaid:list' %}">{% translate "First aid and poisons" %}</a></p>{% endif %}
+{# One plain GET form: the search and the animal. A chip shows its result at once (js/filter-chips.js); without JavaScript the "Search" button sends both. js/first-aid-search.js refreshes #aid-results as you type. The search covers first aid too. #}
+<form method="get" action="{% url 'firstaid:guide_list' %}" class="aid-search" role="search" id="aid-search" data-submit-on-type="{{ animal_parameter }}">
+  <label class="aid-search-label" for="aid-q">{% translate "What would you like to know? For example: can a cat have tuna" %}</label>
+  <div class="aid-search-row">
+    <input type="search" id="aid-q" name="q" value="{{ query }}" maxlength="200" autocomplete="off" spellcheck="false">
+    <button type="submit" class="button">{% translate "Search" %}</button>
+  </div>
+  <fieldset class="field guide-animal">
+    <legend class="visually-hidden">{% translate "Animal" %}</legend>
+    <div class="choices choices-type"><div>
+      <div><label><input type="radio" name="{{ animal_parameter }}" value=""{% if not animal_slug %} checked{% endif %}> {% translate "All" context "cats and dogs" %}</label></div>
+      {% for slug, label in animal_choices %}<div><label><input type="radio" name="{{ animal_parameter }}" value="{{ slug }}"{% if animal_slug == slug %} checked{% endif %}> {{ label }}</label></div>
+      {% endfor %}
+    </div></div>
+  </fieldset>
+</form>
+<p class="visually-hidden" id="aid-status" role="status"></p>
+<div id="aid-results">
+{% if query %}{% translate "Everything in the guide is listed below." as nothing_line %}{% include "firstaid/_found.html" %}{% endif %}
+{% if not found %}
+  {% if has_entries %}
+  {% for group in groups %}
+  <section class="aid-group" id="{{ group.key }}" aria-labelledby="{{ group.key }}-title">
+    <h2 id="{{ group.key }}-title">{{ group.label }}</h2>
+    <ul class="aid-rows">{% for entry in group.entries %}{% include "firstaid/_row.html" %}{% endfor %}</ul>
+  </section>
+  {% endfor %}
+  {% else %}
+  <p class="empty">{% translate "There are no entries yet." %}</p>
+  {% endif %}
+{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/first-aid-search.js' %}"></script><script src="{% static 'js/filter-chips.js' %}"></script>{% endblock %}

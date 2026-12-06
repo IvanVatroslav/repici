@@ -6,7 +6,7 @@ from django.urls import include, path, re_path
 from django.views.static import serve
 
 from core import search_engines
-from firstaid.sitemaps import FirstAidPages
+from firstaid.sitemaps import FirstAidPages, GuidePages
 from reports import codes
 from reports.sitemaps import SITEMAPS
 from reports.views_public import short_code
@@ -17,7 +17,7 @@ urlpatterns = [
     path(
         "sitemap.xml",
         sitemap,
-        {"sitemaps": {**SITEMAPS, "first-aid": FirstAidPages}},
+        {"sitemaps": {**SITEMAPS, "first-aid": FirstAidPages, "guide": GuidePages}},
         name="sitemap",
     ),
     path("admin/", admin.site.urls),

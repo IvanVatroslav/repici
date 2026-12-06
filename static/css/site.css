@@ -869,6 +869,24 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
 .aid-not-treatment { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); max-width: none; }
 /* Under the list the last row's rule already closes it: one rule, not two. */
 #aid-results + .aid-not-treatment { padding-top: 0; border-top: 0; }
+/* The food guide (/sto-smije/) is the same system: its rows have the same
+   shape, and its verdict chip has the urgency chip's width, so the two line
+   up among search results. Red only for "never"; nothing is green. */
+.aid-verdict { box-sizing: border-box; width: var(--aid-chip); text-align: center; white-space: nowrap; font-weight: 700; }
+.aid-verdict-never { background: var(--danger-soft); color: var(--danger); }
+.aid-verdict-fine { background: var(--page); border-color: var(--line); }
+/* The animal: three chips in three equal tracks, under the search. */
+/* "What's safe and what isn't" takes two lines on a phone and "Što smije, a
+   što ne" one: both keep two lines' room there, so the search does not move
+   between languages. The English line is 327px wide, 375px with the side
+   margins; plus 12px is 24.25rem. */
+@media (max-width: 24.24rem) { .guide-title { min-height: 4.5rem; } }
+.guide-animal { margin: var(--space-16) 0 0; }
+.guide-animal .choices-type > div { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 24rem; }
+/* The one line that leads to the other part: first aid under the guide's
+   heading, the guide at the end of first aid and of a poison's entry. */
+.aid-other { margin: var(--space-16) 0 0; max-width: 34rem; }
+.aid-other-first { font-weight: 700; color: var(--head); }
 
 /* Notices ---------------------------------------------------------------- */
 

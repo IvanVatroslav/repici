@@ -1,5 +1,5 @@
-{% load i18n %}{# Staff only (firstaid/views.py): what on this page visitors do not see. "draft_line" is the page's own sentence about drafts. #}
+{% load i18n %}{# Staff only (firstaid/views.py): what on this page visitors do not see. "draft_line" and "off_line" are the page's own sentences about drafts and about the part being hidden from visitors. #}
 <div class="status-band status-band-staff" role="status" id="staff-preview">
   {% if staff_band.has_draft %}<p class="status-band-title">{{ draft_line }}</p>{% endif %}
-  {% if staff_band.is_switched_off %}<p{% if not staff_band.has_draft %} class="status-band-title"{% endif %}>{% translate "First aid is switched off for visitors." %}</p>{% endif %}
+  {% if staff_band.is_switched_off %}<p{% if not staff_band.has_draft %} class="status-band-title"{% endif %}>{{ off_line }}</p>{% endif %}
 </div>
