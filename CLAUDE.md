@@ -1057,6 +1057,29 @@ failing. On native Windows: `make test` (517), `make lint`, `make check`
 and layout, links, owning and sharing (`BDD_SHARDS=1`, 189 of 189)
 passed. The whole suite and `make bdd-tour` were not run.
 
+Changed on 6 December 2026 after three owner decisions (branch
+`worktree-agent-a1f7dbbab1b48ede6`), not yet reviewed by the owner: the
+footer lost its "Oglasi" group (posting, the reports and the map are in
+the header only); the first-aid section exists for visitors only while
+`FIRST_AID_VISIBLE` is on and an entry is published in the page's
+language (`firstaid.public.section_shown`; otherwise every page answers
+404 and the footer, the home line, the vets pages' tile, the privacy
+section and the sitemap leave it out); signed-in staff read the list and
+every entry, drafts included, under the red staff band, with a "Nacrt"
+chip and no "read by a vet" line, sent `no-store` and `noindex`; the
+tour's first-aid pictures come from that staff view. The first-aid
+pages leading to named vets was withdrawn by the orchestrator and not
+built. On native Windows: `make test` (519), `make lint`, `make check`
+("No changes detected"), and with `BDD_SHARDS=1` navigation, languages,
+layout, firstaid, firstaid_layout, places, privacy, discovery, english,
+about and security (278 of 278, 816 s) and the tour's first-aid scenario
+passed; every new scenario and unit test was seen failing against
+unfixed or broken code. Looked at in headless Chrome at 320, 375 and
+1280 px in both languages (the footer, the staff list, a draft entry and
+a search). The whole suite and the rest of `make bdd-tour` were not run;
+the new Croatian has not been read by a native speaker
+(`docs/NEEDS_OWNER.md`).
+
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
 
@@ -1179,7 +1202,8 @@ environment that made them.
   components (button and chip padding, borders, icon gaps) has its own
   values. A page ends 32px above the footer. Form labels are 500.
 - No page is an empty shell: a page with nothing to show does not exist
-  and nothing links to it (`places.public.places_shown()`).
+  and nothing links to it (`places.public.places_shown()`,
+  `firstaid.public.section_shown()`).
 - The home page's three choices stand one under the other at every width
   (a pill never wraps); on a desk the words start at the top and the intro
   keeps two lines, so the heading and buttons sit still between languages.
