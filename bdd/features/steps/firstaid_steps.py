@@ -425,6 +425,110 @@ def step_call_first_link(context):
     expect(link).to_have_attribute("href", first_aid.LIST_PATH)
 
 
+# --- The staff's view of drafts ---------------------------------------------------
+
+
+@when('{who:Person} opens the first-aid entry "{slug:Q}" where the section is switched off')
+def step_open_entry_off(context, who, slug):
+    page(context, who).goto(_off_url(context) + first_aid.entry_path(slug))
+
+
+@then('the staff band says "{first:Q}"')
+@then('the staff band says "{first:Q}" and "{second:Q}"')
+def step_staff_band(context, first, second=None):
+    p = page(context, "he")
+    band = p.locator("main .status-band-staff")
+    expect(band).to_have_count(1)
+    expect(band.locator("p")).to_have_text([text for text in (first, second) if text])
+    # The band stands at the top, before the page's heading.
+    order = p.locator("main .status-band-staff, main h1").evaluate_all(
+        "els => els.map(el => el.tagName)"
+    )
+    assert order[0] == "DIV", f"The band is not first: {order}"
+
+
+@then("the page has no staff band")
+def step_no_staff_band(context):
+    p = page(context, "he")
+    ui.wait_for_page_without_error(p)
+    expect(p.locator(".status-band-staff")).to_have_count(0)
+
+
+@then("the page says nothing about a vet having read it")
+def step_no_vet_line(context):
+    p = page(context, "he")
+    expect(p.get_by_role("heading", level=1)).to_be_visible()
+    expect(p.locator(".aid-read")).to_have_count(0)
+    text = ui.visible_text(p)
+    for words in ("Veterinar je ovo pročitao", "Read by a vet"):
+        assert words not in text, f"{p.url} says {words!r}"
+
+
+@then("no cache may keep the moderator's page and search engines are asked not to index it")
+def step_staff_headers(context):
+    p = page(context, "the moderator")
+    # Fetched again with the moderator's cookies: the headers, not the page, say it.
+    response = p.request.get(p.url)
+    assert response.status == 200, f"{p.url} answered {response.status}"
+    assert "no-store" in response.headers.get("cache-control", ""), response.headers
+    assert response.headers.get("x-robots-tag") == NOINDEX, response.headers
+
+
+def _row(p, name: str):
+    row = p.locator(".aid-row").filter(
+        has=p.locator(".aid-row-name", has_text=re.compile(rf"^{re.escape(name)}\b"))
+    )
+    expect(row).to_have_count(1)
+    return row
+
+
+@then('the row "{name:Q}" is marked "{chip:Q}"')
+def step_row_marked(context, name, chip):
+    expect(_row(page(context, "he"), name).locator(".aid-draft")).to_have_text(chip)
+
+
+@then('the row "{name:Q}" is not marked "{chip:Q}"')
+def step_row_not_marked(context, name, chip):
+    row = _row(page(context, "he"), name)
+    expect(row.locator(".aid-draft")).to_have_count(0)
+    assert chip not in row.inner_text(), f"The row {name!r} says {chip!r}"
+
+
+@then('the first entry found is the draft "{name:Q}"')
+def step_first_found_draft(context, name):
+    first = page(context, "he").locator(".aid-found .aid-row").first
+    expect(first.locator(".aid-row-name")).to_contain_text(name)
+    expect(first.locator(".aid-draft")).to_have_count(1)
+
+
+@then(
+    "the moderator's page has neither the editor's note nor the hidden search words of \"{slug:Q}\""
+)
+def step_staff_page_no_hidden_text(context, slug):
+    p = page(context, "the moderator")
+    source = p.content().lower()
+    record = first_aid.drafts()[slug]
+    # The draft itself is on the page, or the check proves nothing.
+    expect(p.locator("main")).to_contain_text(record["hr"]["name"])
+    shown = " ".join(
+        " ".join(value) if isinstance(value, list) else value
+        for language in ("hr", "en")
+        for key, value in record[language].items()
+        if key != "words"
+    ).lower()
+    hidden = [
+        word
+        for language in ("hr", "en")
+        for word in record[language]["words"].lower().split()
+        if word not in shown and word != slug
+    ]
+    assert hidden, f"every hidden search word of {slug!r} is also shown; the check proves nothing"
+    found = [word for word in hidden if re.search(rf"\b{re.escape(word)}\b", source)]
+    note = record["editor_note"].splitlines()[0][:60].lower()
+    assert not found, f"Hidden search words on {p.url}: {found}"
+    assert note not in source, f"The editor's note is on {p.url}"
+
+
 # --- The administration ----------------------------------------------------------
 
 

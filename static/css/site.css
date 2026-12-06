@@ -858,6 +858,8 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
 }
 .aid-urgency-vet_now { background: var(--danger-soft); color: var(--danger); }
 .aid-urgency-watch { background: var(--page); border-color: var(--line); }
+/* Staff only: a draft no vet has read, after its name in the list. */
+.aid-draft { background: var(--page); border-color: var(--danger); color: var(--danger); font-weight: 700; vertical-align: 1px; }
 .aid-back { margin: 1rem 0 0; font-size: var(--font-size-14); line-height: 1.25rem; }
 .aid-list { padding-left: 1.35rem; max-width: 34rem; }
 .aid-list li { margin: var(--space-8) 0; }

@@ -179,6 +179,13 @@ backlog, not here.
   in English at all.
 - **Nothing typed is kept.** The phrase is only in the address; no access
   log is written by the app.
+- **Drafts on the real pages, for staff only** (the owner's decision of 6
+  December 2026). The owner must see the drafts as a visitor would, without
+  one false sentence on any page. Staff with the admin's view permission
+  see drafts on `/prva-pomoc/` under the staff band, with no "read by a
+  vet" line, never cached and never indexed. Alternatives: a preview inside
+  the admin (a second template to keep in step with the real one), or
+  publishing to a test instance (a vet's date would have to be invented).
 
 ## Video and fundraiser links (built 4 December 2026)
 

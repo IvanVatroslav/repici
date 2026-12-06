@@ -1,6 +1,7 @@
 {% extends "base.html" %}{% load i18n static %}
 {% block title %}{% translate "First aid and poisons" %} · {{ SITE_NAME }}{% endblock %}
 {% block content %}
+{% if staff_band %}{% translate "Staff only: the list includes drafts no vet has read. Visitors do not see them." as draft_line %}{% include "firstaid/_staff_band.html" %}{% endif %}
 <h1>{% translate "First aid and poisons" %}</h1>
 {% include "firstaid/_vet_first.html" with rules=True %}
 {# A plain GET: every search has its own address and works without JavaScript. js/first-aid-search.js refreshes #aid-results as you type, at the same address. #}

@@ -4,6 +4,24 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## First aid for staff, and no empty section (6 December 2026): read the new Croatian
+
+Built from your decisions of 6 December 2026. Visitors get no first-aid
+page and no link to one until `FIRST_AID_VISIBLE=1` and an entry is
+published (in English only once an entry has English text). Signed in to
+the admin, you can open `/prva-pomoc/` and every draft on the real pages,
+whatever the switch says, under a red band; a draft shows no "read by a
+vet" line. To look: run `python manage.py load_first_aid`, sign in at
+`/admin/`, then open `/prva-pomoc/`. Please read the new Croatian as a
+native speaker:
+
+1. On a draft: "Samo za osoblje: nacrt. Veterinar ovo nije pročitao.
+   Posjetitelji ne vide ovu stranicu."
+2. On the list: "Samo za osoblje: popis pokazuje i nacrte koje veterinar
+   nije pročitao. Posjetitelji ih ne vide."
+3. While visitors get a 404: "Prva pomoć je za posjetitelje isključena."
+4. The chip on a draft's row: "Nacrt".
+
 ## Third design review (5 December 2026): read two labels
 
 Two pill labels took two lines on a phone. They are shorter now, and the
@@ -55,7 +73,8 @@ open each entry, read both languages and the "Bilješka za urednika i veterinara
 (what was left out and why, and the open questions), correct the text,
 fill in "Veterinar pročitao" and tick "Objavljeno". The
 admin refuses "Objavljeno" without that date. When enough entries are
-published, set `FIRST_AID_VISIBLE=1`. An entry shows in English only when
+published, set `FIRST_AID_VISIBLE=1`; until one is published the section
+stays a 404 for visitors either way. An entry shows in English only when
 its English name, summary and "do" are filled; empty them to keep an entry
 Croatian only.
 

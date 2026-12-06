@@ -80,6 +80,46 @@ Feature: First aid and poisons
     And the sitemap lists the first-aid list and the entry "cokolada", in Croatian and in English
     And the sitemap does not list the entry "ljiljani"
 
+  Scenario: Staff read a draft on the real page, under the staff band and with no vet's date
+    Given the first-aid drafts are loaded
+    Then the entry "ljiljani" does not exist, in Croatian or in English
+    When the moderator signs in to the administration
+    And the moderator opens the first-aid entry "ljiljani"
+    Then he sees the heading "Ljiljani"
+    And the staff band says "Samo za osoblje: nacrt. Veterinar ovo nije pročitao. Posjetitelji ne vide ovu stranicu." and "Prva pomoć je za posjetitelje isključena."
+    And the page says nothing about a vet having read it
+    And no cache may keep the moderator's page and search engines are asked not to index it
+    When the moderator opens the English first-aid entry "ljiljani"
+    Then he sees the heading "Lilies"
+    And the page says nothing about a vet having read it
+
+  Scenario: Staff see the drafts in the list and the search, visitors only what a vet read
+    Given a vet has read and published the first-aid entry "cokolada"
+    And the first-aid drafts are loaded
+    When the moderator signs in to the administration
+    And the moderator opens the first-aid list
+    Then the staff band says "Samo za osoblje: popis pokazuje i nacrte koje veterinar nije pročitao. Posjetitelji ih ne vide."
+    And the row "Ljiljani" is marked "Nacrt"
+    And the row "Čokolada, kava i kofein" is not marked "Nacrt"
+    And no cache may keep the moderator's page and search engines are asked not to index it
+    When he types "ljiljan" into the first-aid search without pressing the button
+    Then the first entry found is the draft "Ljiljani"
+    When the moderator opens the first-aid entry "cokolada"
+    Then the page has no staff band
+    And the entry says a vet read it yesterday
+    When Marko opens the first-aid list
+    Then the list has only the entry "Čokolada, kava i kofein"
+    And the page has no staff band
+    And the sitemap does not list the entry "ljiljani"
+
+  Scenario: Staff see the section where it is switched off for visitors
+    Given a vet has read and published the first-aid entry "cokolada"
+    When the moderator signs in to the administration
+    And the moderator opens the first-aid entry "cokolada" where the section is switched off
+    Then the staff band says "Prva pomoć je za posjetitelje isključena."
+    And the entry says a vet read it yesterday
+    And the first-aid list and the entry "cokolada" do not exist where the section is off
+
   Scenario: Publishing is refused until a vet has read the entry
     Given the first-aid drafts are loaded
     When the moderator signs in to the administration

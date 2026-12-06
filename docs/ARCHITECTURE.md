@@ -852,7 +852,23 @@ Croatian. A Croatian list whose English twin does not exist calls
 - **Public boundary.** Templates get only `firstaid.public.PublicEntry`
   objects, built field by field from published entries
   (`published_section`, `published_entry`). `editor_note` is never loaded;
-  the words people type go only to the search's `Document`.
+  the words people type go only to the search's `Document`. A
+  `PublicEntry` of an unpublished entry has `is_draft` and no
+  `vet_read_on`, even when a date was typed in, and the entry page shows
+  "read by a vet on" only with a date.
+- **The staff's view of drafts.** A browser signed in to the admin with
+  the view permission on entries (`firstaid.view_firstaidentry`; asked only
+  when the request carries a session cookie, so a visitor's page never
+  loads a session) opens the list and every entry whatever
+  `FIRST_AID_VISIBLE` says, drafts included (`staff_section`,
+  `staff_entry`), and the search covers the drafts. The house's red staff
+  band stands first: "Samo za osoblje: nacrt..." on a draft, "...popis
+  pokazuje i nacrte..." on a list with drafts, and "Prva pomoć je za
+  posjetitelje isključena." while the section is a 404 for visitors; a
+  draft's row carries the chip "Nacrt". A published entry the visitors can
+  open is the visitors' page, without a band. Every staff page is sent
+  with Django's never-cache headers (`no-store`), keeps `X-Robots-Tag:
+  noindex` and is never in the sitemap.
 - **The drafts.** `firstaid/data/drafts.json` holds the unpublished
   drafts, both languages, with sources and an `editor_note` that lists
   what was left out for the vet. `manage.py load_first_aid [--file PATH]`

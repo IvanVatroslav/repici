@@ -5898,6 +5898,23 @@ msgstr "Vrste"
 msgid "No entry has been read by a vet yet."
 msgstr "Veterinar još nije pročitao nijedan unos."
 
+msgid "Staff only: the list includes drafts no vet has read. Visitors do not see them."
+msgstr ""
+"Samo za osoblje: popis pokazuje i nacrte koje veterinar nije pročitao. "
+"Posjetitelji ih ne vide."
+
+msgid "Staff only: a draft. No vet has read this. Visitors do not see this page."
+msgstr ""
+"Samo za osoblje: nacrt. Veterinar ovo nije pročitao. Posjetitelji ne vide "
+"ovu stranicu."
+
+msgid "First aid is switched off for visitors."
+msgstr "Prva pomoć je za posjetitelje isključena."
+
+msgctxt "first aid: an entry no vet has read"
+msgid "Draft"
+msgstr "Nacrt"
+
 #, python-format
 msgid ""
 "This is first aid until you reach a vet, not treatment. %(SITE_NAME)s is not "

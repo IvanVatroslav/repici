@@ -2,6 +2,7 @@
 {% block title %}{{ entry.name }} · {% translate "First aid" %} · {{ SITE_NAME }}{% endblock %}
 {% block content %}
 {# "entry" is a firstaid.public.PublicEntry: never the model, never the editor's note. #}
+{% if staff_band %}{% translate "Staff only: a draft. No vet has read this. Visitors do not see this page." as draft_line %}{% include "firstaid/_staff_band.html" %}{% endif %}
 <p class="aid-back"><a href="{% url 'firstaid:list' %}">{% translate "First aid and poisons" %}</a></p>
 <h1>{{ entry.name }}</h1>
 <p class="aid-meta"><span class="chip aid-urgency aid-urgency-{{ entry.urgency }}">{{ entry.urgency_label }}</span> <span class="aid-animal">{{ entry.animal_label }}</span></p>
@@ -18,6 +19,7 @@
 <ul class="aid-list">{% for item in entry.tell_vet %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
 {% if entry.sources %}<h2>{% translate "Sources" %}</h2>
 <ul class="aid-sources">{% for source in entry.sources %}<li><a href="{{ source.url }}" rel="noopener noreferrer nofollow">{{ source.host }}</a></li>{% endfor %}</ul>{% endif %}
-<p class="aid-read">{% blocktranslate with date=entry.vet_read_on|full_date_before_stop %}Read by a vet on {{ date }}.{% endblocktranslate %}</p>
+{# Only with a vet's date: a draft says nothing about a reading that never happened. #}
+{% if entry.vet_read_on %}<p class="aid-read">{% blocktranslate with date=entry.vet_read_on|full_date_before_stop %}Read by a vet on {{ date }}.{% endblocktranslate %}</p>{% endif %}
 {% include "firstaid/_not_treatment.html" %}
 {% endblock %}
