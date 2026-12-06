@@ -4,6 +4,33 @@ Things that were decided or left open while the owner was away. Nothing here
 blocks the work that continues; each item says what was done in the meantime.
 Newest section first. Remove an item once it is answered.
 
+## The about page in your words (6 December 2026): read it as your statement
+
+From your words of 6 December 2026 ("da nemam namjeru monetizirati ovo
+..."), the about page `/o-nama/` now speaks as you, in the first person,
+and the Croatian does not show your gender. Please read it as your own
+statement and say what to change. Nothing else was added to it.
+
+1. After the first paragraph: "Ovu stranicu gradim iz jedne želje:
+   pomoći životinjama što više mogu. Ne namjeravam na njoj zarađivati."
+   ("I build this site out of one wish: to help animals as much as I can.
+   I do not intend to make money from it.")
+2. "Tko stoji iza stranice": "Iza stranice nema ni tvrtke ni udruge.
+   Gradim je i vodim kao privatna osoba." ("There is no company and no
+   association behind the site. I build and run it as a private person.")
+3. "Što košta": "Stranica košta: poslužitelj, domena i slanje e-mailova.
+   To plaćam iz svog džepa." and "Ako stranica jednog dana naraste toliko
+   da to više ne mogu, zamolit ću za donacije ili potražiti drugi način da
+   se plate poslužitelji. Zarada nije cilj." ("Running the site costs
+   money: a server, a domain and sending email. I pay for them myself."
+   and "If the site ever grows so much that I cannot, I will ask for
+   donations or find another way to pay for the servers. Making money is
+   not the aim.")
+
+The tile ("Besplatno, i tako ostaje"), the privacy line and "Piši nam"
+still say "we" ("Ako ikad dodamo", "Što o tebi čuvamo"); they were left
+as they are.
+
 ## Intent (6 December 2026): two questions
 
 The intent is the short section at the top of `CLAUDE.md`. It leaves two
@@ -380,8 +407,9 @@ Built from your asks (`docs/DECISIONS.md`, "About and support pages").
    "Ako ikad dodamo nešto što nas košta novca, bit će to dodatak. Ništa od
    gore navedenog neće se naplaćivati." It does not say "zauvijek" and
    promises nothing about data (it links to the privacy page).
-2. **Your name.** Both pages say "jedna osoba" and name nobody. Say if they
-   should name you.
+2. **Your name.** Neither page names you: the about page speaks as "I"
+   (since 6 December 2026), the support page says "Donacija ide
+   osobi koja vodi stranicu." Say if they should name you.
 3. **Which donation route to set up.** It depends on the research into
    Croatian tax rules that is running separately. Until you choose, the
    support page stays hidden. It says the site is not a registered charity

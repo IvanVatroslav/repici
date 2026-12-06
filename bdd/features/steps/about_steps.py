@@ -16,6 +16,17 @@ def _off_url(context) -> str:
     return off
 
 
+def _assert_no_donations(p, allowed: str) -> None:
+    """The owner's own sentence about a possible future (about.html) is no offer to donate."""
+    ui.wait_for_page_without_error(p)
+    expect(p.locator(f'a[href*="{SUPPORT_PATH}"]')).to_have_count(0)
+    text = ui.visible_text(p).lower()
+    assert allowed.lower() in text, f"{p.url} does not say {allowed!r}"
+    text = text.replace(allowed.lower(), "")
+    for word in ("podrži", "donac", "donir"):
+        assert word not in text, f"{p.url} says {word!r} though donations are not set up"
+
+
 @when('{who:Person} follows "{text:Q}" in the footer')
 def step_follow_in_footer(context, who, text):
     p = page(context, who)
@@ -25,6 +36,11 @@ def step_follow_in_footer(context, who, text):
 @when("{who:Person} opens the about page")
 def step_open_about(context, who):
     page(context, who).goto(context.base_url + ABOUT_PATH)
+
+
+@when("{who:Person} opens the English about page")
+def step_open_about_english(context, who):
+    page(context, who).goto(context.base_url + "/en" + ABOUT_PATH)
 
 
 @when("{who:Person} opens the about page where donations are not set up")
@@ -87,9 +103,12 @@ def step_support_off(context):
 
 @then("nothing on {who:Person}'s page leads to the support page or mentions donations")
 def step_no_support_link(context, who):
-    p = page(context, who)
-    ui.wait_for_page_without_error(p)
-    expect(p.locator(f'a[href*="{SUPPORT_PATH}"]')).to_have_count(0)
-    text = ui.visible_text(p).lower()
-    for word in ("podrži", "donac", "donir"):
-        assert word not in text, f"{p.url} says {word!r} though donations are not set up"
+    _assert_no_donations(page(context, who), allowed="")
+
+
+@then(
+    "nothing on {who:Person}'s page leads to the support page or mentions donations, "
+    'apart from the owner\'s "{allowed:Q}"'
+)
+def step_no_support_link_but(context, who, allowed):
+    _assert_no_donations(page(context, who), allowed=allowed)

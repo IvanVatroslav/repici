@@ -5328,6 +5328,9 @@ msgstr "%(SITE_NAME)s: stranica koja pomaže izgubljenim ljubimcima u Zagrebu da
 msgid "Here you can post a lost, found or spotted animal with photos and a place on the map, and look through what others have posted. Cats come first, and dogs are here too."
 msgstr "Ovdje možeš objaviti nestalu, pronađenu ili viđenu životinju, s fotografijama i mjestom na karti, i pregledati što su objavili drugi. Mačke su na prvom mjestu, a tu su i psi."
 
+msgid "I build this site out of one wish: to help animals as much as I can. I do not intend to make money from it."
+msgstr "Ovu stranicu gradim iz jedne želje: pomoći životinjama što više mogu. Ne namjeravam na njoj zarađivati."
+
 msgid "The person who found an animal and its owner write to each other through the site, without seeing each other's email address or phone number."
 msgstr "Osoba koja je pronašla životinju i njezin vlasnik dopisuju se preko stranice, a da ne vide e-mail adresu ni broj telefona jedno drugoga."
 
@@ -5347,14 +5350,17 @@ msgstr "Što o tebi čuvamo i koliko dugo piše na <a href=\"%(privacy_url)s\">s
 msgid "Who is behind it"
 msgstr "Tko stoji iza stranice"
 
-msgid "There is no company and no association behind the site. One person builds and runs it."
-msgstr "Iza stranice ne stoji ni tvrtka ni udruga. Izrađuje je i vodi jedna osoba."
+msgid "There is no company and no association behind the site. I build and run it as a private person."
+msgstr "Iza stranice nema ni tvrtke ni udruge. Gradim je i vodim kao privatna osoba."
 
 msgid "What it costs"
 msgstr "Što košta"
 
-msgid "Running the site costs money: a server, a domain and sending email. The person who runs it pays for them."
-msgstr "Stranica ima troškove: poslužitelj, domena i slanje e-mailova. Plaća ih osoba koja je vodi."
+msgid "Running the site costs money: a server, a domain and sending email. I pay for them myself."
+msgstr "Stranica košta: poslužitelj, domena i slanje e-mailova. To plaćam iz svog džepa."
+
+msgid "If the site ever grows so much that I cannot, I will ask for donations or find another way to pay for the servers. Making money is not the aim."
+msgstr "Ako stranica jednog dana naraste toliko da to više ne mogu, zamolit ću za donacije ili potražiti drugi način da se plate poslužitelji. Zarada nije cilj."
 
 #, python-format
 msgid "If you want to help with these costs, see <a href=\"%(support_url)s\">how to support the site</a>."

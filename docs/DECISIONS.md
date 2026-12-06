@@ -1054,7 +1054,12 @@ free, and for a page for donations towards the hosting and his costs.
   write "forever" as a guarantee and promises nothing about data: it links
   to the privacy page. The wording is the owner's to confirm
   (`docs/NEEDS_OWNER.md`).
-- **"One person", no name.** Until the owner decides otherwise.
+- **"One person", no name.** Until the owner decides otherwise. Since 6
+  December 2026 the about page speaks as that person, in the first person
+  singular and from the owner's own words of that day: why the site exists,
+  no intention to make money from it, donations only if the costs outgrow
+  one person. The Croatian uses only present tense and future forms that do
+  not show the owner's gender.
 - **The support page is hidden until configured.** Which donation route is
   legal and sensible for a private person in Croatia is not settled, so
   without `DONATION_URL` or the pair `DONATION_IBAN` and
