@@ -429,6 +429,21 @@ Feature: Privacy on public pages
     When a visitor downloads the map data of vets and shelters
     Then the map data names "Probna nacrt ambulanta" but nothing of where it was collected from
 
+  Scenario: A place from the register shows nothing of its register row
+    # The note with the row's line, the row's address in the dataset and the
+    # import key stay in the administration (the OIB is stored nowhere). Only the dataset's own
+    # page is linked, as its licence asks. The place and its row are invented.
+    Given these register places are loaded from a file:
+      | name                         |
+      | Probna ambulanta iz upisnika |
+    And the moderator has published "Probna ambulanta iz upisnika" without a phone call
+    When a visitor opens the emergency page
+    Then the page and its source name "Probna ambulanta iz upisnika" but nothing of where it was collected from
+    When a visitor opens the page of vets and shelters
+    Then the page and its source name "Probna ambulanta iz upisnika" but nothing of where it was collected from
+    When a visitor downloads the map data of vets and shelters
+    Then the map data names "Probna ambulanta iz upisnika" but nothing of where it was collected from
+
   Scenario Outline: <first-aid page> shows nothing private, no editor's note, no hidden search words and no draft
     # An entry's note for the editor and its "words people type" never
     # reach a page; neither does an entry a vet has not read.

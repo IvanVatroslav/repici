@@ -686,13 +686,19 @@ def step_places_data_internal(context, name):
 
 def _where_places_came_from(context, shown: str) -> list[str]:
     """What of the drafts' internal origin is in a text: their sources (the
-    addresses and their host), what the sources say, and the file's key."""
+    addresses and their host), what the sources say (a register row's line
+    among it) and the file's key. The register's own host is left out: its
+    licence asks the page to link the dataset."""
     internal = []
     for place in context.places.values():
         assert place.sources and place.source_note, (
             f"{place.name!r} has no sources, so the check proves nothing"
         )
-        hosts = [source.split("/")[2] for source in place.sources]
+        hosts = [
+            source.split("/")[2]
+            for source in place.sources
+            if not source.startswith(curated.REGISTER_DATASET_URL + "#")
+        ]
         internal += [*place.sources, *hosts, place.source_note, place.key]
     return sorted({value for value in internal if value and value in shown})
 

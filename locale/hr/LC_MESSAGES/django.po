@@ -6057,3 +6057,158 @@ msgstr "Može i otprilike."
 
 msgid "Use my location"
 msgstr "Koristi moju lokaciju"
+
+# Vets from the Ministry of Agriculture's registers (6 December 2026)
+msgid "county"
+msgstr "županija"
+
+msgid "Zagreb County"
+msgstr "Zagrebačka županija"
+
+msgid "Krapina-Zagorje County"
+msgstr "Krapinsko-zagorska županija"
+
+msgid "Sisak-Moslavina County"
+msgstr "Sisačko-moslavačka županija"
+
+msgid "Karlovac County"
+msgstr "Karlovačka županija"
+
+msgid "Varaždin County"
+msgstr "Varaždinska županija"
+
+msgid "Koprivnica-Križevci County"
+msgstr "Koprivničko-križevačka županija"
+
+msgid "Bjelovar-Bilogora County"
+msgstr "Bjelovarsko-bilogorska županija"
+
+msgid "Primorje-Gorski Kotar County"
+msgstr "Primorsko-goranska županija"
+
+msgid "Lika-Senj County"
+msgstr "Ličko-senjska županija"
+
+msgid "Virovitica-Podravina County"
+msgstr "Virovitičko-podravska županija"
+
+msgid "Požega-Slavonia County"
+msgstr "Požeško-slavonska županija"
+
+msgid "Brod-Posavina County"
+msgstr "Brodsko-posavska županija"
+
+msgid "Zadar County"
+msgstr "Zadarska županija"
+
+msgid "Osijek-Baranja County"
+msgstr "Osječko-baranjska županija"
+
+msgid "Šibenik-Knin County"
+msgstr "Šibensko-kninska županija"
+
+msgid "Vukovar-Srijem County"
+msgstr "Vukovarsko-srijemska županija"
+
+msgid "Split-Dalmatia County"
+msgstr "Splitsko-dalmatinska županija"
+
+msgid "Istria County"
+msgstr "Istarska županija"
+
+msgid "Dubrovnik-Neretva County"
+msgstr "Dubrovačko-neretvanska županija"
+
+msgid "Međimurje County"
+msgstr "Međimurska županija"
+
+msgid "City of Zagreb"
+msgstr "Grad Zagreb"
+
+msgid "Its own website"
+msgstr "Vlastita mrežna stranica"
+
+msgid "The Ministry of Agriculture's register only"
+msgstr "Samo Upisnik Ministarstva poljoprivrede"
+
+msgid "known from"
+msgstr "poznato iz"
+
+msgid "Internal. What the sources are, for a place nobody has phoned."
+msgstr "Interno. Što su izvori, za mjesto koje nitko nije nazvao."
+
+# The Croatian date ends with a dot, which also ends the first sentence.
+msgid ""
+"According to the Ministry of Agriculture's register, downloaded %(date)s. "
+"Call before you go."
+msgstr ""
+"Prema Upisniku Ministarstva poljoprivrede, preuzeto %(date)s Nazovi prije "
+"dolaska."
+
+msgid ""
+"Some of this data comes from the registers of veterinary organisations of "
+"the Ministry of Agriculture, Forestry and Fisheries (the dataset <a href="
+"\"%(url)s\" rel=\"noopener\">Veterinarstvo</a> on data.gov.hr, under the "
+"Open Licence of the Republic of Croatia). Names and addresses are shown as "
+"the register wrote them. Our changes: phone numbers written our way, with "
+"only the first number of a place; web addresses without \"http://\" given "
+"it; points outside the area this site covers left out; rows that are one "
+"place shown once."
+msgstr ""
+"Dio ovih podataka dolazi iz upisnika veterinarskih organizacija "
+"Ministarstva poljoprivrede, šumarstva i ribarstva (skup podataka <a href="
+"\"%(url)s\" rel=\"noopener\">Veterinarstvo</a> na data.gov.hr, pod "
+"Otvorenom dozvolom Republike Hrvatske). Nazivi i adrese prikazani su kako "
+"ih je upisnik zapisao. Naše izmjene: brojevi telefona zapisani na naš "
+"način, samo s prvim brojem mjesta; mrežnim adresama bez \"http://\" to je "
+"dodano; točke izvan područja koje ova stranica pokriva izostavljene su; "
+"retci koji su jedno mjesto prikazani su jednom."
+
+msgid ""
+"The register's files are dated %(oldest)s and %(newest)s and were "
+"downloaded on %(downloaded)s."
+msgstr ""
+"Datoteke upisnika nose datume %(oldest)s i %(newest)s, a preuzete su "
+"%(downloaded)s."
+
+msgid "no point on the map"
+msgstr "nema točke na karti"
+
+msgid "neither a phone check nor sources that were read"
+msgstr "ni provjere telefonom ni pročitanih izvora"
+
+msgid "how it is known"
+msgstr "kako je poznato"
+
+msgid "Checked by phone"
+msgstr "Provjereno telefonom"
+
+msgid "Its own website, not phoned"
+msgstr "Vlastita stranica, nije nazvano"
+
+msgid "The register only, not phoned"
+msgstr "Samo Upisnik, nije nazvano"
+
+msgid "Publish the selected places"
+msgstr "Objavi odabrana mjesta"
+
+msgid "Published %(count)d place."
+msgid_plural "Published %(count)d places."
+msgstr[0] "Objavljeno je %(count)d mjesto."
+msgstr[1] "Objavljena su %(count)d mjesta."
+msgstr[2] "Objavljeno je %(count)d mjesta."
+
+msgid "%(count)d place was already published."
+msgid_plural "%(count)d places were already published."
+msgstr[0] "%(count)d mjesto je već bilo objavljeno."
+msgstr[1] "%(count)d mjesta su već bila objavljena."
+msgstr[2] "%(count)d mjesta je već bilo objavljeno."
+
+msgid "Skipped %(count)d place that cannot be published yet: %(reasons)s."
+msgid_plural ""
+"Skipped %(count)d places that cannot be published yet: %(reasons)s."
+msgstr[0] "Preskočeno je %(count)d mjesto koje se još ne može objaviti: %(reasons)s."
+msgstr[1] ""
+"Preskočena su %(count)d mjesta koja se još ne mogu objaviti: %(reasons)s."
+msgstr[2] ""
+"Preskočeno je %(count)d mjesta koja se još ne mogu objaviti: %(reasons)s."

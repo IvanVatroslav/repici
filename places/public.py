@@ -11,14 +11,14 @@ from datetime import date, datetime, timedelta
 from urllib.parse import urlencode
 
 from django.conf import settings
-from django.db.models import Prefetch
+from django.db.models import BooleanField, ExpressionWrapper, Prefetch, Q
 from django.utils.translation import gettext as _
 
 from contacts import phones
 from reports.public import PublicPhone
 
-from . import opening
-from .models import CuratedHours, CuratedPlace
+from . import opening, registers
+from .models import CuratedHours, CuratedPlace, KnownFrom
 
 # Columns a public query may load. checked_by, sources, source_note and
 # import_key are deliberately absent.
@@ -36,6 +36,7 @@ PUBLIC_FIELDS = (
     "note",
     "last_checked",
     "source_read_on",
+    "known_from",
 )
 
 # A plain link: nothing is requested from Google until the visitor follows it.
@@ -60,9 +61,16 @@ class PublicPlace:
     website: str
     hours_note: str
     note: str
-    # True: phoned on checked_on. False: its website, read on checked_on.
+    # True: phoned on checked_on. False: its website read, or the register
+    # downloaded (is_from_register), on checked_on.
     is_phone_checked: bool
     checked_on: date
+    # Nobody phoned it and it is known only from the Ministry of
+    # Agriculture's register, not from its own website.
+    is_from_register: bool
+    # Something shown of it comes from the register, so the page credits
+    # the register (Otvorena dozvola).
+    uses_register: bool
     # opening.OPEN, CLOSED or UNKNOWN, at the moment the page was built.
     state: str
     state_line: str
@@ -122,7 +130,9 @@ def _public_phone(stored: str) -> PublicPhone | None:
 
 
 def to_public(place: CuratedPlace, now: datetime) -> PublicPlace:
-    """The public representation of ``place`` at the moment ``now`` (with a time zone)."""
+    """The public representation of ``place`` at the moment ``now`` (with a
+    time zone). ``place`` comes from ``public_places``, which annotates
+    ``uses_register`` without loading the sources."""
     rows = tuple(opening.Hours(row.weekday, row.opens, row.closes) for row in place.hours.all())
     # Check constraints: a phone check is whole, else sources were read.
     is_phone_checked = place.last_checked is not None
@@ -150,6 +160,8 @@ def to_public(place: CuratedPlace, now: datetime) -> PublicPlace:
         note=place.note,
         is_phone_checked=is_phone_checked,
         checked_on=checked_on,
+        is_from_register=not is_phone_checked and place.known_from == KnownFrom.REGISTER,
+        uses_register=place.uses_register,
         state=state.state,
         state_line=state_line(state, now),
         is_round_the_clock=place.is_round_the_clock and state.reason != opening.STALE,
@@ -177,9 +189,20 @@ def places_shown() -> bool:
 def public_places(now: datetime) -> list[PublicPlace]:
     """Every published place as it stands at ``now``, most useful first."""
     hours = CuratedHours.objects.only("place_id", "weekday", "opens", "closes")
+    # Whether the register is among the sources, asked of the database so
+    # the sources themselves never reach a public page.
+    uses_register = ExpressionWrapper(
+        Q(sources__contains=registers.DATASET_URL), output_field=BooleanField()
+    )
     places = (
         CuratedPlace.objects.filter(is_published=True)
         .only(*PUBLIC_FIELDS)
+        .annotate(uses_register=uses_register)
         .prefetch_related(Prefetch("hours", queryset=hours))
     )
     return sorted((to_public(place, now) for place in places), key=sort_key)
+
+
+def credits_register(places: list[PublicPlace]) -> bool:
+    """Whether a page showing ``places`` must credit the register."""
+    return any(place.uses_register for place in places)

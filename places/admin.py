@@ -5,23 +5,32 @@ unpublished, with their sources, until someone phones the place, corrects
 what differs and publishes it.
 """
 
+from collections import Counter
 from datetime import timedelta
 from urllib.parse import urlencode
 
 from django import forms
 from django.conf import settings
-from django.contrib import admin
+from django.contrib import admin, messages
+from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.html import format_html, format_html_join
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext
 
 from firstaid.models import lines
 from reports.geo import make_point
 
-from .models import CuratedHours, CuratedPlace, is_in_places_area
+from .models import CuratedHours, CuratedPlace, KnownFrom, is_in_places_area
 
 WEEK = 7
+CHECKED_BY_PHONE = "phone"
+# Short reasons for the two rules of publishing (CuratedPlace._missing_for_publishing).
+SKIP_REASONS = {
+    "no_point": _("no point on the map"),
+    "not_checked": _("neither a phone check nor sources that were read"),
+}
 # A plain link: nothing loads from OpenStreetMap until staff follow it.
 OPENSTREETMAP_URL = "https://www.openstreetmap.org/"
 OPENSTREETMAP_ZOOM = 18
@@ -61,6 +70,7 @@ class CuratedPlaceForm(forms.ModelForm):
             "name",
             "kind",
             "address",
+            "county",
             "phone",
             "website",
             "is_round_the_clock",
@@ -115,13 +125,52 @@ class CuratedHoursInline(admin.TabularInline):
         return 1 if obj else WEEK
 
 
+class KnownHowFilter(admin.SimpleListFilter):
+    """How a place is known, as its public line says it."""
+
+    title = _("how it is known")
+    parameter_name = "known"
+
+    def lookups(self, request, model_admin):
+        return (
+            (CHECKED_BY_PHONE, _("Checked by phone")),
+            (KnownFrom.WEBSITE, _("Its own website, not phoned")),
+            (KnownFrom.REGISTER, _("The register only, not phoned")),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() == CHECKED_BY_PHONE:
+            return queryset.filter(last_checked__isnull=False)
+        if self.value() in KnownFrom.values:
+            return queryset.filter(last_checked__isnull=True, known_from=self.value())
+        return queryset
+
+
+def skip_reasons(error: ValidationError) -> list[str]:
+    """Why a place cannot be published, one short reason per problem."""
+    reasons = []
+    for field, errors in error.error_dict.items():
+        for each in errors:
+            if each.code in SKIP_REASONS:
+                reasons.append(str(SKIP_REASONS[each.code]))
+                continue
+            message = " ".join(str(text) for text in each.messages)
+            if field == NON_FIELD_ERRORS:
+                reasons.append(message)
+                continue
+            reasons.append(f"{CuratedPlace._meta.get_field(field).verbose_name}: {message}")
+    return reasons
+
+
 @admin.register(CuratedPlace)
 class CuratedPlaceAdmin(admin.ModelAdmin):
     form = CuratedPlaceForm
     inlines = [CuratedHoursInline]
+    actions = ["publish_selected"]
     list_display = (
         "name",
         "kind",
+        "county",
         "phone",
         "is_round_the_clock",
         "is_published",
@@ -129,12 +178,32 @@ class CuratedPlaceAdmin(admin.ModelAdmin):
         "check_state",
         "source_read_on",
     )
-    list_filter = ("is_published", "kind", "is_round_the_clock")
+    list_filter = ("is_published", "county", KnownHowFilter, "kind", "is_round_the_clock")
     search_fields = ("name", "address", "phone", "checked_by")
     ordering = ("last_checked", "name")
-    readonly_fields = ("point_link", "source_links", "source_read_on", "source_note", "import_key")
+    readonly_fields = (
+        "point_link",
+        "source_links",
+        "source_read_on",
+        "known_from",
+        "source_note",
+        "import_key",
+    )
     fieldsets = (
-        (None, {"fields": ("name", "kind", "address", "latitude", "longitude", "point_link")}),
+        (
+            None,
+            {
+                "fields": (
+                    "name",
+                    "kind",
+                    "address",
+                    "county",
+                    "latitude",
+                    "longitude",
+                    "point_link",
+                )
+            },
+        ),
         (_("Contact"), {"fields": ("phone", "website")}),
         (
             _("Opening hours"),
@@ -143,9 +212,71 @@ class CuratedPlaceAdmin(admin.ModelAdmin):
         (_("Check"), {"fields": ("last_checked", "checked_by", "is_published")}),
         (
             _("Where the draft came from (internal)"),
-            {"fields": ("source_links", "source_read_on", "source_note", "import_key")},
+            {
+                "fields": (
+                    "source_links",
+                    "source_read_on",
+                    "known_from",
+                    "source_note",
+                    "import_key",
+                )
+            },
         ),
     )
+
+    @admin.action(description=_("Publish the selected places"))
+    def publish_selected(self, request, queryset):
+        """Publishes each selected place that passes the checks of saving it
+        by hand (``clean``), and says how many it skipped and why."""
+        published, already, skipped = 0, 0, 0
+        reasons: Counter[str] = Counter()
+        for place in queryset:
+            if place.is_published:
+                already += 1
+                continue
+            place.is_published = True
+            try:
+                # The check constraints repeat clean()'s rules and would
+                # repeat its reasons; the database still enforces them on save.
+                place.full_clean(validate_constraints=False)
+            except ValidationError as error:
+                skipped += 1
+                reasons.update(skip_reasons(error))
+                continue
+            # clean() writes the phone in its stored form.
+            place.save(update_fields=["is_published", "phone", "updated_at"])
+            published += 1
+        self.message_user(
+            request,
+            ngettext("Published %(count)d place.", "Published %(count)d places.", published)
+            % {"count": published},
+            messages.SUCCESS if published else messages.INFO,
+        )
+        if already:
+            self.message_user(
+                request,
+                ngettext(
+                    "%(count)d place was already published.",
+                    "%(count)d places were already published.",
+                    already,
+                )
+                % {"count": already},
+                messages.INFO,
+            )
+        if skipped:
+            self.message_user(
+                request,
+                ngettext(
+                    "Skipped %(count)d place that cannot be published yet: %(reasons)s.",
+                    "Skipped %(count)d places that cannot be published yet: %(reasons)s.",
+                    skipped,
+                )
+                % {
+                    "count": skipped,
+                    "reasons": "; ".join(f"{r} ({n})" for r, n in reasons.most_common()),
+                },
+                messages.WARNING,
+            )
 
     @admin.display(description=_("Check"), ordering="last_checked")
     def check_state(self, obj):

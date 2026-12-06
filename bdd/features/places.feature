@@ -228,9 +228,84 @@ Feature: Vets and shelters for emergencies
     When Marko opens the emergency page
     Then the place "Probna nacrt ambulanta" shows "Prema njihovoj stranici, pročitano 30. 11. 2026. Nazovi prije dolaska."
     And no place says it was checked by phone
+    And no place says it comes from the register
+    And the page does not credit the register
     When he opens the page of vets and shelters
     Then the place "Probna nacrt ambulanta" shows "Prema njihovoj stranici, pročitano 30. 11. 2026. Nazovi prije dolaska."
     And no place says it was checked by phone
+    And the page does not credit the register
+
+  Scenario: A place known only from the register says so, never more, and the page credits the register
+    # Register drafts come from the Ministry of Agriculture's registers
+    # (manage.py convert_vet_registers). Nobody phoned the place or read its
+    # website. The place and its register row are invented.
+    Given these register places are loaded from a file:
+      | name                         |
+      | Probna ambulanta iz upisnika |
+    And the moderator has published "Probna ambulanta iz upisnika" without a phone call
+    When Marko opens the emergency page
+    Then the place "Probna ambulanta iz upisnika" shows "Prema Upisniku Ministarstva poljoprivrede, preuzeto 30. 11. 2026. Nazovi prije dolaska."
+    And no place says it was checked by phone
+    And no place says it was read on its own website
+    And the page credits the register, with a link to its dataset
+    When he opens the page of vets and shelters
+    Then the place "Probna ambulanta iz upisnika" shows "Prema Upisniku Ministarstva poljoprivrede, preuzeto 30. 11. 2026. Nazovi prije dolaska."
+    And the page credits the register, with a link to its dataset
+
+  Scenario: A place from the register has no hours, so it says to call and never that it is closed
+    Given these register places are loaded from a file:
+      | name                         |
+      | Probna ambulanta iz upisnika |
+    And the moderator has published "Probna ambulanta iz upisnika" without a phone call
+    When Marko opens the emergency page
+    Then the place "Probna ambulanta iz upisnika" shows "Radno vrijeme nije potvrđeno, nazovi prvo"
+    And no place says it is open
+    And no place says it is closed
+
+  Scenario: A place read on its website and also found in the register gives the website line and credits the register
+    Given the draft place "Probna nacrt ambulanta", read on its website and also found in the register, is loaded from a file
+    And the moderator has published "Probna nacrt ambulanta" without a phone call
+    When Marko opens the emergency page
+    Then the place "Probna nacrt ambulanta" shows "Prema njihovoj stranici, pročitano 30. 11. 2026. Nazovi prije dolaska."
+    And no place says it comes from the register
+    And the page credits the register, with a link to its dataset
+
+  Scenario: Staff publish many places at once; those that cannot be published yet are skipped, with the reason
+    # Nothing is published by the loader: staff choose what to publish.
+    Given these register places are loaded from a file:
+      | name                         | point |
+      | Probna ambulanta iz upisnika | yes   |
+      | Probna klinika iz upisnika   | yes   |
+      | Probna stanica bez točke     | none  |
+    When the moderator runs "Objavi odabrana mjesta" on every place in the administration's list
+    Then the administration says "Objavljena su 2 mjesta."
+    And the administration says "Preskočeno je 1 mjesto koje se još ne može objaviti: nema točke na karti (1)."
+    When Marko opens the emergency page
+    Then he sees only these places: Probna ambulanta iz upisnika, Probna klinika iz upisnika
+    When the moderator runs "Objavi odabrana mjesta" on every place in the administration's list
+    Then the administration says "Objavljeno je 0 mjesta."
+    And the administration says "2 mjesta su već bila objavljena."
+    And the administration says "Preskočeno je 1 mjesto koje se još ne može objaviti: nema točke na karti (1)."
+
+  Scenario: Staff filter the places by county, by how they are known and by whether they are published
+    Given these draft places are loaded from a file:
+      | name                   |
+      | Probna nacrt ambulanta |
+    And these register places are loaded from a file:
+      | name                         | county            |
+      | Probna ambulanta iz upisnika | Istarska županija |
+      | Probna klinika iz upisnika   | Grad Zagreb       |
+    And the moderator has published "Probna klinika iz upisnika" without a phone call
+    When the moderator filters the places in the administration by "županija": "Istarska županija"
+    Then the administration lists only these places: Probna ambulanta iz upisnika
+    When the moderator filters the places in the administration by "županija": "Grad Zagreb"
+    Then the administration lists only these places: Probna nacrt ambulanta, Probna klinika iz upisnika
+    When the moderator filters the places in the administration by "kako je poznato": "Samo Upisnik, nije nazvano"
+    Then the administration lists only these places: Probna ambulanta iz upisnika, Probna klinika iz upisnika
+    When the moderator filters the places in the administration by "kako je poznato": "Vlastita stranica, nije nazvano"
+    Then the administration lists only these places: Probna nacrt ambulanta
+    When the moderator filters the places in the administration by "objavljeno": "Da"
+    Then the administration lists only these places: Probna klinika iz upisnika
 
   Scenario: A place with neither a phone check nor sources cannot be published
     When the moderator signs in to the administration

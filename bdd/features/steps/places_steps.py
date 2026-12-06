@@ -136,6 +136,35 @@ def step_drafts_loaded(context):
     curated.load_drafts(context.cfg.manage, drafts)
 
 
+def _load(context, places: list[curated.Place]) -> None:
+    for place in places:
+        _remember(context, place)
+    context.draft_file = [*getattr(context, "draft_file", []), *places]
+    curated.load_drafts(context.cfg.manage, places)
+
+
+@given("these register places are loaded from a file:")
+def step_register_drafts_loaded(context):
+    # As convert_vet_registers writes them (places/data/register-drafts.json).
+    places = []
+    for row in context.table:
+        has_point = "point" not in row.headings or row["point"] == "yes"
+        by_label = {label: code for code, label in curated.COUNTY_LABEL.items()}
+        county = by_label[row["county"]] if "county" in row.headings else ""
+        index = _next_index(context) + len(places)
+        place = curated.register_draft(index, row["name"], has_point=has_point, county=county)
+        places.append(place)
+    _load(context, places)
+
+
+@given(
+    'the draft place "{name:Q}", read on its website and also found in the register,'
+    " is loaded from a file"
+)
+def step_draft_also_in_register(context, name):
+    _load(context, [curated.also_in_register(curated.draft(_next_index(context), name))])
+
+
 @when('the same file is loaded again with one more draft "{name:Q}"')
 def step_drafts_loaded_again(context, name):
     extra = _remember(context, curated.draft(_next_index(context), name))
@@ -210,6 +239,73 @@ def step_none_phoned(context):
     assert "Provjereno telefonom" not in text, "A place nobody phoned says it was checked by phone"
 
 
+@then("no place says it was read on its own website")
+def step_none_from_website(context):
+    text = ui.visible_text(page(context, "he"))
+    assert "Prema njihovoj stranici" not in text, "A register place claims its website was read"
+
+
+@then("no place says it comes from the register")
+def step_none_from_register(context):
+    text = ui.visible_text(page(context, "he"))
+    assert "Prema Upisniku" not in text, "A place read on its website claims the register"
+
+
+def _register_credit(context):
+    return page(context, "he").locator(".places-credit")
+
+
+@then("the page credits the register, with a link to its dataset")
+def step_credits_register(context):
+    credit = _register_credit(context)
+    expect(credit).to_have_count(1)
+    expect(credit).to_contain_text("Ministarstva poljoprivrede, šumarstva i ribarstva")
+    expect(credit).to_contain_text("Otvorenom dozvolom")
+    expect(credit).to_contain_text("Nazivi i adrese prikazani su kako ih je upisnik zapisao.")
+    # How old the data is: the files' own versions and the day of the download.
+    expect(credit).to_contain_text(
+        "Datoteke upisnika nose datume 25. 2. 2026. i 26. 2. 2026., a preuzete su 6. 12. 2026."
+    )
+    link = credit.get_by_role("link", name="Veterinarstvo", exact=True)
+    expect(link).to_have_attribute("href", curated.REGISTER_DATASET_URL)
+
+
+@then("the page does not credit the register")
+def step_no_register_credit(context):
+    expect(page(context, "he").locator("main")).to_have_count(1)
+    expect(_register_credit(context)).to_have_count(0)
+
+
+@when('the moderator runs "{action:Q}" on every place in the administration\'s list')
+def step_action_on_every_place(context, action):
+    p = _moderator_page(context)
+    p.goto(context.base_url + curated.ADMIN_LIST_PATH)
+    admin.run_action_on_all(p, action)
+
+
+@then('the administration says "{text:Q}"')
+def step_admin_says(context, text):
+    messages = page(context, "the moderator").locator(".messagelist li")
+    expect(messages.filter(has_text=text)).to_have_count(1)
+
+
+@when('the moderator filters the places in the administration by "{title:Q}": "{choice:Q}"')
+def step_filter_places(context, title, choice):
+    p = _moderator_page(context)
+    p.goto(context.base_url + curated.ADMIN_LIST_PATH)
+    flt = p.locator(f'#changelist-filter details[data-filter-title="{title}"]')
+    ui.click_and_wait(p, flt.get_by_role("link", name=choice, exact=True))
+
+
+@then("the administration lists only these places: {names}")
+def step_admin_lists_only(context, names):
+    p = page(context, "the moderator")
+    expect(p.locator("#changelist-filter")).to_have_count(1)
+    links = p.locator("#result_list tbody tr th a").all_inner_texts()
+    shown = sorted(text.strip() for text in links)
+    assert shown == sorted(split_list(names)), f"The administration lists {shown}"
+
+
 # Split, inside Croatia and far from Zagreb, and Vienna, outside it.
 SPLIT = (43.508, 16.44)
 VIENNA = (48.2082, 16.3738)
@@ -234,7 +330,13 @@ def step_add_half_check(context, name):
 @when('he adds the vet "{name:Q}" in Split, open round the clock, in the administration')
 def step_add_split(context, name):
     context.moderator_signed_in = True  # the step before this one signed in
-    place = curated.numbered(_next_index(context), name, latitude=SPLIT[0], longitude=SPLIT[1])
+    place = curated.numbered(
+        _next_index(context),
+        name,
+        latitude=SPLIT[0],
+        longitude=SPLIT[1],
+        county="splitsko-dalmatinska",
+    )
     curated.add(page(context, "the moderator"), context.base_url, place)
     _remember(context, place)
 
@@ -361,6 +463,16 @@ def step_place_open_until(context, name):
 def step_none_open(context):
     text = ui.visible_text(page(context, "he")).lower()
     assert "otvoreno sada" not in text, "A place is shown as open"
+
+
+@then("no place says it is closed")
+def step_none_closed(context):
+    # The places themselves: the page's own line "Otvoreno i zatvoreno
+    # računamo za ..." names both words for every page.
+    places = curated.cards(page(context, "he"))
+    expect(places.first).to_be_visible()
+    texts = [text.lower() for text in places.all_inner_texts()]
+    assert not any("zatvoreno" in text for text in texts), f"A place is shown as closed: {texts}"
 
 
 @then('the place "{name:Q}" is marked "{chip:Q}"')

@@ -29,6 +29,16 @@ ADMIN_ADD_PATH = ADMIN_LIST_PATH + "add/"
 EMERGENCY_TITLE = "Hitno: veterinari i skloništa"
 LIST_TITLE = "Veterinari i skloništa"
 KIND_LABEL = {"vet": "Veterinar", "shelter": "Sklonište"}
+COUNTY_LABEL = {
+    "grad-zagreb": "Grad Zagreb",
+    "istarska": "Istarska županija",
+    "splitsko-dalmatinska": "Splitsko-dalmatinska županija",
+}
+# The register's dataset page: the sources of a register draft start with
+# it, and a page that shows such a place links it (its licence's credit).
+REGISTER_DATASET_URL = "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi"
+# Around the centre of Pula, in Istria.
+PULA_POINT = (44.8700, 13.8500)
 WEEK = range(7)
 # Around the centre of Zagreb, a few hundred metres apart.
 FIRST_POINT = (45.8100, 15.9700)
@@ -61,6 +71,10 @@ class Place:
     website: str = ""
     # False: the file gives no point (both coordinates null).
     point_in_file: bool = True
+    # The county's code (places/counties.py); its admin label is COUNTY_LABEL's.
+    county: str = "grad-zagreb"
+    # "website" or "register": what a draft nobody phoned is known from.
+    known_from: str = "website"
 
     @property
     def checked_on(self) -> datetime:
@@ -116,6 +130,36 @@ def draft(index: int, name: str, *, has_point: bool = True) -> Place:
     return place
 
 
+def register_draft(index: int, name: str, *, has_point: bool = True, county: str = "") -> Place:
+    """A draft as convert_vet_registers writes it: known only from the
+    register, no website read, no hours, its register row only in the note
+    (as the converter writes it: never the row's OIB or e-mail)."""
+    place = draft(index, name, has_point=has_point)
+    place.key = f"register-probni-{index}"
+    place.known_from = "register"
+    # The register gives no hours, and the converter never claims 0-24.
+    place.hours = "none"
+    place.sources = (f"{REGISTER_DATASET_URL}#probni-upisnik-{index}.xlsx,row={index + 7}",)
+    place.source_note = (
+        f'probni-upisnik-{index}.xlsx row {index + 7} (Br. {index}): "PROBNA AMBULANTA {index}", '
+        f'address "PROBNA ULICA {index}, 10000 ZAGREB", phone "{place.phone}"'
+    )
+    place.website = ""
+    if county == "istarska":
+        place.county = county
+        place.address = f"Izmišljena ulica {index}, Pula"
+        place.latitude = round(PULA_POINT[0] + POINT_STEP * index, 6)
+        place.longitude = round(PULA_POINT[1] + POINT_STEP * index, 6)
+    return place
+
+
+def also_in_register(place: Place) -> Place:
+    """A website draft whose register row was found too: the register is a
+    further source, and it is still known from its website."""
+    place.sources = (*place.sources, f"{REGISTER_DATASET_URL}#probni-upisnik.xlsx,row=9")
+    return place
+
+
 def draft_record(place: Place) -> dict:
     """The record of the drafts file (places/data/drafts.json's shape) for ``place``."""
     return {
@@ -123,6 +167,8 @@ def draft_record(place: Place) -> dict:
         "name": place.name,
         "kind": place.kind,
         "address": place.address,
+        "county": place.county,
+        "known_from": place.known_from,
         "latitude": place.latitude if place.point_in_file else None,
         "longitude": place.longitude if place.point_in_file else None,
         "phone": place.phone,
@@ -226,6 +272,7 @@ def fill_form(p: Page, base_url: str, place: Place) -> None:
     _field(p, "Naziv").fill(place.name)
     _field(p, "Vrsta").select_option(label=KIND_LABEL[place.kind])
     _field(p, "Adresa").fill(place.address)
+    _field(p, "Županija").select_option(label=COUNTY_LABEL[place.county])
     _field(p, "Geografska širina").fill(str(place.latitude))
     _field(p, "Geografska dužina").fill(str(place.longitude))
     _field(p, "Telefon").fill(place.phone)
