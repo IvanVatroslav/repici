@@ -655,7 +655,14 @@ while two builders worked in their own worktrees, with `make bdd-tour`
 (777 passed, 0 failed, 9 skipped, 961 s; the about page in the owner's
 own words and the support page's donations for the servers only), while
 three builders worked in their own worktrees, with `make bdd-tour` (9),
-`make test` (529), `make lint` and `make check`. An earlier run of
+`make test` (529), `make lint` and `make check`. Then `0602205` (819
+passed, 0 failed, 10 skipped, 960 s; vets from the Ministry's registers,
+the food guide's pages and source-checked publishing, and the data reset
+that never deletes a running job), while two builders worked in their own
+worktrees, with `make bdd-tour` (10), `make test` (574), `make lint` and
+`make check`. A run of `0388b19` before that reset fix was stopped by
+hand: shards 1 to 3 passed (611 scenarios), and shard 4's worker died
+after the reset deleted the job it was running. An earlier run of
 `e0aa500`, while three builders' suites shared the laptop, had 437 passed
 and 116 failed: every failure was a 10-second browser timeout, none an
 assertion, and the same code passed inside `3ec3150`.
