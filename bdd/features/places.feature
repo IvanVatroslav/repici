@@ -204,6 +204,75 @@ Feature: Vets and shelters for emergencies
     And the row of "Probna ambulanta Brk" says "Vrijedi do"
     And the row of "Izmišljena ambulanta Šapa" comes before the row of "Probna ambulanta Brk"
 
+  Scenario: A draft loaded from a file waits unpublished in the administration, with its sources
+    # Drafts are collected from each place's own website (manage.py
+    # load_places); nothing of them is public until someone has phoned the
+    # place. Every place and source here is invented.
+    Given these draft places are loaded from a file:
+      | name                   |
+      | Probna nacrt ambulanta |
+    Then the emergency page, the page of vets and shelters and their map data do not exist
+    And the administration's list of places has exactly these places: Probna nacrt ambulanta
+    And the row of "Probna nacrt ambulanta" says "Nije provjereno telefonom"
+    When the moderator opens "Probna nacrt ambulanta" in the administration
+    Then the page links each source of "Probna nacrt ambulanta", to open in a new tab without a referrer
+    And the page shows the day the sources of "Probna nacrt ambulanta" were read and what they say
+    And the page links the point of "Probna nacrt ambulanta" on OpenStreetMap, to open in a new tab
+
+  Scenario: A draft published from its website alone says so and never claims a phone call
+    Given these draft places are loaded from a file:
+      | name                   |
+      | Probna nacrt ambulanta |
+    When the moderator publishes "Probna nacrt ambulanta" without a phone call
+    Then the administration has saved "Probna nacrt ambulanta" as published
+    When Marko opens the emergency page
+    Then the place "Probna nacrt ambulanta" shows "Prema njihovoj stranici, pročitano 30. 11. 2026. Nazovi prije dolaska."
+    And no place says it was checked by phone
+    When he opens the page of vets and shelters
+    Then the place "Probna nacrt ambulanta" shows "Prema njihovoj stranici, pročitano 30. 11. 2026. Nazovi prije dolaska."
+    And no place says it was checked by phone
+
+  Scenario: A place with neither a phone check nor sources cannot be published
+    When the moderator signs in to the administration
+    And he tries to add the vet "Izmišljena ambulanta Šapa", published with neither a phone check nor sources
+    Then he is told "Mjesto se može objaviti tek nakon što ga je netko nazvao ili s pročitanim izvorima. Upiši dan poziva i tko je nazvao." at the field "Zadnja provjera telefonom"
+    And the emergency page, the page of vets and shelters and their map data do not exist
+
+  Scenario: A phone check needs both the day of the call and who called
+    When the moderator signs in to the administration
+    And he tries to add the vet "Izmišljena ambulanta Šapa" with the day of a call but not who called
+    Then he is told "Upiši tko je nazvao mjesto ili ostavi dan poziva prazan." at the field "Provjerio/la"
+
+  Scenario: A place anywhere in Croatia can be published, a place abroad cannot be saved
+    When the moderator signs in to the administration
+    And he adds the vet "Izmišljena ambulanta Split" in Split, open round the clock, in the administration
+    And he tries to add the vet "Izmišljena ambulanta Beč" in Vienna
+    Then he is told "Mjesto je izvan područja koje ova stranica pokriva." at the field "Geografska širina"
+    When Marko opens the emergency page
+    Then he sees only these places: Izmišljena ambulanta Split
+
+  Scenario: After the phone call, and with its point, a draft is published on the emergency page
+    Given these draft places are loaded from a file:
+      | name                   | point |
+      | Probna nacrt ambulanta | none  |
+    When the moderator publishes "Probna nacrt ambulanta" with today's phone check by "Probna Provjera"
+    Then he is told "Mjesto se može objaviti samo s točkom na karti. Upiši obje koordinate." at the field "Geografska širina"
+    And the emergency page, the page of vets and shelters and their map data do not exist
+    When he enters the point of "Probna nacrt ambulanta" and saves
+    Then the administration has saved "Probna nacrt ambulanta" as published
+    When Marko opens the emergency page
+    Then he sees only these places: Probna nacrt ambulanta
+    And the place "Probna nacrt ambulanta" says it was checked by phone 0 days ago
+
+  Scenario: Loading the file again adds only what is new and never overwrites an edited draft
+    Given these draft places are loaded from a file:
+      | name                   |
+      | Probna nacrt ambulanta |
+    When the moderator changes the address of "Probna nacrt ambulanta" to "Ispravljena probna ulica 5, Zagreb"
+    And the same file is loaded again with one more draft "Probni nacrt skloništa"
+    Then the administration's list of places has exactly these places: Probna nacrt ambulanta, Probni nacrt skloništa
+    And the administration has "Ispravljena probna ulica 5, Zagreb" as the address of "Probna nacrt ambulanta"
+
   Scenario: The administration refuses a check dated in the future
     When the moderator signs in to the administration
     And he tries to add the vet "Izmišljena ambulanta Šapa" checked tomorrow

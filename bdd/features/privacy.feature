@@ -413,6 +413,22 @@ Feature: Privacy on public pages
     Then none of the private details appear in it
     And the map data names "Izmišljena ambulanta Šapa" but neither who checked it nor the unpublished place
 
+  Scenario: A published place shows nothing of where its draft was collected from
+    # A draft's source addresses, what they say and its key in the drafts
+    # file stay in the administration, also when the place is published from
+    # its website alone and the page names the day they were read. The
+    # place and its sources are invented.
+    Given these draft places are loaded from a file:
+      | name                   |
+      | Probna nacrt ambulanta |
+    And the moderator has published "Probna nacrt ambulanta" without a phone call
+    When a visitor opens the emergency page
+    Then the page and its source name "Probna nacrt ambulanta" but nothing of where it was collected from
+    When a visitor opens the page of vets and shelters
+    Then the page and its source name "Probna nacrt ambulanta" but nothing of where it was collected from
+    When a visitor downloads the map data of vets and shelters
+    Then the map data names "Probna nacrt ambulanta" but nothing of where it was collected from
+
   Scenario Outline: <first-aid page> shows nothing private, no editor's note, no hidden search words and no draft
     # An entry's note for the editor and its "words people type" never
     # reach a page; neither does an entry a vet has not read.

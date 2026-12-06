@@ -40,7 +40,7 @@ def place(*rows: Hours, round_the_clock=False, holiday_rule=HOLIDAY_AS_SUNDAY, c
         holiday_rule=holiday_rule,
         # Checked far in the future by default, so only the tests about old
         # data depend on the date of the check.
-        last_checked=checked or date(2030, 1, 1),
+        confirmed_on=checked or date(2030, 1, 1),
         hours=tuple(rows),
     )
 

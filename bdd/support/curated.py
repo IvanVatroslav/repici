@@ -1,5 +1,7 @@
-"""Vets and shelters: what staff enter in the administration and where the
-public pages are. Every place, address and number here is invented.
+"""Vets and shelters: what staff enter in the administration, the drafts the
+app's own loader adds (`manage.py load_places --file`, the way first aid's
+drafts are loaded, never through the database) and where the public pages
+are. Every place, address, number and source here is invented.
 
 The app's clock is never faked. To get a place that is open (or closed) at
 this very moment, the hours are entered relative to the real time in Zagreb,
@@ -7,12 +9,16 @@ the same on every day of the week, so the answer does not depend on the day
 the suite runs or on public holidays.
 """
 
+import json
+import re
+import tempfile
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
+from pathlib import Path
 
 from playwright.sync_api import Page, expect
 
-from . import ui
+from . import manage, ui
 
 EMERGENCY_PATH = "/hitno/"
 LIST_PATH = "/veterinari/"
@@ -41,12 +47,20 @@ class Place:
     longitude: float
     # "round the clock", "open now", "closed now" or "none".
     hours: str
-    checked_days_ago: int
+    # None: nobody phoned the place.
+    checked_days_ago: int | None
     checked_by: str
     is_published: bool
     hours_note: str = ""
     # (opens, closes) as entered, "HH:MM"; None when no rows were entered.
     entered_hours: tuple[str, str] | None = None
+    # A draft loaded from a file (load_places): where it says it came from.
+    key: str = ""
+    sources: tuple[str, ...] = ()
+    source_note: str = ""
+    website: str = ""
+    # False: the file gives no point (both coordinates null).
+    point_in_file: bool = True
 
     @property
     def checked_on(self) -> datetime:
@@ -72,6 +86,104 @@ def numbered(index: int, name: str, **fields) -> Place:
     }
     values.update(fields)
     return Place(name=name, **values)
+
+
+# --- Drafts loaded from a file (manage.py load_places --file) --------------------
+
+# A day that is never in the future, whenever the suite runs.
+SOURCES_READ_ON = date(2026, 11, 30)
+
+
+def draft(index: int, name: str, *, has_point: bool = True) -> Place:
+    """A draft as the loader adds it: unpublished, never checked by phone,
+    with invented sources on a host that does not exist (example.test)."""
+    place = numbered(
+        index,
+        name,
+        hours="round the clock",
+        checked_days_ago=None,
+        checked_by="",
+        is_published=False,
+    )
+    place.key = f"probni-nacrt-{index}"
+    place.sources = (
+        f"https://izvor-{index}.example.test/kontakt",
+        f"https://izvor-{index}.example.test/radno-vrijeme",
+    )
+    place.source_note = f"Probna bilješka izvora {index}: na stranici piše samo broj telefona."
+    place.website = f"https://ambulanta-{index}.example.test/"
+    place.point_in_file = has_point
+    return place
+
+
+def draft_record(place: Place) -> dict:
+    """The record of the drafts file (places/data/drafts.json's shape) for ``place``."""
+    return {
+        "key": place.key,
+        "name": place.name,
+        "kind": place.kind,
+        "address": place.address,
+        "latitude": place.latitude if place.point_in_file else None,
+        "longitude": place.longitude if place.point_in_file else None,
+        "phone": place.phone,
+        "website": place.website,
+        "is_round_the_clock": place.hours == "round the clock",
+        "holiday_rule": None,
+        "hours": [],
+        "sources": list(place.sources),
+        "source_read_on": SOURCES_READ_ON.isoformat(),
+        "source_note": place.source_note,
+    }
+
+
+def load_drafts(manage_command: list[str], places: list[Place]) -> str:
+    """Run the app's own loader on a file of these drafts; its output."""
+    records = [draft_record(place) for place in places]
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as file:
+        json.dump(records, file, ensure_ascii=False)
+    try:
+        return manage.run(manage_command, "load_places", "--file", file.name)
+    finally:
+        Path(file.name).unlink()
+
+
+def open_in_admin(p: Page, base_url: str, name: str) -> None:
+    """The place's own page in the administration, from the list."""
+    p.goto(base_url + ADMIN_LIST_PATH)
+    ui.click_and_wait(p, p.locator("#result_list").get_by_role("link", name=name, exact=True))
+
+
+def fill_phone_check(p: Page, checked_by: str) -> None:
+    """Today's phone check, who made it, and the tick that publishes."""
+    _field(p, "Zadnja provjera telefonom").fill(zagreb_now().strftime("%Y-%m-%d"))
+    _field(p, "Provjerio/la").fill(checked_by)
+    tick_published(p)
+
+
+def tick_published(p: Page) -> None:
+    _tick_box(p, "Objavljeno").check()
+
+
+def fill(p: Page, label: str, value: str) -> None:
+    _field(p, label).fill(value)
+
+
+def field_value(p: Page, label: str) -> str:
+    return _field(p, label).input_value()
+
+
+def fill_point(p: Page, place: Place) -> None:
+    _field(p, "Geografska širina").fill(str(place.latitude))
+    _field(p, "Geografska dužina").fill(str(place.longitude))
+
+
+def field_error(p: Page, label: str) -> str:
+    """The error the administration shows at a field: the element its
+    aria-describedby names, as Django's forms write it."""
+    field = _field(p, label)
+    expect(field).to_have_attribute("aria-describedby", re.compile(r"_error\b"))
+    ids = field.get_attribute("aria-describedby").split()
+    return " ".join(p.locator(f"#{i}").inner_text() for i in ids if i.endswith("_error"))
 
 
 def hours_for(kind: str) -> tuple[str, str] | None:
@@ -124,8 +236,11 @@ def fill_form(p: Page, base_url: str, place: Place) -> None:
         _fill_hours(p, *place.entered_hours)
     if place.hours_note:
         _field(p, "Napomena o radnom vremenu").fill(place.hours_note)
-    _field(p, "Zadnja provjera telefonom").fill(place.checked_on.strftime("%Y-%m-%d"))
-    _field(p, "Provjerio/la").fill(place.checked_by)
+    # None and "": a place nobody phoned.
+    if place.checked_days_ago is not None:
+        _field(p, "Zadnja provjera telefonom").fill(place.checked_on.strftime("%Y-%m-%d"))
+    if place.checked_by:
+        _field(p, "Provjerio/la").fill(place.checked_by)
     if place.is_published:
         _tick_box(p, "Objavljeno").check()
 

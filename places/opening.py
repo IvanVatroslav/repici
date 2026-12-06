@@ -1,7 +1,8 @@
 """Whether a curated place is open at a given moment. Pure: values in, a value out.
 
-The answer is only as good as the last phone call to the place, so it has
-three values, not two. UNKNOWN is the honest one when nobody entered hours,
+The answer is only as good as the last confirmation of the hours (a phone
+call to the place, or for a place not phoned the reading of its own
+website), so it has three values, not two. UNKNOWN is the honest one when nobody entered hours,
 or when the hours were checked too long ago to tell a worried person "open".
 
 Rules:
@@ -66,7 +67,9 @@ class PlaceHours:
 
     is_round_the_clock: bool
     holiday_rule: str
-    last_checked: date
+    # The day the hours were last confirmed: the phone check, or the day the
+    # sources were read for a place nobody phoned.
+    confirmed_on: date
     hours: tuple[Hours, ...] = ()
 
 
@@ -155,15 +158,15 @@ def _has_hours(place: PlaceHours) -> bool:
 def open_state(place: PlaceHours, now: datetime, *, valid_days: int) -> OpenState:
     """Whether ``place`` is open at ``now`` (any time zone, but never without one).
 
-    ``valid_days`` is how long a phone check counts (PLACES_CHECK_VALID_DAYS):
-    older data never says OPEN or CLOSED.
+    ``valid_days`` is how long a confirmation counts (PLACES_CHECK_VALID_DAYS),
+    from ``place.confirmed_on``: older data never says OPEN or CLOSED.
     """
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("open_state needs a datetime with a time zone, got a naive one")
     # The wall clock in Zagreb, without the zone: rows are wall-clock times,
     # and comparing them this way stays right across a clock change.
     local = now.astimezone(ZAGREB).replace(tzinfo=None)
-    if (local.date() - place.last_checked).days > valid_days:
+    if (local.date() - place.confirmed_on).days > valid_days:
         return OpenState(UNKNOWN, reason=STALE)
     if not _has_hours(place):
         return OpenState(UNKNOWN, reason=NO_HOURS)

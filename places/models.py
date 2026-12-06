@@ -1,12 +1,23 @@
-"""Vets and shelters that staff entered by hand and checked by phone.
+"""Vets and shelters that staff keep in the admin.
+
+A place may wait in the admin as an unpublished draft (for example one
+collected from the place's own website by ``load_places``) without its
+point or a phone check. A published place needs its point and either a
+phone check (the day of the call and who made it) or sources that were
+read (their addresses and the day), checked by ``clean`` and by check
+constraints. The public line says which one it is and never claims more:
+"Checked by phone on <date>" only where someone phoned.
 
 Public pages never get these model instances: places/public.py builds a
 ``PublicPlace`` from an explicit list of fields, so ``checked_by`` (who made
-the call) and unpublished places stay inside the admin.
+the call), the source addresses and their note, and unpublished places
+stay inside the admin.
 """
 
+from django.conf import settings
 from django.contrib.gis.db import models as gis_models
 from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import F, Q
 from django.utils import timezone
@@ -15,8 +26,17 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
 from contacts import phones
+from firstaid.models import validate_not_in_future as validate_date_not_in_future
+from firstaid.models import validate_source_lines
 
 from . import opening
+
+# The loader's stable name for a record: lowercase ASCII words joined by hyphens.
+validate_import_key = RegexValidator(
+    r"^[a-z0-9]+(-[a-z0-9]+)*\Z",
+    _("Lowercase letters without diacritics, digits and hyphens only."),
+    code="import_key",
+)
 
 
 class PlaceKind(models.TextChoices):
@@ -36,12 +56,21 @@ def validate_not_in_future(day) -> None:
         raise ValidationError(_("The check cannot be in the future."), code="future")
 
 
+def is_in_places_area(latitude: float, longitude: float) -> bool:
+    """Whether a point is inside PLACES_AREA_BBOX, the box vets and shelters may be in."""
+    south, west, north, east = settings.PLACES_AREA_BBOX
+    return south <= latitude <= north and west <= longitude <= east
+
+
 class CuratedPlace(models.Model):
     name = models.CharField(_("name"), max_length=120)
     kind = models.CharField(_("kind"), max_length=10, choices=PlaceKind.choices)
     address = models.CharField(_("address"), max_length=200)
-    # The place's own public address, so this point is shown exactly.
-    location = gis_models.PointField(_("location"), geography=True, srid=4326)
+    # The place's own public address, so this point is shown exactly. Only a
+    # draft may lack it.
+    location = gis_models.PointField(
+        _("location"), geography=True, srid=4326, null=True, blank=True
+    )
     phone = models.CharField(
         _("phone"),
         max_length=phones.MAX_INPUT_LENGTH,
@@ -66,16 +95,56 @@ class CuratedPlace(models.Model):
         help_text=_("Public. For example a surcharge at night."),
     )
     note = models.CharField(_("note"), max_length=300, blank=True, help_text=_("Public."))
+    # Only ever the day of a phone call: the public line "Checked by phone on
+    # <date>" reads it. A draft has none.
     last_checked = models.DateField(
         _("last checked by phone"),
+        null=True,
+        blank=True,
         validators=[validate_not_in_future],
         help_text=_("The day someone last phoned the place and confirmed all of this."),
     )
     checked_by = models.CharField(
-        _("checked by"), max_length=120, help_text=_("Internal. Never shown on the site.")
+        _("checked by"),
+        max_length=120,
+        blank=True,
+        help_text=_("Internal. Never shown on the site."),
     )
     is_published = models.BooleanField(
-        _("published"), default=False, help_text=_("Only published places are shown on the site.")
+        _("published"),
+        default=False,
+        help_text=_(
+            "Only published places are shown on the site. Needs the point, and a phone "
+            "check or sources that were read; the page says which."
+        ),
+    )
+    # Where a draft came from (load_places). Internal: never on a public page.
+    sources = models.TextField(
+        _("sources"),
+        blank=True,
+        validators=[validate_source_lines],
+        help_text=_("Internal. The pages the draft was collected from, one address per line."),
+    )
+    source_read_on = models.DateField(
+        _("sources read on"),
+        null=True,
+        blank=True,
+        validators=[validate_date_not_in_future],
+        help_text=_("Internal. The day the sources were read."),
+    )
+    source_note = models.TextField(
+        _("what the sources say"),
+        blank=True,
+        help_text=_("Internal. What the pages say, quoted, and what they do not say."),
+    )
+    import_key = models.CharField(
+        _("import key"),
+        max_length=80,
+        unique=True,
+        null=True,
+        blank=True,
+        validators=[validate_import_key],
+        help_text=_("Internal. The record's name in the data file the draft was loaded from."),
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -84,15 +153,87 @@ class CuratedPlace(models.Model):
         ordering = ("name",)
         verbose_name = _("place")
         verbose_name_plural = _("places")
+        constraints = [
+            # The rules of clean() again, so no path round the admin can break them.
+            # A phone check is whole or absent, so the public "Checked by
+            # phone" line can rely on last_checked alone.
+            models.CheckConstraint(
+                condition=Q(last_checked__isnull=True, checked_by="")
+                | (Q(last_checked__isnull=False) & ~Q(checked_by="")),
+                name="places_phone_check_whole",
+            ),
+            models.CheckConstraint(
+                condition=Q(is_published=False)
+                | (
+                    Q(location__isnull=False)
+                    & (
+                        Q(last_checked__isnull=False)
+                        | (~Q(sources="") & Q(source_read_on__isnull=False))
+                    )
+                ),
+                name="places_published_needs_point_and_check",
+            ),
+        ]
 
     def __str__(self):
         return self.name
 
+    @property
+    def is_phone_checked(self) -> bool:
+        return self.last_checked is not None and bool(self.checked_by.strip())
+
+    @property
+    def has_read_sources(self) -> bool:
+        return bool(self.sources.strip()) and self.source_read_on is not None
+
     def clean(self):
+        errors = {}
         try:
             self.phone = phones.clean(self.phone)
         except ValidationError as error:
-            raise ValidationError({"phone": error}) from error
+            errors["phone"] = error
+        errors.update(self._half_phone_check())
+        if self.is_published and not errors:
+            errors.update(self._missing_for_publishing())
+        if errors:
+            raise ValidationError(errors)
+
+    def _half_phone_check(self) -> dict:
+        """A day of a call without who made it, or the reverse, is no check."""
+        if self.last_checked is not None and not self.checked_by.strip():
+            return {
+                "checked_by": ValidationError(
+                    _("Fill in who phoned the place, or leave the day of the call empty."),
+                    code="no_checker",
+                )
+            }
+        if self.last_checked is None and self.checked_by.strip():
+            return {
+                "last_checked": ValidationError(
+                    _("Fill in the day of the call, or leave who phoned empty."),
+                    code="no_call_day",
+                )
+            }
+        return {}
+
+    def _missing_for_publishing(self) -> dict:
+        """What a place needs before it is public, by field: its point, and a
+        phone check or sources that were read. The page then says which one."""
+        missing = {}
+        if self.location is None:
+            missing["location"] = ValidationError(
+                _("A place can be published only with its point. Fill in both coordinates."),
+                code="no_point",
+            )
+        if not (self.is_phone_checked or self.has_read_sources):
+            missing["last_checked"] = ValidationError(
+                _(
+                    "A place can be published only after someone phoned it, or with sources "
+                    "that were read. Fill in the day of the call and who called."
+                ),
+                code="not_checked",
+            )
+        return missing
 
 
 class CuratedHours(models.Model):

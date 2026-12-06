@@ -3371,8 +3371,73 @@ msgstr "Interno. Nikad se ne prikazuje na stranici."
 msgid "published"
 msgstr "objavljeno"
 
-msgid "Only published places are shown on the site."
-msgstr "Na stranici se prikazuju samo objavljena mjesta."
+msgid ""
+"Only published places are shown on the site. Needs the point, and a phone "
+"check or sources that were read; the page says which."
+msgstr ""
+"Na stranici se prikazuju samo objavljena mjesta. Za objavu trebaju točka i "
+"provjera telefonom ili pročitani izvori; stranica kaže što od toga."
+
+msgid "Lowercase letters without diacritics, digits and hyphens only."
+msgstr "Samo mala slova bez dijakritičkih znakova, brojke i crtice."
+
+msgid "Internal. The pages the draft was collected from, one address per line."
+msgstr "Interno. Stranice s kojih je nacrt prikupljen, jedna adresa u retku."
+
+msgid "sources read on"
+msgstr "datum čitanja izvora"
+
+msgid "Internal. The day the sources were read."
+msgstr "Interno. Dan kada su izvori pročitani."
+
+msgid "what the sources say"
+msgstr "što piše u izvorima"
+
+msgid "Internal. What the pages say, quoted, and what they do not say."
+msgstr "Interno. Što piše na stranicama, doslovno, i što na njima ne piše."
+
+msgid "import key"
+msgstr "ključ uvoza"
+
+msgid "Internal. The record's name in the data file the draft was loaded from."
+msgstr "Interno. Naziv zapisa u datoteci iz koje je nacrt učitan."
+
+msgid "A place can be published only with its point. Fill in both coordinates."
+msgstr "Mjesto se može objaviti samo s točkom na karti. Upiši obje koordinate."
+
+msgid ""
+"A place can be published only after someone phoned it, or with sources that "
+"were read. Fill in the day of the call and who called."
+msgstr ""
+"Mjesto se može objaviti tek nakon što ga je netko nazvao ili s pročitanim "
+"izvorima. Upiši dan poziva i tko je nazvao."
+
+msgid "Fill in who phoned the place, or leave the day of the call empty."
+msgstr "Upiši tko je nazvao mjesto ili ostavi dan poziva prazan."
+
+msgid "Fill in the day of the call, or leave who phoned empty."
+msgstr "Upiši dan poziva ili ostavi prazno tko je nazvao."
+
+msgid "Fill in both coordinates, or neither."
+msgstr "Upiši obje koordinate ili nijednu."
+
+msgid "Where the draft came from (internal)"
+msgstr "Odakle je nacrt (interno)"
+
+msgid "Not checked by phone"
+msgstr "Nije provjereno telefonom"
+
+msgid "The point on OpenStreetMap"
+msgstr "Točka na OpenStreetMapu"
+
+msgid "No point yet."
+msgstr "Još nema točke."
+
+msgid "Open the saved point on openstreetmap.org"
+msgstr "Otvori spremljenu točku na openstreetmap.org"
+
+msgid "No sources."
+msgstr "Nema izvora."
 
 msgid "places"
 msgstr "mjesta"
@@ -3430,6 +3495,11 @@ msgstr "Upute"
 #, python-format
 msgid "Checked by phone on %(date)s"
 msgstr "Provjereno telefonom: %(date)s"
+
+# The Croatian date ends with a dot, which also ends the first sentence.
+#, python-format
+msgid "According to their website, read on %(date)s. Call before you go."
+msgstr "Prema njihovoj stranici, pročitano %(date)s Nazovi prije dolaska."
 
 msgid "Website"
 msgstr "Web-stranica"

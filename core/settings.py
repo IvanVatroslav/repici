@@ -550,9 +550,25 @@ FUNDRAISER_HOSTS = env_list("FUNDRAISER_HOSTS", ["4fund.com", "gofundme.com"])
 # Off until staff have phone-checked every place and a vet has read the
 # wording; when off the pages answer 404 and nothing links to them.
 PLACES_VISIBLE = env_bool("PLACES_VISIBLE", False)
-# A phone check counts for this many days; after that the place's hours are
-# shown as unknown, never as open (places/opening.py).
+# A phone check (or, for a place not phoned, the reading of its sources)
+# counts for this many days; after that the place's hours are shown as
+# unknown, never as open (places/opening.py).
 PLACES_CHECK_VALID_DAYS = env_int("PLACES_CHECK_VALID_DAYS", 60)
+# The box (south, west, north, east) a vet or shelter may be in: the whole
+# country, apart from SERVICE_AREA_BBOX, which is for report pins. Default:
+# Croatia, a rough box that also takes in parts of the neighbours.
+PLACES_AREA_BBOX = tuple(
+    float(v) for v in env_list("PLACES_AREA_BBOX", ["42.3", "13.4", "46.6", "19.5"])
+)
+if (
+    len(PLACES_AREA_BBOX) != 4
+    or not -90 <= PLACES_AREA_BBOX[0] < PLACES_AREA_BBOX[2] <= 90
+    or not -180 <= PLACES_AREA_BBOX[1] < PLACES_AREA_BBOX[3] <= 180
+):
+    raise ImproperlyConfigured(
+        "PLACES_AREA_BBOX must be south,west,north,east with south < north and west < east, "
+        f"got {PLACES_AREA_BBOX}"
+    )
 
 # First aid and poisons (firstaid/, /prva-pomoc/). Off until a vet has read
 # and published entries in the admin; when off the pages answer 404 and

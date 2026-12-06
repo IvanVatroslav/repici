@@ -684,6 +684,36 @@ def step_places_data_internal(context, name):
     assert not found, f"Internal data of places is in the map data: {found}"
 
 
+def _where_places_came_from(context, shown: str) -> list[str]:
+    """What of the drafts' internal origin is in a text: their sources (the
+    addresses and their host), what the sources say, and the file's key."""
+    internal = []
+    for place in context.places.values():
+        assert place.sources and place.source_note, (
+            f"{place.name!r} has no sources, so the check proves nothing"
+        )
+        hosts = [source.split("/")[2] for source in place.sources]
+        internal += [*place.sources, *hosts, place.source_note, place.key]
+    return sorted({value for value in internal if value and value in shown})
+
+
+@then('the page and its source name "{name:Q}" but nothing of where it was collected from')
+def step_places_page_origin(context, name):
+    p = visitor(context).page
+    shown = "\n".join([p.content(), ui.visible_text(p), web.get(p.url).text])
+    assert name in shown, f"{p.url} does not name {name!r}, so the check proves nothing"
+    found = _where_places_came_from(context, shown)
+    assert not found, f"Where a place was collected from is on {p.url}: {found}"
+
+
+@then('the map data names "{name:Q}" but nothing of where it was collected from')
+def step_places_data_origin(context, name):
+    decoded = str(context.geojson.json())
+    assert name in decoded, f"The map data does not name {name!r}"
+    found = _where_places_came_from(context, context.geojson.text + decoded)
+    assert not found, f"Where a place was collected from is in the map data: {found}"
+
+
 @then("no email to {who:Person} carries the address of {others}")
 def step_no_address_to(context, who, others):
     _no_addresses(context, [who], split_list(others.replace(" or ", ",")))
