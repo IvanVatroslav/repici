@@ -1152,6 +1152,63 @@ a search). The whole suite and the rest of `make bdd-tour` were not run;
 the new Croatian has not been read by a native speaker
 (`docs/NEEDS_OWNER.md`).
 
+Added on 6 December 2026, data only, loaded by no code yet and not yet
+reviewed by the owner: `firstaid/data/guide-drafts.json`, 41 draft entries
+on what cats and dogs may and may not be given (19 never, 10 careful, 12
+fine), in Croatian and English, every visitor line with the page it rests
+on (`claims`). The pages' own words behind each line (323 quotes) are not
+in the repository, which is public: they are other people's text and stay
+in `.dev/evidence/guide-claims.json` on the owner's machine. A first
+reviewer compared all 201 lines of the first version with their pages: 288
+of 288 quotes literal, 13 lines said more than their quotes. The builder
+fixed them, then compared every line with its own quotes and brought 34
+more back inside their sources' hedges. A second, stricter reviewer judged
+every changed line and all 38 unchanged lines that say safe, fine, treat
+or an amount, in three rounds, the last with none unsupported. About 126
+unchanged lines rest on the first review and the builder's own pass. The
+sources are charities, veterinary schools, the Merck manual and
+regulators; some charity pages name no author, and what the sources' own
+terms say about reuse had not been read when this was written. No vet has
+read any entry. No source read mentions sunflower oil: the tuna entry
+says water, not oil or brine, and not regularly.
+Added on 6 December 2026 (branch `worktree-agent-a63bfeef155eccec4`, on
+`review-fixes` at `07692b4`), not yet reviewed by the owner: vets from the
+Ministry of Agriculture's registers, for job 2 of the intent.
+`manage.py convert_vet_registers <folder>` (`places/registers.py`,
+standard library only) read the six XLSX files of data.gov.hr's
+"Veterinarstvo" downloaded that day (677 rows, SHA-256 checked, the files
+not committed; `places/data/REGISTER.md`) and wrote
+`places/data/register-drafts.json`: 464 unpublished places from 545 rows,
+"službe" (70) and 35 rows without a Croatian number left out, 26 rows that
+are 19 of the Zagreb drafts added to those drafts as sources (5 got the
+register's point), one ambiguous row left out. The OIB is read only to
+match rows and stored nowhere (data minimisation, public repository; the
+first commits of the branch still hold it in their data files, so the
+branch is merged squashed). Every place has a county
+(21 choices) and `known_from` (migration `places/0003`); a place nobody
+phoned that is known only from the register says "Prema Upisniku
+Ministarstva poljoprivrede, preuzeto <date> Nazovi prije dolaska.", a page
+showing one ends with the licence's credit (with the files' versions, 25
+and 26 February 2026, and the day of the download, from constants in
+`places/registers.py`), and a place with no hours
+still says "Radno vrijeme nije potvrđeno, nazovi prvo". The admin filters
+by county, by how a place is known and by published, and "Objavi odabrana
+mjesta" publishes only the selected places that pass `full_clean`, saying
+how many it skipped and why. The reviewer's fixes to the Zagreb drafts
+are in `drafts.json` (the faculty's reception 0-24, Buba clinic's own
+phone, three notes). Nothing was published. On native Windows: `make test`
+(560), `make lint` and `make check` ("No changes detected") passed;
+with `BDD_SHARDS=1`, places, privacy, moderation, discovery, english and
+security passed (176 of 176, 685 s), and after a last change to the
+import keys ("register-" instead of "upisnik-", which gitleaks took for
+API keys) places and privacy passed again (119 of 119). The register
+drafts loaded into a scratch database (464 added). 31 new unit tests and 7 new or changed scenarios
+were each seen failing against deliberately broken code. The whole suite
+and `make bdd-tour` were not run. Never seen: a register place on a
+screen or a phone, the register's data checked by a call, the English
+line read by anyone, the credit read by a lawyer, the new admin filters
+and action used by a person.
+
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
 

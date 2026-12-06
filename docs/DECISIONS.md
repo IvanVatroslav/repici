@@ -134,6 +134,26 @@ especially for emergencies".
   The source addresses and the note stay in the admin. Alternatives:
   publish only after a call (the rule until then, which kept the list
   empty), or load from OpenStreetMap (ODbL duties, older hours).
+- **All of Croatia from the Ministry's registers** (6 December 2026, the
+  owner allowed the download). The Ministry of Agriculture publishes its
+  registers of veterinary organisations on data.gov.hr under the Otvorena
+  dozvola; they name 677 rows with county, address and, for most, a phone,
+  but no hours (`places/data/REGISTER.md`). A converter of our own turns
+  them into drafts, because no installed library reads XLSX and the files
+  are small and fixed (their SHA-256 is checked). A third public line says
+  what such a place is known from: "Prema Upisniku Ministarstva
+  poljoprivrede, preuzeto <date> Nazovi prije dolaska."; a place also read
+  on its own website keeps the website line, the stronger of the two
+  checks that happened. Names and addresses stay as the register wrote
+  them, which the credit says. "Službe" are left out until someone checks
+  what they are. Each place gets its county, so staff can work through
+  the list county by county, and "Objavi odabrana mjesta" publishes many
+  at once, only those that pass the same checks as a save by hand. The
+  OIB is read only to match rows and stored nowhere (data minimisation: a
+  practice's OIB may be its vet's own, and the repository is public).
+  Alternatives: phone every place before loading it (months of calls
+  before anyone outside Zagreb is helped), or show the register's places
+  without publishing each one (no person would have looked at any of them).
 - **A loader, not a data migration**, for the reasons of `load_first_aid`:
   it only adds what is missing, so a draft the owner deleted does not
   come back and an edited one is never overwritten.
