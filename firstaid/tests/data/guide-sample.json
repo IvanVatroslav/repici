@@ -1,0 +1,83 @@
+[
+  {
+    "slug": "probna-tuna",
+    "animal": "cat",
+    "verdict": "careful",
+    "see_also": [],
+    "sources": ["https://izvor-vodica.example.test/probna-stranica-1"],
+    "hr": {
+      "name": "Tuna (probni unos)",
+      "summary": "Probni unos za testove, nije savjet.",
+      "why": ["Probni redak razloga za tunu."],
+      "instead": ["Probni redak zamjene za tunu."],
+      "if_eaten": ["Probni redak opreza za tunu."],
+      "words": "tuna tunu tunjevina tunjevinu konzerva konzervu"
+    },
+    "en": {
+      "name": "Tuna (test entry)",
+      "summary": "A test entry for the tests, not advice.",
+      "why": ["A test line of reasons about tuna."],
+      "instead": ["A test line of what to give instead of tuna."],
+      "if_eaten": ["A test line of what to watch for after tuna."],
+      "words": "tuna tinned tin brine"
+    },
+    "claims": [
+      {"field": "summary", "line": 0, "source": "https://izvor-vodica.example.test/probna-stranica-1"}
+    ],
+    "editor_note": "Probna biljeska za urednika o tuni: nikad se ne prikazuje."
+  },
+  {
+    "slug": "probna-cokolada",
+    "animal": "both",
+    "verdict": "never",
+    "see_also": ["cokolada"],
+    "sources": ["https://izvor-vodica.example.test/probna-stranica-2", "https://drugi-izvor.example.test/probna-stranica-3"],
+    "hr": {
+      "name": "Čokolada (probni unos)",
+      "summary": "Probni unos za testove, nije savjet.",
+      "why": ["Probni redak razloga za čokoladu."],
+      "instead": [],
+      "if_eaten": ["Probni redak opreza za čokoladu."],
+      "words": "cokolada čokoladu kakao bombon slatkis"
+    },
+    "en": {
+      "name": "Chocolate (test entry)",
+      "summary": "A test entry for the tests, not advice.",
+      "why": ["A test line of reasons about chocolate."],
+      "instead": [],
+      "if_eaten": ["A test line of what to watch for after chocolate."],
+      "words": "chocolate cocoa sweets candy"
+    },
+    "claims": [
+      {"field": "summary", "line": 0, "source": "https://izvor-vodica.example.test/probna-stranica-2"}
+    ],
+    "editor_note": "Probna biljeska za urednika o cokoladi: nikad se ne prikazuje."
+  },
+  {
+    "slug": "probna-mrkva",
+    "animal": "dog",
+    "verdict": "fine",
+    "see_also": [],
+    "sources": ["https://izvor-vodica.example.test/probna-stranica-4"],
+    "hr": {
+      "name": "Mrkva (probni unos)",
+      "summary": "Probni unos za testove, nije savjet.",
+      "why": [],
+      "instead": [],
+      "if_eaten": [],
+      "words": "mrkva mrkvu povrce"
+    },
+    "en": {
+      "name": "Carrot (test entry)",
+      "summary": "A test entry for the tests, not advice.",
+      "why": [],
+      "instead": [],
+      "if_eaten": [],
+      "words": "carrot carrots vegetable"
+    },
+    "claims": [
+      {"field": "summary", "line": 0, "source": "https://izvor-vodica.example.test/probna-stranica-4"}
+    ],
+    "editor_note": "Probna biljeska za urednika o mrkvi: nikad se ne prikazuje."
+  }
+]

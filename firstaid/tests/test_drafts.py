@@ -6,7 +6,8 @@ import re
 from django.core.exceptions import ValidationError
 from django.test import SimpleTestCase
 
-from firstaid.management.commands.load_first_aid import DRAFTS, entry_from
+from firstaid.loading import FIRST_AID_FILE as DRAFTS
+from firstaid.loading import first_aid_entry_from as entry_from
 from firstaid.models import LANGUAGES, validate_source_lines
 
 CROATIAN_LETTERS = re.compile("[čćđšžČĆĐŠŽ]")
@@ -24,10 +25,17 @@ def shown_text(entry, language):
 
 
 class DraftsTests(SimpleTestCase):
-    def test_no_draft_is_published_or_claims_a_vet_read_it(self):
-        """The file never publishes: only a vet, in the admin, does."""
+    def test_only_a_source_check_publishes_and_no_entry_claims_a_vet(self):
+        """The file publishes only what was compared with its sources and never claims a vet."""
         entries = [entry_from(record) for record in records()]
-        self.assertEqual([e.slug for e in entries if e.is_published or e.vet_read_on], [])
+        self.assertEqual(
+            [
+                e.slug
+                for e in entries
+                if e.vet_read_on or e.is_published != (e.sources_checked_on is not None)
+            ],
+            [],
+        )
 
     def test_every_draft_is_complete_in_both_languages_with_sources(self):
         """Each draft can be read by a vet in Croatian and English and says where it comes from."""
