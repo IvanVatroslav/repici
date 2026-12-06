@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from datetime import date
 from urllib.parse import urlsplit
 
+from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 
 from .models import LANGUAGES, FirstAidEntry, Kind, Urgency, lines
@@ -114,6 +115,17 @@ def to_document(entry: FirstAidEntry, language: str) -> Document:
 
 def _published():
     return FirstAidEntry.objects.filter(is_published=True).only(*PUBLIC_FIELDS)
+
+
+def section_shown(language: str) -> bool:
+    """Whether visitors have a first-aid section in ``language``, and so
+    whether anything links to it: FIRST_AID_VISIBLE is on and at least one
+    published entry exists in that language. No page is an empty shell
+    (docs/DECISIONS.md, "No empty shell"); the views, the sitemap and the
+    context processor ask this, never a template on its own."""
+    if not settings.FIRST_AID_VISIBLE:
+        return False
+    return any(row.has_language(language) for row in _published())
 
 
 @dataclass(frozen=True)

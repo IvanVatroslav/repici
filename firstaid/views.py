@@ -2,11 +2,12 @@
 
 Public and read-only. They work only with firstaid.public.PublicEntry
 objects; do not pass FirstAidEntry instances to templates. Every view
-answers 404 until FIRST_AID_VISIBLE is on. Nothing typed into the search is
+answers 404 while public.section_shown() is false for the page's language:
+until FIRST_AID_VISIBLE is on and while no entry is published in it, because
+a page with nothing on it is never shown. Nothing typed into the search is
 stored: the phrase lives only in the address (docs/ARCHITECTURE.md, "First aid").
 """
 
-from django.conf import settings
 from django.http import Http404
 from django.shortcuts import render
 from django.utils import translation
@@ -15,16 +16,20 @@ from django.views.decorators.http import require_safe
 from core.languages import leave_out_twin
 from core.search_engines import open_to_search_engines
 
-from .models import Kind
-from .public import KIND_ORDER, published_entry, published_section
+from .models import LANGUAGES, Kind
+from .public import KIND_ORDER, published_entry, published_section, section_shown
 from .search import MAX_QUERY_LENGTH, rank
 
 QUERY_PARAMETER = "q"
 
 
-def _visible_or_404() -> None:
-    if not settings.FIRST_AID_VISIBLE:
+def _visible_or_404(language: str) -> None:
+    if not section_shown(language):
         raise Http404
+
+
+def _other(language: str) -> str:
+    return next(code for code in LANGUAGES if code != language)
 
 
 def _groups(entries) -> list[dict]:
@@ -43,8 +48,12 @@ def _groups(entries) -> list[dict]:
 def entry_list(request):
     """The list, and the search when the address has ?q= (which search
     engines do not index, core/search_engines.py)."""
-    _visible_or_404()
-    section = published_section(translation.get_language())
+    language = translation.get_language()
+    _visible_or_404(language)
+    if not section_shown(_other(language)):
+        # No list in the other language to offer (core/languages.py).
+        leave_out_twin(request)
+    section = published_section(language)
     query = request.GET.get(QUERY_PARAMETER, "").strip()[:MAX_QUERY_LENGTH]
     found = []
     if query:
@@ -65,8 +74,9 @@ def entry_list(request):
 @require_safe
 @open_to_search_engines
 def entry_detail(request, slug):
-    _visible_or_404()
-    answer = published_entry(slug, translation.get_language())
+    language = translation.get_language()
+    _visible_or_404(language)
+    answer = published_entry(slug, language)
     if answer is None:
         raise Http404
     entry, has_twin = answer

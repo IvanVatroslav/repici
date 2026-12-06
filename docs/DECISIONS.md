@@ -123,7 +123,12 @@ especially for emergencies".
   switched off and every link to them goes too. Decided once, in
   `places.public.places_shown()`, which the views, the sitemap and the
   context processor use, never in each template. Alternative: an empty
-  page with a note, which is the dead end the owner rejected.
+  page with a note, which is the dead end the owner rejected. The same
+  rule holds for first aid since 6 December 2026
+  (`firstaid.public.section_shown()`, per language, because an entry may
+  exist only in Croatian). Before it, with `FIRST_AID_VISIBLE` on and
+  nothing published, visitors got a search box over "No entry has been
+  read by a vet yet."
 
 ## First aid (built 5 December 2026, switched off)
 

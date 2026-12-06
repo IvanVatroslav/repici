@@ -823,11 +823,18 @@ shell").
 
 ## First aid and poisons
 
-`firstaid/`; why in `docs/DECISIONS.md`, "First aid". Behind
-`FIRST_AID_VISIBLE` (off by default): when off, `/prva-pomoc/` and
-`/prva-pomoc/<slug>/` answer 404, the sitemap lists neither and no template
-links to them (the `FIRST_AID_VISIBLE` context variable). English is the
-same under `/en/`; the path words stay Croatian.
+`firstaid/`; why in `docs/DECISIONS.md`, "First aid". Shown in a language
+only while `firstaid.public.section_shown(language)` is true:
+`FIRST_AID_VISIBLE` is on (off by default) and at least one published entry
+exists in that language. Otherwise `/prva-pomoc/` and `/prva-pomoc/<slug>/`
+answer 404 in that language, the sitemap lists neither and no template
+links to them (the `FIRST_AID_VISIBLE` context variable, which is that
+function's answer for the page's language: the footer, the home page's
+injured-animal line, the vets pages' "call first" tile and the privacy
+page's first-aid section). No page is an empty shell (`docs/DECISIONS.md`,
+"No empty shell"). English is the same under `/en/`; the path words stay
+Croatian. A Croatian list whose English twin does not exist calls
+`leave_out_twin`.
 
 - **Data.** `FirstAidEntry`, kept in the admin: `slug` (the address), kind
   (poison, injury or illness, a found injured animal, prevention), animal
@@ -870,7 +877,7 @@ same under `/en/`; the path words stay Croatian.
   library only.
 - **Pages.** `/prva-pomoc/` (`firstaid:list`): the lavender "Prvo nazovi
   veterinara" tile with the link to `/hitno/` as the one filled button
-  when `PLACES_VISIBLE` is on (otherwise "Nazovi svog veterinara.") and the
+  when the vets pages are shown (`places_shown()`; otherwise "Nazovi svog veterinara.") and the
   three rules, then the search form (GET, `?q=`), the kinds as plain jump
   links in one wrapping line, and the entries as rows of one shape (the
   name; the animal and the urgency chip in fixed columns, under the name on
@@ -879,9 +886,6 @@ same under `/en/`; the path words stay Croatian.
   veterinaru", "Veterinaru danas", "Prati stanje"; "Vet now", "Vet today",
   "Watch closely"); the admin keeps the model's longer labels. Everything
   on the page shares one column's edges. With `?q=` the page
-  when the vets pages are shown (`places_shown()`) (otherwise "Nazovi svog veterinara.") and the
-  three rules, then the search form (GET, `?q=`), the kinds as jump links
-  and the entries as rows (name, animal, urgency). With `?q=` the page
   shows what was found; when nothing is found it says so and shows the
   whole list under it. `static/js/first-aid-search.js` fetches the same
   address while you type, swaps `#aid-results`, replaces the address and
@@ -897,8 +901,9 @@ same under `/en/`; the path words stay Croatian.
   entry only in the languages it has (`FirstAidPages` in
   `firstaid/sitemaps.py`, `get_languages_for_item`).
 - **Links.** The footer, the home page's line about an injured animal
-  ("Prva pomoć") and the "Always call before you go" tile on `/hitno/` and
-  `/veterinari/`.
+  ("Prva pomoć"), the "Always call before you go" tile on `/hitno/` and
+  `/veterinari/` and the privacy page's section about the search, each
+  only while the section is shown in the page's language.
 - **Nothing typed is stored.** The phrase lives only in the address; the
   app writes no access log (gunicorn runs without one) and Django logs
   only the path of a 404.
@@ -1005,7 +1010,7 @@ Why in `docs/DECISIONS.md`. Tested by `bdd/features/discovery.feature`;
   the home page, the list, the map, the three posting forms, the alerts
   form, about, privacy, support, `/hitno/` and `/veterinari/` (both
   404 unless `places_shown()`), and `/prva-pomoc/` and each published
-  entry (404 unless `FIRST_AID_VISIBLE`; a search, `?q=`, is not a plain
+  entry (404 unless `firstaid.public.section_shown()`; a search, `?q=`, is not a plain
   address and says noindex). The report page opens itself only while
   the report is active and never for a staff preview. No template carries
   a robots meta tag. A new view is noindex until it opts in.

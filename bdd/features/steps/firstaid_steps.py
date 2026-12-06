@@ -273,7 +273,55 @@ def step_no_link(context, who):
     p = page(context, who)
     ui.wait_for_page_without_error(p)
     expect(p.locator(f'a[href*="{first_aid.LIST_PATH}"]')).to_have_count(0)
-    assert "Prva pomoć" not in ui.visible_text(p), f"{p.url} still names the section"
+    text = ui.visible_text(p)
+    for name in ("Prva pomoć", "First aid"):
+        assert name not in text, f"{p.url} still names the section"
+
+
+@when("{who:Person} opens the privacy page")
+def step_open_privacy(context, who):
+    page(context, who).goto(context.base_url + "/privatnost/")
+
+
+@when("{who:Person} opens the English home page")
+def step_open_english_home(context, who):
+    page(context, who).goto(context.base_url + ENGLISH + "/")
+
+
+@then('{who:Person} sees no heading "{text:Q}"')
+def step_no_heading(context, who, text):
+    p = page(context, who)
+    ui.wait_for_page_without_error(p)
+    expect(p.get_by_role("heading", name=text)).to_have_count(0)
+
+
+@then('the first-aid list and the entry "{slug:Q}" do not exist, in Croatian or in English')
+def step_missing_everywhere(context, slug):
+    for prefix in ("", ENGLISH):
+        for path in (first_aid.LIST_PATH, first_aid.entry_path(slug)):
+            status = _status(context.base_url + prefix + path)
+            assert status == 404, f"{prefix}{path} answered {status}"
+
+
+@then("the English first-aid list does not exist")
+def step_english_list_missing(context):
+    status = _status(context.base_url + ENGLISH + first_aid.LIST_PATH)
+    assert status == 404, f"The English first-aid list answered {status}"
+
+
+@then("the sitemap lists no first-aid page")
+def step_sitemap_none(context):
+    listed = [path for path in _sitemap_paths(context.base_url) if first_aid.LIST_PATH in path]
+    source = web.get(f"{context.base_url}/sitemap.xml").text
+    assert not listed and first_aid.LIST_PATH not in source, f"The sitemap lists {listed}"
+
+
+@then("the sitemap lists the first-aid list only in Croatian")
+def step_sitemap_list_croatian(context):
+    paths = _sitemap_paths(context.base_url)
+    assert first_aid.LIST_PATH in paths, "The first-aid list is missing from the sitemap"
+    source = web.get(f"{context.base_url}/sitemap.xml").text
+    assert ENGLISH + first_aid.LIST_PATH not in source, "The sitemap names the English list"
 
 
 def _sitemap_paths(base: str) -> set[str]:

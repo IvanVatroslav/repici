@@ -19,6 +19,31 @@ Feature: First aid and poisons
     Then he sees no link to the first-aid section
     And the sitemap where the section is off lists no first-aid page
 
+  Scenario: With nothing published, the section does not exist and nothing links to it
+    # No page is an empty shell (places.public.places_shown is the model).
+    Given the first-aid drafts are loaded
+    And the moderator has added these places:
+      | name                      | hours           |
+      | Izmišljena ambulanta Šapa | round the clock |
+    Then the first-aid list and the entry "cokolada" do not exist, in Croatian or in English
+    When Marko opens the home page
+    Then he sees no link to the first-aid section
+    When Marko opens the emergency page
+    Then he sees no link to the first-aid section
+    When Marko opens the privacy page
+    Then he sees no link to the first-aid section
+    And he sees no heading "Pretraživanje prve pomoći"
+    And the sitemap lists no first-aid page
+
+  Scenario: Where no entry has English, the English section does not exist
+    Given a vet has read and published the first-aid entry "ljiljani" without its English text
+    Then the English first-aid list does not exist
+    When Marko opens the English home page
+    Then he sees no link to the first-aid section
+    When Marko opens the first-aid list
+    Then the page offers no English twin
+    And the sitemap lists the first-aid list only in Croatian
+
   Scenario: The list and every link to it, with a vet to call first
     Given a vet has read and published the first-aid entries "cokolada" and "udario-ga-auto"
     And the moderator has added these places:
