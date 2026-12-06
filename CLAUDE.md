@@ -660,7 +660,10 @@ passed, 0 failed, 10 skipped, 960 s; vets from the Ministry's registers,
 the food guide's pages and source-checked publishing, and the data reset
 that never deletes a running job), while two builders worked in their own
 worktrees, with `make bdd-tour` (10), `make test` (574), `make lint` and
-`make check`. A run of `0388b19` before that reset fix was stopped by
+`make check`. Then `bf317c2` (819 passed, 0 failed, 10 skipped, 999 s; the
+first-aid drafts without the withdrawn sources), while one builder ran
+its own suites, with `make bdd-tour` (10), `make test` (574), `make lint`
+and `make check`. A run of `0388b19` before that reset fix was stopped by
 hand: shards 1 to 3 passed (611 scenarios), and shard 4's worker died
 after the reset deleted the job it was running. An earlier run of
 `e0aa500`, while three builders' suites shared the laptop, had 437 passed
