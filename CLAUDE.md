@@ -638,8 +638,11 @@ December 2026: `07692b4` (776 passed, 0 failed, 9 skipped, 792 s; the
 footer without the report links, no empty first-aid section, the staff's
 draft view, draft places with their sources and the 21 Zagreb drafts),
 while two builders worked in their own worktrees, with `make bdd-tour`
-(9), `make test` (529), `make lint` and `make check`. An
-earlier run of
+(9), `make test` (529), `make lint` and `make check`. Then `b576648`
+(777 passed, 0 failed, 9 skipped, 961 s; the about page in the owner's
+own words and the support page's donations for the servers only), while
+three builders worked in their own worktrees, with `make bdd-tour` (9),
+`make test` (529), `make lint` and `make check`. An earlier run of
 `e0aa500`, while three builders' suites shared the laptop, had 437 passed
 and 116 failed: every failure was a 10-second browser timeout, none an
 assertion, and the same code passed inside `3ec3150`.
