@@ -7,11 +7,6 @@ through an emailed private link or the browser that posted it. Anyone can
 write to the poster through the site; neither side sees the other's address.
 The UI is Croatian at the plain addresses and English under `/en/`.
 
-What the site is for, and the tests every change must pass, are in
-[docs/INTENT.md](docs/INTENT.md): read it first. Lost and found pets are the
-part that is built; help in an emergency (the nearest vet, first aid) and a
-guide to what pets may be given are being built.
-
 The product name is Repići ("little tails"). It is set only by the
 `SITE_NAME` environment variable, so it can change without touching code.
 
