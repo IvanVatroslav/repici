@@ -396,6 +396,15 @@ Polish on the vets pages:
 8. The staff band starts on the header's edge with no gap.
 9. Many pins of one town overlap at the map's first zoom: 52 of Grad
    Zagreb's 57. Grouping pins needs a library, the owner's call.
+10. On `/hitno/` with results, the register's credit stands between the
+    list and the call-first tile, and the "Otvoreno i zatvoreno računamo
+    za" line is about 2000 px under the "otvoreno sada" lines it explains
+    (375 px). The line belongs right after the list and the credit at the
+    page's end.
+11. After "Prikaži još" the list is not in plain distance order, because
+    places known to be closed come last within each group shown at once
+    (a place 1.6 km away after ones 2.5 km away). It is the written rule;
+    a reader may take it for a mistake.
 
 ## Backlog (ideas, not started)
 

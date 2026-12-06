@@ -1334,8 +1334,9 @@ najbliže veterinare", which sorts the vets' map data by straight-line
 distance in the browser (`static/js/nearest-vets.js`: places known to be
 open and at most 30 km away first, at most three; with none that near,
 the nearest first and the nearest open place anywhere once after the
-first five; five, then ten more per "Prikaži još"); the position is
-never sent or stored. `?zupanija=` lists
+first five; five, then ten more per "Prikaži još", places known to be
+closed last within each group shown at once); the position is never sent
+or stored. `?zupanija=` lists
 a county's vets on the server, five at a time, without JavaScript. The
 first-aid tile has the same block with three places. The map data
 carries each place's lines ready in the page's language (`knownLine`,
@@ -1365,8 +1366,12 @@ against broken code. The design reviewer looked at the trial merge of
 at each fix of `ccb8ba6` in Chrome at 320 and 375 px on the register's
 vets of Grad Zagreb and Ličko-senjska, published on a scratch instance
 only: the position granted from Zagreb, Gospić and Split, refused, and
-with JavaScript off. Never seen: a real phone, a real GPS fix, iOS
-Safari's prompt, an app's own browser, the order in daytime.
+with JavaScript off. The reviewer then looked at the seven fixes again
+and found six as intended; it measured the brand's tap area at 320 px as
+24x24, where the orchestrator's scan of the same page found 44x44, and
+nothing was changed there. What the reviewer saw and nobody built is in
+`docs/NEXT.md`. Never seen: a real phone, a real GPS fix, iOS Safari's
+prompt, an app's own browser, the order in daytime.
 
 No next slice is chosen; what each built slice left open is in
 `docs/NEXT.md`.
