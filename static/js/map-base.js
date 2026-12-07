@@ -27,4 +27,21 @@
     });
     return { map: map, config: cfg };
   };
+  // Our own pin (static/img/pin.svg through site.css .picker-pin), its tip on
+  // the place. Leaflet's default icon guesses its image path from its
+  // stylesheet, which fails with hashed static file names.
+  var PIN_WIDTH = 32;
+  var PIN_HEIGHT = 40;
+  window.siteMap.pinIcon = function () {
+    return L.divIcon({ className: "picker-pin", iconSize: [PIN_WIDTH, PIN_HEIGHT], iconAnchor: [PIN_WIDTH / 2, PIN_HEIGHT] });
+  };
+  // An area drawn on a map (a report's approximate place, an alert's
+  // distance): Leaflet takes a colour, not a class, so the line and the fill
+  // read the site's violet (site.css --accent) from the stylesheet.
+  var AREA_LINE_WIDTH = 2;
+  window.siteMap.areaStyle = function (fillOpacity) {
+    var accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+    if (!accent) throw new Error("site.css --accent is not set");
+    return { color: accent, weight: AREA_LINE_WIDTH, fillColor: accent, fillOpacity: fillOpacity };
+  };
 })();

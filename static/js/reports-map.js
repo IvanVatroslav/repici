@@ -8,6 +8,16 @@
   "use strict";
   var el = document.getElementById("reports-map");
   if (!el || !window.siteMap) return;
+  // A dot's tap target, with the drawn dot (site.css --map-dot) inside it.
+  var DOT_TAP = 44;
+  // The popup's tip stands this far above the dot's centre, on its ring.
+  var POPUP_ABOVE = 12;
+  var POPUP_MIN_WIDTH = 200;
+  var POPUP_MAX_WIDTH = 240;
+  // Fitting the dots never zooms in past a few streets.
+  var FIT_MAX_ZOOM = 15;
+  // The dots, not the city: room around them so none sits under a control.
+  var FIT_MARGIN = 48;
   var made = siteMap(el);
   var map = made.map.setView(made.config.center, made.config.zoom);
   var letters = { lost: el.dataset.letterLost, found: el.dataset.letterFound, spotted: el.dataset.letterSpotted };
@@ -19,13 +29,12 @@
   }
   function dot(type) {
     var known = letters[type] ? type : "spotted";
-    // 44 px to tap, a 30 px dot drawn inside it (site.css).
     return L.divIcon({
       className: "map-dot map-dot-" + known,
       html: "<span>" + esc(letters[known]) + "</span>",
-      iconSize: [44, 44],
-      iconAnchor: [22, 22],
-      popupAnchor: [0, -12]
+      iconSize: [DOT_TAP, DOT_TAP],
+      iconAnchor: [DOT_TAP / 2, DOT_TAP / 2],
+      popupAnchor: [0, -POPUP_ABOVE]
     });
   }
   function popupOpened(event) {
@@ -60,12 +69,11 @@
           if (p.name) html += "<br>" + esc(p.name);
           if (p.area) html += '<br><span class="map-popup-area">' + esc(p.area) + "</span>";
           html += "</span></a>";
-          l.bindPopup(html, { maxWidth: 240, minWidth: 200 });
+          l.bindPopup(html, { maxWidth: POPUP_MAX_WIDTH, minWidth: POPUP_MIN_WIDTH });
           l.on("popupopen", popupOpened);
         }
       }).addTo(map);
-      // The dots, not the city: room around them so none sits under a control.
-      map.fitBounds(layer.getBounds(), { maxZoom: 15, padding: [48, 48] });
+      map.fitBounds(layer.getBounds(), { maxZoom: FIT_MAX_ZOOM, padding: [FIT_MARGIN, FIT_MARGIN] });
     })
     .catch(function () { document.getElementById("map-empty").hidden = false; });
 })();

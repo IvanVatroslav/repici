@@ -8,6 +8,14 @@
   if (!block || !el || !window.siteMap) return;
   block.hidden = false;
   document.getElementById("places-map-missing").hidden = true;
+  // A place's square, large enough to tap (site.css .place-pin).
+  var PIN_SIZE = 32;
+  // Fitting the places never zooms in past a few streets.
+  var FIT_MAX_ZOOM = 15;
+  // Room between the outer places and the map's edge, in pixels.
+  var FIT_MARGIN = 30;
+  // Open places drawn above the others, which often overlap them at the first zoom.
+  var OPEN_ABOVE = 10000;
   var made = siteMap(el);
   var map = made.map.setView(made.config.center, made.config.zoom);
   function esc(s) {
@@ -18,8 +26,7 @@
   function pin(isOpen) {
     return L.divIcon({
       className: "place-pin " + (isOpen ? "place-pin-open" : "place-pin-other"),
-      // 32 px: large enough to tap.
-      iconSize: [32, 32]
+      iconSize: [PIN_SIZE, PIN_SIZE]
     });
   }
   function popup(p) {
@@ -37,13 +44,12 @@
       if (!data.features.length) { document.getElementById("map-empty").hidden = false; return; }
       var layer = L.geoJSON(data, {
         pointToLayer: function (f, latlng) {
-          // Open places drawn above the others, which often overlap them at the first zoom.
           var open = f.properties.state === "open";
-          return L.marker(latlng, { icon: pin(open), title: f.properties.name, zIndexOffset: open ? 10000 : 0 });
+          return L.marker(latlng, { icon: pin(open), title: f.properties.name, zIndexOffset: open ? OPEN_ABOVE : 0 });
         },
         onEachFeature: function (f, l) { l.bindPopup(popup(f.properties)); }
       }).addTo(map);
-      map.fitBounds(layer.getBounds(), { maxZoom: 15, padding: [30, 30] });
+      map.fitBounds(layer.getBounds(), { maxZoom: FIT_MAX_ZOOM, padding: [FIT_MARGIN, FIT_MARGIN] });
     })
     .catch(function () { document.getElementById("map-empty").hidden = false; });
 })();

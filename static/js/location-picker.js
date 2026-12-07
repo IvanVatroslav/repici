@@ -12,14 +12,21 @@
   var lngInput = document.getElementById("id_lng");
   var note = document.getElementById("exif-note");
   var map = made.map.setView(cfg.center, cfg.zoom);
-  // Our own pin (static/img/pin.svg through the .picker-pin class), its tip
-  // on the place. Leaflet's default icon guesses its image path from its
-  // stylesheet, which fails with hashed static file names.
-  var pinIcon = L.divIcon({ className: "picker-pin", iconSize: [32, 40], iconAnchor: [16, 40] });
+  var pinIcon = siteMap.pinIcon();
   // A tap at city zoom lands somewhere within a few hundred metres, while the
   // site promises about 150 m: the first tap zooms in to street level so the
   // person can check the pin and move it.
   var STREET_ZOOM = 16;
+  // A position from the phone or a photo is closer than a tap: one step in.
+  var POSITION_ZOOM = STREET_ZOOM + 1;
+  // The lat/lng fields keep six decimals of a degree, about 10 cm.
+  var COORDINATE_DECIMALS = 6;
+  // The alert's distance circle: a light fill, so the streets show through it.
+  var DISTANCE_FILL = 0.15;
+  // Room between the circle and the map's edge, in pixels.
+  var CIRCLE_MARGIN = 16;
+  // Asking for the position gives up after this long and says so.
+  var POSITION_TIMEOUT_MS = 10000;
   var hint = document.getElementById("picker-hint");
   var marker = null;
   var pinnedByHand = false;
@@ -28,23 +35,23 @@
 
   function drawCircle() {
     if (!radiusInput || !marker) return;
-    var metres = parseInt(radiusInput.value, 10);
+    var metres = Number(radiusInput.value);
     if (!isFinite(metres)) return;
     if (!circle) {
-      circle = L.circle(marker.getLatLng(), {
-        radius: metres, color: "#5b2aa5", weight: 2, fillColor: "#5b2aa5", fillOpacity: 0.15, interactive: false
-      }).addTo(map);
+      circle = L.circle(marker.getLatLng(), Object.assign(
+        { radius: metres, interactive: false }, siteMap.areaStyle(DISTANCE_FILL)
+      )).addTo(map);
     } else {
       circle.setLatLng(marker.getLatLng());
       circle.setRadius(metres);
     }
-    map.fitBounds(circle.getBounds(), { padding: [16, 16] });
+    map.fitBounds(circle.getBounds(), { padding: [CIRCLE_MARGIN, CIRCLE_MARGIN] });
   }
   if (radiusInput) radiusInput.addEventListener("change", drawCircle);
 
   function setPin(lat, lng, zoom) {
-    lat = Math.round(lat * 1e6) / 1e6;
-    lng = Math.round(lng * 1e6) / 1e6;
+    lat = Number(lat.toFixed(COORDINATE_DECIMALS));
+    lng = Number(lng.toFixed(COORDINATE_DECIMALS));
     latInput.value = lat;
     lngInput.value = lng;
     if (!marker) {
@@ -63,19 +70,19 @@
 
   var initialLat = parseFloat(latInput.value), initialLng = parseFloat(lngInput.value);
   if (isFinite(initialLat) && isFinite(initialLng)) {
-    setPin(initialLat, initialLng, 16);
+    setPin(initialLat, initialLng, STREET_ZOOM);
     pinnedByHand = true;
   }
 
   map.on("click", function (e) {
     pinnedByHand = true;
-    setPin(e.latlng.lat, e.latlng.lng, map.getZoom() < STREET_ZOOM ? STREET_ZOOM + 1 : null);
+    setPin(e.latlng.lat, e.latlng.lng, map.getZoom() < STREET_ZOOM ? POSITION_ZOOM : null);
     if (hint) hint.hidden = false;
   });
 
   function fromInputs() {
     var lat = parseFloat(latInput.value), lng = parseFloat(lngInput.value);
-    if (isFinite(lat) && isFinite(lng)) { pinnedByHand = true; setPin(lat, lng, 16); }
+    if (isFinite(lat) && isFinite(lng)) { pinnedByHand = true; setPin(lat, lng, STREET_ZOOM); }
   }
   latInput.addEventListener("change", fromInputs);
   lngInput.addEventListener("change", fromInputs);
@@ -88,18 +95,18 @@
       navigator.geolocation.getCurrentPosition(function (pos) {
         locate.disabled = false;
         pinnedByHand = true;
-        setPin(pos.coords.latitude, pos.coords.longitude, 17);
+        setPin(pos.coords.latitude, pos.coords.longitude, POSITION_ZOOM);
       }, function () {
         locate.disabled = false;
         if (note) { note.hidden = false; note.textContent = locate.dataset.errorText || ""; }
-      }, { enableHighAccuracy: true, timeout: 10000 });
+      }, { enableHighAccuracy: true, timeout: POSITION_TIMEOUT_MS });
     });
   }
 
   // Photos with GPS prefill the pin, unless the user already placed it.
   window.addEventListener("photos:gps", function (e) {
     if (pinnedByHand) return;
-    setPin(e.detail.lat, e.detail.lng, 17);
+    setPin(e.detail.lat, e.detail.lng, POSITION_ZOOM);
     if (note) { note.hidden = false; note.textContent = note.dataset.text; }
   });
 })();

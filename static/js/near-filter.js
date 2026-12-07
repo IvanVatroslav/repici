@@ -7,10 +7,20 @@
   var lng = form.querySelector('input[name="lng"]');
   var km = form.querySelector('select[name="km"]');
   var status = document.getElementById("near-status");
+  // The address keeps five decimals of a degree, about a metre: enough for
+  // a "near" search, and the address stays short.
+  var COORDINATE_DECIMALS = 5;
+  // The distance a "near me" search starts with, in km (one of the select's options).
+  var START_KM = "2";
+  // A chosen place opens a few streets around it.
+  var CHOSEN_ZOOM = 14;
+  // Asking for the position gives up after this long and says so. The
+  // button works without the map, so this is not siteMap's.
+  var POSITION_TIMEOUT_MS = 10000;
   function choose(a, b) {
-    lat.value = Math.round(a * 1e5) / 1e5;
-    lng.value = Math.round(b * 1e5) / 1e5;
-    if (km && !km.value) km.value = "2";
+    lat.value = Number(a.toFixed(COORDINATE_DECIMALS));
+    lng.value = Number(b.toFixed(COORDINATE_DECIMALS));
+    if (km && !km.value) km.value = START_KM;
   }
   var btn = document.getElementById("near-me");
   if (btn) {
@@ -21,7 +31,7 @@
         form.submit();
       }, function () {
         if (status && status.dataset.errorText) status.textContent = status.dataset.errorText;
-      }, { timeout: 10000 });
+      }, { timeout: POSITION_TIMEOUT_MS });
     });
   }
   var el = document.getElementById("near-map");
@@ -29,7 +39,7 @@
   var map = null, marker = null;
   // The posting form's pin (site.css .picker-pin), not Leaflet's blue one. It
   // only shows the chosen place: the map itself is what takes taps.
-  var pinIcon = L.divIcon({ className: "picker-pin", iconSize: [32, 40], iconAnchor: [16, 40] });
+  var pinIcon = siteMap.pinIcon();
   function pin(at) {
     if (marker) marker.setLatLng(at);
     else marker = L.marker(at, { icon: pinIcon, interactive: false, keyboard: false }).addTo(map);
@@ -38,7 +48,7 @@
     if (map) return;
     var made = siteMap(el, { scrollWheelZoom: false });
     var start = lat.value ? [parseFloat(lat.value), parseFloat(lng.value)] : made.config.center;
-    map = made.map.setView(start, lat.value ? 14 : made.config.zoom);
+    map = made.map.setView(start, lat.value ? CHOSEN_ZOOM : made.config.zoom);
     if (lat.value) pin(start);
     map.on("click", function (e) {
       choose(e.latlng.lat, e.latlng.lng);
