@@ -11,6 +11,11 @@ from playwright.sync_api import expect
 from support import manage, photos, ui, web
 from support.scenario import page, person, report, visitor
 
+# The replies before these were message 1.
+NEXT_MESSAGE_NUMBER = 2
+# How long a step waits for a report's short active period to pass.
+EXPIRY_WAIT_S = 120
+
 RETENTION_SETTINGS = {
     "conversations": "MESSAGE_RETENTION_DAYS",
     "contact details": "CONTACT_RETENTION_DAYS",
@@ -81,18 +86,24 @@ def _send_photo_forms(context, who, path: str, n: int, *, with_token: bool, expe
 
 @when("{who:Person} sends {n:N} posting forms with a photo but without the security token")
 def step_photo_forms_no_token(context, who, n):
-    _send_photo_forms(context, who, "/prijava/nestao/", n, with_token=False, expected=403)
+    _send_photo_forms(
+        context, who, "/prijava/nestao/", n, with_token=False, expected=HTTPStatus.FORBIDDEN
+    )
 
 
 @when("{who:Person} sends {n:N} forms with a photo to an address that does not exist")
 def step_photo_forms_nowhere(context, who, n):
-    _send_photo_forms(context, who, "/nema-ove-stranice/", n, with_token=True, expected=404)
+    _send_photo_forms(
+        context, who, "/nema-ove-stranice/", n, with_token=True, expected=HTTPStatus.NOT_FOUND
+    )
 
 
 @when('{who:Person} sends {n:N} forms with a photo to "Pošalji mi moje poveznice"')
 def step_photo_forms_link_request(context, who, n):
     # No address in the form: the page shows the form again with its error.
-    _send_photo_forms(context, who, "/izgubljena-poveznica/", n, with_token=True, expected=200)
+    _send_photo_forms(
+        context, who, "/izgubljena-poveznica/", n, with_token=True, expected=HTTPStatus.OK
+    )
 
 
 @then("the list shows {n:N} report")
@@ -106,7 +117,7 @@ def step_list_count(context, n):
 @when("{who:Person} replies {n:N} more times")
 def step_reply_n(context, who, n):
     p = page(context, who)
-    for i in range(2, n + 2):
+    for i in range(NEXT_MESSAGE_NUMBER, n + NEXT_MESSAGE_NUMBER):
         p.get_by_label("Tvoj odgovor").fill(f"Poruka {i}")
         ui.click_and_wait(p, p.get_by_role("button", name="Pošalji", exact=True))
         expect(p.locator(".messages")).to_contain_text("Poruka je poslana.")
@@ -118,7 +129,7 @@ def step_reply_n(context, who, n):
 @when("the report's active period has passed")
 def step_wait_expired(context):
     p = visitor(context).page
-    deadline = time.monotonic() + 120
+    deadline = time.monotonic() + EXPIRY_WAIT_S
     badges = p.locator(".report-detail .badges")
     while True:
         p.goto(report(context).url)
