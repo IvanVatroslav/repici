@@ -14,6 +14,13 @@ from playwright.sync_api import expect
 from support import admin, ui, web
 from support.scenario import page, person, report, split_list, visitor
 
+# A browser's request or the player's new height may take a moment: this many
+# checks, this far apart.
+CHECKS = 50
+CHECK_WAIT_MS = 100
+# The time the page has to act on a message it posted to itself.
+MESSAGE_WAIT_MS = 500
+
 REL = ("noopener", "noreferrer", "nofollow")
 
 
@@ -126,11 +133,11 @@ def step_player_sandbox(context, can):
 def step_asked_for(context, url):
     someone = person(context, "she")
     # The frame's request reaches the router a moment after the click.
-    for _ in range(50):
+    for _ in range(CHECKS):
         asked = [u for _kind, u in someone.outside_requests]
         if url in asked:
             break
-        someone.page.wait_for_timeout(100)
+        someone.page.wait_for_timeout(CHECK_WAIT_MS)
     assert url in asked, f"{someone.name}'s browser should have asked for {url}; it asked {asked}"
 
 
@@ -288,10 +295,10 @@ def _player_height(p) -> float:
 @then("the video player is still {height:N} pixels tall")
 def step_player_height(context, height):
     p = page(context, "he")
-    for _ in range(50):
+    for _ in range(CHECKS):
         if round(_player_height(p)) == height:
             return
-        p.wait_for_timeout(100)
+        p.wait_for_timeout(CHECK_WAIT_MS)
     raise AssertionError(f"The video player is {_player_height(p)} pixels tall, not {height}")
 
 
@@ -303,4 +310,4 @@ def step_page_claims(context, height):
         "h => window.postMessage(JSON.stringify({type: 'MEASURE', details: {height: h}}), '*')",
         height,
     )
-    p.wait_for_timeout(500)
+    p.wait_for_timeout(MESSAGE_WAIT_MS)
