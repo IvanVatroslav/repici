@@ -9,6 +9,9 @@ from playwright.sync_api import expect
 from support import english, photos, ui, web
 from support.scenario import own_report, page, person, report, split_list, visitor
 
+# The manage page's sections are headed by an h2.
+SECTION_HEADING_LEVEL = 2
+
 MANAGE_TITLE = "Upravljanje oglasom"
 OWNER_ACTIONS = ("Uredi podatke", "Označi oglas kao riješen", "Obriši oglas i moje podatke")
 
@@ -345,7 +348,7 @@ def step_says_expired(context):
 @then('the messages section on {who:Person}\'s page is headed "{heading:Q}"')
 def step_messages_heading(context, who, heading):
     section = page(context, who).locator("main #contact")
-    expect(section.get_by_role("heading", level=2)).to_have_text(heading)
+    expect(section.get_by_role("heading", level=SECTION_HEADING_LEVEL)).to_have_text(heading)
     context.messages_section = section
 
 
