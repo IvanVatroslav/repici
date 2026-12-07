@@ -351,6 +351,13 @@ backlog, not here.
   second (owner's rule 1) instead of 83 page loads. Standard library
   (`unicodedata`, `difflib`), no new dependency and no new extension.
   Revisit if entries reach the hundreds.
+- **A safe food never stands above first aid for a symptom** (the design
+  review of 6 December 2026: "dog is vomiting" showed "Cat grass" first).
+  A person typing a symptom may be in an emergency, so a food the guide
+  allows is held under every first-aid entry of the kind "emergency" the
+  phrase found, however well it matched. Not left out: "mačka povraća
+  travu" still finds cat grass, after the vet. Foods the guide forbids
+  keep their score, because a forbidden food may be the cause.
 - **A search is not indexed.** The list and each entry are open to search
   engines and in the sitemap in both languages; `?q=` says noindex like a
   filtered list of reports. An entry without English text is not offered
