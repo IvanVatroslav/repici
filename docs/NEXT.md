@@ -369,21 +369,19 @@ guide as staff with every draft). These were seen and are not built:
 
 Before first aid and the food guide are shown to visitors:
 
-1. On the first-aid list the search field starts at 790 px on a 375x800
-   phone (466 px on the guide's list).
-2. After its button is pressed, the first-aid entry's vet tile is 1028 to
+1. After its button is pressed, the first-aid entry's vet tile is 1028 to
    1140 px tall with three places and moves "Učini" down by 768 px at
    375 px.
 
 Polish on the vets pages:
 
-3. Each place says to call first three times (the hours line, the button,
+2. Each place says to call first three times (the hours line, the button,
    the known line) under a tile that says it too.
-4. On a phone, while "Hitno" is in the header, the map page marks no
+3. On a phone, while "Hitno" is in the header, the map page marks no
    header item ("Karta" is not shown there).
-5. Many pins of one town overlap at the map's first zoom: 52 of Grad
+4. Many pins of one town overlap at the map's first zoom: 52 of Grad
    Zagreb's 57. Grouping pins needs a library, the owner's call.
-6. After "Prikaži još" the list is not in plain distance order, because
+5. After "Prikaži još" the list is not in plain distance order, because
    places known to be closed come last within each group shown at once
    (a place 1.6 km away after ones 2.5 km away). It is the written rule;
    a reader may take it for a mistake.
