@@ -19,7 +19,14 @@ from behave import given, then, when
 from PIL import Image
 from playwright.sync_api import expect
 from support import connections, photos, web
-from support.scenario import page, person, report, share_image_url, visitor
+from support.scenario import (
+    PRINTED_CODE_LENGTH,
+    page,
+    person,
+    report,
+    share_image_url,
+    visitor,
+)
 
 META = re.compile(r'<meta\s+property="og:([\w:]+)"\s+content="([^"]*)"')
 SIZES = {"post": (1080, 1350), "story": (1080, 1920), "preview": (1200, 630)}
@@ -39,8 +46,6 @@ COLOUR_TOLERANCE = 30
 # Points inside the green band at the bottom of the post and the preview.
 POST_BAND_SPOT = (64, 1350 - 64)
 PREVIEW_BAND_SPOT = (10, 630 - 10)
-# The short address is the first six characters of the public id (reports' short links).
-SHORT_ADDRESS_LENGTH = 6
 # "the Viber text is at most 200 characters"
 VIBER_TEXT_LIMIT = 200
 # "the preview's title is at most 60 characters and its description at most 110"
@@ -92,7 +97,7 @@ SHARE_SHEETS = {
 
 def _short_url(context, label: str | None = None) -> str:
     """The short address as the site writes it: the first six characters in capitals."""
-    return f"{context.base_url}/{report(context, label).public_id[:SHORT_ADDRESS_LENGTH].upper()}"
+    return f"{context.base_url}/{report(context, label).public_id[:PRINTED_CODE_LENGTH].upper()}"
 
 
 def _typed_address(context) -> str:
@@ -246,7 +251,7 @@ def step_poster_qr(context):
 
 @then("{who:Person} sees the report's short address")
 def step_sees_short_address(context, who):
-    short = report(context).public_id[:SHORT_ADDRESS_LENGTH].upper()
+    short = report(context).public_id[:PRINTED_CODE_LENGTH].upper()
     typed = f"{urlparse(context.base_url).netloc}/{short}"
     expect(page(context, who).locator(".spread-qr")).to_contain_text(f"Ili neka upiše: {typed}")
 
@@ -698,7 +703,7 @@ def step_code_capitals(context):
 
 @then("typing the report's short address in small letters opens the report page")
 def step_code_small(context):
-    _opens_report(context, f"{context.base_url}/{report(context).public_id[:SHORT_ADDRESS_LENGTH]}")
+    _opens_report(context, f"{context.base_url}/{report(context).public_id[:PRINTED_CODE_LENGTH]}")
 
 
 @then("typing the report's whole code in capitals opens the report page")

@@ -6,6 +6,10 @@ from . import ui
 from .people import Person
 from .ui import Report
 
+# A report's short address is the first six characters of its public id
+# (mirrors reports.codes.PRINTED_LENGTH).
+PRINTED_CODE_LENGTH = 6
+
 
 def person(context, who: str) -> Person:
     """The person named in a step; "she"/"he" means the last person named."""
