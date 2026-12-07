@@ -10,6 +10,10 @@ from playwright.sync_api import expect
 from support import admin, ui
 from support.scenario import page, person, report, visitor
 
+# How many problems a failed check lists.
+SHOWN_PROBLEMS = 3
+MS_PER_SECOND = 1000
+
 WRONG_PASSWORD = "not-the-password"  # noqa: S105 (a deliberately wrong one)
 LOCKED_HEADING = "Prijava je zaključana"
 
@@ -55,7 +59,8 @@ def _features(policy: str) -> dict[str, list[str]]:
     for item in policy.split(","):
         match = re.fullmatch(r"\s*([a-z-]+)=\(([^)]*)\)\s*", item)
         assert match, f"Cannot read the Permissions-Policy item {item!r}"
-        parsed[match.group(1)] = [word.strip('"') for word in match.group(2).split()]
+        feature, allowlist = match.groups()
+        parsed[feature] = [word.strip('"') for word in allowlist.split()]
     return parsed
 
 
@@ -122,7 +127,9 @@ def step_tiles_referer(context):
     ]
     assert tiles, "The map asked for no tile"
     wrong = [(url, referer) for url, referer in tiles if referer != origin]
-    assert not wrong, f"Tiles should name {origin!r} as their referrer; these did not: {wrong[:3]}"
+    assert not wrong, (
+        f"Tiles should name {origin!r} as their referrer; these did not: {wrong[:SHOWN_PROBLEMS]}"
+    )
 
 
 @then("the popup shows the report's small photo")
@@ -219,7 +226,7 @@ def step_locked(context):
 @when("the lockout's wait of {n:N} seconds is over")
 def step_wait_lockout(context, n):
     # Time is never faked: the test instance's wait is this short (bdd/run.py).
-    page(context, "he").wait_for_timeout((n + 1) * 1000)
+    page(context, "he").wait_for_timeout((n + 1) * MS_PER_SECOND)
 
 
 @when("{who:Person} signs out of the administration")
