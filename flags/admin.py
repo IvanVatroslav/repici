@@ -15,6 +15,8 @@ from reports.models import Report
 from . import services
 from .models import FlagStatus, ReportFlag
 
+ROWS_PER_PAGE = 50
+
 
 def hide_after_confirming(model_admin, request, queryset, reports):
     """Hide ``reports`` once the moderator said yes on a page of their own,
@@ -97,7 +99,7 @@ class ReportFlagAdmin(admin.ModelAdmin):
     readonly_fields = ("report", "reason", "note", "status", "created_at", "decided_at")
     fields = readonly_fields
     actions = ["hide_reports", "keep_reports"]
-    list_per_page = 50
+    list_per_page = ROWS_PER_PAGE
 
     def get_queryset(self, request):
         open_flags = Count("report__flags", filter=Q(report__flags__status=FlagStatus.OPEN))

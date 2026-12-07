@@ -6,6 +6,8 @@ from core.forms import ErrorSummaryMixin, HoneypotMixin
 
 from .models import VISITOR_REASONS
 
+NOTE_ROWS = 3
+
 
 class FlagForm(ErrorSummaryMixin, HoneypotMixin, forms.Form):
     """ "Sumnjiv oglas? Javi nam": a reason and a few optional words.
@@ -27,7 +29,9 @@ class FlagForm(ErrorSummaryMixin, HoneypotMixin, forms.Form):
         ),
         required=False,
         max_length=settings.FLAG_NOTE_MAX_LENGTH,
-        widget=forms.Textarea(attrs={"rows": 3, "maxlength": settings.FLAG_NOTE_MAX_LENGTH}),
+        widget=forms.Textarea(
+            attrs={"rows": NOTE_ROWS, "maxlength": settings.FLAG_NOTE_MAX_LENGTH}
+        ),
     )
     # Honeypot: hidden from people, often filled by bots (same as posting).
     website = forms.CharField(label=_("Leave this field empty"), required=False)

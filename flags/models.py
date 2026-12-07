@@ -9,7 +9,10 @@ from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-from reports.models import Report
+from reports.models import CHOICE_MAX_LENGTH, SHA256_HEX_LENGTH, Report
+
+# Room for the longest Reason value.
+REASON_MAX_LENGTH = 12
 
 
 class Reason(models.TextChoices):
@@ -37,12 +40,15 @@ class ReportFlag(models.Model):
     report = models.ForeignKey(
         Report, on_delete=models.CASCADE, related_name="flags", verbose_name=_("report")
     )
-    reason = models.CharField(_("reason"), max_length=12, choices=Reason.choices)
+    reason = models.CharField(_("reason"), max_length=REASON_MAX_LENGTH, choices=Reason.choices)
     # The visitor's words, or which report the site found the same photo on.
     note = models.TextField(_("note"), blank=True)
-    network_key = models.CharField(max_length=64, blank=True, editable=False)
+    network_key = models.CharField(max_length=SHA256_HEX_LENGTH, blank=True, editable=False)
     status = models.CharField(
-        _("state"), max_length=10, choices=FlagStatus.choices, default=FlagStatus.OPEN
+        _("state"),
+        max_length=CHOICE_MAX_LENGTH,
+        choices=FlagStatus.choices,
+        default=FlagStatus.OPEN,
     )
     created_at = models.DateTimeField(_("sent"), auto_now_add=True)
     decided_at = models.DateTimeField(_("decided"), null=True, blank=True)

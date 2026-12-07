@@ -5,6 +5,8 @@ thank-you and "too many" pages name no report at all, so none of them can
 tell anything about a report or its poster.
 """
 
+from http import HTTPStatus
+
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET, require_http_methods
@@ -32,7 +34,9 @@ def flag(request, public_id: str):
                     ip=client_ip(request),
                 )
             except services.TooManyFlags:
-                return render(request, "flags/rate_limited.html", status=429)
+                return render(
+                    request, "flags/rate_limited.html", status=HTTPStatus.TOO_MANY_REQUESTS
+                )
             return redirect("flags:thanks")
         if form.is_honeypot_hit:
             return redirect("flags:thanks")
@@ -40,7 +44,7 @@ def flag(request, public_id: str):
         request,
         "flags/flag.html",
         {"report": to_public(report), "form": form},
-        status=400 if form.is_bound else 200,
+        status=HTTPStatus.BAD_REQUEST if form.is_bound else HTTPStatus.OK,
     )
 
 
