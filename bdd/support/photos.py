@@ -45,6 +45,32 @@ COLOURS = {
 }
 GPS_IFD = 0x8825
 CC0_DIR = Path(__file__).resolve().parent / "cc0"
+# The EXIF tags the suite writes: the camera's make and the GPS position.
+EXIF_MAKE = 0x010F
+GPS_LATITUDE_REF = 1
+GPS_LATITUDE = 2
+GPS_LONGITUDE_REF = 3
+GPS_LONGITUDE = 4
+MINUTES_PER_DEGREE = 60
+SECONDS_PER_MINUTE = 60
+# EXIF seconds are written to a ten-thousandth.
+SECONDS_DENOMINATOR = 10000
+PHOTO_SIZE = (800, 600)
+# Below the app's minimum side.
+TINY_SIZE = (300, 200)
+# The four patches that make every photo unique, each from five bytes of the
+# name's digest (red, green, blue, x, y); x and y are spread by a factor.
+PATCHES = 4
+PATCH_BYTES = 5
+PATCH_SIDE = 40
+PATCH_X_SPREAD = 3
+PATCH_Y_SPREAD = 2
+JPEG_QUALITY = 90
+HEIC_QUALITY = 80
+# Padding after a "huge" photo: over the app's 10 MB upload limit.
+HUGE_PADDING_BYTES = 11 * 1024 * 1024
+# How far a channel may be from the colour it is compared with.
+COLOUR_TOLERANCE = 40
 
 
 def colour_of(name: str) -> tuple[int, int, int]:
@@ -57,29 +83,37 @@ def _image(name: str, size: tuple[int, int]) -> Image.Image:
     digest = hashlib.sha256(name.encode()).digest()
     # Four patches placed by the name: two names rarely share a perceptual
     # hash, which the site treats as the same photo (flags/screening.py).
-    for i in range(0, 20, 5):
-        patch = Image.new("RGB", (40, 40), (digest[i], digest[i + 1], digest[i + 2]))
-        img.paste(patch, (digest[i + 3] * 3 % (size[0] - 40), digest[i + 4] * 2 % (size[1] - 40)))
+    width, height = size
+    for i in range(0, PATCHES * PATCH_BYTES, PATCH_BYTES):
+        red, green, blue, x, y = digest[i : i + PATCH_BYTES]
+        patch = Image.new("RGB", (PATCH_SIDE, PATCH_SIDE), (red, green, blue))
+        img.paste(
+            patch,
+            (x * PATCH_X_SPREAD % (width - PATCH_SIDE), y * PATCH_Y_SPREAD % (height - PATCH_SIDE)),
+        )
     return img
 
 
 def _dms(value: float) -> tuple[Fraction, Fraction, Fraction]:
     value = abs(value)
     degrees = int(value)
-    minutes_full = (value - degrees) * 60
+    minutes_full = (value - degrees) * MINUTES_PER_DEGREE
     minutes = int(minutes_full)
-    seconds = Fraction(round((minutes_full - minutes) * 60 * 10000), 10000)
+    seconds = Fraction(
+        round((minutes_full - minutes) * SECONDS_PER_MINUTE * SECONDS_DENOMINATOR),
+        SECONDS_DENOMINATOR,
+    )
     return Fraction(degrees), Fraction(minutes), seconds
 
 
 def gps_exif(lat: float, lng: float) -> Image.Exif:
     exif = Image.Exif()
-    exif[0x010F] = "BDD Camera"  # Make
+    exif[EXIF_MAKE] = "BDD Camera"
     gps = exif.get_ifd(GPS_IFD)
-    gps[1] = "N" if lat >= 0 else "S"
-    gps[2] = _dms(lat)
-    gps[3] = "E" if lng >= 0 else "W"
-    gps[4] = _dms(lng)
+    gps[GPS_LATITUDE_REF] = "N" if lat >= 0 else "S"
+    gps[GPS_LATITUDE] = _dms(lat)
+    gps[GPS_LONGITUDE_REF] = "E" if lng >= 0 else "W"
+    gps[GPS_LONGITUDE] = _dms(lng)
     return exif
 
 
@@ -108,24 +142,24 @@ def make(name: str, directory: Path) -> Path:
         # The same cat as another report's photo, in a photo the site does
         # not take for the same one (flags/screening.py holds those).
         with Image.open(mirrored) as original:
-            original.transpose(Image.Transpose.FLIP_LEFT_RIGHT).save(path, quality=90)
+            original.transpose(Image.Transpose.FLIP_LEFT_RIGHT).save(path, quality=JPEG_QUALITY)
         return path
     lowered = name.lower()
     if lowered.startswith("not-a-photo"):
         path.write_text("This is a shopping list, not a photo.\nmlijeko, kruh, hrana za mačke\n")
         return path
-    size = (300, 200) if lowered.startswith("tiny") else (800, 600)
+    size = TINY_SIZE if lowered.startswith("tiny") else PHOTO_SIZE
     img = _image(name, size)
     if lowered.startswith("huge"):
         # A real photo followed by 11 MB of padding: over the 10 MB limit,
         # yet its first 10 MB still decode as a photo.
         with path.open("wb") as out:
-            img.save(out, format="JPEG", quality=90)
-            out.write(b"\0" * (11 * 1024 * 1024))
+            img.save(out, format="JPEG", quality=JPEG_QUALITY)
+            out.write(b"\0" * HUGE_PADDING_BYTES)
         return path
     suffix = path.suffix.lower()
     if suffix == ".heic":
-        img.save(path, format="HEIF", quality=80)
+        img.save(path, format="HEIF", quality=HEIC_QUALITY)
     elif suffix == ".png":
         img.save(path, format="PNG")
     elif suffix == ".webp":
@@ -133,9 +167,9 @@ def make(name: str, directory: Path) -> Path:
     else:
         coords = place_in_name(name)
         if coords:
-            img.save(path, format="JPEG", quality=90, exif=gps_exif(*coords))
+            img.save(path, format="JPEG", quality=JPEG_QUALITY, exif=gps_exif(*coords))
         else:
-            img.save(path, format="JPEG", quality=90)
+            img.save(path, format="JPEG", quality=JPEG_QUALITY)
     return path
 
 
@@ -144,7 +178,7 @@ def average_colour(data: bytes) -> tuple[int, int, int]:
         return img.convert("RGB").resize((1, 1), Image.Resampling.BOX).getpixel((0, 0))
 
 
-def close_to(a, b, tolerance: int = 40) -> bool:
+def close_to(a, b, tolerance: int = COLOUR_TOLERANCE) -> bool:
     return all(abs(x - y) <= tolerance for x, y in zip(a, b, strict=True))
 
 
