@@ -1188,3 +1188,20 @@ and found six as intended; it measured the brand's tap area at 320 px as
 nothing was changed there. What the reviewer saw and nobody built is in
 `docs/NEXT.md`. Never seen: a real phone, a real GPS fix, iOS Safari's
 prompt, an app's own browser, the order in daytime.
+
+Three items of the design review of 6 December 2026 built on 7 December
+2026 (`07cdade` to `122e764`): a list of places one longer than those
+shown is shown whole, so "Prikaži još" never hides a single place (the
+county lists, `/veterinari/` and the nearest list alike); on `/hitno/`
+the "Otvoreno i zatvoreno računamo za" line stands right under the
+places, before the call-first tile, and the register's credit ends the
+page after the map link; the staff band keeps the h1's 24px from the
+header. `places.feature` ran once whole (44 of 45; the far-open scenario
+had six near places and expected a "Prikaži još" for the sixth, so it got
+a seventh), then that scenario alone passed. The four changed or new
+scenarios were seen failing against the old code. Seen in the desktop
+app's browser on a local instance with the register's vets: Ličko-senjska
+(six vets) at 375 px in Croatian and on a desk in English, all six, no
+button, the credit last. Not seen: the nearest list with a position in a
+browser (only in the suite), the staff band (no staff login was made).
+`make lint` fails only on the untracked `.dev/usage/` scripts.
