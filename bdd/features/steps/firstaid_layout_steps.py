@@ -8,9 +8,10 @@ than its screen.
 """
 
 import json
+from collections.abc import Callable
 
 from behave import then, when
-from support import first_aid
+from support import admin, first_aid
 from support.config import ARTIFACTS
 from support.connections import SHARED_ADDRESS, header
 
@@ -54,6 +55,7 @@ MEASURE = """() => {
       chipLines: textLines(row.querySelector('.aid-urgency, .aid-verdict'))})),
     column: {tile: one('.aid-vet-first'), search: one('.aid-search'), rows: one('.aid-rows'),
              closing: one('.aid-not-treatment')},
+    staffBand: one('.status-band-staff'),
     controls: {field: one('#aid-q'), button: one('.aid-search-row .button'),
                vetButton: one('.aid-vet-first .button')},
     lines: {heading: lines('main h1'), tile: lines('.aid-vet-first h2 + p'),
@@ -62,7 +64,8 @@ MEASURE = """() => {
 }"""
 
 
-def _open(context, url: str, viewport: dict, phone: bool) -> dict:
+def _open(context, url: str, viewport: dict, phone: bool, prepare: Callable | None = None) -> dict:
+    """Measure one page; "prepare" runs in the fresh browser before it opens the page."""
     browser = context.cast.browser.new_context(
         viewport=viewport,
         locale="hr-HR",
@@ -74,6 +77,8 @@ def _open(context, url: str, viewport: dict, phone: bool) -> dict:
     try:
         browser.set_extra_http_headers(header(SHARED_ADDRESS))
         page = browser.new_page()
+        if prepare:
+            prepare(page)
         response = page.goto(url)
         assert response.status == 200, f"{url} answered {response.status}"
         page.evaluate("document.fonts.ready")
@@ -183,6 +188,18 @@ def step_open_first_screen(context):
 )
 def step_open_phone_and_desk(context):
     _measure(context, _both("list"), _phones([375]) + [(DESK, False)])
+
+
+@when("the moderator, signed in, opens the first-aid list on a phone 375 by 800 px")
+def step_open_staff_phone(context):
+    def sign_in(p):
+        admin.sign_in(p, context.base_url, context.cfg.admin_user, context.cfg.admin_password)
+
+    viewport = {"width": 375, "height": 800}
+    found = _open(context, context.base_url + first_aid.LIST_PATH, viewport, True, sign_in)
+    context.measured = [{"page": "list (staff)", "language": "hr", "width": 375, **found}]
+    context.screen_height = viewport["height"]
+    _record(context)
 
 
 @when(
@@ -322,6 +339,17 @@ def step_first_screen(context):
         assert tile["bottom"] <= controls["field"]["top"], f"{_where(found)}: {tile} {controls}"
         lowest = max(controls["field"]["bottom"], controls["button"]["bottom"])
         assert lowest <= PHONE_HEIGHT, f"{_where(found)}: the search ends at {lowest} px"
+
+
+@then("the page has the staff band, and the search field starts on the first screen")
+def step_staff_first_screen(context):
+    for found in context.measured:
+        band, field = found["staffBand"], found["controls"]["field"]
+        assert band, f"{_where(found)}: no staff band"
+        assert field["top"] < context.screen_height, (
+            f"{_where(found)}: the search field starts at {field['top']} px, the staff band "
+            f"is {band['height']} px tall"
+        )
 
 
 def _pairs(context):

@@ -1113,6 +1113,10 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
    or staff looking at first-aid drafts; first on the page, so it keeps the
    h1's distance from the header. */
 .status-band-staff { border-color: var(--danger); margin-top: var(--space-24); }
+/* On the first-aid and guide pages the staff band's long sentence about
+   drafts is reading size, so on a 375x800 phone staff still see the search
+   begin on the first screen, as visitors do. */
+.aid-staff-band .status-band-title { font-size: var(--font-size-16); line-height: 1.5rem; }
 
 /* The poster is paper, not a screen: black on white so it survives a cheap
    printer, one sheet of A4, the photo and the code as large as they can be. */

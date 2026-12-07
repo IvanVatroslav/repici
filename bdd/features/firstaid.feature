@@ -151,6 +151,18 @@ Feature: First aid and poisons
     And the page has no staff band
     And the sitemap does not list the entry "ljiljani"
 
+  Scenario: On a phone, staff see the search begin on the first screen, under the staff band
+    # The band's sentence about drafts is reading size on these pages, so the
+    # band does not push the search off a 375x800 phone's first screen. With
+    # nothing published the band is at its tallest: drafts, and the section
+    # switched off for visitors.
+    Given the first-aid drafts are loaded
+    And the moderator has added these places:
+      | name                      | hours           |
+      | Izmišljena ambulanta Šapa | round the clock |
+    When the moderator, signed in, opens the first-aid list on a phone 375 by 800 px
+    Then the page has the staff band, and the search field starts on the first screen
+
   Scenario: Staff see the section where it is switched off for visitors
     Given a vet has read and published the first-aid entry "cokolada"
     When the moderator signs in to the administration
