@@ -10,6 +10,12 @@ from support import geo, photos, ui, web
 from support.places import PLACES
 from support.scenario import page, person, remember_report, report, split_list, visitor
 
+# "a little above and to the right of the pin"
+TAP_OFFSET_PX = 120
+# The form's date and time were drawn moments ago; a slow machine and a
+# minute's edge fit in this.
+FORM_TIME_TOLERANCE_S = 5 * 60
+
 
 @given("{who:Person} opens the form for a {kind:Kind} report")
 @when("{who:Person} opens the form for a {kind:Kind} report")
@@ -348,8 +354,8 @@ def step_tap_map(context, who):
     p = page(context, who)
     marker = p.locator("#picker-map .leaflet-marker-icon").bounding_box()
     box = p.locator("#picker-map").bounding_box()
-    x = marker["x"] + marker["width"] / 2 - box["x"] + 120
-    y = marker["y"] + marker["height"] - box["y"] - 120
+    x = marker["x"] + marker["width"] / 2 - box["x"] + TAP_OFFSET_PX
+    y = marker["y"] + marker["height"] - box["y"] - TAP_OFFSET_PX
     p.locator("#picker-map").click(position={"x": x, "y": y})
 
 
@@ -373,6 +379,11 @@ def step_near_moved(context, meters):
 
 
 PIN = "#picker-map .leaflet-marker-icon"
+# How long the pin may take to settle on a tap while the map zooms in: this
+# many checks, this far apart, until its tip is this close to the tap.
+PIN_SETTLE_CHECKS = 20
+PIN_SETTLE_WAIT_MS = 100
+PIN_TIP_TOLERANCE_PX = 3
 
 
 @when("{who:Person} taps the middle of the map")
@@ -405,11 +416,13 @@ def step_pin_visible(context):
         b = pin.bounding_box()
         return max(abs(b["x"] + b["width"] / 2 - x), abs(b["y"] + b["height"] - y))
 
-    for _ in range(20):
-        if tip_off() <= 3:
+    for _ in range(PIN_SETTLE_CHECKS):
+        if tip_off() <= PIN_TIP_TOLERANCE_PX:
             break
-        p.wait_for_timeout(100)
-    assert tip_off() <= 3, f"The pin's tip is {tip_off():.0f} px from where she tapped"
+        p.wait_for_timeout(PIN_SETTLE_WAIT_MS)
+    assert tip_off() <= PIN_TIP_TOLERANCE_PX, (
+        f"The pin's tip is {tip_off():.0f} px from where she tapped"
+    )
     context.pin_after_tap = ui.coordinates(p)
 
 
@@ -509,7 +522,7 @@ def step_form_now(context):
     time = p.get_by_label("Vrijeme", exact=False).first.input_value()
     shown = datetime.fromisoformat(f"{date}T{time}").replace(tzinfo=ui.ZAGREB)
     # The form was drawn moments ago; allow for a slow machine and a minute edge.
-    assert abs((now - shown).total_seconds()) < 5 * 60, (
+    assert abs((now - shown).total_seconds()) < FORM_TIME_TOLERANCE_S, (
         f"The form says {date} {time}; it is {now:%Y-%m-%d %H:%M} in Zagreb"
     )
 
