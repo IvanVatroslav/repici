@@ -1207,3 +1207,28 @@ browser (only in the suite), the staff band (no staff login was made).
 `make lint` fails only on the untracked `.dev/usage/` scripts.
 The whole suite then passed at `3799693` (834 passed, 0 failed, 10
 skipped, 1198 s, 4 shards) before the push to `main`.
+
+The first item of the design review's "before first aid and the food
+guide are shown" list built on 7 December 2026: the search of first aid
+and the guide ranks whole sentences better (`firstaid/search.py`). A
+food the guide allows ("fine" or "careful") never stands above a
+first-aid entry of the kind "emergency" the same phrase found; the
+question words ("smije", "give") and the eat words are no longer
+searched themselves (`docs/ARCHITECTURE.md` already said so; the code
+searched them); "can ... eat" without "not" asks the guide; an ending
+must be under a third of the shorter word ("povrće" is no longer
+"povraća"); a typo keeps its first letter ("smije" is no longer
+"zmije", "eating" no longer "breathing"). Hidden search words only:
+the bloat entry got "vomiting", "trying to vomit", both bite entries
+"bit"; the guide's test carrot "vomiting", the test tuna "eating". Seven
+new scenarios in `guide.feature`, one per case of the review, and five
+unit-test changes in `firstaid/tests/test_search.py`; all were seen
+failing against the old code and data. `guide.feature` and the two
+guide scenarios of `privacy.feature` that read the test entries' hidden
+words ran once: 35 passed. On the real guide drafts (branch
+`local-with-guide`, not in `main`) the review's phrases were checked
+only by a script outside the repository: "dog is vomiting" and "pas
+povraća" lead with the bloat entry and find no broccoli or carrot,
+"cat not breathing" finds no food, "snake bit my dog" finds the two
+bite entries only, "smije li pas mrkvu" no snake bite. Not run: the
+rest of the suite, any page in a browser by hand.
