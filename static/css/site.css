@@ -82,6 +82,11 @@
   --font-size-16: 1rem;
   --font-size-20: 1.25rem;
   --font-size-24: 1.5rem;
+  /* The line height that goes with each size: 14/20, 16/24, 20/28, 24/32. */
+  --line-height-14: 1.25rem;
+  --line-height-16: 1.5rem;
+  --line-height-20: 1.75rem;
+  --line-height-24: 2rem;
 
   /* The only gaps between the parts of a page (margins and paddings of
      sections, the hero, the end of a page). */
@@ -1116,7 +1121,7 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
 /* On the first-aid and guide pages the staff band's long sentence about
    drafts is reading size, so on a 375x800 phone staff still see the search
    begin on the first screen, as visitors do. */
-.aid-staff-band .status-band-title { font-size: var(--font-size-16); line-height: 1.5rem; }
+.aid-staff-band .status-band-title { font-size: var(--font-size-16); line-height: var(--line-height-16); }
 
 /* The poster is paper, not a screen: black on white so it survives a cheap
    printer, one sheet of A4, the photo and the code as large as they can be. */
