@@ -29,6 +29,13 @@ REQUIRED_TEXT_FIELDS = ("name", "summary", "do")
 # A guide entry's texts; its name and line make a language complete.
 GUIDE_TEXT_FIELDS = ("name", "summary", "why", "instead", "if_eaten", "search_words")
 GUIDE_REQUIRED_TEXT_FIELDS = ("name", "summary")
+# Column widths, in characters; a choice column has room for its longest value.
+SLUG_MAX_LENGTH = 80
+NAME_MAX_LENGTH = 120
+KIND_MAX_LENGTH = 20
+URGENCY_MAX_LENGTH = 20
+ANIMAL_MAX_LENGTH = 10
+VERDICT_MAX_LENGTH = 10
 
 
 class Kind(models.TextChoices):
@@ -212,17 +219,19 @@ class FirstAidEntry(CuratedText):
 
     slug = models.SlugField(
         _("address"),
-        max_length=80,
+        max_length=SLUG_MAX_LENGTH,
         unique=True,
         help_text=_(
             "The end of the page's address, without Croatian letters: /prva-pomoc/<address>/."
         ),
     )
-    kind = models.CharField(_("kind"), max_length=20, choices=Kind.choices)
-    animal = models.CharField(_("animal"), max_length=10, choices=Animal.choices)
-    urgency = models.CharField(_("how urgent"), max_length=20, choices=Urgency.choices)
+    kind = models.CharField(_("kind"), max_length=KIND_MAX_LENGTH, choices=Kind.choices)
+    animal = models.CharField(_("animal"), max_length=ANIMAL_MAX_LENGTH, choices=Animal.choices)
+    urgency = models.CharField(
+        _("how urgent"), max_length=URGENCY_MAX_LENGTH, choices=Urgency.choices
+    )
 
-    name_hr = models.CharField(_("name (Croatian)"), max_length=120, blank=True)
+    name_hr = models.CharField(_("name (Croatian)"), max_length=NAME_MAX_LENGTH, blank=True)
     summary_hr = _text(_("one line (Croatian)"))
     do_hr = _text(_("do (Croatian), one item per line"))
     dont_hr = _text(_("do not (Croatian), one item per line"))
@@ -230,7 +239,7 @@ class FirstAidEntry(CuratedText):
     tell_vet_hr = _text(_("bring or tell the vet (Croatian), one item per line"))
     search_words_hr = _text(_("words people type for it (Croatian)"), help_text=SEARCH_WORDS_HELP)
 
-    name_en = models.CharField(_("name (English)"), max_length=120, blank=True)
+    name_en = models.CharField(_("name (English)"), max_length=NAME_MAX_LENGTH, blank=True)
     summary_en = _text(_("one line (English)"))
     do_en = _text(_("do (English), one item per line"))
     dont_en = _text(_("do not (English), one item per line"))
@@ -254,14 +263,14 @@ class GuideEntry(CuratedText):
 
     slug = models.SlugField(
         _("address"),
-        max_length=80,
+        max_length=SLUG_MAX_LENGTH,
         unique=True,
         help_text=_(
             "The end of the page's address, without Croatian letters: /sto-smije/<address>/."
         ),
     )
-    animal = models.CharField(_("animal"), max_length=10, choices=Animal.choices)
-    verdict = models.CharField(_("verdict"), max_length=10, choices=Verdict.choices)
+    animal = models.CharField(_("animal"), max_length=ANIMAL_MAX_LENGTH, choices=Animal.choices)
+    verdict = models.CharField(_("verdict"), max_length=VERDICT_MAX_LENGTH, choices=Verdict.choices)
     see_also = models.TextField(
         _("if it has already eaten it: first-aid entries"),
         blank=True,
@@ -272,14 +281,14 @@ class GuideEntry(CuratedText):
         ),
     )
 
-    name_hr = models.CharField(_("name (Croatian)"), max_length=120, blank=True)
+    name_hr = models.CharField(_("name (Croatian)"), max_length=NAME_MAX_LENGTH, blank=True)
     summary_hr = _text(_("one line (Croatian)"))
     why_hr = _text(_("why (Croatian), one item per line"))
     instead_hr = _text(_("what to give instead (Croatian), one item per line"))
     if_eaten_hr = _text(_("what to watch for (Croatian), one item per line"))
     search_words_hr = _text(_("words people type for it (Croatian)"), help_text=SEARCH_WORDS_HELP)
 
-    name_en = models.CharField(_("name (English)"), max_length=120, blank=True)
+    name_en = models.CharField(_("name (English)"), max_length=NAME_MAX_LENGTH, blank=True)
     summary_en = _text(_("one line (English)"))
     why_en = _text(_("why (English), one item per line"))
     instead_en = _text(_("what to give instead (English), one item per line"))

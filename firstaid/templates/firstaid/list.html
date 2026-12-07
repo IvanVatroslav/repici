@@ -8,7 +8,7 @@
 <form method="get" action="{% url 'firstaid:list' %}" class="aid-search" role="search" id="aid-search">
   <label class="aid-search-label" for="aid-q">{% translate "What happened? For example: dog ate chocolate" %}</label>
   <div class="aid-search-row">
-    <input type="search" id="aid-q" name="q" value="{{ query }}" maxlength="200" autocomplete="off" spellcheck="false">
+    <input type="search" id="aid-q" name="q" value="{{ query }}" maxlength="{{ query_max_length }}" autocomplete="off" spellcheck="false">
     <button type="submit" class="button">{% translate "Search" %}</button>
   </div>
 </form>

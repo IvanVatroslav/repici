@@ -35,7 +35,8 @@ class _CuratedPages(_SiteUrlSitemap):
         return reverse(self.detail_name, args=[slug])
 
     def lastmod(self, item):
-        return item[2]
+        _slug, _languages, changed = item
+        return changed
 
 
 class FirstAidPages(_CuratedPages):

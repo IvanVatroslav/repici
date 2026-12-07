@@ -9,7 +9,7 @@
 <form method="get" action="{% url 'firstaid:guide_list' %}" class="aid-search" role="search" id="aid-search" data-submit-on-type="{{ animal_parameter }}">
   <label class="aid-search-label" for="aid-q">{% translate "What would you like to know? For example: can a cat have tuna" %}</label>
   <div class="aid-search-row">
-    <input type="search" id="aid-q" name="q" value="{{ query }}" maxlength="200" autocomplete="off" spellcheck="false">
+    <input type="search" id="aid-q" name="q" value="{{ query }}" maxlength="{{ query_max_length }}" autocomplete="off" spellcheck="false">
     <button type="submit" class="button">{% translate "Search" %}</button>
   </div>
   <fieldset class="field guide-animal">

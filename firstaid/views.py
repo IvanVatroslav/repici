@@ -151,6 +151,7 @@ def entry_list(request):
     has_drafts = lists.first_aid.has_drafts or lists.guide.has_drafts
     context = {
         "query": query,
+        "query_max_length": MAX_QUERY_LENGTH,
         "found": _found(query, lists, None),
         "groups": _groups(lists.first_aid.entries, KIND_ORDER, dict(Kind.choices), "kind"),
         "has_entries": bool(lists.first_aid.entries),
@@ -207,6 +208,7 @@ def guide_list(request):
     has_drafts = lists.first_aid.has_drafts or lists.guide.has_drafts
     context = {
         "query": query,
+        "query_max_length": MAX_QUERY_LENGTH,
         "found": _found(query, lists, animal),
         "animal_parameter": ANIMAL_PARAMETER,
         "animal_slug": animal_slug,

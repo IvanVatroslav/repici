@@ -38,11 +38,16 @@ from difflib import SequenceMatcher
 NAME_WEIGHT = 3.0
 WORDS_WEIGHT = 2.5
 SUMMARY_WEIGHT = 1.0
-EXACT, SAME_STEM, TYPO = 1.0, 0.9, 0.75
+# How much a word counts, by how closely it matched.
+EXACT = 1.0
+SAME_STEM = 0.9
+TYPO = 0.75
 # Endings: a word may differ from another in at most this many final letters,
 # and the shared start must be at least this long.
 ENDING_LETTERS = 2
 MIN_STEM = 4
+# The differing ending is also under one part in this many of the shorter word.
+ENDING_PARTS = 3
 # A typo is forgiven only in words this long, at this similarity.
 MIN_TYPO_LENGTH = 5
 TYPO_RATIO = 0.8
@@ -228,7 +233,7 @@ def word_match(typed: str, known: str) -> float:
         if (
             shared >= MIN_STEM
             and ending <= ENDING_LETTERS
-            and ending * 3 < shorter
+            and ending * ENDING_PARTS < shorter
             and abs(len(typed) - len(known)) <= ENDING_LETTERS
         ):
             return SAME_STEM
