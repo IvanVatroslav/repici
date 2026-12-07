@@ -4,6 +4,8 @@ import math
 
 from . import web
 
+EARTH_RADIUS_M = 6_371_000
+
 
 def distance_m(a: tuple[float, float], b: tuple[float, float]) -> float:
     """Great-circle distance in metres between two (lat, lng) points."""
@@ -13,7 +15,7 @@ def distance_m(a: tuple[float, float], b: tuple[float, float]) -> float:
         math.sin((lat2 - lat1) / 2) ** 2
         + math.cos(lat1) * math.cos(lat2) * math.sin((lng2 - lng1) / 2) ** 2
     )
-    return 2 * 6_371_000 * math.asin(math.sqrt(h))
+    return 2 * EARTH_RADIUS_M * math.asin(math.sqrt(h))
 
 
 def public_point(base_url: str, public_id: str) -> tuple[float, float]:
@@ -26,7 +28,7 @@ def public_point(base_url: str, public_id: str) -> tuple[float, float]:
     raise AssertionError(f"The report {public_id} is not in the map data")
 
 
-METRES_PER_DEGREE = 2 * math.pi * 6_371_000 / 360
+METRES_PER_DEGREE = 2 * math.pi * EARTH_RADIUS_M / 360
 
 
 def moved(point: tuple[float, float], north_m: float, east_m: float) -> tuple[float, float]:
