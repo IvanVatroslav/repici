@@ -190,7 +190,13 @@ orchestrator decided the rest:
   published vet (Grad Zagreb first, then by name, each with its count)
   and, with JavaScript, "Pronađi najbliže veterinare". With `?zupanija=`
   it lists that county's vets, five at a time (`?broj=`, "Prikaži još"),
-  which works without JavaScript and without a position. A county with no
+  which works without JavaScript and without a position. A list only one
+  longer than the places shown is shown whole, on the county lists and in
+  the nearest list alike: "Prikaži još" never hides a single place (the
+  design review of 6 December 2026 saw a county of six show five and a
+  button for the sixth). Under the places stands the "Otvoreno i
+  zatvoreno računamo za" line they need, then the call-first tile; the
+  register's credit ends the page. A county with no
   vet is never offered; typed by hand it says so (200); an unknown code
   means no county.
 - **The position stays in the browser.** `static/js/nearest-vets.js`
