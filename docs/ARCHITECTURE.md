@@ -983,9 +983,12 @@ footer and the privacy page); `FIRST_AID_VISIBLE` switches both parts.
   and a draft neither, even when a date was typed in. Under "Izvori"
   (`_sources.html`) the page says "Veterinar je ovo pročitao <date>."
   only with a vet's date, otherwise "Sastavljeno iz navedenih izvora.
-  Veterinar ovo nije pročitao.", then each source on its own line, the
-  host as the link text, in a new tab with `rel="noopener noreferrer
-  nofollow"`.
+  Veterinar ovo nije pročitao.", then each source on its own line, in a
+  new tab with `rel="noopener noreferrer nofollow"`. The link text is
+  the host and the address's last path part
+  (`pdsa.org.uk/…/first-aid-for-burns`, `cats.org.uk/poisoning`;
+  `firstaid.public.source`), so two pages of one site differ;
+  `test_drafts.py` checks that no draft lists two that read the same.
 - **The staff's view of drafts.** A browser signed in to the admin with
   the view permission on entries (`firstaid.view_firstaidentry` or `firstaid.view_guideentry`; asked only
   when the request carries a session cookie, so a visitor's page never
@@ -1067,7 +1070,7 @@ footer and the privacy page); `FIRST_AID_VISIBLE` switches both parts.
   puts the count in the polite `#aid-status`; without it the button opens
   the page. `/prva-pomoc/<slug>/` (`firstaid:detail`): urgency and animal,
   the urgency as a sentence (`URGENCY_ADVICE`), the summary, the same tile without the rules, "Učini", "Nemoj", "Koliko
-  brzo", "Ponesi ili reci veterinaru", "Izvori" (the host of each address,
+  brzo", "Ponesi ili reci veterinaru", "Izvori" (each address as its host and last path part,
   `rel="noopener noreferrer nofollow"`), "read by a vet on" through
   `core/dates.py`, and the line that this is first aid, not treatment.
 - **The guide's pages.** `/sto-smije/` (`firstaid:guide_list`): the h1,
