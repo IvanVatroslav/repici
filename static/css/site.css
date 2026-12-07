@@ -28,6 +28,12 @@
   - Leaflet's own look is redrawn: our pin, zoom bar, popup and credit, its
     controls in Croatian (static/js/map-base.js).
 
+  No magic numbers: every length, weight, colour and ratio below is a token
+  in :root, named for what it is for. Only the breakpoints are numbers,
+  because var() does not work in @media; the table after :root names them.
+  Left bare: 0, 100%, auto, 1 as a multiplier, centring at 50%, grid line
+  and track counts, and the @font-face descriptors (no var() there either).
+
   Figtree (variable, SIL OFL 1.1), self-hosted in static/fonts/.
 */
 
@@ -95,7 +101,314 @@
   --space-24: 1.5rem;
   --space-32: 2rem;
   --space-48: 3rem;
+
+  /* More type. Reading text's line is a ratio, so it scales with any size
+     that inherits it; 12px text keeps small text's 20px line. */
+  --line-height-reading: 1.5;
+  --line-height-12: 1.25rem;
+  /* The h1, the only size over 24px: 28/36 on a phone, 36/44 from bp-tablet. */
+  --font-size-h1: 1.75rem;
+  --line-height-h1: 2.25rem;
+  --font-size-h1-desk: 2.25rem;
+  --line-height-h1-desk: 2.75rem;
+  /* Weights: reading, form labels, links and chips, headings and actions,
+     the brand and the map's letters. */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+  /* Letter spacing, in em so it follows the size. */
+  --tracking-heading: -.015em;
+  --tracking-brand: -.04em;
+  --tracking-footer-brand: -.03em;
+  --tracking-language-code: .04em;
+  --tracking-iban: .02em;
+  --tracking-poster-kind: .02em;
+  /* Underlines: their distance from the text, a hovered link's thicker
+     line and the current section's line in the header. */
+  --underline-offset: .25em;
+  --underline-offset-current: .45em;
+  --underline-hover: 2px;
+  --underline-current: 3px;
+
+  /* Lines: hairlines and thin borders, pill and chip borders, the place pin
+     and the photo note, and the thick left rule of notices and of your own
+     messages. */
+  --border-1: 1px;
+  --border-2: 2px;
+  --border-3: 3px;
+  --rule-left: 4px;
+  /* The focus ring and its distance: outside, a little more round a card,
+     inside where the map's controls clip what overflows them. */
+  --focus-ring: 3px;
+  --focus-offset: 2px;
+  --focus-offset-card: 3px;
+  --focus-offset-inside: -3px;
+  /* Corners besides --r: pills, circles and the place pin's square. */
+  --radius-pill: 999px;
+  --radius-circle: 50%;
+  --radius-place-pin: 2px;
+
+  /* Inside small components only (chip and row paddings, icon gaps, small
+     offsets), never between the parts of a page. */
+  --inner-2: .125rem;
+  --inner-4: .25rem;
+  --inner-6: .375rem;
+  --inner-12: .75rem;
+  /* Paddings of particular components, each tuned to its box. */
+  --chip-pad-y: var(--inner-2);
+  --chip-pad-x: var(--inner-12);
+  --field-pad-y: .65rem;
+  --field-pad-x: .9rem;
+  --notice-pad-y: .8rem;
+  --notice-pad-x: 1.15rem;
+  --nav-pad: .625rem;
+  --nav-pad-phone: .4375rem;
+  --nav-pad-desk: .75rem;
+  --button-large-pad-x: 2.5rem;
+  --file-button-pad-x: 1.25rem;
+  --photo-drop-pad-y: 1.25rem;
+  --gallery-count-pad-x: .6rem;
+  --lookalike-pad-y: .6rem;
+  --lookalike-pad-x: .8rem;
+  --date-pad-left: .625rem;
+  --exif-pad-x: .9rem;
+  --popup-pad-top: .625rem;
+  --popup-pad-x: .875rem;
+  --msg-pad-y: .65rem;
+  --msg-pad-x: 1.1rem;
+  --msg-risk-pad-x: .85rem;
+  --msg-indent: 2.5rem;
+  --share-after-pad-y: .6rem;
+  --share-after-pad-x: .9rem;
+  /* Small gaps of particular components. */
+  --help-gap: .15rem;
+  --label-gap: .35rem;
+  --help-below-gap: .35rem;
+  --required-gap: .2em;
+  --marker-gap: .2rem;
+  --brand-gap: .4rem;
+  --brand-gap-phone: .125rem;
+  --footer-brand-gap: .35rem;
+  --chip-icon-gap: var(--inner-6);
+  --share-icon-gap: .3rem;
+  --legend-gap: 1.25rem;
+  --legend-swatch-gap: .4rem;
+  --place-chips-top: .4rem;
+  --place-chips-gap: .35rem;
+  --aid-kinds-gap: 1.25rem;
+  --msg-body-gap: .3rem;
+  --msg-photo-gap: .4rem;
+  --copy-field-gap: .3rem;
+  --poster-tools-gap: 1.25rem;
+  /* Indents of lists: numbered and bulleted, the safety advice, the error summary. */
+  --list-indent: 1.35rem;
+  --list-indent-safety: 1.15rem;
+  --list-indent-errors: 1.2rem;
+  --checklist-indent: var(--space-32);
+
+  /* Widths: the page, a reading column of forms and text pages, a column of
+     tiles and notices, reading text, the share block, help text, and the
+     narrower blocks that line up with them. */
+  --width-page: 70rem;
+  --width-reading-column: 44rem;
+  --width-column: 40rem;
+  --width-reading: 34rem;
+  --width-share: 32rem;
+  --width-help: 30rem;
+  --width-image-page: 30rem;
+  --width-photo-manage: 30rem;
+  --width-hero: 26rem;
+  --width-hero-phone: 24rem;
+  --width-actions: 24rem;
+  --width-filters: 18rem;
+  /* The page's side margins, on the spacing scale. */
+  --page-margin: var(--space-24);
+  --page-margin-desk: var(--space-32);
+  /* The smallest tap target, 44px, and what reaches it without moving
+     anything: a layer around a smaller link. */
+  --tap-small: 2.75rem;
+  --mark-tap-reach: 10px;
+  --address-tap-reach: 12px;
+  --where-tap-reach: 8px;
+  /* Visually hidden, still read: a one-pixel box. */
+  --hidden-size: 1px;
+  /* Off the screen until focused (the skip link) or for good (the trap field). */
+  --offscreen: -999px;
+  --offscreen-trap: -10000px;
+  --z-skip-link: 1000;
+  --opacity-disabled: .6;
+  /* A button pressed down a pixel. */
+  --press: translateY(1px);
+  /* The summary's chevron: its size, closed (pointing down) and open. */
+  --chevron-size: .5rem;
+  --chevron-closed: translateY(-2px) rotate(45deg);
+  --chevron-open: translateY(2px) rotate(-135deg);
+
+  /* Header and footer: the header's height, the language switch's box and
+     its divider, the mark's sizes, the footer's tracks and lines. */
+  --header-height: 4rem;
+  --switch-width: 2rem;
+  --switch-width-phone: 1.75rem;
+  --switch-width-desk: 2.25rem;
+  --switch-divider: 1.25rem;
+  --mark-phone: 20px;
+  --mark-alone: 24px;
+  --footer-sentence-height: 2.5rem;
+  --footer-track: 14rem;
+  --footer-link-desk: 2.25rem;
+  --main-min-height: 60vh;
+
+  /* Chips and choice chips: a small chip's 24px pill, the choice chips'
+     track widths and box, colour swatches. */
+  --chip-height: 1.5rem;
+  --chip-track-phone: 8rem;
+  --chip-track: 10rem;
+  --chip-box: 1.2rem;
+  --swatch-size: 1rem;
+  --checkbox-size: 1.5rem;
+  /* The type chips' four tracks: "All" narrowest, "Found" widest. */
+  --track-all: .8fr;
+  --track-found: 1.3fr;
+  --track-spotted: 1.1fr;
+  /* The narrowest field of a row of fields, on a form and in the filters. */
+  --row-field-min: 9rem;
+  --filter-field-min: 11rem;
+  --textarea-min-height: 7.5rem;
+  --preview-size: 5.5rem;
+  --photo-action-height: 2.5rem;
+  --photo-first-inset: var(--inner-6);
+
+  /* Photos and frames: the photo's 4:3, video 16:9 and upright. */
+  --ratio-photo: 4 / 3;
+  --ratio-video: 16 / 9;
+  --ratio-video-upright: 9 / 16;
+  --video-upright-max: 22rem;
+  /* The home page's photograph: its height on a phone, its cap, the part
+     kept in view, its fade, and on a desk its width and the hero's height. */
+  --hero-height-phone: 62vw;
+  --hero-max-height: 26rem;
+  --hero-focus: 70% 35%;
+  --hero-mask-phone: linear-gradient(to bottom, #000 50%, transparent);
+  --hero-photo-width: 58%;
+  --hero-mask-desk: linear-gradient(to right, transparent, #000 40%), linear-gradient(to bottom, #000 80%, transparent);
+  --hero-min-height-desk: 32rem;
+  --hero-lead-height: 3rem;
+  /* Cards: the strip's card on a phone and from bp-cards, the grid's
+     narrowest card, the room for the chips over a card without a photo,
+     the lines a place may take. */
+  --strip-card: 72%;
+  --strip-card-wide: 15rem;
+  --card-min: 13rem;
+  --card-chip-room: 2.75rem;
+  --card-place-lines: 3;
+  /* The report page's action row: the filled button's cap and the small pills. */
+  --action-main-max: 20rem;
+  --action-pill: 6rem;
+  /* "Upute" / "Directions" and the first-aid search button. */
+  --action-pill-wide: 7rem;
+  --search-button: 7rem;
+  /* On a desk the report's photos and contact on the left, the rest on the right. */
+  --detail-photos-width: 42%;
+  --detail-words-width: 58%;
+  --checklist-circle: 1.25rem;
+  --checklist-circle-top: .2em;
+  --date-dot: 1em;
+  --share-icon: 22px;
+  --share-qr: 12rem;
+  --gallery-count-inset: var(--inner-12);
+  --guide-title-height: 4.5rem;
+  --draft-chip-lift: 1px;
+
+  /* Maps: heights, the dots and swatches, the grey tiles, the credit. */
+  --map-picker-height: 20rem;
+  --map-picker-height-phone: 16.25rem;
+  --map-small-height: 15rem;
+  --map-large-height: 70vh;
+  --map-large-min-height: 22rem;
+  --map-page-height-phone: 56svh;
+  --map-page-min-height-phone: 20rem;
+  --map-places-height: 20rem;
+  --map-dot: 1.875rem;
+  --legend-swatch: 1.5rem;
+  --map-tile-filter: grayscale(.9) contrast(.85) brightness(1.06);
+  --line-height-map-credit: 1rem;
+
+  /* Colours outside the palette above: white on the type chips and dots,
+     the field's white, the dots' ring, the map credit's veil, the colour
+     swatches, the share apps' own colours, and the poster's paper and ink. */
+  --on-fill: #fff;
+  --field-bg: #fff;
+  --map-ring: #fff;
+  --map-ring-edge: rgba(0, 0, 0, .25);
+  --map-credit-bg: rgba(255, 255, 255, .85);
+  --swatch-black: #1b1b1b;
+  --swatch-white: #ffffff;
+  --swatch-grey: #8b9197;
+  --swatch-brown: #6b4226;
+  --swatch-ginger: #d9772b;
+  --swatch-cream: #efdcb4;
+  --swatch-golden: #d8a93b;
+  --swatch-other: #b9a9c4;
+  --brand-whatsapp: #1f7a4d;
+  --brand-viber: #7360f2;
+  --brand-facebook: #1877f2;
+  --paper: #fff;
+  --print-ink: #000;
+
+  /* The poster: an A4 sheet in mm and its type in pt, as printers measure;
+     the phone preview's sizes in rem. */
+  --a4-width: 210mm;
+  --a4-height: 297mm;
+  --poster-pad-y: 12mm;
+  --poster-pad-x: 14mm;
+  --poster-gap: 3mm;
+  --poster-gap-small: 2mm;
+  --poster-photo-height: 100mm;
+  --poster-radius: 4mm;
+  --poster-description-width: 160mm;
+  --poster-contact-gap: 8mm;
+  --poster-contact-top: 4mm;
+  --poster-qr: 60mm;
+  --poster-qr-phone: 48mm;
+  --poster-line-height: 1.1;
+  --poster-kind-size: 54pt;
+  --poster-name-size: 34pt;
+  --poster-phone-size: 64px;
+  --poster-text-large: 16pt;
+  --poster-text: 13pt;
+  --poster-ask-size: 20pt;
+  --poster-url-size: 24px;
+  --poster-site-size: 10pt;
+  --poster-kind-size-phone: 3rem;
+  --poster-name-size-phone: 2.2rem;
+  --poster-phone-size-phone: 2.4rem;
+  --poster-text-large-phone: 1.1rem;
+  --poster-ask-size-phone: 1.4rem;
 }
+
+/* Breakpoints. var() does not work in @media, so they are numbers; each
+   @media below names its row. A "below" query ends just under the value
+   (29.99rem), an "up to" one includes it (30rem).
+   name               value     what it switches
+   bp-mark-only       22.5rem   below it the brand is its mark alone (the name needs 347px)
+   bp-place-row       23rem     "Nazovi" and "Upute" share one row from it
+   bp-guide-title     24.25rem  below it the guide's title keeps two lines' room
+   bp-nav-full        25rem     the first header item's full label from it (388px)
+   bp-call-row        27rem     "Napiši poruku", "Nazovi" and "Podijeli" on one row from it
+   bp-phone           30rem     the larger header brand and three choice chips to a row
+                                from it; up to it the smaller place picker and a
+                                form's full-width button; below it the date fields'
+                                smaller padding
+   bp-footer-columns  32rem     the footer's two groups side by side from it
+   bp-cards           40rem     cards in a grid, the strip and the gallery inside the
+                                margins; up to it the poster is a stacked preview
+   bp-tablet          48rem     the larger h1 and header, "Karta" beside "Hitno", the
+                                photo grid, first-aid rows in columns
+   bp-desk            60rem     the hero's words beside its photo, the footer beside its
+                                brand, the filters as a column, the report's two columns
+   cq-share-row       25rem     (container) the three app pills side by side */
 
 /* Base ------------------------------------------------------------------- */
 
@@ -104,37 +417,37 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   font-family: var(--text);
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   font-size: var(--font-size-16);
-  line-height: 1.5;
+  line-height: var(--line-height-reading);
   color: var(--ink);
   background: var(--page);
 }
 img { max-width: 100%; height: auto; }
-a { color: var(--accent); font-weight: 600; text-underline-offset: .25em; }
-a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-p { margin: .5rem 0; }
-strong, b, dt, legend { font-weight: 700; }
+a { color: var(--accent); font-weight: var(--weight-semibold); text-underline-offset: var(--underline-offset); }
+a:hover { text-decoration-thickness: var(--underline-hover); }
+:focus-visible { outline: var(--focus-ring) solid var(--accent); outline-offset: var(--focus-offset); }
+p { margin: var(--space-8) 0; }
+strong, b, dt, legend { font-weight: var(--weight-bold); }
 
-h1, h2, h3 { color: var(--head); font-weight: 700; letter-spacing: -.015em; text-wrap: balance; }
-h1 { font-size: 1.75rem; line-height: 2.25rem; margin: 1.5rem 0 .5rem; }
+h1, h2, h3 { color: var(--head); font-weight: var(--weight-bold); letter-spacing: var(--tracking-heading); text-wrap: balance; }
+h1 { font-size: var(--font-size-h1); line-height: var(--line-height-h1); margin: var(--space-24) 0 var(--space-8); }
 /* 24/32 on a page; 20/28 inside a tile, a box or a list item. */
-h2 { font-size: var(--font-size-24); line-height: 2rem; margin: var(--space-32) 0 var(--space-8); }
-h3 { font-size: var(--font-size-16); line-height: 1.5rem; margin: var(--space-8) 0; }
+h2 { font-size: var(--font-size-24); line-height: var(--line-height-24); margin: var(--space-32) 0 var(--space-8); }
+h3 { font-size: var(--font-size-16); line-height: var(--line-height-16); margin: var(--space-8) 0; }
 
-.wrap { max-width: 70rem; margin: 0 auto; padding: 0 1.5rem; }
+.wrap { max-width: var(--width-page); margin: 0 auto; padding: 0 var(--page-margin); }
 /* Forms and text pages: one reading column, centred on a wide screen. */
-.wrap-reading { max-width: 44rem; }
+.wrap-reading { max-width: var(--width-reading-column); }
 /* Reading text stops at about 68 characters (Figtree runs narrow, so 68ch
    would give 80 to 95). No specificity, so any narrower rule wins. */
-:where(.wrap) :where(p, li, dd) { max-width: 34rem; }
-.skip-link { position: absolute; left: -999px; top: 0; background: var(--tint); padding: .5rem 1rem; z-index: 1000; }
-.skip-link:focus { left: 1rem; }
+:where(.wrap) :where(p, li, dd) { max-width: var(--width-reading); }
+.skip-link { position: absolute; left: var(--offscreen); top: 0; background: var(--tint); padding: var(--space-8) var(--space-16); z-index: var(--z-skip-link); }
+.skip-link:focus { left: var(--space-16); }
 
-.lead { font-size: var(--font-size-16); color: var(--ink); max-width: 34rem; }
-.muted, .help { color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
-.help { margin: .15rem 0 .5rem; max-width: 30rem; }
+.lead { font-size: var(--font-size-16); color: var(--ink); max-width: var(--width-reading); }
+.muted, .help { color: var(--muted); font-size: var(--font-size-14); line-height: var(--line-height-14); }
+.help { margin: var(--help-gap) 0 var(--space-8); max-width: var(--width-help); }
 /* A help line under a button, or under the map's legend, stands 8px under it. */
 .button + .help, .map-legend + .help { margin-top: var(--space-8); }
 
@@ -149,44 +462,44 @@ h3 { font-size: var(--font-size-16); line-height: 1.5rem; margin: var(--space-8)
    - every <summary> is bold violet with a chevron after it that turns when
      the fold opens. */
 .link-action {
-  display: flex; align-items: center; gap: .5rem; width: fit-content; max-width: 100%; min-height: var(--tap); padding: .25rem 0; margin: 0;
-  font: inherit; font-weight: 700; color: var(--accent); text-align: left; text-decoration: none;
+  display: flex; align-items: center; gap: var(--space-8); width: fit-content; max-width: 100%; min-height: var(--tap); padding: var(--inner-4) 0; margin: 0;
+  font: inherit; font-weight: var(--weight-bold); color: var(--accent); text-align: left; text-decoration: none;
   background: none; border: 0; cursor: pointer;
 }
-.link-action:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.link-action:hover { text-decoration: underline; text-decoration-thickness: var(--underline-hover); }
 .link-action svg { flex: none; }
-.link-quiet { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: var(--font-size-14); line-height: 1.25rem; font-weight: 400; color: var(--muted); }
+.link-quiet { display: inline-flex; align-items: center; min-height: var(--tap-small); font-size: var(--font-size-14); line-height: var(--line-height-14); font-weight: var(--weight-regular); color: var(--muted); }
 summary {
-  display: flex; align-items: center; gap: .5rem; min-height: var(--tap); cursor: pointer; list-style: none;
-  font-weight: 700; color: var(--accent);
+  display: flex; align-items: center; gap: var(--space-8); min-height: var(--tap); cursor: pointer; list-style: none;
+  font-weight: var(--weight-bold); color: var(--accent);
 }
 summary::-webkit-details-marker { display: none; }
 summary::after {
-  content: ""; flex: none; width: .5rem; height: .5rem; margin-left: .25rem;
-  border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg);
+  content: ""; flex: none; width: var(--chevron-size); height: var(--chevron-size); margin-left: var(--inner-4);
+  border: solid currentColor; border-width: 0 var(--border-2) var(--border-2) 0; transform: var(--chevron-closed);
 }
-details[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
-summary:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
+details[open] > summary::after { transform: var(--chevron-open); }
+summary:hover { text-decoration: underline; text-decoration-thickness: var(--underline-hover); text-underline-offset: var(--underline-offset); }
 
 /* Header and footer ------------------------------------------------------- */
 
-.site-header { background: var(--page); border-bottom: 1px solid var(--line); }
+.site-header { background: var(--page); border-bottom: var(--border-1) solid var(--line); }
 /* One line at every width, 320px included: the brand, the navigation and,
    at the far right behind a thin divider, the language switch. */
-.header-inner { display: flex; align-items: center; gap: 0 .75rem; min-height: 4rem; }
-.brand { display: inline-flex; align-items: center; gap: .4rem; font-size: var(--font-size-24); font-weight: 800; letter-spacing: -.04em; color: var(--accent); text-decoration: none; line-height: var(--tap); }
+.header-inner { display: flex; align-items: center; gap: 0 var(--inner-12); min-height: var(--header-height); }
+.brand { display: inline-flex; align-items: center; gap: var(--brand-gap); font-size: var(--font-size-24); font-weight: var(--weight-heavy); letter-spacing: var(--tracking-brand); color: var(--accent); text-decoration: none; line-height: var(--tap); }
 .brand-mark { display: block; flex: none; }
 .site-header nav { margin-left: auto; }
 .nav { list-style: none; display: flex; margin: 0; padding: 0; }
 /* Flex items, not inline boxes: the reserving lines above a label must not move it off the line's middle. */
 .nav > li { display: flex; }
 .nav a, .language-switch {
-  display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 .5rem;
-  color: var(--ink); font-weight: 400; font-size: var(--font-size-14); text-decoration: none; white-space: nowrap;
+  display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--space-8);
+  color: var(--ink); font-weight: var(--weight-regular); font-size: var(--font-size-14); text-decoration: none; white-space: nowrap;
 }
 .nav a:hover, .language-switch:hover { color: var(--accent); text-decoration: underline; }
 /* The section you are in: violet, bold and underlined, never a coloured bar. */
-.nav a[aria-current] { color: var(--accent); font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .45em; }
+.nav a[aria-current] { color: var(--accent); font-weight: var(--weight-bold); text-decoration: underline; text-decoration-thickness: var(--underline-current); text-underline-offset: var(--underline-offset-current); }
 /* The header does not move when the language changes: each item is as wide
    as the wider of its two labels. The other language's label (data-twin)
    sits under the shown one at no height and unseen, so it only widens the
@@ -197,9 +510,9 @@ summary:hover { text-decoration: underline; text-decoration-thickness: 2px; text
    the other language's), the weight of the section you are in, so the
    header is the same on every page: the current item does not widen its
    column. */
-.nav a { flex-direction: column; justify-content: center; align-items: center; padding: 0 .625rem; }
-.nav a::before, .nav-full::before, .nav-short::before { content: attr(data-label); font-weight: 700; height: 0; overflow: hidden; visibility: hidden; }
-.nav a::after, .nav-full::after, .nav-short::after { content: attr(data-twin); font-weight: 700; height: 0; overflow: hidden; visibility: hidden; }
+.nav a { flex-direction: column; justify-content: center; align-items: center; padding: 0 var(--nav-pad); }
+.nav a::before, .nav-full::before, .nav-short::before { content: attr(data-label); font-weight: var(--weight-bold); height: 0; overflow: hidden; visibility: hidden; }
+.nav a::after, .nav-full::after, .nav-short::after { content: attr(data-twin); font-weight: var(--weight-bold); height: 0; overflow: hidden; visibility: hidden; }
 /* The first item's short form, for narrow screens, reserves the wider of its
    own two forms; it is only seen (aria-hidden), the full label is heard. */
 .nav-full, .nav-short { display: flex; flex-direction: column; align-items: center; }
@@ -209,11 +522,11 @@ summary:hover { text-decoration: underline; text-decoration-thickness: 2px; text
    The code ends at the content's right edge, as the mark starts at its left;
    the box is narrow enough that the gap before the code is no more than
    twice the gap between two labels. */
-.language-switch { position: relative; flex: none; width: 2rem; padding: 0; justify-content: flex-end; font-weight: 600; letter-spacing: .04em; }
-.language-switch::before { content: ""; position: absolute; left: 0; top: 50%; height: 1.25rem; margin-top: -.625rem; border-left: 1px solid var(--line); }
+.language-switch { position: relative; flex: none; width: var(--switch-width); padding: 0; justify-content: flex-end; font-weight: var(--weight-semibold); letter-spacing: var(--tracking-language-code); }
+.language-switch::before { content: ""; position: absolute; left: 0; top: 50%; height: var(--switch-divider); margin-top: calc(var(--switch-divider) / -2); border-left: var(--border-1) solid var(--line); }
 /* The box is 28 to 36px wide; its tap target is 44px, centred on it, drawn
    by a layer that moves nothing (::before is the divider). */
-.language-switch::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2.75rem; margin-left: -1.375rem; }
+.language-switch::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: var(--tap-small); margin-left: calc(var(--tap-small) / -2); }
 /* Phones, with the page's own margins at every width. What the header needs
    was measured in a phone-like browser, in both languages, on a page of
    each item (its bold current item differs) and one of none, and each step
@@ -228,55 +541,55 @@ summary:hover { text-decoration: underline; text-decoration-thickness: 2px; text
    oglas", "Oglasi" and "Karta", which need about 10px less at each step
    (336, 377, 425px), so the same breakpoints hold.
    bdd/features/languages.feature sweeps 320 to 480px in both states. */
-@media (max-width: 29.99rem) {
-  .header-inner { gap: 0 .375rem; }
-  .brand { font-size: var(--font-size-20); gap: .125rem; margin-right: .25rem; }
-  .brand-mark { width: 20px; height: 20px; }
-  .nav a { padding: 0 .4375rem; }
-  .language-switch { width: 1.75rem; }
+@media (max-width: 29.99rem) { /* below bp-phone */
+  .header-inner { gap: 0 var(--inner-6); }
+  .brand { font-size: var(--font-size-20); gap: var(--brand-gap-phone); margin-right: var(--inner-4); }
+  .brand-mark { width: var(--mark-phone); height: var(--mark-phone); }
+  .nav a { padding: 0 var(--nav-pad-phone); }
+  .language-switch { width: var(--switch-width-phone); }
 }
 /* With "Hitno" in the header, "Karta" is there from 48rem only: on a phone
    the list page's own list and map switch leads to the map. Without
    "Hitno", "Karta" stays at every width. */
-@media (max-width: 47.99rem) {
+@media (max-width: 47.99rem) { /* below bp-tablet */
   .nav-with-urgent > .nav-map { display: none; }
 }
-@media (max-width: 24.99rem) {
-  .nav-full { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 24.99rem) { /* below bp-nav-full */
+  .nav-full { position: absolute; width: var(--hidden-size); height: var(--hidden-size); margin: calc(-1 * var(--hidden-size)); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .nav-short { display: flex; }
 }
-@media (max-width: 22.49rem) {
-  .brand-name { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .brand-mark { width: 24px; height: 24px; }
+@media (max-width: 22.49rem) { /* below bp-mark-only */
+  .brand-name { position: absolute; width: var(--hidden-size); height: var(--hidden-size); margin: calc(-1 * var(--hidden-size)); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .brand-mark { width: var(--mark-alone); height: var(--mark-alone); }
   /* The mark alone is 24px: its tap target is 44px all round, drawn by a
      layer that moves nothing. */
   .brand { position: relative; }
-  .brand::after { content: ""; position: absolute; inset: -10px; }
+  .brand::after { content: ""; position: absolute; inset: calc(-1 * var(--mark-tap-reach)); }
 }
 
-main { padding-bottom: var(--space-32); min-height: 60vh; }
-main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
+main { padding-bottom: var(--space-32); min-height: var(--main-min-height); }
+main > .narrow, .report-form, .narrow-form { max-width: var(--width-column); }
 
-.site-footer { color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; border-top: 1px solid var(--line); padding: 2rem 0 1.5rem; }
-.footer-inner { display: grid; gap: .5rem 3rem; }
-.footer-about p { margin: 0 0 .25rem; max-width: 30rem; }
+.site-footer { color: var(--muted); font-size: var(--font-size-14); line-height: var(--line-height-14); border-top: var(--border-1) solid var(--line); padding: var(--space-32) 0 var(--space-24); }
+.footer-inner { display: grid; gap: var(--space-8) var(--space-48); }
+.footer-about p { margin: 0 0 var(--inner-4); max-width: var(--width-help); }
 /* Two lines kept for the sentence in either language, so the groups under it do not move. */
-.footer-about p + p { min-height: 2.5rem; }
-.footer-brand { display: flex; align-items: center; gap: .35rem; font-size: var(--font-size-20); font-weight: 800; letter-spacing: -.03em; color: var(--accent); }
+.footer-about p + p { min-height: var(--footer-sentence-height); }
+.footer-brand { display: flex; align-items: center; gap: var(--footer-brand-gap); font-size: var(--font-size-20); font-weight: var(--weight-heavy); letter-spacing: var(--tracking-footer-brand); color: var(--accent); }
 /* Two groups, "Help" then "About the site" (posting, the reports and the
    map are in the header only). One under the other on a phone, where two
    columns would break the longest links (168px in the suite); side by
    side from 32rem, the second track 14rem like on a desk, so no link of
    either language takes two lines and the groups do not move between
    languages. */
-.footer-nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem 1.5rem; margin-top: 1rem; }
-@media (min-width: 32rem) {
-  .footer-nav { grid-template-columns: minmax(0, 1fr) 14rem; }
+.footer-nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-16) var(--space-24); margin-top: var(--space-16); }
+@media (min-width: 32rem) { /* bp-footer-columns */
+  .footer-nav { grid-template-columns: minmax(0, 1fr) var(--footer-track); }
 }
-.footer-label { margin: 0 0 .25rem; color: var(--head); font-weight: 700; }
+.footer-label { margin: 0 0 var(--inner-4); color: var(--head); font-weight: var(--weight-bold); }
 .footer-links { list-style: none; margin: 0; padding: 0; }
-.footer-links a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); font-weight: 400; }
-.footer-write { padding-block: .75rem; overflow-wrap: anywhere; }
+.footer-links a { display: inline-flex; align-items: center; min-height: var(--tap-small); color: var(--ink); font-weight: var(--weight-regular); }
+.footer-write { padding-block: var(--inner-12); overflow-wrap: anywhere; }
 /* The address on its own line under the label in both languages, whatever
    its length (a setting). Its group has the whole column on a phone and a
    14rem track from 32rem, so an address of up to 30 characters stays
@@ -284,32 +597,32 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 .footer-links .footer-write a { display: block; min-height: 0; position: relative; }
 /* The address is one 20px line: its tap target reaches 44px over the
    padding around it, without moving anything. */
-.footer-links .footer-write a::after { content: ""; position: absolute; inset: -12px 0; }
+.footer-links .footer-write a::after { content: ""; position: absolute; inset: calc(-1 * var(--address-tap-reach)) 0; }
 
 /* Buttons: pills, 48px tall, bold. One filled violet button per decision;
    everything else is the outlined one. */
 
 .button {
-  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-  min-height: var(--tap); padding: .5rem 1.5rem;
-  border-radius: 999px; border: 2px solid var(--accent);
-  font: inherit; font-weight: 700; line-height: 1.5rem; text-align: center; text-decoration: none; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8);
+  min-height: var(--tap); padding: var(--space-8) var(--space-24);
+  border-radius: var(--radius-pill); border: var(--border-2) solid var(--accent);
+  font: inherit; font-weight: var(--weight-bold); line-height: var(--line-height-16); text-align: center; text-decoration: none; cursor: pointer;
   background: var(--page); color: var(--accent);
 }
 .button:hover { background: var(--tint); }
-.button:active { transform: translateY(1px); }
+.button:active { transform: var(--press); }
 .button-primary { background: var(--accent); color: var(--on-accent); }
 .button-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: var(--on-accent); }
 .button-danger { background: var(--page); border-color: var(--danger); color: var(--danger); }
 .button-danger:hover { background: var(--danger-soft); }
 /* Destructive and rare: a thin grey outline until hovered. */
-.button-quiet { border-width: 1px; border-color: var(--field-line); }
+.button-quiet { border-width: var(--border-1); border-color: var(--field-line); }
 .button-quiet:hover { border-color: var(--danger); }
 .button-large { width: 100%; }
 /* A secondary pill beside a main one: its own width, a little less padding. */
-.button-small { flex: none; padding-left: 1rem; padding-right: 1rem; white-space: nowrap; }
+.button-small { flex: none; padding-left: var(--space-16); padding-right: var(--space-16); white-space: nowrap; }
 .button-block { display: flex; width: 100%; }
-.button[disabled] { opacity: .6; cursor: default; }
+.button[disabled] { opacity: var(--opacity-disabled); cursor: default; }
 
 /* Report type, species and status: small pills. The type carries its
    colour; the rest are lavender. */
@@ -317,19 +630,19 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 /* Every chip has a 1px border, transparent unless a chip colours it, so
    all are one height (24px: the padding gives the border its pixel). */
 .badge, .chip {
-  display: inline-block; padding: calc(.125rem - 1px) calc(.75rem - 1px); border: 1px solid transparent; border-radius: 999px;
-  font-size: var(--font-size-12); line-height: 1.25rem; font-weight: 400; background: var(--tint); color: var(--ink);
+  display: inline-block; padding: calc(var(--chip-pad-y) - var(--border-1)) calc(var(--chip-pad-x) - var(--border-1)); border: var(--border-1) solid transparent; border-radius: var(--radius-pill);
+  font-size: var(--font-size-12); line-height: var(--line-height-12); font-weight: var(--weight-regular); background: var(--tint); color: var(--ink);
 }
 .badge-lost { background: var(--danger-soft); color: var(--lost); }
-.badges { margin: var(--space-8) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
-.badges .badge-type { font-weight: 700; color: #fff; }
+.badges { margin: var(--space-8) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.badges .badge-type { font-weight: var(--weight-bold); color: var(--on-fill); }
 .badges .badge-lost { background: var(--lost); }
 .badges .badge-found { background: var(--found); }
 .badges .badge-spotted { background: var(--spotted); }
 /* An animal no longer alive: grey, never the found green. */
 .badges .badge-dead { background: var(--muted); }
-.badges .badge-status-resolved { background: var(--good-soft); color: var(--found); font-weight: 700; }
-.badges .badge-status-expired, .badges .badge-status-hidden { font-weight: 700; }
+.badges .badge-status-resolved { background: var(--good-soft); color: var(--found); font-weight: var(--weight-bold); }
+.badges .badge-status-expired, .badges .badge-status-hidden { font-weight: var(--weight-bold); }
 /* A pet found no longer alive: no green. */
 .badges .badge-status-quiet { background: var(--tint); color: var(--ink); }
 
@@ -341,65 +654,65 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
 /* The photo itself fades out (a mask, not a white layer on top of it), so
    there is no band where two fades meet. */
 .hero-photo {
-  display: block; width: 100%; height: 62vw; max-height: 26rem; object-fit: cover; object-position: 70% 35%;
-  -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent);
-  mask-image: linear-gradient(to bottom, #000 50%, transparent);
+  display: block; width: 100%; height: var(--hero-height-phone); max-height: var(--hero-max-height); object-fit: cover; object-position: var(--hero-focus);
+  -webkit-mask-image: var(--hero-mask-phone);
+  mask-image: var(--hero-mask-phone);
 }
 /* Space between the parts of a page is on one scale: 8, 16, 24, 32 and 48px
    (--space-*). A page ends 32px above the footer's line; on the home page
    the hero ends 32px (48px on a desk) above "Najnoviji oglasi". */
-.hero > .hero-body { position: relative; margin-top: -1.5rem; padding-bottom: var(--space-32); }
+.hero > .hero-body { position: relative; margin-top: calc(-1 * var(--space-24)); padding-bottom: var(--space-32); }
 .hero h1 { margin: 0; }
-.hero-lead { margin: .5rem 0 1.5rem; max-width: 24rem; }
+.hero-lead { margin: var(--space-8) 0 var(--space-24); max-width: var(--width-hero-phone); }
 /* The three choices one under the other at every width: a pill never wraps,
    and three side by side would wrap one in Croatian. */
-.entry-choices { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-8); max-width: 24rem; }
+.entry-choices { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-8); max-width: var(--width-hero-phone); }
 .entry-choices .button { width: 100%; }
 /* One line under the three buttons for an injured animal: a link, not a tile. */
-.hero-urgent { margin: 1rem 0 0; font-weight: 700; color: var(--head); }
-.hero-note { font-size: var(--font-size-14); line-height: 1.25rem; color: var(--muted); margin: 1.5rem 0 0; max-width: 26rem; }
+.hero-urgent { margin: var(--space-16) 0 0; font-weight: var(--weight-bold); color: var(--head); }
+.hero-note { font-size: var(--font-size-14); line-height: var(--line-height-14); color: var(--muted); margin: var(--space-24) 0 0; max-width: var(--width-hero); }
 
 /* The quiet links under the latest reports: each a 48px link with its line
    under it; one under the other on a phone, side by side from a tablet up. */
-.quiet-links { margin: var(--space-32) 0 0; border-top: 1px solid var(--line); }
+.quiet-links { margin: var(--space-32) 0 0; border-top: var(--border-1) solid var(--line); }
 .quiet-links .quiet-link { margin: 0; padding: var(--space-16) 0; }
-.quiet-links .quiet-link + .quiet-link { border-top: 1px solid var(--line); }
+.quiet-links .quiet-link + .quiet-link { border-top: var(--border-1) solid var(--line); }
 .quiet-link .muted { display: block; }
 
-.error-page { max-width: 40rem; margin: var(--space-32) auto; padding: 0 var(--space-24); }
+.error-page { max-width: var(--width-column); margin: var(--space-32) auto; padding: 0 var(--space-24); }
 /* No padding above: the h1 starts where every page's h1 does. */
-.not-found { padding: 0 0 1rem; }
-.not-found .lead { margin-bottom: 1.5rem; }
+.not-found { padding: 0 0 var(--space-16); }
+.not-found .lead { margin-bottom: var(--space-24); }
 .not-found-more { margin: var(--space-24) 0 var(--space-8); }
-.section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; }
-.section-head h2 { margin: 0 0 1rem; }
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-16); }
+.section-head h2 { margin: 0 0 var(--space-16); }
 
 /* Cards: the photo, the type as a chip on it, then who and when. A grid in
    lists; on the home page a strip you swipe sideways. */
 
-.cards { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cards { display: grid; gap: var(--space-16); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* The photo, not the card, clips its corners, so the focus ring around the
    whole card is never cut off. */
-.card { min-width: 0; background: var(--page); border: 1px solid var(--line); border-radius: var(--r); }
+.card { min-width: 0; background: var(--page); border: var(--border-1) solid var(--line); border-radius: var(--r); }
 .card:hover { border-color: var(--accent); }
-.card-link { display: block; height: 100%; color: inherit; text-decoration: none; font-weight: 400; }
-.card-link:hover .card-title { text-decoration: underline; text-decoration-thickness: 2px; }
-.card-link:focus-visible { outline-offset: 3px; border-radius: var(--r); }
-.card-photo { position: relative; aspect-ratio: 1; background: var(--tint); overflow: hidden; border-radius: calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0; }
+.card-link { display: block; height: 100%; color: inherit; text-decoration: none; font-weight: var(--weight-regular); }
+.card-link:hover .card-title { text-decoration: underline; text-decoration-thickness: var(--underline-hover); }
+.card-link:focus-visible { outline-offset: var(--focus-offset-card); border-radius: var(--r); }
+.card-photo { position: relative; aspect-ratio: 1; background: var(--tint); overflow: hidden; border-radius: calc(var(--r) - var(--border-1)) calc(var(--r) - var(--border-1)) 0 0; }
 .card-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 /* No photo: the soft tint, the place large in the heading colour, at most
    three lines so a long place never runs under the chip. */
-.card-photo-none { display: flex; align-items: flex-end; padding: 2.75rem .75rem .75rem; background: var(--tint-soft); border-bottom: 1px solid var(--line); }
+.card-photo-none { display: flex; align-items: flex-end; padding: var(--card-chip-room) var(--inner-12) var(--inner-12); background: var(--tint-soft); border-bottom: var(--border-1) solid var(--line); }
 .card-place {
-  margin: 0; font-size: var(--font-size-20); line-height: 1.75rem; font-weight: 700; color: var(--head); overflow-wrap: anywhere;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+  margin: 0; font-size: var(--font-size-20); line-height: var(--line-height-20); font-weight: var(--weight-bold); color: var(--head); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--card-place-lines); line-clamp: var(--card-place-lines); overflow: hidden;
 }
 .card-photo-none .chip { border-color: var(--line); }
-.card-chips { position: absolute; top: .5rem; left: .5rem; right: .5rem; margin: 0; display: flex; flex-wrap: wrap; gap: .25rem; }
+.card-chips { position: absolute; top: var(--space-8); left: var(--space-8); right: var(--space-8); margin: 0; display: flex; flex-wrap: wrap; gap: var(--inner-4); }
 .card-chips .chip { background: var(--page); }
-.card-body { padding: .75rem .75rem 1rem; }
+.card-body { padding: var(--inner-12) var(--inner-12) var(--space-16); }
 .card-title { margin: 0; overflow-wrap: anywhere; }
-.card-meta { margin: .25rem 0 0; font-size: var(--font-size-12); line-height: 1.25rem; color: var(--muted); }
+.card-meta { margin: var(--inner-4) 0 0; font-size: var(--font-size-12); line-height: var(--line-height-12); color: var(--muted); }
 .card-area { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nowrap { white-space: nowrap; }
 /* Every date, on a card or not ("prije 2 sata · 4. 12. u 19:11", with a
@@ -409,51 +722,51 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
    line starts or ends with a dot and the dot shows wherever the parts
    share a line. A <time> inside lends its two parts. */
 .date-line { display: block; overflow: hidden; }
-.date-parts { display: flex; flex-wrap: wrap; margin-left: -1em; }
+.date-parts { display: flex; flex-wrap: wrap; margin-left: calc(-1 * var(--date-dot)); }
 .date-parts > time { display: contents; }
 .date-parts > :not(time), .date-parts > time > span { white-space: nowrap; }
-.date-parts > :not(time)::before, .date-parts > time > span::before { content: "\00B7" / ""; display: inline-block; width: 1em; text-align: center; }
+.date-parts > :not(time)::before, .date-parts > time > span::before { content: "\00B7" / ""; display: inline-block; width: var(--date-dot); text-align: center; }
 /* The type chip is filled in its own colour; white on each passes AA. */
-.kind { font-weight: 700; color: #fff; }
+.kind { font-weight: var(--weight-bold); color: var(--on-fill); }
 .card-chips .kind-lost { background: var(--lost); }
 .card-chips .kind-found { background: var(--found); }
 .card-chips .kind-spotted { background: var(--spotted); }
 .card-chips .kind-dead { background: var(--muted); }
 
 .cards-strip {
-  display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory;
-  margin: -.5rem -1.5rem 0; padding: .5rem 1.5rem .75rem; scroll-padding-left: 1.5rem; scrollbar-width: none;
+  display: flex; gap: var(--space-16); overflow-x: auto; scroll-snap-type: x mandatory;
+  margin: calc(-1 * var(--space-8)) calc(-1 * var(--page-margin)) 0; padding: var(--space-8) var(--page-margin) var(--inner-12); scroll-padding-left: var(--page-margin); scrollbar-width: none;
 }
 .cards-strip::-webkit-scrollbar { display: none; }
-.cards-strip .card { flex: 0 0 72%; scroll-snap-align: start; }
-.cards-strip::after { content: ""; flex: 0 0 .5rem; }
+.cards-strip .card { flex: 0 0 var(--strip-card); scroll-snap-align: start; }
+.cards-strip::after { content: ""; flex: 0 0 var(--space-8); }
 
 /* Report page: the photo edge to edge on a phone, then the name, the chips,
    and what to do. */
 
 /* One column on a phone and for a report without photos (centred on a
    desk); a report with photos gets two columns on a desk (below). */
-.report-detail { max-width: 40rem; margin: 0 auto; }
+.report-detail { max-width: var(--width-column); margin: 0 auto; }
 /* On a phone the photos are a strip of 4:3 frames, edge to edge, that snaps
    one photo at a time; each says which it is ("1 / 3"). The whole photo is
    shown in its frame, never cropped: markings on the legs and tail tell one
    animal from another, and there is no link to the bare file. */
-.gallery { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -1.5rem; scrollbar-width: none; }
+.gallery { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * var(--page-margin)); scrollbar-width: none; }
 .gallery::-webkit-scrollbar { display: none; }
-.gallery-slide { position: relative; flex: 0 0 100%; margin: 0; scroll-snap-align: start; aspect-ratio: 4 / 3; background: var(--tint-soft); }
+.gallery-slide { position: relative; flex: 0 0 100%; margin: 0; scroll-snap-align: start; aspect-ratio: var(--ratio-photo); background: var(--tint-soft); }
 .gallery-slide img { display: block; width: 100%; height: 100%; object-fit: contain; }
 /* An animal no longer alive: its photos folded behind one press. */
-.photo-fold { margin: 0 0 1rem; border: 1px solid var(--line); border-radius: var(--r); padding: 0 1rem; }
+.photo-fold { margin: 0 0 var(--space-16); border: var(--border-1) solid var(--line); border-radius: var(--r); padding: 0 var(--space-16); }
 .photo-fold > .help { margin: 0 0 var(--space-16); }
-.photo-fold[open] { padding-bottom: 1rem; }
-.gallery-count { position: absolute; right: .75rem; bottom: .75rem; padding: 0 .6rem; border-radius: 999px; background: var(--page); color: var(--ink); font-size: var(--font-size-12); line-height: 1.5rem; font-weight: 700; }
+.photo-fold[open] { padding-bottom: var(--space-16); }
+.gallery-count { position: absolute; right: var(--gallery-count-inset); bottom: var(--gallery-count-inset); padding: 0 var(--gallery-count-pad-x); border-radius: var(--radius-pill); background: var(--page); color: var(--ink); font-size: var(--font-size-12); line-height: var(--chip-height); font-weight: var(--weight-bold); }
 /* A report without a photo starts with its title; a muted line says so. */
-.detail-nophoto { margin: var(--space-8) 0 0; color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
-.detail-head { margin: 1.5rem 0 0; }
+.detail-nophoto { margin: var(--space-8) 0 0; color: var(--muted); font-size: var(--font-size-14); line-height: var(--line-height-14); }
+.detail-head { margin: var(--space-24) 0 0; }
 .detail-head h1 { margin: 0; }
 /* Right after posting the title is an h2 under "Oglas je objavljen", drawn like the h1. */
-.detail-head .detail-title { margin: 0; font-size: 1.75rem; line-height: 2.25rem; }
-.posted { margin-bottom: 1.5rem; }
+.detail-head .detail-title { margin: 0; font-size: var(--font-size-h1); line-height: var(--line-height-h1); }
+.posted { margin-bottom: var(--space-24); }
 .posted h1 { margin-bottom: var(--space-8); }
 
 /* A visitor's one action right under the title: "Napiši poruku", and beside
@@ -466,39 +779,39 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
    ("Write a message" plus two pills needs about 23rem of the 24rem
    content); below that the filled button has a row of its own, the width
    of the page, and the two pills start the next. */
-.detail-actions { display: grid; grid-template-columns: minmax(0, 20rem) 6rem; gap: .5rem; margin: 1rem 0 0; }
-.detail-actions .button { width: 100%; min-width: 0; padding-left: .75rem; padding-right: .75rem; white-space: nowrap; }
-.detail-actions-call { grid-template-columns: 6rem 6rem minmax(0, 1fr); }
+.detail-actions { display: grid; grid-template-columns: minmax(0, var(--action-main-max)) var(--action-pill); gap: var(--space-8); margin: var(--space-16) 0 0; }
+.detail-actions .button { width: 100%; min-width: 0; padding-left: var(--inner-12); padding-right: var(--inner-12); white-space: nowrap; }
+.detail-actions-call { grid-template-columns: var(--action-pill) var(--action-pill) minmax(0, 1fr); }
 .detail-actions-call .button-primary { grid-column: 1 / -1; }
-@media (min-width: 27rem) {
-  .detail-actions-call { grid-template-columns: minmax(0, 20rem) 6rem 6rem; }
+@media (min-width: 27rem) { /* bp-call-row */
+  .detail-actions-call { grid-template-columns: minmax(0, var(--action-main-max)) var(--action-pill) var(--action-pill); }
   .detail-actions-call .button-primary { grid-column: auto; }
 }
-.detail-actions + .next-step { margin-top: 1.5rem; }
+.detail-actions + .next-step { margin-top: var(--space-24); }
 .next-step { background: var(--tint); border-radius: var(--r); padding: var(--space-24) var(--space-16); margin: var(--space-24) 0 var(--space-8); }
-.next-title { margin: 0 0 var(--space-8); font-weight: 700; color: var(--head); }
-.next-step ol { margin: 0; padding-left: 1.35rem; }
+.next-title { margin: 0 0 var(--space-8); font-weight: var(--weight-bold); color: var(--head); }
+.next-step ol { margin: 0; padding-left: var(--list-indent); }
 /* A heading inside a tile or a box is a size smaller than one on the page. */
-.next-step h2, .notice h2, .safety-banner h2, .errors-box h2 { font-size: var(--font-size-20); line-height: 1.75rem; }
-.next-step li { margin: var(--space-8) 0; padding-left: .2rem; }
-.next-step li::marker { font-weight: 700; color: var(--accent); }
+.next-step h2, .notice h2, .safety-banner h2, .errors-box h2 { font-size: var(--font-size-20); line-height: var(--line-height-20); }
+.next-step li { margin: var(--space-8) 0; padding-left: var(--marker-gap); }
+.next-step li::marker { font-weight: var(--weight-bold); color: var(--accent); }
 
 /* The search plan for a lost pet: the lavender "what to do next" tile as a
    checklist, one empty circle per step. */
-.plan { max-width: 40rem; }
+.plan { max-width: var(--width-column); }
 .plan h3 { margin: var(--space-24) 0 var(--space-8); font-size: var(--font-size-16); color: var(--accent); }
 .plan-intro { margin: 0 0 var(--space-8); }
 .checklist { list-style: none; padding: 0; margin: 0; }
-.checklist li { position: relative; padding-left: 2rem; margin: var(--space-8) 0; }
+.checklist li { position: relative; padding-left: var(--checklist-indent); margin: var(--space-8) 0; }
 .checklist li::before {
-  content: ""; position: absolute; left: 0; top: .2em;
-  width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--page); border: 2px solid var(--accent);
+  content: ""; position: absolute; left: 0; top: var(--checklist-circle-top);
+  width: var(--checklist-circle); height: var(--checklist-circle); border-radius: var(--radius-circle); background: var(--page); border: var(--border-2) solid var(--accent);
 }
 /* The finder's "what now?": advice, so plain bullets that do not look tickable. */
-.advice-list { margin: 0; padding-left: 1.35rem; }
+.advice-list { margin: 0; padding-left: var(--list-indent); }
 .advice-list li { margin: var(--space-8) 0; }
 .plan > .help { margin-top: var(--space-24); }
-.plan > .button { margin-top: 1rem; }
+.plan > .button { margin-top: var(--space-16); }
 
 /* Look-alikes on the owner's manage page: ordinary report cards, each with
    its own quiet "not my animal" pill underneath. */
@@ -507,81 +820,81 @@ main > .narrow, .report-form, .narrow-form { max-width: 40rem; }
    keeps one line under its card; two or more to a row from 40rem. */
 .lookalikes .cards { margin-top: var(--space-24); grid-template-columns: minmax(0, 1fr); }
 .lookalike form { margin-top: var(--space-8); }
-.lookalike .button { width: 100%; padding: .6rem .8rem; font-size: var(--font-size-14); }
+.lookalike .button { width: 100%; padding: var(--lookalike-pad-y) var(--lookalike-pad-x); font-size: var(--font-size-14); }
 .lookalikes-state { color: var(--muted); }
 
-.facts { margin: 1.5rem 0 0; }
-.facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--line); }
-.facts dt { color: var(--muted); font-weight: 400; font-size: var(--font-size-14); line-height: 1.25rem; white-space: nowrap; }
-.facts dd { margin: 0; font-weight: 700; text-align: right; }
+.facts { margin: var(--space-24) 0 0; }
+.facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-16); padding: var(--inner-12) 0; border-bottom: var(--border-1) solid var(--line); }
+.facts dt { color: var(--muted); font-weight: var(--weight-regular); font-size: var(--font-size-14); line-height: var(--line-height-14); white-space: nowrap; }
+.facts dd { margin: 0; font-weight: var(--weight-bold); text-align: right; }
 /* When and where, right under the name: the two things a neighbour needs first. */
 /* Not links, so not violet: the heading colour. Only the place is a link (to the map). */
-.detail-when { margin: .5rem 0 0; font-size: var(--font-size-20); line-height: 1.75rem; font-weight: 700; color: var(--head); }
-.detail-when-label { display: block; font-size: var(--font-size-14); line-height: 1.25rem; font-weight: 400; color: var(--muted); }
+.detail-when { margin: var(--space-8) 0 0; font-size: var(--font-size-20); line-height: var(--line-height-20); font-weight: var(--weight-bold); color: var(--head); }
+.detail-when-label { display: block; font-size: var(--font-size-14); line-height: var(--line-height-14); font-weight: var(--weight-regular); color: var(--muted); }
 /* One 28px line; its tap target reaches 44px over the space around it. */
-.detail-where { position: relative; display: block; width: fit-content; color: var(--head); font-weight: 700; }
-.detail-where::after { content: ""; position: absolute; inset: -8px 0; }
+.detail-where { position: relative; display: block; width: fit-content; color: var(--head); font-weight: var(--weight-bold); }
+.detail-where::after { content: ""; position: absolute; inset: calc(-1 * var(--where-tap-reach)) 0; }
 /* When it was posted and until when it stays: under the map, on the spacing scale. */
 .detail-posted { margin: var(--space-8) 0 0; }
-.description { margin: .5rem 0 0; overflow-wrap: anywhere; }
+.description { margin: var(--space-8) 0 0; overflow-wrap: anywhere; }
 
 /* A video from another site: a pill that becomes the player when pressed
    (js/video-embed.js), upright for reels, shorts and TikToks. */
 .video-frame { margin: var(--space-8) 0; }
 /* As wide as "Podijeli" in the share block: the block's width, up to 32rem. */
-.video-frame > .button { width: 100%; max-width: 32rem; }
-.video-frame iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--r); background: var(--tint); }
-.video-portrait iframe { aspect-ratio: 9 / 16; max-width: 22rem; }
+.video-frame > .button { width: 100%; max-width: var(--width-share); }
+.video-frame iframe { display: block; width: 100%; aspect-ratio: var(--ratio-video); border: 0; border-radius: var(--r); background: var(--tint); }
+.video-portrait iframe { aspect-ratio: var(--ratio-video-upright); max-width: var(--video-upright-max); }
 /* A fundraiser elsewhere: a plain link with the warning, below a thin line. */
-.video, .fundraiser { border-top: 1px solid var(--line); margin: var(--space-32) 0 0; padding-top: var(--space-24); }
+.video, .fundraiser { border-top: var(--border-1) solid var(--line); margin: var(--space-32) 0 0; padding-top: var(--space-24); }
 /* Right after the share block its last fold's rule is the section's: one
    rule, then 24px to the heading, as between the video and the fundraiser. */
 .spread + .video, .spread + .fundraiser { border-top: 0; margin-top: 0; }
 .video h2, .fundraiser h2 { margin-top: 0; }
-.fundraiser a { font-weight: 700; overflow-wrap: anywhere; }
+.fundraiser a { font-weight: var(--weight-bold); overflow-wrap: anywhere; }
 .fundraiser-warning { margin-bottom: 0; }
-.donation { margin: .5rem 0 0; }
-.donation > div { padding: .5rem 0; border-bottom: 1px solid var(--line); }
-.donation dt { color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
-.donation dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.donation { margin: var(--space-8) 0 0; }
+.donation > div { padding: var(--space-8) 0; border-bottom: var(--border-1) solid var(--line); }
+.donation dt { color: var(--muted); font-size: var(--font-size-14); line-height: var(--line-height-14); }
+.donation dd { margin: 0; font-weight: var(--weight-bold); overflow-wrap: anywhere; }
 /* The number on its own line, "Kopiraj IBAN" 8px under it, at every width. */
-.iban { display: block; font-variant-numeric: tabular-nums; letter-spacing: .02em; user-select: all; }
+.iban { display: block; font-variant-numeric: tabular-nums; letter-spacing: var(--tracking-iban); user-select: all; }
 .donation .button { margin-top: var(--space-8); }
 
 /* Writing to someone: after the map on a phone, under the photos on a desk. */
-.detail-contact { border-top: 1px solid var(--line); margin-top: var(--space-32); padding-top: 1.5rem; }
-.contact-block > h2 { margin: 0 0 .5rem; }
+.detail-contact { border-top: var(--border-1) solid var(--line); margin-top: var(--space-32); padding-top: var(--space-24); }
+.contact-block > h2 { margin: 0 0 var(--space-8); }
 .call h2 { margin-top: 0; }
 .call + .contact-block { margin-top: var(--space-32); }
 
 /* Forms ------------------------------------------------------------------ */
 
-.form-section { margin: 0 0 2rem; }
+.form-section { margin: 0 0 var(--space-32); }
 .form-section > h2 { margin: var(--space-24) 0 var(--space-8); }
-.field { margin: 1rem 0; border: 0; padding: 0; min-width: 0; }
-.field > label, legend { display: block; font-weight: 500; margin-bottom: .35rem; padding: 0; }
-.req { color: var(--danger); margin-left: .2em; font-weight: 600; }
+.field { margin: var(--space-16) 0; border: 0; padding: 0; min-width: 0; }
+.field > label, legend { display: block; font-weight: var(--weight-medium); margin-bottom: var(--label-gap); padding: 0; }
+.req { color: var(--danger); margin-left: var(--required-gap); font-weight: var(--weight-semibold); }
 
 input[type="text"], input[type="email"], input[type="url"], input[type="tel"], input[type="number"],
 input[type="date"], input[type="time"], input[type="search"], input:not([type]), select, textarea {
-  width: 100%; min-height: var(--tap); padding: .65rem .9rem;
-  font: inherit; font-weight: 400; color: var(--ink); background: #fff;
-  border: 1px solid var(--field-line); border-radius: var(--r-sm);
+  width: 100%; min-height: var(--tap); padding: var(--field-pad-y) var(--field-pad-x);
+  font: inherit; font-weight: var(--weight-regular); color: var(--ink); background: var(--field-bg);
+  border: var(--border-1) solid var(--field-line); border-radius: var(--r-sm);
 }
-input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-textarea { min-height: 7.5rem; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: inset 0 0 0 var(--border-1) var(--accent); }
+textarea { min-height: var(--textarea-min-height); }
 
 /* Photos: a dashed area with its label and the browser's own file input
    inside, so it works without JavaScript and with every screen reader. */
-.photo-drop { border: 2px dashed var(--field-line); border-radius: var(--r); padding: 1.25rem 1rem; }
+.photo-drop { border: var(--border-2) dashed var(--field-line); border-radius: var(--r); padding: var(--photo-drop-pad-y) var(--space-16); }
 .photo-drop:hover { border-color: var(--accent); }
-.photo-drop > label:not(.photo-pick) { display: block; font-size: var(--font-size-20); line-height: 1.75rem; font-weight: 700; color: var(--head); }
-.photo-drop .help { margin-bottom: .75rem; }
-input[type="file"] { display: block; width: 100%; font: inherit; font-size: var(--font-size-14); line-height: 1.25rem; color: var(--muted); cursor: pointer; }
+.photo-drop > label:not(.photo-pick) { display: block; font-size: var(--font-size-20); line-height: var(--line-height-20); font-weight: var(--weight-bold); color: var(--head); }
+.photo-drop .help { margin-bottom: var(--inner-12); }
+input[type="file"] { display: block; width: 100%; font: inherit; font-size: var(--font-size-14); line-height: var(--line-height-14); color: var(--muted); cursor: pointer; }
 input[type="file"]::file-selector-button {
-  margin: 0 .75rem 0 0; min-height: var(--tap); padding: .5rem 1.25rem;
-  font: inherit; font-weight: 700; color: var(--accent); background: var(--page);
-  border: 2px solid var(--accent); border-radius: 999px; cursor: pointer;
+  margin: 0 var(--inner-12) 0 0; min-height: var(--tap); padding: var(--space-8) var(--file-button-pad-x);
+  font: inherit; font-weight: var(--weight-bold); color: var(--accent); background: var(--page);
+  border: var(--border-2) solid var(--accent); border-radius: var(--radius-pill); cursor: pointer;
 }
 input[type="file"]::file-selector-button:hover { background: var(--tint); }
 /* "Odaberi fotografije": our own pill, a label of the native input, which is
@@ -591,13 +904,13 @@ input[type="file"]::file-selector-button:hover { background: var(--tint); }
 .photo-pick { display: none; }
 @supports selector(:has(*)) {
   .photo-drop:has(.photo-pick) .photo-pick { display: inline-flex; }
-  .photo-drop:has(.photo-pick) input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+  .photo-drop:has(.photo-pick) input[type="file"] { position: absolute; width: var(--hidden-size); height: var(--hidden-size); opacity: 0; overflow: hidden; }
   .photo-drop:has(input:focus-visible) { outline: 0; }
-  .photo-drop:has(input:focus-visible) .photo-pick { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .photo-drop:has(input:focus-visible) .photo-pick { outline: var(--focus-ring) solid var(--accent); outline-offset: var(--focus-offset); }
 }
 .photo-drop { position: relative; }
 /* A message's one photo: the same picker, its label the size of the form's other labels. */
-.photo-drop-small > label:not(.photo-pick) { font-size: var(--font-size-16); line-height: 1.5rem; }
+.photo-drop-small > label:not(.photo-pick) { font-size: var(--font-size-16); line-height: var(--line-height-16); }
 .has-error .photo-drop { border-color: var(--danger); background: var(--danger-soft); }
 
 /* Choice chips: one system for every radio and tick pill on the site (the
@@ -614,52 +927,52 @@ input[type="file"]::file-selector-button:hover { background: var(--tint); }
    or box and its own focus ring. */
 .choices ul, .choices > div {
   list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr)); gap: .5rem;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--chip-track-phone)), 1fr)); gap: var(--space-8);
 }
-@media (min-width: 30rem) {
-  .choices ul, .choices > div { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
+@media (min-width: 30rem) { /* bp-phone */
+  .choices ul, .choices > div { grid-template-columns: repeat(auto-fill, minmax(var(--chip-track), 1fr)); }
 }
 .choices li, .choices > div > div { margin: 0; min-width: 0; }
 .choices label {
-  position: relative; display: flex; align-items: center; justify-content: center; gap: .375rem;
-  width: 100%; height: var(--tap); padding: .125rem .75rem; border-radius: 999px;
-  background: var(--page); border: 1px solid var(--field-line); cursor: pointer;
-  font-size: var(--font-size-14); line-height: 1.25rem; font-weight: 600; text-align: center; text-wrap: balance;
+  position: relative; display: flex; align-items: center; justify-content: center; gap: var(--chip-icon-gap);
+  width: 100%; height: var(--tap); padding: var(--chip-pad-y) var(--chip-pad-x); border-radius: var(--radius-pill);
+  background: var(--page); border: var(--border-1) solid var(--field-line); cursor: pointer;
+  font-size: var(--font-size-14); line-height: var(--line-height-14); font-weight: var(--weight-semibold); text-align: center; text-wrap: balance;
 }
 .choices label:hover { border-color: var(--accent); }
-.choices input { flex: none; width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--accent); }
+.choices input { flex: none; width: var(--chip-box); height: var(--chip-box); margin: 0; accent-color: var(--accent); }
 @supports selector(:has(*)) {
   .choices input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
   /* A chosen chip is tinted, never filled: the one filled thing on a page is its main button. */
-  .choices label:has(input:checked) { background: var(--tint); border: 2px solid var(--accent); padding: calc(.125rem - 1px) calc(.75rem - 1px); }
+  .choices label:has(input:checked) { background: var(--tint); border: var(--border-2) solid var(--accent); padding: calc(var(--chip-pad-y) - var(--border-1)) calc(var(--chip-pad-x) - var(--border-1)); }
   /* The ring goes round the whole chip. */
   .choices input:focus-visible { outline: none; }
-  .choices label:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .choices label:has(input:focus-visible) { outline: var(--focus-ring) solid var(--accent); outline-offset: var(--focus-offset); }
 }
 /* Sentences, not words (the flag form's reasons): one to a row, the width of a reading column. */
-.choices-reason > div { grid-template-columns: minmax(0, 1fr); max-width: 30rem; }
+.choices-reason > div { grid-template-columns: minmax(0, 1fr); max-width: var(--width-help); }
 .choices-colours label { text-align: left; }
 
 /* Colour chips carry a swatch before the word, so "Riđa" is never a guess. */
-.choices-colours label::after { content: ""; flex: none; width: 1rem; height: 1rem; border-radius: 50%; outline: 1px solid var(--field-line); order: -1; }
-.choices-colours label:has(input[value="black"])::after { background: #1b1b1b; }
-.choices-colours label:has(input[value="white"])::after { background: #ffffff; }
-.choices-colours label:has(input[value="grey"])::after { background: #8b9197; }
-.choices-colours label:has(input[value="brown"])::after { background: #6b4226; }
-.choices-colours label:has(input[value="ginger"])::after { background: #d9772b; }
-.choices-colours label:has(input[value="cream"])::after { background: #efdcb4; }
-.choices-colours label:has(input[value="golden"])::after { background: #d8a93b; }
-.choices-colours label:has(input[value="other"])::after { background: #b9a9c4; }
+.choices-colours label::after { content: ""; flex: none; width: var(--swatch-size); height: var(--swatch-size); border-radius: var(--radius-circle); outline: var(--border-1) solid var(--field-line); order: -1; }
+.choices-colours label:has(input[value="black"])::after { background: var(--swatch-black); }
+.choices-colours label:has(input[value="white"])::after { background: var(--swatch-white); }
+.choices-colours label:has(input[value="grey"])::after { background: var(--swatch-grey); }
+.choices-colours label:has(input[value="brown"])::after { background: var(--swatch-brown); }
+.choices-colours label:has(input[value="ginger"])::after { background: var(--swatch-ginger); }
+.choices-colours label:has(input[value="cream"])::after { background: var(--swatch-cream); }
+.choices-colours label:has(input[value="golden"])::after { background: var(--swatch-golden); }
+.choices-colours label:has(input[value="other"])::after { background: var(--swatch-other); }
 
 /* A tick box on the form's left edge, like the fields; its label, help,
    links and errors in one text column beside it. */
-.checkbox-field { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); column-gap: .75rem; align-items: start; }
-.checkbox-field > input { grid-column: 1; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--accent); }
+.checkbox-field { display: grid; grid-template-columns: var(--checkbox-size) minmax(0, 1fr); column-gap: var(--inner-12); align-items: start; }
+.checkbox-field > input { grid-column: 1; width: var(--checkbox-size); height: var(--checkbox-size); margin: 0; accent-color: var(--accent); }
 .checkbox-field > :not(input) { grid-column: 2; }
-.checkbox-field label { font-weight: 400; }
+.checkbox-field label { font-weight: var(--weight-regular); }
 .checkbox-field .help, .checkbox-field .errors { max-width: none; margin: 0; }
 
-.row { display: grid; gap: 0 .75rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); align-items: end; }
+.row { display: grid; gap: 0 var(--inner-12); grid-template-columns: repeat(auto-fit, minmax(var(--row-field-min), 1fr)); align-items: end; }
 /* "Kada": the date and the time side by side at every width, from 320px. The
    two fields share four rows through a subgrid (the labels, the fields, the
    help, the errors), so a label on two lines ("Datum kad je zadnji put
@@ -673,131 +986,131 @@ input[type="file"]::file-selector-button:hover { background: var(--tint); }
 /* A date field is never wider than its column, and on a phone its date and
    calendar mark fit the half width with a little less padding. */
 .row-top > .field > * { min-width: 0; }
-@media (max-width: 29.99rem) {
-  .row-top input { padding-left: .625rem; padding-right: .5rem; }
+@media (max-width: 29.99rem) { /* below bp-phone */
+  .row-top input { padding-left: var(--date-pad-left); padding-right: var(--space-8); }
 }
-.help-below { margin: .35rem 0 0; }
-.errors, .errorlist { color: var(--danger); font-weight: 500; }
+.help-below { margin: var(--help-below-gap) 0 0; }
+.errors, .errorlist { color: var(--danger); font-weight: var(--weight-medium); }
 /* A field's errors are plain red sentences, not a list with bullets. */
-ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
+ul.errorlist { list-style: none; padding-left: 0; margin: var(--inner-4) 0; }
 /* The summary of a form's errors is a notice like the others (below):
    outlined in red with a thick left rule. */
-.errors-box { background: var(--page); border: 1px solid var(--danger); border-left-width: 4px; border-radius: var(--r); padding: .75rem 1.15rem; margin: var(--space-8) 0 var(--space-24); max-width: 40rem; }
-.errors-box ul { margin: var(--space-8) 0 0; padding-left: 1.2rem; }
+.errors-box { background: var(--page); border: var(--border-1) solid var(--danger); border-left-width: var(--rule-left); border-radius: var(--r); padding: var(--inner-12) var(--notice-pad-x); margin: var(--space-8) 0 var(--space-24); max-width: var(--width-column); }
+.errors-box ul { margin: var(--space-8) 0 0; padding-left: var(--list-indent-errors); }
 .has-error input, .has-error select, .has-error textarea { border-color: var(--danger); }
 .has-error > label, .has-error > legend { color: var(--danger); }
-.hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
-.previews { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: var(--space-8); }
-.previews img { width: 5.5rem; height: 5.5rem; object-fit: cover; border-radius: var(--r-sm); }
-.exif-note { border-left: 3px solid var(--accent); padding: .25rem .9rem; }
+.hp-field { position: absolute; left: var(--offscreen-trap); width: var(--hidden-size); height: var(--hidden-size); overflow: hidden; }
+.previews { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-8); }
+.previews img { width: var(--preview-size); height: var(--preview-size); object-fit: cover; border-radius: var(--r-sm); }
+.exif-note { border-left: var(--border-3) solid var(--accent); padding: var(--inner-4) var(--exif-pad-x); }
 
 /* "Add more details": everything optional on the posting form, between two
    thin lines. The fold is the site's one disclosure: the title and its
    chevron, the hint under them. Its fields keep the form's own width. */
-.more-details { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 0 1.5rem; }
-.more-details > summary { flex-wrap: wrap; padding: .75rem 0; }
+.more-details { border-top: var(--border-1) solid var(--line); border-bottom: var(--border-1) solid var(--line); margin: 0 0 var(--space-24); }
+.more-details > summary { flex-wrap: wrap; padding: var(--inner-12) 0; }
 /* Every <summary> is 16px, its title included; only a hint under it is smaller. */
-.more-title { font-size: var(--font-size-16); line-height: 1.5rem; }
+.more-title { font-size: var(--font-size-16); line-height: var(--line-height-16); }
 .more-details > summary::after { order: 1; }
-.more-hint { order: 2; flex-basis: 100%; font-weight: 400; color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
+.more-hint { order: 2; flex-basis: 100%; font-weight: var(--weight-regular); color: var(--muted); font-size: var(--font-size-14); line-height: var(--line-height-14); }
 .more-details > summary:hover { text-decoration: none; }
-.more-details > summary:hover .more-title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
-.more-body { padding: 0 0 1rem; }
+.more-details > summary:hover .more-title { text-decoration: underline; text-decoration-thickness: var(--underline-hover); text-underline-offset: var(--underline-offset); }
+.more-body { padding: 0 0 var(--space-16); }
 
 /* Filters ---------------------------------------------------------------- */
 
 /* One layout for the list and the map (reports/_filters.html): the four type
    chips in one row, then "Filtri" folded on a phone and shown as a column
    on a desk (below). */
-.filters { margin: 0 0 1.5rem; max-width: 40rem; border-bottom: 1px solid var(--line); }
+.filters { margin: 0 0 var(--space-24); max-width: var(--width-column); border-bottom: var(--border-1) solid var(--line); }
 .filters .field { margin: var(--space-16) 0; }
-.filters .row { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+.filters .row { grid-template-columns: repeat(auto-fit, minmax(var(--filter-field-min), 1fr)); }
 /* Four fixed tracks, never the labels' width, so every chip has the same
    place in both languages and the row fits a 320px phone: the track of
    "Sve" / "All" is the narrowest, the one of "Pronađeni" the widest. */
 .filters .choices-type > div {
-  display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.1fr);
-  gap: .25rem; max-width: 24rem;
+  display: grid; grid-template-columns: minmax(0, var(--track-all)) minmax(0, 1fr) minmax(0, var(--track-found)) minmax(0, var(--track-spotted));
+  gap: var(--inner-4); max-width: var(--width-actions);
 }
 /* The type chips are the site's choice chips (above), narrower: a little
    padding, one line, so four fit a 320px phone. */
-.filters .choices-type label { padding: .125rem .25rem; white-space: nowrap; }
+.filters .choices-type label { padding: var(--chip-pad-y) var(--inner-4); white-space: nowrap; }
 @supports selector(:has(*)) {
-  .filters .choices-type label:has(input:checked) { padding: calc(.125rem - 1px) calc(.25rem - 1px); }
+  .filters .choices-type label:has(input:checked) { padding: calc(var(--chip-pad-y) - var(--border-1)) calc(var(--inner-4) - var(--border-1)); }
 }
 /* The vets page's three kinds of place: three tracks of their own. */
 .place-filters .choices-type > div { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.filters-more { border-top: 1px solid var(--line); }
+.filters-more { border-top: var(--border-1) solid var(--line); }
 .filters-submit { margin: var(--space-16) 0 var(--space-24); }
 /* Near a place: what to do, the place (your location or the small map),
    then the distance. */
-.near-field > legend { font-weight: 700; color: var(--head); }
+.near-field > legend { font-weight: var(--weight-bold); color: var(--head); }
 .near-field .help { margin-top: 0; }
-.near-me { margin: .5rem 0 0; }
-.near-map .map { margin-bottom: .5rem; }
+.near-me { margin: var(--space-8) 0 0; }
+.near-map .map { margin-bottom: var(--space-8); }
 /* The list or map switch and the number of results: one row under the
    heading, the same on both pages and in both languages. */
-.page-links { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 0 1rem; }
+.page-links { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); margin: 0 0 var(--space-16); }
 .page-links .button { flex: none; }
-.results-count { margin: 0; color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; white-space: nowrap; }
-.list-alert { margin: 1.5rem 0 0; }
+.results-count { margin: 0; color: var(--muted); font-size: var(--font-size-14); line-height: var(--line-height-14); white-space: nowrap; }
+.list-alert { margin: var(--space-24) 0 0; }
 
 /* Maps ------------------------------------------------------------------- */
 
 .map { width: 100%; border-radius: var(--r); background: var(--tint); overflow: hidden; }
-.map-picker { height: 20rem; }
+.map-picker { height: var(--map-picker-height); }
 /* The place picker's pin: the action violet, its tip on the place, no shadow. */
 .picker-pin { background: url("../img/pin.svg") no-repeat center / contain; cursor: grab; }
-.picker-hint { font-weight: 700; color: var(--head); }
-.location-picker.has-error .map-picker { outline: 2px solid var(--danger); outline-offset: 2px; }
-.location-picker > .errors { margin: .25rem 0 .5rem; }
-.map-small { height: 15rem; }
-.map-large { height: 70vh; min-height: 22rem; }
+.picker-hint { font-weight: var(--weight-bold); color: var(--head); }
+.location-picker.has-error .map-picker { outline: var(--border-2) solid var(--danger); outline-offset: var(--focus-offset); }
+.location-picker > .errors { margin: var(--inner-4) 0 var(--space-8); }
+.map-small { height: var(--map-small-height); }
+.map-large { height: var(--map-large-height); min-height: var(--map-large-min-height); }
 /* Quiet grey streets, so the coloured places and circles stand out. */
-.map .leaflet-tile-pane { filter: grayscale(.9) contrast(.85) brightness(1.06); }
-.map-legend { list-style: none; margin: var(--space-16) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; font-size: var(--font-size-14); line-height: 1.25rem; }
-.map-legend li { display: inline-flex; align-items: center; gap: .4rem; }
+.map .leaflet-tile-pane { filter: var(--map-tile-filter); }
+.map-legend { list-style: none; margin: var(--space-16) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--inner-4) var(--legend-gap); font-size: var(--font-size-14); line-height: var(--line-height-14); }
+.map-legend li { display: inline-flex; align-items: center; gap: var(--legend-swatch-gap); }
 /* A place on the reports map: a 30px dot with a white ring and the type's
    letter, inside a 44px target (js/reports-map.js). The legend repeats it. */
 .map-dot { display: grid; place-items: center; cursor: pointer; }
 .map-dot span, .legend-swatch {
-  display: grid; place-items: center; width: 1.875rem; height: 1.875rem; border-radius: 50%;
-  border: 2px solid #fff; outline: 1px solid rgba(0, 0, 0, .25);
-  color: #fff; font-size: var(--font-size-14); font-weight: 800; line-height: 1;
+  display: grid; place-items: center; width: var(--map-dot); height: var(--map-dot); border-radius: var(--radius-circle);
+  border: var(--border-2) solid var(--map-ring); outline: var(--border-1) solid var(--map-ring-edge);
+  color: var(--on-fill); font-size: var(--font-size-14); font-weight: var(--weight-heavy); line-height: 1;
 }
-.legend-swatch { width: 1.5rem; height: 1.5rem; font-size: var(--font-size-12); }
+.legend-swatch { width: var(--legend-swatch); height: var(--legend-swatch); font-size: var(--font-size-12); }
 .map-dot-lost span, .legend-lost { background: var(--lost); }
 .map-dot-found span, .legend-found { background: var(--found); }
 .map-dot-spotted span, .legend-spotted { background: var(--spotted); }
 /* Leaflet's popup, zoom buttons and credit, redrawn: a thin line, an 8px
    corner, no shadow, our type. ".map.leaflet-container" outranks
    leaflet.css, which loads after this file. */
-.map .leaflet-popup-content-wrapper { border-radius: var(--r); border: 1px solid var(--line); box-shadow: none; padding: 0; overflow: hidden; }
-.map .leaflet-popup-tip { box-shadow: none; border: 1px solid var(--line); }
-.map .leaflet-popup-content { margin: 0; font: inherit; font-size: var(--font-size-14); line-height: 1.25rem; }
+.map .leaflet-popup-content-wrapper { border-radius: var(--r); border: var(--border-1) solid var(--line); box-shadow: none; padding: 0; overflow: hidden; }
+.map .leaflet-popup-tip { box-shadow: none; border: var(--border-1) solid var(--line); }
+.map .leaflet-popup-content { margin: 0; font: inherit; font-size: var(--font-size-14); line-height: var(--line-height-14); }
 /* The close button: a 44px target over the popup's corner. */
-.map.leaflet-container a.leaflet-popup-close-button { width: 2.75rem; height: 2.75rem; font: 400 var(--font-size-24)/2.75rem var(--text); color: var(--ink); background: var(--page); border-radius: 0 var(--r) 0 var(--r); }
+.map.leaflet-container a.leaflet-popup-close-button { width: var(--tap-small); height: var(--tap-small); font: var(--weight-regular) var(--font-size-24)/var(--tap-small) var(--text); color: var(--ink); background: var(--page); border-radius: 0 var(--r) 0 var(--r); }
 .map.leaflet-container a.leaflet-popup-close-button:hover { color: var(--accent); }
-.map.leaflet-container a.leaflet-popup-close-button:focus-visible { outline-offset: -3px; }
-.map.leaflet-container .leaflet-control-attribution { font: var(--font-size-12)/1rem var(--text); color: var(--muted); background: rgba(255, 255, 255, .85); }
-.map.leaflet-container .leaflet-control-attribution a { color: var(--accent); font-weight: 600; }
-.map-popup, .leaflet-container a.map-popup { display: block; color: var(--accent); font-weight: 700; text-decoration: none; }
-.map-popup img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-.map-popup-text { display: block; padding: .625rem .875rem .75rem; }
+.map.leaflet-container a.leaflet-popup-close-button:focus-visible { outline-offset: var(--focus-offset-inside); }
+.map.leaflet-container .leaflet-control-attribution { font: var(--font-size-12)/var(--line-height-map-credit) var(--text); color: var(--muted); background: var(--map-credit-bg); }
+.map.leaflet-container .leaflet-control-attribution a { color: var(--accent); font-weight: var(--weight-semibold); }
+.map-popup, .leaflet-container a.map-popup { display: block; color: var(--accent); font-weight: var(--weight-bold); text-decoration: none; }
+.map-popup img { display: block; width: 100%; aspect-ratio: var(--ratio-photo); object-fit: cover; }
+.map-popup-text { display: block; padding: var(--popup-pad-top) var(--popup-pad-x) var(--inner-12); }
 .map-popup:hover strong { text-decoration: underline; }
-.map-popup-area { color: var(--muted); font-weight: 400; }
-.map.leaflet-container .leaflet-bar { border: 1px solid var(--line); border-radius: var(--r); box-shadow: none; overflow: hidden; }
-.map.leaflet-container .leaflet-bar a { width: 2.75rem; height: 2.75rem; color: var(--accent); font: 700 var(--font-size-20)/2.75rem var(--text); }
+.map-popup-area { color: var(--muted); font-weight: var(--weight-regular); }
+.map.leaflet-container .leaflet-bar { border: var(--border-1) solid var(--line); border-radius: var(--r); box-shadow: none; overflow: hidden; }
+.map.leaflet-container .leaflet-bar a { width: var(--tap-small); height: var(--tap-small); color: var(--accent); font: var(--weight-bold) var(--font-size-20)/var(--tap-small) var(--text); }
 .map.leaflet-container .leaflet-bar a:hover { background: var(--tint); }
 /* Drawn inside the button: the bar hides what overflows it. */
-.map.leaflet-container .leaflet-bar a:focus-visible { outline-offset: -3px; }
+.map.leaflet-container .leaflet-bar a:focus-visible { outline-offset: var(--focus-offset-inside); }
 /* The reports map: right under the switch to the list, with room above and
    below it on a phone for a thumb to scroll the page past it. */
-.map-page .map-large { height: 56svh; min-height: 20rem; }
+.map-page .map-large { height: var(--map-page-height-phone); min-height: var(--map-page-min-height-phone); }
 /* The place picker takes every touch (to drag the pin): on a phone it
    leaves part of the screen for scrolling. */
-@media (max-width: 30rem) {
-  .map-picker { height: 16.25rem; }
+@media (max-width: 30rem) { /* up to bp-phone */
+  .map-picker { height: var(--map-picker-height-phone); }
 }
 
 /* Vets and shelters (places/) -------------------------------------------- */
@@ -805,18 +1118,18 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
 /* A place is a row of facts between thin lines, not a card with a photo:
    there is nothing to look at, only a number to call. The call button is the
    row's one filled button. */
-.places-page, .places-main { max-width: 40rem; }
+.places-page, .places-main { max-width: var(--width-column); }
 .call-first p { margin-bottom: 0; }
-.places-snapshot { margin: 1rem 0 0; color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
-.places { list-style: none; margin: var(--space-16) 0 0; padding: 0; border-top: 1px solid var(--line); }
+.places-snapshot { margin: var(--space-16) 0 0; color: var(--muted); font-size: var(--font-size-14); line-height: var(--line-height-14); }
+.places { list-style: none; margin: var(--space-16) 0 0; padding: 0; border-top: var(--border-1) solid var(--line); }
 /* As wide as the tile above it: one right edge, not the reading measure of a list item. */
-.place { max-width: none; padding: var(--space-24) 0; border-bottom: 1px solid var(--line); }
-.place-name { margin: 0; font-size: var(--font-size-20); line-height: 1.75rem; overflow-wrap: anywhere; }
-.place-chips { margin: .4rem 0 0; display: flex; flex-wrap: wrap; gap: .35rem; }
-.chip-round { background: var(--head); color: #fff; font-weight: 700; }
-.place-state { margin: var(--space-16) 0 0; font-weight: 700; }
+.place { max-width: none; padding: var(--space-24) 0; border-bottom: var(--border-1) solid var(--line); }
+.place-name { margin: 0; font-size: var(--font-size-20); line-height: var(--line-height-20); overflow-wrap: anywhere; }
+.place-chips { margin: var(--place-chips-top) 0 0; display: flex; flex-wrap: wrap; gap: var(--place-chips-gap); }
+.chip-round { background: var(--head); color: var(--on-fill); font-weight: var(--weight-bold); }
+.place-state { margin: var(--space-16) 0 0; font-weight: var(--weight-bold); }
 .place-open .place-state { color: var(--found); }
-.place-address, .place-note { margin: .15rem 0 0; }
+.place-address, .place-note { margin: var(--help-gap) 0 0; }
 .place-note { color: var(--muted); }
 /* "Nazovi" and "Upute" share one row in fixed tracks, as the report page's
    action row: "Upute" in the small track, 7rem, as wide as the wider of
@@ -825,58 +1138,58 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
    091...". The longest call of the register's places, "Nazovi 091 504
    5704", is about 185px, so the row needs about 305px of content, a 353px
    screen: one row from 23rem (368px), one under the other below it. */
-.place-actions { margin: 1rem 0 0; display: grid; grid-template-columns: minmax(0, 1fr) 7rem; gap: .5rem; max-width: 24rem; }
-.place-actions .button { width: 100%; min-width: 0; padding-left: .75rem; padding-right: .75rem; white-space: nowrap; }
-.place-actions-no-call { grid-template-columns: 7rem; }
+.place-actions { margin: var(--space-16) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) var(--action-pill-wide); gap: var(--space-8); max-width: var(--width-actions); }
+.place-actions .button { width: 100%; min-width: 0; padding-left: var(--inner-12); padding-right: var(--inner-12); white-space: nowrap; }
+.place-actions-no-call { grid-template-columns: var(--action-pill-wide); }
 .place-actions-compact { grid-template-columns: minmax(0, 1fr); }
-@media (max-width: 22.99rem) {
+@media (max-width: 22.99rem) { /* below bp-place-row */
   .place-actions { grid-template-columns: minmax(0, 1fr); }
 }
-.place-checked { margin: var(--space-16) 0 0; color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
+.place-checked { margin: var(--space-16) 0 0; color: var(--muted); font-size: var(--font-size-14); line-height: var(--line-height-14); }
 /* As wide as the places' buttons (24rem): both rows of chips and the buttons end at one edge. */
-.place-filters { margin-top: 1.5rem; margin-bottom: 0; border-bottom: 0; max-width: 24rem; }
+.place-filters { margin-top: var(--space-24); margin-bottom: 0; border-bottom: 0; max-width: var(--width-actions); }
 .place-filters + .places { margin-top: 0; }
-.places-map-block { margin: 1.5rem 0 0; }
-.map-places { height: 20rem; }
+.places-map-block { margin: var(--space-24) 0 0; }
+.map-places { height: var(--map-places-height); }
 /* Squares in the headings' indigo: filled when open now, outlined when
    closed or not confirmed. The reports map has coloured circles. */
 /* 32px squares (js/places-map.js), large enough to tap. */
-.place-pin { box-sizing: border-box; border: 3px solid var(--head); border-radius: 2px; background: var(--page); outline: 2px solid #fff; cursor: pointer; }
+.place-pin { box-sizing: border-box; border: var(--border-3) solid var(--head); border-radius: var(--radius-place-pin); background: var(--page); outline: var(--border-2) solid var(--map-ring); cursor: pointer; }
 .place-pin-open { background: var(--head); }
-.legend-place-open, .legend-place-other { border-radius: 2px; border: 2px solid var(--head); outline: 0; background: var(--page); }
+.legend-place-open, .legend-place-other { border-radius: var(--radius-place-pin); border: var(--border-2) solid var(--head); outline: 0; background: var(--page); }
 .legend-place-open { background: var(--head); }
 /* Hitno: the nearest vets (js/nearest-vets.js), then the counties. The
    button is as wide as a place's buttons; the results' lists are headed
    like the page's other parts, the places in them are the rows above. */
 .nearest { margin: var(--space-24) 0 0; }
-.nearest-start .button { width: 100%; max-width: 24rem; }
+.nearest-start .button { width: 100%; max-width: var(--width-actions); }
 .nearest-results:focus { outline: none; }
-.nearest-results:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.nearest-results:focus-visible { outline: var(--focus-ring) solid var(--accent); outline-offset: var(--focus-offset); }
 .nearest-title { margin: var(--space-32) 0 0; }
 .nearest-results > .places-snapshot:first-child { margin-top: var(--space-16); }
-.place-distance { margin: var(--space-8) 0 0; font-weight: 700; color: var(--head); }
+.place-distance { margin: var(--space-8) 0 0; font-weight: var(--weight-bold); color: var(--head); }
 .places-more { margin: var(--space-16) 0 0; }
-.places-more .button { width: 100%; max-width: 24rem; }
+.places-more .button { width: 100%; max-width: var(--width-actions); }
 .places-more + .places-credit, .places-page > .places-credit, .nearest-credit .places-credit { margin-top: var(--space-24); }
 .county-title { margin: var(--space-32) 0 0; }
-.county-links { list-style: none; margin: var(--space-8) 0 0; padding: 0; border-top: 1px solid var(--line); }
-.county-links li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-16); max-width: none; min-height: var(--tap); padding: var(--space-8) 0; border-bottom: 1px solid var(--line); }
+.county-links { list-style: none; margin: var(--space-8) 0 0; padding: 0; border-top: var(--border-1) solid var(--line); }
+.county-links li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-16); max-width: none; min-height: var(--tap); padding: var(--space-8) 0; border-bottom: var(--border-1) solid var(--line); }
 /* The whole 48px row is the county link's target, by a layer that moves nothing. */
 .county-links li { position: relative; }
 .county-links a::after { content: ""; position: absolute; inset: 0; }
-.county-count { color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; white-space: nowrap; }
+.county-count { color: var(--muted); font-size: var(--font-size-14); line-height: var(--line-height-14); white-space: nowrap; }
 /* In the first-aid tile: the three nearest under the button, on the tile's tint. */
 .nearest-tile { margin: 0 0 var(--space-16); }
 .nearest-tile .places { margin-top: var(--space-8); }
 /* Compact rows: a name, the distance and "Nazovi"; the lines they share
    stand once under the list. */
 .nearest-tile .place { padding: var(--space-16) 0; }
-.nearest-tile .place-name { font-size: var(--font-size-16); line-height: 1.5rem; }
+.nearest-tile .place-name { font-size: var(--font-size-16); line-height: var(--line-height-16); }
 .nearest-tile .place-distance { margin-top: 0; }
 .nearest-tile .place-state { margin-top: var(--space-8); }
 .nearest-tile .place-checked { margin-top: var(--space-8); }
 .nearest-tile .place-actions { margin-top: var(--space-8); }
-.nearest-tile .places { border-bottom: 1px solid var(--line); }
+.nearest-tile .places { border-bottom: var(--border-1) solid var(--line); }
 .nearest-tile .place:last-child { border-bottom: 0; }
 .nearest-tile .nearest-help, .nearest-tile .nearest-denied, .nearest-tile .nearest-failed, .nearest-tile .nearest-all { margin: var(--space-8) 0 0; }
 
@@ -891,49 +1204,49 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
 :root { --aid-animal: 6.5rem; --aid-chip: 8.75rem; }
 :root:lang(en) { --aid-chip: 7rem; }
 .call-first .call-first-aid { margin-top: var(--space-16); }
-.aid-vet-first { margin-top: 1rem; }
+.aid-vet-first { margin-top: var(--space-16); }
 .aid-vet-first > p { margin: 0 0 var(--space-16); }
-.aid-rules { margin: 1rem 0 0; padding-left: 1.35rem; font-weight: 700; color: var(--head); }
-.aid-search { margin: 1.5rem 0 0; }
-.aid-search-label { display: block; font-weight: 500; margin: 0 0 .35rem; }
-.aid-search-row { display: flex; gap: .5rem; }
+.aid-rules { margin: var(--space-16) 0 0; padding-left: var(--list-indent); font-weight: var(--weight-bold); color: var(--head); }
+.aid-search { margin: var(--space-24) 0 0; }
+.aid-search-label { display: block; font-weight: var(--weight-medium); margin: 0 0 var(--label-gap); }
+.aid-search-row { display: flex; gap: var(--space-8); }
 .aid-search-row input { flex: 1; min-width: 0; }
 /* One width for "Traži" and "Search", so the field and the button keep their place. */
-.aid-search-row .button { flex: none; width: 7rem; padding-left: 0; padding-right: 0; }
+.aid-search-row .button { flex: none; width: var(--search-button); padding-left: 0; padding-right: 0; }
 /* The lines of kind links are 44px apart: the tap height and no row gap. */
-.aid-kinds { display: flex; flex-wrap: wrap; column-gap: 1.25rem; row-gap: 0; margin: 1rem 0 0; }
-.aid-kind { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
-.aid-group h2, .aid-found h2 { margin: 2rem 0 .5rem; }
-.aid-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.aid-row { border-bottom: 1px solid var(--line); max-width: none; }
-.aid-row-link { display: grid; grid-template-columns: var(--aid-animal) var(--aid-chip); align-items: center; gap: .25rem .75rem; min-height: var(--tap); padding: .75rem 0; text-decoration: none; color: var(--ink); }
+.aid-kinds { display: flex; flex-wrap: wrap; column-gap: var(--aid-kinds-gap); row-gap: 0; margin: var(--space-16) 0 0; }
+.aid-kind { display: inline-flex; align-items: center; min-height: var(--tap-small); font-weight: var(--weight-semibold); }
+.aid-group h2, .aid-found h2 { margin: var(--space-32) 0 var(--space-8); }
+.aid-rows { list-style: none; margin: 0; padding: 0; border-top: var(--border-1) solid var(--line); }
+.aid-row { border-bottom: var(--border-1) solid var(--line); max-width: none; }
+.aid-row-link { display: grid; grid-template-columns: var(--aid-animal) var(--aid-chip); align-items: center; gap: var(--inner-4) var(--inner-12); min-height: var(--tap); padding: var(--inner-12) 0; text-decoration: none; color: var(--ink); }
 .aid-row-link:hover .aid-row-name { text-decoration: underline; }
-.aid-row-name { grid-column: 1 / -1; font-weight: 700; color: var(--accent); }
-.aid-row-link .aid-animal, .aid-meta { font-size: var(--font-size-14); line-height: 1.25rem; color: var(--muted); }
-.aid-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .25rem 0 0; }
-.aid-urgency { box-sizing: border-box; width: var(--aid-chip); text-align: center; white-space: nowrap; font-weight: 700; }
-.aid-advice { margin: var(--space-16) 0 0; font-weight: 700; color: var(--head); }
-@media (min-width: 48rem) {
-  .aid-row-link { grid-template-columns: minmax(0, 1fr) var(--aid-animal) var(--aid-chip); column-gap: 1rem; }
+.aid-row-name { grid-column: 1 / -1; font-weight: var(--weight-bold); color: var(--accent); }
+.aid-row-link .aid-animal, .aid-meta { font-size: var(--font-size-14); line-height: var(--line-height-14); color: var(--muted); }
+.aid-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); margin: var(--inner-4) 0 0; }
+.aid-urgency { box-sizing: border-box; width: var(--aid-chip); text-align: center; white-space: nowrap; font-weight: var(--weight-bold); }
+.aid-advice { margin: var(--space-16) 0 0; font-weight: var(--weight-bold); color: var(--head); }
+@media (min-width: 48rem) { /* bp-tablet */
+  .aid-row-link { grid-template-columns: minmax(0, 1fr) var(--aid-animal) var(--aid-chip); column-gap: var(--space-16); }
   .aid-row-name { grid-column: auto; }
 }
 .aid-urgency-vet_now { background: var(--danger-soft); color: var(--danger); }
 .aid-urgency-watch { background: var(--page); border-color: var(--line); }
 /* Staff only: a draft no vet has read, after its name in the list. */
-.aid-draft { background: var(--page); border-color: var(--danger); color: var(--danger); font-weight: 700; vertical-align: 1px; }
-.aid-back { margin: 1rem 0 0; font-size: var(--font-size-14); line-height: 1.25rem; }
-.aid-list { padding-left: 1.35rem; max-width: 34rem; }
+.aid-draft { background: var(--page); border-color: var(--danger); color: var(--danger); font-weight: var(--weight-bold); vertical-align: var(--draft-chip-lift); }
+.aid-back { margin: var(--space-16) 0 0; font-size: var(--font-size-14); line-height: var(--line-height-14); }
+.aid-list { padding-left: var(--list-indent); max-width: var(--width-reading); }
 .aid-list li { margin: var(--space-8) 0; }
-.aid-sources { padding-left: 1.35rem; }
+.aid-sources { padding-left: var(--list-indent); }
 .aid-sources a { display: inline-flex; align-items: center; min-height: var(--tap); overflow-wrap: anywhere; }
-.aid-read, .aid-not-treatment { color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; max-width: 34rem; }
-.aid-not-treatment { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); max-width: none; }
+.aid-read, .aid-not-treatment { color: var(--muted); font-size: var(--font-size-14); line-height: var(--line-height-14); max-width: var(--width-reading); }
+.aid-not-treatment { margin-top: var(--space-32); padding-top: var(--space-16); border-top: var(--border-1) solid var(--line); max-width: none; }
 /* Under the list the last row's rule already closes it: one rule, not two. */
 #aid-results + .aid-not-treatment { padding-top: 0; border-top: 0; }
 /* The food guide (/sto-smije/) is the same system: its rows have the same
    shape, and its verdict chip has the urgency chip's width, so the two line
    up among search results. Red only for "never"; nothing is green. */
-.aid-verdict { box-sizing: border-box; width: var(--aid-chip); text-align: center; white-space: nowrap; font-weight: 700; }
+.aid-verdict { box-sizing: border-box; width: var(--aid-chip); text-align: center; white-space: nowrap; font-weight: var(--weight-bold); }
 .aid-verdict-never { background: var(--danger-soft); color: var(--danger); }
 .aid-verdict-fine { background: var(--page); border-color: var(--line); }
 /* The animal: three chips in three equal tracks, under the search. */
@@ -941,88 +1254,88 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
    što ne" one: both keep two lines' room there, so the search does not move
    between languages. The English line is 327px wide, 375px with the side
    margins; plus 12px is 24.25rem. */
-@media (max-width: 24.24rem) { .guide-title { min-height: 4.5rem; } }
+@media (max-width: 24.24rem) { /* below bp-guide-title */ .guide-title { min-height: var(--guide-title-height); } }
 .guide-animal { margin: var(--space-16) 0 0; }
-.guide-animal .choices-type > div { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 24rem; }
+.guide-animal .choices-type > div { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: var(--width-actions); }
 /* The one line that leads to the other part: first aid under the guide's
    heading, the guide at the end of first aid and of a poison's entry. */
-.aid-other { margin: var(--space-16) 0 0; max-width: 34rem; }
-.aid-other-first { font-weight: 700; color: var(--head); }
+.aid-other { margin: var(--space-16) 0 0; max-width: var(--width-reading); }
+.aid-other-first { font-weight: var(--weight-bold); color: var(--head); }
 
 /* Notices ---------------------------------------------------------------- */
 
 /* The hidden attribute wins over a class that sets display (copy buttons). */
 [hidden] { display: none !important; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.visually-hidden { position: absolute; width: var(--hidden-size); height: var(--hidden-size); margin: calc(-1 * var(--hidden-size)); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .messages { margin: var(--space-16) 0; }
 /* Above a reading column the messages line up with it, not with the wide page. */
 @supports selector(:has(*)) {
-  main:has(> .wrap-reading) > .wrap:has(> .messages) { max-width: 44rem; }
+  main:has(> .wrap-reading) > .wrap:has(> .messages) { max-width: var(--width-reading-column); }
 }
 /* Notices are outlined, never filled: white, a thin line and a thick left
    rule in the notice's colour (grey, green or red). */
-.message, .notice { padding: .8rem 1.15rem; border-radius: var(--r); background: var(--page); border: 1px solid var(--field-line); border-left-width: 4px; max-width: 40rem; margin: var(--space-16) 0; }
+.message, .notice { padding: var(--notice-pad-y) var(--notice-pad-x); border-radius: var(--r); background: var(--page); border: var(--border-1) solid var(--field-line); border-left-width: var(--rule-left); max-width: var(--width-column); margin: var(--space-16) 0; }
 .message-success, .notice-good { border-color: var(--found); }
 .message-error, .notice-warn { border-color: var(--danger); }
-.empty { padding: var(--space-32) var(--space-24); text-align: center; border: 1px dashed var(--field-line); border-radius: var(--r); color: var(--muted); }
+.empty { padding: var(--space-32) var(--space-24); text-align: center; border: var(--border-1) dashed var(--field-line); border-radius: var(--r); color: var(--muted); }
 /* As wide as the share block's buttons above them (32rem): one right edge. */
-.actions { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; gap: var(--space-8); max-width: 32rem; }
+.actions { list-style: none; padding: 0; margin: var(--space-24) 0; display: grid; gap: var(--space-8); max-width: var(--width-share); }
 .actions .button { width: 100%; }
-.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; justify-content: center; margin: 2rem 0; }
+.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-16); justify-content: center; margin: var(--space-32) 0; }
 
 /* Photo management on the edit page: three square thumbnails to a row, each
    with its actions as words right under it, so "Ukloni" is never taken for
    the next photo's. The first photo carries a small "Prva" chip. */
-.photo-manage { list-style: none; padding: 0; display: grid; gap: var(--space-16) var(--space-8); grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 30rem; }
+.photo-manage { list-style: none; padding: 0; display: grid; gap: var(--space-16) var(--space-8); grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: var(--width-photo-manage); }
 .photo-manage li { position: relative; display: flex; flex-direction: column; }
-.photo-manage img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--r); margin-bottom: .25rem; }
+.photo-manage img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--r); margin-bottom: var(--inner-4); }
 .photo-manage form { margin: 0; }
-.photo-first { position: absolute; top: .375rem; left: .375rem; margin: 0; background: var(--page); font-weight: 700; }
+.photo-first { position: absolute; top: var(--photo-first-inset); left: var(--photo-first-inset); margin: 0; background: var(--page); font-weight: var(--weight-bold); }
 .photo-action {
-  display: flex; align-items: center; width: 100%; min-height: 2.5rem; padding: 0;
-  font: inherit; font-size: var(--font-size-14); line-height: 1.25rem; font-weight: 600; text-align: left;
-  color: var(--accent); background: none; border: 0; text-decoration: underline; text-underline-offset: .25em; cursor: pointer;
+  display: flex; align-items: center; width: 100%; min-height: var(--photo-action-height); padding: 0;
+  font: inherit; font-size: var(--font-size-14); line-height: var(--line-height-14); font-weight: var(--weight-semibold); text-align: left;
+  color: var(--accent); background: none; border: 0; text-decoration: underline; text-underline-offset: var(--underline-offset); cursor: pointer;
 }
-.photo-action:hover { text-decoration-thickness: 2px; }
+.photo-action:hover { text-decoration-thickness: var(--underline-hover); }
 .photo-action-remove { color: var(--danger); }
 /* "Ukloni" on one line across the row, whether or not "Prikaži prvu" is above it. */
 .photo-manage li > form:last-child { margin-top: auto; }
 
 /* Messaging -------------------------------------------------------------- */
 
-.safety-banner { border: 1px solid var(--line); border-radius: var(--r); padding: var(--space-16); margin: var(--space-24) 0; max-width: 40rem; }
+.safety-banner { border: var(--border-1) solid var(--line); border-radius: var(--r); padding: var(--space-16); margin: var(--space-24) 0; max-width: var(--width-column); }
 .safety-banner h2 { margin: 0 0 var(--space-8); }
-.safety-banner ul { margin: 0; padding-left: 1.15rem; }
+.safety-banner ul { margin: 0; padding-left: var(--list-indent-safety); }
 .safety-banner li { margin: var(--space-8) 0; }
 /* Folded on the conversation page: the heading is what you press. */
-.safety-fold summary h2 { margin: 0; color: inherit; font-size: var(--font-size-16); line-height: 1.5rem; }
+.safety-fold summary h2 { margin: 0; color: inherit; font-size: var(--font-size-16); line-height: var(--line-height-16); }
 .safety-fold[open] summary { margin-bottom: var(--space-8); }
 /* The thread's one tile: the owner's secret mark reminder. */
-.notice-owner { margin: 1rem 0; background: var(--tint); border-color: var(--tint); border-left-width: 1px; }
+.notice-owner { margin: var(--space-16) 0; background: var(--tint); border-color: var(--tint); border-left-width: var(--border-1); }
 .notice-owner h2 { margin: 0 0 var(--space-8); }
-.thread { display: grid; gap: var(--space-8); margin: var(--space-24) 0; max-width: 40rem; }
-.msg { background: var(--tint-soft); border-radius: var(--r); padding: .65rem 1.1rem; margin-right: 2.5rem; }
+.thread { display: grid; gap: var(--space-8); margin: var(--space-24) 0; max-width: var(--width-column); }
+.msg { background: var(--tint-soft); border-radius: var(--r); padding: var(--msg-pad-y) var(--msg-pad-x); margin-right: var(--msg-indent); }
 /* Your own messages: the stronger tint and a violet rule on the left. Violet
    stays for actions, and a focus ring shows on the bubble. */
-.msg-mine { background: var(--tint); border-left: 4px solid var(--accent); margin-right: 0; margin-left: 2.5rem; }
-.msg-meta { color: var(--muted); font-size: var(--font-size-14); line-height: 1.25rem; }
-.msg-body { margin: .3rem 0; overflow-wrap: anywhere; }
-.msg-risk { background: var(--danger-soft); color: var(--ink); border-radius: var(--r-sm); padding: .5rem .85rem; margin: .25rem 0 .5rem; }
-.msg-risk p { margin: .25rem 0; }
+.msg-mine { background: var(--tint); border-left: var(--rule-left) solid var(--accent); margin-right: 0; margin-left: var(--msg-indent); }
+.msg-meta { color: var(--muted); font-size: var(--font-size-14); line-height: var(--line-height-14); }
+.msg-body { margin: var(--msg-body-gap) 0; overflow-wrap: anywhere; }
+.msg-risk { background: var(--danger-soft); color: var(--ink); border-radius: var(--r-sm); padding: var(--space-8) var(--msg-risk-pad-x); margin: var(--inner-4) 0 var(--space-8); }
+.msg-risk p { margin: var(--inner-4) 0; }
 /* "Unconfirmed address" on a message or a conversation card: a caution, so the soft red of warnings. */
-.badge-unverified { background: var(--danger-soft); font-weight: 700; }
-.msg-photo { display: block; margin: .4rem 0; }
+.badge-unverified { background: var(--danger-soft); font-weight: var(--weight-bold); }
+.msg-photo { display: block; margin: var(--msg-photo-gap) 0; }
 .msg-photo img { display: block; max-width: 100%; height: auto; border-radius: var(--r-sm); }
 /* As wide as the column, like the tile; the words inside keep the reading width. */
 .conversations { list-style: none; padding: 0; display: grid; gap: var(--space-8); }
-.conversations li { max-width: none; border: 1px solid var(--line); border-radius: var(--r); padding: .75rem 1.15rem; }
+.conversations li { max-width: none; border: var(--border-1) solid var(--line); border-radius: var(--r); padding: var(--inner-12) var(--notice-pad-x); }
 .conversations .button + .help { display: block; }
 .manage-head h1 { margin-bottom: 0; }
 /* Its rule spans the column like the folds' and the tile; the button keeps its width. */
-.manage-delete { max-width: none; margin: 3rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.manage-delete { max-width: none; margin: var(--space-48) 0 0; padding-top: var(--space-24); border-top: var(--border-1) solid var(--line); }
 /* "Sumnjiv oglas? Javi nam": rare, so small and grey at the end of the report. */
-.flag-link { margin: 2rem 0 0; font-size: var(--font-size-14); line-height: 1.25rem; }
+.flag-link { margin: var(--space-32) 0 0; font-size: var(--font-size-14); line-height: var(--line-height-14); }
 
 /* Sharing and the printable poster ---------------------------------------- */
 
@@ -1030,12 +1343,12 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
    first level is short: the phone's share sheet, three app pills and "Copy
    the link" (on the poster's own pages also the group text and the poster);
    every other way is under one fold, "More ways to share". */
-.spread { margin: var(--space-32) 0 0; padding: var(--space-24) 0 0; border-top: 1px solid var(--line); }
+.spread { margin: var(--space-32) 0 0; padding: var(--space-24) 0 0; border-top: var(--border-1) solid var(--line); }
 .spread h2 { margin-top: 0; }
-.spread-first { margin-top: 1rem; padding-top: 0; border-top: 0; }
-.spread-sheet { margin: 1rem 0 0; }
+.spread-first { margin-top: var(--space-16); padding-top: 0; border-top: 0; }
+.spread-sheet { margin: var(--space-16) 0 0; }
 /* As wide as the app pills under it: the block's width, up to theirs. */
-.spread-sheet .button { width: 100%; max-width: 32rem; }
+.spread-sheet .button { width: 100%; max-width: var(--width-share); }
 /* WhatsApp, Viber and Facebook: outlined pills, the brand's colour only in
    its small mark. Three equal tracks in one row where the block is wide
    enough for "Facebook" whole in each with 12px on each side (three pills
@@ -1045,74 +1358,74 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
    screen, so the report page, the poster's pages and the update block
    behave alike. */
 .spread { container-type: inline-size; }
-.spread-main { list-style: none; padding: 0; margin: 1rem 0 .5rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; max-width: 32rem; }
-@container (min-width: 25rem) {
+.spread-main { list-style: none; padding: 0; margin: var(--space-16) 0 var(--space-8); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); max-width: var(--width-share); }
+@container (min-width: 25rem) { /* cq-share-row */
   .spread-main { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-.spread-main .button { width: 100%; padding-left: .75rem; padding-right: .75rem; gap: .3rem; white-space: nowrap; }
+.spread-main .button { width: 100%; padding-left: var(--inner-12); padding-right: var(--inner-12); gap: var(--share-icon-gap); white-space: nowrap; }
 .spread-brand { flex: none; }
-.spread-whatsapp .spread-brand { color: #1f7a4d; }
-.spread-viber .spread-brand { color: #7360f2; }
-.spread-facebook .spread-brand { color: #1877f2; }
+.spread-whatsapp .spread-brand { color: var(--brand-whatsapp); }
+.spread-viber .spread-brand { color: var(--brand-viber); }
+.spread-facebook .spread-brand { color: var(--brand-facebook); }
 /* The group's steps: help text, apart from the row above it. The room stays
    inside the group's row, so the rows of the list stand evenly. */
 .spread-group { display: flow-root; }
-.spread-group .spread-steps { margin: 1rem 0 0; }
+.spread-group .spread-steps { margin: var(--space-16) 0 0; }
 /* The steps under the lead line: a short numbered list, in help text. */
-.spread-steps-list { margin: 0 0 var(--space-8); padding-left: 1.35rem; }
+.spread-steps-list { margin: 0 0 var(--space-8); padding-left: var(--list-indent); }
 .spread-steps-list li { margin: 0; }
-.spread-after { max-width: 40rem; padding: .6rem .9rem; border: 1px solid var(--line); border-radius: var(--r); }
+.spread-after { max-width: var(--width-column); padding: var(--share-after-pad-y) var(--share-after-pad-x); border: var(--border-1) solid var(--line); border-radius: var(--r); }
 /* The copy buttons and links of a level: one per line, 48px tall. */
-.spread-actions { list-style: none; padding: 0; margin: 0 0 .5rem; max-width: 40rem; }
+.spread-actions { list-style: none; padding: 0; margin: 0 0 var(--space-8); max-width: var(--width-column); }
 .spread-actions > li { max-width: none; margin: 0; }
 /* Every row of a list that has icons starts its words on one line: a row
    without an icon keeps the icon's room (22px and the 8px gap). */
 @supports selector(:has(*)) {
-  .spread-actions:has(svg) .link-action:not(:has(svg))::before { content: ""; flex: none; width: 22px; }
+  .spread-actions:has(svg) .link-action:not(:has(svg))::before { content: ""; flex: none; width: var(--share-icon); }
 }
 /* The one fold, and the folds inside it, between thin lines. */
-.spread-fold, .spread-instagram, .spread-qr, .spread-english { margin: 1rem 0 0; max-width: 40rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.spread-fold, .spread-instagram, .spread-qr, .spread-english { margin: var(--space-16) 0 0; max-width: var(--width-column); border-top: var(--border-1) solid var(--line); border-bottom: var(--border-1) solid var(--line); }
 .spread-fold > .spread-actions { margin-top: 0; }
-.spread-fold .spread-instagram, .spread-fold .spread-qr { border-bottom: 0; margin-top: .5rem; }
-.spread-fold .spread-qr + .spread-copy, .spread-fold .spread-instagram + .spread-copy { margin-top: 1rem; }
-.spread-fold > .spread-copy:last-child { margin-bottom: 1rem; }
+.spread-fold .spread-instagram, .spread-fold .spread-qr { border-bottom: 0; margin-top: var(--space-8); }
+.spread-fold .spread-qr + .spread-copy, .spread-fold .spread-instagram + .spread-copy { margin-top: var(--space-16); }
+.spread-fold > .spread-copy:last-child { margin-bottom: var(--space-16); }
 /* Two folds one after the other share one rule. */
 .spread-fold + .spread-english { margin-top: 0; border-top: 0; }
 .spread-english .spread-fold { border-bottom: 0; }
-.spread-qr-code svg { display: block; width: 12rem; max-width: 100%; height: auto; }
+.spread-qr-code svg { display: block; width: var(--share-qr); max-width: 100%; height: auto; }
 /* An English page offers the Croatian set first under its own heading, and
    the English set folded under it, so the block does not double on a phone
    (docs/DECISIONS.md, D6). */
-.spread-language { margin: 1.5rem 0 0; }
+.spread-language { margin: var(--space-24) 0 0; }
 .spread-language + .help { margin: 0; }
 .spread-english > .help { margin: 0; }
 /* While the copy buttons work the fields are not needed; a field whose copy
    was refused comes back, focused and selected (js/share.js). */
 .spread.can-copy .spread-copy:not(.is-shown) { display: none; }
-.spread-copy { display: block; font-size: var(--font-size-14); line-height: 1.25rem; color: var(--muted); max-width: 40rem; }
-.spread-copy input, .spread-copy textarea { display: block; width: 100%; margin-top: .3rem; }
-.spread-copy + .spread-copy { margin-top: 1rem; }
-.spread-failed { margin: var(--space-8) 0 0; color: var(--head); font-weight: 600; }
+.spread-copy { display: block; font-size: var(--font-size-14); line-height: var(--line-height-14); color: var(--muted); max-width: var(--width-column); }
+.spread-copy input, .spread-copy textarea { display: block; width: 100%; margin-top: var(--copy-field-gap); }
+.spread-copy + .spread-copy { margin-top: var(--space-16); }
+.spread-failed { margin: var(--space-8) 0 0; color: var(--head); font-weight: var(--weight-semibold); }
 
 /* The image page: the picture to press and hold when downloads do nothing. */
 /* The two formats: two equal tracks, the same row at every width and in both languages. */
-.image-kinds { list-style: none; padding: 0; margin: 1rem 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; max-width: 30rem; }
+.image-kinds { list-style: none; padding: 0; margin: var(--space-16) 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); max-width: var(--width-image-page); }
 .image-kinds li { margin: 0; min-width: 0; }
 /* A choice, so the choice chips' look: 14/20 semibold, a thin grey line;
    the chosen one tinted with the 2px violet border. */
-.image-kinds .button { width: 100%; padding: .125rem .5rem; white-space: nowrap; border: 1px solid var(--field-line); color: var(--ink); font-size: var(--font-size-14); line-height: 1.25rem; font-weight: 600; }
+.image-kinds .button { width: 100%; padding: var(--chip-pad-y) var(--space-8); white-space: nowrap; border: var(--border-1) solid var(--field-line); color: var(--ink); font-size: var(--font-size-14); line-height: var(--line-height-14); font-weight: var(--weight-semibold); }
 .image-kinds .button:hover { background: var(--page); border-color: var(--accent); }
-.image-kinds [aria-current] { background: var(--tint); border: 2px solid var(--accent); padding: calc(.125rem - 1px) calc(.5rem - 1px); }
+.image-kinds [aria-current] { background: var(--tint); border: var(--border-2) solid var(--accent); padding: calc(var(--chip-pad-y) - var(--border-1)) calc(var(--space-8) - var(--border-1)); }
 .image-kinds [aria-current]:hover { background: var(--tint); }
-.image-page-picture { display: block; width: 100%; max-width: 30rem; height: auto; border-radius: var(--r); border: 1px solid var(--line); }
+.image-page-picture { display: block; width: 100%; max-width: var(--width-image-page); height: auto; border-radius: var(--r); border: var(--border-1) solid var(--line); }
 /* One button to a row, as wide as the picture, in both languages. */
-.image-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; max-width: 30rem; margin: 1rem 0; }
+.image-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); max-width: var(--width-image-page); margin: var(--space-16) 0; }
 
 /* How a report ended, first on its page: old shares still say "missing". */
 /* A notice like the others: white, a thin line and a 4px left rule in its colour (grey, green or red). */
-.status-band { margin: 0 0 1rem; padding: .8rem 1.15rem; border-radius: var(--r); background: var(--page); border: 1px solid var(--field-line); border-left-width: 4px; }
-.status-band p { margin: .25rem 0 0; }
-.status-band .status-band-title { margin: 0; font-size: var(--font-size-20); line-height: 1.75rem; font-weight: 700; color: var(--head); }
+.status-band { margin: 0 0 var(--space-16); padding: var(--notice-pad-y) var(--notice-pad-x); border-radius: var(--r); background: var(--page); border: var(--border-1) solid var(--field-line); border-left-width: var(--rule-left); }
+.status-band p { margin: var(--inner-4) 0 0; }
+.status-band .status-band-title { margin: 0; font-size: var(--font-size-20); line-height: var(--line-height-20); font-weight: var(--weight-bold); color: var(--head); }
 .status-band-good { border-color: var(--found); }
 /* A moderator looking at a report visitors cannot see (views_public.detail),
    or staff looking at first-aid drafts; first on the page, so it keeps the
@@ -1127,95 +1440,95 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
    printer, one sheet of A4, the photo and the code as large as they can be. */
 .poster-page { background: var(--tint-soft); }
 .poster-page main { padding: 0; min-height: 0; }
-.poster-tools { max-width: 210mm; margin: 0 auto; padding: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+.poster-tools { max-width: var(--a4-width); margin: 0 auto; padding: var(--space-16); display: flex; flex-wrap: wrap; align-items: center; gap: var(--inner-12) var(--poster-tools-gap); }
 .poster-tools .help { flex-basis: 100%; margin: 0; }
-.poster { background: #fff; color: #000; box-sizing: border-box; width: 210mm; max-width: 100%; min-height: 297mm; margin: 0 auto 2rem; padding: 12mm 14mm; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3mm; }
+.poster { background: var(--paper); color: var(--print-ink); box-sizing: border-box; width: var(--a4-width); max-width: 100%; min-height: var(--a4-height); margin: 0 auto var(--space-32); padding: var(--poster-pad-y) var(--poster-pad-x); display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--poster-gap); }
 .poster p { margin: 0; }
-.poster-kind { font-size: 54pt; font-weight: 800; line-height: 1; text-transform: uppercase; letter-spacing: .02em; }
+.poster-kind { font-size: var(--poster-kind-size); font-weight: var(--weight-heavy); line-height: 1; text-transform: uppercase; letter-spacing: var(--tracking-poster-kind); }
 .poster-lost .poster-kind { color: var(--lost); }
 .poster-found .poster-kind { color: var(--found); }
 /* A 4:3 box the photo fills, so a portrait photo does not shrink to a strip. */
-.poster-photo { display: block; height: 100mm; width: auto; max-width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4mm; }
-.poster-name { font-size: 34pt; line-height: 1.1; margin: 2mm 0 0; color: #000; }
+.poster-photo { display: block; height: var(--poster-photo-height); width: auto; max-width: 100%; aspect-ratio: var(--ratio-photo); object-fit: cover; border-radius: var(--poster-radius); }
+.poster-name { font-size: var(--poster-name-size); line-height: var(--poster-line-height); margin: var(--poster-gap-small) 0 0; color: var(--print-ink); }
 .poster .poster-kind { margin: 0; }
-.poster-name { font-weight: 800; }
-.poster-phone { font-size: 64px; font-weight: 800; line-height: 1.1; }
-.poster-facts, .poster-where { font-size: 16pt; }
-.poster-where { font-weight: 600; }
-.poster-description { font-size: 13pt; max-width: 160mm; overflow-wrap: anywhere; }
-.poster-contact { display: flex; align-items: center; gap: 8mm; text-align: left; margin-top: auto; padding-top: 4mm; font-size: 13pt; }
-.poster-qr { flex: 0 0 60mm; }
-.poster-qr svg { display: block; width: 60mm; height: 60mm; }
-.poster-ask { font-size: 20pt; font-weight: 800; }
-.poster-url { font-size: 24px; font-weight: 700; overflow-wrap: anywhere; margin-top: 2mm; }
-.poster-tip { font-size: 16pt; font-weight: 700; }
-.poster-site { font-size: 10pt; }
+.poster-name { font-weight: var(--weight-heavy); }
+.poster-phone { font-size: var(--poster-phone-size); font-weight: var(--weight-heavy); line-height: var(--poster-line-height); }
+.poster-facts, .poster-where { font-size: var(--poster-text-large); }
+.poster-where { font-weight: var(--weight-semibold); }
+.poster-description { font-size: var(--poster-text); max-width: var(--poster-description-width); overflow-wrap: anywhere; }
+.poster-contact { display: flex; align-items: center; gap: var(--poster-contact-gap); text-align: left; margin-top: auto; padding-top: var(--poster-contact-top); font-size: var(--poster-text); }
+.poster-qr { flex: 0 0 var(--poster-qr); }
+.poster-qr svg { display: block; width: var(--poster-qr); height: var(--poster-qr); }
+.poster-ask { font-size: var(--poster-ask-size); font-weight: var(--weight-heavy); }
+.poster-url { font-size: var(--poster-url-size); font-weight: var(--weight-bold); overflow-wrap: anywhere; margin-top: var(--poster-gap-small); }
+.poster-tip { font-size: var(--poster-text-large); font-weight: var(--weight-bold); }
+.poster-site { font-size: var(--poster-site-size); }
 
 /* On a phone the poster is only a preview: stack it so it stays readable. */
-@media screen and (max-width: 40rem) {
-  .poster { min-height: 0; padding: 1.5rem 1rem; }
-  .poster-kind { font-size: 3rem; }
-  .poster-name { font-size: 2.2rem; }
-  .poster-phone { font-size: 2.4rem; }
+@media screen and (max-width: 40rem) { /* up to bp-cards */
+  .poster { min-height: 0; padding: var(--space-24) var(--space-16); }
+  .poster-kind { font-size: var(--poster-kind-size-phone); }
+  .poster-name { font-size: var(--poster-name-size-phone); }
+  .poster-phone { font-size: var(--poster-phone-size-phone); }
   .poster-photo { width: 100%; height: auto; }
-  .poster-qr svg { width: 48mm; height: 48mm; }
-  .poster-facts, .poster-where { font-size: 1.1rem; }
-  .poster-description, .poster-contact, .poster-tip { font-size: 1rem; }
-  .poster-contact { flex-direction: column; text-align: center; gap: 1rem; margin-top: 1rem; }
-  .poster-ask { font-size: 1.4rem; }
+  .poster-qr svg { width: var(--poster-qr-phone); height: var(--poster-qr-phone); }
+  .poster-facts, .poster-where { font-size: var(--poster-text-large-phone); }
+  .poster-description, .poster-contact, .poster-tip { font-size: var(--font-size-16); }
+  .poster-contact { flex-direction: column; text-align: center; gap: var(--space-16); margin-top: var(--space-16); }
+  .poster-ask { font-size: var(--poster-ask-size-phone); }
 }
 
 @page { size: A4; margin: 0; }
 @media print {
-  .poster-page { background: #fff; }
+  .poster-page { background: var(--paper); }
   .poster-tools { display: none; }
-  .poster { margin: 0; width: 210mm; height: 297mm; min-height: 0; overflow: hidden; }
+  .poster { margin: 0; width: var(--a4-width); height: var(--a4-height); min-height: 0; overflow: hidden; }
   .poster-lost .poster-kind, .poster-found .poster-kind { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
 /* A phone ---------------------------------------------------------------- */
 
-@media (max-width: 30rem) {
+@media (max-width: 30rem) { /* up to bp-phone */
   /* A form's one filled button runs the width of the phone, on every form. */
   form .button-primary, .not-found .button-primary { width: 100%; }
-  .card-place { font-size: var(--font-size-16); line-height: 1.5rem; }
+  .card-place { font-size: var(--font-size-16); line-height: var(--line-height-16); }
 }
 
 /* Wider screens ---------------------------------------------------------- */
 
-@media (min-width: 40rem) {
-  .cards, .lookalikes .cards { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 1.5rem; }
-  .cards-strip { margin: -.5rem -.5rem 0; padding: .5rem .5rem .75rem; scroll-padding-left: .5rem; }
-  .cards-strip .card { flex-basis: 15rem; }
+@media (min-width: 40rem) { /* bp-cards */
+  .cards, .lookalikes .cards { grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr)); gap: var(--space-24); }
+  .cards-strip { margin: calc(-1 * var(--space-8)) calc(-1 * var(--space-8)) 0; padding: var(--space-8) var(--space-8) var(--inner-12); scroll-padding-left: var(--space-8); }
+  .cards-strip .card { flex-basis: var(--strip-card-wide); }
   .gallery { margin: 0; border-radius: var(--r); }
-  .report-detail { padding-top: 1.5rem; }
+  .report-detail { padding-top: var(--space-24); }
   /* Without photos the title is first: it starts where every page's h1 does. */
   .report-detail > .detail-main:first-child > .detail-head { margin-top: 0; }
-  .entry-choices { max-width: 26rem; }
+  .entry-choices { max-width: var(--width-hero); }
 }
-@media (min-width: 48rem) {
-  .wrap { padding: 0 2rem; }
-  h1, .detail-head .detail-title { font-size: 2.25rem; line-height: 2.75rem; }
-  .nav a { font-size: var(--font-size-16); padding: 0 .75rem; }
-  .language-switch { font-size: var(--font-size-16); width: 2.25rem; }
+@media (min-width: 48rem) { /* bp-tablet */
+  .wrap { padding: 0 var(--page-margin-desk); }
+  h1, .detail-head .detail-title { font-size: var(--font-size-h1-desk); line-height: var(--line-height-h1-desk); }
+  .nav a { font-size: var(--font-size-16); padding: 0 var(--nav-pad-desk); }
+  .language-switch { font-size: var(--font-size-16); width: var(--switch-width-desk); }
   /* Fixed tracks, never the labels' width, so the groups stay put between languages. */
-  .footer-nav { grid-template-columns: 14rem 14rem; gap: 0 2rem; }
-  .footer-links a { min-height: 2.25rem; }
-  .footer-write { padding-block: .5rem; }
-  .button-large { width: auto; padding-left: 2.5rem; padding-right: 2.5rem; }
+  .footer-nav { grid-template-columns: var(--footer-track) var(--footer-track); gap: 0 var(--space-32); }
+  .footer-links a { min-height: var(--footer-link-desk); }
+  .footer-write { padding-block: var(--space-8); }
+  .button-large { width: auto; padding-left: var(--button-large-pad-x); padding-right: var(--button-large-pad-x); }
   /* From a tablet up the photos are a grid a mouse can reach, not a strip
      with no scrollbar: the first photo wide, the rest two to a row. */
-  .has-photos .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; overflow: visible; border-radius: 0; }
+  .has-photos .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); overflow: visible; border-radius: 0; }
   .has-photos .gallery-slide { border-radius: var(--r); overflow: hidden; }
   .has-photos .gallery-slide:first-child { grid-column: 1 / -1; }
   .has-photos .gallery-count { display: none; }
   /* The quiet links side by side, across the whole page. */
-  .quiet-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
+  .quiet-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--space-32); }
   .quiet-links .quiet-link + .quiet-link { border-top: 0; }
 }
 
 /* A desk has room for the photos beside the words. */
-@media (min-width: 60rem) {
+@media (min-width: 60rem) { /* bp-desk */
   /* The footer's groups beside the brand block, in their fixed tracks. */
   .footer-inner { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
   .footer-nav { margin-top: 0; }
@@ -1223,27 +1536,27 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
      words would run over the cat, so it keeps the phone's stacked layout. */
   /* The words start at the top, not centred: a longer intro in one language
      must not move the heading or the buttons. */
-  .hero { display: flex; align-items: flex-start; min-height: 32rem; }
+  .hero { display: flex; align-items: flex-start; min-height: var(--hero-min-height-desk); }
   .hero-photo {
-    position: absolute; top: 0; right: 0; width: 58%; height: 100%; max-height: none;
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 40%), linear-gradient(to bottom, #000 80%, transparent);
+    position: absolute; top: 0; right: 0; width: var(--hero-photo-width); height: 100%; max-height: none;
+    -webkit-mask-image: var(--hero-mask-desk);
     -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to right, transparent, #000 40%), linear-gradient(to bottom, #000 80%, transparent);
+    mask-image: var(--hero-mask-desk);
     mask-composite: intersect;
   }
   .hero > .hero-body { width: 100%; margin-top: 0; padding-top: var(--space-48); padding-bottom: var(--space-48); }
-  .hero h1, .hero-lead, .hero-note { max-width: 26rem; }
+  .hero h1, .hero-lead, .hero-note { max-width: var(--width-hero); }
   /* Two lines kept for the intro in either language, so the buttons under
      it start at the same place whichever language is shown. */
-  .hero-lead { min-height: 3rem; }
+  .hero-lead { min-height: var(--hero-lead-height); }
   /* The latest reports: the four newest as a grid a mouse can reach, not a
      strip that hides the rest past its edge. */
   .cards-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; margin: 0; padding: 0; }
   .cards-strip::after { display: none; }
   .cards-strip .card:nth-child(n+5) { display: none; }
-  .list-layout { display: grid; grid-template-columns: 18rem minmax(0, 1fr); gap: 2rem; align-items: start; }
+  .list-layout { display: grid; grid-template-columns: var(--width-filters) minmax(0, 1fr); gap: var(--space-32); align-items: start; }
   .list-layout .filters { margin: 0; }
-  .map-page .map-large { height: 70vh; }
+  .map-page .map-large { height: var(--map-large-height); }
   @supports selector(::details-content) {
     .filters-more { border-top: 0; }
     .filters-more > summary { display: none; }
@@ -1251,9 +1564,9 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
   }
   .list-results > .muted:first-child { margin-top: 0; }
   /* The list of places on the left, their map beside it, staying in view. */
-  .places-layout { display: grid; grid-template-columns: minmax(0, 40rem) minmax(0, 1fr); gap: 3rem; align-items: start; }
-  .places-map-block { position: sticky; top: 1.5rem; margin-top: 1.5rem; }
-  .map-places { height: 70vh; min-height: 22rem; }
+  .places-layout { display: grid; grid-template-columns: minmax(0, var(--width-column)) minmax(0, 1fr); gap: var(--space-48); align-items: start; }
+  .places-map-block { position: sticky; top: var(--space-24); margin-top: var(--space-24); }
+  .map-places { height: var(--map-large-height); min-height: var(--map-large-min-height); }
   /* Two real columns: the photos and, under them, the contact on the left;
      the facts, then sharing and the rest on the right. Floats, not a grid:
      each column stacks without gaps whichever is taller, while the source
@@ -1261,12 +1574,12 @@ ul.errorlist { list-style: none; padding-left: 0; margin: .25rem 0; }
      sticky: the contact form is taller than a screen, and a sticky column
      would hide its button until the right column ended. */
   .report-detail.has-photos { max-width: none; display: flow-root; }
-  .has-photos .gallery, .has-photos .detail-contact { float: left; clear: left; width: 42%; }
-  .has-photos .detail-main, .has-photos .detail-more { float: right; clear: right; width: calc(58% - 3rem); }
+  .has-photos .gallery, .has-photos .detail-contact { float: left; clear: left; width: var(--detail-photos-width); }
+  .has-photos .detail-main, .has-photos .detail-more { float: right; clear: right; width: calc(var(--detail-words-width) - var(--space-48)); }
   .has-photos .detail-head { margin-top: 0; }
-  .has-photos .detail-contact { margin-top: 2rem; }
+  .has-photos .detail-contact { margin-top: var(--space-32); }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) { /* the visitor asked for less motion */
   * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
