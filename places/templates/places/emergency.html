@@ -3,7 +3,7 @@
 {% block content %}
 <div class="places-page">
 <h1>{% translate "Emergency: vets" %}</h1>
-{# The places or the way to them first, so the first "Call" is on the first screen; the call-first tile and the "as of" line after them (docs/DECISIONS.md, "Hitno"). #}
+{# The places or the way to them first, so the first "Call" is on the first screen; the "as of" line right under the places it explains, then the call-first tile; the register's credit ends the page (docs/DECISIONS.md, "Hitno"). #}
 {% if county %}
   {# One county's vets, a few at a time: works without JavaScript and without a position. #}
   <section class="county-places" aria-labelledby="county-title">
@@ -11,18 +11,18 @@
     {% if places %}
       {# Vets only: no kind chip (places/_place.html). #}
       <ul class="places">{% for p in places %}{% include "places/_place.html" with heading="h3" vets_only=True %}{% endfor %}</ul>
+      {% if show_snapshot %}{% include "places/_snapshot.html" %}{% endif %}
       {% if more_url %}<p class="places-more"><a class="button" href="{{ more_url }}">{% translate "Show more" %}</a></p>{% endif %}
-      {% if show_register_credit %}{% register_credit %}{% endif %}
     {% else %}
       <p class="empty">{% translate "We have no vets for this county yet." %}</p>
     {% endif %}
   </section>
   {% include "places/_call_first.html" %}
-  {% if places and show_snapshot %}{% include "places/_snapshot.html" %}{% endif %}
   <p><a class="link-action" href="{% url 'places:emergency' %}#zupanije">{% translate "Choose another county" %}</a></p>
 {% else %}
   {% include "places/_nearest.html" %}
-  {# Never empty: without a published vet the page does not exist (places.public.places_shown). Without the script the counties come right after the h1; with it, js/nearest-vets.js moves the tile and the "as of" line before them. #}
+  <p class="places-snapshot nearest-snapshot" hidden></p>
+  {# Never empty: without a published vet the page does not exist (places.public.places_shown). Without the script the counties come right after the h1; with it, js/nearest-vets.js moves the tile before them. #}
   <section class="counties" id="zupanije" aria-labelledby="counties-title">
     <h2 id="counties-title">{% translate "Choose a county" %}</h2>
     <ul class="county-links">{% for code, name, count in counties %}
@@ -30,9 +30,9 @@
     </ul>
   </section>
   {% include "places/_call_first.html" %}
-  <p class="places-snapshot nearest-snapshot" hidden></p>
 {% endif %}
 <p><a class="link-action" href="{% url 'places:list' %}">{% translate "Show on a map, with filters" %}</a></p>
+{% if county %}{% if show_register_credit %}{% register_credit %}{% endif %}{% else %}<div class="nearest-credit" hidden>{% register_credit %}</div>{% endif %}
 </div>
 {% endblock %}
 {% block scripts %}{% if not county %}<script src="{% static 'js/nearest-vets.js' %}"></script>{% endif %}{% endblock %}
