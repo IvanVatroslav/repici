@@ -10,9 +10,25 @@ from support import alerts, geo, manage, ui, web
 from support.places import PLACES
 from support.scenario import page, person, post_as, report, split_list, visitor
 
+# The app's ALERT_MIN_INTERVAL_SECONDS when the environment does not set it.
+ALERT_INTERVAL_DEFAULT_S = 3600
+# Beyond the alert interval, the time the worker needs to send the alert.
+ALERT_WAIT_MARGIN_S = 30
+# "exactly 2 alerts in total"
+ALERTS_IN_TOTAL = 2
+# A pin this far north and east of the middle of its ~150 m square is about
+# 92 m from it, and still in the square.
+PIN_OFFSET_M = 65
+# How far past a point a place must be to cover one point and not the other.
+BEYOND_M = 200
+# The exact pin is at least this far from the public place.
+PIN_DISTANCE_MIN_M = 80
+# How many leaks a failed check lists.
+SHOWN_LEAKS = 5
+
 
 def alert_interval() -> int:
-    return int(os.environ.get("ALERT_MIN_INTERVAL_SECONDS", "3600"))
+    return int(os.environ.get("ALERT_MIN_INTERVAL_SECONDS", ALERT_INTERVAL_DEFAULT_S))
 
 
 def _point(context, place: str) -> tuple[float, float]:
@@ -22,7 +38,8 @@ def _point(context, place: str) -> tuple[float, float]:
         return PLACES[place]
     match = alerts.COORDINATES.match(place)
     if match:
-        return float(match.group(1)), float(match.group(2))
+        lat, lng = match.groups()
+        return float(lat), float(lng)
     points = getattr(context, "alert_points", {})
     if place in points:
         return points[place]
@@ -148,7 +165,7 @@ def step_receives_alert(context, who, text):
         someone.email,
         lambda m: alerts.ALERT_SUBJECT in m.subject and text in m.body,
         f"{alerts.ALERT_SUBJECT!r} containing {text!r}",
-        timeout=alert_interval() + 30,
+        timeout=alert_interval() + ALERT_WAIT_MARGIN_S,
     )
 
 
@@ -186,10 +203,10 @@ def step_grouped_alert(context, who, one, two):
         someone.email,
         lambda m: alerts.ALERT_SUBJECT in m.subject and one in m.body and two in m.body,
         f"{alerts.ALERT_SUBJECT!r} containing both {one!r} and {two!r}",
-        timeout=alert_interval() + 30,
+        timeout=alert_interval() + ALERT_WAIT_MARGIN_S,
     )
     got = _alerts_to(context, someone)
-    assert len(got) == 2, f"Expected exactly 2 alerts in total, got {len(got)}"
+    assert len(got) == ALERTS_IN_TOTAL, f"Expected exactly 2 alerts in total, got {len(got)}"
     context.first_alert, context.last_email = got[0], email
 
 
@@ -235,15 +252,15 @@ def step_learn_square(context, name):
     public = geo.public_point(context.base_url, posted.public_id)
     # A pin about 92 m from the middle of the same ~150 m square: the public
     # place of a report there is the same middle point.
-    exact = geo.moved(public, 65, 65)
+    exact = geo.moved(public, PIN_OFFSET_M, PIN_OFFSET_M)
     context.alert_points = {
         "the public place": public,
         "the exact pin": exact,
         "a place that covers the public place but not the exact pin": geo.beyond(
-            exact, public, 200
+            exact, public, BEYOND_M
         ),
         "a place that covers the exact pin but not the public place": geo.beyond(
-            public, exact, 200
+            public, exact, BEYOND_M
         ),
     }
 
@@ -259,7 +276,7 @@ def step_same_public(context):
     d = geo.distance_m(public, context.alert_points["the public place"])
     assert d < 1, f"The report's public place is {d:.1f} m from the expected one"
     d = geo.distance_m(public, context.alert_points["the exact pin"])
-    assert d > 80, f"The public place is only {d:.1f} m from the exact pin"
+    assert d > PIN_DISTANCE_MIN_M, f"The public place is only {d:.1f} m from the exact pin"
 
 
 # --- A subscriber's own details --------------------------------------------------------
@@ -287,7 +304,7 @@ def step_ana_never_sees_petra(context):
     seen += [(f"email {m.subject!r}", m.text) for m in context.mailbox.to(ana.email)]
     values = _subscriber_strings(context, "Petra")
     leaks = [(where, v) for where, text in seen for v in values if v in text]
-    assert not leaks, f"Ana was shown Petra's details: {leaks[:5]}"
+    assert not leaks, f"Ana was shown Petra's details: {leaks[:SHOWN_LEAKS]}"
 
 
 @then("no public page or map data contains Petra's address or her home")
@@ -310,4 +327,4 @@ def step_public_never_has_petra(context):
         response = web.get(url)
         assert response.status == HTTPStatus.OK, f"{url} answered {response.status}"
         leaks += [(url, v) for v in values if v in response.text]
-    assert not leaks, f"Petra's details appear publicly: {leaks[:5]}"
+    assert not leaks, f"Petra's details appear publicly: {leaks[:SHOWN_LEAKS]}"
