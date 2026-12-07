@@ -1205,3 +1205,5 @@ app's browser on a local instance with the register's vets: Ličko-senjska
 button, the credit last. Not seen: the nearest list with a position in a
 browser (only in the suite), the staff band (no staff login was made).
 `make lint` fails only on the untracked `.dev/usage/` scripts.
+The whole suite then passed at `3799693` (834 passed, 0 failed, 10
+skipped, 1198 s, 4 shards) before the push to `main`.
