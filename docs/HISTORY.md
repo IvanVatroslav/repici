@@ -1232,3 +1232,15 @@ povraća" lead with the bloat entry and find no broccoli or carrot,
 "cat not breathing" finds no food, "snake bit my dog" finds the two
 bite entries only, "smije li pas mrkvu" no snake bite. Not run: the
 rest of the suite, any page in a browser by hand.
+
+The next item of that list built on 7 December 2026: the sources of a
+first-aid or guide entry no longer read as the bare host. Each is the
+host and the address's last path part (`pdsa.org.uk/…/first-aid-for-burns`),
+from the address alone, so no new text went into the data. One unit test
+in `firstaid/tests/test_drafts.py` (no draft lists two sources that read
+the same) was seen failing with host-only labels. `firstaid.feature`
+and `guide.feature` ran once with the new labels: 55 passed. On the real
+guide drafts (branch `local-with-guide`) a script found no entry with
+two sources that read the same. Not run: the rest of the suite, any
+page in a browser by hand, so a long label's line break on a phone is
+unseen.
