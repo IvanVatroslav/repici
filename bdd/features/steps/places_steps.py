@@ -11,6 +11,21 @@ from support import admin, curated, ui, web
 from support.people import PHONE
 from support.scenario import page, person, split_list
 
+# How much of the page a failed check shows, and how many problems it lists.
+SHOWN_TEXT_CHARS = 600
+SHOWN_PROBLEMS = 8
+SECONDS_PER_MINUTE = 60
+# How far the page's "computed at" time may be from the time in Zagreb.
+SNAPSHOT_TOLERANCE_MINUTES = 2
+# The screen the action rows are measured on: the sweep's first width, tall
+# enough for the rows.
+ACTION_ROW_SCREEN = {"width": 320, "height": 800}
+# "on a phone 375 and 320 px wide and 667 px tall"
+SMALL_PHONE_WIDTHS = (375, 320)
+SMALL_PHONE_HEIGHT = 667
+# "every county's whole row, at least 48 px tall"
+ROW_TARGET_MIN_PX = 48
+
 # --- Staff ------------------------------------------------------------------------
 
 
@@ -572,12 +587,18 @@ def step_no_snapshot_time(context):
 def step_snapshot_time(context):
     text = ui.visible_text(page(context, "he"))
     found = re.search(r"Otvoreno i zatvoreno računamo za (\d\d):(\d\d)", text)
-    assert found, f"The page does not say what time its state is from: {text[:600]}"
+    assert found, f"The page does not say what time its state is from: {text[:SHOWN_TEXT_CHARS]}"
     now = curated.zagreb_now()
-    shown = now.replace(hour=int(found[1]), minute=int(found[2]), second=0, microsecond=0)
+    hour, minute = (int(group) for group in found.groups())
+    shown = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
     # A page loaded just before midnight may be read just after it.
-    minutes = min(abs((now - shown + timedelta(days=d)).total_seconds()) for d in (-1, 0, 1)) / 60
-    assert minutes <= 2, f"The page says {found[0]}, the time in Zagreb is {now:%H:%M}"
+    minutes = (
+        min(abs((now - shown + timedelta(days=d)).total_seconds()) for d in (-1, 0, 1))
+        / SECONDS_PER_MINUTE
+    )
+    assert minutes <= SNAPSHOT_TOLERANCE_MINUTES, (
+        f"The page says {found[0]}, the time in Zagreb is {now:%H:%M}"
+    )
 
 
 @then('the place "{name:Q}" has the button "{label:Q}" that dials "{href:Q}"')
@@ -694,7 +715,7 @@ def step_map_data(context, names):
 
 @then("the map data of vets and shelters, filtered the same way, has only these places: {names}")
 def step_map_data_filtered(context, names):
-    query = page(context, "he").url.partition("?")[2]
+    query = page(context, "he").url.partition("?")[-1]
     assert query, "The page's address carries no filters"
     shown = _map_data_names(f"{context.base_url}{curated.GEOJSON_PATH}?{query}")
     assert sorted(shown) == sorted(split_list(names)), f"The filtered map data has {shown}"
@@ -1035,10 +1056,10 @@ ACTION_ROWS = """async () => {
 )
 def step_measure_action_rows(context, who):
     someone = person(context, who)
-    p = context.cast.new_browser(someone, viewport={"width": 320, "height": 800}, phone=True)
+    p = context.cast.new_browser(someone, viewport=ACTION_ROW_SCREEN, phone=True)
     context.action_rows = {}
     for width in ACTION_ROW_WIDTHS:
-        p.set_viewport_size({"width": width, "height": 800})
+        p.set_viewport_size({"width": width, "height": ACTION_ROW_SCREEN["height"]})
         for prefix in ("", "/en"):
             p.goto(f"{context.base_url}{prefix}{curated.EMERGENCY_PATH}?zupanija=grad-zagreb")
             context.action_rows[(width, "en" if prefix else "hr")] = p.evaluate(ACTION_ROWS)
@@ -1074,7 +1095,7 @@ def step_action_rows(context):
                 # The row's own top may move with the lines above it.
                 if any(abs(a[k] - b[k]) > 1 for k in ("left", "below", "width")):
                     wrong.append(f"{width}: a button moves between the languages")
-    assert not wrong, "; ".join(sorted(set(wrong))[:8])
+    assert not wrong, "; ".join(sorted(set(wrong))[:SHOWN_PROBLEMS])
 
 
 # --- Round 2 of Hitno: the first screen, the page's order, targets, focus --------
@@ -1093,14 +1114,14 @@ FIRST_SCREEN = """() => {
 def step_call_in_first_screen(context):
     p = page(context, "he")
     wrong = []
-    for width in (375, 320):
-        p.set_viewport_size({"width": width, "height": 667})
+    for width in SMALL_PHONE_WIDTHS:
+        p.set_viewport_size({"width": width, "height": SMALL_PHONE_HEIGHT})
         for prefix in ("", "/en"):
             p.goto(f"{context.base_url}{prefix}{curated.EMERGENCY_PATH}")
             expect(p.locator("main .nearest-results .button-primary")).to_be_visible()
             p.evaluate("document.fonts.ready")
             bottom = p.evaluate(FIRST_SCREEN)
-            if bottom > 667:
+            if bottom > SMALL_PHONE_HEIGHT:
                 wrong.append(f"{width} px {prefix or 'hr'}: the button ends at {bottom:.0f} px")
     p.set_viewport_size(PHONE)
     assert not wrong, "; ".join(wrong)
@@ -1153,7 +1174,7 @@ ROW_TARGETS = """() => [...document.querySelectorAll('main .county-links li')].m
 def step_county_rows_are_links(context):
     rows = page(context, "he").evaluate(ROW_TARGETS)
     assert rows, "The page offers no counties"
-    wrong = [r["name"] for r in rows if r["height"] < 48 or not r["whole"]]
+    wrong = [r["name"] for r in rows if r["height"] < ROW_TARGET_MIN_PX or not r["whole"]]
     assert not wrong, f"These counties' rows are not wholly their links: {wrong}"
 
 
