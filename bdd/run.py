@@ -66,10 +66,23 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from http import HTTPStatus
 from pathlib import Path
 
 import results  # bdd/results.py and bdd/shards.py, next to this file
 import shards
+
+MAX_PORT = 65535
+# How long one probe of a starting server may take, and how often it is probed.
+PROBE_TIMEOUT_S = 2
+PROBE_POLL_S = 0.2
+SECRET_KEY_BYTES = 50
+# How long a stopped process may take to exit, and the shortest wait for one.
+STOP_TIMEOUT_S = 10
+STOP_WAIT_MIN_S = 0.1
+# How long the mail catcher and each app may take to start.
+MAIL_START_S = 30
+APP_START_S = 60
 
 ROOT = Path(__file__).resolve().parent.parent
 BDD = ROOT / "bdd"
@@ -197,7 +210,7 @@ def port_for(listener: str) -> int:
     wanted = os.environ.get(variable, "").strip()
     if wanted in ("", "0"):
         return free_port()
-    if not wanted.isdigit() or not 0 < int(wanted) < 65536:
+    if not wanted.isdigit() or not 0 < int(wanted) <= MAX_PORT:
         raise SystemExit(f"{variable} must be a port number, got {wanted!r}")
     return int(wanted)
 
@@ -209,15 +222,15 @@ def wait_http(url: str, timeout: float, procs: list) -> None:
             if proc.poll() is not None:
                 raise RuntimeError(f"{name} exited early; see {LOGS}/{name}.log")
         try:
-            with urllib.request.urlopen(url, timeout=2) as response:
-                if response.status < 500:
+            with urllib.request.urlopen(url, timeout=PROBE_TIMEOUT_S) as response:
+                if response.status < HTTPStatus.INTERNAL_SERVER_ERROR:
                     return
         except urllib.error.HTTPError as exc:
-            if exc.code < 500:
+            if exc.code < HTTPStatus.INTERNAL_SERVER_ERROR:
                 return
         except OSError:
             pass
-        time.sleep(0.2)
+        time.sleep(PROBE_POLL_S)
     raise RuntimeError(f"{url} did not answer within {timeout:.0f} s")
 
 
@@ -229,10 +242,10 @@ def wait_port(port: int, timeout: float, procs: list) -> None:
             if proc.poll() is not None:
                 raise RuntimeError(f"{name} exited early; see {LOGS}/{name}.log")
         try:
-            with socket.create_connection(("127.0.0.1", port), timeout=2):
+            with socket.create_connection(("127.0.0.1", port), timeout=PROBE_TIMEOUT_S):
                 return
         except OSError:
-            time.sleep(0.2)
+            time.sleep(PROBE_POLL_S)
     raise RuntimeError(f"Nothing listened on port {port} within {timeout:.0f} s")
 
 
@@ -273,7 +286,7 @@ def app_environment() -> dict:
     env.update(APP_SETTINGS)
     env.update(
         {
-            "DJANGO_SECRET_KEY": secrets.token_urlsafe(50),
+            "DJANGO_SECRET_KEY": secrets.token_urlsafe(SECRET_KEY_BYTES),
             "DJANGO_ALLOWED_HOSTS": "127.0.0.1,localhost",
             "PYTHONUNBUFFERED": "1",
         }
@@ -340,7 +353,7 @@ def stop_windows(procs: list) -> None:
         if proc.poll() is None:
             shards.kill_tree_windows(proc.pid)
     for _name, proc in procs:
-        proc.wait(timeout=10)
+        proc.wait(timeout=STOP_TIMEOUT_S)
 
 
 def stop(procs: list) -> None:
@@ -350,10 +363,10 @@ def stop(procs: list) -> None:
     for _name, proc in procs:
         if proc.poll() is None:
             os.killpg(proc.pid, signal.SIGTERM)
-    deadline = time.monotonic() + 10
+    deadline = time.monotonic() + STOP_TIMEOUT_S
     for _name, proc in procs:
         try:
-            proc.wait(timeout=max(0.1, deadline - time.monotonic()))
+            proc.wait(timeout=max(STOP_WAIT_MIN_S, deadline - time.monotonic()))
         except subprocess.TimeoutExpired:
             os.killpg(proc.pid, signal.SIGKILL)
             proc.wait()
@@ -525,10 +538,10 @@ def local(args: list[str]) -> int:
             {**app_env, "ALLOW_DATA_RESET": "1"},
         )
         procs.append(("reset-helper", reset_helper))
-        wait_http(f"{mail_url}/health", 30, procs)
-        wait_http(f"{base_url}/", 60, procs)
-        wait_http(f"{short_url}/", 60, procs)
-        wait_port(reset_port, 60, procs)
+        wait_http(f"{mail_url}/health", MAIL_START_S, procs)
+        wait_http(f"{base_url}/", APP_START_S, procs)
+        wait_http(f"{short_url}/", APP_START_S, procs)
+        wait_port(reset_port, APP_START_S, procs)
         log(f"app {base_url}, short-expiry app {short_url}, mail API {mail_url}")
 
         behave_env = {
