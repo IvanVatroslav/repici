@@ -19,9 +19,9 @@ SHOWN_LEAKS = 5
 NOTIFY_WAIT_MARGIN_S = 30
 # "exactly 2 such emails in total"
 GROUPED_EMAILS_IN_TOTAL = 2
-# A Croatian mobile number's network prefix ("091"), left off when the rest
+# A Croatian number's area or network code ("091"), left off when the rest
 # is looked for on its own.
-NETWORK_PREFIX_DIGITS = 3
+AREA_CODE_DIGITS = 3
 
 SENT_HEADING = "Provjeri e-mail"
 PHOTO_LABEL = "Fotografija (nije obavezno)"
@@ -510,7 +510,7 @@ def step_marko_never_sees_phone(context):
     assert phone, "Ana has no phone number in this scenario"
     digits = "".join(c for c in phone if c.isdigit())
     _check_nothing_contains(
-        context, "Marko", [phone, digits, digits[NETWORK_PREFIX_DIGITS:]], "Ana's phone number"
+        context, "Marko", [phone, digits, digits[AREA_CODE_DIGITS:]], "Ana's phone number"
     )
 
 

@@ -8,6 +8,9 @@ from playwright.sync_api import expect
 from support import admin, connections, ui, web
 from support.scenario import page, person, report, split_list
 
+# How much of a page a failed check shows.
+SHOWN_TEXT_CHARS = 1500
+
 FLAG_LINK = "Sumnjiv oglas? Javi nam"
 SEND = "Pošalji moderatorima"
 NOTE_LABEL = "Želiš li nešto dodati?"
@@ -234,5 +237,5 @@ def step_short_answers(context):
         )
         for answer, text in SHORT_ANSWERS.items():
             assert (text in response.text) == (answer == row["answer"]), (
-                f"/{typed} should answer {row['answer']!r}: {response.text[:1500]}"
+                f"/{typed} should answer {row['answer']!r}: {response.text[:SHOWN_TEXT_CHARS]}"
             )

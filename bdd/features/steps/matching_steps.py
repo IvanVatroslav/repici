@@ -17,6 +17,9 @@ from support import admin, ui
 from support import leaks as leak_check
 from support.scenario import page, person, remember_report, split_list, visitor
 
+# "five scores in the row"
+SCORES_IN_ROW = 5
+
 REGION = "Slični oglasi u blizini"
 STILL_COMPARING = "Još uspoređujemo"
 NOT_MINE = "Ovo nije moja životinja"
@@ -334,7 +337,9 @@ def step_admin_pair(context):
     row = p.locator("#result_list tbody tr").filter(has_text=ana_id).filter(has_text=marko_id)
     expect(row).to_have_count(1)
     scores = re.findall(r"\b[01]\.\d{3}\b", row.inner_text())
-    assert len(scores) >= 5, f"Expected five scores in the row, it shows: {row.inner_text()}"
+    assert len(scores) >= SCORES_IN_ROW, (
+        f"Expected five scores in the row, it shows: {row.inner_text()}"
+    )
 
 
 @when("{who:Person} scrolls to the look-alikes")

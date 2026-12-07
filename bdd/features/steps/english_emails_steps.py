@@ -16,6 +16,8 @@ from support import leaks as leak_check
 from support.mailbox import Email
 from support.scenario import person, remember_report, report, visitor
 
+METRES_PER_KM = 1000
+
 # Grouped alerts and emails about finds nearby wait for their interval.
 GROUPED_TIMEOUT = 60
 
@@ -176,7 +178,7 @@ def step_alerts_english(context, who, km, place):
     lat, lng = english.PLACES[place]
     english.fill(p, "lat", f"{lat:.6f}")
     english.fill(p, "lng", f"{lng:.6f}")
-    english.field(p, "radius").select_option(str(km * 1000))
+    english.field(p, "radius").select_option(str(km * METRES_PER_KM))
     english.fill(p, "email", someone.email)
     english.tick(p, "consent")
     english.submit(p, "#alert-form")

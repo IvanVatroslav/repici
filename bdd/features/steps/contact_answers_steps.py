@@ -7,6 +7,10 @@ from behave import then, when
 from support import ui
 from support.scenario import person, report
 
+# Django signs a cookie as value:time:signature; the value is what is left
+# after the last two parts.
+SIGNED_PARTS_AFTER_VALUE = 2
+
 SENT_HEADING = "Provjeri e-mail"
 STARTED_COOKIE = "started_conversations"
 
@@ -42,7 +46,7 @@ def _first_entry(context, who) -> str:
     value = next(c["value"] for c in cookies if c["name"] == STARTED_COOKIE)
     # Django quotes the value and escapes the comma; signed as value:time:signature.
     value = value.strip('"').replace("\\054", ",")
-    payload = unquote(value).rsplit(":", 2)[0]
+    payload = unquote(value).rsplit(":", SIGNED_PARTS_AFTER_VALUE)[0]
     entries = payload.split("|")[-1]
     return entries.split(",")[0]
 

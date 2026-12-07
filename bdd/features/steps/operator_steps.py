@@ -5,6 +5,9 @@ import time
 from behave import then, when
 from support import marker, web
 
+# Waited beyond the interval, so it has surely passed.
+INTERVAL_MARGIN_S = 2
+
 # OPERATOR_EMAIL_INTERVAL_SECONDS in bdd/run.py.
 OPERATOR_INTERVAL_SECONDS = 20
 HEALTH_PATH = "/stanje-sustava/"
@@ -25,7 +28,7 @@ def step_email_links_admin(context, which):
 
 @when("the interval between emails to the moderator has passed")
 def step_interval_passed(context):
-    time.sleep(OPERATOR_INTERVAL_SECONDS + 2)
+    time.sleep(OPERATOR_INTERVAL_SECONDS + INTERVAL_MARGIN_S)
     # The marker's job is queued after the grouped email's job came due, so
     # once the marker has arrived the worker has run that job too.
     marker.wait_for_worker(context)

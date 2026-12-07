@@ -14,6 +14,9 @@ from support.places import (
 )
 from support.scenario import page, post_as, report, share_image_url, visitor
 
+# How much of a page a failed check shows.
+SHOWN_TEXT_CHARS = 300
+
 MAP_DATA = "/oglasi/karta.geojson?scope=all"
 
 # --- Posting with or without a typed area ----------------------------------------
@@ -150,7 +153,7 @@ def step_pin_district_nowhere(context):
     texts["the Instagram caption"] = p.locator("#share-caption").input_value()
     for where, text in texts.items():
         assert DISTRICT_OF_ITS_PUBLIC_PLACE in text, (
-            f"{where} should name {DISTRICT_OF_ITS_PUBLIC_PLACE}: {text[:300]!r}"
+            f"{where} should name {DISTRICT_OF_ITS_PUBLIC_PLACE}: {text[:SHOWN_TEXT_CHARS]!r}"
         )
     found = [where for where, text in texts.items() if DISTRICT_OF_THAT_PIN in text]
     assert not found, f"{DISTRICT_OF_THAT_PIN}, the district of the exact pin, is on: {found}"

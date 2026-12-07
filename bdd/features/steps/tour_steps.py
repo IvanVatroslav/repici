@@ -10,6 +10,9 @@ from support.config import ARTIFACTS
 from support.places import PLACES
 from support.scenario import page, person, share_image_url, visitor
 
+# The height of the tour's screens at another width.
+WIDE_SCREEN_HEIGHT = 900
+
 TOUR = ARTIFACTS / "tour"
 
 
@@ -83,7 +86,7 @@ def step_save_person_wide(context, who, name, width):
     someone = person(context, who)
     p = someone.page
     usual = p.viewport_size
-    p.set_viewport_size({"width": width, "height": 900})
+    p.set_viewport_size({"width": width, "height": WIDE_SCREEN_HEIGHT})
     try:
         _save(someone, name)
     finally:

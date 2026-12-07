@@ -4,6 +4,13 @@ from behave import then, when
 from playwright.sync_api import expect
 from support.scenario import page, person
 
+# Every screen of these steps is this tall; they look at the header.
+SCREEN_HEIGHT = 800
+# The most presses of Tab a step makes looking for a part of the page.
+MAX_TABS = 80
+# The time a pressed key has to start loading another page.
+KEY_RELOAD_WAIT_MS = 800
+
 # The link's look, compared between the current section and the others.
 LINK_LOOK = """a => { const s = getComputedStyle(a);
   return [s.color, s.fontWeight, s.textDecorationLine, s.borderBottomWidth,
@@ -36,7 +43,7 @@ def step_nav_current(context, section):
 @then('the header\'s items read "{items}" on a screen {width:d} px wide')
 def step_nav_items(context, items, width):
     p = page(context, "he")
-    p.set_viewport_size({"width": width, "height": 800})
+    p.set_viewport_size({"width": width, "height": SCREEN_HEIGHT})
     links = _nav_links(p)
     wanted = [item.strip() for item in items.split(",")]
     expect(links).to_have_count(len(wanted))
@@ -63,7 +70,7 @@ def step_open_missing(context, who):
 
 def _tab_until(p, test_js: str, what: str) -> None:
     p.locator("body").click(position={"x": 1, "y": 1})
-    for _ in range(80):
+    for _ in range(MAX_TABS):
         p.keyboard.press("Tab")
         if p.evaluate(test_js):
             return
@@ -135,7 +142,7 @@ def step_press_key(context, who, key):
     p = page(context, who)
     p.evaluate("() => { window.bddStillHere = true; }")
     p.keyboard.press(key)
-    p.wait_for_timeout(800)
+    p.wait_for_timeout(KEY_RELOAD_WAIT_MS)
     p.wait_for_load_state("domcontentloaded")
 
 

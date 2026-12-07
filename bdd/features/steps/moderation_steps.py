@@ -8,6 +8,9 @@ from playwright.sync_api import expect
 from support import admin, photos, ui, web
 from support.scenario import page, person, report, split_list, visitor
 
+# A conversation's link ends in its id and then its token.
+CONVERSATION_ID_PART = -2
+
 
 @when("the moderator signs in to the administration")
 @given("the moderator has signed in to the administration")
@@ -62,7 +65,7 @@ def step_search_by_email(context, who, owner):
 def step_sees_two_reports(context, who, first, second):
     p = page(context, who)
     rows = p.locator("#result_list tbody tr")
-    expect(rows).to_have_count(2)
+    expect(rows).to_have_count(len((first, second)))
     for label in (first, second):
         expect(admin.row_of(p, report(context, label).public_id)).to_have_count(1)
     assert "@" not in p.locator("#result_list").inner_text(), "The list shows an email address"
@@ -179,7 +182,7 @@ def step_has_written(context, who, message, label=None, photo=None):
         -1
     ]
     link = next(u for u in email.links if "/razgovor/" in u)
-    context.conversations[someone.name] = link.rstrip("/").split("/")[-2]
+    context.conversations[someone.name] = link.rstrip("/").split("/")[CONVERSATION_ID_PART]
     context.thread_links = {**getattr(context, "thread_links", {}), someone.name: link}
 
 

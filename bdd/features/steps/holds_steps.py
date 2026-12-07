@@ -11,6 +11,9 @@ from support import ui, web
 from support.places import PLACES
 from support.scenario import own_report, page, person, remember_report, report
 
+# How long a published report may take to land on its page.
+LANDING_WAIT_MS = 15000
+
 # The manage page when the site is checking a report, and the answer after posting one.
 CHECKING_NOTICE = "Ovaj oglas provjeravamo prije nego što ga drugi vide."
 HELD_ANSWER = "Prije nego što ga drugi vide, pregledat će ga moderator"
@@ -29,7 +32,7 @@ def _post(context, who, kind, species, place, **fields):
         p, context.photo_dir, kind=kind, species=species, place=place, email=someone.email, **fields
     )
     ui.publish(p)
-    p.wait_for_url(LANDED, timeout=15000)
+    p.wait_for_url(LANDED, timeout=LANDING_WAIT_MS)
     remember_report(
         context,
         ui.Report(

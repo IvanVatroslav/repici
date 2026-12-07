@@ -7,6 +7,11 @@ from playwright.sync_api import expect
 from support import nearby_finds, ui
 from support.scenario import page, person, post_as, report
 
+# Beyond the grouping interval, the time the worker needs to send.
+GROUPING_WAIT_MARGIN_S = 30
+# "exactly 2 emails about finds nearby"
+FINDS_EMAILS_IN_TOTAL = 2
+
 
 def grouping_interval() -> int:
     # These emails are grouped by the alerts' interval (alerts/nearby.py).
@@ -170,7 +175,7 @@ def step_receives_linking(context, who, other):
         someone.email,
         lambda m: nearby_finds.SUBJECT in m.subject and _links_to(m, posted),
         f"about finds nearby linking to {posted.url}",
-        timeout=grouping_interval() + 30,
+        timeout=grouping_interval() + GROUPING_WAIT_MARGIN_S,
     )
 
 
@@ -189,10 +194,12 @@ def step_grouped(context, who, one, two):
         someone.email,
         has_both,
         f"about finds nearby linking to both {first.url} and {second.url}",
-        timeout=grouping_interval() + 30,
+        timeout=grouping_interval() + GROUPING_WAIT_MARGIN_S,
     )
     got = _emails_to(context, someone)
-    assert len(got) == 2, f"Expected exactly 2 emails about finds nearby, got {len(got)}"
+    assert len(got) == FINDS_EMAILS_IN_TOTAL, (
+        f"Expected exactly 2 emails about finds nearby, got {len(got)}"
+    )
     context.first_nearby_email, context.last_email = got[0], email
 
 
