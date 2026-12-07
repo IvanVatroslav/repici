@@ -22,9 +22,10 @@
    after the first five, under its own heading; the tile leaves it to
    "More vets".
 
-   On /hitno/ the script puts the lavender tile and the "open and closed as
-   of" line after this block and before the counties; without the script the
-   counties come first, as the block is empty.
+   On /hitno/ the "open and closed as of" line stands right after this block
+   (places/emergency.html), and the script puts the lavender tile after it,
+   before the counties; without the script the counties come first, as the
+   block is empty.
 
    In the first-aid tile a place is compact: its name, the distance and
    "Call"; a line that is the same for every place shown (how it is known,
@@ -102,7 +103,7 @@
     this.results = block.querySelector(".nearest-results");
     this.credit = block.querySelector(".nearest-credit") || document.querySelector(".nearest-credit");
     this.tile = block.dataset.oneTitle === undefined;
-    // On /hitno/ the "open and closed as of" line stands after the call-first tile.
+    // On /hitno/ the "open and closed as of" line stands right after the block.
     this.snapshotLine = this.tile ? null : document.querySelector(".nearest-snapshot");
     this.limit = parseInt(this.data.limit, 10);
     this.here = null;
@@ -135,15 +136,12 @@
     });
   };
 
-  // With the script the nearest block is the page's first part: the tile and
-  // the "as of" line move from after the counties to before them.
+  // With the script the nearest block is the page's first part: the tile
+  // moves from after the counties to before them.
   function reorderPage() {
     var counties = document.getElementById("zupanije");
-    if (!counties) return;
-    [".call-first", ".nearest-snapshot"].forEach(function (selector) {
-      var part = document.querySelector(selector);
-      if (part) counties.parentNode.insertBefore(part, counties);
-    });
+    var tile = document.querySelector(".call-first");
+    if (counties && tile) counties.parentNode.insertBefore(tile, counties);
   }
 
   // One sentence instead of the button: refused, or the list did not load.
@@ -307,6 +305,8 @@
       this.results.appendChild(this.compactList(shown));
     } else {
       var restCount = this.restShown || first;
+      // "Show more" never hides a single place, as on the county lists.
+      if (order.rest.length === restCount + 1) restCount += 1;
       var rest = order.rest.slice(0, restCount);
       if (order.open.length) {
         this.results.appendChild(this.list(this.data.openTitle, order.open, true));
