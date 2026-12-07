@@ -12,10 +12,12 @@ from core.characters import is_ascii_digits
 from core.forms import ErrorSummaryMixin, HoneypotMixin
 
 from . import donations, links, public_text
-from .geo import make_point
+from .geo import COORDINATE_DECIMALS, LATITUDE_LIMIT, LONGITUDE_LIMIT, make_point
 from .images import ACCEPT_ATTR, ProcessedPhoto, process_upload
 from .models import (
+    DESCRIPTION_MAX_LENGTH,
     FUNDRAISER_TYPES,
+    MICROCHIP_MAX_LENGTH,
     AgeBand,
     CoatPattern,
     Colour,
@@ -29,6 +31,17 @@ from .models import (
 
 COLLAR_CHOICES = [("unknown", _("Don't know")), ("yes", _("Yes")), ("no", _("No"))]
 RADIUS_CHOICES = [("1", "1 km"), ("2", "2 km"), ("5", "5 km"), ("10", "10 km"), ("25", "25 km")]
+# The list's radius around a chosen place when no distance was chosen.
+DEFAULT_NEAR_KM = 5.0
+# Room for the spaces people type in an IBAN; it is stored without them.
+IBAN_INPUT_MAX_LENGTH = 40
+MICROCHIP_MIN_DIGITS = 9
+MICROCHIP_MAX_DIGITS = 15
+DESCRIPTION_ROWS = 4
+# How far after the server's now an event may be dated, and how long before it.
+
+EVENT_FUTURE_TOLERANCE = timedelta(minutes=30)
+EVENT_MAX_AGE = timedelta(days=365)
 
 # Fields shown per report type, and which of them are required.
 TYPE_FIELDS = {
@@ -235,15 +248,15 @@ class ReportDetailsForm(forms.ModelForm):
     lat = forms.FloatField(
         label=_("Latitude"),
         required=False,
-        min_value=-90,
-        max_value=90,
+        min_value=-LATITUDE_LIMIT,
+        max_value=LATITUDE_LIMIT,
         widget=forms.NumberInput(attrs={"step": "any", "inputmode": "decimal"}),
     )
     lng = forms.FloatField(
         label=_("Longitude"),
         required=False,
-        min_value=-180,
-        max_value=180,
+        min_value=-LONGITUDE_LIMIT,
+        max_value=LONGITUDE_LIMIT,
         widget=forms.NumberInput(attrs={"step": "any", "inputmode": "decimal"}),
     )
 
@@ -266,8 +279,7 @@ class ReportDetailsForm(forms.ModelForm):
     donation_iban = forms.CharField(
         label=_("IBAN for donations (optional)"),
         required=False,
-        # Room for the spaces people type; stored without them.
-        max_length=40,
+        max_length=IBAN_INPUT_MAX_LENGTH,
         help_text=_(
             "Only a Croatian IBAN (HR and 19 digits). This will be shown publicly, "
             "with the account holder's name."
@@ -319,8 +331,12 @@ class ReportDetailsForm(forms.ModelForm):
             "species": forms.RadioSelect,
             "sex": forms.RadioSelect,
             "size": forms.RadioSelect,
-            "description": forms.Textarea(attrs={"rows": 4, "maxlength": 2000}),
-            "microchip_number": forms.TextInput(attrs={"inputmode": "numeric", "maxlength": 32}),
+            "description": forms.Textarea(
+                attrs={"rows": DESCRIPTION_ROWS, "maxlength": DESCRIPTION_MAX_LENGTH}
+            ),
+            "microchip_number": forms.TextInput(
+                attrs={"inputmode": "numeric", "maxlength": MICROCHIP_MAX_LENGTH}
+            ),
         }
 
     def __init__(self, *args, report_type: str, **kwargs):
@@ -373,8 +389,8 @@ class ReportDetailsForm(forms.ModelForm):
             local = timezone.localtime(instance.event_at)
             self.initial.setdefault("event_date", local.date())
             self.initial.setdefault("event_time", local.time().replace(second=0, microsecond=0))
-            self.initial.setdefault("lat", round(instance.location.y, 6))
-            self.initial.setdefault("lng", round(instance.location.x, 6))
+            self.initial.setdefault("lat", round(instance.location.y, COORDINATE_DECIMALS))
+            self.initial.setdefault("lng", round(instance.location.x, COORDINATE_DECIMALS))
             self.initial["has_collar"] = {True: "yes", False: "no"}.get(
                 instance.has_collar, "unknown"
             )
@@ -467,7 +483,10 @@ class ReportDetailsForm(forms.ModelForm):
         value = "".join(self.cleaned_data.get("microchip_number", "").split())
         # Plain 0 to 9 only: a chip reader shows nothing else, and reports
         # are matched on this number as text.
-        if value and (not is_ascii_digits(value) or not 9 <= len(value) <= 15):
+        if value and (
+            not is_ascii_digits(value)
+            or not MICROCHIP_MIN_DIGITS <= len(value) <= MICROCHIP_MAX_DIGITS
+        ):
             raise ValidationError(_("A microchip number has 9 to 15 digits."))
         return value
 
@@ -481,9 +500,9 @@ class ReportDetailsForm(forms.ModelForm):
         if date and time:
             event_at = timezone.make_aware(datetime.combine(date, time))
             now = timezone.now()
-            if event_at > now + timedelta(minutes=30):
+            if event_at > now + EVENT_FUTURE_TOLERANCE:
                 self.add_error("event_date", _("The date and time cannot be in the future."))
-            elif event_at < now - timedelta(days=365):
+            elif event_at < now - EVENT_MAX_AGE:
                 self.add_error("event_date", _("The date cannot be more than a year ago."))
             cleaned["event_at"] = event_at
         self._clean_location(cleaned)
@@ -742,8 +761,18 @@ class ReportFilterForm(forms.Form):
         required=False,
         choices=[("active", _("Active only")), ("all", _("Also resolved and expired"))],
     )
-    lat = forms.FloatField(required=False, min_value=-90, max_value=90, widget=forms.HiddenInput)
-    lng = forms.FloatField(required=False, min_value=-180, max_value=180, widget=forms.HiddenInput)
+    lat = forms.FloatField(
+        required=False,
+        min_value=-LATITUDE_LIMIT,
+        max_value=LATITUDE_LIMIT,
+        widget=forms.HiddenInput,
+    )
+    lng = forms.FloatField(
+        required=False,
+        min_value=-LONGITUDE_LIMIT,
+        max_value=LONGITUDE_LIMIT,
+        widget=forms.HiddenInput,
+    )
     km = forms.TypedChoiceField(
         label=_("Within"), required=False, choices=RADIUS_CHOICES, coerce=float, empty_value=None
     )
@@ -758,7 +787,8 @@ class ReportFilterForm(forms.Form):
         if data.get("species"):
             qs = qs.filter(species=data["species"])
         if self.near_point is not None:
-            qs = qs.near(self.near_point, data.get("km") or 5.0)
+            qs = qs.near(self.near_point, data.get("km") or DEFAULT_NEAR_KM)
+
         return qs
 
     @property

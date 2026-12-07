@@ -13,6 +13,9 @@ from django.utils import dateformat, timezone
 from django.utils.translation import pgettext
 
 TIME_FORMAT = "H:i"
+SECONDS_PER_MINUTE = 60
+SECONDS_PER_HOUR = 60 * SECONDS_PER_MINUTE
+SECONDS_PER_DAY = 24 * SECONDS_PER_HOUR
 
 
 def _local(value: date | datetime) -> date | datetime:

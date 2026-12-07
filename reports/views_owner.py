@@ -1,6 +1,7 @@
 """Owner views: manage a report via the magic link token or the ownership cookie."""
 
 import functools
+from http import HTTPStatus
 
 from django.conf import settings
 from django.contrib import messages
@@ -32,11 +33,14 @@ from .forms import (
     PhotoAddForm,
     ReportDetailsForm,
 )
-from .images import ACCEPT_ATTR
+from .images import ACCEPT_ATTR, BYTES_PER_MB
 from .models import Report, ReportType, Status, photo_required
 from .public import poster_url, to_public
 from .search_plan import current_stage, shown_plan
 from .sharing import offered, share_context, update_context
+
+# Link emails one address may ask for in LINK_REQUEST_RATE_WINDOW.
+LINK_EMAIL_RATE_LIMIT = 3
 
 
 def owner_required(view):
@@ -48,7 +52,9 @@ def owner_required(view):
     """
 
     def no_access(request, public_id):
-        return render(request, "reports/no_access.html", {"public_id": public_id}, status=403)
+        return render(
+            request, "reports/no_access.html", {"public_id": public_id}, status=HTTPStatus.FORBIDDEN
+        )
 
     @functools.wraps(view)
     def wrapper(request, public_id: str, token: str | None = None):
@@ -71,7 +77,7 @@ def owner_required(view):
             return no_access(request, public_id)
         request.owner_token = token if token_ok else None
         response = view(request, report)
-        if token_ok and report.pk is not None and response.status_code < 400:
+        if token_ok and report.pk is not None and response.status_code < HTTPStatus.BAD_REQUEST:
             # Opening the magic link also remembers this browser.
             ownership.remember(request, response, public_id)
         return response
@@ -376,12 +382,12 @@ def edit(request, report):
             if photo_form is not None:
                 _add_chosen_photos(request, updated, photo_form)
             return redirect(ownership.owner_url("manage", report.public_id, request.owner_token))
-        status = 400
+        status = HTTPStatus.BAD_REQUEST
     else:
         form = ReportDetailsForm(instance=report, report_type=report.report_type)
         phone_form = _phone_form(contact)
         nearby_form = _nearby_form(report)
-        status = 200
+        status = HTTPStatus.OK
     photos = list(report.photos.all())
     return render(
         request,
@@ -411,7 +417,7 @@ def edit(request, report):
             photos_required=photo_required(report.report_type, report.is_dead),
             max_photos=settings.REPORT_MAX_PHOTOS,
             free_slots=settings.REPORT_MAX_PHOTOS - len(photos),
-            max_mb=settings.PHOTO_MAX_BYTES // (1024 * 1024),
+            max_mb=settings.PHOTO_MAX_BYTES // BYTES_PER_MB,
             min_side=settings.PHOTO_MIN_SIDE,
             photo_accept=ACCEPT_ATTR,
             map_config=map_config(),
@@ -532,7 +538,7 @@ def link_request(request):
             limit, window = settings.LINK_REQUEST_RATE_LIMIT, settings.LINK_REQUEST_RATE_WINDOW
             if not (
                 ratelimit.is_limited("link-ip", ip, limit, window)
-                or ratelimit.is_limited("link-email", email, 3, window)
+                or ratelimit.is_limited("link-email", email, LINK_EMAIL_RATE_LIMIT, window)
             ):
                 ratelimit.record("link-ip", ip, window)
                 ratelimit.record("link-email", email, window)
@@ -566,7 +572,9 @@ def reminder_action(request, public_id: str, action: str, token: str):
         else nudges.check_action_token(token, public_id, action, report.reminder_links_run)
     )
     if state == nudges.FORGED:
-        return render(request, "reports/no_access.html", {"public_id": public_id}, status=403)
+        return render(
+            request, "reports/no_access.html", {"public_id": public_id}, status=HTTPStatus.FORBIDDEN
+        )
     if state == nudges.DEAD:
         # Our own link, but the report was made active again, fresh links
         # were asked for, or it is too old: say so, not "not your report".
@@ -574,7 +582,7 @@ def reminder_action(request, public_id: str, action: str, token: str):
             request,
             "reports/reminder_link_dead.html",
             {"max_age_days": settings.NUDGE_LINK_MAX_AGE_DAYS},
-            status=410,
+            status=HTTPStatus.GONE,
         )
     done = ""
     if request.method == "POST":

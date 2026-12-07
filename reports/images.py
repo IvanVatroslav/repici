@@ -23,6 +23,8 @@ from django.utils.translation import gettext as _
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pillow_heif import register_heif_opener
 
+from .geo import COORDINATE_DECIMALS, LATITUDE_LIMIT, LONGITUDE_LIMIT
+
 register_heif_opener()
 
 # Pillow format names. pillow-heif reports both .heic and .heif files as "HEIF".
@@ -31,6 +33,22 @@ ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP", "HEIF"}
 # MIME types, so the extensions are listed too.
 ACCEPT_ATTR = "image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
 GPS_IFD = 0x8825
+# Tags inside the GPS IFD, as the EXIF standard numbers them.
+GPS_LATITUDE_REF = 1
+GPS_LATITUDE = 2
+GPS_LONGITUDE_REF = 3
+GPS_LONGITUDE = 4
+MINUTES_PER_DEGREE = 60.0
+SECONDS_PER_DEGREE = 3600.0
+# The perceptual hash compares an 8x8 grid of brightness steps: 64 bits.
+DHASH_SIZE = 8
+HEX_BASE = 16
+# A transparent upload is laid on white.
+WHITE = (255, 255, 255)
+BYTES_PER_MB = 1024 * 1024
+# JPEG quality of the stored photo and of its thumbnail.
+PHOTO_JPEG_QUALITY = 85
+THUMB_JPEG_QUALITY = 80
 
 
 @dataclass
@@ -54,7 +72,7 @@ def _ratio(value) -> float:
 
 def _dms_to_degrees(dms) -> float:
     d, m, s = (_ratio(v) for v in dms)
-    return d + m / 60.0 + s / 3600.0
+    return d + m / MINUTES_PER_DEGREE + s / SECONDS_PER_DEGREE
 
 
 def extract_gps(img: Image.Image) -> tuple[float, float] | None:
@@ -63,25 +81,28 @@ def extract_gps(img: Image.Image) -> tuple[float, float] | None:
         gps = img.getexif().get_ifd(GPS_IFD)
     except Exception:
         return None
-    if not gps or 2 not in gps or 4 not in gps:
+    if not gps or GPS_LATITUDE not in gps or GPS_LONGITUDE not in gps:
         return None
     try:
-        lat = _dms_to_degrees(gps[2])
-        lng = _dms_to_degrees(gps[4])
+        lat = _dms_to_degrees(gps[GPS_LATITUDE])
+        lng = _dms_to_degrees(gps[GPS_LONGITUDE])
     except Exception:
         return None
-    lat_ref = str(gps.get(1, "N")).strip().upper()
-    lng_ref = str(gps.get(3, "E")).strip().upper()
+    lat_ref = str(gps.get(GPS_LATITUDE_REF, "N")).strip().upper()
+    lng_ref = str(gps.get(GPS_LONGITUDE_REF, "E")).strip().upper()
     if lat_ref.startswith("S"):
         lat = -lat
     if lng_ref.startswith("W"):
         lng = -lng
-    if not (-90 <= lat <= 90 and -180 <= lng <= 180) or (lat == 0 and lng == 0):
+    in_range = (
+        -LATITUDE_LIMIT <= lat <= LATITUDE_LIMIT and -LONGITUDE_LIMIT <= lng <= LONGITUDE_LIMIT
+    )
+    if not in_range or (lat == 0 and lng == 0):
         return None
-    return round(lat, 6), round(lng, 6)
+    return round(lat, COORDINATE_DECIMALS), round(lng, COORDINATE_DECIMALS)
 
 
-def dhash(img: Image.Image, size: int = 8) -> str:
+def dhash(img: Image.Image, size: int = DHASH_SIZE) -> str:
     """64-bit difference hash as 16 hex characters (for near-duplicate checks)."""
     small = img.convert("L").resize((size + 1, size), Image.Resampling.LANCZOS)
     pixels = small.tobytes()  # one byte per pixel in mode "L"
@@ -95,13 +116,13 @@ def dhash(img: Image.Image, size: int = 8) -> str:
 
 
 def hamming(hash_a: str, hash_b: str) -> int:
-    return (int(hash_a, 16) ^ int(hash_b, 16)).bit_count()
+    return (int(hash_a, HEX_BASE) ^ int(hash_b, HEX_BASE)).bit_count()
 
 
 def _to_rgb(img: Image.Image) -> Image.Image:
     if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
         rgba = img.convert("RGBA")
-        background = Image.new("RGB", rgba.size, (255, 255, 255))
+        background = Image.new("RGB", rgba.size, WHITE)
         background.paste(rgba, mask=rgba.getchannel("A"))
         return background
     return img.convert("RGB")
@@ -121,7 +142,7 @@ def process_upload(uploaded) -> ProcessedPhoto:
     if uploaded.size > settings.PHOTO_MAX_BYTES:
         raise ValidationError(
             _("%(name)s is too large. The limit is %(mb)d MB per photo.")
-            % {"name": name, "mb": settings.PHOTO_MAX_BYTES // (1024 * 1024)}
+            % {"name": name, "mb": settings.PHOTO_MAX_BYTES // BYTES_PER_MB}
         )
     uploaded.seek(0)
     raw = uploaded.read()
@@ -176,12 +197,12 @@ def process_upload(uploaded) -> ProcessedPhoto:
     img.info = {}
     max_side = settings.PHOTO_STORED_MAX_SIDE
     img.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
-    image_bytes = _encode_jpeg(img, quality=85)
+    image_bytes = _encode_jpeg(img, quality=PHOTO_JPEG_QUALITY)
 
     thumb = img.copy()
     thumb_side = settings.PHOTO_THUMB_SIDE
     thumb.thumbnail((thumb_side, thumb_side), Image.Resampling.LANCZOS)
-    thumb_bytes = _encode_jpeg(thumb, quality=80)
+    thumb_bytes = _encode_jpeg(thumb, quality=THUMB_JPEG_QUALITY)
 
     return ProcessedPhoto(
         image_bytes=image_bytes,

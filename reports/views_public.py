@@ -9,6 +9,8 @@ which returns a PublicPhone or None, and only the report page and the poster
 ask for it.
 """
 
+from http import HTTPStatus
+
 from django.conf import settings
 from django.contrib import messages
 from django.core.cache import caches
@@ -24,6 +26,7 @@ from django.views.decorators.vary import vary_on_headers
 
 from adapters.maps import map_config, tile_source
 from contacts.disclosure import public_phone
+from core.dates import SECONDS_PER_DAY
 from core.languages import leave_out_twin
 from core.links import absolute
 from core.search_engines import mark_indexable, open_to_search_engines
@@ -48,6 +51,13 @@ CODE_MATCHES = 24
 # Link previews and shares fetch the image again after this; the ETag makes
 # that cheap when nothing changed.
 SHARE_IMAGE_MAX_AGE = 600
+REPORTS_PER_PAGE = 24
+# Recent reports in the home page's strip.
+HOME_RECENT_COUNT = 6
+# Two rows are enough to tell one match from several.
+ROWS_TO_TELL_ONE = 2
+# The blank border around the poster's QR code, in modules: the QR standard's quiet zone.
+QR_QUIET_ZONE = 4
 
 
 @require_safe
@@ -55,7 +65,7 @@ def _being_checked(request):
     """The "being checked" 404: nothing of the report, its id included, so
     the language links lead to the home pages, not to the report's twin."""
     leave_out_twin(request)
-    return render(request, "reports/being_checked.html", status=404)
+    return render(request, "reports/being_checked.html", status=HTTPStatus.NOT_FOUND)
 
 
 @open_to_search_engines
@@ -63,7 +73,7 @@ def home(request):
     # Reports with a photo first: the strip is the home page's picture of the site.
     with_photo = Exists(Photo.objects.filter(report=OuterRef("pk")))
     latest = public_queryset().currently_active().order_by(with_photo.desc(), "-event_at", "-id")
-    recent = [to_public(r) for r in latest[:6]]
+    recent = [to_public(r) for r in latest[:HOME_RECENT_COUNT]]
     return render(
         request, "reports/home.html", {"recent": recent, "home_count": home_count.shown_total()}
     )
@@ -212,7 +222,7 @@ def short_code(request, code: str):
     if not found:
         checked = Report.objects.filter(public_id__startswith=code.lower(), status=Status.REVIEW)
         # Among public and checked reports together the checked one is the only match.
-        if checked[:2].count() == 1:
+        if checked[:ROWS_TO_TELL_ONE].count() == 1:
             return _being_checked(request)
         raise Http404
     if len(found) == 1:
@@ -259,7 +269,7 @@ def poster(request, public_id: str):
             "report_url_short": codes.typed_address(public_id),
             "description": cut(" ".join(public.description.split()), POSTER_DESCRIPTION_LIMIT),
             # Our own address rendered by segno: no user text reaches this markup.
-            "qr_svg": mark_safe(qr.svg_inline(border=4, omitsize=True)),  # noqa: S308
+            "qr_svg": mark_safe(qr.svg_inline(border=QR_QUIET_ZONE, omitsize=True)),  # noqa: S308
         },
     )
 
@@ -274,7 +284,7 @@ def _filtered(request):
 @open_to_search_engines
 def report_list(request):
     form, qs = _filtered(request)
-    page = Paginator(qs, 24).get_page(request.GET.get("stranica"))
+    page = Paginator(qs, REPORTS_PER_PAGE).get_page(request.GET.get("stranica"))
     query = request.GET.copy()
     query.pop("stranica", None)
     return render(
@@ -324,7 +334,7 @@ def privacy(request):
             "alert_unconfirmed_days": settings.ALERT_UNCONFIRMED_DAYS,
             "flag_days": settings.FLAG_RETENTION_DAYS,
             "sign_in_days": settings.AXES_LOG_RETENTION_DAYS,
-            "cookie_days": settings.OWNER_COOKIE_MAX_AGE // (24 * 3600),
+            "cookie_days": settings.OWNER_COOKIE_MAX_AGE // SECONDS_PER_DAY,
             "fundraisers": settings.FUNDRAISING,
             "tile_host": tile_source(settings.MAP_TILE_URL).split("://", 1)[1],
         },

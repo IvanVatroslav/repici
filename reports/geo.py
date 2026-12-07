@@ -6,12 +6,21 @@ from django.conf import settings
 from django.contrib.gis.geos import Point
 
 METERS_PER_DEGREE_LAT = 111_320.0
+# The spatial reference of every stored point: WGS 84 latitude and longitude.
+WGS84_SRID = 4326
+# The largest latitude and longitude in degrees, north or south, east or west.
+LATITUDE_LIMIT = 90
+LONGITUDE_LIMIT = 180
+# Decimal places a coordinate is rounded to (about 11 cm).
+COORDINATE_DECIMALS = 6
+# A grid cell's centre is half a step past its lower edge.
+CELL_CENTRE = 0.5
 ZAGREB_BOUNDS = (45.6, 15.7, 46.0, 16.3)  # rough box, used only for UI hints
 
 
 def make_point(lat: float, lng: float) -> Point:
     """A WGS 84 point. PostGIS and GEOS take (x, y), which is (longitude, latitude)."""
-    return Point(float(lng), float(lat), srid=4326)
+    return Point(float(lng), float(lat), srid=WGS84_SRID)
 
 
 def snap_to_grid(lat: float, lng: float, meters: int | None = None) -> tuple[float, float]:
@@ -28,11 +37,11 @@ def snap_to_grid(lat: float, lng: float, meters: int | None = None) -> tuple[flo
     # would publish a pin that sits on a grid line unchanged, and int() would
     # make the cells that touch the equator or Greenwich twice as large.
     row = math.floor(lat / lat_step)
-    snapped_lat = (row + 0.5) * lat_step
+    snapped_lat = (row + CELL_CENTRE) * lat_step
     lng_step = meters / (METERS_PER_DEGREE_LAT * math.cos(math.radians(snapped_lat)))
     col = math.floor(lng / lng_step)
-    snapped_lng = (col + 0.5) * lng_step
-    return round(snapped_lat, 6), round(snapped_lng, 6)
+    snapped_lng = (col + CELL_CENTRE) * lng_step
+    return round(snapped_lat, COORDINATE_DECIMALS), round(snapped_lng, COORDINATE_DECIMALS)
 
 
 def public_point_for(point: Point) -> Point:

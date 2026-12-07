@@ -27,13 +27,32 @@ from django.utils.translation import pgettext_lazy
 from pgvector.django import VectorField
 
 from .donations import HOLDER_MAX_LENGTH, IBAN_LENGTH, validate_iban
-from .geo import public_point_for
+from .geo import WGS84_SRID, public_point_for
 from .links import MAX_LENGTH as MAX_LINK_LENGTH
 from .links import validate_fundraiser_url, validate_video_url
 
 PUBLIC_ID_ALPHABET = "23456789abcdefghjkmnpqrstuvwxyz"
 PUBLIC_ID_LENGTH = 10
 EMBEDDING_DIMENSIONS = 512
+# Column widths, in characters.
+PUBLIC_ID_MAX_LENGTH = 16
+# Every choice column: room for the longest stored choice value.
+CHOICE_MAX_LENGTH = 10
+COAT_PATTERN_MAX_LENGTH = 15
+NAME_MAX_LENGTH = 80
+DESCRIPTION_MAX_LENGTH = 2000
+MICROCHIP_MAX_LENGTH = 32
+SECRET_MARK_MAX_LENGTH = 200
+AREA_NAME_MAX_LENGTH = 120
+LANGUAGE_MAX_LENGTH = 8
+FILE_PATH_MAX_LENGTH = 200
+# A SHA-256 digest and a 64-bit dHash, in hex digits.
+SHA256_HEX_LENGTH = 64
+PHASH_HEX_LENGTH = 16
+MODEL_NAME_MAX_LENGTH = 100
+VERSION_MAX_LENGTH = 50
+# Random bytes in a stored photo's file name, so names cannot be guessed.
+PHOTO_NAME_RANDOM_BYTES = 8
 
 
 def new_public_id() -> str:
@@ -177,29 +196,42 @@ class ReportQuerySet(models.QuerySet):
 
 class Report(models.Model):
     public_id = models.CharField(
-        _("public id"), max_length=16, unique=True, default=new_public_id, editable=False
+        _("public id"),
+        max_length=PUBLIC_ID_MAX_LENGTH,
+        unique=True,
+        default=new_public_id,
+        editable=False,
     )
-    report_type = models.CharField(_("report type"), max_length=10, choices=ReportType.choices)
-    species = models.CharField(_("species"), max_length=10, choices=Species.choices)
+    report_type = models.CharField(
+        _("report type"), max_length=CHOICE_MAX_LENGTH, choices=ReportType.choices
+    )
+    species = models.CharField(_("species"), max_length=CHOICE_MAX_LENGTH, choices=Species.choices)
     status = models.CharField(
-        _("status"), max_length=10, choices=Status.choices, default=Status.ACTIVE
+        _("status"), max_length=CHOICE_MAX_LENGTH, choices=Status.choices, default=Status.ACTIVE
     )
 
-    name = models.CharField(_("name or title"), max_length=80, blank=True)
-    description = models.TextField(_("description"), blank=True, max_length=2000)
-    sex = models.CharField(_("sex"), max_length=10, choices=Sex.choices, default=Sex.UNKNOWN)
+    name = models.CharField(_("name or title"), max_length=NAME_MAX_LENGTH, blank=True)
+    description = models.TextField(_("description"), blank=True, max_length=DESCRIPTION_MAX_LENGTH)
+    sex = models.CharField(
+        _("sex"), max_length=CHOICE_MAX_LENGTH, choices=Sex.choices, default=Sex.UNKNOWN
+    )
     colours = ArrayField(
-        models.CharField(max_length=10, choices=Colour.choices),
+        models.CharField(max_length=CHOICE_MAX_LENGTH, choices=Colour.choices),
         verbose_name=_("colours"),
         default=list,
         blank=True,
     )
     coat_pattern = models.CharField(
-        _("coat pattern"), max_length=15, choices=CoatPattern.choices, default=CoatPattern.UNKNOWN
+        _("coat pattern"),
+        max_length=COAT_PATTERN_MAX_LENGTH,
+        choices=CoatPattern.choices,
+        default=CoatPattern.UNKNOWN,
     )
-    size = models.CharField(_("size"), max_length=10, choices=Size.choices, default=Size.UNKNOWN)
+    size = models.CharField(
+        _("size"), max_length=CHOICE_MAX_LENGTH, choices=Size.choices, default=Size.UNKNOWN
+    )
     age_band = models.CharField(
-        _("age"), max_length=10, choices=AgeBand.choices, default=AgeBand.UNKNOWN
+        _("age"), max_length=CHOICE_MAX_LENGTH, choices=AgeBand.choices, default=AgeBand.UNKNOWN
     )
     has_collar = models.BooleanField(_("collar"), null=True, blank=True)
     # A found or spotted animal that is no longer alive: named so everywhere
@@ -230,16 +262,18 @@ class Report(models.Model):
     )
 
     # Private fields: never rendered on public pages.
-    microchip_number = models.CharField(_("microchip number"), max_length=32, blank=True)
-    secret_mark = models.CharField(_("secret mark"), max_length=200, blank=True)
+    microchip_number = models.CharField(
+        _("microchip number"), max_length=MICROCHIP_MAX_LENGTH, blank=True
+    )
+    secret_mark = models.CharField(_("secret mark"), max_length=SECRET_MARK_MAX_LENGTH, blank=True)
 
     event_at = models.DateTimeField(_("date and time"))
-    location = gis_models.PointField(_("exact location"), geography=True, srid=4326)
+    location = gis_models.PointField(_("exact location"), geography=True, srid=WGS84_SRID)
     public_location = gis_models.PointField(
-        _("public location"), geography=True, srid=4326, editable=False
+        _("public location"), geography=True, srid=WGS84_SRID, editable=False
     )
-    area_name = models.CharField(_("area"), max_length=120, blank=True)
-    language = models.CharField(_("language"), max_length=8, default="hr")
+    area_name = models.CharField(_("area"), max_length=AREA_NAME_MAX_LENGTH, blank=True)
+    language = models.CharField(_("language"), max_length=LANGUAGE_MAX_LENGTH, default="hr")
 
     created_at = models.DateTimeField(_("posted"), auto_now_add=True)
     updated_at = models.DateTimeField(_("changed"), auto_now=True)
@@ -247,7 +281,7 @@ class Report(models.Model):
     resolved_at = models.DateTimeField(_("resolved"), null=True, blank=True)
     # How it ended (Outcome), set with resolved_at; empty while it has not.
     outcome = models.CharField(
-        _("how it ended"), max_length=10, choices=Outcome.choices, blank=True
+        _("how it ended"), max_length=CHOICE_MAX_LENGTH, choices=Outcome.choices, blank=True
     )
     # When the report went off public pages (hidden, or being checked after
     # flags); empty while it is public. Retention counts from it as well as
@@ -444,32 +478,36 @@ class HomeTally(models.Model):
 
 
 def photo_upload_path(public_id: str, suffix: str = "") -> str:
-    return f"reports/{public_id}/{secrets.token_hex(8)}{suffix}.jpg"
+    return f"reports/{public_id}/{secrets.token_hex(PHOTO_NAME_RANDOM_BYTES)}{suffix}.jpg"
 
 
 class Photo(models.Model):
     report = models.ForeignKey(
         Report, on_delete=models.CASCADE, related_name="photos", verbose_name=_("report")
     )
-    image = models.FileField(_("image file"), max_length=200)
-    thumbnail = models.FileField(_("thumbnail file"), max_length=200)
+    image = models.FileField(_("image file"), max_length=FILE_PATH_MAX_LENGTH)
+    thumbnail = models.FileField(_("thumbnail file"), max_length=FILE_PATH_MAX_LENGTH)
     width = models.PositiveIntegerField(_("width"))
     height = models.PositiveIntegerField(_("height"))
     position = models.PositiveSmallIntegerField(_("position"), default=0)
     # SHA-256 of the uploaded bytes (exact duplicates) and a 64-bit dHash of
     # the stored image as 16 hex chars (near duplicates, e.g. re-encoded reposts).
-    sha256 = models.CharField("SHA-256", max_length=64, db_index=True)
-    phash = models.CharField(_("look hash (dHash)"), max_length=16, db_index=True)
+    sha256 = models.CharField("SHA-256", max_length=SHA256_HEX_LENGTH, db_index=True)
+    phash = models.CharField(_("look hash (dHash)"), max_length=PHASH_HEX_LENGTH, db_index=True)
     # GPS read from the upload's EXIF before it was stripped. Private.
     exif_location = gis_models.PointField(
-        _("place from the photo"), geography=True, srid=4326, null=True, blank=True
+        _("place from the photo"), geography=True, srid=WGS84_SRID, null=True, blank=True
     )
     created_at = models.DateTimeField(_("added"), auto_now_add=True)
 
     # Filled later by the detect-crop-embed worker; nothing computes it yet.
     embedding = VectorField(_("embedding"), dimensions=EMBEDDING_DIMENSIONS, null=True, blank=True)
-    embedding_model = models.CharField(_("embedding model"), max_length=100, blank=True)
-    embedding_model_version = models.CharField(_("model version"), max_length=50, blank=True)
+    embedding_model = models.CharField(
+        _("embedding model"), max_length=MODEL_NAME_MAX_LENGTH, blank=True
+    )
+    embedding_model_version = models.CharField(
+        _("model version"), max_length=VERSION_MAX_LENGTH, blank=True
+    )
     embedded_at = models.DateTimeField(_("embedded"), null=True, blank=True)
 
     class Meta:
@@ -530,9 +568,14 @@ class MatchCandidate(models.Model):
     geo_score = models.FloatField(_("distance score"), null=True, blank=True)
     time_score = models.FloatField(_("time score"), null=True, blank=True)
     final_score = models.FloatField(_("final score"), null=True, blank=True)
-    scorer_version = models.CharField(_("scorer version"), max_length=50, blank=True)
+    scorer_version = models.CharField(
+        _("scorer version"), max_length=VERSION_MAX_LENGTH, blank=True
+    )
     status = models.CharField(
-        _("state"), max_length=10, choices=MatchStatus.choices, default=MatchStatus.PENDING
+        _("state"),
+        max_length=CHOICE_MAX_LENGTH,
+        choices=MatchStatus.choices,
+        default=MatchStatus.PENDING,
     )
     created_at = models.DateTimeField(_("found"), auto_now_add=True)
     updated_at = models.DateTimeField(_("changed"), auto_now=True)

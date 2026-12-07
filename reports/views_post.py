@@ -1,5 +1,7 @@
 """Posting a new report (no account needed)."""
 
+from http import HTTPStatus
+
 from django.conf import settings
 from django.contrib import messages
 from django.http import Http404
@@ -10,13 +12,14 @@ from django.views.decorators.vary import vary_on_headers
 
 from adapters.maps import map_config
 from core import ratelimit
+from core.dates import SECONDS_PER_DAY, SECONDS_PER_MINUTE
 from core.net import client_network
 from core.search_engines import open_to_search_engines
 from messaging.models import normalise_email
 
 from . import ownership
 from .forms import ReportCreateForm
-from .images import ACCEPT_ATTR
+from .images import ACCEPT_ATTR, BYTES_PER_MB
 from .models import ReportType
 from .services import create_report
 
@@ -26,7 +29,7 @@ TYPE_SLUGS = {
     "viden": ReportType.SPOTTED,
 }
 SLUG_FOR_TYPE = {v: k for k, v in TYPE_SLUGS.items()}
-POST_EMAIL_WINDOW = 24 * 3600
+POST_EMAIL_WINDOW = SECONDS_PER_DAY
 
 
 def _too_many(request):
@@ -34,8 +37,8 @@ def _too_many(request):
     return render(
         request,
         "reports/rate_limited.html",
-        {"window_minutes": settings.POST_RATE_WINDOW // 60},
-        status=429,
+        {"window_minutes": settings.POST_RATE_WINDOW // SECONDS_PER_MINUTE},
+        status=HTTPStatus.TOO_MANY_REQUESTS,
     )
 
 
@@ -117,10 +120,10 @@ def create(request, type_slug: str):
             ownership.remember(request, response, report.public_id)
             ownership.remember_posted(request, response, report.public_id)
             return response
-        status = 400
+        status = HTTPStatus.BAD_REQUEST
     else:
         form = ReportCreateForm(report_type=report_type)
-        status = 200
+        status = HTTPStatus.OK
     return render(
         request,
         "reports/create.html",
@@ -128,7 +131,7 @@ def create(request, type_slug: str):
             "form": form,
             "report_type": report_type,
             "max_photos": settings.REPORT_MAX_PHOTOS,
-            "max_mb": settings.PHOTO_MAX_BYTES // (1024 * 1024),
+            "max_mb": settings.PHOTO_MAX_BYTES // BYTES_PER_MB,
             "min_side": settings.PHOTO_MIN_SIDE,
             "photo_accept": ACCEPT_ATTR,
             "map_config": map_config(),
