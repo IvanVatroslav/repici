@@ -1244,3 +1244,18 @@ guide drafts (branch `local-with-guide`) a script found no entry with
 two sources that read the same. Not run: the rest of the suite, any
 page in a browser by hand, so a long label's line break on a phone is
 unseen.
+
+The first item of "Left open by the design review of 6 December 2026"
+built on 7 December 2026, as the owner chose (option A: the order stays,
+the vet tile and its three rules before the search). Measured first: the
+review's 790 px was the staff view; the red staff band was 191 px of it.
+A visitor on a 375x800 phone sees the field at 622 px, the guide's at
+about 275 px. On the first-aid and guide pages the band's first sentence
+is now 16/24 bold instead of 20/28 (`.aid-staff-band`): with nothing
+published, staff see the first-aid search field start at 773 px (was
+813) and the guide's at 453 px (was 489), in the desktop app's browser.
+One scenario in `firstaid.feature` (staff, 375x800, the band at its
+tallest) was seen failing without the fix (814 px) and passing with it
+(774 px). `firstaid.feature` and `firstaid_layout.feature` ran once: 40
+passed. Not run: the rest of the suite, `guide.feature`; never seen on a
+real phone, where the browser's bars leave less than 800 px.
