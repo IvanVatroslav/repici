@@ -2,6 +2,7 @@
 
 import os
 import re
+from http import HTTPStatus
 from pathlib import Path
 from urllib.parse import urljoin
 
@@ -24,6 +25,7 @@ from support import sharing as share_block
 from support.geo import distance_m, public_point
 from support.places import PLACES
 from support.scenario import (
+    PRINTED_CODE_LENGTH,
     page,
     person,
     remember_report,
@@ -32,6 +34,17 @@ from support.scenario import (
     split_list,
     visitor,
 )
+
+# A report's photo and its thumbnail.
+PHOTO_URLS = 2
+# A pill of one line is 48 px tall with its border; a wrapped label is taller.
+ONE_LINE_PILL_MAX_PX = 50
+# The host in a URL split at its slashes: "https:", "", then the host.
+URL_HOST_PART = 2
+# The radius of the list near Maksimir, in km.
+NEAR_MAKSIMIR_KM = 25
+# How many leaks a failed check lists.
+SHOWN_LEAKS = 5
 
 
 def _leaks(context, text: str) -> list[str]:
@@ -126,7 +139,7 @@ def _public_url(context, name: str) -> str:
         "the home page": f"{base}/",
         "the list of reports": f"{base}/oglasi/",
         "the list of reports near Maksimir": (
-            f"{base}/oglasi/?lat={maksimir[0]}&lng={maksimir[1]}&km=25"
+            f"{base}/oglasi/?lat={maksimir[0]}&lng={maksimir[1]}&km={NEAR_MAKSIMIR_KM}"
         ),
         "the list including resolved reports": f"{base}/oglasi/?scope=all",
         "the map page": f"{base}/oglasi/karta/",
@@ -135,7 +148,9 @@ def _public_url(context, name: str) -> str:
         "the poster page": f"{report(context).url}plakat/",
         "the image page": f"{report(context).url}slika/",
         "the story image page": f"{report(context).url}slika/prica/",
-        "the page the short address opens": f"{base}/{report(context).public_id[:6].upper()}",
+        "the page the short address opens": (
+            f"{base}/{report(context).public_id[:PRINTED_CODE_LENGTH].upper()}"
+        ),
         "the privacy page": f"{base}/privatnost/",
         "the about page": f"{base}/o-nama/",
         "the support page": f"{base}/podrzi/",
@@ -188,14 +203,14 @@ def step_visitor_opens(context, public_page):
 def step_no_leaks_on_page(context):
     if getattr(context, "source_only", False):
         source = web.get(context.checked_url)
-        assert source.status == 200, f"{context.checked_url} answered {source.status}"
+        assert source.status == HTTPStatus.OK, f"{context.checked_url} answered {source.status}"
         leaks = _leaks(context, source.text)
         assert not leaks, f"Private details leak in {context.checked_url}: {leaks}"
         return
     p = visitor(context).page
     rendered = p.content() + "\n" + ui.visible_text(p)
     source = web.get(p.url)
-    assert source.status == 200, f"{p.url} answered {source.status}"
+    assert source.status == HTTPStatus.OK, f"{p.url} answered {source.status}"
     leaks = {
         "the page as shown": _leaks(context, rendered),
         "the page source": _leaks(context, source.text),
@@ -208,7 +223,7 @@ def step_no_leaks_on_page(context):
 def step_no_leaks_being_checked(context):
     url = report(context).url
     response = web.get(url)
-    assert response.status == 404, f"{url} answered {response.status}"
+    assert response.status == HTTPStatus.NOT_FOUND, f"{url} answered {response.status}"
     assert "Oglas na provjeri" in response.text, f"{url} is not the being-checked page"
     leaks = _leaks(context, response.text)
     assert not leaks, f"Private details leak on the being-checked page {url}: {leaks}"
@@ -277,7 +292,7 @@ def step_no_leaks_outside(context):
 @when("a visitor downloads the map data")
 def step_geojson(context):
     context.geojson = web.get(context.base_url + "/oglasi/karta.geojson?scope=all")
-    assert context.geojson.status == 200
+    assert context.geojson.status == HTTPStatus.OK
 
 
 @then("none of the private details appear in it")
@@ -313,11 +328,11 @@ def step_circle_same(context):
 @when("a visitor downloads the report's photo and its thumbnail")
 def step_download_photos(context):
     urls = report(context).photo_urls
-    assert len(urls) == 2, f"Expected a photo and a thumbnail, got {urls}"
+    assert len(urls) == PHOTO_URLS, f"Expected a photo and a thumbnail, got {urls}"
     context.downloads = {}
     for url in urls:
         response = web.get(url)
-        assert response.status == 200, f"{url} answered {response.status}"
+        assert response.status == HTTPStatus.OK, f"{url} answered {response.status}"
         context.downloads[url] = response.body
 
 
@@ -340,7 +355,7 @@ def step_download_message_photo(context):
     expect(image).to_have_count(1)
     context.message_photo_url = urljoin(p.url, image.get_attribute("src"))
     response = p.request.get(context.message_photo_url)
-    assert response.status == 200, f"Ana's own photo link answered {response.status}"
+    assert response.status == HTTPStatus.OK, f"Ana's own photo link answered {response.status}"
     context.message_photo = response.body()
 
 
@@ -356,9 +371,13 @@ def step_message_photo_no_exif(context):
 def step_stranger_no_photo(context):
     address = context.message_photo_url
     plain = web.get(address)
-    assert plain.status == 404, f"Without cookies {address} answered {plain.status}"
+    assert plain.status == HTTPStatus.NOT_FOUND, (
+        f"Without cookies {address} answered {plain.status}"
+    )
     in_browser = visitor(context).page.request.get(address)
-    assert in_browser.status == 404, f"A visitor's browser got {in_browser.status} for {address}"
+    assert in_browser.status == HTTPStatus.NOT_FOUND, (
+        f"A visitor's browser got {in_browser.status} for {address}"
+    )
 
 
 @then("Marko's browser, which only started the conversation, cannot download that photo")
@@ -369,7 +388,9 @@ def step_starter_no_photo(context):
         f"Marko's browser should hold the cookie of the browser that started it; it has {cookies}"
     )
     response = marko.page.request.get(context.message_photo_url)
-    assert response.status == 404, f"Marko's browser got {response.status} without the link"
+    assert response.status == HTTPStatus.NOT_FOUND, (
+        f"Marko's browser got {response.status} without the link"
+    )
 
 
 @then("the public pages of the report show no photo from a conversation")
@@ -428,13 +449,15 @@ def step_no_media_address(context):
         ):
             address = f"{context.base_url}/media/{path}"
             status = web.get(address).status
-            assert status == 404, f"{address} answered {status}"
+            assert status == HTTPStatus.NOT_FOUND, f"{address} answered {status}"
     # Climbing out of the media folder into the private one: Django's file
     # server refuses a path that leaves its folder (400), which is no photo.
     for name in names:
         address = f"{context.base_url}/media/..%2f{private_folder}/{name}"
         status = web.get(address).status
-        assert status in (400, 404), f"{address} answered {status}"
+        assert status in (HTTPStatus.BAD_REQUEST, HTTPStatus.NOT_FOUND), (
+            f"{address} answered {status}"
+        )
 
 
 @then("none of the private details appear in the reminder")
@@ -514,7 +537,7 @@ def step_ana_learns_nothing_of_petra(context):
     values += [f"{lat:.6f}"[:-1], f"{lng:.6f}"[:-1]]
     seen = [*ana.seen, *((f"email {m.subject!r}", m.text) for m in context.mailbox.to(ana.email))]
     leaks = [(where, v) for where, text in seen for v in values if v in text]
-    assert not leaks, f"Ana was shown Petra's details: {leaks[:5]}"
+    assert not leaks, f"Ana was shown Petra's details: {leaks[:SHOWN_LEAKS]}"
 
 
 # --- The phone number a poster chose to show ---------------------------------
@@ -550,8 +573,8 @@ def step_offers_call(context, number):
     expect(call).to_have_count(1)
     href = call.get_attribute("href")
     digits = "385" + "".join(c for c in number if c.isdigit())[1:]
-    assert href.startswith("tel:+") and set(href[5:]) <= set("0123456789-"), href
-    assert href[5:].replace("-", "") == digits, href
+    assert href.startswith("tel:+") and set(href.removeprefix("tel:+")) <= set("0123456789-"), href
+    assert href.removeprefix("tel:+").replace("-", "") == digits, href
 
 
 @then('under the title "{call:Q}" stands beside "{write:Q}", each on one line')
@@ -566,9 +589,9 @@ def step_actions_call(context, call, write):
     assert call_box["x"] > write_box["x"] or call_box["y"] > write_box["y"], (
         f"{call!r} should come after {write!r}: {call_box}, {write_box}"
     )
-    assert call_box["height"] <= 50 and write_box["height"] <= 50, (
-        f"A label wraps: {call_box}, {write_box}"
-    )
+    assert (
+        call_box["height"] <= ONE_LINE_PILL_MAX_PX and write_box["height"] <= ONE_LINE_PILL_MAX_PX
+    ), f"A label wraps: {call_box}, {write_box}"
 
 
 @then('the report page does not offer to call "{number:Q}"')
@@ -595,7 +618,7 @@ def step_poster_does_not_say(context, text):
 def step_no_leaks_but_phone(context):
     p = visitor(context).page
     source = web.get(p.url)
-    assert source.status == 200, f"{p.url} answered {source.status}"
+    assert source.status == HTTPStatus.OK, f"{p.url} answered {source.status}"
     text = " ".join([p.content(), ui.visible_text(p), source.text])
     leaks = [name for name in _leaks(context, text) if not name.startswith("phone")]
     assert not leaks, f"Private details leak on {p.url}: {leaks}"
@@ -669,7 +692,9 @@ def _internal_of_places(context, shown: str) -> list[str]:
 @when("a visitor downloads the map data of vets and shelters")
 def step_places_geojson(context):
     context.geojson = web.get(context.base_url + curated.GEOJSON_PATH)
-    assert context.geojson.status == 200, f"The map data answered {context.geojson.status}"
+    assert context.geojson.status == HTTPStatus.OK, (
+        f"The map data answered {context.geojson.status}"
+    )
 
 
 @then(
@@ -722,7 +747,7 @@ def _where_places_came_from(context, shown: str) -> list[str]:
             f"{place.name!r} has no sources, so the check proves nothing"
         )
         hosts = [
-            source.split("/")[2]
+            source.split("/")[URL_HOST_PART]
             for source in place.sources
             if not source.startswith(curated.REGISTER_DATASET_URL + "#")
         ]
@@ -811,13 +836,13 @@ def step_photos_new_addresses(context, label):
     for url in urls:
         assert url not in noted, f"{url} is an address handed out before the report was hidden"
         status = web.get(url).status
-        assert status == 200, f"{url} answered {status}"
+        assert status == HTTPStatus.OK, f"{url} answered {status}"
 
 
 @then("the report's share image is the same picture as before")
 def step_share_image_same(context):
     response = web.get(share_image_url(context))
-    assert response.status == 200, f"The share image answered {response.status}"
+    assert response.status == HTTPStatus.OK, f"The share image answered {response.status}"
     assert response.body == context.share_image.body, "The share image is not the one drawn before"
 
 
@@ -868,7 +893,7 @@ def step_two_link_emails(context, address, subject, first, second):
     # The mailbox compares addresses without case, so the two spellings are
     # told apart by what each email lists.
     address = _mailbox_address(address)
-    context.mailbox.wait_for(address, subject=subject, count=2)
+    context.mailbox.wait_for(address, subject=subject, count=len((first, second)))
     marker.wait_for_worker(context)
     emails = [m for m in context.mailbox.to(address) if subject in m.subject]
     named = sorted((first in m.body, second in m.body) for m in emails)
