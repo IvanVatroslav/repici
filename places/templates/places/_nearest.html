@@ -1,4 +1,4 @@
-{% load i18n places_credit %}{# The nearest vets, worked out in the browser by js/nearest-vets.js from the vets' map data; the visitor's position never leaves it. On /hitno/ ("tile" unset) the button exists only once the script runs and the results come in two lists of five; in the first-aid tile ("tile") the button is a link to /hitno/ that works without the script, and the results are the three nearest, compact (a name, the distance, "Call"), the full rows being on /hitno/. The register's credit ends the page: here on /hitno/, at the end of the first-aid pages for the tile. Every sentence the script shows is here, in the page's language. #}
+{% load i18n %}{# The nearest vets, worked out in the browser by js/nearest-vets.js from the vets' map data; the visitor's position never leaves it. On /hitno/ ("tile" unset) the button exists only once the script runs and the results come in two lists of five; in the first-aid tile ("tile") the button is a link to /hitno/ that works without the script, and the results are the three nearest, compact (a name, the distance, "Call"), the full rows being on /hitno/. The register's credit (".nearest-credit", which the script shows when a register place is listed) ends the page: of /hitno/ in places/emergency.html, of the first-aid pages for the tile. Every sentence the script shows is here, in the page's language. #}
 {% translate "Choose a county" as choose_county %}
 <div class="nearest{% if tile %} nearest-tile{% endif %}" data-nearest data-geojson="{% url 'places:geojson' %}?vrsta=veterinar" data-limit="{% if tile %}3{% else %}5{% endif %}"{% if not tile %} data-more-step="10" data-auto{% endif %}
   data-distance="{% blocktranslate with km='%(km)s' %}{{ km }} km in a straight line{% endblocktranslate %}"
@@ -16,5 +16,4 @@
   <p class="nearest-failed" tabindex="-1" role="status" hidden>{% translate "The list of vets did not load." %} {% if tile %}<a href="{% url 'places:emergency' %}#zupanije">{{ choose_county }}</a>{% else %}{% translate "Choose a county." %}{% endif %}</p>
   <div class="nearest-results" tabindex="-1"></div>
   {% if tile %}<p class="nearest-all" hidden><a class="link-action" href="{% url 'places:emergency' %}">{% translate "More vets" %}</a></p>{% endif %}
-  {% if not tile %}<div class="nearest-credit" hidden>{% register_credit %}</div>{% endif %}
 </div>
