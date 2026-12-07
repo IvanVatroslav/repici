@@ -4,16 +4,20 @@ D4 and D6). The report is posted in Croatian; its English page is its
 address under /en/."""
 
 import re
+from http import HTTPStatus
 from urllib.parse import parse_qs, urlparse
 
 from behave import given, then, when
 from playwright.sync_api import expect
 from support import photos, web
-from support.scenario import page, post_as, report
+from support.scenario import PRINTED_CODE_LENGTH, page, post_as, report
 
 META = re.compile(r'<meta\s+property="og:([\w:]+)"\s+content="([^"]*)"')
-IMAGES = {"share": ("slika.jpg", (1080, 1350)), "story": ("prica.jpg", (1080, 1920))}
-IMAGES["preview"] = ("pregled.jpg", (1200, 630))
+IMAGES = {
+    "share": ("slika.jpg", (1080, 1350)),
+    "story": ("prica.jpg", (1080, 1920)),
+    "preview": ("pregled.jpg", (1200, 630)),
+}
 # The animal a step names: (species, sex).
 ANIMALS = {"tomcat": ("cat", "male"), "female cat": ("cat", "female"), "dog": ("dog", "")}
 PRONOUNS = {"he", "him", "his", "she", "her", "hers"}
@@ -28,7 +32,7 @@ def _english_url(context) -> str:
 
 
 def _code(context) -> str:
-    return report(context).public_id[:6].upper()
+    return report(context).public_id[:PRINTED_CODE_LENGTH].upper()
 
 
 def _path(url: str) -> str:
@@ -199,7 +203,10 @@ def step_english_images(context):
         english = f"{_english_url(context)}{name}"
         croatian = f"{report(context).url}{name}"
         drawn = web.get(english)
-        assert drawn.status == 200 and drawn.content_type == "image/jpeg", (english, drawn.status)
+        assert drawn.status == HTTPStatus.OK and drawn.content_type == "image/jpeg", (
+            english,
+            drawn.status,
+        )
         info = photos.describe(drawn.body)
         assert info["size"] == size, f"The English {kind} image is {info['size']}"
         local = web.get(croatian)
@@ -210,7 +217,7 @@ def step_english_images(context):
 @when("a link-preview robot reads the English report page")
 def step_robot_english(context):
     source = web.get(_english_url(context), headers={"User-Agent": "facebookexternalhit/1.1"})
-    assert source.status == 200, source.status
+    assert source.status == HTTPStatus.OK, source.status
     context.preview = dict(META.findall(source.text))
 
 
@@ -220,7 +227,7 @@ def step_preview_english(context):
     assert preview.get("url") == _english_url(context), preview
     picture = preview.get("image", "").replace("&amp;", "&")
     assert picture.startswith(f"{_english_url(context)}pregled.jpg?v="), preview
-    assert web.get(picture).status == 200, picture
+    assert web.get(picture).status == HTTPStatus.OK, picture
 
 
 @then('no English text in the share block says "he", "him", "she" or "her"')
