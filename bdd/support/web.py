@@ -9,6 +9,8 @@ from dataclasses import dataclass, field
 
 from .connections import SHARED_ADDRESS, header
 
+REQUEST_TIMEOUT_S = 15
+
 
 @dataclass(frozen=True)
 class Response:
@@ -45,7 +47,7 @@ def _request_headers(headers: dict[str, str] | None) -> dict[str, str]:
 
 def _send(req: urllib.request.Request) -> Response:
     try:
-        with urllib.request.urlopen(req, timeout=15) as r:
+        with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT_S) as r:
             return Response(
                 r.status, r.headers.get("Content-Type", ""), r.read(), _headers(r.headers)
             )

@@ -2,6 +2,9 @@
 
 from urllib.parse import unquote
 
+# How much of an app link names it in the found texts.
+LINK_LABEL_CHARS = 40
+
 # The ready texts of the share block (reports/_share.html), by their labels.
 FIELDS = {
     "link": "Poveznica na ovaj oglas",
@@ -26,7 +29,7 @@ def texts(page) -> dict[str, str]:
     }
     hrefs = block.locator("a[href]").evaluate_all("links => links.map(a => a.getAttribute('href'))")
     for href in hrefs:
-        found[f"the link {href[:40]}"] = unquote(href)
+        found[f"the link {href[:LINK_LABEL_CHARS]}"] = unquote(href)
     data = block.evaluate(
         "b => [b.dataset.title, b.dataset.url, b.dataset.textWithoutLink].join(' ')"
     )

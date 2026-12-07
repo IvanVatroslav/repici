@@ -2,12 +2,17 @@
 
 from .mailbox import Email, Mailbox
 
+# How long a step waits for a reminder email.
+REMINDER_WAIT_S = 40
+
 SUBJECT = "potrage"
 LINK_PATH = {"still looking": "/podsjetnik/produlji/", "home": "/podsjetnik/rijeseno/"}
 PAGE_TITLE = {"still looking": "Još tražiš?", "home": "Ljubimac je kod kuće?"}
 
 
-def wait(mailbox: Mailbox, address: str, count: int = 1, timeout: float = 40) -> list[Email]:
+def wait(
+    mailbox: Mailbox, address: str, count: int = 1, timeout: float = REMINDER_WAIT_S
+) -> list[Email]:
     """Wait until ``address`` has at least ``count`` reminders; return them."""
     return mailbox.wait_for(address, subject=SUBJECT, count=count, timeout=timeout)
 

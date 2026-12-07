@@ -3,6 +3,9 @@
 import os
 import subprocess
 
+# How long one manage.py command may run.
+COMMAND_TIMEOUT_S = 120
+
 
 def run(command: list[str], *args: str, env: dict | None = None) -> str:
     result = subprocess.run(
@@ -10,7 +13,7 @@ def run(command: list[str], *args: str, env: dict | None = None) -> str:
         env={**os.environ, **(env or {})},
         capture_output=True,
         text=True,
-        timeout=120,
+        timeout=COMMAND_TIMEOUT_S,
         check=False,
     )
     if result.returncode != 0:

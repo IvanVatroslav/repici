@@ -18,6 +18,9 @@ from . import ui, web
 from .mailbox import URL_RE, Email
 from .places import PLACES
 
+# How much of a text a failed check shows.
+SHOWN_TEXT_CHARS = 160
+
 PREFIX = "/en"
 TYPE_SLUG = {"lost": "nestao", "found": "pronaden", "spotted": "viden"}
 DEFAULT_DESCRIPTION = {"cat": "Ginger cat with white paws, shy.", "dog": "Small brown dog."}
@@ -220,7 +223,7 @@ def croatian_on_page(html: str) -> list[str]:
     reader = _PageReader()
     reader.feed(html)
     return [
-        f"{where}: {what[:160]!r}"
+        f"{where}: {what[:SHOWN_TEXT_CHARS]!r}"
         for where, what in reader.said
         if CROATIAN_LETTERS.search(_without_setting_names(what))
     ]
