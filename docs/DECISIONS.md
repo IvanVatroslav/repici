@@ -286,6 +286,12 @@ backlog, not here.
   pročitao." A data file may carry the source check, never a vet's
   reading; that is entered in the admin. `FIRST_AID_VISIBLE` stays off
   until the owner switches it on (`docs/NEEDS_OWNER.md`, "First aid").
+- **A source reads as its address** (7 December 2026). The host alone
+  showed "pdsa.org.uk" three times in one entry. Each source is now its
+  host and the address's last path part, taken from the address alone.
+  Page titles would read better but are new text in the data that
+  someone would have to check against each page; the owner's rule is
+  that nothing unchecked goes on a page.
 - **The food guide is part of the same app** (6 December 2026). The
   owner asked for "što da što ne" for cats and dogs, with the why. It
   shares first aid's way to be public, its admin manner, its public
