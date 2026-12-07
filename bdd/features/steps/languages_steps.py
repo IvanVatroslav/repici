@@ -2,15 +2,26 @@
 admin's language and the sitemap."""
 
 import re
+from http import HTTPStatus
 
 from behave import then, when
 from playwright.sync_api import expect
 from support import web
-from support.scenario import page, person, report, visitor
+from support.scenario import PRINTED_CODE_LENGTH, page, person, report, visitor
 
 PREFERS = {"English": "en-GB,en;q=0.9", "Croatian": "hr-HR,hr;q=0.9,en;q=0.5"}
 LANG_CODES = {"English": "en", "Croatian": "hr"}
 NOINDEX = "noindex"
+# Every screen of these steps is this tall; they measure only the header.
+SCREEN_HEIGHT = 800
+# How far past the margin the switch may end: rounding, not overflow.
+EDGE_TOLERANCE_PX = 0.5
+# The places of "Karta" and "Hitno" in ITEMS.
+MAP_ITEM = 2
+URGENT_ITEM = 3
+# How much a failed sweep lists.
+SHOWN_MOVES = 4
+SHOWN_PROBLEMS_PER_WIDTH = 3
 
 
 def _english(url: str, base: str) -> str:
@@ -69,7 +80,7 @@ def step_header_offers_croatian(context, code, name):
 @when('{who:Person} opens the {language} report page of "{label:Q}" on a screen {width:N} px wide')
 def step_open_at_width(context, who, language, label, width):
     p = page(context, who)
-    p.set_viewport_size({"width": width, "height": 800})
+    p.set_viewport_size({"width": width, "height": SCREEN_HEIGHT})
     p.goto(_page_url(context, language, label))
 
 
@@ -121,6 +132,8 @@ FIRST_ITEM = {"Croatian": "Objavi oglas", "English": "Post a report"}
 # its left edge and top, and the footer its height. The rest is what the
 # header must be at any width.
 CHROME = """async () => {
+  // The same half pixel of rounding as EDGE_TOLERANCE_PX.
+  const EDGE_TOLERANCE_PX = 0.5;
   await document.fonts.ready;
   const whole = s => [...document.querySelectorAll(s)].map(el => {
     const b = el.getBoundingClientRect();
@@ -149,7 +162,7 @@ CHROME = """async () => {
   const margin = parseFloat(getComputedStyle(inner).paddingRight);
   const name = document.querySelector('header .brand-name');
   const nameShown = unclipped(name)
-    && name.getBoundingClientRect().right <= box('header .brand').right + 0.5;
+    && name.getBoundingClientRect().right <= box('header .brand').right + EDGE_TOLERANCE_PX;
   const words = items.map(a => textOf(shown(a)));
   words.push(textBox('header .language-switch'));
   const brandEnd = nameShown ? textOf(name.firstChild).right : box('header .brand-mark').right;
@@ -195,7 +208,7 @@ def _misfits(found: dict, width: int) -> list[str]:
     wrong = []
     if found["documentWidth"] > width:
         wrong.append(f"the page is {found['documentWidth']} px wide")
-    if found["switchRight"] > width - found["margin"] + 0.5:
+    if found["switchRight"] > width - found["margin"] + EDGE_TOLERANCE_PX:
         wrong.append(f"the switch ends at {found['switchRight']:.1f}, past the margin")
     if not found["oneLine"] or found["headerHeight"] > HEADER_HEIGHT_MAX:
         wrong.append(f"the header is not one line ({found['headerHeight']} px)")
@@ -242,7 +255,7 @@ def _moved(croatian: dict, english: dict) -> list[str]:
 
 
 def _wanted_items(language: str, width: int, with_urgent: bool) -> list[str]:
-    urgent, karta = ITEMS[language][3], ITEMS[language][2]
+    urgent, karta = ITEMS[language][URGENT_ITEM], ITEMS[language][MAP_ITEM]
     if not with_urgent:
         return [i for i in ITEMS[language] if i != urgent]
     return [i for i in ITEMS[language] if width >= MAP_ITEM_FROM or i != karta]
@@ -269,10 +282,10 @@ def _sweep(context, who, pages):
     problems = context.sweep_problems = {}
     seen_items = context.sweep_items = {}
     for widths, phone in ((PHONE_WIDTHS, True), (DESK_WIDTHS, False)):
-        viewport = {"width": widths[0], "height": 800}
+        viewport = {"width": widths[0], "height": SCREEN_HEIGHT}
         p = context.cast.new_browser(someone, viewport=viewport, phone=phone)
         for width in widths:
-            p.set_viewport_size({"width": width, "height": 800})
+            p.set_viewport_size({"width": width, "height": SCREEN_HEIGHT})
             for name, path in pages.items():
                 found = {}
                 for language, prefix in (("Croatian", ""), ("English", "/en")):
@@ -289,7 +302,7 @@ def _sweep(context, who, pages):
                 moved = _moved(found["Croatian"]["places"], found["English"]["places"])
                 if moved:
                     problems.setdefault(width, []).append(
-                        f"{name} moves between languages: " + "; ".join(moved[:4])
+                        f"{name} moves between languages: " + "; ".join(moved[:SHOWN_MOVES])
                     )
 
 
@@ -323,7 +336,8 @@ def _sweep_clean(context, with_urgent):
                 f"{name} in {language}: the items are {seen}, not {wanted}"
             )
     assert not problems, f"Wrong at {sorted(problems)} px: " + " | ".join(
-        f"{width}: {'; '.join(found[:3])}" for width, found in sorted(problems.items())
+        f"{width}: {'; '.join(found[:SHOWN_PROBLEMS_PER_WIDTH])}"
+        for width, found in sorted(problems.items())
     )
 
 
@@ -335,7 +349,7 @@ def step_header_one_line(context):
     # layout to fit what overflows.
     screen = p.viewport_size["width"]
     assert found["sharesLine"], f"The header's parts do not share a line: {found}"
-    assert found["header"] <= 66, f"The header is {found['header']} px tall: {found}"
+    assert found["header"] <= HEADER_HEIGHT_MAX, f"The header is {found['header']} px tall: {found}"
     assert found["scrollWidth"] <= screen, f"The page is wider than {screen} px: {found}"
     assert found["right"] <= screen, f"The switch runs off the {screen} px screen: {found}"
 
@@ -360,7 +374,9 @@ def step_date_with_month(context, example):
 @then('the short address of "{label:Q}" under /en/ opens its English page')
 def step_short_english(context, label):
     p = visitor(context).page
-    p.goto(f"{context.base_url}/en/{report(context, label).public_id[:6].upper()}")
+    p.goto(
+        f"{context.base_url}/en/{report(context, label).public_id[:PRINTED_CODE_LENGTH].upper()}"
+    )
     expect(p).to_have_url(_page_url(context, "English", label))
     expect(p.locator("html")).to_have_attribute("lang", "en")
 
@@ -368,7 +384,7 @@ def step_short_english(context, label):
 @then('the printed short address of "{label:Q}" opens its Croatian page')
 def step_short_croatian(context, label):
     p = visitor(context).page
-    p.goto(f"{context.base_url}/{report(context, label).public_id[:6].upper()}")
+    p.goto(f"{context.base_url}/{report(context, label).public_id[:PRINTED_CODE_LENGTH].upper()}")
     expect(p).to_have_url(_page_url(context, "Croatian", label))
     expect(p.locator("html")).to_have_attribute("lang", "hr")
 
@@ -379,7 +395,7 @@ def step_short_croatian(context, label):
 )
 def step_one_link_whatever_preferred(context, wanted, language, label):
     response = web.get(_page_url(context, language, label), {"Accept-Language": PREFERS[wanted]})
-    assert response.status == 200, f"The page answered {response.status}"
+    assert response.status == HTTPStatus.OK, f"The page answered {response.status}"
     links = _language_links(response.text)
     assert len(links) == 1, f"Expected only the switch, found {links}"
     assert 'class="language-switch"' in links[0], f"The one link is not the switch: {links[0]}"
@@ -408,7 +424,7 @@ def step_alternates(context, label):
 @then("a browser that prefers English sees the administration's sign-in page in Croatian")
 def step_admin_croatian(context):
     response = web.get(f"{context.base_url}/admin/login/", {"Accept-Language": PREFERS["English"]})
-    assert response.status == 200, f"The sign-in page answered {response.status}"
+    assert response.status == HTTPStatus.OK, f"The sign-in page answered {response.status}"
     assert _html_lang(response.text) == "hr", f"The sign-in page is in {_html_lang(response.text)}"
     assert "Korisničko ime" in response.text, "The sign-in page does not say Korisničko ime"
 
@@ -416,7 +432,7 @@ def step_admin_croatian(context):
 @then('the sitemap lists the English page of "{label:Q}" with its Croatian page as the alternate')
 def step_sitemap_english(context, label):
     response = web.get(f"{context.base_url}/sitemap.xml")
-    assert response.status == 200, f"/sitemap.xml answered {response.status}"
+    assert response.status == HTTPStatus.OK, f"/sitemap.xml answered {response.status}"
     english = _page_url(context, "English", label)
     croatian = _page_url(context, "Croatian", label)
     entries = re.findall(r"<url>(.*?)</url>", response.text, flags=re.S)
@@ -429,7 +445,7 @@ def step_sitemap_english(context, label):
 def step_english_indexable(context, label):
     url = _page_url(context, "English", label)
     response = web.get(url)
-    assert response.status == 200, f"{url} answered {response.status}"
+    assert response.status == HTTPStatus.OK, f"{url} answered {response.status}"
     assert response.headers.get("x-robots-tag") is None, f"{url} asks not to be indexed"
 
 
@@ -439,7 +455,9 @@ def step_english_manage_noindex(context, who):
     url = _english(report(context).manage_url, context.base_url)
     # With the owner's cookie, so it is the manage page and not the refusal.
     response = page(context, who).request.get(url)
-    assert response.status == 200, f"{someone.name}'s manage page answered {response.status}"
+    assert response.status == HTTPStatus.OK, (
+        f"{someone.name}'s manage page answered {response.status}"
+    )
     assert _html_lang(response.text()) == "en", f"{url} is not in English"
     robots = response.headers.get("x-robots-tag")
     assert robots == NOINDEX, f"{url} sends X-Robots-Tag {robots!r}"
