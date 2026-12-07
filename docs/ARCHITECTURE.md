@@ -877,13 +877,16 @@ shell").
   most three), closed ones last in each group shown; five show at first,
   ten more per "Prikaži još". With no open place that near the order is
   plain distance, and the nearest open place anywhere is shown once after
-  the first five. The block stands right under the h1; the script moves
-  the call-first tile and the "as of" line from after the counties to
-  before them, so without it the counties come first. The position lives in one variable of the script
+  the first five. The block stands right under the h1 with the "as of"
+  line after it; the script moves the call-first tile from after the
+  counties to before them, so without it the counties come first. The
+  register's credit (`.nearest-credit`) ends the page, after the map link,
+  as on a county's list. The position lives in one variable of the script
   and is never sent or stored. It asks only after the press, or at once
   when the permission was granted before. With `?zupanija=` the page lists
   that county's vets on the server, round-the-clock first, then open now,
-  then the rest, five at a time (`?broj=`), which works without JavaScript.
+  then the rest, five at a time (`?broj=`; a list one longer is shown
+  whole), which works without JavaScript.
   The first-aid tile includes the same block with three places, compact:
   each a name, the distance and one "Nazovi <number>" (the first filled),
   then how they are known once when it is the same for all three, and
