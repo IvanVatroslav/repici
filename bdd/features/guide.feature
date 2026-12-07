@@ -103,6 +103,52 @@ Feature: What's safe and what isn't
       | first-aid list | smije li mačka tunu   | Tuna (probni unos)      | Oprezno          |
       | guide list     | smije li pas čokoladu | Čokolada (probni unos)  | Ne smije         |
 
+  # Whole sentences, from the design review of 6 December 2026. The test
+  # carrot's hidden words have "vomiting" and the test tuna's "eating", as
+  # a real food's words name what people type about it.
+
+  Scenario: "dog is vomiting" finds the bloat entry first, before a safe food
+    Given the guide's test entries are published as compared with their sources
+    And all the first-aid drafts are published as compared with their sources
+    When Marko searches the English first-aid list for "dog is vomiting"
+    Then the entries found are "A swollen belly and a dog retching with nothing coming up", "Carrot (test entry)" and "Salt"
+
+  Scenario: A safe food never stands above first aid for a symptom, however much better it matches
+    Given the guide's test entries are published as compared with their sources
+    And all the first-aid drafts are published as compared with their sources
+    When Marko searches the English first-aid list for "my dog is vomiting carrots"
+    Then the entries found are "A swollen belly and a dog retching with nothing coming up" and "Carrot (test entry)"
+
+  Scenario: "pas povraća" does not find a vegetable ("povrće")
+    Given the guide's test entries are published as compared with their sources
+    And all the first-aid drafts are published as compared with their sources
+    When Marko searches the guide list for "pas povraća"
+    Then the entries found are "Napuhan trbuh i pas pokušava povratiti" and "Što šteti, i kad je iz dobre namjere"
+
+  Scenario: "cat not breathing" does not find a food through a word that only looks alike ("eating")
+    Given the guide's test entries are published as compared with their sources
+    And all the first-aid drafts are published as compared with their sources
+    When Marko searches the English first-aid list for "cat not breathing"
+    Then the entries found are "Not breathing or collapsed", "A cat breathing with its mouth open or struggling to breathe" and "Broken leg or back injury"
+
+  Scenario: "snake bit my dog" reads "bit" as bitten
+    Given the guide's test entries are published as compared with their sources
+    And all the first-aid drafts are published as compared with their sources
+    When Marko searches the English first-aid list for "snake bit my dog"
+    Then the entries found are "Snake bite" and "Bites and fight wounds"
+
+  Scenario: "smije" asks the question and is not read as "zmije"
+    Given the guide's test entries are published as compared with their sources
+    And all the first-aid drafts are published as compared with their sources
+    When Marko searches the guide list for "smije li pas mrkvu"
+    Then the entries found are "Mrkva (probni unos)"
+
+  Scenario: "može li pas jesti" asks the guide, like "smije li"
+    Given the guide's test entries are published as compared with their sources
+    And all the first-aid drafts are published as compared with their sources
+    When Marko searches the guide list for "može li pas jesti čokoladu"
+    Then the entries found are "Čokolada (probni unos)" and "Čokolada, kava i kofein"
+
   Scenario: The search on the guide works as you type, and the chosen animal holds
     Given the guide's test entries are published as compared with their sources
     And all the first-aid drafts are published as compared with their sources

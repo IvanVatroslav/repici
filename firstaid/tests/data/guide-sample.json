@@ -19,7 +19,7 @@
       "why": ["A test line of reasons about tuna."],
       "instead": ["A test line of what to give instead of tuna."],
       "if_eaten": ["A test line of what to watch for after tuna."],
-      "words": "tuna tinned tin brine"
+      "words": "tuna tinned tin brine eating"
     },
     "claims": [
       {"field": "summary", "line": 0, "source": "https://izvor-vodica.example.test/probna-stranica-1"}
@@ -73,7 +73,7 @@
       "why": [],
       "instead": [],
       "if_eaten": [],
-      "words": "carrot carrots vegetable"
+      "words": "carrot carrots vegetable vomiting"
     },
     "claims": [
       {"field": "summary", "line": 0, "source": "https://izvor-vodica.example.test/probna-stranica-4"}

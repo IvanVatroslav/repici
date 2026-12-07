@@ -120,6 +120,7 @@ ENGLISH = [
     ("ibuprofen", "lijekovi-protiv-bolova", "first"),
     ("minoxidil", "minoksidil", "first"),
     ("burnt", "opekline", "first"),
+    ("dog is vomiting", "napuhnut-trbuh", "first"),
 ]
 
 # Both parts: (phrase, (part, entry) it must find first).
@@ -130,6 +131,7 @@ BOTH_CROATIAN = [
     ("tuna", (GUIDE, "probna-tuna")),
     ("smije li pas čokoladu", (GUIDE, "probna-cokolada")),
     ("mogu li psu dati mrkvu", (GUIDE, "probna-mrkva")),
+    ("može li pas jesti čokoladu", (GUIDE, "probna-cokolada")),
 ]
 BOTH_ENGLISH = [
     ("dog ate chocolate", (AID, "cokolada")),
@@ -137,6 +139,7 @@ BOTH_ENGLISH = [
     ("can my cat have tuna", (GUIDE, "probna-tuna")),
     ("is chocolate safe for dogs", (GUIDE, "probna-cokolada")),
     ("can I give my dog carrots", (GUIDE, "probna-mrkva")),
+    ("can my dog eat chocolate", (GUIDE, "probna-cokolada")),
 ]
 
 NOTHING = [
@@ -207,4 +210,23 @@ class SearchRuleTests(SimpleTestCase):
         found = slugs(rank("udario ga auto", HR))
         self.assertEqual(
             (found[0], [s for s in found if s in ("antifriz", "krpelj")]), ("udario-ga-auto", [])
+        )
+
+    def test_words_that_only_look_alike_do_not_match(self):
+        """ "Povraća" is not "povrće", "smije" is not "zmije", "breathing" is not "eating"."""
+        self.assertEqual(
+            [word_match(*pair) for pair in (("povraca", "povrce"), ("smije", "zmije"))]
+            + [word_match("breathing", "eating"), word_match("povraca", "povratiti") > 0],
+            [0, 0, 0, True],
+        )
+
+    def test_question_words_are_not_searched_for(self):
+        """ "Smije li" only says the phrase asks the guide; it finds no snake bite."""
+        self.assertEqual(rank("smije li pas mrkvu", BOTH_HR), [(GUIDE, "probna-mrkva")])
+
+    def test_allowed_food_never_stands_above_first_aid_for_a_symptom(self):
+        """A safe food that matches better still comes after the vomiting dog's first aid."""
+        self.assertEqual(
+            rank("my dog is vomiting carrots", BOTH_EN),
+            [(AID, "napuhnut-trbuh"), (GUIDE, "probna-mrkva")],
         )

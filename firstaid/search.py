@@ -7,17 +7,24 @@ summary line, in the page's language:
 
 - case, Croatian letters and "đ"/"dj" are folded ("cokolada" is "čokolada");
 - a word that shares all but its last two letters with another counts
-  (Croatian endings: "čokoladu", "ljiljane"; English plurals: "grapes");
+  (Croatian endings: "čokoladu", "ljiljane"; English plurals: "grapes"),
+  if those letters are under a third of the shorter word, so "povrće" is
+  not "povraća";
 - a word of five letters or more with a small typo counts a little less
-  (``difflib``'s ratio, at least ``TYPO_RATIO``);
+  (``difflib``'s ratio, at least ``TYPO_RATIO``), if it keeps its first
+  letter, so "smije" is not "zmije" and "eating" is not "breathing";
 - filler words and verbs people put round the thing are dropped
   ("pas pojeo čokoladu", "my cat is having tremors");
 - a named animal ("mačka", "dog") is not searched for, but an entry about
   only the other animal counts half;
 - a phrase that says the pet already ate it ("pojeo", "swallowed") favours
   first aid, a phrase that asks whether it may ("smije li", "is it safe")
-  favours the guide; with neither, or both, first aid wins a tie, because
-  the person may be in a hurry.
+  favours the guide, and so does "can ... eat" ("može li pas jesti"); with
+  neither, or both, first aid wins a tie, because the person may be in a
+  hurry;
+- a food the guide allows, wholly or with care, never stands above first
+  aid for a symptom or an injury: "my dog is vomiting grass" leads with
+  the vet, not with grass.
 
 Why not Postgres (``unaccent``, ``pg_trgm``): docs/DECISIONS.md, "First aid".
 """
@@ -88,7 +95,9 @@ EATEN_WORDS = frozenset(
         """
     )
 )
-# Words that ask whether it may have it: the guide. Still searched for.
+# Words that ask whether it may have it: the guide. Not searched for: they
+# are in many guide summaries ("Brokula smije, ali..."), so they found
+# entries the phrase was not about.
 QUESTION_WORDS = frozenset(
     _words(
         """
@@ -97,6 +106,11 @@ QUESTION_WORDS = frozenset(
         """
     )
 )
+# "Can ... eat" asks it too, unless it is said with "not" ("my dog can't
+# eat", "pas ne može jesti" is a symptom). Not searched for.
+CAN_WORDS = frozenset(_words("can could may might should moze mogu mozes"))
+EAT_WORDS = frozenset(_words("eat have jesti jede jedu pojesti"))
+NOT_WORDS = frozenset(_words("not cannot ne t"))
 
 ANIMAL_WORDS = {
     "cat": frozenset(
@@ -130,6 +144,10 @@ class Document:
     summary: str
     # "cat", "dog" or "both".
     animal: str
+    # First aid for a symptom or an injury (the kind "emergency").
+    is_symptom: bool
+    # A guide entry whose verdict is "fine" or "careful".
+    is_allowed_food: bool
 
 
 def fold(text: str) -> str:
@@ -155,9 +173,16 @@ class Query:
     favours: str | None
 
 
+def _asks(words: list[str]) -> bool:
+    if any(word in QUESTION_WORDS for word in words):
+        return True
+    typed = set(words)
+    return bool(typed & CAN_WORDS and typed & EAT_WORDS and not typed & NOT_WORDS)
+
+
 def _favoured(words: list[str]) -> str | None:
     eaten = any(word in EATEN_WORDS for word in words)
-    asks = any(word in QUESTION_WORDS for word in words)
+    asks = _asks(words)
     if eaten == asks:
         return None
     return AID if eaten else GUIDE
@@ -175,6 +200,8 @@ def read_query(text: str) -> Query:
         elif (
             word not in FILLER_WORDS
             and word not in EATEN_WORDS
+            and word not in QUESTION_WORDS
+            and word not in EAT_WORDS
             and len(word) > 1
             and word not in kept
         ):
@@ -197,12 +224,20 @@ def word_match(typed: str, known: str) -> float:
             if left != right:
                 break
             shared += 1
+        ending = shorter - shared
         if (
-            shared >= max(MIN_STEM, shorter - ENDING_LETTERS)
+            shared >= MIN_STEM
+            and ending <= ENDING_LETTERS
+            and ending * 3 < shorter
             and abs(len(typed) - len(known)) <= ENDING_LETTERS
         ):
             return SAME_STEM
-    if shorter >= MIN_TYPO_LENGTH and SequenceMatcher(None, typed, known).ratio() >= TYPO_RATIO:
+    if (
+        shorter >= MIN_TYPO_LENGTH
+        # A typo rarely changes the first letter; a different word often does.
+        and typed[0] == known[0]
+        and SequenceMatcher(None, typed, known).ratio() >= TYPO_RATIO
+    ):
         return TYPO
     return 0.0
 
@@ -234,25 +269,32 @@ def rank(text: str, documents: list[Document]) -> list[tuple[str, str]]:
     query = read_query(text)
     if not query.words:
         return []
-    scored = []
-    for document in documents:
-        points = score(query, document)
-        if points >= MIN_SCORE:
-            # An entry about exactly the animal named wins a tie over "both".
-            exact_animal = query.animal is not None and document.animal == query.animal
-            # Then first aid before the guide: the person may be in a hurry.
-            scored.append(
-                (
-                    -points,
-                    not exact_animal,
-                    document.section != AID,
-                    fold(document.name),
-                    (document.section, document.slug),
-                )
-            )
+    scored = [(score(query, document), document) for document in documents]
+    scored = [(points, document) for points, document in scored if points >= MIN_SCORE]
     if not scored:
         return []
     # Entries that share only a side word with the phrase ("auto" in "udario
     # ga auto") would bury the answer under a long list.
-    floor = min(scored)[0] * TAIL_FRACTION
-    return [key for points, *_order, key in sorted(scored) if points <= floor]
+    floor = max(points for points, _document in scored) * TAIL_FRACTION
+    kept = [(points, document) for points, document in scored if points >= floor]
+    # A food the guide allows never stands above first aid for a symptom: it
+    # ranks as if it scored no more than the lowest such entry, and after it.
+    symptom_low = min((points for points, d in kept if d.is_symptom), default=None)
+
+    def order(item):
+        points, document = item
+        is_held_down = document.is_allowed_food and symptom_low is not None
+        if is_held_down:
+            points = min(points, symptom_low)
+        # An entry about exactly the animal named wins a tie over "both".
+        exact_animal = query.animal is not None and document.animal == query.animal
+        # Then first aid before the guide: the person may be in a hurry.
+        return (
+            -points,
+            is_held_down,
+            not exact_animal,
+            document.section != AID,
+            fold(document.name),
+        )
+
+    return [(document.section, document.slug) for _points, document in sorted(kept, key=order)]

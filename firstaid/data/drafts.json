@@ -1241,7 +1241,7 @@
       "dont": ["Do not treat it as minor because it looks small."],
       "how_fast": ["At once if it bleeds heavily, skin is missing or you are worried; otherwise book a check."],
       "tell_vet": [],
-      "words": "bite bitten bites fight fought wound teeth scratch scratched abscess dog bite cat fight"
+      "words": "bite bit bitten bites fight fought wound teeth scratch scratched abscess dog bite cat fight"
     },
     "claims": [
       {"field": "summary", "line": 0, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/medications/first-aid-for-bite-wounds"},
@@ -1327,7 +1327,7 @@
       "dont": ["Do not look for, touch or kill the snake.", "Do not bandage the bite or use a tourniquet.", "Do not try to treat it at home."],
       "how_fast": ["After an adder bite, signs in a dog or a cat can take from a few minutes to an hour to appear."],
       "tell_vet": ["What the snake looked like, if you saw it."],
-      "words": "snake snakes snake bite bitten by a snake viper adder venom venomous"
+      "words": "snake snakes snake bite bit bitten by a snake viper adder venom venomous"
     },
     "claims": [
       {"field": "summary", "line": 0, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/snake-bites-in-dogs"},
@@ -1484,7 +1484,7 @@
       "dont": ["Never wait to see whether it improves."],
       "how_fast": ["Retching with nothing or only a little foam coming up.", "A swollen belly (not always visible), restlessness, drooling, pale gums, trouble breathing, collapse.", "Most often in large, deep-chested, middle-aged and older dogs."],
       "tell_vet": [],
-      "words": "bloat bloated swollen belly twisted stomach gdv retching dry heaving foam large dog"
+      "words": "bloat bloated swollen belly twisted stomach gdv retching trying to vomit vomiting dry heaving foam large dog"
     },
     "claims": [
       {"field": "summary", "line": 0, "source": "https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/gdv-gastric-dilatation-volvulus-in-dogs"},

@@ -221,6 +221,8 @@ def to_document(entry: CuratedText, language: str) -> Document:
         words=entry.text("search_words", language),
         summary=entry.text("summary", language),
         animal=entry.animal,
+        is_symptom=isinstance(entry, FirstAidEntry) and entry.kind == Kind.EMERGENCY,
+        is_allowed_food=isinstance(entry, GuideEntry) and entry.verdict != Verdict.NEVER,
     )
 
 
