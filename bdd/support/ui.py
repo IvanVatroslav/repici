@@ -8,12 +8,24 @@ import re
 import secrets
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from http import HTTPStatus
 from zoneinfo import ZoneInfo
 
 from playwright.sync_api import Page, expect
 
 from . import photos as photo_files
 from .places import PLACES
+
+# The moments the steps' phrases stand for, as (hour, minute).
+EVENING = (19, 30)
+TOMORROW_MORNING = (10, 0)
+DAYS_AGO_MORNING = (9, 0)
+# How much of a page a failed check shows.
+SHOWN_TEXT_CHARS = 400
+# How long a sent form may take to land on the report or manage page.
+SUBMIT_WAIT_MS = 15000
+# Random bytes that make a photo's file name unique.
+UNIQUE_NAME_BYTES = 4
 
 ZAGREB = ZoneInfo("Europe/Zagreb")
 
@@ -85,13 +97,17 @@ def when_text(when: str) -> tuple[str, str]:
     """(date, time) in Zagreb for phrases like "yesterday evening"."""
     now = datetime.now(ZAGREB)
     if when == "yesterday evening":
-        moment = (now - timedelta(days=1)).replace(hour=19, minute=30)
+        moment = (now - timedelta(days=1)).replace(hour=EVENING[0], minute=EVENING[1])
     elif when == "an hour ago":
         moment = now - timedelta(hours=1)
     elif when == "tomorrow":
-        moment = (now + timedelta(days=1)).replace(hour=10, minute=0)
+        moment = (now + timedelta(days=1)).replace(
+            hour=TOMORROW_MORNING[0], minute=TOMORROW_MORNING[1]
+        )
     elif re.fullmatch(r"\d+ days ago", when):
-        moment = (now - timedelta(days=int(when.split()[0]))).replace(hour=9, minute=0)
+        moment = (now - timedelta(days=int(when.split()[0]))).replace(
+            hour=DAYS_AGO_MORNING[0], minute=DAYS_AGO_MORNING[1]
+        )
     else:
         raise ValueError(f"Unknown time {when!r}")
     return moment.strftime("%Y-%m-%d"), moment.strftime("%H:%M")
@@ -194,7 +210,7 @@ def goto_checked(page: Page, url: str, heading: str) -> None:
     if heading not in title:
         raise AssertionError(
             f"Opening {url} should show {heading!r}, but it shows {title!r}: "
-            f"{visible_text(page)[:400]}"
+            f"{visible_text(page)[:SHOWN_TEXT_CHARS]}"
         )
 
 
@@ -279,7 +295,7 @@ def fill_complete_form(
 def published_report_id(page: Page) -> str:
     """After publishing: the public id from the report page the browser landed on."""
     try:
-        page.wait_for_url(REPORT_URL, timeout=15000)
+        page.wait_for_url(REPORT_URL, timeout=SUBMIT_WAIT_MS)
     except Exception as exc:
         errors = page.locator(".errors").all_inner_texts()
         raise AssertionError(
@@ -305,13 +321,13 @@ def default_photo(species: str) -> str:
     """A photo of the species' colour that no other report has: the site
     holds a report whose photo another public report already has."""
     stem, suffix = DEFAULT_PHOTO[species].rsplit(".", 1)
-    return f"{stem}-{secrets.token_hex(4)}.{suffix}"
+    return f"{stem}-{secrets.token_hex(UNIQUE_NAME_BYTES)}.{suffix}"
 
 
 def held_report_id(page: Page) -> str:
     """After publishing a report the site held for a moderator: the public id
     from the manage page the browser landed on instead of the report page."""
-    page.wait_for_url(MANAGE_URL, timeout=15000)
+    page.wait_for_url(MANAGE_URL, timeout=SUBMIT_WAIT_MS)
     return MANAGE_URL.search(page.url).group(1)
 
 
@@ -400,9 +416,9 @@ def wait_for_page_without_error(page: Page) -> None:
     if not page.url.startswith(("http://", "https://")):
         raise AssertionError(f"The browser shows no page from the site, only {page.url}")
     status = page.evaluate(DOCUMENT_STATUS)
-    if status >= 500:
+    if status >= HTTPStatus.INTERNAL_SERVER_ERROR:
         raise AssertionError(
-            f"{page.url} is an error page (HTTP {status}): {visible_text(page)[:400]}"
+            f"{page.url} is an error page (HTTP {status}): {visible_text(page)[:SHOWN_TEXT_CHARS]}"
         )
 
 
