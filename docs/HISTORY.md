@@ -1283,3 +1283,18 @@ by its value and got the old file back, character for character, so the
 rules no page above reaches (report pages, the poster, conversations;
 the instance had no reports) are the same too. Not run: the BDD suite
 (the computed-style diff is the proof), a real phone.
+
+On 8 December 2026 the JavaScript in `static/js/` lost its magic
+numbers too. The values the map scripts share live in `map-base.js`:
+`siteMap.pinIcon()` (the posting form's pin, once instead of twice) and
+`siteMap.areaStyle(fill)`, which reads the violet from site.css
+`--accent` instead of repeating the colour. Each script names its own
+zooms, margins, popup widths, timeouts and coordinate decimals; the EXIF
+reader names the JPEG and TIFF codes it reads; the nearest-vets block
+names its position timeout and age, the degree in radians and the
+GeoJSON order. Two silent fallbacks went: the report map's 150 m when
+`data-radius` is missing and the photo input's six when `data-max` is
+missing now throw, naming the element (every template sets both). Left
+bare: 0, 1, -1, halves in centring and in the distance formula, and
+`parseInt`'s radix. Checked: `node --check` on every file. Not run at
+that point: any page in a browser, the BDD suite.
