@@ -3,7 +3,7 @@
 Every numbered slice below is built and no next slice is chosen yet; each
 keeps what it left open. Work built after them (nearby finds, districts,
 message photos, report text rules, security headers, the 5 December
-reviews) is logged in `CLAUDE.md`, "State of the project".
+reviews) is logged in `docs/HISTORY.md`.
 
 Each slice ships with BDD scenarios (`bdd/features/`, Gherkin, run against
 the live app with `make bdd`) for the behaviour it adds, and the whole suite
