@@ -8,7 +8,8 @@ than its screen.
 """
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from http import HTTPStatus
 
 from behave import then, when
 from support import admin, first_aid
@@ -21,6 +22,14 @@ PHONE_HEIGHT = 812
 # The phone of the design review of 6 December 2026, where staff saw the band
 # push the search off the first screen.
 STAFF_PHONE = {"width": 375, "height": 800}
+# The phone widths the features name.
+EVERY_PHONE_WIDTH = (320, 360, 375, 390, 412, 430)
+NARROW_PHONE_WIDTH = 320
+PHONE_WIDTH = 375
+# A real phone has twice the pixels of its viewport.
+PHONE_PIXEL_RATIO = 2
+# How many bad rows a failed check lists.
+SHOWN_PROBLEMS = 5
 LANGUAGES = {"hr": "", "en": "/en"}
 SEARCHES = {
     "hr": {"found": "pas pojeo cokoladu", "nothing": "nogomet", "guide-found": "cokolada"},
@@ -30,6 +39,8 @@ SEARCHES = {
 SAME = 1.0
 
 MEASURE = """() => {
+  // A box may end this far past the screen's edge: rounding, not overflow.
+  const EDGE_TOLERANCE_PX = 0.5;
   const box = el => { const r = el.getBoundingClientRect();
     return {left: r.left, right: r.right, top: r.top + window.scrollY,
             bottom: r.bottom + window.scrollY, width: r.width, height: r.height}; };
@@ -45,7 +56,8 @@ MEASURE = """() => {
     return Math.round(inside / parseFloat(s.lineHeight)); };
   const width = document.documentElement.clientWidth;
   const past = [...document.querySelectorAll('body *')]
-    .filter(el => el.getClientRects().length && el.getBoundingClientRect().right > width + 0.5);
+    .filter(el => el.getClientRects().length
+      && el.getBoundingClientRect().right > width + EDGE_TOLERANCE_PX);
   return {
     clientWidth: width,
     scrollWidth: document.documentElement.scrollWidth,
@@ -75,7 +87,7 @@ def _open(context, url: str, viewport: dict, phone: bool, prepare: Callable | No
         timezone_id="Europe/Zagreb",
         is_mobile=phone,
         has_touch=phone,
-        device_scale_factor=2 if phone else 1,
+        device_scale_factor=PHONE_PIXEL_RATIO if phone else 1,
     )
     try:
         browser.set_extra_http_headers(header(SHARED_ADDRESS))
@@ -83,7 +95,7 @@ def _open(context, url: str, viewport: dict, phone: bool, prepare: Callable | No
         if prepare:
             prepare(page)
         response = page.goto(url)
-        assert response.status == 200, f"{url} answered {response.status}"
+        assert response.status == HTTPStatus.OK, f"{url} answered {response.status}"
         page.evaluate("document.fonts.ready")
         return page.evaluate(MEASURE)
     finally:
@@ -136,7 +148,7 @@ def _record(context) -> None:
     LAYOUT_FILE.write_text(json.dumps(kept, indent=1, ensure_ascii=False), encoding="utf-8")
 
 
-def _phones(widths: list[int], height: int = PHONE_HEIGHT) -> list[tuple[dict, bool]]:
+def _phones(widths: Sequence[int], height: int = PHONE_HEIGHT) -> list[tuple[dict, bool]]:
     return [({"width": width, "height": height}, True) for width in widths]
 
 
@@ -154,7 +166,7 @@ def _both(label: str) -> list[tuple[str, str]]:
 )
 def step_open_every_phone(context):
     pages = [pair for label in ("list", "found", "nothing", "entry") for pair in _both(label)]
-    _measure(context, pages, _phones([320, 360, 375, 390, 412, 430]))
+    _measure(context, pages, _phones(EVERY_PHONE_WIDTH))
 
 
 @when(
@@ -162,7 +174,7 @@ def step_open_every_phone(context):
     "on screens 320 and 375 px wide"
 )
 def step_open_phones(context):
-    _measure(context, _both("list"), _phones([320, 375]))
+    _measure(context, _both("list"), _phones([NARROW_PHONE_WIDTH, PHONE_WIDTH]))
 
 
 @when("a desk visitor opens the first-aid list in Croatian and in English")
@@ -182,7 +194,7 @@ def step_search_desk(context):
     "a phone visitor opens the first-aid list in Croatian and in English on a screen 375 by 812 px"
 )
 def step_open_first_screen(context):
-    _measure(context, _both("list"), _phones([375], 812))
+    _measure(context, _both("list"), _phones([PHONE_WIDTH], PHONE_HEIGHT))
 
 
 @when(
@@ -190,7 +202,7 @@ def step_open_first_screen(context):
     "and on a desk 1280 px wide"
 )
 def step_open_phone_and_desk(context):
-    _measure(context, _both("list"), _phones([375]) + [(DESK, False)])
+    _measure(context, _both("list"), _phones([PHONE_WIDTH]) + [(DESK, False)])
 
 
 @when("the moderator, signed in, opens the first-aid list on a phone 375 by 800 px")
@@ -211,14 +223,14 @@ def step_open_staff_phone(context):
 )
 def step_open_guide_every_phone(context):
     pages = [pair for label in ("guide", "guide-found", "guide-entry") for pair in _both(label)]
-    _measure(context, pages, _phones([320, 360, 375, 390, 412, 430]))
+    _measure(context, pages, _phones(EVERY_PHONE_WIDTH))
 
 
 @when(
     "a phone visitor opens the guide list in Croatian and in English on screens 320 and 375 px wide"
 )
 def step_open_guide_phones(context):
-    _measure(context, _both("guide"), _phones([320, 375]))
+    _measure(context, _both("guide"), _phones([NARROW_PHONE_WIDTH, PHONE_WIDTH]))
 
 
 @when("a desk visitor opens the guide list in Croatian and in English")
@@ -231,7 +243,7 @@ def step_open_guide_desk(context):
     "English, on a phone 320 px wide and on a desk"
 )
 def step_search_guide_sizes(context):
-    _measure(context, _both("guide-found"), _phones([320]) + [(DESK, False)])
+    _measure(context, _both("guide-found"), _phones([NARROW_PHONE_WIDTH]) + [(DESK, False)])
 
 
 @when(
@@ -239,7 +251,7 @@ def step_search_guide_sizes(context):
     "and on a desk 1280 px wide"
 )
 def step_open_guide_sizes(context):
-    _measure(context, _both("guide"), _phones([320, 375]) + [(DESK, False)])
+    _measure(context, _both("guide"), _phones([NARROW_PHONE_WIDTH, PHONE_WIDTH]) + [(DESK, False)])
 
 
 # --- Judging ------------------------------------------------------------------------
@@ -281,7 +293,9 @@ def step_phone_rows(context):
         or abs(_middle(row["animal"]) - _middle(row["chip"])) > SAME
         or row["chip"]["left"] < row["animal"]["right"]
     ]
-    assert not bad, f"{len(bad)} rows are not name, then animal and chip:\n" + "\n".join(bad[:5])
+    assert not bad, f"{len(bad)} rows are not name, then animal and chip:\n" + "\n".join(
+        bad[:SHOWN_PROBLEMS]
+    )
 
 
 def _middle(box: dict) -> float:
@@ -298,7 +312,9 @@ def step_desk_rows(context):
         or abs(row["chip"]["right"] - row["row"]["right"]) > SAME
         or abs(_middle(row["animal"]) - _middle(row["chip"])) > SAME
     ]
-    assert not bad, f"{len(bad)} rows are not name, animal, chip:\n" + "\n".join(bad[:5])
+    assert not bad, f"{len(bad)} rows are not name, animal, chip:\n" + "\n".join(
+        bad[:SHOWN_PROBLEMS]
+    )
 
 
 @then("the chips line up under each other")
