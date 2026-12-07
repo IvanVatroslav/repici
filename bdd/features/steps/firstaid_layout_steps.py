@@ -18,6 +18,9 @@ from support.connections import SHARED_ADDRESS, header
 LAYOUT_FILE = ARTIFACTS / "first-aid-layout.json"
 DESK = {"width": 1280, "height": 900}
 PHONE_HEIGHT = 812
+# The phone of the design review of 6 December 2026, where staff saw the band
+# push the search off the first screen.
+STAFF_PHONE = {"width": 375, "height": 800}
 LANGUAGES = {"hr": "", "en": "/en"}
 SEARCHES = {
     "hr": {"found": "pas pojeo cokoladu", "nothing": "nogomet", "guide-found": "cokolada"},
@@ -195,10 +198,10 @@ def step_open_staff_phone(context):
     def sign_in(p):
         admin.sign_in(p, context.base_url, context.cfg.admin_user, context.cfg.admin_password)
 
-    viewport = {"width": 375, "height": 800}
-    found = _open(context, context.base_url + first_aid.LIST_PATH, viewport, True, sign_in)
-    context.measured = [{"page": "list (staff)", "language": "hr", "width": 375, **found}]
-    context.screen_height = viewport["height"]
+    found = _open(context, context.base_url + first_aid.LIST_PATH, STAFF_PHONE, True, sign_in)
+    width = STAFF_PHONE["width"]
+    context.measured = [{"page": "list (staff)", "language": "hr", "width": width, **found}]
+    context.screen_height = STAFF_PHONE["height"]
     _record(context)
 
 
