@@ -1026,17 +1026,24 @@ footer and the privacy page); `FIRST_AID_VISIBLE` switches both parts.
   summary of every published entry of each (the lists load them all
   anyway). Each `Document` knows its part: a phrase that says the pet
   already ate it ("pojeo", "ate", "swallowed") multiplies first aid's
-  scores by 1.5, one that asks whether it may ("smije", "can", "give")
-  the guide's, and on an equal score first aid comes first. The words
-  that only say this are not searched themselves. On the guide list the
+  scores by 1.5, one that asks whether it may ("smije", "give", or "can"
+  with "eat" and no "not": "može li pas jesti") the guide's, and on an
+  equal score first aid comes first. The words that only say this are not
+  searched themselves. A food the guide allows (verdict "fine" or
+  "careful") never stands above a first-aid entry of the kind "emergency"
+  found by the same phrase: it ranks as if it scored no more than the
+  lowest of them, and after it ("my dog is vomiting grass" leads with the
+  bloat entry). On the guide list the
   chosen animal also filters what was found (entries for both animals
   stay). Words are
   folded (case, Croatian letters, "đ" and "dj"); filler words and the
   verbs people put round the thing are dropped; a named animal is kept
   aside and halves the score of an entry about only the other animal.
   A typed word matches a word of the entry exactly (1), with a shared
-  start of all but its last two letters (0.9, endings and plurals) or,
-  from five letters, at `difflib` ratio 0.8 or more (0.75, a typo). A
+  start of all but its last two letters, if they are under a third of the
+  shorter word (0.9, endings and plurals; "povrće" is not "povraća"), or,
+  from five letters, with the same first letter at `difflib` ratio 0.8 or
+  more (0.75, a typo; "smije" is not "zmije"). A
   word's best match counts three times in the name, two and a half times
   in the words people type and once in the summary; an entry needs 1 in
   all, and at least 0.3 of the best entry's score, to be found. Standard
