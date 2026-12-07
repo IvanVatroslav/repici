@@ -10,6 +10,14 @@ from playwright.sync_api import Browser, BrowserContext, Page
 
 from .connections import SHARED_ADDRESS, header
 
+# A page has settled when nothing moved for this long, checked this often,
+# and must settle within the timeout.
+QUIET_S = 0.5
+SETTLE_TIMEOUT_S = 10
+SETTLE_POLL_MS = 100
+# A real phone has twice the pixels of its viewport.
+PHONE_PIXEL_RATIO = 2
+
 PHONE = {"width": 390, "height": 844}
 DESKTOP = {"width": 1280, "height": 900}
 
@@ -86,7 +94,9 @@ class Person:
         self.open_requests.pop(id(request), None)
         self.last_request_change = time.monotonic()
 
-    def wait_until_settled(self, quiet_seconds: float = 0.5, timeout_seconds: float = 10) -> None:
+    def wait_until_settled(
+        self, quiet_seconds: float = QUIET_S, timeout_seconds: float = SETTLE_TIMEOUT_S
+    ) -> None:
         """Wait until the page and every frame in it have loaded and no
         request has been open for ``quiet_seconds``.
 
@@ -103,7 +113,7 @@ class Person:
                 raise AssertionError(
                     f"{self.name}'s page kept loading: {list(self.open_requests.values())}"
                 )
-            self.page.wait_for_timeout(100)
+            self.page.wait_for_timeout(SETTLE_POLL_MS)
 
 
 class Cast:
@@ -152,7 +162,7 @@ class Cast:
             viewport = DESKTOP if person.name in ("the moderator", "the editor") else PHONE
         options = {"user_agent": user_agent} if user_agent else {}
         if phone:
-            options["device_scale_factor"] = 2
+            options["device_scale_factor"] = PHONE_PIXEL_RATIO
         if phone is None:
             phone = viewport is PHONE
         ctx = self.browser.new_context(
