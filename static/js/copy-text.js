@@ -10,6 +10,10 @@
     field.addEventListener("focus", function () { field.select(); });
   });
   if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+  // How long the button says what happened: a failure stays longer, as the
+  // person has to copy by hand.
+  var COPIED_FOR_MS = 2000;
+  var FAILED_FOR_MS = 6000;
   var live = document.createElement("p");
   live.className = "visually-hidden";
   live.setAttribute("aria-live", "polite");
@@ -33,10 +37,10 @@
     }
     button.addEventListener("click", function () {
       navigator.clipboard.writeText(button.getAttribute("data-copy")).then(
-        function () { say(button.getAttribute("data-copied") || label, 2000); },
+        function () { say(button.getAttribute("data-copied") || label, COPIED_FOR_MS); },
         function () {
           if (block) block.classList.remove("can-copy");
-          say(button.getAttribute("data-failed") || label, 6000);
+          say(button.getAttribute("data-failed") || label, FAILED_FOR_MS);
         }
       );
     });
