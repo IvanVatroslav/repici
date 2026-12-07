@@ -8,6 +8,16 @@ from support import ui
 from support.places import PLACES
 from support.scenario import page, person, split_list
 
+DESK_WINDOW = {"width": 1280, "height": 800}
+# How far apart the middles of the list's switch and its count may be.
+SWITCH_ALIGN_TOLERANCE_PX = 8
+# A map dot narrower than this is too small to see and tap.
+DOT_MIN_PX = 28
+# On a desk the contact form starts under the photos, within this, and the
+# heading starts level with the photos, within this.
+CONTACT_GAP_MAX_PX = 250
+HEADING_GAP_MAX_PX = 60
+
 
 @when("{who:Person} opens the list of reports")
 def step_open_list(context, who):
@@ -83,9 +93,10 @@ def step_chips_one_row(context, count, switch):
     assert right <= width, f"The last choice ends at {right}px, past the {width}px screen"
     link = p.get_by_text(switch, exact=True).bounding_box()
     told = p.get_by_text(count, exact=True).bounding_box()
-    assert abs(link["y"] + link["height"] / 2 - (told["y"] + told["height"] / 2)) < 8, (
-        f"{switch!r} at {link}, {count!r} at {told}"
-    )
+    assert (
+        abs(link["y"] + link["height"] / 2 - (told["y"] + told["height"] / 2))
+        < SWITCH_ALIGN_TOLERANCE_PX
+    ), f"{switch!r} at {link}, {count!r} at {told}"
 
 
 @when('{who:Person} taps the choice "{option:Q}"')
@@ -107,7 +118,7 @@ def step_choice_tinted(context, option):
 
 @given("{who:Person} uses a desk-sized browser window")
 def step_desk_window(context, who):
-    page(context, who).set_viewport_size({"width": 1280, "height": 800})
+    page(context, who).set_viewport_size(DESK_WINDOW)
 
 
 # Each legend entry and each place: its words, its colour and its letter as the browser draws them.
@@ -141,7 +152,7 @@ def step_legend(context, names):
                 f"{title!r} is drawn {place_colour} {place_letter!r}, the legend says {name!r} is "
                 f"{colour} {letter!r}"
             )
-            assert width >= 28, f"{title!r} is a {width}px dot, too small to see and tap"
+            assert width >= DOT_MIN_PX, f"{title!r} is a {width}px dot, too small to see and tap"
 
 
 def _shown(p) -> list[str]:
@@ -383,6 +394,6 @@ def step_desk_columns(context):
     assert all(b["x"] >= edge for b in right), f"The right column overlaps the left: {box}"
     photos_end = box["the photos"]["y"] + box["the photos"]["height"]
     gap = box["the contact form"]["y"] - photos_end
-    assert 0 <= gap < 250, f"The contact form starts {gap:.0f} px below the photos"
+    assert 0 <= gap < CONTACT_GAP_MAX_PX, f"The contact form starts {gap:.0f} px below the photos"
     top_gap = abs(box["the heading"]["y"] - box["the photos"]["y"])
-    assert top_gap < 60, "The heading is not at the top"
+    assert top_gap < HEADING_GAP_MAX_PX, "The heading is not at the top"
