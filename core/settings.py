@@ -422,8 +422,9 @@ AXES_LOG_RETENTION_DAYS = env_int("AXES_LOG_RETENTION_DAYS", 30)
 # --- Product settings -------------------------------------------------------
 # Days a report stays active. Fractions are allowed (0.0003 is about 26 s), so
 # a test or staging instance can exercise expiry without waiting for days.
-_expiry_days = env_float("REPORT_EXPIRY_DAYS", 60)
-REPORT_EXPIRY_DAYS = int(_expiry_days) if _expiry_days.is_integer() else _expiry_days
+REPORT_EXPIRY_DAYS = env_float("REPORT_EXPIRY_DAYS", 60)
+if REPORT_EXPIRY_DAYS.is_integer():
+    REPORT_EXPIRY_DAYS = int(REPORT_EXPIRY_DAYS)
 REPORT_MAX_PHOTOS = env_int("REPORT_MAX_PHOTOS", 6)
 # One more than a form takes, so a person who picks one photo too many still
 # gets the form's own sentence and not a bare "Bad Request".
@@ -560,11 +561,25 @@ PLACES_CHECK_VALID_DAYS = env_int("PLACES_CHECK_VALID_DAYS", 60)
 PLACES_AREA_BBOX = tuple(
     float(v) for v in env_list("PLACES_AREA_BBOX", ["42.3", "13.4", "46.6", "19.5"])
 )
-if (
-    len(PLACES_AREA_BBOX) != 4
-    or not -90 <= PLACES_AREA_BBOX[0] < PLACES_AREA_BBOX[2] <= 90
-    or not -180 <= PLACES_AREA_BBOX[1] < PLACES_AREA_BBOX[3] <= 180
-):
+# The box's four sides, and the largest latitude and longitude in degrees
+# (reports/geo.py has the same limits; importing it here would load GEOS).
+_BBOX_SIDES = 4
+_LATITUDE_LIMIT = 90
+_LONGITUDE_LIMIT = 180
+
+
+def _is_bbox(box: tuple[float, ...]) -> bool:
+    """South, west, north, east on the globe, with south < north and west < east."""
+    if len(box) != _BBOX_SIDES:
+        return False
+    south, west, north, east = box
+    return (
+        -_LATITUDE_LIMIT <= south < north <= _LATITUDE_LIMIT
+        and -_LONGITUDE_LIMIT <= west < east <= _LONGITUDE_LIMIT
+    )
+
+
+if not _is_bbox(PLACES_AREA_BBOX):
     raise ImproperlyConfigured(
         "PLACES_AREA_BBOX must be south,west,north,east with south < north and west < east, "
         f"got {PLACES_AREA_BBOX}"

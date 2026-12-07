@@ -1,6 +1,11 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+TASK_NAME_MAX_LENGTH = 100
+# Room for the longest Status value.
+STATUS_MAX_LENGTH = 10
+DEFAULT_MAX_ATTEMPTS = 5
+
 
 class Job(models.Model):
     """A unit of background work stored in Postgres.
@@ -15,13 +20,15 @@ class Job(models.Model):
         DONE = "done", _("Done")
         FAILED = "failed", _("Failed")
 
-    task = models.CharField(_("task"), max_length=100)
+    task = models.CharField(_("task"), max_length=TASK_NAME_MAX_LENGTH)
     payload = models.JSONField(_("data"), default=dict)
     status = models.CharField(
-        _("status"), max_length=10, choices=Status.choices, default=Status.QUEUED
+        _("status"), max_length=STATUS_MAX_LENGTH, choices=Status.choices, default=Status.QUEUED
     )
     attempts = models.PositiveSmallIntegerField(_("attempts"), default=0)
-    max_attempts = models.PositiveSmallIntegerField(_("attempts allowed"), default=5)
+    max_attempts = models.PositiveSmallIntegerField(
+        _("attempts allowed"), default=DEFAULT_MAX_ATTEMPTS
+    )
     run_after = models.DateTimeField(_("run after"))
     locked_at = models.DateTimeField(_("taken by a worker"), null=True, blank=True)
     last_error = models.TextField(_("last error"), blank=True)

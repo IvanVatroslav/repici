@@ -5,6 +5,7 @@ from django.urls import reverse
 from django.utils import timezone, translation
 
 from adapters.email import send_templated
+from core.dates import SECONDS_PER_MINUTE
 from core.links import absolute
 from jobs import grouped
 from jobs.queue import enqueue, periodic, task
@@ -60,14 +61,14 @@ def send_waiting_notice() -> None:
         )
 
 
-@periodic("operations.send_due_waiting_notice", every_seconds=60)
+@periodic("operations.send_due_waiting_notice", every_seconds=SECONDS_PER_MINUTE)
 def send_due_waiting_notice() -> None:
     """Pick up the grouped email when its time has passed, in case its job was lost."""
     if OperatorNotice.objects.filter(pk=ONLY_ROW, notify_due_at__lte=timezone.now()).exists():
         enqueue(SEND_TASK)
 
 
-@periodic("operations.record_heartbeat", every_seconds=60)
+@periodic("operations.record_heartbeat", every_seconds=SECONDS_PER_MINUTE)
 def record_heartbeat() -> None:
     """The health address (operations/views.py) reads this to tell that a
     worker still runs its periodic tasks."""

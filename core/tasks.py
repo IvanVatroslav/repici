@@ -8,15 +8,16 @@ from django.utils import timezone
 from jobs.queue import periodic
 
 from . import ratelimit
+from .dates import SECONDS_PER_HOUR
 
 
-@periodic("core.purge_expired_cache", every_seconds=3600)
+@periodic("core.purge_expired_cache", every_seconds=SECONDS_PER_HOUR)
 def purge_expired_cache() -> None:
     """Expired rate-limit counters (core/ratelimit.py: purge_expired)."""
     ratelimit.purge_expired()
 
 
-@periodic("core.purge_old_login_attempts", every_seconds=3600)
+@periodic("core.purge_old_login_attempts", every_seconds=SECONDS_PER_HOUR)
 def purge_old_login_attempts() -> None:
     """Admin sign-in records (django-axes) older than AXES_LOG_RETENTION_DAYS.
 

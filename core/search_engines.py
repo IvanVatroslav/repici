@@ -12,6 +12,7 @@ noindex, and the bare address can still be listed in results.
 """
 
 from functools import wraps
+from http import HTTPStatus
 
 from django.conf import settings
 from django.http import HttpResponse
@@ -41,7 +42,7 @@ def open_to_search_engines(view):
     @wraps(view)
     def wrapped(request, *args, **kwargs):
         response = view(request, *args, **kwargs)
-        if response.status_code == 200:
+        if response.status_code == HTTPStatus.OK:
             mark_indexable(request, response)
         return response
 
@@ -56,7 +57,7 @@ class NoIndexMiddleware:
 
     def __call__(self, request):
         response = self.get_response(request)
-        if not (getattr(response, _INDEXABLE, False) and response.status_code == 200):
+        if not (getattr(response, _INDEXABLE, False) and response.status_code == HTTPStatus.OK):
             response["X-Robots-Tag"] = NOINDEX
         return response
 

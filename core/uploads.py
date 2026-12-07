@@ -8,6 +8,7 @@ accepted or refused. Why: docs/DECISIONS.md, "Uploads".
 """
 
 import io
+from http import HTTPStatus
 
 from django.conf import settings
 from django.core.files.uploadedfile import UploadedFile
@@ -15,6 +16,7 @@ from django.core.files.uploadhandler import FileUploadHandler
 from django.shortcuts import render
 
 from core import ratelimit
+from core.dates import SECONDS_PER_MINUTE
 from core.net import client_network
 
 
@@ -94,8 +96,8 @@ class UploadRateLimitMiddleware:
             return render(
                 request,
                 "uploads_limited.html",
-                {"window_minutes": window // 60},
-                status=429,
+                {"window_minutes": window // SECONDS_PER_MINUTE},
+                status=HTTPStatus.TOO_MANY_REQUESTS,
             )
         ratelimit.record("upload", network, window)
         return None

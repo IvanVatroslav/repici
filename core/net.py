@@ -15,6 +15,9 @@ import logging
 from django.conf import settings
 from django.core.exceptions import SuspiciousOperation
 
+IPV4 = 4
+IPV6 = 6
+
 IPAddress = ipaddress.IPv4Address | ipaddress.IPv6Address
 
 # One home line or phone gets a whole /64 of IPv6 addresses and can pick a
@@ -67,7 +70,7 @@ def address_from(remote: str, forwarded: str, num_proxies: int) -> IPAddress:
                 "is probably higher than the number of proxies, so the visitor's own "
                 "header was read"
             ) from None
-    if address.version == 6 and address.ipv4_mapped is not None:
+    if address.version == IPV6 and address.ipv4_mapped is not None:
         return address.ipv4_mapped
     return address
 
@@ -78,9 +81,9 @@ def network_of(ip: str, ipv6_prefix: int) -> str:
     Raises ValueError for text that is no address.
     """
     address = ipaddress.ip_address(ip.strip())
-    if address.version == 6 and address.ipv4_mapped is not None:
+    if address.version == IPV6 and address.ipv4_mapped is not None:
         address = address.ipv4_mapped
-    if address.version == 4:
+    if address.version == IPV4:
         return str(address)
     return str(ipaddress.ip_network((address, ipv6_prefix), strict=False).network_address)
 

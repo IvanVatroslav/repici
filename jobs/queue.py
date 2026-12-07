@@ -28,6 +28,8 @@ from django.db import transaction
 from django.db.models import Case, IntegerField, Value, When
 from django.utils import timezone
 
+from core.dates import SECONDS_PER_HOUR
+
 from .models import Job
 
 logger = logging.getLogger(__name__)
@@ -48,6 +50,13 @@ class Periodic:
 _periodic: list[Periodic] = []
 
 STALE_LOCK = timedelta(minutes=15)
+# Retries wait 30 s, then twice as long each time, at most an hour.
+FIRST_RETRY_SECONDS = 30
+RETRY_GROWTH = 2
+LONGEST_RETRY_SECONDS = SECONDS_PER_HOUR
+# The end of a failed job's traceback kept in last_error, in characters.
+ERROR_TEXT_KEPT = 4000
+FINISHED_JOBS_KEPT_DAYS = 14
 
 
 def task(name: str, *, slow: bool = False):
@@ -98,7 +107,9 @@ def enqueue(name: str, *, delay_seconds: int = 0, **payload) -> Job | None:
 def _backoff(attempts: int) -> timedelta:
     """The wait before the next attempt: 30 s, then doubling, at most an hour.
     A mail server's hiccup is over quickly; one that stays down is not hammered."""
-    return timedelta(seconds=min(30 * (2 ** (attempts - 1)), 3600))
+    return timedelta(
+        seconds=min(FIRST_RETRY_SECONDS * (RETRY_GROWTH ** (attempts - 1)), LONGEST_RETRY_SECONDS)
+    )
 
 
 def claim_next() -> Job | None:
@@ -136,7 +147,7 @@ def execute(job: Job) -> None:
             raise KeyError(f"Unknown task {job.task!r}")
         func(**job.payload)
     except Exception:
-        job.last_error = traceback.format_exc()[-4000:]
+        job.last_error = traceback.format_exc()[-ERROR_TEXT_KEPT:]
         if job.attempts >= job.max_attempts:
             job.status = Job.Status.FAILED
             job.finished_at = timezone.now()
@@ -207,7 +218,7 @@ def requeue_stale() -> int:
     return requeued
 
 
-def purge_finished(older_than_days: int = 14) -> int:
+def purge_finished(older_than_days: int = FINISHED_JOBS_KEPT_DAYS) -> int:
     cutoff = timezone.now() - timedelta(days=older_than_days)
     deleted, _ = Job.objects.filter(
         status__in=[Job.Status.DONE, Job.Status.FAILED], finished_at__lt=cutoff

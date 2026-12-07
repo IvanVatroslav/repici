@@ -36,6 +36,9 @@ from operations.models import OperatorNotice
 from places.models import CuratedPlace
 from reports.models import HomeTally, Report
 
+# How often the reset looks again whether a running job has finished.
+JOB_CHECK_SECONDS = 0.1
+
 GUARD = "ALLOW_DATA_RESET"
 WAIT_SECONDS = 30
 RESET_REQUEST = b"reset"
@@ -104,7 +107,7 @@ def reset_everything() -> int:
             pass  # rolled back; wait for that job like any running one
         if time.monotonic() > deadline:
             raise CommandError("A background job is still running; try again.")
-        time.sleep(0.1)
+        time.sleep(JOB_CHECK_SECONDS)
     cache.clear()  # rate-limit counters
     reset_login_attempts()  # admin login lockouts
     # Report photos, and message photos left behind by an interrupted
