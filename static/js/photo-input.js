@@ -8,7 +8,9 @@
   function watch(input) {
     var previews = document.getElementById(input.dataset.previews || "photo-previews");
     var count = document.getElementById(input.dataset.count || "photo-count");
-    var max = parseInt(input.dataset.max || "6", 10);
+    // The server's limit, from the template (data-max); it validates again.
+    var max = Number(input.dataset.max);
+    if (!Number.isInteger(max)) throw new Error("photo input #" + input.id + " has no data-max");
 
     input.addEventListener("change", function () {
       var files = Array.prototype.slice.call(input.files || []);
