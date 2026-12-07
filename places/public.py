@@ -16,6 +16,7 @@ from django.utils.translation import gettext as _
 
 from contacts import phones
 from core.dates import full_date
+from reports.geo import COORDINATE_DECIMALS
 from reports.public import PublicPhone
 
 from . import counties, opening, registers
@@ -180,8 +181,8 @@ def to_public(place: CuratedPlace, now: datetime) -> PublicPlace:
         kind_label=str(place.get_kind_display()),
         address=place.address,
         county=place.county,
-        lat=round(place.location.y, 6),
-        lng=round(place.location.x, 6),
+        lat=round(place.location.y, COORDINATE_DECIMALS),
+        lng=round(place.location.x, COORDINATE_DECIMALS),
         phone=_public_phone(place.phone),
         website=place.website,
         hours_note=place.hours_note,

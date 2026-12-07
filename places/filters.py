@@ -82,11 +82,13 @@ class PlaceFilter:
 SHOWN_PARAMETER = "broj"
 FIRST_SHOWN = 5
 MORE_SHOWN = 10
+# A ?broj= with more digits than this counts as unreadable.
+SHOWN_MAX_DIGITS = 4
 
 
 def shown_count(raw: str | None) -> int:
     """How many places of a list to show, from ``?broj=``: at least
     FIRST_SHOWN; anything unreadable means FIRST_SHOWN."""
-    if raw is None or not (raw.isascii() and raw.isdigit()) or len(raw) > 4:
+    if raw is None or not (raw.isascii() and raw.isdigit()) or len(raw) > SHOWN_MAX_DIGITS:
         return FIRST_SHOWN
     return max(FIRST_SHOWN, int(raw))

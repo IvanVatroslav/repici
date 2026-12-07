@@ -40,6 +40,9 @@ from .filters import (
 from .models import PlaceKind
 from .public import county_choices, credits_register, places_shown, public_places, shows_open_state
 
+# How long a browser may keep the places' GeoJSON.
+GEOJSON_MAX_AGE_SECONDS = 60
+
 
 def _visible_or_404() -> None:
     if not places_shown():
@@ -85,7 +88,13 @@ def emergency(request):
     return render(
         request,
         "places/emergency.html",
-        {"now": now, "counties": county_choices(vets), **_county_list(request, vets)},
+        {
+            "now": now,
+            "counties": county_choices(vets),
+            # js/nearest-vets.js's "Show more" step, the same as the lists'.
+            "more_step": MORE_SHOWN,
+            **_county_list(request, vets),
+        },
     )
 
 
@@ -132,7 +141,7 @@ def place_list(request):
 
 # The open state is worked out when the data is built: a minute old at most.
 @require_GET
-@cache_control(max_age=60)
+@cache_control(max_age=GEOJSON_MAX_AGE_SECONDS)
 def place_geojson(request):
     """Every published place the filters keep, for the map and for the
     nearest vets (js/nearest-vets.js), which sorts them in the browser. The

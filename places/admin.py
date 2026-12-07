@@ -20,7 +20,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
 from firstaid.models import lines
-from reports.geo import make_point
+from reports.geo import LATITUDE_LIMIT, LONGITUDE_LIMIT, make_point
 
 from .models import CuratedHours, CuratedPlace, KnownFrom, is_in_places_area
 
@@ -50,15 +50,15 @@ class CuratedPlaceForm(forms.ModelForm):
     latitude = forms.FloatField(
         label=_("Latitude"),
         required=False,
-        min_value=-90,
-        max_value=90,
+        min_value=-LATITUDE_LIMIT,
+        max_value=LATITUDE_LIMIT,
         widget=forms.NumberInput(attrs={"step": "any"}),
     )
     longitude = forms.FloatField(
         label=_("Longitude"),
         required=False,
-        min_value=-180,
-        max_value=180,
+        min_value=-LONGITUDE_LIMIT,
+        max_value=LONGITUDE_LIMIT,
         widget=forms.NumberInput(attrs={"step": "any"}),
     )
 

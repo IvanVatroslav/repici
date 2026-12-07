@@ -24,11 +24,12 @@ from django.core.management.base import BaseCommand, CommandError
 from places import registers
 
 DATA = Path(__file__).resolve().parents[2] / "data"
+JSON_INDENT = 2
 
 
 def _write_json(path: Path, records: list[dict]) -> None:
     """The Zagreb drafts' own layout, two spaces deep."""
-    text = json.dumps(records, ensure_ascii=False, indent=2)
+    text = json.dumps(records, ensure_ascii=False, indent=JSON_INDENT)
     path.write_text(text + "\n", encoding="utf-8")
 
 

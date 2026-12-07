@@ -30,8 +30,20 @@ from django.utils.translation import pgettext_lazy
 from contacts import phones
 from firstaid.models import validate_not_in_future as validate_date_not_in_future
 from firstaid.models import validate_source_lines
+from reports.geo import WGS84_SRID
 
 from . import counties, opening, registers
+
+# Column widths, in characters; a choice column has room for its longest value.
+NAME_MAX_LENGTH = 200
+CHOICE_MAX_LENGTH = 10
+ADDRESS_MAX_LENGTH = 200
+HOURS_NOTE_MAX_LENGTH = 200
+NOTE_MAX_LENGTH = 300
+CHECKED_BY_MAX_LENGTH = 120
+IMPORT_KEY_MAX_LENGTH = 80
+# Weekdays count from Monday, 0, to Sunday, 6, as django.utils.dates.WEEKDAYS.
+LAST_WEEKDAY = 6
 
 # The loader's stable name for a record: lowercase ASCII words joined by hyphens.
 validate_import_key = RegexValidator(
@@ -73,16 +85,16 @@ def is_in_places_area(latitude: float, longitude: float) -> bool:
 
 class CuratedPlace(models.Model):
     # Long enough for a name as the register writes it (up to 126 characters).
-    name = models.CharField(_("name"), max_length=200)
-    kind = models.CharField(_("kind"), max_length=10, choices=PlaceKind.choices)
-    address = models.CharField(_("address"), max_length=200)
+    name = models.CharField(_("name"), max_length=NAME_MAX_LENGTH)
+    kind = models.CharField(_("kind"), max_length=CHOICE_MAX_LENGTH, choices=PlaceKind.choices)
+    address = models.CharField(_("address"), max_length=ADDRESS_MAX_LENGTH)
     county = models.CharField(
         _("county"), max_length=counties.MAX_CODE_LENGTH, choices=counties.COUNTIES
     )
     # The place's own public address, so this point is shown exactly. Only a
     # draft may lack it.
     location = gis_models.PointField(
-        _("location"), geography=True, srid=4326, null=True, blank=True
+        _("location"), geography=True, srid=WGS84_SRID, null=True, blank=True
     )
     phone = models.CharField(
         _("phone"),
@@ -97,17 +109,19 @@ class CuratedPlace(models.Model):
     )
     holiday_rule = models.CharField(
         _("on public holidays"),
-        max_length=10,
+        max_length=CHOICE_MAX_LENGTH,
         choices=HolidayRule.choices,
         default=HolidayRule.AS_SUNDAY,
     )
     hours_note = models.CharField(
         _("note about the hours"),
-        max_length=200,
+        max_length=HOURS_NOTE_MAX_LENGTH,
         blank=True,
         help_text=_("Public. For example a surcharge at night."),
     )
-    note = models.CharField(_("note"), max_length=300, blank=True, help_text=_("Public."))
+    note = models.CharField(
+        _("note"), max_length=NOTE_MAX_LENGTH, blank=True, help_text=_("Public.")
+    )
     # Only ever the day of a phone call: the public line "Checked by phone on
     # <date>" reads it. A draft has none.
     last_checked = models.DateField(
@@ -119,7 +133,7 @@ class CuratedPlace(models.Model):
     )
     checked_by = models.CharField(
         _("checked by"),
-        max_length=120,
+        max_length=CHECKED_BY_MAX_LENGTH,
         blank=True,
         help_text=_("Internal. Never shown on the site."),
     )
@@ -150,7 +164,7 @@ class CuratedPlace(models.Model):
     # "website", and the website line is the one shown.
     known_from = models.CharField(
         _("known from"),
-        max_length=10,
+        max_length=CHOICE_MAX_LENGTH,
         choices=KnownFrom.choices,
         default=KnownFrom.WEBSITE,
         help_text=_("Internal. What the sources are, for a place nobody has phoned."),
@@ -162,7 +176,7 @@ class CuratedPlace(models.Model):
     )
     import_key = models.CharField(
         _("import key"),
-        max_length=80,
+        max_length=IMPORT_KEY_MAX_LENGTH,
         unique=True,
         null=True,
         blank=True,
@@ -275,7 +289,7 @@ class CuratedHours(models.Model):
         verbose_name_plural = _("opening hours")
         constraints = [
             models.CheckConstraint(
-                condition=Q(weekday__lte=6), name="places_hours_weekday_in_week"
+                condition=Q(weekday__lte=LAST_WEEKDAY), name="places_hours_weekday_in_week"
             ),
             # Equal times could mean "never" or "all day"; neither is entered this way.
             models.CheckConstraint(

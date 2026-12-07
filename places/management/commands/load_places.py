@@ -29,7 +29,7 @@ from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from places.models import CuratedHours, CuratedPlace, is_in_places_area
+from places.models import LAST_WEEKDAY, CuratedHours, CuratedPlace, is_in_places_area
 from reports.geo import make_point
 
 DRAFTS = Path(__file__).resolve().parents[2] / "data" / "drafts.json"
@@ -101,7 +101,11 @@ def _hours(record: dict) -> list[CuratedHours]:
         if not isinstance(row, dict) or set(row) != HOURS_KEYS:
             raise _refuse(f"hours[{index}]", "must have exactly weekday, opens and closes")
         weekday = row["weekday"]
-        if isinstance(weekday, bool) or not isinstance(weekday, int) or not 0 <= weekday <= 6:
+        if (
+            isinstance(weekday, bool)
+            or not isinstance(weekday, int)
+            or not 0 <= weekday <= LAST_WEEKDAY
+        ):
             raise _refuse(f"hours[{index}].weekday", "must be a whole number from 0 (Monday) to 6")
         hours.append(
             CuratedHours(

@@ -47,6 +47,8 @@ DATASET_URL = "https://data.gov.hr/ckan/dataset/upisnik-veterinarskih-sluzbi"
 KNOWN_FROM_REGISTER = "register"
 KNOWN_FROM_WEBSITE = "website"
 ZAGREB = "grad-zagreb"
+# A spreadsheet column's letters are a number in base 26, A to Z.
+COLUMN_LETTERS = 26
 
 
 @dataclass(frozen=True)
@@ -253,7 +255,7 @@ def check_download(file_name: str, data: bytes) -> Download:
 def _column_index(letters: str) -> int:
     index = 0
     for letter in letters:
-        index = index * 26 + ord(letter) - ord("A") + 1
+        index = index * COLUMN_LETTERS + ord(letter) - ord("A") + 1
     return index - 1
 
 
