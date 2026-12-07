@@ -9,6 +9,27 @@ from support.scenario import person
 # the parts compared, which sit near the top.
 HEIGHT = {True: 780, False: 900}
 TOLERANCE = 1
+# How many problems a failed check lists.
+SHOWN_PROBLEMS = 12
+# "there are four" type chips: all, lost, found, spotted.
+TYPE_CHIP_COUNT = 4
+# The fields of a type chip or an app pill as layout.TYPE_CHIPS and
+# layout.APP_PILLS return them: [left, top, width, ...].
+BOX_LEFT = 0
+BOX_TOP = 1
+BOX_WIDTH = 2
+# The widths the features name.
+FORM_CHIP_WIDTHS = (320, 360, 375, 390, 412)
+DATE_TIME_WIDTHS = (320, 375, 768)
+APP_PILL_WIDTHS = range(320, 481, 10)
+PHONE_AND_DESK = (375, 1280)
+# "at least two columns" of colour chips, at most 16 px apart.
+MIN_COLOUR_COLUMNS = 2
+MAX_COLUMN_GAP_PX = 16
+# WhatsApp, Viber and Facebook.
+APP_PILL_COUNT = 3
+# The English report page's share block has the Croatian set and an English one.
+ENGLISH_PILL_SETS = 2
 
 
 def _url(context, page_name: str, language: str) -> str:
@@ -37,13 +58,15 @@ def step_measure_everywhere(context, who, page_name):
 @then("nothing in its main part is wider than the screen")
 def step_nothing_wider(context):
     found = context.overflowing
-    assert not found, f"{len(found)} parts run past the screen: " + "; ".join(found[:12])
+    assert not found, f"{len(found)} parts run past the screen: " + "; ".join(
+        found[:SHOWN_PROBLEMS]
+    )
 
 
 @then("every pill on it is one line, exactly its height, with its content inside its border")
 def step_pills_whole(context):
     found = context.spilling
-    assert not found, f"{len(found)} pills wrap or spill: " + "; ".join(found[:12])
+    assert not found, f"{len(found)} pills wrap or spill: " + "; ".join(found[:SHOWN_PROBLEMS])
 
 
 @when(
@@ -66,19 +89,23 @@ def step_chips_one_row(context):
     wrong = []
     for (language, width), chips in context.chips.items():
         where = f"{language}, {width} px"
-        if len(chips) != 4:
+        if len(chips) != TYPE_CHIP_COUNT:
             wrong.append(f"{where}: {len(chips)} chips")
             continue
-        tops = {round(chip[1]) for chip in chips}
+        tops = {round(chip[BOX_TOP]) for chip in chips}
         if max(tops) - min(tops) > TOLERANCE:
             wrong.append(f"{where}: the chips' tops are {sorted(tops)}")
         if language == "English":
             croatian = context.chips[("Croatian", width)]
             for number, (here, there) in enumerate(zip(croatian, chips, strict=False), start=1):
-                if abs(here[0] - there[0]) > TOLERANCE or abs(here[2] - there[2]) > TOLERANCE:
+                if (
+                    abs(here[BOX_LEFT] - there[BOX_LEFT]) > TOLERANCE
+                    or abs(here[BOX_WIDTH] - there[BOX_WIDTH]) > TOLERANCE
+                ):
                     wrong.append(
-                        f"{width} px: chip {number} is at {here[0]:.1f}, {here[2]:.1f} wide in "
-                        f"Croatian and at {there[0]:.1f}, {there[2]:.1f} wide in English"
+                        f"{width} px: chip {number} is at {here[BOX_LEFT]:.1f}, "
+                        f"{here[BOX_WIDTH]:.1f} wide in Croatian and at {there[BOX_LEFT]:.1f}, "
+                        f"{there[BOX_WIDTH]:.1f} wide in English"
                     )
     assert not wrong, "; ".join(wrong)
 
@@ -174,9 +201,7 @@ def _columns(lefts: list[float]) -> list[float]:
 )
 def step_measure_form_chips(context, who, page_name):
     person(context, who)
-    context.form_chips = _measure_sweep(
-        context, page_name, (320, 360, 375, 390, 412), layout.FORM_CHIPS
-    )
+    context.form_chips = _measure_sweep(context, page_name, FORM_CHIP_WIDTHS, layout.FORM_CHIPS)
 
 
 @then(
@@ -192,12 +217,12 @@ def step_colour_columns(context):
             continue
         widths = [chip[1] for chip in colours]
         columns = _columns([chip[0] for chip in colours])
-        if len(columns) < 2:
+        if len(columns) < MIN_COLOUR_COLUMNS:
             wrong.append(f"{where}: {len(columns)} column")
         if max(widths) - min(widths) > TOLERANCE:
             wrong.append(f"{where}: the chips are {min(widths):.1f} to {max(widths):.1f} wide")
         gaps = {round(b - a - widths[0]) for a, b in zip(columns, columns[1:], strict=False)}
-        if len(gaps) > 1 or any(gap < 0 or gap > 16 for gap in gaps):
+        if len(gaps) > 1 or any(gap < 0 or gap > MAX_COLUMN_GAP_PX for gap in gaps):
             wrong.append(f"{where}: the gaps between the columns are {sorted(gaps)} px")
     assert not wrong, "; ".join(wrong)
 
@@ -226,7 +251,7 @@ def step_animal_columns(context):
 )
 def step_measure_date_time(context, who, page_name):
     person(context, who)
-    context.date_time = _measure_sweep(context, page_name, (320, 375, 768), layout.DATE_AND_TIME)
+    context.date_time = _measure_sweep(context, page_name, DATE_TIME_WIDTHS, layout.DATE_AND_TIME)
 
 
 @then("at each width the two fields have the same top and the same height")
@@ -249,22 +274,23 @@ def step_date_time_level(context):
 def step_measure_app_pills(context, who):
     person(context, who)
     context.app_pills = _measure_sweep(
-        context, "the report page", range(320, 481, 10), layout.APP_PILLS
+        context, "the report page", APP_PILL_WIDTHS, layout.APP_PILLS
     )
 
 
 def _pill_rows_wrong(where: str, row: dict) -> str | None:
     pills = row["pills"]
-    if len(pills) != 3:
+    if len(pills) != APP_PILL_COUNT:
         return f"{where}: {len(pills)} pills"
-    tops = [pill[1] for pill in pills]
-    widths = [pill[2] for pill in pills]
+    tops = [pill[BOX_TOP] for pill in pills]
+    widths = [pill[BOX_WIDTH] for pill in pills]
     one_row = max(tops) - min(tops) <= TOLERANCE and max(widths) - min(widths) <= TOLERANCE
     full = all(
-        abs(pill[0] - row["left"]) <= TOLERANCE and abs(pill[2] - row["width"]) <= TOLERANCE
+        abs(pill[BOX_LEFT] - row["left"]) <= TOLERANCE
+        and abs(pill[BOX_WIDTH] - row["width"]) <= TOLERANCE
         for pill in pills
     )
-    one_column = full and len(_columns(tops)) == 3
+    one_column = full and len(_columns(tops)) == APP_PILL_COUNT
     if one_row or one_column:
         return None
     shown = ", ".join(f"{left:.0f},{top:.0f} {w:.0f} wide" for left, top, w in pills)
@@ -278,7 +304,7 @@ def _pill_rows_wrong(where: str, row: dict) -> str | None:
 def step_app_pills(context):
     wrong = []
     for (language, width), rows in context.app_pills.items():
-        expected = 2 if language == "English" else 1
+        expected = ENGLISH_PILL_SETS if language == "English" else 1
         if len(rows) != expected:
             wrong.append(f"{language}, {width} px: {len(rows)} sets of pills, not {expected}")
         for number, row in enumerate(rows, start=1):
@@ -296,7 +322,7 @@ def step_measure_action_row(context, who, label):
     person(context, who)
     path = layout.report_path(context, label)
     context.action_rows = {}
-    for width in (375, 1280):
+    for width in PHONE_AND_DESK:
 
         def measure(p, language):
             layout.open_page(p, context.base_url + layout.LANGUAGES[language][0] + path)
