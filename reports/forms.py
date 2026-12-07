@@ -39,7 +39,6 @@ MICROCHIP_MIN_DIGITS = 9
 MICROCHIP_MAX_DIGITS = 15
 DESCRIPTION_ROWS = 4
 # How far after the server's now an event may be dated, and how long before it.
-
 EVENT_FUTURE_TOLERANCE = timedelta(minutes=30)
 EVENT_MAX_AGE = timedelta(days=365)
 
@@ -788,7 +787,6 @@ class ReportFilterForm(forms.Form):
             qs = qs.filter(species=data["species"])
         if self.near_point is not None:
             qs = qs.near(self.near_point, data.get("km") or DEFAULT_NEAR_KM)
-
         return qs
 
     @property
