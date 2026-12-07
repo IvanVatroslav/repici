@@ -15,6 +15,11 @@ from playwright.sync_api import expect
 from support import english, ui, web
 from support.scenario import person, remember_report, report
 
+# The fewest English pages a check must have seen to prove anything.
+MIN_PAGES_SEEN = 3
+# How much of a page a failed check shows.
+SHOWN_TEXT_CHARS = 600
+
 # The fixed English pages a visitor reaches by links from the home page.
 FIXED_PAGES = {
     "home page": "/en/",
@@ -112,7 +117,7 @@ def step_every_english_page(context):
         for url, html in someone.seen
         if english.is_english_address(url, _bases(context))
     }
-    assert len(seen) >= 3, f"Too few English pages were seen to check: {list(seen)}"
+    assert len(seen) >= MIN_PAGES_SEEN, f"Too few English pages were seen to check: {list(seen)}"
     problems = [problem for url, html in seen.items() for problem in _english_problems(url, html)]
     assert not problems, "Not English:\n" + "\n".join(problems)
 
@@ -232,11 +237,14 @@ def step_map_letters(context, lost, found, spotted):
 def step_error_pages(context):
     base = context.base_url
     pages = {
-        "page not found": (web.get(f"{base}/en/nema-ove-stranice/", english.ENGLISH_BROWSER), 404),
-        "no access": (web.get(_manage_url(context), english.ENGLISH_BROWSER), 403),
+        "page not found": (
+            web.get(f"{base}/en/nema-ove-stranice/", english.ENGLISH_BROWSER),
+            HTTPStatus.NOT_FOUND,
+        ),
+        "no access": (web.get(_manage_url(context), english.ENGLISH_BROWSER), HTTPStatus.FORBIDDEN),
         "form expired": (
             web.post_without_token(f"{base}/en/izgubljena-poveznica/", english.ENGLISH_BROWSER),
-            403,
+            HTTPStatus.FORBIDDEN,
         ),
     }
     for name, (response, status) in pages.items():
@@ -266,5 +274,5 @@ def step_being_checked(context):
     url = f"{context.base_url}/en/oglas/{report(context).public_id}/"
     response = web.get(url, english.ENGLISH_BROWSER)
     assert response.status == HTTPStatus.NOT_FOUND, f"{url} answered {response.status}"
-    assert "Report being checked" in response.text, response.text[:600]
+    assert "Report being checked" in response.text, response.text[:SHOWN_TEXT_CHARS]
     _assert_english_page(url, response.text)
