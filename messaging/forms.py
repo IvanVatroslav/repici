@@ -8,6 +8,12 @@ from core.forms import ErrorSummaryMixin, HoneypotMixin
 from reports.images import ACCEPT_ATTR, ProcessedPhoto, process_upload
 
 from . import risk, safety
+from .models import FIRST_NAME_MAX_LENGTH, FLAG_REASON_MAX_LENGTH
+
+# A FileField takes one file: a message carries at most one photo.
+MESSAGE_MAX_PHOTOS = 1
+MESSAGE_ROWS = 5
+FLAG_REASON_ROWS = 2
 
 BLOCKED_CONTENT_MESSAGE = _(
     "Please remove the link or bank account number from your message. To protect "
@@ -36,7 +42,9 @@ def _body_field(label):
         max_length=settings.MESSAGE_MAX_LENGTH,
         # The same words as an empty message after trimming (clean_body).
         error_messages={"required": _("Write a message.")},
-        widget=forms.Textarea(attrs={"rows": 5, "maxlength": settings.MESSAGE_MAX_LENGTH}),
+        widget=forms.Textarea(
+            attrs={"rows": MESSAGE_ROWS, "maxlength": settings.MESSAGE_MAX_LENGTH}
+        ),
     )
 
 
@@ -56,6 +64,8 @@ class MessagePhotoMixin(forms.Form):
         ),
         widget=forms.FileInput(attrs={"accept": ACCEPT_ATTR}),
     )
+    # The picker's limit (messaging/_photo_field.html), the same as the server's.
+    max_photos = MESSAGE_MAX_PHOTOS
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -90,7 +100,7 @@ class ContactForm(ErrorSummaryMixin, HoneypotMixin, MessagePhotoMixin):
     first_name = forms.CharField(
         label=_("Your first name (optional)"),
         required=False,
-        max_length=40,
+        max_length=FIRST_NAME_MAX_LENGTH,
         validators=[
             RegexValidator(
                 r"^[^\d@/:<>]*$", _("Use just a first name, without numbers or addresses.")
@@ -131,6 +141,8 @@ class FlagForm(forms.Form):
     reason = forms.CharField(
         label=_("What is wrong? (optional)"),
         required=False,
-        max_length=1000,
-        widget=forms.Textarea(attrs={"rows": 2, "maxlength": 1000}),
+        max_length=FLAG_REASON_MAX_LENGTH,
+        widget=forms.Textarea(
+            attrs={"rows": FLAG_REASON_ROWS, "maxlength": FLAG_REASON_MAX_LENGTH}
+        ),
     )

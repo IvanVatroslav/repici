@@ -8,6 +8,7 @@ phone number or the secret mark.
 
 from dataclasses import dataclass, field
 from datetime import datetime
+from http import HTTPStatus
 
 from django.conf import settings
 from django.contrib import messages
@@ -43,11 +44,11 @@ def contact(request, public_id: str):
         raise Http404
     is_owner = ownership.has_cookie_access(request, public_id)
     accepting = services.accepts_messages(report)
-    status = 200
+    status = HTTPStatus.OK
     form = ContactForm()
     if request.method == "POST" and accepting and not is_owner:
         form = ContactForm(request.POST, request.FILES)
-        status = 400
+        status = HTTPStatus.BAD_REQUEST
         if form.is_valid():
             data = form.cleaned_data
             decoy = starters.decoy(starters.browser_key(request), report.public_id, data["email"])
@@ -65,7 +66,9 @@ def contact(request, public_id: str):
                     photo=form.processed_photo,
                 )
             except services.RateLimited:
-                return render(request, "messaging/rate_limited.html", status=429)
+                return render(
+                    request, "messaging/rate_limited.html", status=HTTPStatus.TOO_MANY_REQUESTS
+                )
             except services.BlockedContent:
                 form.add_error("message", BLOCKED_CONTENT_MESSAGE)
             except (services.Blocked, services.Closed):
@@ -252,7 +255,7 @@ def _thread(request, conversation_id: str, token: str | None):
     if conversation is not None:
         viewer, via_token = access.resolve_viewer(request, conversation, token)
     if viewer is None:
-        return render(request, "messaging/no_access.html", status=403)
+        return render(request, "messaging/no_access.html", status=HTTPStatus.FORBIDDEN)
     if confirmation.link_confirms(
         link_ok=via_token,
         from_first_browser=_first_browser(request, conversation, viewer),
@@ -260,11 +263,11 @@ def _thread(request, conversation_id: str, token: str | None):
     ):
         confirmation.confirm_participant(viewer)
 
-    reply_form, flag_form, status = ReplyForm(), FlagForm(), 200
+    reply_form, flag_form, status = ReplyForm(), FlagForm(), HTTPStatus.OK
     if request.method == "POST":
         response = _handle_action(request, conversation, viewer, via_token)
         if isinstance(response, ReplyForm):
-            reply_form, status = response, 400
+            reply_form, status = response, HTTPStatus.BAD_REQUEST
         else:
             if via_token:
                 access.remember(request, response, viewer)

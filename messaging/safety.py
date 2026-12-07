@@ -60,6 +60,10 @@ _BARE_DOMAIN = re.compile(
 # Two letters, two check digits, then 11 to 30 letters or digits, grouped
 # with spaces, line breaks, dots or dashes or not at all.
 _IBAN_GROUPING = r"[\s.\-]"
+# Real IBANs are mostly digits; this many keeps ordinary words out.
+IBAN_MIN_DIGITS = 10
+# A negation counts within this many words before a request.
+NEGATION_WORDS_BEFORE = 4
 IBAN_PATTERN = re.compile(
     rf"\b[a-z]{{2}}\d{{2}}(?:{_IBAN_GROUPING}{{0,3}}[a-z0-9]){{11,30}}\b", re.IGNORECASE
 )
@@ -99,8 +103,7 @@ def contains_url(text: str) -> bool:
 def contains_iban(text: str) -> bool:
     for match in IBAN_PATTERN.finditer(text):
         compact = re.sub(_IBAN_GROUPING, "", match.group())
-        # Real IBANs are mostly digits; this keeps ordinary words out.
-        if sum(c.isdigit() for c in compact) >= 10:
+        if sum(c.isdigit() for c in compact) >= IBAN_MIN_DIGITS:
             return True
     # "IBAN: HR12" announces an account number even when the rest is cut off
     # or follows in the next message.
@@ -375,7 +378,7 @@ def _is_negated(norm: str, match: re.Match) -> bool:
     """Whether a negation sits in the request or in the four words before
     it, within its clause: "ne šalji novac", "I don't want a reward"."""
     clause_before = _CLAUSE_BREAK.split(norm[: match.start()])[-1]
-    words = _WORD.findall(clause_before)[-4:] + _WORD.findall(match.group())
+    words = _WORD.findall(clause_before)[-NEGATION_WORDS_BEFORE:] + _WORD.findall(match.group())
     return not NEGATIONS.isdisjoint(words)
 
 

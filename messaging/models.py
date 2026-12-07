@@ -25,11 +25,27 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from adapters.storage import private_storage
-from contacts.models import PosterContact, hash_token
+from contacts.models import EMAIL_MAX_LENGTH, LINK_TOKEN_BYTES, PosterContact, hash_token
 from operations.notice import tell_operator
-from reports.models import PUBLIC_ID_ALPHABET, Report
+from reports.models import (
+    CHOICE_MAX_LENGTH,
+    FILE_PATH_MAX_LENGTH,
+    LANGUAGE_MAX_LENGTH,
+    PUBLIC_ID_ALPHABET,
+    SHA256_HEX_LENGTH,
+    Report,
+)
 
 CONVERSATION_ID_LENGTH = 16
+FLAG_REASON_MAX_LENGTH = 1000
+MESSAGE_BODY_MAX_LENGTH = 2000
+FIRST_NAME_MAX_LENGTH = 40
+RISK_CATEGORY_MAX_LENGTH = 20
+BLOCK_NOTE_MAX_LENGTH = 200
+# Random bytes in a message photo's file name, so names cannot be guessed.
+PHOTO_NAME_RANDOM_BYTES = 32
+# Hex digits of a blocked address's hash shown in the admin.
+BLOCKED_HASH_SHOWN = 12
 # What Conversation.flag() writes.
 FLAG_FIELDS = [
     "is_flagged",
@@ -77,7 +93,7 @@ def message_photo_path(conversation_public_id: str) -> str:
     is still a 256-bit secret, so a mistake in where the folder or bucket
     is put does not hand anyone a list of names to try.
     """
-    return f"messages/{conversation_public_id}/{secrets.token_hex(32)}.jpg"
+    return f"messages/{conversation_public_id}/{secrets.token_hex(PHOTO_NAME_RANDOM_BYTES)}.jpg"
 
 
 class Role(models.TextChoices):
@@ -116,16 +132,16 @@ class Conversation(models.Model):
         verbose_name=_("report"),
     )
     # email_hash() of the sender, for "one conversation per report and sender".
-    sender_key = models.CharField(_("sender key"), max_length=64)
+    sender_key = models.CharField(_("sender key"), max_length=SHA256_HEX_LENGTH)
     status = models.CharField(
         _("status"),
-        max_length=10,
+        max_length=CHOICE_MAX_LENGTH,
         choices=ConversationStatus.choices,
         default=ConversationStatus.OPEN,
     )
     closed_at = models.DateTimeField(_("closed"), null=True, blank=True)
     closed_by = models.CharField(
-        _("closed by"), max_length=10, choices=ClosedBy.choices, blank=True
+        _("closed by"), max_length=CHOICE_MAX_LENGTH, choices=ClosedBy.choices, blank=True
     )
     report_gone_at = models.DateTimeField(_("report deleted"), null=True, blank=True)
 
@@ -134,14 +150,16 @@ class Conversation(models.Model):
     is_flagged = models.BooleanField(_("reported by a participant"), default=False)
     # The first report (who, when, why), never overwritten while it waits.
     flagged_at = models.DateTimeField(_("reported"), null=True, blank=True)
-    flagged_by = models.CharField(_("reported by"), max_length=10, choices=Role.choices, blank=True)
-    flag_reason = models.TextField(_("reason given"), blank=True, max_length=1000)
+    flagged_by = models.CharField(
+        _("reported by"), max_length=CHOICE_MAX_LENGTH, choices=Role.choices, blank=True
+    )
+    flag_reason = models.TextField(_("reason given"), blank=True, max_length=FLAG_REASON_MAX_LENGTH)
     # A report from the other side, recorded beside the first one.
     other_side_flagged_at = models.DateTimeField(
         _("reported back by the other side"), null=True, blank=True
     )
     other_side_flag_reason = models.TextField(
-        _("the other side's reason"), blank=True, max_length=1000
+        _("the other side's reason"), blank=True, max_length=FLAG_REASON_MAX_LENGTH
     )
     has_risky = models.BooleanField(_("has risky messages"), default=False)
 
@@ -196,11 +214,11 @@ class Conversation(models.Model):
             now = timezone.now()
             if not row.is_flagged:
                 row.is_flagged, row.flagged_at, row.flagged_by = True, now, by
-                row.flag_reason = reason[:1000]
+                row.flag_reason = reason[:FLAG_REASON_MAX_LENGTH]
                 row.other_side_flagged_at, row.other_side_flag_reason = None, ""
             elif by != row.flagged_by and row.other_side_flagged_at is None:
                 row.other_side_flagged_at = now
-                row.other_side_flag_reason = reason[:1000]
+                row.other_side_flag_reason = reason[:FLAG_REASON_MAX_LENGTH]
             else:
                 return
             row.save(update_fields=FLAG_FIELDS)
@@ -225,7 +243,7 @@ class Participant(models.Model):
         related_name="participants",
         verbose_name=_("conversation"),
     )
-    role = models.CharField(_("role"), max_length=10, choices=Role.choices)
+    role = models.CharField(_("role"), max_length=CHOICE_MAX_LENGTH, choices=Role.choices)
     # Poster only: the report's contact record (its address and verification).
     contact = models.ForeignKey(
         PosterContact,
@@ -236,13 +254,15 @@ class Participant(models.Model):
         verbose_name=_("poster's contact details"),
     )
     # Sender only: the address as typed, its verification and an optional name.
-    email = models.EmailField(_("email address"), max_length=254, blank=True)
+    email = models.EmailField(_("email address"), max_length=EMAIL_MAX_LENGTH, blank=True)
     email_verified_at = models.DateTimeField(_("email address confirmed"), null=True, blank=True)
-    first_name = models.CharField(_("first name"), max_length=40, blank=True)
-    language = models.CharField(_("language"), max_length=8, default="hr")
+    first_name = models.CharField(_("first name"), max_length=FIRST_NAME_MAX_LENGTH, blank=True)
+    language = models.CharField(_("language"), max_length=LANGUAGE_MAX_LENGTH, default="hr")
     consent_at = models.DateTimeField(_("agreed on"), null=True, blank=True)
 
-    token_hash = models.CharField(_("link hash"), max_length=64, blank=True, db_index=True)
+    token_hash = models.CharField(
+        _("link hash"), max_length=SHA256_HEX_LENGTH, blank=True, db_index=True
+    )
     link_sent_at = models.DateTimeField(_("last link sent"), null=True, blank=True)
     last_seen_at = models.DateTimeField(_("last seen"), null=True, blank=True)
 
@@ -287,7 +307,7 @@ class Participant(models.Model):
     def new_token(self) -> str:
         """A fresh link token, set on this object but not saved: the caller
         saves ``token_hash`` and ``link_sent_at`` once its email is sent."""
-        raw = secrets.token_urlsafe(32)
+        raw = secrets.token_urlsafe(LINK_TOKEN_BYTES)
         self.token_hash = hash_token(raw)
         self.link_sent_at = timezone.now()
         return raw
@@ -310,11 +330,13 @@ class Message(models.Model):
         related_name="messages",
         verbose_name=_("conversation"),
     )
-    author_role = models.CharField(_("written by"), max_length=10, choices=Role.choices)
-    body = models.TextField(_("message text"), max_length=2000)
+    author_role = models.CharField(
+        _("written by"), max_length=CHOICE_MAX_LENGTH, choices=Role.choices
+    )
+    body = models.TextField(_("message text"), max_length=MESSAGE_BODY_MAX_LENGTH)
     # Categories from messaging.safety.RISK_RULES found in the body.
     risk_categories = ArrayField(
-        models.CharField(max_length=20),
+        models.CharField(max_length=RISK_CATEGORY_MAX_LENGTH),
         verbose_name=_("risk categories"),
         default=list,
         blank=True,
@@ -330,7 +352,9 @@ class Message(models.Model):
     # One optional photo, processed like a report photo (re-encoded, no
     # metadata), kept in the private storage. Its file is deleted with the
     # row (messaging/signals.py).
-    photo = models.FileField(_("photo"), max_length=200, blank=True, storage=private_storage)
+    photo = models.FileField(
+        _("photo"), max_length=FILE_PATH_MAX_LENGTH, blank=True, storage=private_storage
+    )
     photo_width = models.PositiveIntegerField(_("photo width"), null=True, blank=True)
     photo_height = models.PositiveIntegerField(_("photo height"), null=True, blank=True)
     created_at = models.DateTimeField(_("sent"), auto_now_add=True)
@@ -395,8 +419,8 @@ class BlockedEmail(models.Model):
     Only the SHA-256 of the normalised address is stored (see email_hash()).
     """
 
-    email_hash = models.CharField(_("address hash"), max_length=64, unique=True)
-    note = models.CharField(_("note"), max_length=200, blank=True)
+    email_hash = models.CharField(_("address hash"), max_length=SHA256_HEX_LENGTH, unique=True)
+    note = models.CharField(_("note"), max_length=BLOCK_NOTE_MAX_LENGTH, blank=True)
     created_at = models.DateTimeField(_("created"), auto_now_add=True)
 
     class Meta:
@@ -404,7 +428,7 @@ class BlockedEmail(models.Model):
         verbose_name_plural = _("blocked email addresses")
 
     def __str__(self):
-        return f"Blocked {self.email_hash[:12]}…"
+        return f"Blocked {self.email_hash[:BLOCKED_HASH_SHOWN]}…"
 
     @classmethod
     def is_blocked(cls, address: str) -> bool:
@@ -413,6 +437,6 @@ class BlockedEmail(models.Model):
     @classmethod
     def block(cls, address: str, note: str = "") -> "BlockedEmail":
         obj, _created = cls.objects.get_or_create(
-            email_hash=email_hash(address), defaults={"note": note[:200]}
+            email_hash=email_hash(address), defaults={"note": note[:BLOCK_NOTE_MAX_LENGTH]}
         )
         return obj

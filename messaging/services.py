@@ -50,7 +50,7 @@ from jobs import grouped
 from jobs.queue import enqueue
 from operations.notice import tell_operator
 from reports.images import ProcessedPhoto
-from reports.models import Report, Status
+from reports.models import LANGUAGE_MAX_LENGTH, Report, Status
 from reports.retention import ended_before
 
 from . import risk, safety
@@ -69,6 +69,9 @@ from .models import (
 )
 
 logger = logging.getLogger(__name__)
+
+# Characters of the last message shown in a conversation list.
+EXCERPT_LENGTH = 140
 
 
 class MessagingError(Exception):
@@ -420,7 +423,7 @@ def start_or_continue(
                     role=Role.SENDER,
                     email=email.strip(),
                     first_name=first_name.strip(),
-                    language=(language or settings.LANGUAGE_CODE)[:8],
+                    language=(language or settings.LANGUAGE_CODE)[:LANGUAGE_MAX_LENGTH],
                     consent_at=timezone.now(),
                 )
                 _record_start(ip, key, report.pk)
@@ -558,7 +561,9 @@ def owner_summaries(report: Report, other_label_default: str) -> list[Conversati
                 message_count=conv.n,
                 unread_count=unread.count(),
                 last_message_at=conv.last_message_at,
-                last_excerpt=(last.body[:140] + ("…" if len(last.body) > 140 else ""))
+                last_excerpt=(
+                    last.body[:EXCERPT_LENGTH] + ("…" if len(last.body) > EXCERPT_LENGTH else "")
+                )
                 if last
                 else "",
                 last_from_me=bool(last and last.author_role == Role.POSTER),

@@ -22,6 +22,8 @@ from contacts import phones
 
 from .safety import normalise
 
+# A shorter stem of the site's name would match ordinary words.
+SHORTEST_SITE_STEM = 4
 PHONE = "phone"
 OTHER_APP = "other_app"
 SPECIAL_TARIFF = "special_tariff"
@@ -134,7 +136,7 @@ def site_name_pattern(site_name: str) -> re.Pattern | None:
     too short to match safely."""
     folded = normalise(site_name)
     stem = folded.rstrip("aeiou")
-    if len(stem) < 4:
+    if len(stem) < SHORTEST_SITE_STEM:
         return None
     ending = r"[a-z]" if stem != folded else r"\b"
     return re.compile(r"\b" + re.escape(stem) + ending)

@@ -22,7 +22,13 @@ from django.db.models.functions import Lower
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from reports.models import Report
+from reports.models import SHA256_HEX_LENGTH, Report
+
+# Django's EmailField default, kept explicit because other apps share it.
+EMAIL_MAX_LENGTH = 254
+PHONE_MAX_LENGTH = 32
+# Random bytes in an emailed link's token.
+LINK_TOKEN_BYTES = 32
 
 
 def hash_token(raw: str) -> str:
@@ -37,10 +43,10 @@ class PosterContact(models.Model):
         primary_key=True,
         verbose_name=_("report"),
     )
-    email = models.EmailField(_("email address"), max_length=254)
+    email = models.EmailField(_("email address"), max_length=EMAIL_MAX_LENGTH)
     # E.164 for numbers entered since contacts/phones.py; older rows may hold
     # free text, which is read the same way and never shown if unreadable.
-    phone = models.CharField(_("phone"), max_length=32, blank=True)
+    phone = models.CharField(_("phone"), max_length=PHONE_MAX_LENGTH, blank=True)
     # The poster's choice to show the phone on the report page and the poster
     # (contacts/disclosure.py). Off unless they tick it.
     phone_public = models.BooleanField(_("phone shown on the report"), default=False)
@@ -56,7 +62,7 @@ class PosterContact(models.Model):
     # Only a SHA-256 of the owner token is stored; the raw token exists only
     # in the email we send. Sending a new link rotates the token.
     owner_token_hash = models.CharField(
-        _("owner link hash"), max_length=64, blank=True, db_index=True
+        _("owner link hash"), max_length=SHA256_HEX_LENGTH, blank=True, db_index=True
     )
     last_link_sent_at = models.DateTimeField(_("last link sent"), null=True, blank=True)
     email_confirmed_at = models.DateTimeField(_("email address confirmed"), null=True, blank=True)
@@ -76,7 +82,7 @@ class PosterContact(models.Model):
         return f"Contact for report {self.report_id}"
 
     def rotate_token(self) -> str:
-        raw = secrets.token_urlsafe(32)
+        raw = secrets.token_urlsafe(LINK_TOKEN_BYTES)
         self.owner_token_hash = hash_token(raw)
         self.last_link_sent_at = timezone.now()
         self.save(update_fields=["owner_token_hash", "last_link_sent_at", "updated_at"])

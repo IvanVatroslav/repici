@@ -6,6 +6,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from adapters.email import Email, send_in_language
+from core.dates import SECONDS_PER_DAY, SECONDS_PER_MINUTE
 from core.links import absolute
 from jobs import grouped
 from jobs.queue import enqueue, periodic, task
@@ -13,6 +14,9 @@ from reports.models import Status
 
 from . import advice, risk, services
 from .models import BlockedEmail, FirstMessageNotice, Participant, PosterDigest, Role
+
+# Notification jobs queued per run; the rest wait for the next run.
+NOTIFY_BATCH = 500
 
 
 def _thread_url(participant: Participant, token: str) -> str:
@@ -341,17 +345,17 @@ def notify(participant_id: int) -> None:
         services.schedule_notification(participant)
 
 
-@periodic("messaging.send_due_notifications", every_seconds=60)
+@periodic("messaging.send_due_notifications", every_seconds=SECONDS_PER_MINUTE)
 def send_due_notifications() -> None:
     """Pick up coalesced notifications whose interval has passed."""
     due = Participant.objects.filter(notify_due_at__lte=timezone.now()).values_list("pk", flat=True)
-    for pk in due[:500]:
+    for pk in due[:NOTIFY_BATCH]:
         enqueue("messaging.notify", participant_id=pk)
     reports = PosterDigest.objects.filter(notify_due_at__lte=timezone.now())
-    for report_id in reports.values_list("pk", flat=True)[:500]:
+    for report_id in reports.values_list("pk", flat=True)[:NOTIFY_BATCH]:
         enqueue("messaging.notify_poster", report_id=report_id)
 
 
-@periodic("messaging.purge_old_conversations", every_seconds=24 * 3600)
+@periodic("messaging.purge_old_conversations", every_seconds=SECONDS_PER_DAY)
 def purge_old_conversations() -> None:
     services.purge_old_conversations()

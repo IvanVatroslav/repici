@@ -54,6 +54,11 @@ def photo_preview(message):
     )
 
 
+ROWS_PER_PAGE = 50
+# Characters of a message and hex digits of an address hash shown in a list.
+BODY_SHOWN = 80
+HASH_SHOWN = 16
+
 RISK_LABELS = {
     "money": _("money"),
     "payment": _("payment services"),
@@ -148,7 +153,7 @@ class ConversationAdmin(admin.ModelAdmin):
     inlines = [ParticipantInline, MessageInline]
     actions = ["close_conversations", "block_senders", "clear_flags"]
     date_hierarchy = "created_at"
-    list_per_page = 50
+    list_per_page = ROWS_PER_PAGE
 
     def get_queryset(self, request):
         return super().get_queryset(request).select_related("report").distinct()
@@ -205,7 +210,7 @@ class MessageAdmin(admin.ModelAdmin):
 
     @admin.display(description=_("Message"))
     def short_body(self, obj):
-        return obj.body[:80]
+        return obj.body[:BODY_SHOWN]
 
 
 class BlockedEmailForm(forms.ModelForm):
@@ -246,4 +251,4 @@ class BlockedEmailAdmin(admin.ModelAdmin):
 
     @admin.display(description=_("Hash"))
     def short_hash(self, obj):
-        return f"{obj.email_hash[:16]}…"
+        return f"{obj.email_hash[:HASH_SHOWN]}…"
