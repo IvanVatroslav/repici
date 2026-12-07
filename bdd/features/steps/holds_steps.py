@@ -3,6 +3,7 @@ the same photo as another report, or a found or spotted report whose text
 asks for money or a code."""
 
 import re
+from http import HTTPStatus
 
 from behave import then, when
 from playwright.sync_api import expect
@@ -82,14 +83,16 @@ def step_not_told_which(context, who):
 def step_not_public(context, label):
     url = report(context, label).url
     status = web.get(url).status
-    assert status == 404, f"Expected {url} to be off the public pages, got {status}"
+    assert status == HTTPStatus.NOT_FOUND, (
+        f"Expected {url} to be off the public pages, got {status}"
+    )
 
 
 @then('the report "{label:Q}" is public')
 def step_public(context, label):
     url = report(context, label).url
     status = web.get(url).status
-    assert status == 200, f"Expected {url} to be public, got {status}"
+    assert status == HTTPStatus.OK, f"Expected {url} to be public, got {status}"
 
 
 @then('the flag gives the reason "{reason:Q}" and names the report "{label:Q}"')

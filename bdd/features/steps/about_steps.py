@@ -1,5 +1,7 @@
 """Steps for the about page and the support page (about.feature)."""
 
+from http import HTTPStatus
+
 from behave import then, when
 from playwright.sync_api import expect
 from support import english, ui, web
@@ -100,9 +102,13 @@ def step_iban_shown(context, who, recipient, grouped):
 @then("the support page does not exist where donations are not set up")
 def step_support_off(context):
     on = web.get(context.base_url + SUPPORT_PATH)
-    assert on.status == 200, f"{SUPPORT_PATH} answered {on.status} where donations are set up"
+    assert on.status == HTTPStatus.OK, (
+        f"{SUPPORT_PATH} answered {on.status} where donations are set up"
+    )
     off = web.get(_off_url(context) + SUPPORT_PATH)
-    assert off.status == 404, f"{SUPPORT_PATH} answered {off.status} where they are not"
+    assert off.status == HTTPStatus.NOT_FOUND, (
+        f"{SUPPORT_PATH} answered {off.status} where they are not"
+    )
     assert "Ovdje nema oglasa" in off.text, "It is not the site's ordinary 404 page"
 
 

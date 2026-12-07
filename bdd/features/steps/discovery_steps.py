@@ -2,6 +2,7 @@
 the count of pets back home."""
 
 import re
+from http import HTTPStatus
 
 from behave import then
 from support import web
@@ -12,7 +13,7 @@ NOINDEX = "noindex"
 
 def _sitemap_locations(context) -> list[str]:
     response = web.get(f"{context.base_url}/sitemap.xml")
-    assert response.status == 200, f"/sitemap.xml answered {response.status}"
+    assert response.status == HTTPStatus.OK, f"/sitemap.xml answered {response.status}"
     return re.findall(r"<loc>([^<]+)</loc>", response.text)
 
 
@@ -48,7 +49,7 @@ def step_sitemap_pages(context):
 @then("the robots file names the sitemap and keeps crawlers out of the administration")
 def step_robots(context):
     response = web.get(f"{context.base_url}/robots.txt")
-    assert response.status == 200, f"/robots.txt answered {response.status}"
+    assert response.status == HTTPStatus.OK, f"/robots.txt answered {response.status}"
     lines = [line.strip() for line in response.text.splitlines()]
     assert f"Sitemap: {context.base_url}/sitemap.xml" in lines, response.text
     assert "Disallow: /admin/" in lines, response.text
@@ -59,7 +60,7 @@ def step_robots(context):
 
 def _robots_header(url: str) -> str | None:
     response = web.get(url)
-    assert response.status == 200, f"{url} answered {response.status}"
+    assert response.status == HTTPStatus.OK, f"{url} answered {response.status}"
     return response.headers.get("x-robots-tag")
 
 
@@ -81,7 +82,9 @@ def step_manage_not_indexable(context, who):
     url = report(context).manage_url
     # Fetched with the owner's cookie, so it is the manage page and not the refusal.
     response = page(context, who).request.get(url)
-    assert response.status == 200, f"{someone.name}'s manage page answered {response.status}"
+    assert response.status == HTTPStatus.OK, (
+        f"{someone.name}'s manage page answered {response.status}"
+    )
     assert "Upravljanje oglasom" in response.text(), f"{url} is not the manage page"
     robots = response.headers.get("x-robots-tag")
     assert robots == NOINDEX, f"{url} sends X-Robots-Tag {robots!r}"
@@ -110,5 +113,5 @@ def step_home_says(context, text):
 def step_no_count(context):
     for path in ("/o-nama/", "/"):
         response = web.get(f"{context.base_url}{path}")
-        assert response.status == 200, f"{path} answered {response.status}"
+        assert response.status == HTTPStatus.OK, f"{path} answered {response.status}"
         assert "kod kuće, kako" not in response.text, f"{path} shows a count of pets back home"

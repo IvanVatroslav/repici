@@ -1,6 +1,7 @@
 """Steps for firstaid.feature: the first-aid list, its search and its entries."""
 
 import re
+from http import HTTPStatus
 from urllib.parse import parse_qs, urlsplit
 
 from behave import given, then, when
@@ -265,14 +266,14 @@ def _off_url(context) -> str:
 def step_exist_on(context, slug):
     for path in (first_aid.LIST_PATH, first_aid.entry_path(slug)):
         status = first_aid.status(context.base_url + path)
-        assert status == 200, f"{path} answered {status}"
+        assert status == HTTPStatus.OK, f"{path} answered {status}"
 
 
 @then('the first-aid list and the entry "{slug:Q}" do not exist where the section is off')
 def step_exist_off(context, slug):
     for path in (first_aid.LIST_PATH, first_aid.entry_path(slug), ENGLISH + first_aid.LIST_PATH):
         status = first_aid.status(_off_url(context) + path)
-        assert status == 404, f"{path} answered {status} where the section is off"
+        assert status == HTTPStatus.NOT_FOUND, f"{path} answered {status} where the section is off"
 
 
 @when("{who:Person} opens the home page where the section is switched off")
@@ -312,13 +313,13 @@ def step_missing_everywhere(context, slug):
     for prefix in ("", ENGLISH):
         for path in (first_aid.LIST_PATH, first_aid.entry_path(slug)):
             status = first_aid.status(context.base_url + prefix + path)
-            assert status == 404, f"{prefix}{path} answered {status}"
+            assert status == HTTPStatus.NOT_FOUND, f"{prefix}{path} answered {status}"
 
 
 @then("the English first-aid list does not exist")
 def step_english_list_missing(context):
     status = first_aid.status(context.base_url + ENGLISH + first_aid.LIST_PATH)
-    assert status == 404, f"The English first-aid list answered {status}"
+    assert status == HTTPStatus.NOT_FOUND, f"The English first-aid list answered {status}"
 
 
 @then("the sitemap lists no first-aid page")
@@ -378,19 +379,21 @@ def step_sitemap_croatian_only(context, slug):
 def step_entry_missing(context, slug):
     for prefix in ("", ENGLISH):
         status = first_aid.status(context.base_url + prefix + first_aid.entry_path(slug))
-        assert status == 404, f"{prefix}{first_aid.entry_path(slug)} answered {status}"
+        assert status == HTTPStatus.NOT_FOUND, (
+            f"{prefix}{first_aid.entry_path(slug)} answered {status}"
+        )
 
 
 @then('the English entry "{slug:Q}" does not exist')
 def step_english_missing(context, slug):
     status = first_aid.status(context.base_url + ENGLISH + first_aid.entry_path(slug))
-    assert status == 404, f"The English entry answered {status}"
+    assert status == HTTPStatus.NOT_FOUND, f"The English entry answered {status}"
 
 
 @then('the entry "{slug:Q}" exists')
 def step_entry_exists(context, slug):
     status = first_aid.status(context.base_url + first_aid.entry_path(slug))
-    assert status == 200, f"The entry answered {status}"
+    assert status == HTTPStatus.OK, f"The entry answered {status}"
 
 
 @then('search engines may index the first-aid list and the entry "{slug:Q}", in both languages')
@@ -398,7 +401,7 @@ def step_indexable(context, slug):
     for prefix in ("", ENGLISH):
         for path in (first_aid.LIST_PATH, first_aid.entry_path(slug)):
             response = web.get(context.base_url + prefix + path)
-            assert response.status == 200, f"{prefix}{path} answered {response.status}"
+            assert response.status == HTTPStatus.OK, f"{prefix}{path} answered {response.status}"
             robots = response.headers.get("x-robots-tag")
             assert robots is None, f"{prefix}{path} sends X-Robots-Tag {robots!r}"
 
@@ -407,7 +410,7 @@ def step_indexable(context, slug):
 def step_search_noindex(context, phrase):
     for prefix in ("", ENGLISH):
         response = web.get(f"{context.base_url}{prefix}{first_aid.LIST_PATH}?q={phrase}")
-        assert response.status == 200, f"The search answered {response.status}"
+        assert response.status == HTTPStatus.OK, f"The search answered {response.status}"
         assert response.headers.get("x-robots-tag") == NOINDEX, "The search may be indexed"
 
 
@@ -476,7 +479,7 @@ def step_staff_headers(context):
     p = page(context, "the moderator")
     # Fetched again with the moderator's cookies: the headers, not the page, say it.
     response = p.request.get(p.url)
-    assert response.status == 200, f"{p.url} answered {response.status}"
+    assert response.status == HTTPStatus.OK, f"{p.url} answered {response.status}"
     assert "no-store" in response.headers.get("cache-control", ""), response.headers
     assert response.headers.get("x-robots-tag") == NOINDEX, response.headers
 
@@ -573,7 +576,7 @@ def step_admin_publish_with_date(context, label):
 )
 def step_no_hidden_text(context, slug, draft):
     response = web.get(context.checked_url)
-    assert response.status == 200, f"{context.checked_url} answered {response.status}"
+    assert response.status == HTTPStatus.OK, f"{context.checked_url} answered {response.status}"
     source = response.text.lower()
     record = first_aid.drafts()[slug]
     shown = " ".join(

@@ -3,6 +3,7 @@ scanner (no cookies, GET only), by the browser that posted or wrote first,
 and the confirmation buttons."""
 
 import html
+from http import HTTPStatus
 
 from behave import then, when
 from playwright.sync_api import expect
@@ -14,7 +15,7 @@ from support.scenario import page, person, report
 def _scan(context, link: str) -> None:
     """Open a link the way a mail gateway does: a plain GET, no cookies."""
     response = web.get(link)
-    assert response.status == 200, f"The link {link} answered {response.status}"
+    assert response.status == HTTPStatus.OK, f"The link {link} answered {response.status}"
     context.scanned_page = response
 
 
@@ -57,7 +58,7 @@ def step_confirm_without_link(context, who):
         headers={"Referer": report(context).manage_url},
         max_redirects=0,
     )
-    assert response.status == 302, f"The form answered {response.status}"
+    assert response.status == HTTPStatus.FOUND, f"The form answered {response.status}"
 
 
 @then("that message is not labelled")

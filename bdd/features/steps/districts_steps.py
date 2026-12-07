@@ -1,5 +1,6 @@
 """Steps for the city district a report names when its area is shown."""
 
+from http import HTTPStatus
 from urllib.parse import unquote
 
 from behave import given, then, when
@@ -111,7 +112,7 @@ def step_tab_title(context, text):
 def step_share_image_changed(context):
     before = context.share_image
     after = web.get(share_image_url(context))
-    assert after.status == 200, f"The share image answered {after.status}"
+    assert after.status == HTTPStatus.OK, f"The share image answered {after.status}"
     assert after.headers.get("etag") != before.headers.get("etag"), (
         "The share image kept its ETag after the district changed"
     )

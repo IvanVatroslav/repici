@@ -1,6 +1,7 @@
 """Steps for guide.feature: the food guide, its links to first aid and the one search."""
 
 import re
+from http import HTTPStatus
 
 from behave import given, then, when
 from playwright.sync_api import expect
@@ -161,14 +162,14 @@ def step_guide_missing(context, slug):
     for prefix in ("", ENGLISH):
         for path in _guide_paths(slug):
             status = first_aid.status(context.base_url + prefix + path)
-            assert status == 404, f"{prefix}{path} answered {status}"
+            assert status == HTTPStatus.NOT_FOUND, f"{prefix}{path} answered {status}"
 
 
 @then('the guide list and the guide entry "{slug:Q}" exist where the section is on')
 def step_guide_on(context, slug):
     for path in _guide_paths(slug):
         status = first_aid.status(context.base_url + path)
-        assert status == 200, f"{path} answered {status}"
+        assert status == HTTPStatus.OK, f"{path} answered {status}"
 
 
 @then('the guide list and the guide entry "{slug:Q}" do not exist where the section is off')
@@ -177,32 +178,34 @@ def step_guide_off(context, slug):
     assert off, "This needs the second app instance (BDD_SHORT_EXPIRY_URL)"
     for path in (*_guide_paths(slug), ENGLISH + first_aid.GUIDE_PATH):
         status = first_aid.status(off + path)
-        assert status == 404, f"{path} answered {status} where the section is off"
+        assert status == HTTPStatus.NOT_FOUND, f"{path} answered {status} where the section is off"
 
 
 @then('the guide entry "{slug:Q}" does not exist, in Croatian or in English')
 def step_guide_entry_missing(context, slug):
     for prefix in ("", ENGLISH):
         status = first_aid.status(context.base_url + prefix + first_aid.guide_path(slug))
-        assert status == 404, f"{prefix}{first_aid.guide_path(slug)} answered {status}"
+        assert status == HTTPStatus.NOT_FOUND, (
+            f"{prefix}{first_aid.guide_path(slug)} answered {status}"
+        )
 
 
 @then('the English guide entry "{slug:Q}" does not exist')
 def step_english_guide_entry_missing(context, slug):
     status = first_aid.status(context.base_url + ENGLISH + first_aid.guide_path(slug))
-    assert status == 404, f"The English guide entry answered {status}"
+    assert status == HTTPStatus.NOT_FOUND, f"The English guide entry answered {status}"
 
 
 @then("the English guide list does not exist")
 def step_english_guide_missing(context):
     status = first_aid.status(context.base_url + ENGLISH + first_aid.GUIDE_PATH)
-    assert status == 404, f"The English guide list answered {status}"
+    assert status == HTTPStatus.NOT_FOUND, f"The English guide list answered {status}"
 
 
 @then('the guide entry "{slug:Q}" exists')
 def step_guide_entry_exists(context, slug):
     status = first_aid.status(context.base_url + first_aid.guide_path(slug))
-    assert status == 200, f"The guide entry answered {status}"
+    assert status == HTTPStatus.OK, f"The guide entry answered {status}"
 
 
 @then("{who:Person} sees no link to the guide")
@@ -359,7 +362,7 @@ def step_guide_indexable(context, slug):
     for prefix in ("", ENGLISH):
         for path in _guide_paths(slug):
             response = web.get(context.base_url + prefix + path)
-            assert response.status == 200, f"{prefix}{path} answered {response.status}"
+            assert response.status == HTTPStatus.OK, f"{prefix}{path} answered {response.status}"
             robots = response.headers.get("x-robots-tag")
             assert robots is None, f"{prefix}{path} sends X-Robots-Tag {robots!r}"
 
@@ -369,7 +372,7 @@ def step_guide_search_noindex(context, phrase):
     for query in (f"q={phrase}", "zivotinja=pas"):
         url = f"{context.base_url}{first_aid.GUIDE_PATH}?{query}"
         response = web.get(url)
-        assert response.status == 200, f"{url} answered {response.status}"
+        assert response.status == HTTPStatus.OK, f"{url} answered {response.status}"
         assert response.headers.get("x-robots-tag") == NOINDEX, f"{url} may be indexed"
 
 
@@ -409,7 +412,7 @@ def _assert_hidden(source: str, where: str, slug: str) -> None:
 )
 def step_guide_no_hidden_text(context, slug, draft):
     response = web.get(context.checked_url)
-    assert response.status == 200, f"{context.checked_url} answered {response.status}"
+    assert response.status == HTTPStatus.OK, f"{context.checked_url} answered {response.status}"
     source = response.text.lower()
     _assert_hidden(source, context.checked_url, slug)
     other = first_aid.guide_samples()[draft]

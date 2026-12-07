@@ -4,6 +4,7 @@ browser context: own cookies, own storage), as if on their own phone."""
 import re
 import time
 from dataclasses import dataclass, field
+from http import HTTPStatus
 
 from playwright.sync_api import Browser, BrowserContext, Page
 
@@ -123,7 +124,7 @@ class Cast:
         person.outside_referers.append((url, route.request.header_value("referer")))
         if route.request.resource_type == "image":
             # Map tiles: keep the scenarios independent of outside services.
-            route.fulfill(status=200, content_type="image/png", body=BLANK_PNG)
+            route.fulfill(status=HTTPStatus.OK, content_type="image/png", body=BLANK_PNG)
         else:
             route.abort()
 

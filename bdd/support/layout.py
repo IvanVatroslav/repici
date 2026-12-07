@@ -8,6 +8,7 @@ sweep is in languages.feature, and another part of the site owns them.
 """
 
 from contextlib import contextmanager
+from http import HTTPStatus
 
 from .connections import SHARED_ADDRESS, header
 from .scenario import report
@@ -222,7 +223,7 @@ def address(base_url: str, page_name: str, language: str, report_path: str = "")
 
 def open_page(page, url: str) -> None:
     response = page.goto(url, wait_until="load")
-    assert response is not None and response.status == 200, (
+    assert response is not None and response.status == HTTPStatus.OK, (
         f"{url} answered {response.status if response else 'nothing'}"
     )
 

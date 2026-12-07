@@ -1,6 +1,8 @@
 """Steps for "Sumnjiv oglas? Javi nam": flagging a report and what the
 moderators do with flags (Django admin, at desktop size)."""
 
+from http import HTTPStatus
+
 from behave import given, then, when
 from playwright.sync_api import expect
 from support import admin, connections, ui, web
@@ -92,7 +94,7 @@ def step_thanked(context, who):
 def _gone(context, path: str) -> None:
     url = report(context).url + path
     response = web.get(url)
-    assert response.status == 404, f"Expected 404 for {url}, got {response.status}"
+    assert response.status == HTTPStatus.NOT_FOUND, f"Expected 404 for {url}, got {response.status}"
 
 
 @then("the report's poster page no longer exists")
@@ -227,7 +229,9 @@ def step_short_answers(context):
         typed = public_id[: int(row["letters"])]
         typed = typed.upper() if row["case"] == "capital" else typed
         response = web.get(f"{context.base_url}/{typed}")
-        assert response.status == 404, f"/{typed} answered {response.status}, not 404"
+        assert response.status == HTTPStatus.NOT_FOUND, (
+            f"/{typed} answered {response.status}, not 404"
+        )
         for answer, text in SHORT_ANSWERS.items():
             assert (text in response.text) == (answer == row["answer"]), (
                 f"/{typed} should answer {row['answer']!r}: {response.text[:1500]}"

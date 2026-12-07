@@ -14,6 +14,7 @@ import json
 import re
 import tempfile
 from datetime import date, timedelta
+from http import HTTPStatus
 from pathlib import Path
 
 from playwright.sync_api import expect
@@ -40,7 +41,7 @@ def status(url: str) -> int:
 def sitemap_paths(base: str) -> set[str]:
     """The paths /sitemap.xml lists, without the site's address."""
     response = web.get(f"{base}/sitemap.xml")
-    assert response.status == 200, f"/sitemap.xml answered {response.status}"
+    assert response.status == HTTPStatus.OK, f"/sitemap.xml answered {response.status}"
     return {
         re.sub(r"^https?://[^/]+", "", loc)
         for loc in re.findall(r"<loc>([^<]+)</loc>", response.text)

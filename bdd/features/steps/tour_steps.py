@@ -1,6 +1,7 @@
 """Steps of the screenshot tour (bdd/features/tour.feature, tag @tour)."""
 
 import shutil
+from http import HTTPStatus
 
 from behave import then, when
 from playwright.sync_api import expect
@@ -62,7 +63,7 @@ def step_save_share_image(context, label, name):
     """The generated image itself, as served, for a person to look at."""
     url = share_image_url(context, label)
     response = web.get(url)
-    assert response.status == 200, f"{url} answered {response.status}"
+    assert response.status == HTTPStatus.OK, f"{url} answered {response.status}"
     (_tour_dir() / f"{name}.jpg").write_bytes(response.body)
 
 

@@ -3,6 +3,7 @@ the page with the filters and the map."""
 
 import re
 from datetime import datetime, timedelta
+from http import HTTPStatus
 
 from behave import given, then, when
 from playwright.sync_api import expect
@@ -681,7 +682,7 @@ def step_no_map(context, text):
 
 def _map_data_names(url: str) -> list[str]:
     response = web.get(url)
-    assert response.status == 200, f"{url} answered {response.status}"
+    assert response.status == HTTPStatus.OK, f"{url} answered {response.status}"
     return [feature["properties"]["name"] for feature in response.json()["features"]]
 
 
@@ -759,7 +760,9 @@ def step_box_links(context, title, text):
 def step_pages_missing(context):
     for path in (curated.EMERGENCY_PATH, curated.LIST_PATH, curated.GEOJSON_PATH):
         response = web.get(context.base_url + path)
-        assert response.status == 404, f"{path} answered {response.status}, not 404"
+        assert response.status == HTTPStatus.NOT_FOUND, (
+            f"{path} answered {response.status}, not 404"
+        )
     sitemap = web.get(context.base_url + "/sitemap.xml").text
     assert curated.EMERGENCY_PATH not in sitemap, "The sitemap still lists the emergency page"
 
@@ -780,9 +783,11 @@ def _off_url(context) -> str:
 def step_pages_off(context):
     for path in (curated.EMERGENCY_PATH, curated.LIST_PATH, curated.GEOJSON_PATH):
         on = web.get(context.base_url + path)
-        assert on.status == 200, f"{path} answered {on.status} where the pages are on"
+        assert on.status == HTTPStatus.OK, f"{path} answered {on.status} where the pages are on"
         off = web.get(_off_url(context) + path)
-        assert off.status == 404, f"{path} answered {off.status} where the pages are off"
+        assert off.status == HTTPStatus.NOT_FOUND, (
+            f"{path} answered {off.status} where the pages are off"
+        )
         for place in context.places.values():
             assert place.name not in off.text, f"{path} names {place.name} though switched off"
 

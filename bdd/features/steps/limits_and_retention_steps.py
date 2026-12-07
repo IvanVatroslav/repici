@@ -3,6 +3,7 @@
 import os
 import re
 import time
+from http import HTTPStatus
 from urllib.parse import urljoin
 
 from behave import then, when
@@ -58,7 +59,9 @@ def step_refused_photo_forms(context, who, n):
                 "photos": {"name": "red-1.jpg", "mimeType": "image/jpeg", "buffer": photo},
             },
         )
-        assert response.status == 400, f"Form {i + 1} with a photo answered {response.status}"
+        assert response.status == HTTPStatus.BAD_REQUEST, (
+            f"Form {i + 1} with a photo answered {response.status}"
+        )
 
 
 def _send_photo_forms(context, who, path: str, n: int, *, with_token: bool, expected: int):
@@ -228,13 +231,13 @@ def step_can_download_message_photo(context, who):
     expect(image).to_have_count(1)
     context.message_photo_url = urljoin(p.url, image.get_attribute("src"))
     response = p.request.get(context.message_photo_url)
-    assert response.status == 200, f"{who}'s own photo link answered {response.status}"
+    assert response.status == HTTPStatus.OK, f"{who}'s own photo link answered {response.status}"
 
 
 @then("{who:Person} can no longer download that photo")
 def step_cannot_download_message_photo(context, who):
     response = page(context, who).request.get(context.message_photo_url)
-    assert response.status == 404, (
+    assert response.status == HTTPStatus.NOT_FOUND, (
         f"{context.message_photo_url} answered {response.status} after the clean-up"
     )
 
@@ -245,4 +248,4 @@ def step_report_photos_gone(context, label):
     assert urls, f"No photo addresses were noted for {label}"
     for url in urls:
         status = web.get(url).status
-        assert status == 404, f"{url} answered {status} after the clean-up"
+        assert status == HTTPStatus.NOT_FOUND, f"{url} answered {status} after the clean-up"

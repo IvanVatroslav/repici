@@ -2,6 +2,7 @@
 
 import re
 from datetime import datetime
+from http import HTTPStatus
 
 from behave import given, then, when
 from playwright.sync_api import expect
@@ -306,7 +307,9 @@ def _served_photo(context, which: str) -> bytes:
     first = p.locator(".gallery img").first
     url = first.get_attribute("src") if which == "photo" else ui.thumbnail_url(first)
     response = web.get(context.base_url + url if url.startswith("/") else url)
-    assert response.status == 200, f"The {which} at {url} is not served ({response.status})"
+    assert response.status == HTTPStatus.OK, (
+        f"The {which} at {url} is not served ({response.status})"
+    )
     return response.body
 
 

@@ -2,6 +2,7 @@
 photos, resolving, extending, deleting and asking for new links."""
 
 import re
+from http import HTTPStatus
 
 from behave import given, then, when
 from playwright.sync_api import expect
@@ -49,7 +50,9 @@ def step_manage_answers_alike(context):
     for url in (real, never_posted):
         for address in (url, url + "izmisljeni-token-1234567890abcdef/"):
             response = web.get(address)
-            assert response.status == 403, f"{address} answered {response.status}, not 403"
+            assert response.status == HTTPStatus.FORBIDDEN, (
+                f"{address} answered {response.status}, not 403"
+            )
             assert "Ne možemo potvrditi da je ovo tvoj oglas" in response.text, address
 
 
@@ -72,7 +75,7 @@ def step_send_form_directly(context, who, action):
         headers={"Referer": report(context).url},
         max_redirects=0,
     )
-    assert response.status == 403, (
+    assert response.status == HTTPStatus.FORBIDDEN, (
         f"A stranger's {action!r} request should be refused with 403, got {response.status}"
     )
 
@@ -106,7 +109,9 @@ def step_photos_gone(context):
     assert urls, "No photo addresses were recorded for the report"
     for url in urls:
         status = web.get(url).status
-        assert status == 404, f"The deleted report's photo {url} is still served ({status})"
+        assert status == HTTPStatus.NOT_FOUND, (
+            f"The deleted report's photo {url} is still served ({status})"
+        )
 
 
 def _first_email_link(context):
@@ -121,7 +126,7 @@ def _first_email_link(context):
 def step_old_link_dead(context):
     link = _first_email_link(context)
     response = web.get(link)
-    assert response.status in (403, 404), (
+    assert response.status in (HTTPStatus.FORBIDDEN, HTTPStatus.NOT_FOUND), (
         f"The old private link should no longer work, but it answered {response.status}"
     )
     p = visitor(context).page
@@ -225,7 +230,7 @@ def step_remove_photo(context, who, n):
 def _download(context, src: str) -> bytes:
     url = context.base_url + src if src.startswith("/") else src
     response = web.get(url)
-    assert response.status == 200, f"{url} is not served ({response.status})"
+    assert response.status == HTTPStatus.OK, f"{url} is not served ({response.status})"
     return response.body
 
 

@@ -8,6 +8,7 @@ every link to the site under /en/ and no Croatian letter but the site's name.
 """
 
 import re
+from http import HTTPStatus
 
 from behave import given, then, when
 from playwright.sync_api import expect
@@ -264,6 +265,6 @@ def step_post_held(context, who):
 def step_being_checked(context):
     url = f"{context.base_url}/en/oglas/{report(context).public_id}/"
     response = web.get(url, english.ENGLISH_BROWSER)
-    assert response.status == 404, f"{url} answered {response.status}"
+    assert response.status == HTTPStatus.NOT_FOUND, f"{url} answered {response.status}"
     assert "Report being checked" in response.text, response.text[:600]
     _assert_english_page(url, response.text)

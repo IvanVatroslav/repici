@@ -7,6 +7,7 @@ Instagram, TikTok, YouTube or Facebook answering.
 """
 
 import re
+from http import HTTPStatus
 
 from behave import given, then, when
 from playwright.sync_api import expect
@@ -48,7 +49,7 @@ def step_fundraiser_link(context, url):
 
 def _source_lacks(url: str, text: str) -> None:
     response = web.get(url)
-    assert response.status == 200, f"{url} answered {response.status}"
+    assert response.status == HTTPStatus.OK, f"{url} answered {response.status}"
     assert text not in response.text, f"The source of {url} contains {text!r}"
 
 
@@ -274,7 +275,7 @@ def _serve_fake_instagram(context, p):
     p.route(
         "https://www.instagram.com/**",
         lambda route: route.fulfill(
-            status=200, content_type="text/html", body=FAKE_INSTAGRAM % height
+            status=HTTPStatus.OK, content_type="text/html", body=FAKE_INSTAGRAM % height
         ),
     )
 

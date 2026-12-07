@@ -1,5 +1,6 @@
 """Steps for the moderators' administration (Django admin, at desktop size)."""
 
+from http import HTTPStatus
 from urllib.parse import urljoin
 
 from behave import given, then, when
@@ -107,7 +108,7 @@ def step_hide(context, who, label=None):
 def step_open_public_page(context, who):
     p = page(context, who)
     response = p.goto(report(context).url)
-    assert response.status == 200, f"The report's page answered {response.status}"
+    assert response.status == HTTPStatus.OK, f"The report's page answered {response.status}"
 
 
 @then('{who:Person} sees the banner for staff "{text:Q}"')
@@ -270,7 +271,9 @@ def step_admin_sees_photo(context, who, colour):
     image = p.locator('img[src*="/razgovor/"]')
     expect(image).to_have_count(1)
     response = p.request.get(urljoin(p.url, image.get_attribute("src")))
-    assert response.status == 200, f"The moderator's photo link answered {response.status}"
+    assert response.status == HTTPStatus.OK, (
+        f"The moderator's photo link answered {response.status}"
+    )
     average = photos.average_colour(response.body())
     assert photos.close_to(average, photos.COLOURS[colour]), (
         f"The photo should look {colour}; its average colour is {average}"

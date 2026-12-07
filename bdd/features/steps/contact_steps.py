@@ -3,6 +3,7 @@ the emails about them, and the privacy of both sides."""
 
 import os
 import re
+from http import HTTPStatus
 from urllib.parse import urljoin
 
 from behave import given, then, when
@@ -215,7 +216,7 @@ def step_sees_message_photo(context, who, colour, text):
     expect(image).to_have_count(1)
     # Asked for with this browser's own cookies, as the page's <img> is.
     response = p.request.get(urljoin(p.url, image.get_attribute("src")))
-    assert response.status == 200, f"{who}'s photo answered {response.status}"
+    assert response.status == HTTPStatus.OK, f"{who}'s photo answered {response.status}"
     data = response.body()
     info = photos.describe(data)
     assert info["format"] == "JPEG", f"The message photo is {info['format']}, not a JPEG"

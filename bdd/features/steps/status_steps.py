@@ -3,6 +3,7 @@ reactivation, a moderator's "Aktivan" and "mark resolved" in the
 administration, and the reminder links after a report changed hands."""
 
 import re
+from http import HTTPStatus
 
 from behave import then, when
 from playwright.sync_api import expect
@@ -50,7 +51,9 @@ def step_send_reactivation(context, who):
         headers={"Referer": report(context).manage_url},
         max_redirects=0,
     )
-    assert response.status == 302, f"The owner's reactivation answered {response.status}"
+    assert response.status == HTTPStatus.FOUND, (
+        f"The owner's reactivation answered {response.status}"
+    )
 
 
 @then('the flag gives the reason "{reason:Q}"')
@@ -66,6 +69,6 @@ def step_open_old_reminder_link(context, who, which):
     email = reminders.wait(context.mailbox, someone.email)[0]
     url = reminders.link(email, which, report(context).public_id)
     response = someone.page.goto(url)
-    assert response is not None and response.status == 410, (
+    assert response is not None and response.status == HTTPStatus.GONE, (
         f"The old reminder link answered {response and response.status}, not 410"
     )

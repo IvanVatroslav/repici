@@ -2,6 +2,7 @@
 (security.feature). Headers are read from the answer the browser got."""
 
 import re
+from http import HTTPStatus
 from urllib.parse import urlsplit
 
 from behave import then, when
@@ -157,7 +158,9 @@ def step_admin_report(context, who, label):
     row = admin.row_of(p, report(context, label).public_id)
     with p.expect_navigation(wait_until="domcontentloaded") as navigation:
         row.locator("th a").first.click()
-    assert navigation.value.status == 200, f"The report's page answered {navigation.value.status}"
+    assert navigation.value.status == HTTPStatus.OK, (
+        f"The report's page answered {navigation.value.status}"
+    )
     expect(p.get_by_label("Točna lokacija")).to_have_value(re.compile(r"POINT ?\("))
     expect(p.get_by_role("button", name="Spremi", exact=True)).to_be_visible()
 
@@ -210,7 +213,7 @@ def step_locked(context):
     expect(p.locator("#user-tools")).to_have_count(0)
     # The lockout page is an answer to the sign-in form, with "too many requests".
     status = p.evaluate("() => performance.getEntriesByType('navigation')[0].responseStatus")
-    assert status == 429, f"The lockout page came with status {status}"
+    assert status == HTTPStatus.TOO_MANY_REQUESTS, f"The lockout page came with status {status}"
 
 
 @when("the lockout's wait of {n:N} seconds is over")
@@ -259,7 +262,7 @@ def step_admin_tour(context, who):
     context.admin_policies = {}
     for address in ADMIN_PAGES:
         response = p.goto(context.base_url + address)
-        assert response.status == 200, f"{address} answered {response.status}"
+        assert response.status == HTTPStatus.OK, f"{address} answered {response.status}"
         context.admin_policies[address] = response.headers.get("content-security-policy")
         someone.wait_until_settled()
     # Forms with date, time and choose-many widgets, opened from their lists.

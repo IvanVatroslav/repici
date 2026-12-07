@@ -2,6 +2,7 @@
 stop link."""
 
 import os
+from http import HTTPStatus
 
 from behave import given, then, when
 from playwright.sync_api import expect
@@ -307,6 +308,6 @@ def step_public_never_has_petra(context):
     leaks = []
     for url in urls:
         response = web.get(url)
-        assert response.status == 200, f"{url} answered {response.status}"
+        assert response.status == HTTPStatus.OK, f"{url} answered {response.status}"
         leaks += [(url, v) for v in values if v in response.text]
     assert not leaks, f"Petra's details appear publicly: {leaks[:5]}"

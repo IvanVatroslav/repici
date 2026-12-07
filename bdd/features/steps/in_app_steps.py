@@ -1,6 +1,8 @@
 """Steps for pages opened inside an app's own browser (sharing.feature).
 The app is stood for by its User-Agent, the only thing the site reads."""
 
+from http import HTTPStatus
+
 from behave import given, then
 from playwright.sync_api import expect
 from support import web
@@ -29,7 +31,7 @@ def step_inside_app(context, who, app):
 def step_varies(context, address):
     """A cache in front of the site must not hand the app's line to Chrome."""
     response = web.get(context.base_url + address)
-    assert response.status == 200, response.status
+    assert response.status == HTTPStatus.OK, response.status
     vary = response.headers.get("vary", "")
     assert "user-agent" in vary.lower(), f"Vary: {vary!r}"
 

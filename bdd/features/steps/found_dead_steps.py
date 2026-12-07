@@ -3,6 +3,7 @@
 import io
 import re
 import secrets
+from http import HTTPStatus
 
 from behave import given, then, when
 from PIL import Image
@@ -204,7 +205,7 @@ def step_pictures(context):
     assert re.search(rf"/oglas/{posted.public_id}/pregled\.jpg\?v=", preview), preview
     for address in [posted.url + name for name in PICTURES] + [preview]:
         response = web.get(address)
-        assert response.status == 200, f"{address} answered {response.status}"
+        assert response.status == HTTPStatus.OK, f"{address} answered {response.status}"
         share = _teal_share(response.body)
         assert share < 0.02, f"{address} carries the photo ({share:.0%} of it is its colour)"
 
@@ -216,14 +217,14 @@ def step_no_poster(context):
     p.goto(posted.url)
     expect(p.locator('a[href$="/plakat/"]')).to_have_count(0)
     response = web.get(posted.url + "plakat/")
-    assert response.status == 404, f"The poster address answered {response.status}"
+    assert response.status == HTTPStatus.NOT_FOUND, f"The poster address answered {response.status}"
 
 
 @then("the report offers its poster again")
 def step_poster_again(context):
     posted = report(context)
     response = web.get(posted.url + "plakat/")
-    assert response.status == 200, f"The poster address answered {response.status}"
+    assert response.status == HTTPStatus.OK, f"The poster address answered {response.status}"
 
 
 @then("the photo's address appears nowhere but inside the report page's fold")
