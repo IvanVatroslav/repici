@@ -997,7 +997,10 @@ footer and the privacy page); `FIRST_AID_VISIBLE` switches both parts.
   `staff_entry`), and the search covers the drafts. The house's red staff
   band stands first: "Samo za osoblje: nacrt..." on a draft, "...popis
   pokazuje i nacrte..." on a list with drafts, and "Prva pomoć je za
-  posjetitelje isključena." while the section is a 404 for visitors; a
+  posjetitelje isključena." while the section is a 404 for visitors. Its
+  first sentence is 16/24 bold here (`.aid-staff-band`), not the band's
+  20/28, so on a 375x800 phone staff see the search begin on the first
+  screen, as visitors do. A
   draft's row carries the chip "Nacrt". A published entry the visitors can
   open is the visitors' page, without a band. Every staff page is sent
   with Django's never-cache headers (`no-store`), keeps `X-Robots-Tag:
