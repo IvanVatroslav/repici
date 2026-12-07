@@ -16,6 +16,35 @@ HEIGHT = {True: 780, False: 900}
 # The spacing scale (site.css, --space-*).
 SPACES = (8, 16, 24, 32, 48)
 ACCENT = "rgb(91, 42, 165)"
+# The two widths the feature names ("at 375 and 1280 px").
+PHONE_WIDTH = 375
+DESK_WIDTH = 1280
+PHONE_AND_DESK = (PHONE_WIDTH, DESK_WIDTH)
+# How many problems a failed check lists.
+SHOWN_PROBLEMS = 10
+SHOWN_CHECK_PROBLEMS = 12
+# The fields of a control as layout.CONTROLS returns it.
+CONTROL_GROUP = 0
+CONTROL_LEFT = 1
+CONTROL_TOP = 2
+CONTROL_WIDTH = 3
+CONTROL_LABEL = 5
+CONTROL_BOX = slice(CONTROL_LEFT, CONTROL_LABEL)
+# "within half a pixel"
+HEADER_TOLERANCE_PX = 0.5
+# How far the line under the map may be from a step of the spacing scale.
+SCALE_TOLERANCE_PX = 0.5
+# The room above a share group's steps (help text with 16 px above).
+STEP_ROOM_PX = 16
+# "no two rules closer than 24 px"
+RULE_GAP_PX = 24
+# The swept widths, each 10 px apart, as the features name them.
+OWNER_PILL_WIDTHS = range(320, 451, 10)
+CARD_DATE_WIDTHS = range(320, 431, 10)
+FOOTER_WIDTHS = range(320, 481, 10)
+TAP_WIDTHS = (320, 330)
+# "they are three of one width on one row"
+KIND_CHIPS = 3
 
 
 def _url(context, page_name: str, language: str) -> str:
@@ -80,15 +109,17 @@ def step_controls_still(context):
             )
             continue
         for here, there in zip(croatian, english, strict=True):
-            if here[0] != there[0] or any(
-                abs(a - b) > TOLERANCE for a, b in zip(here[1:5], there[1:5], strict=True)
+            if here[CONTROL_GROUP] != there[CONTROL_GROUP] or any(
+                abs(a - b) > TOLERANCE
+                for a, b in zip(here[CONTROL_BOX], there[CONTROL_BOX], strict=True)
             ):
                 wrong.append(
-                    f'{width} px: "{here[5]}" is at {here[1]:.1f},{here[2]:.1f} {here[3]:.1f} '
-                    "wide; "
-                    f'"{there[5]}" at {there[1]:.1f},{there[2]:.1f} {there[3]:.1f} wide'
+                    f'{width} px: "{here[CONTROL_LABEL]}" is at {here[CONTROL_LEFT]:.1f},'
+                    f"{here[CONTROL_TOP]:.1f} {here[CONTROL_WIDTH]:.1f} wide; "
+                    f'"{there[CONTROL_LABEL]}" at {there[CONTROL_LEFT]:.1f},'
+                    f"{there[CONTROL_TOP]:.1f} {there[CONTROL_WIDTH]:.1f} wide"
                 )
-    assert not wrong, f"{len(wrong)} controls move: " + "; ".join(wrong[:10])
+    assert not wrong, f"{len(wrong)} controls move: " + "; ".join(wrong[:SHOWN_PROBLEMS])
 
 
 # A chosen chip never changes size -------------------------------------------
@@ -105,7 +136,7 @@ def step_choose_chips(context, who, page_name):
         p.evaluate(layout.OPEN_FOLDS)
         return p.evaluate(layout.CHOOSING)
 
-    context.choosing = _sweep(context, page_name, (375, 1280), measure)
+    context.choosing = _sweep(context, page_name, PHONE_AND_DESK, measure)
 
 
 @then("no chip changes its size, its place or its weight")
@@ -113,7 +144,7 @@ def step_chips_still(context):
     wrong = [
         f"{lang}, {w} px: {item}" for (lang, w), items in context.choosing.items() for item in items
     ]
-    assert not wrong, f"{len(wrong)} chips change when chosen: " + "; ".join(wrong[:10])
+    assert not wrong, f"{len(wrong)} chips change when chosen: " + "; ".join(wrong[:SHOWN_PROBLEMS])
 
 
 # The header is the same on every page ----------------------------------------
@@ -134,7 +165,7 @@ HEADER_PAGES = (
 def step_measure_headers(context, who):
     person(context, who)
     context.headers = {
-        name: _sweep(context, name, (375, 1280), lambda p: p.evaluate(layout.HEADER_ITEMS))
+        name: _sweep(context, name, PHONE_AND_DESK, lambda p: p.evaluate(layout.HEADER_ITEMS))
         for name in HEADER_PAGES
     }
 
@@ -146,13 +177,13 @@ def step_headers_still(context):
     for name, found in context.headers.items():
         for key, items in found.items():
             for number, (here, there) in enumerate(zip(home[key], items, strict=True), start=1):
-                if any(abs(a - b) > 0.5 for a, b in zip(here, there, strict=True)):
+                if any(abs(a - b) > HEADER_TOLERANCE_PX for a, b in zip(here, there, strict=True)):
                     wrong.append(
                         f"{key[0]}, {key[1]} px, {name}: item {number} is "
                         f"{[round(v, 1) for v in there]}, on the home page "
                         f"{[round(v, 1) for v in here]}"
                     )
-    assert not wrong, f"{len(wrong)} header items move: " + "; ".join(wrong[:10])
+    assert not wrong, f"{len(wrong)} header items move: " + "; ".join(wrong[:SHOWN_PROBLEMS])
 
 
 # Pills of one line on an owner's pages ----------------------------------------
@@ -165,7 +196,7 @@ def step_headers_still(context):
 def step_measure_owner_pills(context, who, page_name):
     context.spilling = []
     found = _sweep(
-        context, page_name, range(320, 451, 10), lambda p: p.evaluate(layout.PILLS), who=who
+        context, page_name, OWNER_PILL_WIDTHS, lambda p: p.evaluate(layout.PILLS), who=who
     )
     for (language, width), items in found.items():
         context.spilling += [f"{language}, {width} px: {item}" for item in items]
@@ -181,7 +212,11 @@ def step_measure_owner_pills(context, who, page_name):
 def step_measure_notices(context, who, page_name):
     owner = None if who in ("Marko", "a visitor") else who
     context.notices = _sweep(
-        context, page_name, (375,), lambda p: p.evaluate(layout.NOTICES_AND_TILES), who=owner
+        context,
+        page_name,
+        (PHONE_WIDTH,),
+        lambda p: p.evaluate(layout.NOTICES_AND_TILES),
+        who=owner,
     )
 
 
@@ -191,7 +226,7 @@ def step_measure_notices(context, who, page_name):
 )
 def step_notices_contract(context):
     wrong = [f"{lang}: {item}" for (lang, _w), items in context.notices.items() for item in items]
-    assert not wrong, "; ".join(wrong[:10])
+    assert not wrong, "; ".join(wrong[:SHOWN_PROBLEMS])
 
 
 # The share block -----------------------------------------------------------------
@@ -209,7 +244,9 @@ def step_measure_share(context, who, page_name):
         p.evaluate(layout.OPEN_FOLDS)
         return p.evaluate(layout.SHARE_BLOCK)
 
-    found = _sweep(context, page_name, (375, 1280), measure, who=owner, script=layout.SHARE_SHEET)
+    found = _sweep(
+        context, page_name, PHONE_AND_DESK, measure, who=owner, script=layout.SHARE_SHEET
+    )
     context.share_blocks = getattr(context, "share_blocks", {})
     context.share_blocks[page_name] = found
 
@@ -233,7 +270,7 @@ def _set_wrong(where: str, found: dict) -> list[str]:
             f'{where}: "Podijeli" is {found["sheet"]:.0f} wide, the app pills {found["pills"]:.0f}'
         )
     for size, above in found["steps"]:
-        if size != "14px" or above < 16:
+        if size != "14px" or above < STEP_ROOM_PX:
             wrong.append(f"{where}: the group's steps are {size} with {above:.0f} px above them")
     return wrong
 
@@ -253,7 +290,7 @@ def step_share_block_one_system(context):
                 wrong += _set_wrong(where, one_set)
                 orders.setdefault((language, number), []).append((page_name, one_set["rows"]))
             lines = block["lines"]
-            close = [(a, b) for a, b in zip(lines, lines[1:], strict=False) if b - a < 24]
+            close = [(a, b) for a, b in zip(lines, lines[1:], strict=False) if b - a < RULE_GAP_PX]
             if close:
                 wrong.append(
                     f"{page_name}, {language}, {width} px: rules "
@@ -269,7 +306,7 @@ def step_share_block_one_system(context):
                     f"{language}, set {number}: {first_page} has {shared}, {other_page} has "
                     f"{in_other}"
                 )
-    assert not wrong, f"{len(wrong)} problems: " + "; ".join(sorted(set(wrong))[:10])
+    assert not wrong, f"{len(wrong)} problems: " + "; ".join(sorted(set(wrong))[:SHOWN_PROBLEMS])
 
 
 # Card dates ---------------------------------------------------------------------
@@ -282,7 +319,7 @@ def step_share_block_one_system(context):
 def step_measure_card_dates(context, who):
     person(context, who)
     found = _sweep(
-        context, "the list of reports", range(320, 431, 10), lambda p: p.evaluate(layout.CARD_DATES)
+        context, "the list of reports", CARD_DATE_WIDTHS, lambda p: p.evaluate(layout.CARD_DATES)
     )
     context.card_dates = [
         f"{lang}, {w} px: {item}" for (lang, w), items in found.items() for item in items
@@ -292,7 +329,7 @@ def step_measure_card_dates(context, who):
 @then("no line of a date starts or ends with a dot")
 def step_no_dot_at_line_edge(context):
     found = context.card_dates
-    assert not found, f"{len(found)} dates: " + "; ".join(found[:10])
+    assert not found, f"{len(found)} dates: " + "; ".join(found[:SHOWN_PROBLEMS])
 
 
 # Under the map ------------------------------------------------------------------
@@ -305,7 +342,7 @@ def step_no_dot_at_line_edge(context):
 def step_measure_under_map(context, who):
     person(context, who)
     context.under_map = _sweep(
-        context, "the report page", (375, 1280), lambda p: p.evaluate(layout.UNDER_MAP)
+        context, "the report page", PHONE_AND_DESK, lambda p: p.evaluate(layout.UNDER_MAP)
     )
 
 
@@ -314,7 +351,7 @@ def step_under_map_on_scale(context):
     wrong = [
         f"{lang}, {w} px: {gap:.1f} px"
         for (lang, w), gap in context.under_map.items()
-        if not any(abs(gap - space) <= 0.5 for space in SPACES)
+        if not any(abs(gap - space) <= SCALE_TOLERANCE_PX for space in SPACES)
     ]
     assert not wrong, "The line under the map is " + "; ".join(wrong)
 
@@ -335,7 +372,7 @@ def step_measure_taps(context, who):
     person(context, who)
     wanted = {**TAP_PLACES, "the report's place": "main a.detail-where"}
     found = _sweep(
-        context, "the report page", (320, 330), lambda p: p.evaluate(layout.TAP_TARGETS, wanted)
+        context, "the report page", TAP_WIDTHS, lambda p: p.evaluate(layout.TAP_TARGETS, wanted)
     )
     context.taps = [
         f"{lang}, {w} px: {item}" for (lang, w), items in found.items() for item in items
@@ -344,7 +381,9 @@ def step_measure_taps(context, who):
 
 @then("each is reached 21 px from its middle in every direction")
 def step_taps_reach(context):
-    assert not context.taps, f"{len(context.taps)} misses: " + "; ".join(context.taps[:10])
+    assert not context.taps, f"{len(context.taps)} misses: " + "; ".join(
+        context.taps[:SHOWN_PROBLEMS]
+    )
 
 
 # Footer links of one line -------------------------------------------------------------
@@ -357,7 +396,7 @@ def step_taps_reach(context):
 def step_measure_footer_lines(context, who):
     person(context, who)
     found = _sweep(
-        context, "the home page", range(320, 481, 10), lambda p: p.evaluate(layout.FOOTER_TWO_LINES)
+        context, "the home page", FOOTER_WIDTHS, lambda p: p.evaluate(layout.FOOTER_TWO_LINES)
     )
     context.footer_two_lines = [
         f"{lang}, {w} px: {item}" for (lang, w), items in found.items() for item in items
@@ -367,7 +406,7 @@ def step_measure_footer_lines(context, who):
 @then("every link's label is one line")
 def step_footer_one_line(context):
     found = context.footer_two_lines
-    assert not found, f"{len(found)} labels take two lines: " + "; ".join(found[:10])
+    assert not found, f"{len(found)} labels take two lines: " + "; ".join(found[:SHOWN_PROBLEMS])
 
 
 # The h1 stands in one place -------------------------------------------------------------
@@ -387,7 +426,7 @@ def step_measure_h1(context, who):
     paths = {**H1_PAGES, "the report page": layout.report_path(context)}
     context.h1_tops = {}
     for language, (prefix, _locale) in layout.LANGUAGES.items():
-        for width in (375, 1280):
+        for width in PHONE_AND_DESK:
             small = layout.phone(width)
             with layout.screen(context.browser, width, HEIGHT[small], language) as p:
                 for name, path in {"the list of reports": "/oglasi/", **paths}.items():
@@ -470,11 +509,11 @@ def step_kind_chips(context):
     wrong = []
     for (language, width), chips in context.kind_chips.items():
         where = f"{language}, {width} px"
-        if len(chips) != 3:
+        if len(chips) != KIND_CHIPS:
             wrong.append(f"{where}: {len(chips)} chips")
             continue
-        widths = [chip[3] for chip in chips]
-        tops = [chip[2] for chip in chips]
+        widths = [chip[CONTROL_WIDTH] for chip in chips]
+        tops = [chip[CONTROL_TOP] for chip in chips]
         if max(widths) - min(widths) > TOLERANCE or max(tops) - min(tops) > TOLERANCE:
             wrong.append(
                 f"{where}: widths {[round(w, 1) for w in widths]}, tops {[round(t) for t in tops]}"
@@ -493,7 +532,9 @@ PLACE_EDGES = """async () => {
 @when("{who:Person} measures the right edges of {page_name} at 1280 px")
 def step_measure_place_edges(context, who, page_name):
     person(context, who)
-    context.place_edges = _sweep(context, page_name, (1280,), lambda p: p.evaluate(PLACE_EDGES))
+    context.place_edges = _sweep(
+        context, page_name, (DESK_WIDTH,), lambda p: p.evaluate(PLACE_EDGES)
+    )
 
 
 @then("every place ends where the tile above them ends")
@@ -581,4 +622,4 @@ def step_check_pages(context, who, check, pages, widths):
 @then("nothing breaks it")
 def step_nothing_breaks(context):
     found = context.check_failures
-    assert not found, f"{len(found)} problems: " + "; ".join(found[:12])
+    assert not found, f"{len(found)} problems: " + "; ".join(found[:SHOWN_CHECK_PROBLEMS])
