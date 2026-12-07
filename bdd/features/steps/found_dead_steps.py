@@ -11,6 +11,13 @@ from playwright.sync_api import expect
 from support import photos, ui, web
 from support.scenario import page, person, post_as, report, visitor
 
+# Random bytes that make a photo's file name unique.
+UNIQUE_NAME_BYTES = 4
+# Pictures are compared at this size: enough to count their colours.
+SAMPLE_SIZE = (120, 120)
+# A picture that shares no photo has at most this share of the photo's colour.
+PHOTO_SHARE_MAX = 0.02
+
 # The grey of the chip (--muted in site.css), as the browser reports it.
 GREY = "rgb(92, 90, 102)"
 PICTURES = ("slika.jpg", "prica.jpg", "pregled.jpg")
@@ -18,12 +25,12 @@ PICTURES = ("slika.jpg", "prica.jpg", "pregled.jpg")
 
 def _teal_photo() -> str:
     """A photo of a colour the site never draws, so it can be told on any picture."""
-    return f"teal-{secrets.token_hex(4)}.jpg"
+    return f"teal-{secrets.token_hex(UNIQUE_NAME_BYTES)}.jpg"
 
 
 def _teal_share(data: bytes) -> float:
     """The part of a picture's pixels that are the teal of the test photo."""
-    img = Image.open(io.BytesIO(data)).convert("RGB").resize((120, 120))
+    img = Image.open(io.BytesIO(data)).convert("RGB").resize(SAMPLE_SIZE)
     pixels = list(img.getdata())
     teal = photos.COLOURS["teal"]
     return sum(photos.close_to(px, teal) for px in pixels) / len(pixels)
@@ -207,7 +214,9 @@ def step_pictures(context):
         response = web.get(address)
         assert response.status == HTTPStatus.OK, f"{address} answered {response.status}"
         share = _teal_share(response.body)
-        assert share < 0.02, f"{address} carries the photo ({share:.0%} of it is its colour)"
+        assert share < PHOTO_SHARE_MAX, (
+            f"{address} carries the photo ({share:.0%} of it is its colour)"
+        )
 
 
 @then("the report offers no poster, and its poster address answers 404")
