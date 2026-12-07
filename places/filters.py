@@ -77,7 +77,8 @@ class PlaceFilter:
 
 # A county's list on /hitno/ shows this many places first, then this many
 # more each time "Show more" is pressed (``?broj=``), so a long county is
-# never one very tall page.
+# never one very tall page. A list only one longer than that is shown whole
+# (places/views.py, _paged), so "Show more" never hides a single place.
 SHOWN_PARAMETER = "broj"
 FIRST_SHOWN = 5
 MORE_SHOWN = 10
