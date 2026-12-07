@@ -1259,3 +1259,27 @@ tallest) was seen failing without the fix (814 px) and passing with it
 (774 px). `firstaid.feature` and `firstaid_layout.feature` ran once: 40
 passed. Not run: the rest of the suite, `guide.feature`; never seen on a
 real phone, where the browser's bars leave less than 800 px.
+
+On 7 December 2026 `static/css/site.css` lost its magic numbers, as the
+owner asked: every length, weight, ratio, z-index, opacity and loose
+colour outside `:root` is now a named token, 225 new ones in `:root` in
+commented groups (type, lines and focus, corners, small component
+spacing, widths, header and footer, chips, photos and the hero, cards,
+maps, colours, the poster). Values on the spacing scale use `--space-*`.
+The breakpoints stay numbers (var() does not work in @media); a table
+after `:root` names each, and every @media says which. Left bare: 0,
+100%, auto, 1 as a multiplier, centring at 50%, grid line and track
+counts, and the @font-face descriptors. No value, selector or order
+changed. Proof, on a local instance with the draft data: every element's
+computed style (all properties, ::before, ::after and ::marker included)
+and box was dumped with Playwright on 46 pages (the home, list, map,
+three posting forms, Hitno, vets, first aid with an entry, the guide
+with an entry, about, privacy, alerts, the lost-link form, four "done"
+pages and the 404 page, each also under /en/), at 375x800 and 1280x900,
+as a visitor and as staff: 184 page views, 28,740 elements. Two runs on
+the old stylesheet were identical, and the run on the new one differed
+from them in nothing. A script also replaced every var() of the new file
+by its value and got the old file back, character for character, so the
+rules no page above reaches (report pages, the poster, conversations;
+the instance had no reports) are the same too. Not run: the BDD suite
+(the computed-style diff is the proof), a real phone.
