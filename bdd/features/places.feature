@@ -51,6 +51,7 @@ Feature: Vets and shelters for emergencies
       | Izmišljena ambulanta Šapa | open now |
     When Marko opens the emergency page and chooses "Grad Zagreb"
     Then the place "Izmišljena ambulanta Šapa" says it is open now, until the time its hours end
+    And the emergency page's parts are, in this order: the county's places, the as-of line, the call-first tile
 
   Scenario: A place that is closed at this moment says so
     Given the moderator has added these places:
@@ -281,6 +282,7 @@ Feature: Vets and shelters for emergencies
     And the nearest vets are, in this order: Izmišljena ambulanta Šapa, Probna ambulanta Zvono, Probna ambulanta Brk
     And the place "Izmišljena ambulanta Šapa" says it is open now, until the time its hours end
     And the page's one filled button is "Nazovi 091 555 0102"
+    And the emergency page's parts are, in this order: the nearest vets, the as-of line, the call-first tile, the counties
 
   Scenario: The nearest five come first, and "Prikaži još" shows more
     Given Marko's browser knows he is in the centre of Zagreb and lets the site know
@@ -299,6 +301,23 @@ Feature: Vets and shelters for emergencies
     Then the nearest vets are, in this order: Probna ambulanta 1, Probna ambulanta 2, Probna ambulanta 3, Probna ambulanta 4, Probna ambulanta 5, Probna ambulanta 6, Probna ambulanta 7
     And the focus is on the place "Probna ambulanta 6"
     And the page's one filled button is "Nazovi 091 555 0101"
+
+  Scenario: "Prikaži još" never hides a single vet: six are shown whole
+    Given Marko's browser knows he is in the centre of Zagreb and lets the site know
+    And the moderator has added these places:
+      | name               | hours | away |
+      | Probna ambulanta 1 | none  | 1 km |
+      | Probna ambulanta 2 | none  | 2 km |
+      | Probna ambulanta 3 | none  | 3 km |
+      | Probna ambulanta 4 | none  | 4 km |
+      | Probna ambulanta 5 | none  | 5 km |
+      | Probna ambulanta 6 | none  | 6 km |
+    When Marko opens the emergency page
+    Then the nearest vets are, in this order: Probna ambulanta 1, Probna ambulanta 2, Probna ambulanta 3, Probna ambulanta 4, Probna ambulanta 5, Probna ambulanta 6
+    And he sees no button "Prikaži još"
+    When he picks the county "Grad Zagreb"
+    Then the places are in this order: Probna ambulanta 1, Probna ambulanta 2, Probna ambulanta 3, Probna ambulanta 4, Probna ambulanta 5, Probna ambulanta 6
+    And he sees no link "Prikaži još"
 
   Scenario: An open vet more than 30 km away is never first; it is shown once, after the nearest five
     # 30 km is a guess (docs/DECISIONS.md, "Hitno"). From Gospić a Zagreb
@@ -449,6 +468,7 @@ Feature: Vets and shelters for emergencies
     And no place says it was checked by phone
     And no place says it was read on its own website
     And the page credits the register, with a link to its dataset
+    And the emergency page's parts are, in this order: the county's places, the call-first tile, the register's credit
     When he opens the page of vets and shelters and chooses "Grad Zagreb"
     Then the place "Probna ambulanta iz upisnika" shows "Prema Upisniku Ministarstva poljoprivrede, preuzeto 30. 11. 2026. Nazovi prije dolaska."
     And the page credits the register, with a link to its dataset

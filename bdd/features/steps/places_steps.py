@@ -946,6 +946,11 @@ def step_no_link_named(context, who, text):
     expect(page(context, who).locator("main").get_by_role("link", name=text)).to_have_count(0)
 
 
+@then('{who:Person} sees no button "{text:Q}"')
+def step_no_button_named(context, who, text):
+    expect(page(context, who).locator("main").get_by_role("button", name=text)).to_have_count(0)
+
+
 @then("{who:Person} sees no places")
 def step_no_places(context, who):
     expect(curated.cards(page(context, who))).to_have_count(0)
@@ -1101,6 +1106,8 @@ EMERGENCY_PARTS = {
     "the call-first tile": "main .call-first",
     "the counties": "main #zupanije",
     "the county's places": "main .county-places",
+    "the as-of line": "main .places-snapshot",
+    "the register's credit": "main .places-credit",
 }
 
 
