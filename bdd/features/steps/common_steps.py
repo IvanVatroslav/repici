@@ -2,11 +2,30 @@
 and reports posted as a starting point."""
 
 import re
+from http import HTTPStatus
 
 from behave import given, then, when
 from playwright.sync_api import expect
 from support import connections, marker, ui, web
-from support.scenario import page, person, post_as, report, split_list, visitor
+from support.mailbox import MAIL_POLL_S, MAIL_WAIT_S
+from support.scenario import (
+    PRINTED_CODE_LENGTH,
+    page,
+    person,
+    post_as,
+    report,
+    split_list,
+    visitor,
+)
+
+# How much of a page, a source or an email a failed check shows.
+SHOWN_TEXT_CHARS = 1500
+SHOWN_SOURCE_CHARS = 2000
+SHOWN_BODY_CHARS = 200
+SHOWN_START_CHARS = 300
+# The worker tries a failed job again after 30 seconds (jobs/queue.py), so
+# an email that needed a retry may take this long.
+RETRIED_MAIL_WAIT_S = 90
 
 # --- Starting points -------------------------------------------------------------
 
@@ -151,7 +170,7 @@ def step_told(context, who, text):
     except AssertionError as exc:
         raise AssertionError(
             f"Expected {person(context, who).name} to be told {text!r} on {p.url}, "
-            f"but the page says:\n{ui.visible_text(p)[:1500]}"
+            f"but the page says:\n{ui.visible_text(p)[:SHOWN_TEXT_CHARS]}"
         ) from exc
 
 
@@ -218,7 +237,9 @@ def step_in_all_list(context):
 @then("the report's public page no longer exists")
 def step_public_gone(context):
     response = web.get(report(context).url)
-    assert response.status == 404, f"Expected 404 for the deleted report, got {response.status}"
+    assert response.status == HTTPStatus.NOT_FOUND, (
+        f"Expected 404 for the deleted report, got {response.status}"
+    )
     p = visitor(context).page
     p.goto(report(context).url)
     expect(p.get_by_role("heading", level=1)).to_have_text("Ovdje nema oglasa")
@@ -229,9 +250,11 @@ def _says_being_checked(context, url: str) -> None:
     # page must not keep showing a report a moderator has not looked at yet.
     own = report(context)
     response = web.get(url)
-    assert response.status == 404, f"{url} answered {response.status}, not 404"
+    assert response.status == HTTPStatus.NOT_FOUND, f"{url} answered {response.status}, not 404"
     source = response.text
-    assert "Ovaj oglas privremeno provjeravamo. Pokušaj ponovno kasnije." in source, source[:2000]
+    assert "Ovaj oglas privremeno provjeravamo. Pokušaj ponovno kasnije." in source, source[
+        :SHOWN_SOURCE_CHARS
+    ]
     assert response.headers.get("x-robots-tag") == "noindex", f"{url} may be indexed"
     shown = [
         text
@@ -252,7 +275,9 @@ def step_public_being_checked(context):
 @then("the report's short address says it is being checked and shows nothing of the report")
 def step_short_being_checked(context):
     # As printed on posters and share images: the first six characters in capitals.
-    _says_being_checked(context, f"{context.base_url}/{report(context).public_id[:6].upper()}")
+    _says_being_checked(
+        context, f"{context.base_url}/{report(context).public_id[:PRINTED_CODE_LENGTH].upper()}"
+    )
 
 
 @then("the report's whole code typed as a short address says the same")
@@ -272,7 +297,9 @@ def step_refuse_next(context, who):
 def step_receives_after_retry(context, who, subject):
     # The worker tries a failed job again after 30 seconds (jobs/queue.py).
     someone = person(context, who)
-    context.last_email = context.mailbox.wait_for(someone.email, subject=subject, timeout=90)[-1]
+    context.last_email = context.mailbox.wait_for(
+        someone.email, subject=subject, timeout=RETRIED_MAIL_WAIT_S
+    )[-1]
 
 
 @given('{who:Person} has received the email "{subject:Q}"')
@@ -294,7 +321,7 @@ def step_receives_containing(context, who, subject, text):
     context.last_email = matching[-1]
 
 
-def _wait_containing(context, address, subject, text, timeout=30):
+def _wait_containing(context, address, subject, text, timeout=MAIL_WAIT_S):
     import time
 
     deadline = time.monotonic() + timeout
@@ -302,7 +329,7 @@ def _wait_containing(context, address, subject, text, timeout=30):
         emails = [m for m in context.mailbox.to(address) if subject in m.subject]
         if any(text in m.body for m in emails):
             return emails
-        time.sleep(0.2)
+        time.sleep(MAIL_POLL_S)
     bodies = [m.body for m in context.mailbox.to(address)]
     raise AssertionError(
         f"Expected an email {subject!r} to {address} containing {text!r}; it received: {bodies}"
@@ -364,7 +391,7 @@ def step_at_most_subject(context, who, n, subject):
     emails = [m for m in context.mailbox.to(someone.email) if subject in m.subject]
     assert len(emails) <= n, (
         f"Expected {someone.name} to have received at most {n} email(s) {subject!r}, "
-        f"got {len(emails)}: {[m.body[:200] for m in emails]}"
+        f"got {len(emails)}: {[m.body[:SHOWN_BODY_CHARS] for m in emails]}"
     )
 
 
@@ -377,7 +404,7 @@ def step_exactly_subject(context, who, n, subject):
     emails = [m for m in context.mailbox.to(someone.email) if subject in m.subject]
     assert len(emails) == n, (
         f"Expected {someone.name} to have received exactly {n} email(s) {subject!r}, "
-        f"got {len(emails)}: {[m.body[:200] for m in emails]}"
+        f"got {len(emails)}: {[m.body[:SHOWN_BODY_CHARS] for m in emails]}"
     )
 
 
@@ -389,7 +416,7 @@ def items(text: str) -> list[str]:
 def step_email_begins(context, subject, who, text):
     emails = context.mailbox.wait_for(person(context, who).email, subject=subject)
     first = emails[-1].body.lstrip()
-    assert first.startswith(text), f"The email begins:\n{first[:300]}"
+    assert first.startswith(text), f"The email begins:\n{first[:SHOWN_START_CHARS]}"
 
 
 # A person taps the first link of an email; it must be the one that confirms.

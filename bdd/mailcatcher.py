@@ -33,6 +33,7 @@ import email.policy
 import json
 import threading
 import time
+from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from aiosmtpd.controller import Controller
@@ -46,6 +47,7 @@ _held: set[str] = set()  # an email to these addresses is waiting now
 _released: set[str] = set()
 # Below the app's EMAIL_TIMEOUT (15 s), so a hold never makes the send fail.
 HOLD_SECONDS = 10
+HOLD_POLL_SECONDS = 0.1
 
 
 def _text_body(msg) -> str:
@@ -67,7 +69,7 @@ async def _wait_if_held(recipients: list[str]) -> None:
         with _lock:
             if held <= _released:
                 break
-        await asyncio.sleep(0.1)
+        await asyncio.sleep(HOLD_POLL_SECONDS)
     with _lock:
         _held.difference_update(held)
         _released.difference_update(held)
@@ -109,15 +111,15 @@ class Api(BaseHTTPRequestHandler):
 
     def do_GET(self):  # noqa: N802 (http.server API)
         if self.path == "/health":
-            self._send(200, "ok")
+            self._send(HTTPStatus.OK, "ok")
         elif self.path == "/messages":
             with _lock:
-                self._send(200, list(_messages))
+                self._send(HTTPStatus.OK, list(_messages))
         elif self.path == "/held":
             with _lock:
-                self._send(200, sorted(_held))
+                self._send(HTTPStatus.OK, sorted(_held))
         else:
-            self._send(404, {"error": "not found"})
+            self._send(HTTPStatus.NOT_FOUND, {"error": "not found"})
 
     def do_DELETE(self):  # noqa: N802 (http.server API)
         if self.path == "/messages":
@@ -126,9 +128,9 @@ class Api(BaseHTTPRequestHandler):
                 _refuse.clear()
                 _hold.clear()
                 _released.update(_held)
-            self._send(200, {"deleted": True})
+            self._send(HTTPStatus.OK, {"deleted": True})
         else:
-            self._send(404, {"error": "not found"})
+            self._send(HTTPStatus.NOT_FOUND, {"error": "not found"})
 
     def do_POST(self):  # noqa: N802 (http.server API)
         length = int(self.headers.get("Content-Length", "0"))
@@ -136,17 +138,17 @@ class Api(BaseHTTPRequestHandler):
         if self.path == "/refuse":
             with _lock:
                 _refuse.add(address)
-            self._send(200, {"refusing": address})
+            self._send(HTTPStatus.OK, {"refusing": address})
         elif self.path == "/hold":
             with _lock:
                 _hold.add(address)
-            self._send(200, {"holding": address})
+            self._send(HTTPStatus.OK, {"holding": address})
         elif self.path == "/release":
             with _lock:
                 _released.add(address)
-            self._send(200, {"released": address})
+            self._send(HTTPStatus.OK, {"released": address})
         else:
-            self._send(404, {"error": "not found"})
+            self._send(HTTPStatus.NOT_FOUND, {"error": "not found"})
 
     def log_message(self, *args):
         pass

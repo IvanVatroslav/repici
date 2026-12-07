@@ -9,6 +9,11 @@ from dataclasses import dataclass, field
 URL_RE = re.compile(r"https?://\S+")
 # A link to a conversation: (conversation id, token).
 THREAD_LINK = re.compile(r"/razgovor/([A-Za-z0-9]+)/([\w-]+)/$")
+# How long a step waits for an email, and how often it asks the catcher.
+MAIL_WAIT_S = 30
+MAIL_POLL_S = 0.2
+HELD_POLL_S = 0.1
+CATCHER_TIMEOUT_S = 10
 
 
 @dataclass(frozen=True)
@@ -44,7 +49,7 @@ class Mailbox:
 
     def _request(self, method: str) -> list:
         req = urllib.request.Request(f"{self.api_url}/messages", method=method)
-        with urllib.request.urlopen(req, timeout=10) as response:
+        with urllib.request.urlopen(req, timeout=CATCHER_TIMEOUT_S) as response:
             return json.loads(response.read().decode())
 
     def clear(self) -> None:
@@ -57,7 +62,7 @@ class Mailbox:
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=10):
+        with urllib.request.urlopen(req, timeout=CATCHER_TIMEOUT_S):
             pass
 
     def refuse_next(self, address: str) -> None:
@@ -71,16 +76,18 @@ class Mailbox:
     def release(self, address: str) -> None:
         self._post("/release", address)
 
-    def wait_until_held(self, address: str, timeout: float = 30) -> None:
+    def wait_until_held(self, address: str, timeout: float = MAIL_WAIT_S) -> None:
         """Wait until an email to ``address`` is waiting at the mail server."""
         deadline = time.monotonic() + timeout
         while True:
-            with urllib.request.urlopen(f"{self.api_url}/held", timeout=10) as response:
+            with urllib.request.urlopen(
+                f"{self.api_url}/held", timeout=CATCHER_TIMEOUT_S
+            ) as response:
                 if address.lower() in json.loads(response.read().decode()):
                     return
             if time.monotonic() > deadline:
                 raise AssertionError(f"No email to {address} reached the mail server in {timeout}s")
-            time.sleep(0.1)
+            time.sleep(HELD_POLL_S)
 
     def all(self) -> list[Email]:
         return [
@@ -99,7 +106,7 @@ class Mailbox:
         address = address.lower()
         return [m for m in self.all() if address in m.to]
 
-    def wait_until(self, address: str, predicate, description: str, timeout: float = 30):
+    def wait_until(self, address: str, predicate, description: str, timeout: float = MAIL_WAIT_S):
         """Wait until one of ``address``'s emails matches; return the latest match."""
         deadline = time.monotonic() + timeout
         while True:
@@ -112,9 +119,11 @@ class Mailbox:
                     f"Expected an email to {address} {description} within {timeout:.0f} s, "
                     f"but it received {subjects}"
                 )
-            time.sleep(0.2)
+            time.sleep(MAIL_POLL_S)
 
-    def wait_for(self, address: str, *, subject: str = "", count: int = 1, timeout: float = 30):
+    def wait_for(
+        self, address: str, *, subject: str = "", count: int = 1, timeout: float = MAIL_WAIT_S
+    ):
         """Wait until ``address`` has at least ``count`` emails whose subject
         contains ``subject``; return them (oldest first)."""
         deadline = time.monotonic() + timeout
@@ -128,4 +137,4 @@ class Mailbox:
                     f"Expected {count} email(s) to {address} with {subject!r} in the subject "
                     f"within {timeout:.0f} s, but it received {subjects}"
                 )
-            time.sleep(0.2)
+            time.sleep(MAIL_POLL_S)
