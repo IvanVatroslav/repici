@@ -218,7 +218,9 @@ Feature: First aid and poisons
     And the entry is marked "Odmah veterinaru" and "Mačke i psi" before the box "Prvo nazovi veterinara"
     And the entry has the parts "Učini", "Nemoj", "Koliko brzo", "Ponesi ili reci veterinaru" and "Izvori", in this order
     And under "Učini" it says "Odmah nazovi veterinara, i ako se ljubimac čini dobro."
-    And the sources link to "pdsa.org.uk", "pdsa.org.uk", "dogstrust.org.uk" and "cats.org.uk" outside the site
+    # Each source reads as its site and its address's last part, so two
+    # pages of one site differ, with no page title nobody checked.
+    And the sources link to "pdsa.org.uk/…/chocolate-poisoning-in-cats-and-dogs", "pdsa.org.uk/…/first-aid-for-poisons-and-toxins", "dogstrust.org.uk/…/toxic-foods" and "cats.org.uk/…/cats-and-human-foods" outside the site
     And the entry says a vet read it yesterday
     And the page says "Ovo je prva pomoć dok ne stigneš do veterinara, a ne liječenje."
 
@@ -228,7 +230,7 @@ Feature: First aid and poisons
     Given the first-aid entry "cokolada" is published as compared with its sources
     When Marko opens the first-aid entry "cokolada"
     Then the entry says it was put together from its sources and no vet has read it
-    And the sources link to "pdsa.org.uk", "pdsa.org.uk", "dogstrust.org.uk" and "cats.org.uk" outside the site
+    And the sources link to "pdsa.org.uk/…/chocolate-poisoning-in-cats-and-dogs", "pdsa.org.uk/…/first-aid-for-poisons-and-toxins", "dogstrust.org.uk/…/toxic-foods" and "cats.org.uk/…/cats-and-human-foods" outside the site
     When Marko opens the English first-aid entry "cokolada"
     Then the English entry says it was put together from its sources and no vet has read it
 

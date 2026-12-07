@@ -59,7 +59,7 @@ Feature: What's safe and what isn't
     And the entry is marked "Ne smije" and "Mačke i psi" right under its heading
     And the entry has the parts "Zašto", "Na što paziti", "Ako je već pojeo" and "Izvori", in this order
     And under "Ako je već pojeo" the only link is "Čokolada, kava i kofein" to the first-aid entry "cokolada"
-    And the sources link to "izvor-vodica.example.test" and "drugi-izvor.example.test" outside the site
+    And the sources link to "izvor-vodica.example.test/probna-stranica-2" and "drugi-izvor.example.test/probna-stranica-3" outside the site
     And every source opens in a new tab and is told nothing about the page
     And the entry says it was put together from its sources and no vet has read it
 

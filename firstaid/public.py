@@ -15,7 +15,7 @@ about its checking: "read by a vet" only with a vet's date, otherwise
 
 from dataclasses import dataclass
 from datetime import date
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from django.conf import settings
 from django.urls import reverse
@@ -75,13 +75,20 @@ URGENCY_ADVICE = {
 @dataclass(frozen=True)
 class Source:
     url: str
-    # The site's name as the address shows it: "pdsa.org.uk".
-    host: str
+    # The address shortened to the site and its page's last part,
+    # "pdsa.org.uk/…/first-aid-for-burns", so two pages of one site differ.
+    # Taken from the address alone: no title is shown that nobody checked.
+    label: str
 
 
 def source(url: str) -> Source:
-    host = urlsplit(url).hostname or url
-    return Source(url=url, host=host.removeprefix("www."))
+    parts = urlsplit(url)
+    host = (parts.hostname or url).removeprefix("www.")
+    segments = [unquote(segment) for segment in parts.path.split("/") if segment]
+    if not segments:
+        return Source(url=url, label=host)
+    gap = "/…/" if len(segments) > 1 else "/"
+    return Source(url=url, label=f"{host}{gap}{segments[-1]}")
 
 
 @dataclass(frozen=True)

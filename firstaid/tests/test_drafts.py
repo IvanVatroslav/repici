@@ -9,6 +9,7 @@ from django.test import SimpleTestCase
 from firstaid.loading import FIRST_AID_FILE as DRAFTS
 from firstaid.loading import first_aid_entry_from as entry_from
 from firstaid.models import LANGUAGES, validate_source_lines
+from firstaid.public import source
 
 CROATIAN_LETTERS = re.compile("[čćđšžČĆĐŠŽ]")
 # A phone number: a run of digits, perhaps with spaces, slashes or dashes.
@@ -55,6 +56,15 @@ class DraftsTests(SimpleTestCase):
                     validate_source_lines("\n".join(record["sources"]))
                 except ValidationError as error:
                     self.fail(str(error))
+
+    def test_no_two_sources_of_an_entry_read_the_same(self):
+        """A reader can tell each listed source apart, two pages of one site too."""
+        repeated = [
+            record["slug"]
+            for record in records()
+            if len({source(url).label for url in record["sources"]}) != len(record["sources"])
+        ]
+        self.assertEqual(repeated, [])
 
     def test_english_text_has_no_croatian_letters(self):
         """The English pages show only English (english.feature's crawl checks the same)."""
