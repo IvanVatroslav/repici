@@ -42,6 +42,22 @@ COCO_CAT = 17
 COCO_DOG = 18
 DETECTION_MIN_SCORE = 0.4
 CROP_MARGIN = 0.08  # of the box's size, on every side
+# A detected box smaller than this on either side, in pixels, is not cropped to.
+MIN_CROP_SIDE = 16
+# The embedder's square input, in pixels.
+EMBEDDER_INPUT_SIDE = 224
+# The detector's input is NCHW: its height is at this index of the shape.
+NCHW_HEIGHT_INDEX = 2
+# An image array is height, width, channel; the models take channel, height, width.
+HWC_TO_CHW = (2, 0, 1)
+MAX_CHANNEL_VALUE = 255.0
+# The fake embedder's grid of colour averages, and the shift that centres them on zero.
+FAKE_GRID_SIDE = 8
+FAKE_CENTRE = 0.5
+# Model files are hashed and downloaded in pieces of this size.
+CHUNK_BYTES = 1024 * 1024
+DOWNLOAD_TIMEOUT_SECONDS = 60
+BYTES_PER_MEGABYTE = 1e6
 
 
 @dataclass(frozen=True)
@@ -99,7 +115,7 @@ def model_path(key: str) -> Path:
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+        for chunk in iter(lambda: fh.read(CHUNK_BYTES), b""):
             digest.update(chunk)
     return digest.hexdigest()
 
@@ -124,9 +140,11 @@ def download_models(log=print) -> None:
             log(f"{model.filename}: present, checksum ok")
             continue
         partial = target.with_suffix(".part")
-        log(f"{model.filename}: downloading {model.size / 1e6:.0f} MB from {model.url}")
-        with urllib.request.urlopen(model.url, timeout=60) as response, partial.open("wb") as out:  # noqa: S310 (fixed https URL)
-            shutil.copyfileobj(response, out, length=1024 * 1024)
+        megabytes = model.size / BYTES_PER_MEGABYTE
+        log(f"{model.filename}: downloading {megabytes:.0f} MB from {model.url}")
+        response = urllib.request.urlopen(model.url, timeout=DOWNLOAD_TIMEOUT_SECONDS)  # noqa: S310 (fixed https URL)
+        with response, partial.open("wb") as out:
+            shutil.copyfileobj(response, out, length=CHUNK_BYTES)
         actual = _sha256(partial)
         if actual != model.sha256:
             partial.unlink()
@@ -157,9 +175,9 @@ def _unit(vector: np.ndarray) -> list[float]:
 def _to_tensor(image: Image.Image, side: int) -> np.ndarray:
     """Plain square resize, scale to [0, 1], ImageNet normalisation, NCHW."""
     resized = image.convert("RGB").resize((side, side), Image.Resampling.BILINEAR)
-    array = np.asarray(resized, dtype=np.float32) / 255.0
+    array = np.asarray(resized, dtype=np.float32) / MAX_CHANNEL_VALUE
     array = (array - IMAGENET_MEAN) / IMAGENET_STD
-    return array.transpose(2, 0, 1)[np.newaxis].astype(np.float32)
+    return array.transpose(HWC_TO_CHW)[np.newaxis].astype(np.float32)
 
 
 class OnnxPetEmbedder(Embedder):
@@ -196,7 +214,7 @@ class OnnxPetEmbedder(Embedder):
 
     def detect(self, image: Image.Image, species: str) -> tuple[int, int, int, int] | None:
         """The best cat or dog box in pixels (left, top, right, bottom), or None."""
-        side = self._detector.get_inputs()[0].shape[2]
+        side = self._detector.get_inputs()[0].shape[NCHW_HEIGHT_INDEX]
         boxes, logits = self._detector.run(None, {"input": _to_tensor(image, side)})
         scores = 1.0 / (1.0 + np.exp(-logits[0]))
         classes = {"cat": [COCO_CAT], "dog": [COCO_DOG]}.get(species, [COCO_CAT, COCO_DOG])
@@ -211,7 +229,7 @@ class OnnxPetEmbedder(Embedder):
         top = max(0, int((cy - h / 2) * height))
         right = min(width, int((cx + w / 2) * width))
         bottom = min(height, int((cy + h / 2) * height))
-        if right - left < 16 or bottom - top < 16:
+        if right - left < MIN_CROP_SIDE or bottom - top < MIN_CROP_SIDE:
             return None
         return left, top, right, bottom
 
@@ -220,7 +238,7 @@ class OnnxPetEmbedder(Embedder):
         with self._lock:
             box = self.detect(image, species)
             crop = image.crop(box) if box else image
-            (vector,) = self._embedder.run(None, {"input": _to_tensor(crop, 224)})
+            (vector,) = self._embedder.run(None, {"input": _to_tensor(crop, EMBEDDER_INPUT_SIDE)})
         return _unit(vector[0])
 
 
@@ -236,8 +254,8 @@ class FakeEmbedder(Embedder):
     version = "1"
 
     def embed(self, image: Image.Image, species: str) -> list[float]:
-        small = image.convert("RGB").resize((8, 8), Image.Resampling.BOX)
-        values = np.asarray(small, dtype=np.float32).reshape(-1) / 255.0 - 0.5
+        small = image.convert("RGB").resize((FAKE_GRID_SIDE, FAKE_GRID_SIDE), Image.Resampling.BOX)
+        values = np.asarray(small, dtype=np.float32).reshape(-1) / MAX_CHANNEL_VALUE - FAKE_CENTRE
         return _unit(np.resize(values, DIMENSIONS))
 
 
