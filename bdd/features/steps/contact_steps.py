@@ -12,6 +12,17 @@ from support import photos, ui
 from support.mailbox import THREAD_LINK
 from support.scenario import page, person, report, visitor
 
+# How much of the page a failed check shows, and how many leaks it lists.
+SHOWN_TEXT_CHARS = 500
+SHOWN_LEAKS = 5
+# Beyond the notification interval, the time the worker needs to send.
+NOTIFY_WAIT_MARGIN_S = 30
+# "exactly 2 such emails in total"
+GROUPED_EMAILS_IN_TOTAL = 2
+# A Croatian mobile number's network prefix ("091"), left off when the rest
+# is looked for on its own.
+NETWORK_PREFIX_DIGITS = 3
+
 SENT_HEADING = "Provjeri e-mail"
 PHOTO_LABEL = "Fotografija (nije obavezno)"
 BLOCKED_TEXT = "Makni poveznicu ili broj bankovnog računa iz poruke."
@@ -48,7 +59,7 @@ def step_write(context, who, message, photo=None):
     if heading != SENT_HEADING and not continued:
         raise AssertionError(
             f"{who}'s message should have been sent, but the page says: "
-            f"{p.locator('.errors').all_inner_texts() or ui.visible_text(p)[:500]}"
+            f"{p.locator('.errors').all_inner_texts() or ui.visible_text(p)[:SHOWN_TEXT_CHARS]}"
         )
 
 
@@ -373,10 +384,12 @@ def step_grouped_email(context, who, subject, one, two):
         someone.email,
         lambda m: subject in m.subject and one in m.body and two in m.body,
         f"{subject!r} containing both {one!r} and {two!r}",
-        timeout=notify_interval() + 30,
+        timeout=notify_interval() + NOTIFY_WAIT_MARGIN_S,
     )
     matching = [m for m in context.mailbox.to(someone.email) if subject in m.subject]
-    assert len(matching) == 2, f"Expected exactly 2 such emails in total, got {len(matching)}"
+    assert len(matching) == GROUPED_EMAILS_IN_TOTAL, (
+        f"Expected exactly 2 such emails in total, got {len(matching)}"
+    )
     context.first_notification, context.last_email = matching[0], email
 
 
@@ -440,7 +453,7 @@ def step_marko_cannot_open_ivo(context):
 def step_marko_link_ivo(context):
     ivo_id = _conversation_id(context, "Ivo")
     marko_link = context.thread_links["Marko"]
-    token = THREAD_LINK.search(marko_link).group(2)
+    _conversation, token = THREAD_LINK.search(marko_link).groups()
     p = visitor(context).page
     p.goto(f"{context.base_url}/razgovor/{ivo_id}/{token}/")
     expect(p.get_by_role("heading", level=1)).to_have_text("Ne možemo otvoriti ovaj razgovor")
@@ -476,7 +489,7 @@ def _check_nothing_contains(context, viewer_name, values, what):
     places = _everything_seen(context, viewer, extra)
     assert len(places) > len(extra), "Nothing was recorded as seen"
     leaks = [(where, value) for where, text in places for value in values if value in text]
-    assert not leaks, f"{viewer_name} was shown {what}: {leaks[:5]}"
+    assert not leaks, f"{viewer_name} was shown {what}: {leaks[:SHOWN_LEAKS]}"
 
 
 @then("nothing Ana was shown or emailed contains Marko's email address")
@@ -496,7 +509,9 @@ def step_marko_never_sees_phone(context):
     phone = person(context, "Ana").phone
     assert phone, "Ana has no phone number in this scenario"
     digits = "".join(c for c in phone if c.isdigit())
-    _check_nothing_contains(context, "Marko", [phone, digits, digits[3:]], "Ana's phone number")
+    _check_nothing_contains(
+        context, "Marko", [phone, digits, digits[NETWORK_PREFIX_DIGITS:]], "Ana's phone number"
+    )
 
 
 @then('nothing Marko was shown or emailed contains the secret mark "{mark:Q}"')
