@@ -14,6 +14,10 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+# How many of the slowest steps and scenarios the report lists.
+SLOWEST_STEPS = 20
+SLOWEST_SCENARIOS = 10
+
 BEHAVE_JSON = "behave.json"
 TIMINGS = "timings.jsonl"
 
@@ -45,7 +49,9 @@ def read_timings(paths: list[Path]) -> list[dict]:
     return records
 
 
-def slowest_report(records: list[dict], steps: int = 20, scenarios: int = 10) -> str:
+def slowest_report(
+    records: list[dict], steps: int = SLOWEST_STEPS, scenarios: int = SLOWEST_SCENARIOS
+) -> str:
     """The slowest steps and scenarios, as lines to print."""
     every_step = [
         (step["seconds"], f"{record['file']}:{step['line']}", step["text"])

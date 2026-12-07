@@ -25,6 +25,11 @@ from pathlib import Path
 
 import results
 
+# How long a shard may take to exit once told to stop.
+SHARD_STOP_TIMEOUT_S = 60
+# The exit code a shell reports for a process ended by SIGTERM (128 + 15).
+SIGTERM_EXIT_CODE = 143
+
 WINDOWS = os.name == "nt"
 # Seconds a scenario never timed before is assumed to take.
 UNKNOWN_SCENARIO_SECONDS = 8.0
@@ -142,7 +147,7 @@ def _kill(shard: Shard) -> None:
         # run.py turns SIGTERM into a normal exit, which stops its processes.
         os.killpg(proc.pid, signal.SIGTERM)
     try:
-        proc.wait(timeout=60)
+        proc.wait(timeout=SHARD_STOP_TIMEOUT_S)
     except subprocess.TimeoutExpired:
         proc.kill()
         proc.wait()
@@ -277,4 +282,4 @@ def install_sigterm_exit() -> None:
     """Make SIGTERM a normal exit (finally blocks run), so a stopped shard
     stops its own processes. Windows stops shards by process tree instead."""
     if not WINDOWS:
-        signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit(SIGTERM_EXIT_CODE))

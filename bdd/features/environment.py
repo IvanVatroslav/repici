@@ -23,6 +23,11 @@ from support import (
 from support.mailbox import Mailbox  # noqa: E402
 from support.people import Cast  # noqa: E402
 
+# The longest name an artifact file gets from a scenario's name.
+ARTIFACT_NAME_CHARS = 80
+# Timings are kept to the millisecond.
+TIMING_DECIMALS = 3
+
 FAILURES = bdd_config.ARTIFACTS / "failures"
 
 
@@ -82,7 +87,7 @@ def before_scenario(context, scenario):
 
 
 def _safe(text: str) -> str:
-    return re.sub(r"[^A-Za-z0-9_-]+", "-", text).strip("-")[:80]
+    return re.sub(r"[^A-Za-z0-9_-]+", "-", text).strip("-")[:ARTIFACT_NAME_CHARS]
 
 
 def after_step(context, step):
@@ -124,7 +129,7 @@ def _record_timing(context, scenario) -> None:
             "text": f"{step.keyword} {step.name}",
             "line": step.location.line,
             "status": step.status.name,
-            "seconds": round(step.duration, 3),
+            "seconds": round(step.duration, TIMING_DECIMALS),
         }
         for step in scenario.all_steps
     ]
@@ -133,8 +138,8 @@ def _record_timing(context, scenario) -> None:
         "line": scenario.location.line,
         "name": scenario.name,
         "status": scenario.status.name,
-        "seconds": round(time.monotonic() - context.scenario_started, 3),
-        "reset_seconds": round(getattr(context, "reset_seconds", 0.0), 3),
+        "seconds": round(time.monotonic() - context.scenario_started, TIMING_DECIMALS),
+        "reset_seconds": round(getattr(context, "reset_seconds", 0.0), TIMING_DECIMALS),
         "steps": steps,
     }
     bdd_config.TIMINGS.parent.mkdir(parents=True, exist_ok=True)
