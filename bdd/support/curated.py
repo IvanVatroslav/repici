@@ -20,6 +20,14 @@ from playwright.sync_api import Page, expect
 
 from . import manage, ui
 
+# Coordinates are rounded to a millionth of a degree, as the admin keeps them.
+COORDINATE_DECIMALS = 6
+# Place n of the invented register is on row n + this of its file.
+REGISTER_ROW_OFFSET = 7
+# A place "closed now" opens in two hours and closes in three.
+CLOSED_OPENS_IN_H = 2
+CLOSED_CLOSES_IN_H = 3
+
 EMERGENCY_PATH = "/hitno/"
 LIST_PATH = "/veterinari/"
 GEOJSON_PATH = "/veterinari/karta.geojson"
@@ -91,7 +99,7 @@ def zagreb_now() -> datetime:
 
 def south_of_here(km: float) -> tuple[float, float]:
     """A point this many km in a straight line due south of HERE."""
-    return round(HERE[0] - km / KM_PER_DEGREE, 6), HERE[1]
+    return round(HERE[0] - km / KM_PER_DEGREE, COORDINATE_DECIMALS), HERE[1]
 
 
 def numbered(index: int, name: str, **fields) -> Place:
@@ -100,8 +108,8 @@ def numbered(index: int, name: str, **fields) -> Place:
         "kind": "vet",
         "address": f"Izmišljena ulica {index}, Zagreb",
         "phone": f"091 555 01{index:02d}",
-        "latitude": round(FIRST_POINT[0] + POINT_STEP * index, 6),
-        "longitude": round(FIRST_POINT[1] + POINT_STEP * index, 6),
+        "latitude": round(FIRST_POINT[0] + POINT_STEP * index, COORDINATE_DECIMALS),
+        "longitude": round(FIRST_POINT[1] + POINT_STEP * index, COORDINATE_DECIMALS),
         "hours": "round the clock",
         "checked_days_ago": 0,
         "checked_by": "Dežurna Provjera",
@@ -148,17 +156,18 @@ def register_draft(index: int, name: str, *, has_point: bool = True, county: str
     place.known_from = "register"
     # The register gives no hours, and the converter never claims 0-24.
     place.hours = "none"
-    place.sources = (f"{REGISTER_DATASET_URL}#probni-upisnik-{index}.xlsx,row={index + 7}",)
+    row = index + REGISTER_ROW_OFFSET
+    place.sources = (f"{REGISTER_DATASET_URL}#probni-upisnik-{index}.xlsx,row={row}",)
     place.source_note = (
-        f'probni-upisnik-{index}.xlsx row {index + 7} (Br. {index}): "PROBNA AMBULANTA {index}", '
+        f'probni-upisnik-{index}.xlsx row {row} (Br. {index}): "PROBNA AMBULANTA {index}", '
         f'address "PROBNA ULICA {index}, 10000 ZAGREB", phone "{place.phone}"'
     )
     place.website = ""
     if county == "istarska":
         place.county = county
         place.address = f"Izmišljena ulica {index}, Pula"
-        place.latitude = round(PULA_POINT[0] + POINT_STEP * index, 6)
-        place.longitude = round(PULA_POINT[1] + POINT_STEP * index, 6)
+        place.latitude = round(PULA_POINT[0] + POINT_STEP * index, COORDINATE_DECIMALS)
+        place.longitude = round(PULA_POINT[1] + POINT_STEP * index, COORDINATE_DECIMALS)
     return place
 
 
@@ -252,7 +261,8 @@ def hours_for(kind: str) -> tuple[str, str] | None:
     if kind == "open now":
         start, end = now - timedelta(hours=1), now + timedelta(hours=1)
     elif kind == "closed now":
-        start, end = now + timedelta(hours=2), now + timedelta(hours=3)
+        start = now + timedelta(hours=CLOSED_OPENS_IN_H)
+        end = now + timedelta(hours=CLOSED_CLOSES_IN_H)
     else:
         return None
     return start.strftime("%H:%M"), end.strftime("%H:%M")
