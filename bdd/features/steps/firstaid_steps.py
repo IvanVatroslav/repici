@@ -9,6 +9,11 @@ from playwright.sync_api import expect
 from support import curated, first_aid, ui, web
 from support.scenario import page
 
+# The vet tile's heading is an h2.
+TILE_HEADING_LEVEL = 2
+# Enough of the first line of an editor's note to find it on the page.
+NOTE_PREFIX_CHARS = 60
+
 ENGLISH = "/en"
 NOINDEX = "noindex"
 
@@ -186,7 +191,7 @@ def step_status(context):
 def step_vet_first(context, title, label):
     p = page(context, "he")
     tile = p.locator("main h1 + .aid-vet-first")
-    expect(tile.get_by_role("heading", level=2)).to_have_text(title)
+    expect(tile.get_by_role("heading", level=TILE_HEADING_LEVEL)).to_have_text(title)
     link = tile.get_by_role("link", name=label)
     expect(link).to_have_attribute("href", curated.EMERGENCY_PATH)
     # The page's one filled button.
@@ -535,7 +540,7 @@ def step_staff_page_no_hidden_text(context, slug):
     ]
     assert hidden, f"every hidden search word of {slug!r} is also shown; the check proves nothing"
     found = [word for word in hidden if re.search(rf"\b{re.escape(word)}\b", source)]
-    note = record["editor_note"].splitlines()[0][:60].lower()
+    note = record["editor_note"].splitlines()[0][:NOTE_PREFIX_CHARS].lower()
     assert not found, f"Hidden search words on {p.url}: {found}"
     assert note not in source, f"The editor's note is on {p.url}"
 
@@ -593,7 +598,7 @@ def step_no_hidden_text(context, slug, draft):
     ]
     assert hidden, f"every hidden search word of {slug!r} is also shown; the check proves nothing"
     found = [word for word in hidden if re.search(rf"\b{re.escape(word)}\b", source)]
-    note = record["editor_note"].splitlines()[0][:60].lower()
+    note = record["editor_note"].splitlines()[0][:NOTE_PREFIX_CHARS].lower()
     other = first_aid.drafts()[draft]
     drafts = [other["hr"]["name"].lower(), other["en"]["name"].lower()]
     assert not found, f"Hidden search words on {context.checked_url}: {found}"

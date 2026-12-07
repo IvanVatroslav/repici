@@ -8,6 +8,9 @@ from playwright.sync_api import expect
 from support import first_aid, ui, web
 from support.scenario import page
 
+# Enough of an editor's note to find it on the page.
+NOTE_PREFIX_CHARS = 40
+
 ENGLISH = "/en"
 NOINDEX = "noindex"
 
@@ -396,7 +399,7 @@ def _hidden_of(slug: str) -> tuple[list[str], str]:
         if word not in shown
     ]
     assert words, f"every hidden search word of {slug!r} is also shown; the check proves nothing"
-    return words, record["editor_note"][:40].lower()
+    return words, record["editor_note"][:NOTE_PREFIX_CHARS].lower()
 
 
 def _assert_hidden(source: str, where: str, slug: str) -> None:
