@@ -37,17 +37,27 @@
   if (!blocks.length || !window.fetch || !navigator.geolocation) return;
 
   var EARTH_KM = 6371;
+  var RADIANS_PER_DEGREE = Math.PI / 180;
+  // GeoJSON gives a point as [longitude, latitude].
+  var GEOJSON_LNG = 0;
+  var GEOJSON_LAT = 1;
+  // Distances under this many km show one decimal, longer ones none.
+  var DECIMAL_BELOW_KM = 10;
   var MOST_OPEN = 3;
   // An open place farther than this is never first. 30 km is a guess, not a
   // measure of how far someone in a hurry can go (docs/DECISIONS.md, "Hitno").
   var NEAR_OPEN_KM = 30;
   // A list older than this is fetched again when the page is looked at again.
   var STALE_MS = 15 * 60 * 1000;
-  var POSITION = { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 };
+  // Asking for the position gives up after this long and says so; a
+  // position up to a minute old is still good for the nearest vet.
+  var POSITION_TIMEOUT_MS = 8000;
+  var POSITION_MAX_AGE_MS = 60 * 1000;
+  var POSITION = { enableHighAccuracy: false, timeout: POSITION_TIMEOUT_MS, maximumAge: POSITION_MAX_AGE_MS };
   var language = document.documentElement.lang || "hr";
 
   function km(a, b) {
-    var rad = Math.PI / 180;
+    var rad = RADIANS_PER_DEGREE;
     var dLat = (b.lat - a.lat) * rad;
     var dLng = (b.lng - a.lng) * rad;
     var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
@@ -56,7 +66,7 @@
   }
 
   function distanceText(template, value) {
-    var digits = value < 10 ? 1 : 0;
+    var digits = value < DECIMAL_BELOW_KM ? 1 : 0;
     var shown = value.toLocaleString(language, { minimumFractionDigits: digits, maximumFractionDigits: digits });
     return template.replace("%(km)s", shown);
   }
@@ -165,8 +175,8 @@
         self.snapshot = data.snapshotLine;
         self.places = data.features.map(function (f) {
           var p = f.properties;
-          p.lat = f.geometry.coordinates[1];
-          p.lng = f.geometry.coordinates[0];
+          p.lat = f.geometry.coordinates[GEOJSON_LAT];
+          p.lng = f.geometry.coordinates[GEOJSON_LNG];
           return p;
         });
         self.fetchedAt = Date.now();
