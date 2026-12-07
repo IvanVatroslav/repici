@@ -50,7 +50,8 @@ def _paged(request, places, query: str) -> tuple[list, str]:
     """The first few of a list (``?broj=``), and the address that shows more
     while there are more; "query" is the list's own filters, kept in it."""
     count = shown_count(request.GET.get(SHOWN_PARAMETER))
-    if len(places) <= count:
+    # "Show more" never hides a single place: a list one longer is shown whole.
+    if len(places) <= count + 1:
         return places, ""
     # The anchor is the first place not shown yet, so the page opens there.
     more = urlencode({SHOWN_PARAMETER: count + MORE_SHOWN})
