@@ -27,6 +27,7 @@ from django.conf import settings
 from contacts.models import PosterContact
 from jobs import grouped
 from messaging.models import email_hash
+from reports.geo import METRES_PER_KM
 from reports.models import Report, ReportType, Status
 
 from . import services
@@ -112,7 +113,7 @@ def owners_to_tell(find: Report) -> list[NearbyFindsSubscription]:
         s.report_id: s
         for s in NearbyFindsSubscription.objects.filter(
             report__in=Report.objects.currently_active()
-            .near(find.public_location, settings.NEARBY_FINDS_RADIUS_M / 1000)
+            .near(find.public_location, settings.NEARBY_FINDS_RADIUS_M / METRES_PER_KM)
             .filter(report_type=ReportType.LOST, species=find.species)
         ).select_related("report")
     }
@@ -159,7 +160,7 @@ def queue_finds_from_before_confirmation(lost: Report) -> int:
         return 0
     finds = (
         Report.objects.currently_active()
-        .near(lost.public_location, settings.NEARBY_FINDS_RADIUS_M / 1000)
+        .near(lost.public_location, settings.NEARBY_FINDS_RADIUS_M / METRES_PER_KM)
         .filter(
             report_type__in=FIND_TYPES,
             species=lost.species,

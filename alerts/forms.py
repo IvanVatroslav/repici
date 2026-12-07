@@ -3,7 +3,7 @@ from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 
 from core.forms import ErrorSummaryMixin, HoneypotMixin
-from reports.geo import make_point
+from reports.geo import LATITUDE_LIMIT, LONGITUDE_LIMIT, make_point
 
 from .models import DEFAULT_RADIUS_CATS, RADIUS_CHOICES, SpeciesFilter, radius_label
 
@@ -30,15 +30,15 @@ class AlertSignupForm(ErrorSummaryMixin, HoneypotMixin, forms.Form):
     lat = forms.FloatField(
         label=_("Latitude"),
         required=False,
-        min_value=-90,
-        max_value=90,
+        min_value=-LATITUDE_LIMIT,
+        max_value=LATITUDE_LIMIT,
         widget=forms.NumberInput(attrs={"step": "any", "inputmode": "decimal"}),
     )
     lng = forms.FloatField(
         label=_("Longitude"),
         required=False,
-        min_value=-180,
-        max_value=180,
+        min_value=-LONGITUDE_LIMIT,
+        max_value=LONGITUDE_LIMIT,
         widget=forms.NumberInput(attrs={"step": "any", "inputmode": "decimal"}),
     )
     email = forms.EmailField(

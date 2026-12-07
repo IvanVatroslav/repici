@@ -4,6 +4,8 @@ None of these pages shows an address or a chosen place: the confirm and
 unsubscribe pages show only the distance and the animals.
 """
 
+from http import HTTPStatus
+
 from django.conf import settings
 from django.shortcuts import redirect, render
 from django.utils.translation import get_language
@@ -11,6 +13,7 @@ from django.views.decorators.http import require_http_methods
 
 from adapters.maps import map_config
 from core import ratelimit
+from core.dates import SECONDS_PER_MINUTE
 from core.net import client_network
 from core.search_engines import open_to_search_engines
 from messaging.models import normalise_email
@@ -32,7 +35,7 @@ def signup(request):
     if request.method == "POST":
         ip = client_network(request)
         if ratelimit.is_limited("alert-ip", ip, settings.ALERT_SIGNUP_IP_LIMIT, window):
-            return render(request, "alerts/rate_limited.html", status=429)
+            return render(request, "alerts/rate_limited.html", status=HTTPStatus.TOO_MANY_REQUESTS)
         form = AlertSignupForm(request.POST)
         if form.is_valid():
             data = form.cleaned_data
@@ -54,10 +57,10 @@ def signup(request):
             return redirect("alerts:signup_done")
         if form.is_honeypot_hit:
             return redirect("alerts:signup_done")
-        status = 400
+        status = HTTPStatus.BAD_REQUEST
     else:
         form = AlertSignupForm()
-        status = 200
+        status = HTTPStatus.OK
     return render(
         request,
         "alerts/signup.html",
@@ -66,7 +69,7 @@ def signup(request):
             "map_config": map_config(),
             "radius_cats": DEFAULT_RADIUS_CATS,
             "radius_dogs": DEFAULT_RADIUS_DOGS,
-            "interval_minutes": max(1, settings.ALERT_MIN_INTERVAL_SECONDS // 60),
+            "interval_minutes": max(1, settings.ALERT_MIN_INTERVAL_SECONDS // SECONDS_PER_MINUTE),
         },
         status=status,
     )
@@ -86,7 +89,7 @@ def confirm(request, public_id: str, token: str):
     (mail scanners open links); the button on it confirms."""
     subscription = _subscription(public_id)
     if subscription is None or not subscription.confirm_token_matches(token):
-        return render(request, "alerts/link_invalid.html", status=404)
+        return render(request, "alerts/link_invalid.html", status=HTTPStatus.NOT_FOUND)
     if request.method == "POST":
         services.confirm(subscription)
     return render(
@@ -105,7 +108,7 @@ def confirm(request, public_id: str, token: str):
 def unsubscribe(request, public_id: str, token: str):
     """The one-click link in every alert email. GET asks, POST deletes the row."""
     if not links.unsubscribe_token_ok(token, public_id):
-        return render(request, "alerts/link_invalid.html", status=404)
+        return render(request, "alerts/link_invalid.html", status=HTTPStatus.NOT_FOUND)
     subscription = _subscription(public_id)
     if request.method == "POST" and subscription is not None:
         subscription.delete()
@@ -129,7 +132,7 @@ def nearby_stop(request, public_id: str, token: str):
     than that such emails exist.
     """
     if not links.nearby_stop_token_ok(token, public_id):
-        return render(request, "alerts/link_invalid.html", status=404)
+        return render(request, "alerts/link_invalid.html", status=HTTPStatus.NOT_FOUND)
     subscription = NearbyFindsSubscription.objects.filter(public_id=public_id).first()
     if request.method == "POST" and subscription is not None:
         subscription.delete()

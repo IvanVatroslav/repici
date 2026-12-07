@@ -5,6 +5,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from adapters.email import Email, send_in_language
+from core.dates import SECONDS_PER_DAY, SECONDS_PER_MINUTE
 from core.links import absolute
 from jobs import grouped
 from jobs.queue import enqueue, periodic, task
@@ -14,6 +15,9 @@ from reports.public import public_queryset, to_public
 
 from . import links, nearby, services
 from .models import AlertSubscription, NearbyFindsSubscription
+
+# Alert jobs queued per run; the rest wait for the next run.
+ALERT_BATCH = 500
 
 
 @task("alerts.send_confirmation")
@@ -128,13 +132,13 @@ def send_alert(subscription_id: int) -> None:
         services.schedule(subscription)
 
 
-@periodic("alerts.send_due_alerts", every_seconds=60)
+@periodic("alerts.send_due_alerts", every_seconds=SECONDS_PER_MINUTE)
 def send_due_alerts() -> None:
     """Pick up grouped alerts whose interval has passed."""
     due = AlertSubscription.objects.filter(notify_due_at__lte=timezone.now()).values_list(
         "pk", flat=True
     )
-    for pk in due[:500]:
+    for pk in due[:ALERT_BATCH]:
         enqueue("alerts.send_alert", subscription_id=pk)
 
 
@@ -197,16 +201,16 @@ def _nearby_finds_email(
     )
 
 
-@periodic("alerts.send_due_nearby_finds", every_seconds=60)
+@periodic("alerts.send_due_nearby_finds", every_seconds=SECONDS_PER_MINUTE)
 def send_due_nearby_finds() -> None:
     """Pick up grouped emails about nearby finds whose time has come."""
     due = NearbyFindsSubscription.objects.filter(notify_due_at__lte=timezone.now()).values_list(
         "pk", flat=True
     )
-    for pk in due[:500]:
+    for pk in due[:ALERT_BATCH]:
         enqueue("alerts.send_nearby_finds", subscription_id=pk)
 
 
-@periodic("alerts.purge_unconfirmed", every_seconds=24 * 3600)
+@periodic("alerts.purge_unconfirmed", every_seconds=SECONDS_PER_DAY)
 def purge_unconfirmed() -> None:
     services.purge_unconfirmed()

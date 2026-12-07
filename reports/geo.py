@@ -6,6 +6,7 @@ from django.conf import settings
 from django.contrib.gis.geos import Point
 
 METERS_PER_DEGREE_LAT = 111_320.0
+METRES_PER_KM = 1000
 # The spatial reference of every stored point: WGS 84 latitude and longitude.
 WGS84_SRID = 4326
 # The largest latitude and longitude in degrees, north or south, east or west.

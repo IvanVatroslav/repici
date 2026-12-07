@@ -24,10 +24,19 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from contacts.models import hash_token
-from reports.models import PUBLIC_ID_ALPHABET, Report, Species
+from contacts.models import EMAIL_MAX_LENGTH, LINK_TOKEN_BYTES, hash_token
+from reports.geo import METRES_PER_KM, WGS84_SRID
+from reports.models import (
+    LANGUAGE_MAX_LENGTH,
+    PUBLIC_ID_ALPHABET,
+    SHA256_HEX_LENGTH,
+    Report,
+    Species,
+)
 
 SUBSCRIPTION_ID_LENGTH = 16
+# Room for the longest SpeciesFilter value.
+SPECIES_FILTER_MAX_LENGTH = 5
 
 # Radius choices in metres, offered on the sign-up page.
 RADIUS_CHOICES = (250, 500, 1000, 2000, 5000)
@@ -43,10 +52,10 @@ def new_subscription_id() -> str:
 
 def radius_label(metres: int) -> str:
     """ "250 m", "1 km", "1,5 km": metres below a kilometre, a Croatian decimal comma above."""
-    if metres >= 1000 and metres % 1000 == 0:
-        return f"{metres // 1000} km"
-    if metres >= 1000:
-        return f"{metres / 1000:.1f} km".replace(".", ",")
+    if metres >= METRES_PER_KM and metres % METRES_PER_KM == 0:
+        return f"{metres // METRES_PER_KM} km"
+    if metres >= METRES_PER_KM:
+        return f"{metres / METRES_PER_KM:.1f} km".replace(".", ",")
     return f"{metres} m"
 
 
@@ -75,18 +84,22 @@ class AlertSubscription(models.Model):
     )
     # The address as typed (mail goes there) and the hash of its normalised
     # form (messaging.models.email_hash) for duplicate and self-alert checks.
-    email = models.EmailField(_("email address"), max_length=254)
-    email_hash = models.CharField(_("address hash"), max_length=64, db_index=True)
-    point = gis_models.PointField(_("place"), geography=True, srid=4326)
+    email = models.EmailField(_("email address"), max_length=EMAIL_MAX_LENGTH)
+    email_hash = models.CharField(_("address hash"), max_length=SHA256_HEX_LENGTH, db_index=True)
+    point = gis_models.PointField(_("place"), geography=True, srid=WGS84_SRID)
     radius_m = models.PositiveIntegerField(_("radius in metres"))
-    species = models.CharField(_("animals"), max_length=5, choices=SpeciesFilter.choices)
-    language = models.CharField(_("language"), max_length=8, default="hr")
+    species = models.CharField(
+        _("animals"), max_length=SPECIES_FILTER_MAX_LENGTH, choices=SpeciesFilter.choices
+    )
+    language = models.CharField(_("language"), max_length=LANGUAGE_MAX_LENGTH, default="hr")
     consent_at = models.DateTimeField(_("agreed on"))
     created_at = models.DateTimeField(_("created"), auto_now_add=True)
 
     # Double opt-in: one email with a confirmation link, nothing else until
     # it is opened and confirmed.
-    confirm_token_hash = models.CharField(_("confirmation link hash"), max_length=64, blank=True)
+    confirm_token_hash = models.CharField(
+        _("confirmation link hash"), max_length=SHA256_HEX_LENGTH, blank=True
+    )
     confirm_sent_at = models.DateTimeField(_("confirmation sent"), null=True, blank=True)
     confirmed_at = models.DateTimeField(_("confirmed"), null=True, blank=True, db_index=True)
 
@@ -121,7 +134,7 @@ class AlertSubscription(models.Model):
         return self.confirmed_at is not None
 
     def rotate_confirm_token(self) -> str:
-        raw = secrets.token_urlsafe(32)
+        raw = secrets.token_urlsafe(LINK_TOKEN_BYTES)
         self.confirm_token_hash = hash_token(raw)
         self.confirm_sent_at = timezone.now()
         self.save(update_fields=["confirm_token_hash", "confirm_sent_at"])

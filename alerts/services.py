@@ -12,7 +12,7 @@ from contacts.models import PosterContact
 from jobs import grouped
 from jobs.queue import enqueue
 from messaging.models import email_hash
-from reports.models import Report, Status
+from reports.models import LANGUAGE_MAX_LENGTH, Report, Status
 
 from .models import AlertSubscription, PendingAlert, SpeciesFilter
 
@@ -38,7 +38,7 @@ def sign_up(*, email: str, point, radius_m: int, species: str, language: str) ->
                 point=point,
                 radius_m=radius_m,
                 species=species,
-                language=language[:8],
+                language=language[:LANGUAGE_MAX_LENGTH],
                 consent_at=timezone.now(),
             )
     except IntegrityError:
