@@ -11,6 +11,7 @@ import re
 import time
 import urllib.error
 import urllib.request
+from http import HTTPStatus
 from urllib.parse import parse_qs, unquote, urlparse
 
 import segno
@@ -26,7 +27,28 @@ MAX_PICTURE_BYTES = 300 * 1024
 # The colours of share_card.py's bands, as the suite reads them off a JPEG.
 GREEN_BAND = (0x1F, 0x6B, 0x45)
 ACCENT = (0x5B, 0x2A, 0xA5)
-STORY_TOP, STORY_BOTTOM = 250, 340
+# Instagram's bars on a story ("its top 250 and bottom 340 pixels are empty").
+STORY_TOP = 250
+STORY_BOTTOM = 340
+# The height above the story's bottom bar searched for the sticker's place.
+STICKER_SEARCH_HEIGHT = 420
+# The darkest channel of an empty part of a story: nothing drawn there.
+EMPTY_BRIGHTNESS = 240
+# How far a channel of a JPEG's colour may be from the colour it was drawn in.
+COLOUR_TOLERANCE = 30
+# Points inside the green band at the bottom of the post and the preview.
+POST_BAND_SPOT = (64, 1350 - 64)
+PREVIEW_BAND_SPOT = (10, 630 - 10)
+# The short address is the first six characters of the public id (reports' short links).
+SHORT_ADDRESS_LENGTH = 6
+# "the Viber text is at most 200 characters"
+VIBER_TEXT_LIMIT = 200
+# "the preview's title is at most 60 characters and its description at most 110"
+PREVIEW_TITLE_LIMIT = 60
+PREVIEW_DESCRIPTION_LIMIT = 110
+# How much of the page a failed "reads" step shows.
+SHOWN_TEXT_CHARS = 1500
+LINK_CHECK_TIMEOUT_S = 15
 NOT_FOUND_HEADING = "Ovdje nema oglasa"
 
 # A share sheet that records what the page handed it. MODE: "files" (takes
@@ -70,7 +92,7 @@ SHARE_SHEETS = {
 
 def _short_url(context, label: str | None = None) -> str:
     """The short address as the site writes it: the first six characters in capitals."""
-    return f"{context.base_url}/{report(context, label).public_id[:6].upper()}"
+    return f"{context.base_url}/{report(context, label).public_id[:SHORT_ADDRESS_LENGTH].upper()}"
 
 
 def _typed_address(context) -> str:
@@ -211,7 +233,7 @@ def _check_qr(context, who, where):
         f"The QR code at {where} is not the code of {address}"
     )
     opened = web.get(address)  # follows the redirect, as a phone's camera app does
-    assert opened.status == 200, f"{address} answered {opened.status}"
+    assert opened.status == HTTPStatus.OK, f"{address} answered {opened.status}"
     assert f'rel="canonical" href="{the_report.url}"' in opened.body.decode(), (
         f"{address} did not open {the_report.url}"
     )
@@ -224,7 +246,8 @@ def step_poster_qr(context):
 
 @then("{who:Person} sees the report's short address")
 def step_sees_short_address(context, who):
-    typed = f"{urlparse(context.base_url).netloc}/{report(context).public_id[:6].upper()}"
+    short = report(context).public_id[:SHORT_ADDRESS_LENGTH].upper()
+    typed = f"{urlparse(context.base_url).netloc}/{short}"
     expect(page(context, who).locator(".spread-qr")).to_contain_text(f"Ili neka upiše: {typed}")
 
 
@@ -286,8 +309,10 @@ def step_shared_news(context, who, text):
     shared = shares[0]
     image = web.get(share_image_url(context))
     assert [f["size"] for f in shared["files"]] == [len(image.body)], shared["files"]
-    colour = _rgb(image.body).getpixel((64, 1350 - 64))
-    assert photos.close_to(colour, GREEN_BAND, 30), f"The shared image has {colour}, not green"
+    colour = _rgb(image.body).getpixel(POST_BAND_SPOT)
+    assert photos.close_to(colour, GREEN_BAND, COLOUR_TOLERANCE), (
+        f"The shared image has {colour}, not green"
+    )
     assert shared["text"].startswith(text), shared["text"]
     assert shared["text"].endswith(" " + _short_url(context)), shared["text"]
 
@@ -401,7 +426,7 @@ def step_viber(context):
     href = page(context, "he").get_by_role("link", name="Podijeli na Viberu").get_attribute("href")
     assert href.startswith("viber://forward?text="), href
     text = unquote(href.removeprefix("viber://forward?text="))
-    assert len(text) <= 200, f"The Viber text has {len(text)} characters: {text!r}"
+    assert len(text) <= VIBER_TEXT_LIMIT, f"The Viber text has {len(text)} characters: {text!r}"
     assert text.endswith(" " + _short_url(context)), text
 
 
@@ -520,7 +545,7 @@ def step_reads(context, who, text):
     # Playwright's text matchers skip <noscript> even with JavaScript off; the
     # rendered text does not.
     shown = page(context, who).locator("body").inner_text()
-    assert text in shown, f"{text!r} is not on the page:\n{shown[:1500]}"
+    assert text in shown, f"{text!r} is not on the page:\n{shown[:SHOWN_TEXT_CHARS]}"
 
 
 @when('{who:Person} taps the field "{label:Q}"')
@@ -561,7 +586,8 @@ def step_image_page_picture(context):
     expect(picture).to_be_visible()
     # The server draws the picture on the first request: wait for it, as a person would.
     page(context, "he").wait_for_function(
-        "img => img.complete && img.naturalWidth === 1080", arg=picture.element_handle()
+        f"img => img.complete && img.naturalWidth === {SIZES['post'][0]}",
+        arg=picture.element_handle(),
     )
 
 
@@ -572,7 +598,7 @@ def step_download_link(context, label, width, height, name):
     link = page(context, "he").get_by_role("link", name=label, exact=True)
     assert link.get_attribute("download") == name, link.get_attribute("download")
     response = web.get(link.evaluate("a => a.href"))
-    assert response.status == 200, response.status
+    assert response.status == HTTPStatus.OK, response.status
     assert f'filename="{name}"' in response.headers.get("content-disposition", ""), response.headers
     info = photos.describe(response.body)
     assert info["size"] == (width, height), info
@@ -617,7 +643,9 @@ def step_caption_tags(context, tags):
 def _download(context, name: str) -> None:
     url = f"{report(context).url}{name}"
     context.share_image = web.get(url)
-    assert context.share_image.status == 200, f"{url} answered {context.share_image.status}"
+    assert context.share_image.status == HTTPStatus.OK, (
+        f"{url} answered {context.share_image.status}"
+    )
 
 
 @when("a visitor downloads the report's story image")
@@ -636,15 +664,21 @@ def step_story_bars(context):
     width, height = picture.size
     for top, bottom in ((0, STORY_TOP), (height - STORY_BOTTOM, height)):
         darkest = min(low for low, _high in picture.crop((0, top, width, bottom)).getextrema())
-        assert darkest >= 240, f"Something is drawn between {top} and {bottom} px"
+        assert darkest >= EMPTY_BRIGHTNESS, f"Something is drawn between {top} and {bottom} px"
 
 
 @then("it marks a place for the link sticker above the bottom bar")
 def step_story_sticker(context):
     picture = _rgb(context.share_image.body)
     width, height = picture.size
-    above = picture.crop((0, height - STORY_BOTTOM - 420, width, height - STORY_BOTTOM))
-    violet = [c for _n, c in above.getcolors(width * 420) if photos.close_to(c, ACCENT, 30)]
+    above = picture.crop(
+        (0, height - STORY_BOTTOM - STICKER_SEARCH_HEIGHT, width, height - STORY_BOTTOM)
+    )
+    violet = [
+        c
+        for _n, c in above.getcolors(width * STICKER_SEARCH_HEIGHT)
+        if photos.close_to(c, ACCENT, COLOUR_TOLERANCE)
+    ]
     assert violet, "No outlined place for the sticker above Instagram's bottom bar"
 
 
@@ -664,7 +698,7 @@ def step_code_capitals(context):
 
 @then("typing the report's short address in small letters opens the report page")
 def step_code_small(context):
-    _opens_report(context, f"{context.base_url}/{report(context).public_id[:6]}")
+    _opens_report(context, f"{context.base_url}/{report(context).public_id[:SHORT_ADDRESS_LENGTH]}")
 
 
 @then("typing the report's whole code in capitals opens the report page")
@@ -674,7 +708,7 @@ def step_code_whole(context):
 
 def _assert_not_found(context, url: str) -> None:
     response = web.get(url)
-    assert response.status == 404, f"{url} answered {response.status}"
+    assert response.status == HTTPStatus.NOT_FOUND, f"{url} answered {response.status}"
     p = visitor(context).page
     p.goto(url)
     expect(p.get_by_role("heading", level=1)).to_have_text(NOT_FOUND_HEADING)
@@ -692,7 +726,7 @@ def step_gone_everywhere(context, label=None):
     for url in (gone.url, _short_url(context, label)):
         _assert_not_found(context, url)
     image = web.get(f"{gone.url}slika.jpg")
-    assert image.status == 404, f"The share image answered {image.status}"
+    assert image.status == HTTPStatus.NOT_FOUND, f"The share image answered {image.status}"
 
 
 @then("a mistyped short address gives the not-found page")
@@ -707,7 +741,7 @@ def step_mistyped(context):
 
 def _read_preview(context) -> dict[str, str]:
     source = web.get(report(context).url, headers={"User-Agent": "facebookexternalhit/1.1"})
-    assert source.status == 200, source.status
+    assert source.status == HTTPStatus.OK, source.status
     return dict(META.findall(source.text))
 
 
@@ -742,7 +776,10 @@ def step_preview_locale(context, locale):
 @then("the preview's title is at most 60 characters and its description at most 110")
 def step_preview_lengths(context):
     title, description = context.preview["title"], context.preview["description"]
-    assert len(title) <= 60 and len(description) <= 110, (title, description)
+    assert len(title) <= PREVIEW_TITLE_LIMIT and len(description) <= PREVIEW_DESCRIPTION_LIMIT, (
+        title,
+        description,
+    )
 
 
 @then('the preview\'s picture is a 1200 by 630 JPEG under 300 KB, described as "{alt:Q}"')
@@ -751,7 +788,7 @@ def step_preview_picture(context, alt):
     assert (preview.get("image:width"), preview.get("image:height")) == ("1200", "630"), preview
     assert preview.get("image:alt") == alt, preview
     response = web.get(preview["image"].replace("&amp;", "&"))
-    assert response.status == 200, response.status
+    assert response.status == HTTPStatus.OK, response.status
     _assert_picture(response.body, "preview", "The preview picture")
     assert len(response.body) <= MAX_PICTURE_BYTES, len(response.body)
 
@@ -772,11 +809,13 @@ def step_green_band(context):
     preview = _rgb(web.get(context.preview["image"].replace("&amp;", "&")).body)
     post = _rgb(web.get(share_image_url(context)).body)
     for name, picture, spot in (
-        ("the preview picture", preview, (10, 630 - 10)),
-        ("the share image", post, (64, 1350 - 64)),
+        ("the preview picture", preview, PREVIEW_BAND_SPOT),
+        ("the share image", post, POST_BAND_SPOT),
     ):
         colour = picture.getpixel(spot)
-        assert photos.close_to(colour, GREEN_BAND, 30), f"{name} has {colour} at {spot}"
+        assert photos.close_to(colour, GREEN_BAND, COLOUR_TOLERANCE), (
+            f"{name} has {colour} at {spot}"
+        )
 
 
 # --- The share image -----------------------------------------------------------------------
@@ -786,14 +825,14 @@ def step_green_band(context):
 def step_download_share_image(context):
     url = share_image_url(context)
     response = web.get(url)
-    assert response.status == 200, f"{url} answered {response.status}"
+    assert response.status == HTTPStatus.OK, f"{url} answered {response.status}"
     assert response.content_type == "image/jpeg", response.content_type
     context.share_image = response
 
 
 @then("it is a picture of {width:N} by {height:N} pixels")
 def step_share_image_size(context, width, height):
-    kind = {(1080, 1350): "post", (1080, 1920): "story", (1200, 630): "preview"}[(width, height)]
+    kind = {size: name for name, size in SIZES.items()}[(width, height)]
     _assert_picture(context.share_image.body, kind, "The picture")
 
 
@@ -802,7 +841,7 @@ def step_share_image_etag(context):
     etag = context.share_image.headers.get("etag", "")
     assert etag, f"No ETag: {context.share_image.headers}"
     again = web.get(share_image_url(context), headers={"If-None-Match": etag})
-    assert again.status == 304, f"Expected 304 Not Modified, got {again.status}"
+    assert again.status == HTTPStatus.NOT_MODIFIED, f"Expected 304 Not Modified, got {again.status}"
 
 
 @then("the share image carries no EXIF data or GPS coordinates")
@@ -816,14 +855,16 @@ def step_share_image_no_exif(context):
 @then("the report's share image is still served")
 def step_share_image_served(context):
     response = web.get(share_image_url(context))
-    assert response.status == 200, f"Expected the share image, got {response.status}"
+    assert response.status == HTTPStatus.OK, f"Expected the share image, got {response.status}"
     _assert_picture(response.body, "post", "The share image")
 
 
 @then("the report's share image is no longer served")
 def step_share_image_gone(context):
     response = web.get(share_image_url(context))
-    assert response.status == 404, f"Expected 404 for the share image, got {response.status}"
+    assert response.status == HTTPStatus.NOT_FOUND, (
+        f"Expected 404 for the share image, got {response.status}"
+    )
 
 
 @then('right after posting the page is headed "{heading:Q}" and says first, in bold, "{text:Q}"')
@@ -896,7 +937,7 @@ def _status(url: str, method: str) -> int:
         url, method=method, headers=connections.header(connections.SHARED_ADDRESS)
     )
     try:
-        with urllib.request.urlopen(request, timeout=15) as response:
+        with urllib.request.urlopen(request, timeout=LINK_CHECK_TIMEOUT_S) as response:
             return response.status
     except urllib.error.HTTPError as error:
         return error.code
