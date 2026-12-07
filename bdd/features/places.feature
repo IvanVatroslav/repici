@@ -331,13 +331,14 @@ Feature: Vets and shelters for emergencies
       | Probna ambulanta 4        | none     | 4 km  |
       | Probna ambulanta 5        | none     | 5 km  |
       | Probna ambulanta 6        | none     | 6 km  |
+      | Probna ambulanta 7        | none     | 7 km  |
       | Izmišljena ambulanta Šapa | open now | 31 km |
     When Marko opens the emergency page
     Then the nearest vets come under the headings "Najbliži veterinari", "Najbliži otvoreni, prema našim podacima"
     And the nearest vets are, in this order: Probna ambulanta 1, Probna ambulanta 2, Probna ambulanta 3, Probna ambulanta 4, Probna ambulanta 5, Izmišljena ambulanta Šapa
     And the page's one filled button is "Nazovi 091 555 0101"
     When he presses "Prikaži još" on the page
-    Then the nearest vets are, in this order: Probna ambulanta 1, Probna ambulanta 2, Probna ambulanta 3, Probna ambulanta 4, Probna ambulanta 5, Izmišljena ambulanta Šapa, Probna ambulanta 6
+    Then the nearest vets are, in this order: Probna ambulanta 1, Probna ambulanta 2, Probna ambulanta 3, Probna ambulanta 4, Probna ambulanta 5, Izmišljena ambulanta Šapa, Probna ambulanta 6, Probna ambulanta 7
     And the focus is on the place "Probna ambulanta 6"
     Given the moderator has added these places:
       | name                 | hours    | away  |
@@ -345,7 +346,7 @@ Feature: Vets and shelters for emergencies
     When Marko opens the emergency page
     Then the nearest vets come under the headings "Najbliži otvoreni, prema našim podacima", "Ostali najbliži veterinari"
     And the nearest vets are, in this order: Probna ambulanta Brk, Probna ambulanta 1, Probna ambulanta 2, Probna ambulanta 3, Probna ambulanta 4
-    And the page's one filled button is "Nazovi 091 555 0108"
+    And the page's one filled button is "Nazovi 091 555 0109"
 
   Scenario: With the nearest vets shown, the first call button is on a phone's first screen, before the tile
     Given Marko's browser knows he is in the centre of Zagreb and lets the site know
