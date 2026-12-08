@@ -34,9 +34,9 @@ Feature: A report of an animal found or seen no longer alive
 
   Scenario: The photo stays folded on the report page and nowhere else
     When Ana posts that a cat was found dead in Trešnjevka, with a photo
-    Then the report page keeps its photo folded under "Prikaži fotografiju", saying "Fotografije mogu biti uznemirujuće. Mogu pomoći vlasniku da prepozna svog ljubimca."
+    Then the report page keeps its photo folded under "Prikaži fotografiju", warning first "Fotografija može biti uznemirujuća. Može pomoći vlasniku da prepozna svog ljubimca."
     When a visitor opens "Prikaži fotografiju"
-    Then the photo is shown, under "Fotografije mogu biti uznemirujuće. Mogu pomoći vlasniku da prepozna svog ljubimca."
+    Then the photo is shown, and the fold offers "Sakrij fotografiju"
     And its card on the home page and in the list shows no photo and a grey "Uginula" chip
     And the map gives its place no photo
     And none of its pictures carries the photo, the link preview's included
@@ -62,6 +62,12 @@ Feature: A report of an animal found or seen no longer alive
       | how                |
       | with JavaScript    |
       | without JavaScript |
+
+  Scenario: Ticked, the photo heading of a found report drops its star
+    When Petra opens the form for a found report
+    Then the photo heading reads "Dodaj od 1 do 6 fotografija" and is marked required
+    When she ticks "Životinja je, nažalost, uginula"
+    Then the photo heading reads "Dodaj do 6 fotografija (nije obavezno)" and is not marked required
 
   Scenario Outline: Not ticked, a found report still needs its photo, <how>
     Given Petra uses a browser <how>

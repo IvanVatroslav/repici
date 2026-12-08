@@ -761,8 +761,11 @@ main > .narrow, .report-form, .narrow-form { max-width: var(--width-column); }
 .gallery-slide { position: relative; flex: 0 0 100%; margin: 0; scroll-snap-align: start; aspect-ratio: var(--ratio-photo); background: var(--tint-soft); }
 .gallery-slide img { display: block; width: 100%; height: 100%; object-fit: contain; }
 /* An animal no longer alive: its photos folded behind one press. */
+.photo-warning { margin: var(--space-24) 0 var(--space-8); }
 .photo-fold { margin: 0 0 var(--space-16); border: var(--border-1) solid var(--line); border-radius: var(--r); padding: 0 var(--space-16); }
-.photo-fold > .help { margin: 0 0 var(--space-16); }
+/* Inside the box the photos stay inside its border, on a phone too. */
+.photo-fold .gallery { margin: 0; }
+details:not([open]) > summary > .fold-open, details[open] > summary > .fold-closed { display: none; }
 .photo-fold[open] { padding-bottom: var(--space-16); }
 .gallery-count { position: absolute; right: var(--gallery-count-inset); bottom: var(--gallery-count-inset); padding: 0 var(--gallery-count-pad-x); border-radius: var(--radius-pill); background: var(--page); color: var(--ink); font-size: var(--font-size-12); line-height: var(--chip-height); font-weight: var(--weight-bold); }
 /* A report without a photo starts with its title; a muted line says so. */
@@ -799,6 +802,9 @@ main > .narrow, .report-form, .narrow-form { max-width: var(--width-column); }
 /* A heading inside a tile or a box is a size smaller than one on the page. */
 .next-step h2, .notice h2, .safety-banner h2, .errors-box h2 { font-size: var(--font-size-20); line-height: var(--line-height-20); }
 .next-step li { margin: var(--space-8) 0; padding-left: var(--marker-gap); }
+/* The ways a report can end: each button with its help, set apart from the next. */
+.ending-choice > p:first-child { margin-top: 0; }
+.ending-choice form + form { margin-top: var(--space-24); }
 .next-step li::marker { font-weight: var(--weight-bold); color: var(--accent); }
 
 /* The search plan for a lost pet: the lavender "what to do next" tile as a
@@ -914,6 +920,14 @@ input[type="file"]::file-selector-button:hover { background: var(--tint); }
   .photo-drop:has(input:focus-visible) .photo-pick { outline: var(--focus-ring) solid var(--accent); outline-offset: var(--focus-offset); }
 }
 .photo-drop { position: relative; }
+/* A found animal no longer alive needs no photo (reports.models.photo_required):
+   once the tick is on, the heading drops its star and says so. Without :has()
+   the help line says it. */
+.photos-optional { display: none; }
+@supports selector(:has(*)) {
+  .report-form:has(input[name="is_dead"]:checked) .photos-needed { display: none; }
+  .report-form:has(input[name="is_dead"]:checked) .photos-optional { display: inline; }
+}
 /* A message's one photo: the same picker, its label the size of the form's other labels. */
 .photo-drop-small > label:not(.photo-pick) { font-size: var(--font-size-16); line-height: var(--line-height-16); }
 .has-error .photo-drop { border-color: var(--danger); background: var(--danger-soft); }
@@ -1513,6 +1527,7 @@ ul.errorlist { list-style: none; padding-left: 0; margin: var(--inner-4) 0; }
   .cards-strip .card { flex-basis: var(--strip-card-wide); }
   .gallery { margin: 0; border-radius: var(--r); }
   .report-detail { padding-top: var(--space-24); }
+  .photo-warning { margin-top: 0; }
   /* Without photos the title is first: it starts where every page's h1 does. */
   .report-detail > .detail-main:first-child > .detail-head { margin-top: 0; }
   .entry-choices { max-width: var(--width-hero); }

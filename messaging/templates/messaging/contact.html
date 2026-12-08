@@ -3,7 +3,7 @@
 {% block content %}
 <h1>{% translate "Contact the poster" %}</h1>
 <p><a class="link-action" href="{{ report.url }}">{{ report.headline }}{% if report.name %}: {{ report.name }}{% endif %}{% if report.area_name %} · {{ report.area_name }}{% endif %}</a></p>
-{% include "messaging/_contact_block.html" %}
+{% include "messaging/_contact_block.html" with own_page=True %}
 {% endblock %}
 {% block scripts %}
 <script src="{% static 'js/error-summary.js' %}"></script>

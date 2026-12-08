@@ -3,7 +3,7 @@
 {% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
 {% block content %}
 <h1>{% if report_type == "lost" %}{% translate "Report a missing pet" %}{% elif report_type == "found" %}{% translate "Report a found animal" %}{% else %}{% translate "Report a sighting" %}{% endif %}</h1>
-<p class="lead">{% translate "Fields marked with * are required. Everything else is under “Add more details” at the end." %}</p>
+<p class="lead">{% translate "Fields marked with * are required. Most optional ones are under “Add more details” at the end." %}</p>
 {% include "_in_app_line.html" %}
 
 {% include "reports/_error_summary.html" %}
@@ -14,8 +14,8 @@
     <h2>{% translate "Photos" %}</h2>
     <div class="field{% if form.photos.errors %} has-error{% endif %}">
       <div class="photo-drop">
-      <label for="{{ form.photos.id_for_label }}">{% if form.photos_required %}{% blocktranslate %}Add 1 to {{ max_photos }} photos{% endblocktranslate %}<span class="req" aria-hidden="true">*</span>{% else %}{% blocktranslate %}Add up to {{ max_photos }} photos (optional){% endblocktranslate %}{% endif %}</label>
-      <p class="help" id="photos_help">{% translate "Photos from your phone are fine. A clear photo of the whole animal helps most." %}{% if not form.photos_required %} {% translate "No photo? You can post the sighting without one." %}{% endif %}{% if report_type == "found" %} {% translate "Keep one detail to yourself." %}{% endif %}{% if form.is_dead %} {% translate "If the animal has died, a photo is not required; a photo of its markings or collar helps an owner most." %}{% endif %}</p>
+      <label for="{{ form.photos.id_for_label }}">{% if form.photos_required %}<span class="photos-needed">{% blocktranslate %}Add 1 to {{ max_photos }} photos{% endblocktranslate %}<span class="req" aria-hidden="true">*</span></span>{% if form.is_dead %}{# Shown instead once "uginula" is ticked (site.css). #}<span class="photos-optional">{% blocktranslate %}Add up to {{ max_photos }} photos (optional){% endblocktranslate %}</span>{% endif %}{% else %}{% blocktranslate %}Add up to {{ max_photos }} photos (optional){% endblocktranslate %}{% endif %}</label>
+      <p class="help" id="photos_help">{% translate "Photos from your phone are fine. A clear photo of the whole animal helps most." %}{% if not form.photos_required %} {% translate "No photo? You can post the sighting without one." %}{% endif %}{% if report_type == "found" %} {% translate "Keep one detail to yourself." %}{% endif %}{% if form.is_dead %} {% if form.photos_required %}{% translate "If the animal has died, a photo is not required; a photo of its markings or collar helps an owner most." %}{% else %}{% translate "If the animal has died, a photo of its markings or collar helps an owner most." %}{% endif %}{% endif %}</p>
       <input type="file" name="photos" id="{{ form.photos.id_for_label }}" accept="{{ photo_accept }}" multiple{% if form.photos_required %} required{% endif %} aria-describedby="photos_help" data-max="{{ max_photos }}"{% if form.photos.errors %} aria-invalid="true"{% endif %}>
       {# The native picker's own button speaks the browser's language and looks foreign; this label opens it (site.css hides the input only where it can). #}
       <label class="button button-secondary photo-pick" for="{{ form.photos.id_for_label }}" aria-hidden="true">{% translate "Choose photos" %}</label>

@@ -53,7 +53,7 @@ Feature: About the site, and supporting it
     And the one filled button on Marko's page is "Doniraj"
     And "Doniraj" on Marko's page opens "https://example.org/repici/doniraj", named "example.org" under it
     And Marko's page gives the recipient "Ivo Izmišljeni" and the IBAN "LT52 9999 9000 0000 4242"
-    And Marko sees "Nikad ne tražimo novac u poruci, e-mailu ni oglasu."
+    And Marko sees "Nikad ne tražim novac u poruci, e-mailu ni oglasu."
     When Marko opens the English support page
     Then Marko sees "Donations pay only for the server, the domain and sending email."
     And Marko does not see "the time of the person"

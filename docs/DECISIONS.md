@@ -1325,8 +1325,8 @@ below were decided by the orchestrator and wait for the owner
   hint and would need one per page; noindex is one rule. Links on those
   pages are still followed, and the sitemap names every active report.
 - **The count is what the poster said.** The about page and, under the
-  latest reports, the home page say how many pets "are back home, as their
-  owners told us when closing the report": the site never claims it
+  latest reports, the home page say how many pets "have come back home, as
+  their owners said when closing their reports": the site never claims it
   brought an animal home. A lost or found report counts while it is
   resolved as home by a poster whose address is confirmed and moderation
   never hid it; reactivation or a hide takes it out. Only lost reports can

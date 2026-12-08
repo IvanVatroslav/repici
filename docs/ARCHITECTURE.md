@@ -1165,13 +1165,18 @@ Why in `docs/DECISIONS.md`, "An animal found dead". Tested by
 - **Photos.** `PublicReport.cover` is None for such a report, so cards,
   the map data (`thumb`), the share images, the link preview and the
   look-alike cards draw their no-photo forms. Only the report page shows
-  `photos`, inside `<details id="photo-fold">` with a line saying they may
-  be upsetting, every image `loading="lazy"`; the page is one reading
+  `photos`, inside `<details id="photo-fold">` whose summary says "Prikaži"
+  or, open, "Sakrij", under a line before it saying they may be upsetting
+  (read before the press), every image `loading="lazy"`; the page is one reading
   column. Photos are optional (`models.photo_required`, read by
   `clean_photos` after the tick is cleaned), and the last one can be
   removed. The file input keeps `required` on a found form, but the form
   is `novalidate`, so the browser never stops the send, with JavaScript
-  or without: the server alone decides. Unticking on the edit page makes an ordinary report
+  or without: the server alone decides. Once ticked, the photo heading
+  swaps "Dodaj od 1 do 6 fotografija *" for "Dodaj do 6 fotografija (nije
+  obavezno)" through `:has()` in `site.css`; the tick's help says the photo
+  is not required only there (`DEAD_HELP_PHOTO_OPTIONAL`), never on a
+  sighting or the edit page. Unticking on the edit page makes an ordinary report
   again, without asking for a photo.
 - **No poster.** `poster_url(..., is_dead=True)` is "", and the poster's
   address answers 404, not a redirect.

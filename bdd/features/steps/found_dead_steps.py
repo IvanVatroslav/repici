@@ -126,6 +126,18 @@ def step_untick_on_edit(context, who, label):
 # --- The report page -------------------------------------------------------------------
 
 
+@then('the photo heading reads "{text:Q}" and is {marked} required')
+def step_photo_heading(context, text, marked):
+    heading = page(context, "she").locator(".photo-drop > label:not(.photo-pick)")
+    # The star, when shown, follows the words with no space.
+    expect(heading).to_have_text(re.compile(rf"^{re.escape(text)}\*?$"), use_inner_text=True)
+    star = heading.locator(".req")
+    if marked == "marked":
+        expect(star).to_be_visible()
+    else:
+        expect(star).to_be_hidden()
+
+
 @then('the report is titled "{title:Q}"')
 def step_titled(context, title):
     p = visitor(context).page
@@ -139,15 +151,18 @@ def step_english_titled(context, title):
     expect(p.get_by_role("heading", level=1)).to_have_text(title)
 
 
-@then('the report page keeps its photo folded under "{summary:Q}", saying "{line:Q}"')
+@then('the report page keeps its photo folded under "{summary:Q}", warning first "{line:Q}"')
 def step_folded(context, summary, line):
     p = visitor(context).page
     p.goto(report(context).url)
-    expect(p.locator("#photo-fold > summary")).to_have_text(summary)
+    expect(p.locator("#photo-fold > summary")).to_have_text(summary, use_inner_text=True)
     expect(p.locator("#photo-fold")).not_to_have_attribute("open", "")
     expect(p.locator(".gallery img")).to_have_count(1)
     expect(p.locator(".gallery img")).to_be_hidden()
-    expect(p.get_by_text(line)).to_be_hidden()
+    # Readable before the press, right above the fold.
+    warning = p.get_by_text(line, exact=True)
+    expect(warning).to_be_visible()
+    assert warning.evaluate("el => el.nextElementSibling.id") == "photo-fold"
 
 
 @when('a visitor opens "{summary:Q}"')
@@ -155,10 +170,10 @@ def step_open_fold(context, summary):
     visitor(context).page.locator("summary", has_text=summary).click()
 
 
-@then('the photo is shown, under "{line:Q}"')
-def step_photo_shown(context, line):
+@then('the photo is shown, and the fold offers "{summary:Q}"')
+def step_photo_shown(context, summary):
     p = visitor(context).page
-    expect(p.get_by_text(line)).to_be_visible()
+    expect(p.locator("#photo-fold > summary")).to_have_text(summary, use_inner_text=True)
     img = p.locator(".gallery img")
     expect(img).to_be_visible()
     img.evaluate("img => img.decode()")

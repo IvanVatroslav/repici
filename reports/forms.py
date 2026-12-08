@@ -146,6 +146,18 @@ REQUIRED_MESSAGES = {
 
 # Why a public free-text field refused a text (reports/public_text.py), and
 # where that thing belongs instead.
+# "The animal has, sadly, died": a sighting and the edit page never ask for a
+# photo, so only the posting form of a report that needs one says it stops
+# being required.
+DEAD_HELP = _(
+    "The report will say so plainly, so an owner can stop searching. Its photos "
+    "are shown only on its own page, to those who choose to see them."
+)
+DEAD_HELP_PHOTO_OPTIONAL = _(
+    "The report will say so plainly, so an owner can stop searching. Its photos "
+    "are shown only on its own page, to those who choose to see them, and a "
+    "photo is not required."
+)
 PUBLIC_TEXT_LINK = _(
     "Links cannot be published here. A video link goes in the “Video link” field; "
     "people can write to you through the site."
@@ -320,11 +332,7 @@ class ReportDetailsForm(forms.ModelForm):
                 "For example: Trešnjevka, near the Cvjetni market. If you leave it empty, "
                 "we fill in the city district from the place on the map."
             ),
-            "is_dead": _(
-                "The report will say so plainly, so an owner can stop searching. Its photos "
-                "are shown only on its own page, to those who choose to see them, and a "
-                "photo is not required."
-            ),
+            "is_dead": DEAD_HELP,
         }
         widgets = {
             "species": forms.RadioSelect,
@@ -648,6 +656,8 @@ class ReportCreateForm(HoneypotMixin, ReportDetailsForm):
         # Before the tick is read: the page's label (a found animal no longer
         # alive needs no photo, which the help text says).
         self.photos_required = photo_required(self.report_type, False)
+        if "is_dead" in self.fields and self.photos_required:
+            self.fields["is_dead"].help_text = DEAD_HELP_PHOTO_OPTIONAL
         if not self.is_bound:
             # A fresh form starts at now, Zagreb time: most reports are posted
             # soon after, and changing a prefilled value is quicker than typing.

@@ -396,7 +396,8 @@ environment that made them.
   dot shows wherever the parts share a line. On the report page every photo is shown whole in
   its frame, never cropped; the photos are a swipeable strip on a phone
   ("1 / 3") and a grid from 48rem; on a desk the photos and, under them, the
-  contact form are the left column. On the manage page the look-alikes
+  contact form are the left column (the owner's own view: the short
+  "Poruke", then sharing and the rest, beside the search plan). On the manage page the look-alikes
   stand one under the other on a phone, so "Ovo nije moja životinja"
   keeps one line under its card.
   Titles say what happened to which animal, or its name, never the place;

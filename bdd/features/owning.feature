@@ -48,7 +48,7 @@ Feature: Owning a report without an account
     And a visitor sees the report is still active
     When she presses "Kod kuće je"
     Then she is told "Drago nam je da je kod kuće!"
-    And she does not see "Ako ti se netko javi da je pronašao ljubimca"
+    And she does not see "Ako ti netko javi da je tvoj ljubimac pronađen"
     And a visitor sees the report is resolved
     And the report is not in the list of active reports
     And the report is in the list that includes resolved and expired reports
@@ -162,7 +162,7 @@ Feature: Owning a report without an account
 
   Scenario: The contact form of a lost report cannot be turned off
     When Ana opens the manage page of her report
-    Then she sees "Dok je oglas aktivan, ljudi ti mogu pisati."
+    Then she sees "Dok je oglas aktivan, obrazac se ne može isključiti."
     And she is offered no way to turn off the contact form
     When she sends the form that turns off the contact form anyway
     Then she is told "Kod oglasa o nestalim i pronađenim životinjama obrazac za kontakt ne može se isključiti."

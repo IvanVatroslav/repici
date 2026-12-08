@@ -1,5 +1,6 @@
 {% load i18n %}{# The ways a report can end (reports.services.outcomes_for), one form each, posting to the page they are on. "action" is the thread page's own field. #}
 <div class="next-step ending-choice">
+  <p>{% translate "The contact form closes. If you need it again, you can make the report active again." %}</p>
   {% for outcome in outcomes %}
   <form method="post">{% csrf_token %}{% if action %}<input type="hidden" name="action" value="{{ action }}">{% endif %}
     <input type="hidden" name="outcome" value="{{ outcome }}">
@@ -16,5 +17,4 @@
     {% endif %}
   </form>
   {% endfor %}
-  <p>{% translate "The contact form closes. If you need it again, you can make the report active again." %}</p>
 </div>

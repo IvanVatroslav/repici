@@ -43,9 +43,10 @@
 <article class="report-detail{% if report.photos and not report.is_dead %} has-photos{% endif %}{% if is_owner %} owner-view{% endif %}">
   {% if report.photos %}
   {# An animal no longer alive: the photos stay folded until the visitor presses, with no script; lazy, so a closed fold loads none. #}
-  {% if report.is_dead %}<details class="photo-fold" id="photo-fold">
-    <summary>{% blocktranslate count n=report.photos|length %}Show the photo{% plural %}Show the photos{% endblocktranslate %}</summary>
-    <p class="help">{% translate "The photos may be upsetting. They can help an owner recognise their pet." %}</p>{% endif %}
+  {# The warning stands before the fold, so it is read before the press; the summary says what pressing it does now. #}
+  {% if report.is_dead %}<p class="help photo-warning">{% blocktranslate count n=report.photos|length %}The photo may be upsetting. It can help an owner recognise their pet.{% plural %}The photos may be upsetting. They can help an owner recognise their pet.{% endblocktranslate %}</p>
+  <details class="photo-fold" id="photo-fold">
+    <summary><span class="fold-closed">{% blocktranslate count n=report.photos|length %}Show the photo{% plural %}Show the photos{% endblocktranslate %}</span><span class="fold-open">{% blocktranslate count n=report.photos|length %}Hide the photo{% plural %}Hide the photos{% endblocktranslate %}</span></summary>{% endif %}
   {# On a phone a strip of whole photos to swipe; no link opens the bare file. #}
   <div class="gallery" tabindex="0" role="group" aria-label="{% translate 'Photos' %}">
     {% for p in report.photos %}

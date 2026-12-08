@@ -12,7 +12,7 @@
 <p>{% translate "A video link the poster adds is public. The video is not stored here. It loads from Instagram, TikTok, YouTube or Facebook only when a visitor presses its button; from then on that site's own privacy rules apply, and it may set cookies." %}</p>
 <p>{% translate "Your phone number, only if you tick “Show my number on the report and the poster”. It is then shown on the report page and printed on the poster while the report is active, once your email address is confirmed, and anyone who sees it can call you, scammers included. It is never on the list of reports, the map, the share image, in emails or in the texts for sharing. You can untick it on the edit page at any time." %}</p>
 {% if fundraisers %}<p>{% translate "A fundraiser link, an IBAN and the account holder's name that the poster adds are public. The money goes elsewhere: this site never handles money and does not check fundraisers or whose account an IBAN is." %}</p>{% endif %}
-<h2>{% translate "What is never public" %}</h2>
+<h2>{% translate "What is not public" %}</h2>
 <p>{% translate "Your email, your phone number unless you chose to show it, the exact place you marked, the microchip number and the secret mark. They are used only to run the site: to send you your private link and to pass on messages." %}</p>
 <p>{% translate "The site's moderators can see them all: your email, your phone number, the exact place you marked, the microchip number and the secret mark, so that they can deal with scams and abuse." %}</p>
 <h2>{% translate "Messages through the site" %}</h2>
@@ -55,8 +55,9 @@
 <p>{% translate "You only wrote messages about a report, or told us about one, and want that deleted? Write to us and say which report it was; for messages, write from the address you used." %} <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a></p>
 <h2>{% translate "Data sources" %}</h2>
 <p>{% translate "City district boundaries: City of Zagreb, Register of Spatial Units (as of 3 February 2025), converted to GeoJSON and simplified. Contains public sector information under the Open Licence." %}
-  <a href="https://data.gov.hr/ckan/en/dataset/gradske-cetvrti-prostorna-jedinica-mjesne-samouprave-za-podrucje-grada-zagreba" rel="noopener noreferrer">{% translate "The dataset" %}</a> ·
-  <a href="https://data.gov.hr/otvorena-dozvola" rel="noopener noreferrer">{% translate "The Open Licence" %}</a></p>
+  {# The two links break as one, so no line starts or ends with the dot. #}
+  <span class="nowrap"><a href="https://data.gov.hr/ckan/en/dataset/gradske-cetvrti-prostorna-jedinica-mjesne-samouprave-za-podrucje-grada-zagreba" rel="noopener noreferrer">{% translate "The dataset" %}</a> ·
+  <a href="https://data.gov.hr/otvorena-dozvola" rel="noopener noreferrer">{% translate "The Open Licence" %}</a></span></p>
 <h2>{% translate "Contact" %}</h2>
 <p>{% translate "Questions about your data or this site: write to" %} <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a>.</p>
 {% endblock %}

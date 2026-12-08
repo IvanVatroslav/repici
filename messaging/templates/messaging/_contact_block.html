@@ -1,7 +1,8 @@
-{% load i18n %}<section class="contact-block" id="contact" aria-labelledby="contact-title">
+{% load i18n %}{# own_page: the contact page, whose h1 already says who the message goes to. #}
+<section class="contact-block" id="contact"{% if not own_page %} aria-labelledby="contact-title"{% endif %}>
   {# Where the form is, the heading names the action: the tile above already asked the question (reports/detail.html). #}
   {# The poster is not asked whether the animal is theirs: the section is about the messages they will get. #}
-  <h2 id="contact-title">{% if is_owner %}{% translate "Messages" %}{% elif accepting and report.status == "active" %}{% translate "Write a message" %}{% elif report.report_type == "lost" %}{{ report.seen_question }}{% else %}{% translate "Is this your animal, or do you know something?" %}{% endif %}</h2>
+  {% if not own_page %}<h2 id="contact-title">{% if is_owner %}{% translate "Messages" %}{% elif accepting and report.status == "active" %}{% translate "Write a message" %}{% elif report.report_type == "lost" %}{{ report.seen_question }}{% else %}{% translate "Is this your animal, or do you know something?" %}{% endif %}</h2>{% endif %}
   {% if is_owner %}
     {# The page already holds the manage address for the poster ("Upravljaj oglasom" above): the words link to it, with no second button. #}
     <p>{% url 'reports:owner:manage' report.public_id as manage_url %}{% blocktranslate %}This is your report. Messages people send you appear on <a href="{{ manage_url }}">your report's management page</a>.{% endblocktranslate %}</p>
@@ -10,7 +11,7 @@
   {% elif not accepting %}
     <p>{% translate "This person cannot be written to through the site." %} {% translate "Please share the report with people in the neighbourhood." %}</p>
   {% else %}
-    <p>{% translate "Write to the person who posted this report. Neither of you sees the other's email address unless you write it in a message." %}</p>
+    <p>{% if not own_page %}{% translate "Write to the person who posted this report." %} {% endif %}{% translate "Neither of you sees the other's email address unless you write it in a message." %}</p>
     {% include "messaging/_safety_banner.html" with safety=contact_safety %}
     {# Errors are shown only on the contact page, after a failed send (messaging/contact.html loads js/error-summary.js). #}
     {% include "reports/_error_summary.html" %}

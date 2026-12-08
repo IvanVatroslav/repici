@@ -10,7 +10,7 @@
   <ol>
     <li>{% translate "Mark a place on the map and choose how far from it." %}</li>
     <li>{% translate "We send you one email. Nothing else comes until you confirm with the link in it." %}</li>
-    <li>{% blocktranslate count n=interval_minutes %}Then at most one email every {{ n }} minute, with every new report from that time together.{% plural %}Then at most one email every {{ n }} minutes, with every new report from that time together.{% endblocktranslate %}</li>
+    <li>{% if interval_hours == 1 %}{% translate "Then at most one email an hour, with every new report from that hour together." %}{% elif interval_hours %}{% blocktranslate count n=interval_hours %}Then at most one email every {{ n }} hour, with every new report from that time together.{% plural %}Then at most one email every {{ n }} hours, with every new report from that time together.{% endblocktranslate %}{% elif interval_minutes == 1 %}{% translate "Then at most one email a minute, with every new report from that minute together." %}{% else %}{% blocktranslate count n=interval_minutes %}Then at most one email every {{ n }} minute, with every new report from that time together.{% plural %}Then at most one email every {{ n }} minutes, with every new report from that time together.{% endblocktranslate %}{% endif %}</li>
     <li>{% translate "Every email has a link that stops the alerts at once." %}</li>
   </ol>
 </div>

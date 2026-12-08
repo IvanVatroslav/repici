@@ -6,7 +6,7 @@
     <form method="post" action="{{ urls.contact_setting }}" class="inline-form">{% csrf_token %}
       {% if accepts_messages and contact_required %}
         <p>{% translate "People can write to you through the form on the report page. They never see your email address." %}</p>
-        <p class="help">{% translate "While the report is active, people can write to you. No more messages wanted? Mark the report as resolved or delete it." %}</p>
+        <p class="help">{% translate "The form cannot be turned off while the report is active. No more messages wanted? Mark the report as resolved or delete it." %}</p>
       {% elif accepts_messages %}
         <p>{% translate "People can write to you through the form on the report page. They never see your email address." %}</p>
         <input type="hidden" name="allow" value="0"><button type="submit" class="button button-secondary">{% translate "Turn off the contact form" %}</button>

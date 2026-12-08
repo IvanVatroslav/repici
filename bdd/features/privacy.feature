@@ -157,7 +157,7 @@ Feature: Privacy on public pages
     # Failed sign-ins to the administration and the counters behind the
     # limits are stored too; the page says what they hold and for how long.
     When a visitor opens the privacy page
-    Then the privacy page says "Prijave i ograničenja"
+    Then the privacy page says "Prijave u administraciju i ograničenja"
     And the privacy page says "Uspješne prijave se ne bilježe."
     And the privacy page says "brišu se najkasnije nakon jednog dana"
     And the privacy page says "kad je skinut s javnih stranica"

@@ -108,13 +108,13 @@ Feature: Vets and shelters for emergencies
       | Izmišljena ambulanta Šapa | open now | 3 days ago | Noću se naplaćuje hitni dolazak. |
       | Probna ambulanta Brk      | none     | today      |                                |
     When Marko opens the emergency page and chooses "Grad Zagreb"
-    Then he sees "Uvijek nazovi prije dolaska."
+    Then he sees "Uvijek nazovi prije dolaska"
     And the page says what time its state is from
     And the place "Izmišljena ambulanta Šapa" says it was checked by phone 3 days ago
     And the place "Probna ambulanta Brk" says it was checked by phone 0 days ago
     And the place "Izmišljena ambulanta Šapa" shows "Noću se naplaćuje hitni dolazak."
     When he opens the page of vets and shelters and chooses "Grad Zagreb"
-    Then he sees "Uvijek nazovi prije dolaska."
+    Then he sees "Uvijek nazovi prije dolaska"
     And the place "Izmišljena ambulanta Šapa" says it was checked by phone 3 days ago
 
   Scenario: The call button dials the number and the directions are a plain link

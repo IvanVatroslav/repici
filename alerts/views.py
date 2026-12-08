@@ -13,7 +13,7 @@ from django.views.decorators.http import require_http_methods
 
 from adapters.maps import map_config
 from core import ratelimit
-from core.dates import SECONDS_PER_MINUTE
+from core.dates import SECONDS_PER_HOUR, SECONDS_PER_MINUTE
 from core.net import client_network
 from core.search_engines import open_to_search_engines
 from messaging.models import normalise_email
@@ -69,10 +69,19 @@ def signup(request):
             "map_config": map_config(),
             "radius_cats": DEFAULT_RADIUS_CATS,
             "radius_dogs": DEFAULT_RADIUS_DOGS,
-            "interval_minutes": max(1, settings.ALERT_MIN_INTERVAL_SECONDS // SECONDS_PER_MINUTE),
+            # Whole hours are said in hours ("one email an hour"), anything else in minutes.
+            **interval_words(settings.ALERT_MIN_INTERVAL_SECONDS),
         },
         status=status,
     )
+
+
+def interval_words(seconds: int) -> dict:
+    """The alerts' interval for the signup page: interval_hours when it is
+    whole hours, else interval_minutes (at least one)."""
+    if seconds >= SECONDS_PER_HOUR and seconds % SECONDS_PER_HOUR == 0:
+        return {"interval_hours": seconds // SECONDS_PER_HOUR, "interval_minutes": None}
+    return {"interval_hours": None, "interval_minutes": max(1, seconds // SECONDS_PER_MINUTE)}
 
 
 def signup_done(request):

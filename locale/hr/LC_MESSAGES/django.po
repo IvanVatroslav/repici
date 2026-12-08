@@ -187,6 +187,19 @@ msgstr[2] ""
 "Nakon toga najviše jedan e-mail svakih %(n)s minuta, sa svim novim oglasima "
 "odjednom."
 
+msgid "Then at most one email an hour, with every new report from that hour together."
+msgstr "Nakon toga najviše jedan e-mail na sat, sa svim novim oglasima iz tog sata odjednom."
+
+#, python-format
+msgid "Then at most one email every %(n)s hour, with every new report from that time together."
+msgid_plural "Then at most one email every %(n)s hours, with every new report from that time together."
+msgstr[0] "Nakon toga najviše jedan e-mail svaki %(n)s sat, sa svim novim oglasima odjednom."
+msgstr[1] "Nakon toga najviše jedan e-mail svaka %(n)s sata, sa svim novim oglasima odjednom."
+msgstr[2] "Nakon toga najviše jedan e-mail svakih %(n)s sati, sa svim novim oglasima odjednom."
+
+msgid "Then at most one email a minute, with every new report from that minute together."
+msgstr "Nakon toga najviše jedan e-mail u minuti, sa svim novim oglasima iz te minute odjednom."
+
 msgid "Every email has a link that stops the alerts at once."
 msgstr "Svaki e-mail ima poveznicu koja odmah zaustavlja obavijesti."
 
@@ -429,12 +442,11 @@ msgstr ""
 "Ovaj oglas više nije aktivan pa osobi koja ga je objavila ne možeš pisati "
 "preko stranice."
 
-msgid ""
-"Write to the person who posted this report. Neither of you sees the other's "
-"email address unless you write it in a message."
-msgstr ""
-"Piši osobi koja je objavila oglas. Nitko od vas ne vidi e-mail adresu onog "
-"drugog, osim ako je sam ne napiše u poruci."
+msgid "Write to the person who posted this report."
+msgstr "Piši osobi koja je objavila oglas."
+
+msgid "Neither of you sees the other's email address unless you write it in a message."
+msgstr "Nitko od vas ne vidi e-mail adresu onog drugog, osim ako je sam ne napiše u poruci."
 
 msgid "Send the message"
 msgstr "Pošalji poruku"
@@ -1636,12 +1648,8 @@ msgstr "Prijavi pronađenu životinju"
 msgid "Report a sighting"
 msgstr "Prijavi viđenu životinju"
 
-msgid ""
-"Fields marked with * are required. Everything else is under “Add more "
-"details” at the end."
-msgstr ""
-"Polja sa zvjezdicom (*) su obavezna. Sve ostalo je pod „Dodaj više detalja” "
-"na kraju."
+msgid "Fields marked with * are required. Most optional ones are under “Add more details” at the end."
+msgstr "Polja sa zvjezdicom (*) su obavezna. Većina neobaveznih je pod „Dodaj više detalja” na kraju."
 
 #, python-format
 msgid "Add 1 to %(max_photos)s photos"
@@ -2011,12 +2019,8 @@ msgstr ""
 "Ljudi ti mogu pisati preko obrasca na stranici oglasa. Nikad ne vide tvoju "
 "e-mail adresu."
 
-msgid ""
-"While the report is active, people can write to you. No more messages "
-"wanted? Mark the report as resolved or delete it."
-msgstr ""
-"Dok je oglas aktivan, ljudi ti mogu pisati. Ne želiš više poruke? Označi "
-"oglas kao riješen ili ga obriši."
+msgid "The form cannot be turned off while the report is active. No more messages wanted? Mark the report as resolved or delete it."
+msgstr "Dok je oglas aktivan, obrazac se ne može isključiti. Ne želiš više poruka? Označi oglas kao riješen ili ga obriši."
 
 msgid "Turn off the contact form"
 msgstr "Isključi obrazac za kontakt"
@@ -2055,7 +2059,7 @@ msgstr[1] "%(n)s poruke"
 msgstr[2] "%(n)s poruka"
 
 msgid "If someone says they found your pet"
-msgstr "Ako ti se netko javi da je pronašao ljubimca"
+msgstr "Ako ti netko javi da je tvoj ljubimac pronađen"
 
 msgid ""
 "Ask them to describe your secret mark before you meet. Never pay anyone in "
@@ -2141,14 +2145,8 @@ msgid "What is public"
 msgstr "Što je javno"
 
 #, python-format
-msgid ""
-"The report text, the photos, the date and time, and an approximate place "
-"rounded to about %(grid_meters)s m. Photos are re-saved without any hidden "
-"data (such as GPS position or camera details)."
-msgstr ""
-"Tekst oglasa, fotografije, datum i vrijeme te približno mjesto zaokruženo na"
-" oko %(grid_meters)s m. Fotografije spremamo iznova, bez skrivenih podataka "
-"(poput GPS lokacije ili podataka o kameri)."
+msgid "The report text, the photos, the date and time, and an approximate place rounded to about %(grid_meters)s m. Photos are re-saved without any hidden data (such as GPS position or camera details)."
+msgstr "Tekst oglasa, fotografije, datum i vrijeme te približno mjesto zaokruženo na oko %(grid_meters)s m. Fotografije spremamo iznova, bez skrivenih podataka (poput GPS položaja ili podataka o fotoaparatu)."
 
 msgid ""
 "A report in Zagreb also names the city district of that approximate place, "
@@ -2162,14 +2160,8 @@ msgstr ""
 msgid "Data sources"
 msgstr "Izvori podataka"
 
-msgid ""
-"City district boundaries: City of Zagreb, Register of Spatial Units (as of 3"
-" February 2025), converted to GeoJSON and simplified. Contains public sector"
-" information under the Open Licence."
-msgstr ""
-"Granice gradskih četvrti: Grad Zagreb, Registar prostornih jedinica (stanje "
-"3. 2. 2025.), pretvoreno u GeoJSON i pojednostavljeno. Sadrži informacije "
-"tijela javne vlasti u skladu s Otvorenom dozvolom."
+msgid "City district boundaries: City of Zagreb, Register of Spatial Units (as of 3 February 2025), converted to GeoJSON and simplified. Contains public sector information under the Open Licence."
+msgstr "Granice gradskih četvrti: Grad Zagreb, Registar prostornih jedinica (stanje 3. 2. 2025.), pretvoreno u GeoJSON i pojednostavljeno. Sadrži informacije tijela javne vlasti u skladu s Otvorenom dozvolom."
 
 msgid "The dataset"
 msgstr "Skup podataka"
@@ -2212,8 +2204,8 @@ msgstr ""
 "koja objavljuje oglas su javni. Novac ide drugdje: ova stranica nikad ne "
 "dira novac i ne provjerava prikupljanja ni čiji je račun s nekim IBAN-om."
 
-msgid "What is never public"
-msgstr "Što nikad nije javno"
+msgid "What is not public"
+msgstr "Što nije javno"
 
 msgid ""
 "Your email, your phone number unless you chose to show it, the exact place "
@@ -2362,7 +2354,7 @@ msgid "Where the data is kept"
 msgstr "Gdje se podaci čuvaju"
 
 msgid "Sign-ins and limits"
-msgstr "Prijave i ograničenja"
+msgstr "Prijave u administraciju i ograničenja"
 
 #, python-format
 msgid ""
@@ -2376,18 +2368,8 @@ msgstr ""
 "briše %(sign_in_days)s dana nakon zadnjeg neuspjelog pokušaja. Uspješne "
 "prijave se ne bilježe."
 
-msgid ""
-"To limit how often one connection can post reports, write messages or tell "
-"us about reports, we keep short counters. They hold only a scrambled form of "
-"the network address and, for some forms, of the email address typed in, "
-"which cannot be turned back into the address, and are deleted after at most "
-"a day."
-msgstr ""
-"Da bismo ograničili koliko često se s jedne veze mogu objavljivati oglasi, "
-"pisati poruke ili javljati sumnjivi oglasi, vodimo kratke brojače. U njima "
-"je samo šifrirani oblik mrežne adrese i, za neke obrasce, upisane e-mail "
-"adrese, iz kojeg se adresa ne može vratiti, a brišu se najkasnije nakon "
-"jednog dana."
+msgid "To limit how often one connection can post reports, write messages or tell us about reports, we keep short counters. They hold only a scrambled form of the network address and, for some forms, of the email address typed in, which cannot be turned back into the address, and are deleted after at most a day."
+msgstr "Da bismo ograničili koliko često se s jedne veze mogu objavljivati oglasi, pisati poruke ili javljati sumnjivi oglasi, vodimo kratke brojače. U njima je samo jednosmjerni sažetak mrežne adrese i, za neke obrasce, upisane e-mail adrese, iz kojeg se adresa ne može vratiti, a brišu se najkasnije nakon jednog dana."
 
 msgid ""
 "A report ends when it is resolved, when it expires or when it is taken off "
@@ -3140,6 +3122,7 @@ msgid ""
 msgstr ""
 "Pričekaj pa pokušaj ponovno. Svaki pokušaj prije isteka čekanja pokreće ga "
 "iznova."
+
 msgid "A scam or asking for money"
 msgstr "Prijevara ili traženje novca"
 
@@ -3257,14 +3240,10 @@ msgstr ""
 "ga moderator ne pogleda, drugi ga ne vide. Oglas nije obrisan i pogledat ćemo "
 "ga što prije."
 
+#, python-format
 msgid "When you tell us about a report, we store the reason you chose, what you wrote, the time and a scrambled form of your network address, never the address itself, so that one connection counts once. We do not ask for your name or email. Only moderators see this. The scrambled address is deleted as soon as a moderator has decided, and the rest %(flag_days)s days after the report ended, or at once when the report is deleted."
-msgstr ""
-"Kad nam javiš za oglas, spremamo razlog koji si odabrao/la, ono što si "
-"napisao/la, vrijeme i šifrirani oblik tvoje mrežne adrese, nikad samu adresu,"
-" kako bi se jedna veza brojila jednom. Ne tražimo tvoje ime ni e-mail. To "
-"vide samo moderatori. Šifrirani oblik adrese brišemo čim moderator odluči, a "
-"ostalo %(flag_days)s dana nakon što je oglas završio, odnosno odmah kad se "
-"oglas obriše."
+msgstr "Kad nam javiš za oglas, spremamo razlog koji si odabrao/la, ono što si napisao/la, vrijeme i jednosmjerni sažetak tvoje mrežne adrese, nikad samu adresu, kako bi se jedna veza brojila jednom. Ne tražimo tvoje ime ni e-mail. To vide samo moderatori. Sažetak adrese brišemo čim moderator odluči, a ostalo %(flag_days)s dana nakon što je oglas završio, odnosno odmah kad se oglas obriše."
+
 msgid "The place is outside the area this site covers."
 msgstr "Mjesto je izvan područja koje ova stranica pokriva."
 
@@ -3474,8 +3453,8 @@ msgstr "Radno vrijeme nismo nedavno provjerili, nazovi prvo"
 msgid "Hours not confirmed, call first"
 msgstr "Radno vrijeme nije potvrđeno, nazovi prvo"
 
-msgid "Always call before you go."
-msgstr "Uvijek nazovi prije dolaska."
+msgid "Always call before you go"
+msgstr "Uvijek nazovi prije dolaska"
 
 msgid "Hours and night duties change, and on the phone you find out at once whether they can take your animal now."
 msgstr "Radno vrijeme i dežurstva se mijenjaju, a telefonom odmah saznaš mogu li sada primiti tvoju životinju."
@@ -3815,6 +3794,7 @@ msgstr "Usporedi opis s onim što znaš o svom ljubimcu."
 
 msgid "The form could not be sent"
 msgstr "Obrazac nije poslan"
+
 msgid ""
 "We are checking this report. Until a moderator has looked at it, be extra "
 "careful: never pay anything and never pass on a code you received by SMS."
@@ -3903,6 +3883,7 @@ msgstr "Javna stranica za dijeljenje:"
 #, python-format
 msgid "Open this to get the reply about the report \"%(report_label)s\""
 msgstr "Otvori da dobiješ odgovor o oglasu „%(report_label)s”"
+
 msgid "Too many photos"
 msgstr "Previše fotografija"
 
@@ -3953,6 +3934,7 @@ msgstr "Cijeli plan"
 #, python-format
 msgid "Expired on %(d)s."
 msgstr "Istekao %(d)s"
+
 msgid "Its owner had marked it resolved, so it is resolved now."
 msgstr "Vlasnik ga je bio označio kao riješen, pa je sada riješen."
 
@@ -4030,11 +4012,15 @@ msgid ""
 msgstr ""
 "Status: %(status)s. Posjetitelji ne vide ovu stranicu; ona pokazuje ono što "
 "su vidjeli."
+
 msgid "Send me my links"
 msgstr "Pošalji mi moje poveznice"
 
 msgid "Write to us:"
 msgstr "Piši nam:"
+
+msgid "Write to me:"
+msgstr "Piši mi:"
 
 msgid "Enter your email address. We will send you new private links to every report you posted with it, where you can edit it or delete it together with your data, and to every open conversation you confirmed with it."
 msgstr "Upiši svoju e-mail adresu. Poslat ćemo ti nove privatne poveznice na svaki oglas koji si objavio/la s njom, gdje ga možeš urediti ili obrisati zajedno sa svojim podacima, i na svaki otvoreni razgovor u kojem si je potvrdio/la."
@@ -4608,9 +4594,8 @@ msgstr "Za svaki drugi kraj. Stranica oglasa, njegove slike i pregledi poveznice
 msgid "The contact form closes. If you need it again, you can make the report active again."
 msgstr "Obrazac za poruke se zatvara. Ako ti ponovno zatreba, oglas možeš ponovno aktivirati."
 
-#: sharing
-msgid "Choose how the search ended. The reminders stop either way."
-msgstr "Odaberi kako je potraga završila. Podsjetnici prestaju u oba slučaja."
+msgid "Choose how the search ended. The reminders stop whichever you choose."
+msgstr "Odaberi kako je potraga završila. Podsjetnici prestaju što god odabrao/la."
 
 #: sharing
 msgid "How did the search end?"
@@ -4646,6 +4631,7 @@ msgstr "NOVOST: %(home)s! (%(what)s, %(area)s) Hvala svima koji su dijelili i tr
 #, python-format
 msgid "UPDATE: the report is closed (%(what)s, %(area)s). Thanks to everyone who shared, there is no need to share it any more."
 msgstr "NOVOST: oglas je zatvoren (%(what)s, %(area)s). Hvala svima koji su dijelili, oglas više ne treba dijeliti."
+
 msgid "Posters' contact details"
 msgstr "Kontakti osoba koje objavljuju oglase"
 
@@ -5189,6 +5175,7 @@ msgstr "Počisti istekle pokušaje"
 
 msgid "Not set"
 msgstr "Nije postavljeno"
+
 msgid "Write your first name in one alphabet."
 msgstr "Ime upiši jednim pismom, samo latinicom ili samo ćirilicom."
 
@@ -5334,12 +5321,12 @@ msgstr "Besplatno, i tako ostaje"
 msgid "Everything needed to get a pet home is free and stays free: posting a report, searching the list and the map, writing to each other, email alerts, the poster and the share images. No ads."
 msgstr "Sve što treba da se ljubimac vrati kući besplatno je i ostaje besplatno: objava oglasa, pretraživanje popisa i karte, dopisivanje, obavijesti e-mailom, plakat i slike za dijeljenje. Bez reklama."
 
-msgid "If we ever add something that costs us money to offer, it will be an extra. None of the above will go behind a payment."
-msgstr "Ako ikad dodamo nešto što nas košta novca, bit će to dodatak. Ništa od gore navedenog neće se naplaćivati."
+msgid "If I ever add something that costs money to offer, it will be an extra. None of the above will go behind a payment."
+msgstr "Ako ikad dodam nešto što košta novca, bit će to dodatak. Ništa od gore navedenog neće se naplaćivati."
 
 #, python-format
-msgid "What we keep about you, and for how long, is on the <a href=\"%(privacy_url)s\">privacy page</a>."
-msgstr "Što o tebi čuvamo i koliko dugo piše na <a href=\"%(privacy_url)s\">stranici o privatnosti</a>."
+msgid "What the site keeps about you, and for how long, is on the <a href=\"%(privacy_url)s\">privacy page</a>."
+msgstr "Što stranica o tebi čuva i koliko dugo piše na <a href=\"%(privacy_url)s\">stranici o privatnosti</a>."
 
 msgid "Who is behind it"
 msgstr "Tko stoji iza stranice"
@@ -5394,8 +5381,8 @@ msgstr "Opis plaćanja"
 msgid "Donation"
 msgstr "Donacija"
 
-msgid "We never ask for money in a message, an email or a report. This page is the only place where the site takes donations."
-msgstr "Nikad ne tražimo novac u poruci, e-mailu ni oglasu. Donacije primamo samo na ovoj stranici."
+msgid "I never ask for money in a message, an email or a report. I take donations only through this page."
+msgstr "Nikad ne tražim novac u poruci, e-mailu ni oglasu. Donacije primam samo preko ove stranice."
 
 msgid "You can help without money too: share a report, or print its poster and put it up."
 msgstr "Možeš pomoći i bez novca: podijeli oglas ili isprintaj njegov plakat i objesi ga."
@@ -5459,11 +5446,13 @@ msgstr "Poruka greške i pojedinosti zahtjeva nalaze se samo u zapisniku posluž
 
 msgid "The same error is emailed at most once an hour."
 msgstr "Ista se greška šalje e-mailom najviše jednom na sat."
-msgid "%(count)s pet is back home, as its owner told us when closing the report."
-msgid_plural "%(count)s pets are back home, as their owners told us when closing their reports."
-msgstr[0] "%(count)s ljubimac ponovno je kod kuće, kako nam je javio vlasnik kad je zatvorio oglas."
-msgstr[1] "%(count)s ljubimca ponovno su kod kuće, kako su nam javili vlasnici kad su zatvorili oglase."
-msgstr[2] "%(count)s ljubimaca ponovno je kod kuće, kako su nam javili vlasnici kad su zatvorili oglase."
+
+#, python-format
+msgid "So far %(count)s pet has come back home, as its owner said when closing the report."
+msgid_plural "So far %(count)s pets have come back home, as their owners said when closing their reports."
+msgstr[0] "Dosad se kući vratio %(count)s ljubimac, kako je javio vlasnik kad je zatvorio oglas."
+msgstr[1] "Dosad su se kući vratila %(count)s ljubimca, kako su javili vlasnici kad su zatvorili oglase."
+msgstr[2] "Dosad se kući vratilo %(count)s ljubimaca, kako su javili vlasnici kad su zatvorili oglase."
 
 msgid "counted as home in"
 msgstr "ubrojen kao kod kuće u"
@@ -5674,12 +5663,18 @@ msgstr ""
 "prikazuju samo na stranici oglasa, onima koji ih odluče pogledati, i "
 "fotografija nije obavezna."
 
+msgid "The report will say so plainly, so an owner can stop searching. Its photos are shown only on its own page, to those who choose to see them."
+msgstr "Oglas će to jasno reći, da vlasnik može prestati tražiti. Fotografije se prikazuju samo na stranici oglasa, onima koji ih odluče pogledati."
+
 msgid ""
 "If the animal has died, a photo is not required; a photo of its markings or "
 "collar helps an owner most."
 msgstr ""
 "Ako je životinja uginula, fotografija nije obavezna; vlasniku najviše pomaže "
 "fotografija šara ili ogrlice."
+
+msgid "If the animal has died, a photo of its markings or collar helps an owner most."
+msgstr "Ako je životinja uginula, vlasniku najviše pomaže fotografija šara ili ogrlice."
 
 msgid "This report has no photo. You can add one."
 msgstr "Ovaj oglas nema fotografiju. Možeš je dodati."
@@ -5690,11 +5685,17 @@ msgstr[0] "Prikaži fotografiju"
 msgstr[1] "Prikaži fotografije"
 msgstr[2] "Prikaži fotografije"
 
-msgid ""
-"The photos may be upsetting. They can help an owner recognise their pet."
-msgstr ""
-"Fotografije mogu biti uznemirujuće. Mogu pomoći vlasniku da prepozna svog "
-"ljubimca."
+msgid "Hide the photo"
+msgid_plural "Hide the photos"
+msgstr[0] "Sakrij fotografiju"
+msgstr[1] "Sakrij fotografije"
+msgstr[2] "Sakrij fotografije"
+
+msgid "The photo may be upsetting. It can help an owner recognise their pet."
+msgid_plural "The photos may be upsetting. They can help an owner recognise their pet."
+msgstr[0] "Fotografija može biti uznemirujuća. Može pomoći vlasniku da prepozna svog ljubimca."
+msgstr[1] "Fotografije mogu biti uznemirujuće. Mogu pomoći vlasniku da prepozna svog ljubimca."
+msgstr[2] "Fotografije mogu biti uznemirujuće. Mogu pomoći vlasniku da prepozna svog ljubimca."
 
 msgid "If it has a collar or a tag, write down what it says."
 msgstr "Ako ima ogrlicu ili pločicu, zapiši što na njoj piše."

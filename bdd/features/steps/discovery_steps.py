@@ -114,4 +114,4 @@ def step_no_count(context):
     for path in ("/o-nama/", "/"):
         response = web.get(f"{context.base_url}{path}")
         assert response.status == HTTPStatus.OK, f"{path} answered {response.status}"
-        assert "kod kuće, kako" not in response.text, f"{path} shows a count of pets back home"
+        assert "se kući vrati" not in response.text, f"{path} shows a count of pets back home"

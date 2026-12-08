@@ -72,8 +72,8 @@ Feature: Being found by search engines, and the count of pets back home
     When Ivo opens the manage page of "Rex"
     And he presses "Označi oglas kao riješen"
     And he presses "Kod kuće je"
-    Then the about page says "2 ljubimca ponovno su kod kuće, kako su nam javili vlasnici kad su zatvorili oglase."
-    And the home page says "2 ljubimca ponovno su kod kuće"
+    Then the about page says "Dosad su se kući vratila 2 ljubimca, kako su javili vlasnici kad su zatvorili oglase."
+    And the home page says "Dosad su se kući vratila 2 ljubimca"
 
   Scenario: An owner who never confirmed the address is not counted
     Given Ana has confirmed her email address
@@ -90,7 +90,7 @@ Feature: Being found by search engines, and the count of pets back home
     When Marko opens the manage page of "Crnka"
     And he presses "Označi oglas kao riješen"
     And he presses "Kod kuće je"
-    Then the about page says "2 ljubimca ponovno su kod kuće"
+    Then the about page says "Dosad su se kući vratila 2 ljubimca"
 
   Scenario: A report made active again, or hidden by a moderator, leaves the count
     Given Ana has confirmed her email address
@@ -102,14 +102,14 @@ Feature: Being found by search engines, and the count of pets back home
     And Ivo opens the manage page of "Rex"
     And he presses "Označi oglas kao riješen"
     And he presses "Kod kuće je"
-    Then the about page says "2 ljubimca ponovno su kod kuće"
+    Then the about page says "Dosad su se kući vratila 2 ljubimca"
     When Ana opens the manage page of "Mrkva"
     And she presses "Ponovno aktiviraj oglas"
     Then neither the about page nor the home page counts pets back home
     When Ana opens the manage page of "Mrkva"
     And she presses "Označi oglas kao riješen"
     And she presses "Kod kuće je"
-    Then the about page says "2 ljubimca ponovno su kod kuće"
+    Then the about page says "Dosad su se kući vratila 2 ljubimca"
     When the moderator signs in to the administration
     And he hides the report "Rex"
     Then neither the about page nor the home page counts pets back home
