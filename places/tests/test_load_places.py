@@ -8,6 +8,19 @@ from django.test import SimpleTestCase
 from places.management.commands.load_places import place_from
 from places.models import HolidayRule
 
+MONDAY = 0
+FRIDAY = 4
+DAYS_IN_A_WEEK = 7
+MONDAY_ROW = (MONDAY, time(8), time(20))
+FRIDAY_NIGHT_ROW = (FRIDAY, time(22), time(6))
+SOURCE_READ_ON = date(2026, 12, 6)
+# A time written as a number, as a careless file might.
+TIME_AS_A_NUMBER = 800
+SPLIT_LATITUDE = 43.508
+SPLIT_LONGITUDE = 16.44
+VIENNA_LATITUDE = 48.2082
+VIENNA_LONGITUDE = 16.3738
+
 # An invented place; example.test is never a real host.
 RECORD = {
     "key": "probna-ambulanta-test",
@@ -22,8 +35,8 @@ RECORD = {
     "is_round_the_clock": False,
     "holiday_rule": None,
     "hours": [
-        {"weekday": 0, "opens": "08:00", "closes": "20:00"},
-        {"weekday": 4, "opens": "22:00", "closes": "06:00"},
+        {"weekday": MONDAY, "opens": "08:00", "closes": "20:00"},
+        {"weekday": FRIDAY, "opens": "22:00", "closes": "06:00"},
     ],
     "sources": ["https://ambulanta.example.test/kontakt", "https://ambulanta.example.test/rv"],
     "source_read_on": "2026-12-06",
@@ -50,12 +63,14 @@ class PlaceFromRecordTests(SimpleTestCase):
                 "https://ambulanta.example.test/",
             ),
         )
-        self.assertEqual((place.location.y, place.location.x), (45.81, 15.97))
+        self.assertEqual(
+            (place.location.y, place.location.x), (RECORD["latitude"], RECORD["longitude"])
+        )
         self.assertEqual(
             place.sources,
             "https://ambulanta.example.test/kontakt\nhttps://ambulanta.example.test/rv",
         )
-        self.assertEqual(place.source_read_on, date(2026, 12, 6))
+        self.assertEqual(place.source_read_on, SOURCE_READ_ON)
         self.assertEqual(place.source_note, RECORD["source_note"])
         self.assertEqual(place.holiday_rule, HolidayRule.AS_SUNDAY)
         self.assertEqual(
@@ -63,7 +78,7 @@ class PlaceFromRecordTests(SimpleTestCase):
         )
         self.assertEqual(
             [(row.weekday, row.opens, row.closes) for row in hours],
-            [(0, time(8), time(20)), (4, time(22), time(6))],
+            [MONDAY_ROW, FRIDAY_NIGHT_ROW],
         )
 
     def test_a_record_without_its_point_is_a_draft_without_a_point(self):
@@ -92,14 +107,14 @@ class PlaceFromRecordTests(SimpleTestCase):
 
     def test_a_weekday_outside_the_week_is_refused(self):
         """Weekday 7, a word or a boolean is no day; the error names the row."""
-        for weekday in (7, -1, "1", True):
+        for weekday in (DAYS_IN_A_WEEK, -1, "1", True):
             with self.subTest(weekday=weekday):
                 row = {"weekday": weekday, "opens": "08:00", "closes": "20:00"}
                 self.assert_refused(changed(hours=[row]), "hours[0].weekday")
 
     def test_a_time_not_written_hh_mm_is_refused(self):
         """ "8:00", "24:00" or "08:00:00" is not the file's time."""
-        for opens in ("8:00", "24:00", "08:00:00", 800):
+        for opens in ("8:00", "24:00", "08:00:00", TIME_AS_A_NUMBER):
             with self.subTest(opens=opens):
                 row = {"weekday": 0, "opens": opens, "closes": "20:00"}
                 self.assert_refused(changed(hours=[row]), "hours[0].opens")
@@ -110,9 +125,10 @@ class PlaceFromRecordTests(SimpleTestCase):
 
     def test_a_point_in_split_is_kept_and_one_in_vienna_refused(self):
         """Places cover all of Croatia (PLACES_AREA_BBOX), never a point abroad."""
-        place, _hours = place_from(changed(latitude=43.508, longitude=16.44))
-        self.assertEqual((place.location.y, place.location.x), (43.508, 16.44))
-        self.assert_refused(changed(latitude=48.2082, longitude=16.3738), "latitude")
+        place, _hours = place_from(changed(latitude=SPLIT_LATITUDE, longitude=SPLIT_LONGITUDE))
+        self.assertEqual((place.location.y, place.location.x), (SPLIT_LATITUDE, SPLIT_LONGITUDE))
+        vienna = changed(latitude=VIENNA_LATITUDE, longitude=VIENNA_LONGITUDE)
+        self.assert_refused(vienna, "latitude")
 
     def test_a_record_without_its_county_or_what_it_is_known_from_is_refused(self):
         """Every place has a county, and its public line must know website from register."""

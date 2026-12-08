@@ -73,11 +73,12 @@ class KnownLineTests(SimpleTestCase):
 class CountyChoicesTests(SimpleTestCase):
     def test_counties_with_a_place_are_offered_zagreb_first_then_by_name_with_counts(self):
         """Grad Zagreb comes first, the rest alphabetically, each with its number of places."""
+        zadarska = replace(PLACE, county="zadarska")
         places = [
-            replace(PLACE, county="zadarska"),
+            zadarska,
             replace(PLACE, county="grad-zagreb"),
             replace(PLACE, county="bjelovarsko-bilogorska"),
-            replace(PLACE, county="zadarska"),
+            zadarska,
         ]
         with translation.override("hr"):
             offered = county_choices(places)
@@ -86,7 +87,7 @@ class CountyChoicesTests(SimpleTestCase):
             [
                 ("grad-zagreb", "Grad Zagreb", 1),
                 ("bjelovarsko-bilogorska", "Bjelovarsko-bilogorska županija", 1),
-                ("zadarska", "Zadarska županija", 2),
+                ("zadarska", "Zadarska županija", places.count(zadarska)),
             ],
         )
 

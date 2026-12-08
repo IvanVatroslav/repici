@@ -5,6 +5,8 @@ from django.test import SimpleTestCase
 
 from places.filters import FIRST_SHOWN, PlaceFilter, shown_count
 
+MORE_THAN_FIRST_SHOWN = 15
+
 
 class CountyFilterTests(SimpleTestCase):
     def test_a_county_code_is_read_and_written_back(self):
@@ -29,6 +31,6 @@ class ShownCountTests(SimpleTestCase):
 
     def test_more_is_never_fewer_than_the_first_few(self):
         """?broj= is taken as asked, but never below FIRST_SHOWN."""
-        self.assertEqual(shown_count("15"), 15)
+        self.assertEqual(shown_count(str(MORE_THAN_FIRST_SHOWN)), MORE_THAN_FIRST_SHOWN)
         self.assertEqual(shown_count("2"), FIRST_SHOWN)
         self.assertEqual(shown_count("0"), FIRST_SHOWN)

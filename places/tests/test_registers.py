@@ -18,6 +18,12 @@ CROATIA = (42.3, 13.4, 46.6, 19.5)
 AMBULANTE = "06_2026_upisnik-veterinarskih-ambulanti.xlsx"
 KLINIKE = "04_2026_upisnik-veterinarskih-klinika.xlsx"
 SLUZBE = "01_2026_upisnik-veterinarskih-slubi.xlsx"
+ROW_NUMBER = 7
+KLINIKA_ROW_NUMBER = 9
+THIRD_ROW_NUMBER = 11
+# The point of row() as a number pair, and the point of the third row in RecordTests.
+POINT = (45.55, 18.69)
+THIRD_POINT = (45.56, 18.7)
 HEADER = [
     "Br./No.",
     "Naziv",
@@ -38,7 +44,7 @@ HEADER = [
 def row(**fields) -> RegisterRow:
     values = {
         "file_name": AMBULANTE,
-        "row_number": 7,
+        "row_number": ROW_NUMBER,
         "number": "101",
         "name": "PROBNA AMBULANTA TEST d.o.o.",
         "oib": "12345678901",
@@ -117,7 +123,11 @@ class ReadingTests(SimpleTestCase):
         rows[1] = ["", "VERZIJA/VERSION 26.2.2026."]
         found = registers.register_rows(AMBULANTE, workbook(rows))
         self.assertEqual(len(found), 1)
-        self.assertEqual(found[0], row(row_number=4, website="https://ambulanta.example.test/"))
+        # Sheet rows count from 1.
+        data_row_number = rows.index(self.DATA_ROW) + 1
+        self.assertEqual(
+            found[0], row(row_number=data_row_number, website="https://ambulanta.example.test/")
+        )
         self.assertNotIn("netko@example.test", repr(found[0]))
 
     def test_an_unknown_column_stops_the_conversion(self):
@@ -176,7 +186,7 @@ class PhoneTests(SimpleTestCase):
 class PointTests(SimpleTestCase):
     def test_a_decimal_comma_or_point_is_read(self):
         """The registers write both "45,55" and "45.55"."""
-        self.assertEqual(registers.point("45,55", "18.69", CROATIA), ((45.55, 18.69), ""))
+        self.assertEqual(registers.point("45,55", "18.69", CROATIA), (POINT, ""))
 
     def test_a_point_outside_the_area_is_left_out_with_its_reason(self):
         """A longitude of 1.33 is not a vet in Croatia; it is never stored."""
@@ -228,15 +238,13 @@ class SamePlaceTests(SimpleTestCase):
 
     def test_the_same_oib_at_another_address_is_another_place(self):
         """One company runs several ambulante; each is its own place."""
-        first = row(number="1")
-        second = row(number="2", house_number="14")
-        self.assertEqual(len(registers.same_place_groups([first, second])), 2)
+        rows = [row(number="1"), row(number="2", house_number="14")]
+        self.assertEqual(len(registers.same_place_groups(rows)), len(rows))
 
     def test_an_oib_of_zero_joins_nothing(self):
         """ "0" is no OIB: two rows with it at one address and no number in common stay two."""
-        first = row(number="1", oib="0", phone="")
-        second = row(number="2", oib="0", phone="")
-        self.assertEqual(len(registers.same_place_groups([first, second])), 2)
+        rows = [row(number="1", oib="0", phone=""), row(number="2", oib="0", phone="")]
+        self.assertEqual(len(registers.same_place_groups(rows)), len(rows))
 
 
 class RecordTests(SimpleTestCase):
@@ -245,14 +253,16 @@ class RecordTests(SimpleTestCase):
         ambulanta = row(number="5", phone="", latitude="", longitude="")
         klinika = row(
             file_name=KLINIKE,
-            row_number=9,
+            row_number=KLINIKA_ROW_NUMBER,
             number="6",
             name="PROBNA KLINIKA TEST",
             phone="031/555-0101; 091/555-0102",
             latitude="46,285961",
             longitude="1,335758",
         )
-        third = row(number="7", row_number=11, phone="", latitude="45,56", longitude="18,7")
+        third = row(
+            number="7", row_number=THIRD_ROW_NUMBER, phone="", latitude="45,56", longitude="18,7"
+        )
         record, reason, dropped = registers.record_from([ambulanta, klinika, third], CROATIA)
         self.assertEqual(reason, "")
         self.assertEqual(record["key"], "register-klinika-6")
@@ -260,13 +270,13 @@ class RecordTests(SimpleTestCase):
         self.assertEqual(record["address"], "Izmišljena ulica 12, 31000 Osijek")
         self.assertEqual(record["county"], "osjecko-baranjska")
         self.assertEqual(record["phone"], "+385315550101")
-        self.assertEqual((record["latitude"], record["longitude"]), (45.56, 18.7))
+        self.assertEqual((record["latitude"], record["longitude"]), THIRD_POINT)
         self.assertEqual(
             record["sources"],
             [
-                f"{registers.DATASET_URL}#{KLINIKE},row=9",
-                f"{registers.DATASET_URL}#{AMBULANTE},row=7",
-                f"{registers.DATASET_URL}#{AMBULANTE},row=11",
+                f"{registers.DATASET_URL}#{KLINIKE},row={KLINIKA_ROW_NUMBER}",
+                f"{registers.DATASET_URL}#{AMBULANTE},row={ROW_NUMBER}",
+                f"{registers.DATASET_URL}#{AMBULANTE},row={THIRD_ROW_NUMBER}",
             ],
         )
         self.assertEqual(len(dropped), 1)
@@ -308,7 +318,7 @@ class ConvertTests(SimpleTestCase):
         zagreb = row(county="Grad Zagreb", postcode="10000", town="Zagreb")
         result, drafts = registers.convert([zagreb], [self.DRAFT], CROATIA)
         self.assertEqual(result.records, [])
-        self.assertEqual((drafts[0]["latitude"], drafts[0]["longitude"]), (45.55, 18.69))
+        self.assertEqual((drafts[0]["latitude"], drafts[0]["longitude"]), POINT)
         self.assertIn(zagreb.source_url, drafts[0]["sources"])
         self.assertIn("point from the register", drafts[0]["source_note"])
         again, drafts_again = registers.convert([zagreb], drafts, CROATIA)
