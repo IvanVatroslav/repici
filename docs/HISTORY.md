@@ -1336,3 +1336,12 @@ BDD_ARGS="features/firstaid.feature"` (28 passed); `make test` passed
 (588 tests); ruff check and format check passed on `firstaid/public.py`.
 No unit test was added (none tests `source()`); the whole suite was not
 rerun, and the comments were shortened after the BDD runs.
+
+The whole BDD suite ran once on 8 December 2026 after the JavaScript,
+Python, step and unit-test passes: 841 scenarios passed, 10 skipped, 1
+failed (`english.feature:45`, a first-aid source label with Croatian
+letters on an English page, from the source labels of 7 December, not
+from the sweep), fixed by the `lang="hr"` mark above; `english.feature`
+and `firstaid.feature` passed after it. `make test` (588), `make check`
+(no migration) and ruff on every tracked file passed. Not seen: any page
+by hand in a browser, a real phone.
