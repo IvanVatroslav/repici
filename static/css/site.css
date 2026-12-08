@@ -1543,7 +1543,7 @@ ul.errorlist { list-style: none; padding-left: 0; margin: var(--inner-4) 0; }
   .footer-write { padding-block: var(--space-8); }
   .button-large { width: auto; padding-left: var(--button-large-pad-x); padding-right: var(--button-large-pad-x); }
   /* A conversation has no share block to line up with: its outlined actions
-     take their own width, so none is wider than the filled "Pošalji". */
+     take their own width, like the filled "Pošalji" above them. */
   .thread-actions .button { width: auto; }
   /* From a tablet up the photos are a grid a mouse can reach, not a strip
      with no scrollbar: the first photo wide, the rest two to a row. */
