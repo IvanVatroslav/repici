@@ -37,6 +37,8 @@ SEARCHES = {
 }
 # Within this many pixels two edges count as the same.
 SAME = 1.0
+# A title with no empty room under it: its height is one line.
+ONE_LINE = 1
 
 MEASURE = """() => {
   // A box may end this far past the screen's edge: rounding, not overflow.
@@ -426,9 +428,27 @@ def step_same_left(context):
             )
 
 
+@then("the Croatian title is one line high at every width")
+def step_croatian_title_one_line(context):
+    croatian = [found for found in context.measured if found["language"] == "hr"]
+    assert croatian, "No page was measured in Croatian"
+    tall = [f"{found['width']} px: {found['lines']['heading']} lines" for found in croatian]
+    assert all(found["lines"]["heading"] == ONE_LINE for found in croatian), (
+        "The Croatian title is not one line high: " + ", ".join(tall)
+    )
+
+
 @then("the search field has the same top in both languages")
 def step_same_top(context):
-    pairs = _pairs(context)
+    _assert_same_top(_pairs(context))
+
+
+@then("on the desk the search field has the same top in both languages")
+def step_same_top_on_desk(context):
+    _assert_same_top([pair for pair in _pairs(context) if pair[0]["width"] == DESK["width"]])
+
+
+def _assert_same_top(pairs):
     assert pairs, "No page was measured in both languages"
     for croatian, english in pairs:
         hr_top = croatian["controls"]["field"]["top"]

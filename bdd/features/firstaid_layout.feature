@@ -73,10 +73,13 @@ Feature: The first-aid and guide pages hold their shape on a phone and on a desk
     Then the chips line up under each other
     And every chip is one line
 
-  Scenario: The guide's search field keeps its place between Croatian and English
+  Scenario: The guide's Croatian title keeps no empty line under it on a phone
+    # The owner's choice of 8 December 2026: where the English title takes two
+    # lines, the search may sit lower in English than in Croatian.
     Given the guide's test entries are published as compared with their sources
     When a visitor opens the guide list in Croatian and in English on phones 320 and 375 px wide and on a desk 1280 px wide
-    Then the search field has the same top in both languages
+    Then the Croatian title is one line high at every width
+    And on the desk the search field has the same top in both languages
 
   Scenario: The guide's chips are one height, and its search label has every form label's weight
     Given the guide's test entries are published as compared with their sources

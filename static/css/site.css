@@ -319,7 +319,6 @@
   --share-icon: 22px;
   --share-qr: 12rem;
   --gallery-count-inset: var(--inner-12);
-  --guide-title-height: 4.5rem;
   --draft-chip-lift: 1px;
 
   /* Maps: heights, the dots and swatches, the grey tiles, the credit. */
@@ -395,7 +394,6 @@
    name               value     what it switches
    bp-mark-only       22.5rem   below it the brand is its mark alone (the name needs 347px)
    bp-place-row       23rem     "Nazovi" and "Upute" share one row from it
-   bp-guide-title     24.25rem  below it the guide's title keeps two lines' room
    bp-nav-full        25rem     the first header item's full label from it (388px)
    bp-call-row        27rem     "Napiši poruku", "Nazovi" and "Podijeli" on one row from it
    bp-phone           30rem     the larger header brand and three choice chips to a row
@@ -1286,11 +1284,6 @@ ul.errorlist { list-style: none; padding-left: 0; margin: var(--inner-4) 0; }
 .aid-verdict-never { background: var(--danger-soft); color: var(--danger); }
 .aid-verdict-fine { background: var(--page); border-color: var(--line); }
 /* The animal: three chips in three equal tracks, under the search. */
-/* "What's safe and what isn't" takes two lines on a phone and "Što smije, a
-   što ne" one: both keep two lines' room there, so the search does not move
-   between languages. The English line is 327px wide, 375px with the side
-   margins; plus 12px is 24.25rem. */
-@media (max-width: 24.24rem) { /* below bp-guide-title */ .guide-title { min-height: var(--guide-title-height); } }
 .guide-animal { margin: var(--space-16) 0 0; }
 .guide-animal .choices-type > div { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: var(--width-actions); }
 /* The one line that leads to the other part: first aid under the guide's

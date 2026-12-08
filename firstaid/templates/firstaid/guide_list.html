@@ -2,7 +2,7 @@
 {% block title %}{% translate "What's safe and what isn't" %} · {{ SITE_NAME }}{% endblock %}
 {% block content %}
 {% if staff_band %}{% translate "Staff only: the list includes drafts. Visitors do not see them." as draft_line %}{% translate "Visitors do not see the food guide." as off_line %}{% include "firstaid/_staff_band.html" %}{% endif %}
-<h1 class="guide-title">{% translate "What's safe and what isn't" %}</h1>
+<h1>{% translate "What's safe and what isn't" %}</h1>
 {# For someone whose pet has already eaten something: first aid, before anything else. #}
 {% if has_first_aid %}<p class="aid-other aid-other-first">{% translate "Has it already eaten something dangerous?" %} <a href="{% url 'firstaid:list' %}">{% translate "First aid and poisons" %}</a></p>{% endif %}
 {# One plain GET form: the search and the animal. A chip shows its result at once (js/filter-chips.js); without JavaScript the "Search" button sends both. js/first-aid-search.js refreshes #aid-results as you type. The search covers first aid too. #}
