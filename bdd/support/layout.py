@@ -15,6 +15,8 @@ from .scenario import report
 
 WIDTHS = (320, 360, 375, 390, 412, 430, 768, 1024, 1280, 1440)
 PHONE_BELOW = 768
+# A real phone has twice the pixels of its viewport.
+PHONE_PIXEL_RATIO = 2
 LANGUAGES = {"Croatian": ("", "hr-HR"), "English": ("/en", "en-GB")}
 
 # The public pages by the names the scenarios use, as Croatian paths. A
@@ -207,7 +209,7 @@ def screen(browser, width: int, height: int, language: str, storage_state=None, 
         viewport={"width": width, "height": height},
         is_mobile=small,
         has_touch=small,
-        device_scale_factor=2 if small else 1,
+        device_scale_factor=PHONE_PIXEL_RATIO if small else 1,
         locale=LANGUAGES[language][1],
         timezone_id="Europe/Zagreb",
         storage_state=storage_state,
@@ -296,6 +298,7 @@ CONTROLS = """async (selector) => {
 # Choose (or unchoose) every chip of the page in turn: what changes in its
 # box or its weight.
 CHOOSING = """async () => {
+  const ROUNDING_PX = 0.5;  // a box may be off by this much: rounding
   await document.fonts.ready;
   const changed = [];
   for (const label of document.querySelectorAll('main .choices label')) {
@@ -309,8 +312,9 @@ CHOOSING = """async () => {
     const weightAfter = getComputedStyle(label).fontWeight;
     input.checked = was;
     const name = (label.innerText || '').trim();
-    if (Math.abs(after.width - before.width) > .5 || Math.abs(after.height - before.height) > .5
-        || Math.abs(after.left - before.left) > .5) {
+    if (Math.abs(after.width - before.width) > ROUNDING_PX
+      || Math.abs(after.height - before.height) > ROUNDING_PX
+        || Math.abs(after.left - before.left) > ROUNDING_PX) {
       const one = before.width.toFixed(1), other = after.width.toFixed(1);
       changed.push(`"${name}" is ${one} wide one way and ${other} the other`);
     }
@@ -762,6 +766,7 @@ GROUP_STEPS = """async () => {
 # field, the map, a fact's row) and a block of words (its own text or inline
 # words beside its blocks).
 SPACING = """async () => {
+  const ROUNDING_PX = 0.5;  // a box may be off by this much: rounding
   await document.fonts.ready;
   const SCALE = [0, 8, 16, 24, 32, 48];
   const INSIDE = '.card, .button, .choices, .msg, .field, .checkbox-field, .map, '
@@ -788,9 +793,9 @@ SPACING = """async () => {
     });
     for (let i = 1; i < parts.length; i++) {
       const a = parts[i - 1].getBoundingClientRect(), b = parts[i].getBoundingClientRect();
-      if (b.top < a.bottom - .5) continue;
+      if (b.top < a.bottom - ROUNDING_PX) continue;
       const gap = b.top - a.bottom;
-      if (!SCALE.some(v => Math.abs(gap - v) <= .5)) {
+      if (!SCALE.some(v => Math.abs(gap - v) <= ROUNDING_PX)) {
         wrong.push(`${name(el)}: ${name(parts[i - 1])} to ${name(parts[i])} ${gap.toFixed(1)} px`);
       }
     }
@@ -806,6 +811,7 @@ SPACING = """async () => {
 # start shows. A dot is a "·" in the text or drawn before a part (::before)
 # and hidden where an ancestor clips it.
 DATE_BREAKS = """async () => {
+  const ROUNDING_PX = 0.5;  // a box may be off by this much: rounding
   const LABEL_CHARS = 60;
   // Tokens whose tops differ by this much stand on different lines.
   const NEW_LINE_PX = 6;
@@ -829,7 +835,7 @@ DATE_BREAKS = """async () => {
         const before = getComputedStyle(node, '::before').content;
         if (!before.includes('·') || !node.getClientRects().length) continue;
         const box = node.getBoundingClientRect();
-        tokens.push({dot: true, top: box.top, shown: box.left >= clipLeft(node) - .5,
+        tokens.push({dot: true, top: box.top, shown: box.left >= clipLeft(node) - ROUNDING_PX,
           inTime: !!node.closest('time')});
         continue;
       }
@@ -938,7 +944,8 @@ CHIP_HEIGHTS = """async () => {
 ONE_RULE_AFTER_SHARING = (
     "async () => {\n"
     + RULES
-    + """  await document.fonts.ready;
+    + """  const ROUNDING_PX = 0.5;  // a box may be off by this much: rounding
+  await document.fonts.ready;
   const block = [...document.querySelectorAll('main .spread')].find(b => b.checkVisibility());
   if (!block) return ['no share block'];
   let next = block.nextElementSibling;
@@ -951,7 +958,7 @@ ONE_RULE_AFTER_SHARING = (
   const firsts = [...next.querySelectorAll(words)].filter(shown);
   const end = Math.min(...(next.matches(words) ? [next] : firsts)
     .map(el => el.getBoundingClientRect().top));
-  const between = rules().filter(y => y > start - .5 && y < end + .5);
+  const between = rules().filter(y => y > start - ROUNDING_PX && y < end + ROUNDING_PX);
   return between.length === 1 ? [] : [`${between.length} rules between the share block and `
     + `${next.tagName.toLowerCase()}.${[...next.classList].join('.')}`];
 }"""
