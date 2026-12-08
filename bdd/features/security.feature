@@ -123,7 +123,7 @@ Feature: Security headers and the lockout of the administration's sign-in
     Then the sign-in is locked
     When the lockout's wait of 8 seconds is over
     And the moderator signs in to the administration
-    Then he sees "Administracija stranica"
+    Then he sees "Administracija stranice"
 
   @small_limits
   Scenario: Signing in starts the count of wrong passwords again
@@ -133,14 +133,14 @@ Feature: Security headers and the lockout of the administration's sign-in
     And the moderator tries to sign in to the administration with a wrong password 2 times
     Then he sees "unesite ispravno korisničko ime i lozinku"
     When the moderator signs in to the administration
-    Then he sees "Administracija stranica"
+    Then he sees "Administracija stranice"
 
   @small_limits
   Scenario: Wrong passwords for another user name do not lock the moderator out
     When a stranger tries to sign in to the administration as "netko-drugi" with a wrong password 3 times
     Then the sign-in is locked
     When the moderator signs in to the administration
-    Then he sees "Administracija stranica"
+    Then he sees "Administracija stranice"
 
   Scenario: Failed sign-ins are deleted after a while, and sign-ins are not logged
     When a stranger tries to sign in to the administration as "netko-drugi" with a wrong password 2 times

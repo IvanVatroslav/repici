@@ -11,6 +11,14 @@ from reports import codes
 from reports.sitemaps import SITEMAPS
 from reports.views_public import short_code
 
+# The admin's header and tab carry the site's name, not Django's.
+admin.site.site_header = settings.SITE_NAME
+admin.site.site_title = settings.SITE_NAME
+# Without the models' sidebar a list has room for its columns on a desk
+# (beside it and the filters the vets list had about 630 px and was cut);
+# the breadcrumb's first link leads to the same list of models.
+admin.site.enable_nav_sidebar = False
+
 # Outside the /en/ prefix, so always Croatian.
 urlpatterns = [
     path("robots.txt", search_engines.robots_txt, name="robots_txt"),

@@ -1404,3 +1404,21 @@ new scenarios were seen failing on the old code. `manage.py test` (593),
 `make check`, ruff check and format passed; `make bdd-tour` passed (10)
 and its first-aid and guide screenshots were looked at. Not seen: a real
 phone.
+
+The tour review's admin batch (items 30 and 31, 8 December 2026). The
+admin has no models' sidebar (`admin.site.enable_nav_sidebar`), so the
+vets list, with its phone-check date headed "Zadnji poziv", shows every
+column at 1280 px (its table measured 930 px in a 930 px box); on a phone a list scrolls
+sideways inside Django's own `.results` box. The header and tab say
+`SITE_NAME`; the breadcrumb says "Početna" (the report ending "Home"
+now has the context `outcome`, so it no longer turned the admin's
+"Home" into "Kod kuće"); the front page says "Administracija
+stranice"; filter titles read "Filtriraj: status"; a list counts
+"3 rezultata" (`templates/admin/pagination.html`); the language filter
+names the languages. Run once: security, moderation and places features together, 91
+passed; `make bdd-tour` passed and its admin screenshots were looked at.
+`manage.py test` (593), `make check`, ruff check and format passed; a
+fresh extraction left no Croatian msgid untranslated or fuzzy. Not done:
+the reports list still scrolls sideways at 1280 px (table 1200 px in
+930 px; fitting it means dropping columns, the owner's call). Not seen:
+a real phone.

@@ -174,7 +174,7 @@ class CuratedPlaceAdmin(admin.ModelAdmin):
         "phone",
         "is_round_the_clock",
         "is_published",
-        "last_checked",
+        "last_call",
         "check_state",
         "source_read_on",
     )
@@ -277,6 +277,12 @@ class CuratedPlaceAdmin(admin.ModelAdmin):
                 },
                 messages.WARNING,
             )
+
+    # The field's own name, "zadnja provjera telefonom", made the column so wide
+    # that the list cut its last column at 1280 px.
+    @admin.display(description=_("Last call"), ordering="last_checked")
+    def last_call(self, obj):
+        return obj.last_checked
 
     @admin.display(description=_("Check"), ordering="last_checked")
     def check_state(self, obj):

@@ -118,7 +118,7 @@ class Outcome(models.TextChoices):
     can end "home"; "closed" says nothing about the animal, so the page, the
     pictures and the previews never print "home" over a sad ending."""
 
-    HOME = "home", _("Home")
+    HOME = "home", pgettext_lazy("outcome", "Home")
     # Found, but no longer alive: resolved, never counted as home.
     DIED = "died", _("Found, not alive")
     CLOSED = "closed", _("Closed")

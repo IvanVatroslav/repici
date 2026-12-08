@@ -4570,6 +4570,7 @@ msgid "To print, open the browser's menu and choose “Print”."
 msgstr "Za ispis otvori izbornik preglednika i odaberi „Ispis“."
 
 #: sharing
+msgctxt "outcome"
 msgid "Home"
 msgstr "Kod kuće"
 
@@ -5038,6 +5039,13 @@ msgstr "Odaberi za izmjenu: %s"
 #, python-format
 msgid "Select %s to view"
 msgstr "Odaberi za pregled: %s"
+
+#, python-format
+msgid " By %(filter_title)s "
+msgstr " Filtriraj: %(filter_title)s "
+
+msgid "Site administration"
+msgstr "Administracija stranice"
 
 #, python-brace-format
 msgid "Added {name} “{object}”."
@@ -6412,3 +6420,23 @@ msgid_plural "%(n)s places"
 msgstr[0] "%(n)s mjesto"
 msgstr[1] "%(n)s mjesta"
 msgstr[2] "%(n)s mjesta"
+
+#, python-format
+msgid "%(counter)s result"
+msgid_plural "%(counter)s results"
+msgstr[0] "%(counter)s rezultat"
+msgstr[1] "%(counter)s rezultata"
+msgstr[2] "%(counter)s rezultata"
+
+msgid "Save"
+msgstr "Spremi"
+
+msgid "Show all"
+msgstr "Prikaži sve"
+
+msgid "Home"
+msgstr "Početna"
+
+#: places
+msgid "Last call"
+msgstr "Zadnji poziv"

@@ -581,6 +581,7 @@ msgstr "Keep searching at night and early in the morning, a little further each 
 msgid "It is home"
 msgstr "It's home"
 
+msgctxt "outcome"
 msgid "Home"
 msgstr "Back home"
 

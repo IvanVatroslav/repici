@@ -1103,6 +1103,15 @@ A reviewer played the moderator (U16 to U18); the owner decided each fix.
   after a colon, because "Izbrišite odabrane oglasi" cannot be fixed with
   a name alone. django-axes' model and field names are translated the same
   way; its app title "Axes" is not marked for translation and stays.
+- **The admin has no models' sidebar** (8 December 2026): beside it and
+  the filters a list had about 630 px at 1280 px and cut its last
+  columns. The front page, the breadcrumb's first link, lists the same
+  models. The vets list heads its phone-check date "Zadnji poziv" (the
+  field's name made the column too wide); the reports list still scrolls
+  sideways at 1280 px (11 columns). Filter titles read "Filtriraj:
+  status" (the nominative after a colon, as above), and a list counts
+  "3 rezultata", not Django's "3 oglasi". On a phone a list scrolls
+  sideways, Django's own way.
 
 ## After a user review: checked reports, links back, advice by role (5 December 2026)
 

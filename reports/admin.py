@@ -1,4 +1,5 @@
 from django import forms
+from django.conf import settings
 from django.contrib import admin, messages
 from django.contrib.gis.db import models as gis_models
 from django.db.models import Q
@@ -52,6 +53,21 @@ class PhotoInline(admin.TabularInline):
         return False
 
 
+class LanguageFilter(admin.SimpleListFilter):
+    """The languages by name: the field keeps only the code ("hr")."""
+
+    title = _("language")
+    parameter_name = "language"
+
+    def lookups(self, request, model_admin):
+        return settings.LANGUAGES
+
+    def queryset(self, request, queryset):
+        if self.value():
+            return queryset.filter(language=self.value())
+        return queryset
+
+
 @admin.register(Report)
 class ReportAdmin(admin.ModelAdmin):
     list_display = (
@@ -68,7 +84,7 @@ class ReportAdmin(admin.ModelAdmin):
         "same_photo",
     )
     list_display_links = ("cover", "public_id")
-    list_filter = ("status", "report_type", "species", "created_at", "language")
+    list_filter = ("status", "report_type", "species", "created_at", LanguageFilter)
     search_fields = (
         "public_id",
         "name",

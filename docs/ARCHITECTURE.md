@@ -22,7 +22,7 @@ system ("Languages").
 | `firstaid/` | First aid and poisons, kept by staff and read by a vet: `FirstAidEntry`, the public data builder (`public.py`), the search (`search.py`, pure), the list and entry pages (`views.py`), the sitemap (`sitemaps.py`), the drafts (`data/drafts.json`) and their loader (`load_first_aid`), admin. See "First aid and poisons". |
 | `templates/`, `reports/templates/` | Base layout, emails, report pages. |
 | `static/` | `css/site.css`, small JS files, vendored Leaflet. |
-| `locale/hr/` | Croatian catalogue. Source strings (msgids) are English. It also translates the Django admin's sentences that carry a model's name (in a form where the name stays in the nominative: "Izbriši odabrano: oglasi") and django-axes' names, which win over their own catalogues; `core/admin_wording.py` marks those msgids so `make messages` keeps them. Every model and field a moderator sees has a `verbose_name`. |
+| `locale/hr/` | Croatian catalogue. Source strings (msgids) are English. It also translates the Django admin's sentences that carry a model's name (in a form where the name stays in the nominative: "Izbriši odabrano: oglasi") and django-axes' names, which win over their own catalogues; `core/admin_wording.py` marks those msgids so `make messages` keeps them. Every model and field a moderator sees has a `verbose_name`. The admin's own "Home" is "Početna"; a report's ending "Home" ("Kod kuće") has the context `outcome`. The admin's header and tab carry `SITE_NAME`, it has no models' sidebar (`core/urls.py`), and its lists count "3 rezultata" (`templates/admin/pagination.html`). |
 
 ## Data model
 
