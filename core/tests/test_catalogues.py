@@ -74,7 +74,7 @@ class CatalogueTests(SimpleTestCase):
         """The check itself must catch both kinds of drift."""
         croatian = {"Call %(number)s": "Nazovi %(number)s"}
         english = {"Call %(number)s": "Ring", "Gone": "Gone"}
-        self.assertEqual(len(english_entries_out_of_step(english, croatian)), 2)
+        self.assertEqual(len(english_entries_out_of_step(english, croatian)), len(english))
 
     def test_a_plural_form_may_use_the_count_its_croatian_forms_use(self):
         """A plural override with the count must pass; one with a name nobody passes must not."""

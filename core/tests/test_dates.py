@@ -11,6 +11,7 @@ from core import dates
 EVENING = datetime(2026, 12, 4, 18, 11, tzinfo=UTC)
 # 23:30 UTC is already the next day in Zagreb.
 LATE = datetime(2026, 12, 4, 23, 30, tzinfo=UTC)
+FIRST_OF_MARCH = date(2026, 3, 1)
 
 
 class CroatianDateTests(SimpleTestCase):
@@ -41,4 +42,4 @@ class EnglishDateTests(SimpleTestCase):
     def test_a_plain_date_is_shown_as_it_is(self):
         """A vet's "checked on" day has no time and no zone to convert."""
         with translation.override("en"):
-            self.assertEqual(dates.full_date(date(2026, 3, 1)), "1 Mar 2026")
+            self.assertEqual(dates.full_date(FIRST_OF_MARCH), "1 Mar 2026")

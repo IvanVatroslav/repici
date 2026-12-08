@@ -13,6 +13,8 @@ from core.net import (
     network_of,
 )
 
+TWO_PROXIES = 2
+
 
 def ip(text: str):
     return ipaddress.ip_address(text)
@@ -32,14 +34,14 @@ class AddressFromTests(SimpleTestCase):
     def test_behind_two_proxies_the_second_from_the_right_counts(self):
         """Each trusted proxy adds one entry on the right."""
         self.assertEqual(
-            address_from("10.0.0.2", "198.51.100.1, 203.0.113.9 , 10.0.0.1", 2),
+            address_from("10.0.0.2", "198.51.100.1, 203.0.113.9 , 10.0.0.1", TWO_PROXIES),
             ip("203.0.113.9"),
         )
 
     def test_a_header_shorter_than_the_proxy_chain_is_refused(self):
         """NUM_PROXIES above the real number of proxies must be noticed, not fall back."""
-        with self.assertRaisesMessage(ClientAddressError, "NUM_PROXIES is 2"):
-            address_from("10.0.0.2", "203.0.113.9", 2)
+        with self.assertRaisesMessage(ClientAddressError, f"NUM_PROXIES is {TWO_PROXIES}"):
+            address_from("10.0.0.2", "203.0.113.9", TWO_PROXIES)
 
     def test_no_header_behind_a_proxy_is_refused(self):
         """A request that bypassed the proxy has no visitor address to count."""
@@ -49,7 +51,7 @@ class AddressFromTests(SimpleTestCase):
     def test_a_chosen_entry_that_is_no_address_is_refused(self):
         """Made-up header values gave every request a fresh limit and a fresh flagging network."""
         with self.assertRaisesMessage(ClientAddressError, "not an IP address"):
-            address_from("10.0.0.2", "any text at all, 10.0.0.1", 2)
+            address_from("10.0.0.2", "any text at all, 10.0.0.1", TWO_PROXIES)
 
     def test_a_missing_connection_address_is_refused(self):
         """A unix socket gives no REMOTE_ADDR; that was one bucket "unknown" for everybody."""

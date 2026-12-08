@@ -8,6 +8,10 @@ from django.test import SimpleTestCase, override_settings
 
 from core import links
 
+MAX_AGE_SECONDS = 60
+INSIDE_MAX_AGE_SECONDS = 50
+PAST_MAX_AGE_SECONDS = 70
+
 
 @override_settings(SITE_URL="https://repici.example")
 class AddressTests(SimpleTestCase):
@@ -53,7 +57,9 @@ class SignedTokenTests(SimpleTestCase):
         """An expiry is the only way to end a link that is stored nowhere."""
         token = links.sign({"r": "abc123"}, "salt.one")
         now = time.time()
-        with mock.patch("django.core.signing.time.time", return_value=now + 50):
-            self.assertEqual(links.unsign(token, "salt.one", max_age=60), {"r": "abc123"})
-        with mock.patch("django.core.signing.time.time", return_value=now + 70):
-            self.assertIsNone(links.unsign(token, "salt.one", max_age=60))
+        with mock.patch("django.core.signing.time.time", return_value=now + INSIDE_MAX_AGE_SECONDS):
+            self.assertEqual(
+                links.unsign(token, "salt.one", max_age=MAX_AGE_SECONDS), {"r": "abc123"}
+            )
+        with mock.patch("django.core.signing.time.time", return_value=now + PAST_MAX_AGE_SECONDS):
+            self.assertIsNone(links.unsign(token, "salt.one", max_age=MAX_AGE_SECONDS))
