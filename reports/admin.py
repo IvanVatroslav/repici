@@ -17,8 +17,16 @@ from messaging.services import close_for_hidden_reports
 from . import home_count, photo_names, services
 from .models import NOT_PUBLIC_STATUSES, MatchCandidate, Outcome, Photo, Report, Status
 
+# Widths of a photo's thumbnail in a list and in a report's photo rows, in pixels.
+LIST_THUMB_WIDTH = 80
+INLINE_THUMB_WIDTH = 120
+# The pin's text box, in rows and columns.
+PIN_ROWS = 2
+PIN_COLUMNS = 60
+ROWS_PER_PAGE = 50
 
-def _thumb(photo, size=80):
+
+def _thumb(photo, size=LIST_THUMB_WIDTH):
     if not photo or not photo.thumbnail:
         return _("no photo")
     # No style attribute: the Content-Security-Policy refuses inline styles.
@@ -36,7 +44,9 @@ class PhotoInline(admin.TabularInline):
 
     @admin.display(description=_("Photo"))
     def preview(self, obj):
-        return format_html('<a href="{}" target="_blank">{}</a>', obj.image.url, _thumb(obj, 120))
+        return format_html(
+            '<a href="{}" target="_blank">{}</a>', obj.image.url, _thumb(obj, INLINE_THUMB_WIDTH)
+        )
 
     def has_add_permission(self, request, obj=None):
         return False
@@ -82,11 +92,13 @@ class ReportAdmin(admin.ModelAdmin):
     )
     # The pin as text: Django's map widget needs a CDN and an inline script.
     formfield_overrides = {
-        gis_models.PointField: {"widget": forms.Textarea(attrs={"rows": 2, "cols": 60})}
+        gis_models.PointField: {
+            "widget": forms.Textarea(attrs={"rows": PIN_ROWS, "cols": PIN_COLUMNS})
+        }
     }
     inlines = [PhotoInline, ReportFlagInline]
     actions = ["hide_reports", "unhide_reports", "mark_resolved", "clear_links"]
-    list_per_page = 50
+    list_per_page = ROWS_PER_PAGE
 
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related("photos")
@@ -274,7 +286,7 @@ class MatchCandidateAdmin(admin.ModelAdmin):
     search_fields = ("report_a__public_id", "report_b__public_id")
     ordering = ("-final_score",)
     list_select_related = ("report_a", "report_b", "photo_a", "photo_b")
-    list_per_page = 50
+    list_per_page = ROWS_PER_PAGE
 
     def has_add_permission(self, request):
         return False

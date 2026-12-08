@@ -43,6 +43,13 @@ TITLE_LIMIT = 60
 TITLE_NAME_LIMIT = 30
 DESCRIPTION_LIMIT = 110
 FILE_NAME_LIMIT = 60
+PAGE_DESCRIPTION_LIMIT = 160
+# Characters of the preview image's ETag in its address's ?v=.
+PREVIEW_VERSION_LENGTH = 8
+# A place cut to fit Viber keeps at least this many characters before the ellipsis.
+PLACE_KEPT = 8
+# The on-screen QR code is drawn at this many pixels a module.
+QR_SCREEN_SCALE = 8
 # "đ" has no Unicode decomposition, so it is folded by hand.
 _FOLD = str.maketrans({"đ": "d", "Đ": "D"})
 
@@ -154,7 +161,7 @@ def viber_text(report: PublicReport) -> str:
 
     over = len(text()) - VIBER_LIMIT
     if over > 0:
-        where = cut(where, max(len(ELLIPSIS) + 8, len(where) - over))
+        where = cut(where, max(len(ELLIPSIS) + PLACE_KEPT, len(where) - over))
         over = len(text()) - VIBER_LIMIT
     if over > 0:
         name = cut(name, max(len(ELLIPSIS) + 1, len(name) - over))
@@ -332,7 +339,7 @@ def page_description(report: PublicReport) -> str:
     ask = wording.short_ask(report.report_type, report.species, report.sex).rstrip(":") + "."
     return cut(
         f"{_named(report)}, {area(report)}. {report.event_label} {_short_date(report)}. {ask}",
-        160,
+        PAGE_DESCRIPTION_LIMIT,
     )
 
 
@@ -355,7 +362,7 @@ def file_name(report: PublicReport, kind: str = share_card.POST) -> str:
 def preview_image(report: PublicReport) -> str:
     """The preview image's full address with a cache version: apps that keep
     a picture by its address fetch it again after an edit or "home"."""
-    version = share_card.etag(report, share_card.PREVIEW).strip('"')[:8]
+    version = share_card.etag(report, share_card.PREVIEW).strip('"')[:PREVIEW_VERSION_LENGTH]
     return absolute(reverse("reports:preview_image", args=[report.public_id])) + f"?v={version}"
 
 
@@ -413,7 +420,9 @@ def share_context(report: PublicReport) -> dict:
         # address drawn by segno: no user text reaches this markup. Drawn on
         # white at 8 px a module, about 260 px wide, so it needs no stylesheet.
         "qr_svg": mark_safe(  # noqa: S308
-            codes.qr_code(public_id).svg_inline(border=4, scale=8, light="#fff")
+            codes.qr_code(public_id).svg_inline(
+                border=codes.QR_QUIET_ZONE, scale=QR_SCREEN_SCALE, light="#fff"
+            )
         ),
         # The block's first sentence: for an animal no longer alive, sharing
         # does not raise "the chances", it tells the owner sooner.

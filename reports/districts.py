@@ -26,6 +26,8 @@ from pathlib import Path
 
 from django.contrib.gis.geos import GEOSGeometry, Point
 
+from .geo import WGS84_SRID
+
 DISTRICTS_PATH = Path(__file__).resolve().parent / "data" / "zagreb_districts.geojson"
 NAME_SEPARATOR = " - "  # as the city writes them: "Trešnjevka - sjever"
 # Parts of official names that say which half, not which place: typing
@@ -51,7 +53,7 @@ def load_districts(path: Path) -> tuple[District, ...]:
         raise ValueError(f"No districts in {path}")
     districts = []
     for feature in features:
-        shape = GEOSGeometry(json.dumps(feature["geometry"]), srid=4326)
+        shape = GEOSGeometry(json.dumps(feature["geometry"]), srid=WGS84_SRID)
         districts.append(District(feature["properties"]["name"], shape.extent, shape))
     return tuple(districts)
 

@@ -26,6 +26,15 @@ from adapters import vision
 from reports import images  # noqa: F401 (registers the HEIC opener)
 
 SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif"}
+# Photos are compared two at a time; an animal needs two photos to be a
+# question, and the test needs two animals.
+PAIR = 2
+MIN_PHOTOS_PER_ANIMAL = 2
+MIN_ANIMALS = 2
+# Recall is reported for the right animal among the first 1, 5 and 10.
+RECALL_RANKS = (1, 5, 10)
+LOW_PERCENTILE = 0.05
+HIGH_PERCENTILE = 0.95
 
 
 def _load(path: Path) -> Image.Image:
@@ -71,8 +80,8 @@ class Command(BaseCommand):
                 vectors.append(embedder.embed(img, species))
             if vectors:
                 animals[sub.name] = vectors
-        usable = [name for name, vecs in animals.items() if len(vecs) >= 2]
-        if len(animals) < 2 or not usable:
+        usable = [name for name, vecs in animals.items() if len(vecs) >= MIN_PHOTOS_PER_ANIMAL]
+        if len(animals) < MIN_ANIMALS or not usable:
             raise CommandError("Need at least two animals, and some with two or more photos")
 
         def similarity(a, b):
@@ -92,8 +101,8 @@ class Command(BaseCommand):
         same, different = [], []
         names = list(animals)
         for name in names:
-            same += [similarity(a, b) for a, b in itertools.combinations(animals[name], 2)]
-        for x, y in itertools.combinations(names, 2):
+            same += [similarity(a, b) for a, b in itertools.combinations(animals[name], PAIR)]
+        for x, y in itertools.combinations(names, PAIR):
             different += [similarity(a, b) for a in animals[x] for b in animals[y]]
 
         model, version = vision.current_model()
@@ -102,18 +111,20 @@ class Command(BaseCommand):
         out(f"Animals: {len(animals)} ({len(usable)} with 2+ photos), photos: {total}")
         if total and hasattr(embedder, "detect"):
             out(f"Animal detected (else whole photo): {detected}/{total}")
-        for k in (1, 5, 10):
+        for k in RECALL_RANKS:
             recall = sum(1 for r in ranks if r <= k) / len(ranks)
             out(f"Recall@{k}: {recall:.3f}  ({len(ranks)} questions)")
         threshold = settings.MATCH_MIN_VISUAL
+        low = _percentile(same, LOW_PERCENTILE)
         out(
             f"Same animal, photo pairs: min {min(same):.3f}, "
-            f"5th percentile {_percentile(same, 0.05):.3f}, median {statistics.median(same):.3f}"
+            f"5th percentile {low:.3f}, median {statistics.median(same):.3f}"
         )
         if different:
+            high = _percentile(different, HIGH_PERCENTILE)
             out(
                 f"Different animals, photo pairs: median {statistics.median(different):.3f}, "
-                f"95th percentile {_percentile(different, 0.95):.3f}, max {max(different):.3f}"
+                f"95th percentile {high:.3f}, max {max(different):.3f}"
             )
         kept = sum(1 for s in same if s >= threshold) / len(same)
         out(f"Same-animal pairs at or above MATCH_MIN_VISUAL={threshold}: {kept:.1%}")

@@ -21,6 +21,8 @@ from .models import PUBLIC_ID_ALPHABET, PUBLIC_ID_LENGTH
 
 PRINTED_LENGTH = 6
 SHORTEST = 4
+# The blank border around a QR code, in modules: the QR standard's quiet zone.
+QR_QUIET_ZONE = 4
 # The route's pattern, both cases spelled out (Django anchors the pattern, so
 # an inline (?i) flag cannot be used).
 _LETTERS = PUBLIC_ID_ALPHABET + PUBLIC_ID_ALPHABET.upper()

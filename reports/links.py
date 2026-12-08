@@ -32,6 +32,7 @@ from django.utils.text import get_text_list
 from django.utils.translation import gettext_lazy as _
 
 MAX_LENGTH = 300
+HTTPS_PORT = 443
 
 INSTAGRAM = "instagram"
 TIKTOK = "tiktok"
@@ -163,7 +164,7 @@ def _split(raw: str):
     # to evil.example, and another port is another service on the same name.
     if parts.username is not None or parts.password is not None:
         raise LinkError("user info in the address")
-    if port not in (None, 443):
+    if port not in (None, HTTPS_PORT):
         raise LinkError("unusual port")
     host = (parts.hostname or "").rstrip(".").lower()
     if not host:

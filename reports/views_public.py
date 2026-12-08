@@ -56,8 +56,6 @@ REPORTS_PER_PAGE = 24
 HOME_RECENT_COUNT = 6
 # Two rows are enough to tell one match from several.
 ROWS_TO_TELL_ONE = 2
-# The blank border around the poster's QR code, in modules: the QR standard's quiet zone.
-QR_QUIET_ZONE = 4
 
 
 @require_safe
@@ -269,7 +267,7 @@ def poster(request, public_id: str):
             "report_url_short": codes.typed_address(public_id),
             "description": cut(" ".join(public.description.split()), POSTER_DESCRIPTION_LIMIT),
             # Our own address rendered by segno: no user text reaches this markup.
-            "qr_svg": mark_safe(qr.svg_inline(border=QR_QUIET_ZONE, omitsize=True)),  # noqa: S308
+            "qr_svg": mark_safe(qr.svg_inline(border=codes.QR_QUIET_ZONE, omitsize=True)),  # noqa: S308
         },
     )
 

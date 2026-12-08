@@ -23,6 +23,9 @@ from core.characters import is_ascii_digits, without_format_characters
 
 IBAN_LENGTH = 21  # Croatia: HR, 2 check digits, 7-digit bank code, 10-digit account
 HOLDER_MAX_LENGTH = 70
+COUNTRY_CODE = "HR"
+# An IBAN is printed in groups of four characters.
+PRINTED_GROUP = 4
 _CROATIAN_IBAN = IBANValidator(include_countries=("HR",))
 _GROUPING = re.compile(r"[\s.\-]")
 _LABEL = re.compile(r"^IBAN:?")
@@ -51,7 +54,11 @@ def clean_iban(raw: str) -> str:
         return ""
     # Checked here first so a foreign or cut-off IBAN gets the message that
     # says what a Croatian one looks like, not "check digits do not match".
-    if len(iban) != IBAN_LENGTH or not iban.startswith("HR") or not is_ascii_digits(iban[2:]):
+    if (
+        len(iban) != IBAN_LENGTH
+        or not iban.startswith(COUNTRY_CODE)
+        or not is_ascii_digits(iban[len(COUNTRY_CODE) :])
+    ):
         raise ValidationError(NOT_CROATIAN, code="iban_not_croatian")
     try:
         _CROATIAN_IBAN(iban)
@@ -77,7 +84,7 @@ def validate_iban(value: str) -> None:
 
 def grouped(iban: str) -> str:
     """HR12 1001 0051 8630 0016 0: the usual way to print an IBAN."""
-    return " ".join(iban[i : i + 4] for i in range(0, len(iban), 4))
+    return " ".join(iban[i : i + PRINTED_GROUP] for i in range(0, len(iban), PRINTED_GROUP))
 
 
 @dataclass(frozen=True)

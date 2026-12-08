@@ -18,6 +18,7 @@ from django.urls import reverse
 from . import wording
 from .districts import district_name, public_area
 from .donations import Donation, donation_or_none
+from .geo import COORDINATE_DECIMALS
 from .links import FundraiserLink, VideoLink, fundraiser_or_none, video_or_none
 from .models import FUNDRAISER_TYPES, Outcome, Photo, Report, ReportType, Status
 
@@ -325,8 +326,8 @@ def to_public(report: Report, public_phone: PublicPhone | None = None) -> Public
         age_band_label=_known_label(report, "age_band"),
         has_collar=report.has_collar,
         event_at=report.event_at,
-        lat=round(report.public_location.y, 6),
-        lng=round(report.public_location.x, 6),
+        lat=round(report.public_location.y, COORDINATE_DECIMALS),
+        lng=round(report.public_location.x, COORDINATE_DECIMALS),
         area_name=public_area(report.area_name, district_name(report.public_location)),
         created_at=report.created_at,
         expires_at=report.expires_at,

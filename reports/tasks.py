@@ -12,6 +12,7 @@ from adapters import vision
 from adapters.email import Email, send_in_language
 from contacts import recipients
 from contacts.models import PosterContact
+from core.dates import SECONDS_PER_HOUR
 from core.links import absolute
 from jobs.queue import periodic, task
 from messaging import advice
@@ -254,6 +255,6 @@ def match_report(report_id: int) -> None:
         matching.update_candidates(report)
 
 
-@periodic("reports.expire_due", every_seconds=3600)
+@periodic("reports.expire_due", every_seconds=SECONDS_PER_HOUR)
 def expire_due() -> None:
     expire_due_reports()

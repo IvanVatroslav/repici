@@ -40,6 +40,9 @@ OPEN_FOLDS = "() => document.querySelectorAll('main details').forEach(d => { d.o
 # sideways on purpose (the card strip, the photo strip), the map's own
 # panes, and what is hidden from sight on purpose.
 OVERFLOW = """async () => {
+  const ROUNDING_PX = 0.5;  // a box may be off by this much: rounding
+  const LABEL_CHARS = 30;
+  const SHOWN = 10;
   await document.fonts.ready;
   const width = document.documentElement.clientWidth;
   const skip = '.leaflet-container, .cards-strip > *, .gallery > *, .hp-field, '
@@ -49,21 +52,29 @@ OVERFLOW = """async () => {
     if (el.closest(skip)) continue;
     const box = el.getBoundingClientRect();
     if (!box.width || !box.height) continue;
-    if (box.right > width + 0.5 || box.left < -0.5) {
+    if (box.right > width + ROUNDING_PX || box.left < -ROUNDING_PX) {
       out.push(`${el.tagName.toLowerCase()}.${String(el.className).trim().replace(/\\s+/g, '.')} `
-        + `"${(el.innerText || '').trim().slice(0, 30)}" `
+        + `"${(el.innerText || '').trim().slice(0, LABEL_CHARS)}" `
         + `${Math.round(box.left)}..${Math.round(box.right)}`);
     }
   }
-  return {width, overflowing: out.slice(0, 10)};
+  return {width, overflowing: out.slice(0, SHOWN)};
 }"""
 
 # Every visible pill in <main>: buttons, chips, badges and the choice pills
 # of forms and filters. A pill is one line, exactly its height, and what is
 # in it stays inside its border.
 PILLS = """async () => {
+  // Buttons and choice pills are 48 px tall, chips and badges 24 px.
+  const BUTTON_PX = 48;
+  const CHIP_PX = 24;
+  const ROUNDING_PX = 0.5;  // a box may be off by this much: rounding
+  const LABEL_CHARS = 30;
+  const SHOWN = 10;
   await document.fonts.ready;
-  const kinds = [['.button', 48], ['.choices label', 48], ['.chip', 24], ['.badge', 24]];
+  const kinds = [
+    ['.button', BUTTON_PX], ['.choices label', BUTTON_PX], ['.chip', CHIP_PX], ['.badge', CHIP_PX],
+  ];
   const out = [];
   for (const [selector, height] of kinds) {
     for (const el of document.querySelectorAll(`main ${selector}`)) {
@@ -71,15 +82,16 @@ PILLS = """async () => {
       if (!el.checkVisibility()) continue;
       const box = el.getBoundingClientRect();
       if (!box.width) continue;
-      const name = `${selector} "${(el.innerText || '').trim().slice(0, 30)}"`;
-      if (Math.abs(box.height - height) > 0.5) {
+      const name = `${selector} "${(el.innerText || '').trim().slice(0, LABEL_CHARS)}"`;
+      if (Math.abs(box.height - height) > ROUNDING_PX) {
         out.push(`${name} is ${box.height.toFixed(1)} px tall, not ${height}`);
         continue;
       }
       const range = document.createRange();
       range.selectNodeContents(el);
       const parts = [...range.getClientRects()].filter(r => r.width && r.height);
-      const inside = parts.every(r => r.left >= box.left - 0.5 && r.right <= box.right + 0.5);
+      const inside = parts.every(
+        r => r.left >= box.left - ROUNDING_PX && r.right <= box.right + ROUNDING_PX);
       if (!inside || el.scrollWidth > el.clientWidth + 1) {
         const right = Math.max(...parts.map(r => r.right));
         out.push(`${name}: its content runs to ${right.toFixed(1)}, `
@@ -87,7 +99,7 @@ PILLS = """async () => {
       }
     }
   }
-  return out.slice(0, 10);
+  return out.slice(0, SHOWN);
 }"""
 
 # The filter chips of report types: [left, top, width, height] each.
@@ -321,17 +333,20 @@ HEADER_ITEMS = """async () => {
 # Notices and tiles: what breaks the contract (white, a thin line and a 4px
 # left rule; a tile's heading an h2 of 20/28).
 NOTICES_AND_TILES = """async () => {
+  const WHITE = 'rgb(255, 255, 255)';
+  const RULE_PX = 4;
+  const LABEL_CHARS = 30;
   await document.fonts.ready;
   const wrong = [];
   for (const el of document.querySelectorAll('main .status-band, main .notice, main .message')) {
     if (!el.checkVisibility()) continue;
     const s = getComputedStyle(el);
-    const name = `${el.className} "${(el.innerText || '').trim().slice(0, 30)}"`;
-    if (s.backgroundColor !== 'rgb(255, 255, 255)') {
+    const name = `${el.className} "${(el.innerText || '').trim().slice(0, LABEL_CHARS)}"`;
+    if (s.backgroundColor !== WHITE) {
       wrong.push(`${name} is filled ${s.backgroundColor}`);
     }
     const sides = [s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth].map(parseFloat);
-    if (sides.some(w => w !== 1) || parseFloat(s.borderLeftWidth) !== 4) {
+    if (sides.some(w => w !== 1) || parseFloat(s.borderLeftWidth) !== RULE_PX) {
       wrong.push(`${name} has borders ${sides.join('/')} and a ${s.borderLeftWidth} left rule`);
     }
   }
@@ -339,7 +354,7 @@ NOTICES_AND_TILES = """async () => {
     if (!tile.checkVisibility()) continue;
     const head = tile.querySelector('.next-title');
     if (!head) {
-      wrong.push(`a tile has no heading: "${tile.innerText.trim().slice(0, 30)}"`);
+      wrong.push(`a tile has no heading: "${tile.innerText.trim().slice(0, LABEL_CHARS)}"`);
       continue;
     }
     const s = getComputedStyle(head);
@@ -415,6 +430,8 @@ SHARE_BLOCK = """async () => {
 # A dot is a "·" in the text or one drawn before a part and not hidden by
 # the clipping box.
 CARD_DATES = """async () => {
+  // Words whose tops are closer than this stand on one line.
+  const SAME_LINE_PX = 4;
   await document.fonts.ready;
   const wrong = [];
   for (const time of document.querySelectorAll('main .card-meta time')) {
@@ -442,7 +459,7 @@ CARD_DATES = """async () => {
     }
     const rows = [];
     for (const t of tokens) {
-      const row = rows.find(row => Math.abs(row[0].top - t.top) < 4);
+      const row = rows.find(row => Math.abs(row[0].top - t.top) < SAME_LINE_PX);
       if (row) row.push(t); else rows.push([t]);
     }
     for (const row of rows) {
@@ -460,6 +477,8 @@ CARD_DATES = """async () => {
 # Points 21px above, below, left and right of the middle of each element:
 # those a tap would not reach it at.
 TAP_TARGETS = """async (selectors) => {
+  // "each is reached 21 px from its middle in every direction"
+  const REACH_PX = 21;
   await document.fonts.ready;
   const missed = [];
   for (const [name, selector] of Object.entries(selectors)) {
@@ -468,7 +487,7 @@ TAP_TARGETS = """async (selectors) => {
     el.scrollIntoView({block: 'center'});
     const b = el.getBoundingClientRect();
     const x = b.left + b.width / 2, y = b.top + b.height / 2;
-    for (const [dx, dy] of [[0, -21], [0, 21], [-21, 0], [21, 0]]) {
+    for (const [dx, dy] of [[0, -REACH_PX], [0, REACH_PX], [-REACH_PX, 0], [REACH_PX, 0]]) {
       const hit = document.elementFromPoint(x + dx, y + dy);
       if (!hit || !(hit === el || el.contains(hit))) {
         const size = `${b.width.toFixed(0)}x${b.height.toFixed(0)}`;
@@ -517,6 +536,8 @@ UNDER_MAP = """async () => {
 # The first link after the h1 ("Pogledaj oglas" in a conversation): an
 # action on its own line, 48px tall, like the manage page's link.
 LINK_UNDER_TITLE = """async () => {
+  // 48 px, less rounding.
+  const MIN_HEIGHT_PX = 47.5;
   await document.fonts.ready;
   const h1 = document.querySelector('main h1');
   const link = [...document.querySelectorAll('main a')].find(
@@ -526,12 +547,14 @@ LINK_UNDER_TITLE = """async () => {
   const name = link.innerText.trim(), height = link.getBoundingClientRect().height;
   const wrong = [];
   if (!link.classList.contains('link-action')) wrong.push(`"${name}" is a link in a sentence`);
-  if (height < 47.5) wrong.push(`"${name}" is ${height.toFixed(0)} px tall`);
+  if (height < MIN_HEIGHT_PX) wrong.push(`"${name}" is ${height.toFixed(0)} px tall`);
   return wrong;
 }"""
 
 # Every <summary> in main is 16px, and nothing inside it is larger.
 SUMMARIES = """async () => {
+  const SUMMARY_PX = 16;
+  const LABEL_CHARS = 40;
   await document.fonts.ready;
   const wrong = [];
   for (const s of document.querySelectorAll('main summary')) {
@@ -539,8 +562,8 @@ SUMMARIES = """async () => {
     const sizes = [s, ...s.querySelectorAll('*')]
       .map(el => parseFloat(getComputedStyle(el).fontSize));
     const own = parseFloat(getComputedStyle(s).fontSize);
-    if (own !== 16 || Math.max(...sizes) > 16) {
-      wrong.push(`"${s.innerText.trim().slice(0, 40)}" is ${Math.max(...sizes)} px`);
+    if (own !== SUMMARY_PX || Math.max(...sizes) > SUMMARY_PX) {
+      wrong.push(`"${s.innerText.trim().slice(0, LABEL_CHARS)}" is ${Math.max(...sizes)} px`);
     }
   }
   return wrong;
@@ -549,6 +572,8 @@ SUMMARIES = """async () => {
 # The share block's WhatsApp, Viber and Facebook: 16px like every other
 # button, at least 12px between the label (with its mark) and each side.
 APP_PILL_TYPE = """async () => {
+  // 12 px beside each label, less rounding.
+  const MIN_SIDE_PX = 11.5;
   await document.fonts.ready;
   const wrong = [];
   let seen = 0;
@@ -562,7 +587,7 @@ APP_PILL_TYPE = """async () => {
     const words = range.getBoundingClientRect(), box = b.getBoundingClientRect();
     const border = parseFloat(s.borderLeftWidth);
     const left = words.left - box.left - border, right = box.right - border - words.right;
-    if (Math.min(left, right) < 11.5) {
+    if (Math.min(left, right) < MIN_SIDE_PX) {
       wrong.push(`"${name}" has ${left.toFixed(1)} and ${right.toFixed(1)} px beside its label`);
     }
   }
@@ -573,6 +598,9 @@ APP_PILL_TYPE = """async () => {
 # The image page's formats are a choice: the choice chips' 14px semibold, a
 # thin grey line; the chosen one tinted with the 2px violet border.
 FORMAT_CHIPS = """async () => {
+  const CHOSEN_BORDER = '2px rgb(91, 42, 165)';
+  const CHOSEN_FILL = 'rgb(243, 238, 251)';
+  const BORDER = '1px rgb(123, 120, 134)';
   await document.fonts.ready;
   const wrong = [];
   const pills = [...document.querySelectorAll('main .image-kinds a')];
@@ -584,10 +612,10 @@ FORMAT_CHIPS = """async () => {
     }
     const border = `${s.borderTopWidth} ${s.borderTopColor}`;
     if (a.hasAttribute('aria-current')) {
-      if (border !== '2px rgb(91, 42, 165)' || s.backgroundColor !== 'rgb(243, 238, 251)') {
+      if (border !== CHOSEN_BORDER || s.backgroundColor !== CHOSEN_FILL) {
         wrong.push(`the chosen "${name}" has a ${border} border on ${s.backgroundColor}`);
       }
-    } else if (border !== '1px rgb(123, 120, 134)') {
+    } else if (border !== BORDER) {
       wrong.push(`"${name}" has a ${border} border`);
     }
   }
@@ -622,23 +650,27 @@ RIGHT_EDGES = """async (groups) => {
 # A form's labels are 500, as on the posting form; chips, tick boxes and the
 # photo area have their own.
 FORM_LABELS = """async () => {
+  const LABEL_CHARS = 40;
   await document.fonts.ready;
   return [...document.querySelectorAll('main label')]
     .filter(l => l.checkVisibility())
     .filter(l => !l.closest('.choices, .checkbox-field, .photo-drop, .hp-field'))
     .filter(l => getComputedStyle(l).fontWeight !== '500')
-    .map(l => `"${l.innerText.trim().slice(0, 40)}" is ${getComputedStyle(l).fontWeight}`);
+    .map(l => `"${l.innerText.trim().slice(0, LABEL_CHARS)}" is ${getComputedStyle(l).fontWeight}`);
 }"""
 
 # "Ili objavi oglas:" on the not-found page: 24px above it, 8px under it.
 NOT_FOUND_GAPS = """async () => {
+  const ABOVE_PX = 24;
+  const BELOW_PX = 8;
+  const ROUNDING_PX = 0.5;  // a box may be off by this much: rounding
   await document.fonts.ready;
   const line = document.querySelector('main .not-found-more');
   if (!line) return ['no "Or post a report"'];
   const box = line.getBoundingClientRect();
   const above = box.top - line.previousElementSibling.getBoundingClientRect().bottom;
   const below = line.nextElementSibling.getBoundingClientRect().top - box.bottom;
-  return Math.abs(above - 24) > .5 || Math.abs(below - 8) > .5
+  return Math.abs(above - ABOVE_PX) > ROUNDING_PX || Math.abs(below - BELOW_PX) > ROUNDING_PX
     ? [`${above.toFixed(1)} px above and ${below.toFixed(1)} px below`] : [];
 }"""
 
@@ -646,6 +678,7 @@ NOT_FOUND_GAPS = """async () => {
 # border of a block at least 100px wide, rules within a pixel counted once.
 # Scripts put it first in their body.
 RULES = """
+  const RULE_MIN_WIDTH_PX = 100;
 const rules = () => {
   const ys = [];
   const drawn = (style, side) => parseFloat(style[`border${side}Width`]) > 0
@@ -655,7 +688,7 @@ const rules = () => {
     const style = getComputedStyle(el);
     if (style.display.startsWith('inline') || !el.checkVisibility()) continue;
     const box = el.getBoundingClientRect();
-    if (box.width < 100) continue;
+    if (box.width < RULE_MIN_WIDTH_PX) continue;
     // Each rule at its lower edge, whichever side draws it.
     if (drawn(style, 'Top')) ys.push(box.top + parseFloat(style.borderTopWidth));
     if (drawn(style, 'Bottom')) ys.push(box.bottom);
@@ -670,17 +703,20 @@ const rules = () => {
 VIDEO_AND_FUNDRAISER = (
     "async () => {\n"
     + RULES
-    + """  await document.fonts.ready;
+    + """  const ROUNDING_PX = 0.5;  // a box may be off by this much: rounding
+  // 32 px plus rounding.
+  const MAX_GAP_PX = 32.5;
+  await document.fonts.ready;
   const video = document.querySelector('main section.video');
   const fundraiser = document.querySelector('main section.fundraiser');
   if (!video || !fundraiser) return ['no video or no fundraiser'];
   const wrong = [], lines = rules();
   const gaps = [video, fundraiser].map(section => {
     const top = section.querySelector('h2').getBoundingClientRect().top;
-    const above = lines.filter(y => y <= top + .5);
+    const above = lines.filter(y => y <= top + ROUNDING_PX);
     return above.length ? top - Math.max(...above) : Infinity;
   });
-  if (Math.abs(gaps[0] - gaps[1]) > .5 || gaps[0] > 32.5) {
+  if (Math.abs(gaps[0] - gaps[1]) > ROUNDING_PX || gaps[0] > MAX_GAP_PX) {
     wrong.push(`the video's heading is ${gaps[0].toFixed(1)} px under a rule, `
       + `the fundraiser's ${gaps[1].toFixed(1)} px`);
   }
@@ -698,6 +734,9 @@ VIDEO_AND_FUNDRAISER = (
 # The group text's steps: a lead line and a numbered list of at least two
 # steps, in help text.
 GROUP_STEPS = """async () => {
+  const LABEL_CHARS = 30;
+  // A numbered list of at least two steps.
+  const MIN_STEPS = 2;
   await document.fonts.ready;
   const wrong = [];
   let seen = 0;
@@ -705,8 +744,10 @@ GROUP_STEPS = """async () => {
     if (!group.checkVisibility()) continue;
     seen++;
     const list = group.querySelector('ol');
-    const lead = (group.querySelector('.spread-steps') || group).innerText.trim().slice(0, 30);
-    if (!list || list.querySelectorAll('li').length < 2) wrong.push(`"${lead}" is one paragraph`);
+    const lead = (group.querySelector('.spread-steps') || group).innerText.trim()
+      .slice(0, LABEL_CHARS);
+    if (!list || list.querySelectorAll('li').length < MIN_STEPS)
+      wrong.push(`"${lead}" is one paragraph`);
     else if (getComputedStyle(list).fontSize !== '14px') {
       wrong.push(`the steps are ${getComputedStyle(list).fontSize}`);
     }
@@ -736,8 +777,8 @@ SPACING = """async () => {
     if (el.matches(INSIDE)) return;
     // A block with words of its own, or inline words beside its blocks, is
     // one block of text, not a stack of parts.
-    if ([...el.childNodes].some(n => (n.nodeType === 3 && n.textContent.trim())
-      || (n.nodeType === 1 && getComputedStyle(n).display.startsWith('inline')
+    if ([...el.childNodes].some(n => (n.nodeType === Node.TEXT_NODE && n.textContent.trim())
+      || (n.nodeType === Node.ELEMENT_NODE && getComputedStyle(n).display.startsWith('inline')
         && n.innerText.trim()))) return;
     const parts = [...el.children].filter(k => {
       if (!shown(k)) return false;
@@ -765,6 +806,9 @@ SPACING = """async () => {
 # start shows. A dot is a "·" in the text or drawn before a part (::before)
 # and hidden where an ancestor clips it.
 DATE_BREAKS = """async () => {
+  const LABEL_CHARS = 60;
+  // Tokens whose tops differ by this much stand on different lines.
+  const NEW_LINE_PX = 6;
   await document.fonts.ready;
   const wrong = [];
   const blocks = [...new Set([...document.querySelectorAll('main time')]
@@ -800,18 +844,18 @@ DATE_BREAKS = """async () => {
           inTime: !!node.parentElement.closest('time')});
       }
     }
-    const said = block.innerText.trim().replace(/\\s+/g, ' ').slice(0, 60);
+    const said = block.innerText.trim().replace(/\\s+/g, ' ').slice(0, LABEL_CHARS);
     let prev = -1;
     for (let i = 0; i < tokens.length; i++) {
       if (!tokens[i].shown) {
         // A hidden dot must stand at a line's start: the line breaks around it.
         const next = tokens.slice(i + 1).find(t => t.shown);
-        if (prev >= 0 && next && next.top - tokens[prev].top < 6) {
+        if (prev >= 0 && next && next.top - tokens[prev].top < NEW_LINE_PX) {
           wrong.push(`a dot is missing in "${said}"`);
         }
         continue;
       }
-      if (prev >= 0 && tokens[i].top - tokens[prev].top >= 6) {
+      if (prev >= 0 && tokens[i].top - tokens[prev].top >= NEW_LINE_PX) {
         const a = tokens[prev], b = tokens[i];
         const between = tokens.slice(prev + 1, i).some(t => t.dot);
         if (a.dot) wrong.push(`a line ends with a dot in "${said}"`);
@@ -826,6 +870,9 @@ DATE_BREAKS = """async () => {
 
 # A help line under a button (or under the map's legend) stands 8px under it.
 HELP_UNDER_BUTTONS = """async () => {
+  const GAP_PX = 8;
+  const ROUNDING_PX = 0.5;  // a box may be off by this much: rounding
+  const LABEL_CHARS = 40;
   await document.fonts.ready;
   const wrong = [];
   for (const help of document.querySelectorAll('main .help')) {
@@ -839,8 +886,8 @@ HELP_UNDER_BUTTONS = """async () => {
         b => b.checkVisibility() && Math.abs(b.getBoundingClientRect().bottom - bottom) < 1);
     if (!above) continue;
     const gap = help.getBoundingClientRect().top - above.getBoundingClientRect().bottom;
-    if (Math.abs(gap - 8) > .5) {
-      const said = help.innerText.trim().slice(0, 40);
+    if (Math.abs(gap - GAP_PX) > ROUNDING_PX) {
+      const said = help.innerText.trim().slice(0, LABEL_CHARS);
       wrong.push(`"${said}" is ${gap.toFixed(1)} px under the button`);
     }
   }
@@ -849,6 +896,8 @@ HELP_UNDER_BUTTONS = """async () => {
 
 # "Kopiraj IBAN" stands on its own line, 8px under the number, at its left.
 IBAN_BUTTON = """async () => {
+  const GAP_PX = 8;
+  const ROUNDING_PX = 0.5;  // a box may be off by this much: rounding
   await document.fonts.ready;
   const buttons = [...document.querySelectorAll('main .donation [data-copy]')]
     .filter(b => b.checkVisibility());
@@ -858,7 +907,7 @@ IBAN_BUTTON = """async () => {
     const number = button.closest('dd').querySelector('.iban').getBoundingClientRect();
     const box = button.getBoundingClientRect();
     const gap = box.top - number.bottom, left = box.left - number.left;
-    if (Math.abs(gap - 8) > .5 || Math.abs(left) > .5) {
+    if (Math.abs(gap - GAP_PX) > ROUNDING_PX || Math.abs(left) > ROUNDING_PX) {
       wrong.push(`the button is ${gap.toFixed(1)} px under the number, `
         + `${left.toFixed(1)} px right`);
     }
@@ -868,6 +917,7 @@ IBAN_BUTTON = """async () => {
 
 # Every chip and badge in main is one height.
 CHIP_HEIGHTS = """async () => {
+  const SHOWN_LABELS = 4;
   await document.fonts.ready;
   const chips = [...document.querySelectorAll('main .chip, main .badge')]
     .filter(c => c.checkVisibility());
@@ -878,8 +928,9 @@ CHIP_HEIGHTS = """async () => {
     (heights[h] = heights[h] || []).push(c.innerText.trim());
   }
   const sizes = Object.keys(heights);
-  if (sizes.length < 2) return [];
-  return [sizes.map(h => `${h} px: ${[...new Set(heights[h])].slice(0, 4).join(', ')}`).join('; ')];
+  if (sizes.length <= 1) return [];
+  const shown = h => [...new Set(heights[h])].slice(0, SHOWN_LABELS).join(', ');
+  return [sizes.map(h => `${h} px: ${shown(h)}`).join('; ')];
 }"""
 
 # Between the share block's last fold and what follows it (the video, the
@@ -910,6 +961,7 @@ ONE_RULE_AFTER_SHARING = (
 # edge (the reading column's content box); buttons, chips, the app pills and
 # the look-alike cards keep their own widths.
 COLUMN_EDGES = """async () => {
+  const MIN_WIDTH_PX = 100;
   await document.fonts.ready;
   const column = document.querySelector('main h1').closest('.wrap');
   const style = getComputedStyle(column);
@@ -925,7 +977,7 @@ COLUMN_EDGES = """async () => {
     const s = getComputedStyle(el);
     if (s.display.startsWith('inline') || !painted(s)) continue;
     const box = el.getBoundingClientRect();
-    if (box.width < 100) continue;
+    if (box.width < MIN_WIDTH_PX) continue;
     if (Math.abs(box.right - edge) > 1) {
       const name = el.tagName.toLowerCase() + [...el.classList].map(c => '.' + c).join('');
       wrong.push(`${name} ends at ${box.right.toFixed(0)}, the column at ${edge.toFixed(0)}`);

@@ -28,6 +28,7 @@ from pgvector.django import CosineDistance
 from PIL import Image
 
 from adapters import vision
+from core.dates import SECONDS_PER_DAY
 
 from .images import hamming
 from .models import MatchCandidate, MatchStatus, Photo, Report, ReportType, Size, Status
@@ -41,6 +42,16 @@ SIZE_ORDER = [Size.SMALL, Size.MEDIUM, Size.LARGE]
 WEIGHTS = {"visual": 0.70, "attributes": 0.10, "geo": 0.10, "time": 0.10}
 GEO_HALF_KM = 2.0
 TIME_HALF_DAYS = 14.0
+# Photos of other reports compared with each of the report's own, nearest first.
+NEAREST_PHOTOS = 500
+# The attribute score with nothing to compare, and the part for a collar seen
+# on one side only: a collar can come off, so a difference only halves it.
+NEUTRAL_SCORE = 0.5
+COLLAR_DIFFERENCE_SCORE = 0.5
+# The size part by how many sizes apart the two are; further apart scores 0.
+SIZE_GAP_SCORES = {0: 1.0, 1: 0.5}
+# A score halves with every GEO_HALF_KM and every TIME_HALF_DAYS.
+HALF = 0.5
 
 
 # --- Embedding ----------------------------------------------------------------
@@ -147,7 +158,7 @@ def best_photo_pairs(report: Report, candidate_ids: list[int]) -> dict[int, _Bes
                 embedding_model_version=version,
             )
             .annotate(distance=CosineDistance("embedding", own.embedding))
-            .order_by("distance")[:500]
+            .order_by("distance")[:NEAREST_PHOTOS]
         )
         for other in nearest:
             if _is_same_picture(own, other):
@@ -177,22 +188,21 @@ def attribute_score(x: Report, y: Report) -> float:
         parts.append(1.0 if x.sex == y.sex else 0.0)
     if x.size in SIZE_ORDER and y.size in SIZE_ORDER:
         gap = abs(SIZE_ORDER.index(x.size) - SIZE_ORDER.index(y.size))
-        parts.append({0: 1.0, 1: 0.5}.get(gap, 0.0))
+        parts.append(SIZE_GAP_SCORES.get(gap, 0.0))
     if "unknown" not in (x.coat_pattern, y.coat_pattern):
         parts.append(1.0 if x.coat_pattern == y.coat_pattern else 0.0)
     if x.has_collar is not None and y.has_collar is not None:
-        # A collar can come off, so a difference only halves this part.
-        parts.append(1.0 if x.has_collar == y.has_collar else 0.5)
-    return sum(parts) / len(parts) if parts else 0.5
+        parts.append(1.0 if x.has_collar == y.has_collar else COLLAR_DIFFERENCE_SCORE)
+    return sum(parts) / len(parts) if parts else NEUTRAL_SCORE
 
 
 def geo_score(distance_km: float) -> float:
-    return 0.5 ** (distance_km / GEO_HALF_KM)
+    return HALF ** (distance_km / GEO_HALF_KM)
 
 
 def time_score(x: Report, y: Report) -> float:
-    days = abs((x.event_at - y.event_at).total_seconds()) / 86400
-    return 0.5 ** (days / TIME_HALF_DAYS)
+    days = abs((x.event_at - y.event_at).total_seconds()) / SECONDS_PER_DAY
+    return HALF ** (days / TIME_HALF_DAYS)
 
 
 def fuse(visual: float, attributes: float, geo: float, time: float) -> float:

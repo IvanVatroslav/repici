@@ -23,6 +23,7 @@ import logging
 
 from django.conf import settings
 
+from core.dates import SECONDS_PER_DAY
 from core.links import sign, unsign
 from jobs.queue import enqueue
 
@@ -51,7 +52,7 @@ def check_action_token(token: str, public_id: str, action: str, run: int) -> str
     data = unsign(token, ACTION_SALT)
     if data is None or data.get("r") != public_id or data.get("a") != action:
         return FORGED
-    max_age = settings.NUDGE_LINK_MAX_AGE_DAYS * 24 * 3600
+    max_age = settings.NUDGE_LINK_MAX_AGE_DAYS * SECONDS_PER_DAY
     if data.get("n") != run or unsign(token, ACTION_SALT, max_age=max_age) is None:
         return DEAD
     return VALID

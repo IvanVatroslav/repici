@@ -21,6 +21,7 @@ from .forms import ReportCreateForm
 from .geo import make_point
 from .images import ProcessedPhoto
 from .models import (
+    LANGUAGE_MAX_LENGTH,
     Outcome,
     Photo,
     Report,
@@ -32,6 +33,9 @@ from .models import (
 )
 
 logger = logging.getLogger(__name__)
+
+# Photos are first moved to positions this far up, clear of any real position.
+RENUMBER_OFFSET = 1000
 
 
 def queue_matching(report: Report, photo_ids: list[int] | None = None) -> None:
@@ -81,9 +85,8 @@ def _renumber(report: Report, ordered_ids: list[int]) -> None:
     Two passes, because (report, position) is unique and Postgres checks the
     constraint row by row.
     """
-    offset = 1000
     for i, pk in enumerate(ordered_ids):
-        Photo.objects.filter(pk=pk, report=report).update(position=offset + i)
+        Photo.objects.filter(pk=pk, report=report).update(position=RENUMBER_OFFSET + i)
     for i, pk in enumerate(ordered_ids):
         Photo.objects.filter(pk=pk, report=report).update(position=i)
 
@@ -158,7 +161,7 @@ def create_report(form: ReportCreateForm) -> Report:
         with transaction.atomic():
             report = form.save(commit=False)
             report.report_type = form.report_type
-            report.language = (get_language() or "hr")[:8]
+            report.language = (get_language() or "hr")[:LANGUAGE_MAX_LENGTH]
             form.apply_to(report)
             report.save()
 

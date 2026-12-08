@@ -65,6 +65,8 @@ LOOSE_IBAN = re.compile(
 )
 # The old Croatian account number: seven digits, a dash, ten digits
 # ("2360000-1101234565"). A 15-digit microchip number is not one.
+# Real account numbers are mostly digits; this many keeps words out.
+ACCOUNT_MIN_DIGITS = 15
 OLD_ACCOUNT = re.compile(r"(?<!\d)\d{7}[ \t]?-?[ \t]?\d{10}(?!\d)")
 # "Telegram: nasaomacu": a chat app, a colon and one name. Only when the name
 # ends the sentence or looks like a user name (a digit, "_" or "."), so
@@ -165,8 +167,7 @@ def _contains_link(seen: str) -> bool:
 
 def _contains_account_number(seen: str) -> bool:
     for match in LOOSE_IBAN.finditer(seen):
-        # Real account numbers are mostly digits; this keeps words out.
-        if sum(c.isdigit() for c in match.group()) >= 15:
+        if sum(c.isdigit() for c in match.group()) >= ACCOUNT_MIN_DIGITS:
             return True
     return bool(OLD_ACCOUNT.search(seen) or ANNOUNCED_ACCOUNT.search(seen))
 
