@@ -1895,6 +1895,12 @@ were chosen for you while rolling it out to the rest:
    connection (60 a day, 3 a day about one report) and per sender address
    (5 a day), so many connections and addresses can each start a
    conversation with one poster.
+5. **Two quiet defaults** (seen on 8 December 2026, left as they are): a
+   "near" search on the reports list with a place and no distance uses
+   5 km without saying so (`reports/forms.py`, `DEFAULT_NEAR_KM`), and a
+   photo whose GPS lacks its N/S or E/W tag is read as north and east
+   (`reports/images.py`, `extract_gps`). Say it on the page, refuse the
+   input, or keep them.
 
 ## Things only you can do
 
