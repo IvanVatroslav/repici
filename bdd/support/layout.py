@@ -993,8 +993,40 @@ COLUMN_EDGES = """async () => {
   return [...new Set(wrong)];
 }"""
 
+# Every "e-mail" the server wrapped (core/no_break.py) stands on one line and
+# keeps the space before it, in a flex link or button too.
+EMAIL_WORDS = r"""async () => {
+  // Characters whose tops differ by this much stand on different lines.
+  const NEW_LINE_PX = 6;
+  // A space is wider than this; two letters with no space between are closer.
+  const SPACE_PX = 2;
+  await document.fonts.ready;
+  const box = (node, i) => { const range = document.createRange();
+    range.setStart(node, i); range.setEnd(node, i + 1); return range.getBoundingClientRect(); };
+  const words = [...document.querySelectorAll('body .no-break')]
+    .filter(w => w.parentElement.checkVisibility() && w.firstChild);
+  if (document.documentElement.lang === 'hr' && !words.length) return ['no e-mail shown'];
+  const wrong = [];
+  for (const word of words) {
+    const text = word.firstChild;
+    const first = box(text, 0), last = box(text, text.length - 1);
+    const said = word.parentElement.textContent.trim().replace(/\s+/g, ' ');
+    if (!first.width) continue;
+    if (last.top - first.top >= NEW_LINE_PX) wrong.push(`"${said}" breaks inside "e-mail"`);
+    const before = word.previousSibling;
+    if (!before || before.nodeType !== Node.TEXT_NODE || !/\S\s+$/.test(before.data)) continue;
+    const end = before.data.trimEnd().length - 1;
+    const letter = box(before, end);
+    if (Math.abs(letter.top - first.top) < NEW_LINE_PX && first.left - letter.right < SPACE_PX) {
+      wrong.push(`"${said}" lost the space before "e-mail"`);
+    }
+  }
+  return wrong;
+}"""
+
 CHECKS = {
     "no date breaks inside itself": (DATE_BREAKS, None),
+    "no e-mail breaks at its hyphen or loses its space": (EMAIL_WORDS, None),
     "a help line stands 8 px under its button": (HELP_UNDER_BUTTONS, None),
     "Kopiraj IBAN stands 8 px under the number": (IBAN_BUTTON, None),
     "every chip is one height": (CHIP_HEIGHTS, None),

@@ -10,14 +10,14 @@ class WrapEmailWordTests(SimpleTestCase):
         """A phone must not end a line with "e-", and "e-mailom" keeps its ending."""
         self.assertEqual(
             wrap_email_word("<p>Javit ćemo ti e-mailom.</p>"),
-            '<p>Javit ćemo ti <span class="nowrap">e-mail</span>om.</p>',
+            '<p>Javit ćemo ti <span class="no-break">e-mail</span>om.</p>',
         )
 
     def test_capitals_are_kept(self):
         """The capital in "E-mail" at a sentence's start is wrapped as written."""
         self.assertEqual(
             wrap_email_word("<p>E-mail adresa</p>"),
-            '<p><span class="nowrap">E-mail</span> adresa</p>',
+            '<p><span class="no-break">E-mail</span> adresa</p>',
         )
 
     def test_attributes_are_left_alone(self):
@@ -52,5 +52,5 @@ class WrapEmailWordTests(SimpleTestCase):
         """The positions must stay right after entities and line breaks."""
         self.assertEqual(
             wrap_email_word("<ul>\n<li>A &amp; B</li>\n<li>Piši &amp; e-mail</li></ul>"),
-            '<ul>\n<li>A &amp; B</li>\n<li>Piši &amp; <span class="nowrap">e-mail</span></li></ul>',
+            '<ul>\n<li>A &amp; B</li>\n<li>Piši &amp; <span class="no-break">e-mail</span></li></ul>',
         )

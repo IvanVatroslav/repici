@@ -3,7 +3,7 @@
 A browser may break a line after any hyphen, and CSS cannot forbid that
 inside a text node, so on a phone "e-" ended a line and "mail" began the
 next in about 145 Croatian strings. ``NoBreakEmailMiddleware`` wraps the
-word in every HTML page in ``<span class="nowrap">`` (``static/css/site.css``)
+word in every HTML page in ``<span class="no-break">`` (``static/css/site.css``)
 after it is rendered, so the strings, the catalogues and the tests keep the
 plain word. Only text a person reads is touched: never a tag, an attribute,
 a form's value or a raw-text element. Emails are not HTTP responses and are
@@ -13,7 +13,7 @@ never wrapped.
 import re
 from html.parser import HTMLParser
 
-NO_BREAK_CLASS = "nowrap"
+NO_BREAK_CLASS = "no-break"
 NO_BREAK_OPEN = f'<span class="{NO_BREAK_CLASS}">'
 NO_BREAK_CLOSE = "</span>"
 HTML_CONTENT_TYPE = "text/html"

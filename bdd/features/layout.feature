@@ -217,6 +217,10 @@ Feature: The pages hold their shape on every screen and in both languages
     And Marko checks that "no date breaks inside itself" on the conversation, the home page and the list of reports at 320, 375 and 390 px, in Croatian and in English
     Then nothing breaks it
 
+  Scenario: "e-mail" never breaks at its hyphen and keeps the space before it
+    When Marko checks that "no e-mail breaks at its hyphen or loses its space" on the form for a lost pet and the privacy page at 320 and 375 px, in Croatian and in English
+    Then nothing breaks it
+
   Scenario: A help line stands 8 px under the button it belongs to
     Given Ana has confirmed her email address
     When Ana checks that "a help line stands 8 px under its button" on the manage page, the page that asks how the search ended, the map of reports, the report page and the form for a lost pet at 320, 375 and 1280 px, in Croatian and in English
