@@ -1379,5 +1379,4 @@ the sent button's state was not recorded), which passed when rerun
 alone. The new found_dead scenario was seen failing with the CSS swap
 disabled. `make test` (590), `make check`, ruff check and format passed;
 `make bdd-tour` passed (10) and the changed pages were looked at in its
-screenshots. Not seen: a real phone, Firefox or Safari (which ignore
-`text-wrap: pretty`).
+screenshots. Not seen: a real phone, Firefox or Safari.
