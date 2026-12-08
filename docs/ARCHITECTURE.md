@@ -1073,7 +1073,9 @@ footer and the privacy page); `FIRST_AID_VISIBLE` switches both parts.
   the Croatian alphabet (č and ć after c, dž and đ after d, lj after l, nj
   after n, š after s, ž after z); in English it is plain, with a leading
   "A", "An" or "The" left out. The chip is one of three short labels
-  of one width per language (`firstaid.public.URGENCY_CHIP`: "Odmah
+  of one width in both languages, the longest label's, so the animal and
+  chip columns stay put when the language changes (`--aid-chip`,
+  `firstaid.public.URGENCY_CHIP`: "Odmah
   veterinaru", "Veterinaru danas", "Prati stanje"; "Vet now", "Vet today",
   "Watch closely"); the admin keeps the model's longer labels. Everything
   on the page shares one column's edges. With `?q=` the page

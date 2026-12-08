@@ -63,11 +63,12 @@ MEASURE = """() => {
     scrollWidth: document.documentElement.scrollWidth,
     pastEdge: past.filter(el => !el.closest('header')).map(name),
     pastEdgeInHeader: past.filter(el => el.closest('header')).map(name),
-    rows: [...document.querySelectorAll('.aid-row')].map(row => ({
-      row: box(row), name: box(row.querySelector('.aid-row-name')),
-      animal: box(row.querySelector('.aid-animal')),
-      chip: box(row.querySelector('.aid-urgency, .aid-verdict')),
-      chipLines: textLines(row.querySelector('.aid-urgency, .aid-verdict'))})),
+    // A prevention entry's row has no chip: chip and chipLines are null.
+    rows: [...document.querySelectorAll('.aid-row')].map(row => {
+      const chip = row.querySelector('.aid-urgency, .aid-verdict');
+      return {row: box(row), name: box(row.querySelector('.aid-row-name')),
+              animal: box(row.querySelector('.aid-animal')),
+              chip: chip ? box(chip) : null, chipLines: chip ? textLines(chip) : null}; }),
     column: {tile: one('.aid-vet-first'), search: one('.aid-search'), rows: one('.aid-rows'),
              closing: one('.aid-not-treatment')},
     staffBand: one('.status-band-staff'),
@@ -276,8 +277,11 @@ def step_nothing_past_edge(context):
 
 
 def _rows(context) -> list[tuple[dict, dict]]:
-    found_rows = [(found, row) for found in context.measured for row in found["rows"]]
-    assert found_rows, "No rows were measured"
+    """The measured rows that have a chip (a prevention entry's row has none)."""
+    found_rows = [
+        (found, row) for found in context.measured for row in found["rows"] if row["chip"]
+    ]
+    assert found_rows, "No rows with a chip were measured"
     return found_rows
 
 
@@ -317,13 +321,35 @@ def step_desk_rows(context):
     )
 
 
+def _chip_places(found: dict) -> set[tuple[int, int]]:
+    """(left, width) of each chip on one measured page."""
+    return {
+        (round(r["chip"]["left"]), round(r["chip"]["width"])) for r in found["rows"] if r["chip"]
+    }
+
+
 @then("the chips line up under each other")
 def step_chips_line_up(context):
     for found in context.measured:
-        edges = {(round(r["chip"]["left"]), round(r["chip"]["width"])) for r in found["rows"]}
+        edges = _chip_places(found)
         animals = {round(r["animal"]["left"]) for r in found["rows"]}
         assert len(edges) == 1, f"{_where(found)}: chips at (left, width) {sorted(edges)}"
         assert len(animals) == 1, f"{_where(found)}: animals start at {sorted(animals)}"
+
+
+@then("the animals and the chips stand in the same place in both languages")
+def step_chips_same_in_both_languages(context):
+    places = {}
+    for found in context.measured:
+        chips = _chip_places(found)
+        animals = {round(r["animal"]["left"]) for r in found["rows"]}
+        places.setdefault(found["width"], {})[found["language"]] = (chips, animals)
+    moved = [
+        f"{width} px: {by_language}"
+        for width, by_language in places.items()
+        if len({repr(place) for place in by_language.values()}) > 1
+    ]
+    assert not moved, "The columns move between languages:\n" + "\n".join(moved)
 
 
 @then("every chip is one line")

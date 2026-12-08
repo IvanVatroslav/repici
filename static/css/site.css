@@ -1223,9 +1223,9 @@ ul.errorlist { list-style: none; padding-left: 0; margin: var(--inner-4) 0; }
    the same edges. Every row has one shape: the name on its own line, the
    animal and the chip under it on a phone, in fixed columns at the right
    from 48rem, so the chips line up down the list. The two widths fit the
-   longest animal and chip of the page's language. */
+   longest animal and chip of either language ("Odmah veterinaru"), so the
+   columns stay put when the language changes, as the header's items do. */
 :root { --aid-animal: 6.5rem; --aid-chip: 8.75rem; }
-:root:lang(en) { --aid-chip: 7rem; }
 .call-first .call-first-aid { margin-top: var(--space-16); }
 .aid-vet-first { margin-top: var(--space-16); }
 .aid-vet-first > p { margin: 0 0 var(--space-16); }

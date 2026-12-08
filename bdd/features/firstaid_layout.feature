@@ -21,6 +21,7 @@ Feature: The first-aid and guide pages hold their shape on a phone and on a desk
     Then every row shows its name at the left and the animal and the chip in columns at the right
     And the chips line up under each other
     And every chip is one line
+    And the animals and the chips stand in the same place in both languages
 
   Scenario: The list is one column
     When a desk visitor opens the first-aid list in Croatian and in English
@@ -64,6 +65,7 @@ Feature: The first-aid and guide pages hold their shape on a phone and on a desk
     Then every row shows its name at the left and the animal and the chip in columns at the right
     And the chips line up under each other
     And every chip is one line
+    And the animals and the chips stand in the same place in both languages
 
   Scenario: Urgency and verdict chips line up among the same search's results
     Given the guide's test entries are published as compared with their sources
