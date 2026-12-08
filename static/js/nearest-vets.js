@@ -115,7 +115,9 @@
     this.tile = block.dataset.oneTitle === undefined;
     // On /hitno/ the "open and closed as of" line stands right after the block.
     this.snapshotLine = this.tile ? null : document.querySelector(".nearest-snapshot");
-    this.limit = parseInt(this.data.limit, 10);
+    // How many places the block shows first, from the server (data-limit).
+    this.limit = Number(this.data.limit);
+    if (!Number.isInteger(this.limit)) throw new Error("[data-nearest] has no data-limit");
     this.here = null;
     this.places = null;
     this.fetchedAt = 0;

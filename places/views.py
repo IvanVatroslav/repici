@@ -31,6 +31,7 @@ from core.search_engines import open_to_search_engines
 from . import counties
 from .filters import (
     COUNTY_PARAMETER,
+    FIRST_SHOWN,
     KIND_CHOICES,
     MORE_SHOWN,
     SHOWN_PARAMETER,
@@ -93,6 +94,8 @@ def emergency(request):
             "counties": county_choices(vets),
             # js/nearest-vets.js's "Show more" step, the same as the lists'.
             "more_step": MORE_SHOWN,
+            # js/nearest-vets.js's first group, the same as the lists'.
+            "first_shown": FIRST_SHOWN,
             **_county_list(request, vets),
         },
     )

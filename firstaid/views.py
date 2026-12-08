@@ -27,6 +27,7 @@ from django.views.decorators.http import require_safe
 
 from core.languages import leave_out_twin
 from core.search_engines import mark_indexable
+from places.filters import TILE_SHOWN
 
 from .models import LANGUAGES, Animal, Kind
 from .public import (
@@ -152,6 +153,8 @@ def entry_list(request):
     context = {
         "query": query,
         "query_max_length": MAX_QUERY_LENGTH,
+        # How many vets the tile (firstaid/_vet_first.html) shows.
+        "tile_shown": TILE_SHOWN,
         "found": _found(query, lists, None),
         "groups": _groups(lists.first_aid.entries, KIND_ORDER, dict(Kind.choices), "kind"),
         "has_entries": bool(lists.first_aid.entries),
@@ -179,6 +182,7 @@ def entry_detail(request, slug):
         leave_out_twin(request)
     context = {
         "entry": entry,
+        "tile_shown": TILE_SHOWN,
         # A published entry's page is the visitors' page, for staff too: it
         # links only published guide entries.
         "guide_links": guide_links(entry.slug, language, staff=is_staff_view),

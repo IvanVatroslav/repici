@@ -82,6 +82,9 @@ class PlaceFilter:
 SHOWN_PARAMETER = "broj"
 FIRST_SHOWN = 5
 MORE_SHOWN = 10
+# The vet tile on the first-aid pages (places/_nearest.html with tile)
+# shows only the nearest few: it stands before the page's own content.
+TILE_SHOWN = 3
 # A ?broj= with more digits than this counts as unreadable.
 SHOWN_MAX_DIGITS = 4
 
