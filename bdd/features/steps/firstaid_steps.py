@@ -180,7 +180,7 @@ def step_status(context):
     shown = browser_page.locator("#aid-results .aid-row").count()
     assert shown > 0, "the search found nothing"
     expect(browser_page.locator("#aid-status[role=status]")).to_have_text(
-        re.compile(rf"^Pronađen\w* {shown} unos\w*$")
+        re.compile(rf"^Pronađen\w* {shown} rezultat\w*$")
     )
 
 

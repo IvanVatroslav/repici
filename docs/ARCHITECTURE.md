@@ -1079,7 +1079,9 @@ footer and the privacy page); `FIRST_AID_VISIBLE` switches both parts.
   veterinaru", "Veterinaru danas", "Prati stanje"; "Vet now", "Vet today",
   "Watch closely"); the admin keeps the model's longer labels. Everything
   on the page shares one column's edges. With `?q=` the page
-  shows what was found; when nothing is found it says so and shows the
+  shows what was found ("1 rezultat za ...") and under it "Natrag na
+  cijeli popis", the list without the search (on the guide, with the
+  chosen animal); when nothing is found it says so and shows the
   whole list under it. `static/js/first-aid-search.js` fetches the same
   address while you type, swaps `#aid-results`, replaces the address and
   puts the count in the polite `#aid-status`; without it the button opens

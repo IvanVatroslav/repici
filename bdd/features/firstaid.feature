@@ -229,6 +229,13 @@ Feature: First aid and poisons
     And the page says "Prvo nazovi veterinara"
     And the list has the entries "Čokolada, kava i kofein" and "Krpelj"
 
+  Scenario: A search that finds entries counts them and leads back to the whole list
+    Given the first-aid entries "cokolada" and "krpelj" are published as compared with their sources
+    When Marko searches the first-aid list for "pas pojeo cokoladu"
+    Then he is told "1 rezultat za „pas pojeo cokoladu”"
+    When he follows "Natrag na cijeli popis"
+    Then the list has the entries "Čokolada, kava i kofein" and "Krpelj"
+
   Scenario: A prevention entry shows no urgency
     # It says what to do before anything has happened.
     Given the first-aid entry "dobre-namjere" is published as compared with its sources

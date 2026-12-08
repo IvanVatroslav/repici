@@ -1240,6 +1240,8 @@ ul.errorlist { list-style: none; padding-left: 0; margin: var(--inner-4) 0; }
 .aid-kinds { display: flex; flex-wrap: wrap; column-gap: var(--aid-kinds-gap); row-gap: 0; margin: var(--space-16) 0 0; }
 .aid-kind { display: inline-flex; align-items: center; min-height: var(--tap-small); font-weight: var(--weight-semibold); }
 .aid-group h2, .aid-found h2 { margin: var(--space-32) 0 var(--space-8); }
+/* After what a search found: the way back to the whole list. */
+.aid-whole-list { margin: var(--space-8) 0 0; }
 .aid-rows { list-style: none; margin: 0; padding: 0; border-top: var(--border-1) solid var(--line); }
 .aid-row { border-bottom: var(--border-1) solid var(--line); max-width: none; }
 .aid-row-link { display: grid; grid-template-columns: var(--aid-animal) var(--aid-chip); align-items: center; gap: var(--inner-4) var(--inner-12); min-height: var(--tap); padding: var(--inner-12) 0; text-decoration: none; color: var(--ink); }
@@ -1266,6 +1268,10 @@ ul.errorlist { list-style: none; padding-left: 0; margin: var(--inner-4) 0; }
 .aid-not-treatment { margin-top: var(--space-32); padding-top: var(--space-16); border-top: var(--border-1) solid var(--line); max-width: none; }
 /* Under the list the last row's rule already closes it: one rule, not two. */
 #aid-results + .aid-not-treatment { padding-top: 0; border-top: 0; }
+/* Under a search's way back to the whole list it has its own rule again. */
+@supports selector(:has(*)) {
+  #aid-results:has(.aid-whole-list) + .aid-not-treatment { padding-top: var(--space-16); border-top: var(--border-1) solid var(--line); }
+}
 /* The food guide (/sto-smije/) is the same system: its rows have the same
    shape, and its verdict chip has the urgency chip's width, so the two line
    up among search results. Red only for "never"; nothing is green. */

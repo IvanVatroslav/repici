@@ -1,8 +1,9 @@
-{% load i18n %}{# What a search found in first aid and the guide, or that it found nothing. Inside #aid-results, which js/first-aid-search.js swaps as you type. "nothing_line" is the page's own sentence for a search that found nothing. #}
+{% load i18n %}{# What a search found in first aid and the guide, or that it found nothing. Inside #aid-results, which js/first-aid-search.js swaps as you type. "nothing_line" is the page's own sentence for a search that found nothing; "whole_list_url" leads back to the list the search replaced. #}
 <section class="aid-found" aria-labelledby="aid-found-title" data-status="{% blocktranslate count counter=found|length %}{{ counter }} entry found{% plural %}{{ counter }} entries found{% endblocktranslate %}">
 {% if found %}
   <h2 id="aid-found-title">{% blocktranslate count counter=found|length %}{{ counter }} entry for “{{ query }}”{% plural %}{{ counter }} entries for “{{ query }}”{% endblocktranslate %}</h2>
   <ul class="aid-rows">{% for entry in found %}{% include "firstaid/_row.html" %}{% endfor %}</ul>
+  <p class="aid-whole-list"><a class="link-action" href="{{ whole_list_url }}">{% translate "Back to the whole list" %}</a></p>
 {% else %}
   <h2 id="aid-found-title">{% blocktranslate %}Nothing found for “{{ query }}”{% endblocktranslate %}</h2>
   <p>{{ nothing_line }}</p>

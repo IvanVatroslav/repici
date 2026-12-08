@@ -251,6 +251,9 @@ msgstr ""
 msgid "Back to the reports"
 msgstr "Natrag na oglase"
 
+msgid "Back to the whole list"
+msgstr "Natrag na cijeli popis"
+
 msgid "Stop the alerts"
 msgstr "Zaustavi obavijesti"
 
@@ -5943,16 +5946,16 @@ msgstr "Traži"
 #, python-format
 msgid "%(counter)s entry found"
 msgid_plural "%(counter)s entries found"
-msgstr[0] "Pronađen %(counter)s unos"
-msgstr[1] "Pronađena %(counter)s unosa"
-msgstr[2] "Pronađeno %(counter)s unosa"
+msgstr[0] "Pronađen %(counter)s rezultat"
+msgstr[1] "Pronađena %(counter)s rezultata"
+msgstr[2] "Pronađeno %(counter)s rezultata"
 
 #, python-format
 msgid "%(counter)s entry for “%(query)s”"
 msgid_plural "%(counter)s entries for “%(query)s”"
-msgstr[0] "%(counter)s unos za „%(query)s”"
-msgstr[1] "%(counter)s unosa za „%(query)s”"
-msgstr[2] "%(counter)s unosa za „%(query)s”"
+msgstr[0] "%(counter)s rezultat za „%(query)s”"
+msgstr[1] "%(counter)s rezultata za „%(query)s”"
+msgstr[2] "%(counter)s rezultata za „%(query)s”"
 
 #, python-format
 msgid "Nothing found for “%(query)s”"

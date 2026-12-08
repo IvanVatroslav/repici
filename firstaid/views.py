@@ -17,10 +17,12 @@ band; those pages are never cached, never indexed and never in the sitemap.
 """
 
 from dataclasses import dataclass
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.http import Http404
 from django.shortcuts import render
+from django.urls import reverse
 from django.utils import translation
 from django.utils.cache import add_never_cache_headers
 from django.views.decorators.http import require_safe
@@ -156,6 +158,7 @@ def entry_list(request):
         # How many vets the tile (firstaid/_vet_first.html) shows.
         "tile_shown": TILE_SHOWN,
         "found": _found(query, lists, None),
+        "whole_list_url": reverse("firstaid:list"),
         "groups": _groups(lists.first_aid.entries, KIND_ORDER, dict(Kind.choices), "kind"),
         "has_entries": bool(lists.first_aid.entries),
         "has_guide": bool(lists.guide.entries),
@@ -193,6 +196,13 @@ def entry_detail(request, slug):
     return _respond(request, "firstaid/entry.html", context, is_staff_view=is_staff_view)
 
 
+def _guide_list_url(animal_slug: str) -> str:
+    address = reverse("firstaid:guide_list")
+    if not animal_slug:
+        return address
+    return f"{address}?{urlencode({ANIMAL_PARAMETER: animal_slug})}"
+
+
 @require_safe
 def guide_list(request):
     """The food guide's list by verdict, filtered by animal, with the same search."""
@@ -214,6 +224,8 @@ def guide_list(request):
         "query": query,
         "query_max_length": MAX_QUERY_LENGTH,
         "found": _found(query, lists, animal),
+        # The list as it was before the search: the chosen animal stays.
+        "whole_list_url": _guide_list_url(animal_slug),
         "animal_parameter": ANIMAL_PARAMETER,
         "animal_slug": animal_slug,
         "animal_choices": [("macka", Animal.CAT.label), ("pas", Animal.DOG.label)],
