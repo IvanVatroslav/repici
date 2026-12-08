@@ -1345,3 +1345,39 @@ from the sweep), fixed by the `lang="hr"` mark above; `english.feature`
 and `firstaid.feature` passed after it. `make test` (588), `make check`
 (no migration) and ruff on every tracked file passed. Not seen: any page
 by hand in a browser, a real phone.
+
+8 December 2026, tour review batch 1 (items 1 to 20 of the phone and
+desk screenshot review). The reminder's "home" page says the reminders
+stop "whichever you choose" and opens its tile with the contact-form
+sentence, each ending 24px apart; a dead animal's photo warning stands
+before the fold (singular or plural by count), the summary turns to
+"Sakrij", the photo stays inside the box and the box has 24px above it
+on a phone; the found form's photo heading drops its star once
+"uginula" is ticked (`:has()`), and the sighting form no longer says a
+photo stops being required; paragraphs in `main` use `text-wrap:
+pretty`, the photo heading and the poster's question `balance`;
+"Pošalji" in a conversation is `button-large` and the actions there
+take their own width on a desk; the contact page says who it writes to
+once; the manage page's "Poruke" no longer repeats itself; the alerts
+page says whole hours in hours ("jedan e-mail na sat"), one minute as
+"u minuti" (`alerts.views.interval_words`, unit-tested); support and
+about speak as "I" and the home count no longer starts with a digit;
+privacy fixes (sažetak, not šifrirani oblik; "Što nije javno";
+admin sign-ins; GPS položaj and fotoaparat; an unbroken date and source
+links); the call-first heading lost its full stop; 24px under the
+manage page's email tile; help beside tick boxes and the fold's hint
+stop at 30rem and "Što spremamo" sits right under its label; the
+posting form's lead says "most optional ones"; the owner's report page
+on a desk puts sharing and the rest under "Poruke" on the left. Not
+done: item 6 ("e-mail" breaking at its hyphen), left for a decision;
+item 20 was a lazy-loaded card image in a full-page screenshot, not a
+defect. Run once each with `make bdd BDD_ARGS="features/<x>.feature"`:
+found_dead 17, posting 66, owning 23, discovery 8, about 6, privacy 93,
+places 45, search_plan 15, alerts 19, layout 73, languages 16, sharing
+58 passed; contact 78 passed and 1 failed ("cannot be pressed twice",
+the sent button's state was not recorded), which passed when rerun
+alone. The new found_dead scenario was seen failing with the CSS swap
+disabled. `make test` (590), `make check`, ruff check and format passed;
+`make bdd-tour` passed (10) and the changed pages were looked at in its
+screenshots. Not seen: a real phone, Firefox or Safari (which ignore
+`text-wrap: pretty`).
