@@ -1380,3 +1380,27 @@ alone. The new found_dead scenario was seen failing with the CSS swap
 disabled. `make test` (590), `make check`, ruff check and format passed;
 `make bdd-tour` passed (10) and the changed pages were looked at in its
 screenshots. Not seen: a real phone, Firefox or Safari.
+
+8 December 2026, tour review batch 2 (items 21 to 29: first aid and the
+food guide). Names sort by `firstaid.public.name_order`: the Croatian
+alphabet in Croatian (no installed library collates it and
+`locale.strxfrm` depends on the machine), plainly in English without a
+leading article, in both lists, the guide links and search ties
+(unit-tested, seen failing on `casefold`). A prevention entry shows no
+urgency chip and no urgency sentence, because none is true of advice
+given before anything happens; the model's field stays required and its
+admin help says so (migration 0003, help text only). "Što šteti i kad je
+iz dobre namjere" lost its comma, "Makadamija orasi" became "Orasi
+makadamije", and a number keeps its unit (a no-break space in 30 lines of
+the drafts). The urgency and verdict chips have one width in both
+languages. A search says "1 rezultat" and ends with "Natrag na cijeli
+popis". Sources keep 12px above and below their words, the vet tile ends
+on its padding, and the guide's example is a question with "jesti". Not
+done: item 26's white space under the guide's h1 on phones below 388px,
+which reserves the English title's second line; it needs a decision. Run
+once with `make bdd`: firstaid, guide, firstaid_layout and english
+together, 74 passed; the privacy first-aid outline 12 passed; the three
+new scenarios were seen failing on the old code. `manage.py test` (593),
+`make check`, ruff check and format passed; `make bdd-tour` passed (10)
+and its first-aid and guide screenshots were looked at. Not seen: a real
+phone.
