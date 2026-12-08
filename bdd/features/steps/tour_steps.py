@@ -7,6 +7,7 @@ from behave import then, when
 from playwright.sync_api import expect
 from support import alerts, ui, web
 from support.config import ARTIFACTS
+from support.people import DESKTOP, PHONE
 from support.places import PLACES
 from support.scenario import page, person, share_image_url, visitor
 
@@ -25,10 +26,24 @@ def _tour_dir():
     return TOUR
 
 
-def _save(someone, name: str) -> None:
-    folder = _tour_dir()
+def _shoot(someone, name: str) -> None:
     someone.wait_until_settled()
-    someone.page.screenshot(path=str(folder / f"{name}.png"), full_page=True)
+    someone.page.screenshot(path=str(_tour_dir() / f"{name}.png"), full_page=True)
+
+
+def _save(someone, name: str) -> None:
+    """The page as the person sees it, and the same page at the other of the
+    phone and desk widths ("-desk" or "-phone"), so every page is reviewed
+    at both."""
+    _shoot(someone, name)
+    p = someone.page
+    usual = p.viewport_size
+    other, suffix = (PHONE, "phone") if usual["width"] >= DESKTOP["width"] else (DESKTOP, "desk")
+    p.set_viewport_size(other)
+    try:
+        _shoot(someone, f"{name}-{suffix}")
+    finally:
+        p.set_viewport_size(usual)
 
 
 # The home, report, list, contact and privacy pages are opened with the
@@ -88,6 +103,6 @@ def step_save_person_wide(context, who, name, width):
     usual = p.viewport_size
     p.set_viewport_size({"width": width, "height": WIDE_SCREEN_HEIGHT})
     try:
-        _save(someone, name)
+        _shoot(someone, name)
     finally:
         p.set_viewport_size(usual)
