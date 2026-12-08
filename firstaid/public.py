@@ -64,6 +64,9 @@ VERDICT_CHIP = {
     Verdict.CAREFUL: _("Careful"),
     Verdict.FINE: _("Safe"),
 }
+# No source records its language: a host under .hr is taken as Croatian.
+CROATIAN_HOST_SUFFIX = ".hr"
+CROATIAN = "hr"
 # The sentence under an entry's title, where there is room for it.
 URGENCY_ADVICE = {
     Urgency.VET_NOW: _("Go to a vet now."),
@@ -79,16 +82,19 @@ class Source:
     # "pdsa.org.uk/…/first-aid-for-burns", so two pages of one site differ.
     # Taken from the address alone: no title is shown that nobody checked.
     label: str
+    # Written as lang= on the link; None when unknown.
+    language: str | None
 
 
 def source(url: str) -> Source:
     parts = urlsplit(url)
     host = (parts.hostname or url).removeprefix("www.")
+    language = CROATIAN if host.endswith(CROATIAN_HOST_SUFFIX) else None
     segments = [unquote(segment) for segment in parts.path.split("/") if segment]
     if not segments:
-        return Source(url=url, label=host)
+        return Source(url=url, label=host, language=language)
     gap = "/…/" if len(segments) > 1 else "/"
-    return Source(url=url, label=f"{host}{gap}{segments[-1]}")
+    return Source(url=url, label=f"{host}{gap}{segments[-1]}", language=language)
 
 
 @dataclass(frozen=True)
