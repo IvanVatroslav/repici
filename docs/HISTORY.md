@@ -1422,3 +1422,30 @@ fresh extraction left no Croatian msgid untranslated or fuzzy. Not done:
 the reports list still scrolls sideways at 1280 px (table 1200 px in
 930 px; fitting it means dropping columns, the owner's call). Not seen:
 a real phone.
+
+"e-mail" never breaks at its hyphen, and the guide's title keeps no
+empty line (the owner's choices of 8 December 2026, tour review items 6
+and 26). `core/no_break.py`: `NoBreakEmailMiddleware`, inside
+`CommonMiddleware`, puts every "e-mail" in the text of a whole HTML
+response (its Croatian ending after the span) into `<span
+class="no-break">`, found with the standard library's `HTMLParser` and
+never in a tag, an attribute, an address, `<title>`, `<textarea>`,
+`<option>`, `<script>`, `<style>`, `<pre>`, `<code>` or `<svg>`; emails
+are rendered by `adapters/email.py`, not answered, so they keep the plain
+word (contact.feature's email texts passed). The class is
+`display: contents` with `white-space: nowrap`: a plain span became its
+own flex item in the footer's flex links and lost its space
+("Obavijestie-mailom", seen in the tour and in a new layout.feature
+scenario, red without `display: contents`). About 0.5 ms for an 8 KB page
+and 3.4 ms for a 48 KB one. The guide's h1 lost its two-line
+`min-height` below 24.25rem; firstaid_layout.feature's "search field keeps
+its place" scenario became "the Croatian title keeps no empty line"
+(one line at 320, 375 and 1280 px, red at 320 and 375 px on the old CSS;
+the search still keeps its place on a desk). Unit tests: 8, each seen
+failing. Run once each with `bdd/run.py`: privacy, contact and english
+174 passed and 1 failed (contact's "cannot be pressed twice", the same
+flake as before, passed alone); posting, alerts, owning, guide and
+firstaid_layout 148 passed; the new layout scenario passed; `make test`
+(601), `make check`, ruff check and format passed; `make bdd-tour` passed
+(10) and its form, manage, privacy and guide screenshots were looked at:
+no line ends with "e-". Not seen: a real phone.
