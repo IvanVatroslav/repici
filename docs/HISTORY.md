@@ -1298,3 +1298,27 @@ missing now throw, naming the element (every template sets both). Left
 bare: 0, 1, -1, halves in centring and in the distance formula, and
 `parseInt`'s radix. Checked: `node --check` on every file. Not run at
 that point: any page in a browser, the BDD suite.
+
+On 8 December 2026 the Python, the BDD steps and the unit tests lost
+their magic numbers as well, in three passes by builders, each counted
+by a script that lists every number outside an UPPER_CASE constant other
+than 0, 1 and -1. The app's Python went from 446 to 25, the BDD suite's
+from 486 to 18 (and every number inside the page scripts the steps run
+is a `const` too), the unit tests from 413 to 5; every one left is a
+half, a double or a square in a formula. Column lengths are named per
+model (no migration: `makemigrations --check` finds none), status codes
+are `HTTPStatus`, durations name their unit, the share images name their
+layout, and shared values sit with their owner (`reports/geo.py`,
+`core/dates.py`). Values a page and the server must agree on now come
+from the server: the message photo limit, the first-aid search length,
+and the nearest-vets block's first group, step and tile count
+(`places/filters.py` `FIRST_SHOWN`, `MORE_SHOWN`, `TILE_SHOWN`); the
+script throws if one is missing. The BDD steps still import nothing from
+the app: where they mirror an app value, a comment says which. Unit
+tests that mirror an app limit import its constant; tests whose
+docstring states a value keep it as a named constant. Two silent
+defaults were seen and left as they were, for the owner: a "near" search
+with no distance uses 5 km, and a photo's GPS without its N/S or E/W
+tag is taken as north and east. Some app modules landed in the commit
+"test: name the numbers inside the layout page scripts", because two
+builders committed in one checkout at the same moment.
