@@ -4,6 +4,8 @@ from django.test import SimpleTestCase, override_settings
 
 from flags.network import network_key
 
+SHA256_HEX_LENGTH = 64
+
 
 class NetworkKeyTests(SimpleTestCase):
     def test_the_key_is_the_same_for_the_same_network(self):
@@ -30,7 +32,7 @@ class NetworkKeyTests(SimpleTestCase):
     def test_the_key_does_not_contain_the_address(self):
         """What is stored must not be the address itself."""
         key = network_key("203.0.113.7")
-        self.assertEqual(len(key), 64)
+        self.assertEqual(len(key), SHA256_HEX_LENGTH)
         self.assertNotIn("203.0.113.7", key)
 
     def test_the_key_depends_on_the_sites_secret(self):
