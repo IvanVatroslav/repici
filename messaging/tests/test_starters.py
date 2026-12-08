@@ -6,6 +6,8 @@ from messaging import starters
 from messaging.models import CONVERSATION_ID_LENGTH
 from reports.models import PUBLIC_ID_ALPHABET
 
+SMALL_LIMIT = 3
+
 
 class MergedTests(SimpleTestCase):
     def test_the_first_entry_makes_a_list_of_one(self):
@@ -18,7 +20,7 @@ class MergedTests(SimpleTestCase):
 
     def test_the_oldest_entry_falls_off_at_the_limit(self):
         """A cookie over 4 kB is dropped by browsers, losing every conversation at once."""
-        self.assertEqual(starters.merged(["b", "c", "d"], "a", limit=3), ["a", "b", "c"])
+        self.assertEqual(starters.merged(["b", "c", "d"], "a", limit=SMALL_LIMIT), ["a", "b", "c"])
 
 
 class CookieValueTests(SimpleTestCase):
