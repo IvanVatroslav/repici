@@ -10,7 +10,14 @@ from django.utils import translation
 from firstaid.loading import FIRST_AID_FILE as DRAFTS
 from firstaid.loading import first_aid_entry_from as entry_from
 from firstaid.loading import guide_entry_from
-from firstaid.public import PublicEntry, PublicGuideEntry, Reading, to_public, to_public_guide
+from firstaid.public import (
+    PublicEntry,
+    PublicGuideEntry,
+    Reading,
+    name_order,
+    to_public,
+    to_public_guide,
+)
 
 from .test_search import GUIDE_SAMPLE
 
@@ -82,3 +89,43 @@ class ToPublicTests(SimpleTestCase):
                 "Not safe",
             ),
         )
+
+
+def sorted_names(names: list[str], language: str) -> list[str]:
+    return sorted(names, key=lambda name: name_order(name, language))
+
+
+class NameOrderTests(SimpleTestCase):
+    def test_croatian_letters_with_marks_follow_their_base_letter(self):
+        """In Croatian, Č and Ć follow C, Đ follows D, Š follows S and Ž follows Z, in any case."""
+        names = ["Žaba", "zmija", "Što šteti", "Sol", "đumbir", "Dim", "ćup", "Čokolada", "cvijeće"]
+        expected = [
+            "cvijeće",
+            "Čokolada",
+            "ćup",
+            "Dim",
+            "đumbir",
+            "Sol",
+            "Što šteti",
+            "zmija",
+            "Žaba",
+        ]
+        self.assertEqual(sorted_names(names, "hr"), expected)
+
+    def test_croatian_digraphs_are_one_letter(self):
+        """In Croatian, Lj, Nj and Dž are letters of their own: Luk before Ljiljani, Dž after Dz."""
+        names = ["Ljiljani", "Luk", "Njuška", "Nos", "Džem", "Dzeta", "Đak"]
+        expected = ["Dzeta", "Džem", "Đak", "Luk", "Ljiljani", "Nos", "Njuška"]
+        self.assertEqual(sorted_names(names, "hr"), expected)
+
+    def test_english_names_sort_without_their_leading_article(self):
+        """In English, "A cat breathing ..." stands under C, not first."""
+        names = ["Bleeding", "A cat breathing fast", "The bite", "An antifreeze leak", "Chocolate"]
+        expected = [
+            "An antifreeze leak",
+            "The bite",
+            "Bleeding",
+            "A cat breathing fast",
+            "Chocolate",
+        ]
+        self.assertEqual(sorted_names(names, "en"), expected)

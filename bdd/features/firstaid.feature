@@ -68,6 +68,12 @@ Feature: First aid and poisons
       | Otrovi            | Čokolada, kava i kofein | Mačke i psi | Odmah veterinaru |
       | Ozljede i bolesti | Udario ga je auto       | Mačke i psi | Odmah veterinaru |
 
+  Scenario: The list follows the Croatian alphabet
+    # Č after C, Lj a letter of its own after L.
+    Given the first-aid entries "puzomor", "ljiljani", "luk-i-cesnjak", "deterdzenti", "cokolada" and "baterije" are published as compared with their sources
+    When Marko opens the first-aid list
+    Then the list has the entries "Baterije (i gumbaste)", "Čokolada, kava i kofein", "Deterdženti, kapsule za pranje i sredstva za čišćenje", "Luk, češnjak i vlasac", "Ljiljani" and "Sredstvo protiv puževa (metaldehid)"
+
   Scenario: The vet tile finds the three nearest vets on the page itself
     # The same script and data as the emergency page (places.feature); the
     # places are invented.

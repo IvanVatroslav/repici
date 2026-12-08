@@ -1064,7 +1064,12 @@ footer and the privacy page); `FIRST_AID_VISIBLE` switches both parts.
   (`places/templates/places/_nearest.html`). Then the three rules, then the search form (GET, `?q=`), the kinds as plain jump
   links in one wrapping line, and the entries as rows of one shape (the
   name; the animal and the urgency chip in fixed columns, under the name on
-  a phone, at the right from 48rem). The chip is one of three short labels
+  a phone, at the right from 48rem). Within a kind, and in every list of
+  names in both parts (the guide's verdicts, the guide entries a first-aid
+  entry names, a tie among search results), names sort by
+  `firstaid.public.name_order`: the Croatian alphabet in Croatian (č and ć
+  after c, dž and đ after d, lj after l, nj after n, š after s, ž after z),
+  plainly in English with a leading "A", "An" or "The" left out. The chip is one of three short labels
   of one width per language (`firstaid.public.URGENCY_CHIP`: "Odmah
   veterinaru", "Veterinaru danas", "Prati stanje"; "Vet now", "Vet today",
   "Watch closely"); the admin keeps the model's longer labels. Everything

@@ -13,6 +13,7 @@ about its checking: "read by a vet" only with a vet's date, otherwise
 "put together from the sources", and nothing at all for a draft.
 """
 
+import unicodedata
 from dataclasses import dataclass
 from datetime import date
 from urllib.parse import unquote, urlsplit
@@ -67,6 +68,23 @@ VERDICT_CHIP = {
 # No source records its language: a host under .hr is taken as Croatian.
 CROATIAN_HOST_SUFFIX = ".hr"
 CROATIAN = "hr"
+# Names sort as a reader of the page's language expects. Croatian has its
+# own alphabet: č and ć after c, dž and đ after d, lj after l, nj after n,
+# š after s, ž after z (q, w, x and y come in with foreign names). No
+# library installed here collates Croatian, and locale.strxfrm depends on
+# the machine's locales, so the order is written out.
+CROATIAN_ALPHABET = (
+    *("a", "b", "c", "č", "ć", "d", "dž", "đ", "e", "f", "g", "h", "i", "j", "k", "l"),
+    *("lj", "m", "n", "nj", "o", "p", "q", "r", "s", "š", "t", "u", "v", "w", "x", "y", "z", "ž"),
+)
+CROATIAN_LETTER_RANK = {letter: rank for rank, letter in enumerate(CROATIAN_ALPHABET)}
+CROATIAN_DIGRAPHS = frozenset(letter for letter in CROATIAN_ALPHABET if len(letter) > 1)
+DIGRAPH_LENGTH = 2
+# Spaces, digits and punctuation sort before every letter.
+OTHER_CHARACTER = 0
+LETTER = 1
+# An English name sorts by what follows its article: "A cat ..." under C.
+ENGLISH_ARTICLES = ("a ", "an ", "the ")
 # The sentence under an entry's title, where there is room for it.
 URGENCY_ADVICE = {
     Urgency.VET_NOW: _("Go to a vet now."),
@@ -95,6 +113,38 @@ def source(url: str) -> Source:
         return Source(url=url, label=host, language=language)
     gap = "/…/" if len(segments) > 1 else "/"
     return Source(url=url, label=f"{host}{gap}{segments[-1]}", language=language)
+
+
+def _croatian_letters(folded: str) -> list[str]:
+    """The letters of a folded name, "lj", "nj" and "dž" as one each."""
+    # shortcut: a d and a ž that are two letters ("nadživjeti") sort as dž,
+    # add a word list of such words when an entry's name has one.
+    letters = []
+    position = 0
+    while position < len(folded):
+        pair = folded[position : position + DIGRAPH_LENGTH]
+        letter = pair if pair in CROATIAN_DIGRAPHS else folded[position]
+        letters.append(letter)
+        position += len(letter)
+    return letters
+
+
+def _croatian_rank(letter: str) -> tuple[int, int]:
+    # A foreign letter with a mark ("é") sorts as its base letter.
+    base = letter if letter in CROATIAN_LETTER_RANK else unicodedata.normalize("NFKD", letter)[0]
+    if base in CROATIAN_LETTER_RANK:
+        return (LETTER, CROATIAN_LETTER_RANK[base])
+    return (OTHER_CHARACTER, ord(letter))
+
+
+def name_order(name: str, language: str) -> tuple:
+    """The key that sorts names in ``language``: by the Croatian alphabet in
+    Croatian, plainly in English with a leading article left out; case never counts."""
+    folded = unicodedata.normalize("NFC", name.strip().casefold())
+    if language == CROATIAN:
+        return tuple(_croatian_rank(letter) for letter in _croatian_letters(folded))
+    article = next((article for article in ENGLISH_ARTICLES if folded.startswith(article)), "")
+    return tuple((OTHER_CHARACTER, ord(char)) for char in folded.removeprefix(article))
 
 
 @dataclass(frozen=True)
@@ -231,6 +281,7 @@ def to_document(entry: CuratedText, language: str) -> Document:
         section=GUIDE if isinstance(entry, GuideEntry) else AID,
         slug=entry.slug,
         name=entry.text("name", language),
+        name_order=name_order(entry.text("name", language), language),
         words=entry.text("search_words", language),
         summary=entry.text("summary", language),
         animal=entry.animal,
@@ -284,7 +335,12 @@ def first_aid_section(language: str, *, staff: bool) -> Section:
     """The first-aid entries that exist in ``language``, by kind, then name;
     drafts only for ``staff``."""
     rows = [row for row in _first_aid_rows(staff=staff) if row.has_language(language)]
-    rows.sort(key=lambda row: (KIND_ORDER.index(row.kind), row.text("name", language).casefold()))
+    rows.sort(
+        key=lambda row: (
+            KIND_ORDER.index(row.kind),
+            name_order(row.text("name", language), language),
+        )
+    )
     return Section(
         entries=[to_public(row, language) for row in rows],
         documents=[to_document(row, language) for row in rows],
@@ -295,7 +351,10 @@ def guide_section(language: str, *, staff: bool) -> Section:
     """The guide entries that exist in ``language``, by verdict, then name."""
     rows = [row for row in _guide_rows(staff=staff) if row.has_language(language)]
     rows.sort(
-        key=lambda row: (VERDICT_ORDER.index(row.verdict), row.text("name", language).casefold())
+        key=lambda row: (
+            VERDICT_ORDER.index(row.verdict),
+            name_order(row.text("name", language), language),
+        )
     )
     return Section(
         entries=[to_public_guide(row, language) for row in rows],
@@ -347,7 +406,7 @@ def guide_links(aid_slug: str, language: str, *, staff: bool) -> list[Link]:
         for row in _guide_rows(staff=staff)
         if aid_slug in lines(row.see_also) and row.has_language(language)
     ]
-    found.sort(key=lambda row: row.text("name", language).casefold())
+    found.sort(key=lambda row: name_order(row.text("name", language), language))
     return [
         Link(name=row.text("name", language).strip(), url=to_public_guide(row, language).url)
         for row in found

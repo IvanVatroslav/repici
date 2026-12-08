@@ -145,6 +145,8 @@ class Document:
     section: str
     slug: str
     name: str
+    # How the name sorts in the page's language (firstaid.public.name_order).
+    name_order: tuple
     words: str
     summary: str
     # "cat", "dog" or "both".
@@ -299,7 +301,7 @@ def rank(text: str, documents: list[Document]) -> list[tuple[str, str]]:
             is_held_down,
             not exact_animal,
             document.section != AID,
-            fold(document.name),
+            document.name_order,
         )
 
     return [(document.section, document.slug) for _points, document in sorted(kept, key=order)]
