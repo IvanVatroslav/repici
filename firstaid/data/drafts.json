@@ -15,7 +15,7 @@
       "summary": "Opasna je za pse i mačke. Što je čokolada tamnija, to je vjerojatno opasnija.",
       "do": ["Odmah nazovi veterinara, i ako se ljubimac čini dobro.", "Ponesi omot ili ga fotografiraj."],
       "dont": ["Ne izazivaj povraćanje, osim ako veterinar to kaže.", "Ne čekaj da se pojave znakovi."],
-      "how_fast": ["Kod psa se znakovi obično pojave za dva do četiri sata, ali mogu i tek za 12 sati.", "Kava i hrana s kofeinom mogu naškoditi psu, a mački mogu biti jako otrovne."],
+      "how_fast": ["Kod psa se znakovi obično pojave za dva do četiri sata, ali mogu i tek za 12\u00a0sati.", "Kava i hrana s kofeinom mogu naškoditi psu, a mački mogu biti jako otrovne."],
       "tell_vet": ["Koja je to čokolada.", "Koliko je pojeo i kada.", "Koliko je ljubimac velik."],
       "words": "cokolada cokoladu cokolade kakao kava kave kofein praline bombon kolac torta keks desert slatkis"
     },
@@ -24,7 +24,7 @@
       "summary": "Dangerous for dogs and cats. The darker the chocolate, the more harmful it is likely to be.",
       "do": ["Call a vet now, even if your pet seems fine.", "Bring the wrapper or take a photo of it."],
       "dont": ["Do not make your pet sick unless a vet tells you to.", "Do not wait for signs."],
-      "how_fast": ["In dogs, signs usually start within two to four hours but can take up to 12 hours.", "Coffee and foods with caffeine can harm a dog and can be very toxic to a cat."],
+      "how_fast": ["In dogs, signs usually start within two to four hours but can take up to 12\u00a0hours.", "Coffee and foods with caffeine can harm a dog and can be very toxic to a cat."],
       "tell_vet": ["The type of chocolate.", "How much and when.", "How big your pet is."],
       "words": "chocolate cocoa coffee caffeine brownie cake biscuit sweets candy dessert"
     },
@@ -62,7 +62,7 @@
       "summary": "Zaslađivač koji na popisu sastojaka može pisati i kao brezov šećer. Vrlo opasan za pse, a može teško naškoditi i mački.",
       "do": ["Odmah nazovi veterinara.", "Ponesi pakiranje ili ga fotografiraj."],
       "dont": ["Ne čekaj da se pojave znakovi."],
-      "how_fast": ["Kod psa šećer u krvi može pasti i za 10 do 15 minuta.", "Dovoljna količina može izazvati i zatajenje jetre."],
+      "how_fast": ["Kod psa šećer u krvi može pasti i za 10 do 15\u00a0minuta.", "Dovoljna količina može izazvati i zatajenje jetre."],
       "tell_vet": ["Što je pojeo i koliko.", "Koliko ljubimac teži."],
       "words": "ksilitol xylitol brezov secer zasladivac kikiriki maslac"
     },
@@ -71,7 +71,7 @@
       "summary": "A sweetener that ingredient lists may call birch sugar. Very dangerous for dogs, and it can seriously harm a cat too.",
       "do": ["Call a vet now.", "Bring the packet or take a photo of it."],
       "dont": ["Do not wait for signs."],
-      "how_fast": ["In a dog, blood sugar can drop even within 10 to 15 minutes.", "Enough of it can also cause liver failure."],
+      "how_fast": ["In a dog, blood sugar can drop even within 10 to 15\u00a0minutes.", "Enough of it can also cause liver failure."],
       "tell_vet": ["What your pet ate and how much.", "Your pet's weight."],
       "words": "xylitol birch sugar sweetener peanut butter"
     },
@@ -108,7 +108,7 @@
       "summary": "Mogu oštetiti bubrege psa i mačke. Kod psa nije poznata količina koja je sigurna.",
       "do": ["Odmah nazovi veterinara, i ako je pas pojeo samo nekoliko bobica.", "Kreni i ako je prošlo nekoliko sati: kod psa veterinar i tada možda može pomoći."],
       "dont": ["Ne izazivaj povraćanje, osim ako veterinar to kaže.", "Ne čekaj da se pojave znakovi."],
-      "how_fast": ["Kod psa se znakovi često pojave 6 do 24 sata kasnije, a neki psi ih u početku nemaju.", "Ako je pas teško otrovan, bubrezi mu mogu otkazati u sljedećih jedan do tri dana.", "Kod psa pretrage krvi u prvih nekoliko sati mogu biti uredne."],
+      "how_fast": ["Kod psa se znakovi često pojave 6 do 24\u00a0sata kasnije, a neki psi ih u početku nemaju.", "Ako je pas teško otrovan, bubrezi mu mogu otkazati u sljedećih jedan do tri dana.", "Kod psa pretrage krvi u prvih nekoliko sati mogu biti uredne."],
       "tell_vet": ["Koliko je pojeo i kada."],
       "words": "grozde grozda grozdice grozdica suho grozde sultanije ribizle kolac sa grozdicama"
     },
@@ -117,7 +117,7 @@
       "summary": "Can damage a dog's or a cat's kidneys. In dogs, no amount is known to be safe.",
       "do": ["Call a vet now, even if your dog ate only a few.", "Go even if hours have passed: for a dog, the vet may still be able to help."],
       "dont": ["Do not make your pet sick unless a vet tells you to.", "Do not wait for signs."],
-      "how_fast": ["In dogs, signs often start 6 to 24 hours later; some dogs show none at first.", "If a dog is badly poisoned, its kidneys can fail over the next one to three days.", "In dogs, blood tests in the first few hours can look normal."],
+      "how_fast": ["In dogs, signs often start 6 to 24\u00a0hours later; some dogs show none at first.", "If a dog is badly poisoned, its kidneys can fail over the next one to three days.", "In dogs, blood tests in the first few hours can look normal."],
       "tell_vet": ["How many and when."],
       "words": "grape grapes raisin raisins sultanas currants fruit cake"
     },
@@ -155,7 +155,7 @@
       "summary": "Luk, češnjak, poriluk i vlasac otrovni su za pse i mačke i mogu oštetiti crvene krvne stanice.",
       "do": ["Odmah nazovi veterinara.", "Ponesi ostatak jela ili ga fotografiraj."],
       "dont": ["Ne izazivaj povraćanje, osim ako veterinar to kaže.", "Ne daj mu lijek koji mu nije propisao veterinar."],
-      "how_fast": ["Kod psa znakovi mogu početi unutar 24 sata, a češće tek za nekoliko dana.", "Kod psa se znakovi anemije, otežano disanje i malaksalost, mogu pojaviti 1 do 5 dana nakon što je pojeo."],
+      "how_fast": ["Kod psa znakovi mogu početi unutar 24\u00a0sata, a češće tek za nekoliko dana.", "Kod psa se znakovi anemije, otežano disanje i malaksalost, mogu pojaviti 1 do 5\u00a0dana nakon što je pojeo."],
       "tell_vet": ["Što je pojeo i kada: unutar četiri sata veterinar će psu vjerojatno izazvati povraćanje."],
       "words": "luk luka crveni luk cesnjak cesnjaka cesnjak u prahu vlasac mladi luk umak juha"
     },
@@ -164,7 +164,7 @@
       "summary": "Onion, garlic, leek and chives are toxic to dogs and cats and can damage red blood cells.",
       "do": ["Call a vet now.", "Bring what is left of the food, or a photo."],
       "dont": ["Do not make your pet sick unless a vet tells you to.", "Do not give any medicine a vet has not prescribed."],
-      "how_fast": ["In dogs, signs can start within 24 hours but more often take a few days.", "In dogs, signs of anaemia, trouble breathing and low energy, may appear 1 to 5 days after eating it."],
+      "how_fast": ["In dogs, signs can start within 24\u00a0hours but more often take a few days.", "In dogs, signs of anaemia, trouble breathing and low energy, may appear 1 to 5\u00a0days after eating it."],
       "tell_vet": ["What your pet ate and when: within four hours, a vet will probably make a dog sick."],
       "words": "onion onions garlic chives spring onion garlic powder gravy soup"
     },
@@ -237,7 +237,7 @@
       "https://www.petpoisonhelpline.com/poison/macadamia-nuts/"
     ],
     "hr": {
-      "name": "Makadamija orasi",
+      "name": "Orasi makadamije",
       "summary": "Psu mogu izazvati slabost, teturanje, povraćanje, drhtanje i vrućicu. I mački mogu naškoditi zbog puno ulja i masti.",
       "do": ["Odmah nazovi veterinara.", "Ponesi pakiranje."],
       "dont": ["Ne izazivaj povraćanje, osim ako veterinar to kaže."],
@@ -285,7 +285,7 @@
       "summary": "Lijek protiv bolova koji može naškoditi i psu, a za mačku je posebno opasan: mački i dio jedne tablete može biti smrtonosan.",
       "do": ["Odmah nazovi veterinara i kreni. Rano liječenje je važno.", "Ponesi kutiju lijeka."],
       "dont": ["Nikad ne daj mački paracetamol, a ljubimcu nijedan lijek koji mu nije propisao veterinar.", "Ne izazivaj povraćanje, osim ako veterinar to kaže."],
-      "how_fast": ["Kod mačke: smeđe desni i jezik, slabost, umor, ubrzan rad srca, brzo i otežano disanje, povraćanje.", "Kod mačke se znakovi obično vide unutar 4 sata, a gotovo uvijek unutar 6 do 24 sata.", "Znakovi mogu biti i probavne tegobe, promjene u krvi i zatajenje jetre."],
+      "how_fast": ["Kod mačke: smeđe desni i jezik, slabost, umor, ubrzan rad srca, brzo i otežano disanje, povraćanje.", "Kod mačke se znakovi obično vide unutar 4\u00a0sata, a gotovo uvijek unutar 6 do 24\u00a0sata.", "Znakovi mogu biti i probavne tegobe, promjene u krvi i zatajenje jetre."],
       "tell_vet": ["Koji lijek, koliko tableta i kada."],
       "words": "paracetamol lijek protiv bolova tableta tablete lijek za temperaturu sirup za djecu"
     },
@@ -294,7 +294,7 @@
       "summary": "A painkiller that can harm a dog too and is especially dangerous for a cat: even part of one tablet can kill a cat.",
       "do": ["Call a vet now and set off. Early treatment matters.", "Bring the box."],
       "dont": ["Never give a cat paracetamol, or any pet a medicine a vet has not prescribed.", "Do not make your pet sick unless a vet tells you to."],
-      "how_fast": ["In cats: brown gums and tongue, weakness, tiredness, a fast heart rate, fast laboured breathing, vomiting.", "In cats, signs can usually be seen within 4 hours, and almost always within 6 to 24 hours.", "Signs can also include an upset stomach and gut, blood changes and liver failure."],
+      "how_fast": ["In cats: brown gums and tongue, weakness, tiredness, a fast heart rate, fast laboured breathing, vomiting.", "In cats, signs can usually be seen within 4\u00a0hours, and almost always within 6 to 24\u00a0hours.", "Signs can also include an upset stomach and gut, blood changes and liver failure."],
       "tell_vet": ["Which medicine, how many tablets and when."],
       "words": "paracetamol acetaminophen painkiller tablet tablets pill pills fever medicine"
     },
@@ -425,8 +425,8 @@
       "name": "Sredstvo protiv buha za pse na mački (permetrin)",
       "summary": "Kapi i ogrlice za pse s permetrinom vrlo su otrovne za mačke.",
       "do": ["Odmah nazovi veterinara.", "Ako mačka dopušta, odmah operi mjesto toplom vodom i malo razrijeđene tekućine za suđe.", "Ponesi pakiranje sredstva."],
-      "dont": ["Nikad ne stavljaj sredstvo za pse na mačku.", "Ne puštaj mačku do psa 72 sata nakon što je tretiran."],
-      "how_fast": ["Drhtanje, trzanje, slinjenje i teturanje.", "Obično za nekoliko sati, ali i do 36 sati kasnije."],
+      "dont": ["Nikad ne stavljaj sredstvo za pse na mačku.", "Ne puštaj mačku do psa 72\u00a0sata nakon što je tretiran."],
+      "how_fast": ["Drhtanje, trzanje, slinjenje i teturanje.", "Obično za nekoliko sati, ali i do 36\u00a0sati kasnije."],
       "tell_vet": ["Koje sredstvo, kada je stavljeno i koliko.", "Je li mačka bila uz tretiranog psa."],
       "words": "permetrin permethrin kapi protiv buha ampula spot on ogrlica protiv krpelja sredstvo za buhe buhe krpelji drhti trza se trzanje"
     },
@@ -434,8 +434,8 @@
       "name": "Dog flea treatment on a cat (permethrin)",
       "summary": "Dog spot-on drops and collars with permethrin are very poisonous to cats.",
       "do": ["Call a vet now.", "If your cat lets you, wash the spot at once with warm water and a little diluted washing-up liquid.", "Bring the packet."],
-      "dont": ["Never put a dog product on a cat.", "Keep your cat away from a treated dog for 72 hours after treatment."],
-      "how_fast": ["Shaking, twitching, drooling and wobbling.", "Usually within a few hours, but up to 36 hours later."],
+      "dont": ["Never put a dog product on a cat.", "Keep your cat away from a treated dog for 72\u00a0hours after treatment."],
+      "how_fast": ["Shaking, twitching, drooling and wobbling.", "Usually within a few hours, but up to 36\u00a0hours later."],
       "tell_vet": ["Which product, when and how much.", "Whether your cat was close to a treated dog."],
       "words": "permethrin flea drops spot on flea treatment tick collar flea collar fleas ticks twitching shaking"
     },
@@ -469,7 +469,7 @@
       "summary": "Za mačke su otrovni pravi ljiljani (Lilium) i dnevni ljiljani (Hemerocallis), cijela biljka: cvijet, list, pelud i voda iz vaze.",
       "do": ["Odmah nazovi veterinara i kreni. Svaki sat je važan.", "Ponesi cvijet ili ga fotografiraj."],
       "dont": ["Ne čekaj da se pojave znakovi.", "Ne izazivaj povraćanje kod kuće."],
-      "how_fast": ["Prvi znakovi: manje se kreće, slini, povraća, ne jede.", "Znakovi oštećenja bubrega počnu oko 12 do 24 sata nakon što je pojela."],
+      "how_fast": ["Prvi znakovi: manje se kreće, slini, povraća, ne jede.", "Znakovi oštećenja bubrega počnu oko 12 do 24\u00a0sata nakon što je pojela."],
       "tell_vet": ["Koji cvijet i koji dio je jela ili lizala.", "Kada se to moglo dogoditi."],
       "words": "ljiljan ljiljani ljiljana lilium lilija lilije cvijet buket vaza pelud dnevni ljiljan"
     },
@@ -478,7 +478,7 @@
       "summary": "True lilies (Lilium) and daylilies (Hemerocallis) are poisonous to cats, every part: flower, leaf, pollen and vase water.",
       "do": ["Call a vet now and set off. Every hour counts.", "Bring the flower or a photo."],
       "dont": ["Do not wait for signs.", "Do not make your cat sick at home."],
-      "how_fast": ["Early signs: less active, drooling, vomiting, not eating.", "Signs of kidney damage start about 12 to 24 hours after."],
+      "how_fast": ["Early signs: less active, drooling, vomiting, not eating.", "Signs of kidney damage start about 12 to 24\u00a0hours after."],
       "tell_vet": ["Which flower and which part your cat ate or licked.", "When it could have happened."],
       "words": "lily lilies lilium daylily daylilies flower flowers bouquet vase pollen"
     },
@@ -675,7 +675,7 @@
       "summary": "Nikotin brzo djeluje i opasan je i u malim količinama. Tekućina za e-cigarete sadrži puno nikotina.",
       "do": ["Odmah nazovi veterinara i kreni.", "Ponesi patronu ili bočicu."],
       "dont": ["Ne liječi ga kod kuće: to obično nije moguće, ni kad je količina mala.", "Ne izazivaj povraćanje, osim ako veterinar to kaže."],
-      "how_fast": ["Znakovi se obično pojave za 15 do 60 minuta: povraćanje, proljev, nemir, ubrzan rad srca i disanje, drhtanje, teturanje, slabost, napadaji."],
+      "how_fast": ["Znakovi se obično pojave za 15 do 60\u00a0minuta: povraćanje, proljev, nemir, ubrzan rad srca i disanje, drhtanje, teturanje, slabost, napadaji."],
       "tell_vet": ["Što je žvakao ili progutao: uređaj, patronu ili bočicu, i koliko njih."],
       "words": "nikotin e cigareta e cigarete vape vejp tekucina za e cigarete patrona punjenje cigareta cigarete opusak duhan"
     },
@@ -684,7 +684,7 @@
       "summary": "Nicotine acts fast and is dangerous even in small amounts. E-cigarette liquid holds a lot of nicotine.",
       "do": ["Call a vet now and set off.", "Bring the cartridge or bottle."],
       "dont": ["Do not treat it at home: that is generally not possible, even with small amounts.", "Do not make your pet sick unless a vet tells you to."],
-      "how_fast": ["Signs usually start within 15 to 60 minutes: vomiting, diarrhoea, agitation, a fast heartbeat and breathing, shaking, wobbling, weakness, seizures."],
+      "how_fast": ["Signs usually start within 15 to 60\u00a0minutes: vomiting, diarrhoea, agitation, a fast heartbeat and breathing, shaking, wobbling, weakness, seizures."],
       "tell_vet": ["What your pet chewed or swallowed: the device, a cartridge or a bottle, and how many."],
       "words": "nicotine e cigarette vape vaping e liquid refill cartridge cigarette cigarettes tobacco"
     },
@@ -717,7 +717,7 @@
       "summary": "Kanabis i hrana s kanabisom mogu ljubimca omamiti i otežati mu hodanje.",
       "do": ["Odmah nazovi veterinara ako je ljubimac mogao doći do kanabisa."],
       "dont": ["Ne pokušavaj ga natjerati da povrati, osim ako veterinar to kaže."],
-      "how_fast": ["Znakovi se mogu pojaviti od 5 minuta do 12 sati nakon izlaganja: pospanost, raširene zjenice, teturanje, povraćanje, spor ili brz rad srca.", "Moguće je i drhtanje, napadaji, pa i koma; velike količine mogu biti opasne."],
+      "how_fast": ["Znakovi se mogu pojaviti od 5\u00a0minuta do 12\u00a0sati nakon izlaganja: pospanost, raširene zjenice, teturanje, povraćanje, spor ili brz rad srca.", "Moguće je i drhtanje, napadaji, pa i koma; velike količine mogu biti opasne."],
       "tell_vet": ["Što je pojeo, koliko i kada.", "Sve ostalo što je bilo u hrani, npr. u kolaču."],
       "words": "kanabis marihuana trava dzoint joint hasis thc kolac s travom brownie zapetljan omamljen tetura"
     },
@@ -726,7 +726,7 @@
       "summary": "Cannabis and food made with it can make a pet drowsy and unsteady on its feet.",
       "do": ["Call a vet now if your pet could have got cannabis."],
       "dont": ["Do not try to make your pet sick unless a vet tells you to."],
-      "how_fast": ["Signs can appear from 5 minutes to 12 hours after exposure: drowsiness, dilated pupils, wobbling, vomiting, a slow or fast heartbeat.", "Shaking, seizures and even coma are possible; large amounts can be dangerous."],
+      "how_fast": ["Signs can appear from 5\u00a0minutes to 12\u00a0hours after exposure: drowsiness, dilated pupils, wobbling, vomiting, a slow or fast heartbeat.", "Shaking, seizures and even coma are possible; large amounts can be dangerous."],
       "tell_vet": ["What your pet ate, how much and when.", "Everything else that was in the food, such as a brownie."],
       "words": "cannabis marijuana weed joint hash thc edible edibles pot brownie stoned wobbly"
     },
@@ -842,7 +842,7 @@
       "summary": "Kreme za psorijazu s vitaminom D i krema s fluorouracilom opasne su i kad ih ljubimac samo poliže.",
       "do": ["Odmah nazovi veterinara ako je ljubimac lizao ili progutao kremu za psorijazu s vitaminom D ili kremu s fluorouracilom.", "Za druge kreme, gelove i flastere nazovi veterinara i pitaj.", "Ponesi tubu ili kutiju."],
       "dont": ["Ne čekaj da se pojave znakovi."],
-      "how_fast": ["Fluorouracil: znakovi dolaze za 30 minuta do 6 sati: povraćanje, proljev, drhtanje, napadaji; može oštetiti i koštanu srž.", "Vitamin D (kalcipotriol): može izazvati teške poremećaje elektrolita i zatajenje bubrega."],
+      "how_fast": ["Fluorouracil: znakovi dolaze za 30\u00a0minuta do 6\u00a0sati: povraćanje, proljev, drhtanje, napadaji; može oštetiti i koštanu srž.", "Vitamin D (kalcipotriol): može izazvati teške poremećaje elektrolita i zatajenje bubrega."],
       "tell_vet": ["Koja je krema i koliko je mogao polizati ili pojesti."],
       "words": "krema kreme gel flaster mast krema za psorijazu kalcipotriol vitamin d fluorouracil 5 fu krema za kozu estrogen hormonska krema lidokain fentanil polizao kremu"
     },
@@ -851,7 +851,7 @@
       "summary": "Psoriasis creams with vitamin D and fluorouracil cream are dangerous even if only licked.",
       "do": ["Call a vet now if your pet licked or swallowed a vitamin D psoriasis cream or fluorouracil cream.", "For other creams, gels and patches, call a vet and ask.", "Bring the tube or the box."],
       "dont": ["Do not wait for signs."],
-      "how_fast": ["Fluorouracil: signs start within 30 minutes to 6 hours: vomiting, diarrhoea, shaking, seizures; it can also damage the bone marrow.", "Vitamin D (calcipotriol): it can cause severe electrolyte problems and kidney failure."],
+      "how_fast": ["Fluorouracil: signs start within 30\u00a0minutes to 6\u00a0hours: vomiting, diarrhoea, shaking, seizures; it can also damage the bone marrow.", "Vitamin D (calcipotriol): it can cause severe electrolyte problems and kidney failure."],
       "tell_vet": ["Which cream, and how much your pet may have licked or eaten."],
       "words": "cream creams gel patch ointment psoriasis calcipotriol calcipotriene vitamin d fluorouracil 5 fu skin cream estrogen hormone cream lidocaine fentanyl licked cream"
     },
@@ -1108,8 +1108,8 @@
     ],
     "hr": {
       "name": "Napadaj, grčevi i drhtanje",
-      "summary": "Ostani miran, makni predmete i mjeri vrijeme. Ako traje dulje od dvije minute ili nije prvi u 24 sata, odmah nazovi veterinara.",
-      "do": ["Makni ga s kauča ili kreveta na pod i ukloni predmete oko njega.", "Priguši svjetlo i drži sobu prohladnom.", "Mjeri koliko traje i, ako možeš, snimi ga mobitelom.", "Ako je kraći od dvije minute i prvi u 24 sata, nazovi veterinara kad se počne oporavljati, i ako se čini dobro."],
+      "summary": "Ostani miran, makni predmete i mjeri vrijeme. Ako traje dulje od dvije minute ili nije prvi u 24\u00a0sata, odmah nazovi veterinara.",
+      "do": ["Makni ga s kauča ili kreveta na pod i ukloni predmete oko njega.", "Priguši svjetlo i drži sobu prohladnom.", "Mjeri koliko traje i, ako možeš, snimi ga mobitelom.", "Ako je kraći od dvije minute i prvi u 24\u00a0sata, nazovi veterinara kad se počne oporavljati, i ako se čini dobro."],
       "dont": ["Ne stavljaj ruke blizu usta: vjerojatno će te ugristi.", "Ne drži ga silom.", "Ne viči, ne tresi ga i ne pokrivaj ga.", "Ne vozi ga dok napadaj traje, osim ako veterinar ne kaže."],
       "how_fast": ["Kod psa: nakon prvog napadaja, kad se oporavi, dogovori pregled što prije.", "Pas nakon napadaja može biti smeten, a ponekad i agresivan."],
       "tell_vet": ["Koliko je trajao i koliko ih je bilo.", "Snimku, ako je imaš.", "Je li mogao pojesti nešto otrovno."],
@@ -1117,8 +1117,8 @@
     },
     "en": {
       "name": "Seizures, fits and tremors",
-      "summary": "Stay calm, clear the space and time it. If it lasts more than two minutes or is not the first in 24 hours, call a vet now.",
-      "do": ["Move it from a sofa or bed to the floor and clear things away.", "Dim the lights and keep the room cool.", "Time it and, if you can, film it.", "If it was under two minutes and the first in 24 hours, call a vet once it starts to come round, even if it seems fine."],
+      "summary": "Stay calm, clear the space and time it. If it lasts more than two minutes or is not the first in 24\u00a0hours, call a vet now.",
+      "do": ["Move it from a sofa or bed to the floor and clear things away.", "Dim the lights and keep the room cool.", "Time it and, if you can, film it.", "If it was under two minutes and the first in 24\u00a0hours, call a vet once it starts to come round, even if it seems fine."],
       "dont": ["Do not put your hands near the mouth: you are likely to be bitten.", "Do not hold it down.", "Do not shout, shake it or wrap it up.", "Do not drive during the seizure unless the vet says so."],
       "how_fast": ["For a dog: after a first seizure, once it has recovered, book a vet check as soon as possible.", "Afterwards a dog may be confused, sometimes even aggressive."],
       "tell_vet": ["How long it lasted and how many there were.", "The video, if you have one.", "Whether it could have eaten something poisonous."],
@@ -1150,8 +1150,8 @@
     "sources": ["https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/medications/first-aid-for-burns"],
     "hr": {
       "name": "Opekline",
-      "summary": "Hladi opeklinu vodom najmanje 10 do 20 minuta i idi veterinaru.",
-      "do": ["Makni životinju od izvora topline.", "Hladi opeklinu tekućom ili stajaćom vodom najmanje 10 do 20 minuta.", "Kemijsku opeklinu prvo ispiri vodom.", "Ostatak tijela drži na toplom dekom koja ne dira opeklinu.", "Ako bi se opeklina na putu mogla zaprljati, labavo je pokrij prozirnom folijom za hranu."],
+      "summary": "Hladi opeklinu vodom najmanje 10 do 20\u00a0minuta i idi veterinaru.",
+      "do": ["Makni životinju od izvora topline.", "Hladi opeklinu tekućom ili stajaćom vodom najmanje 10 do 20\u00a0minuta.", "Kemijsku opeklinu prvo ispiri vodom.", "Ostatak tijela drži na toplom dekom koja ne dira opeklinu.", "Ako bi se opeklina na putu mogla zaprljati, labavo je pokrij prozirnom folijom za hranu."],
       "dont": ["Ne stavljaj kremu ni mast.", "Ne stavljaj led ni ledenu vodu."],
       "how_fast": ["Svaka opeklina treba veterinara."],
       "tell_vet": [],
@@ -1159,8 +1159,8 @@
     },
     "en": {
       "name": "Burns",
-      "summary": "Cool the burn with water for at least 10 to 20 minutes and see a vet.",
-      "do": ["Move the animal away from the heat.", "Cool the burn with running or standing water for at least 10 to 20 minutes.", "Rinse a chemical burn with water first.", "Keep the rest of the body warm with a blanket that does not touch the burn.", "If the burn could get dirty on the way, cover it loosely with cling film."],
+      "summary": "Cool the burn with water for at least 10 to 20\u00a0minutes and see a vet.",
+      "do": ["Move the animal away from the heat.", "Cool the burn with running or standing water for at least 10 to 20\u00a0minutes.", "Rinse a chemical burn with water first.", "Keep the rest of the body warm with a blanket that does not touch the burn.", "If the burn could get dirty on the way, cover it loosely with cling film."],
       "dont": ["Do not put cream or ointment on it.", "Do not use ice or iced water."],
       "how_fast": ["Every burn needs a vet."],
       "tell_vet": [],
