@@ -7,6 +7,9 @@ from django.utils import translation
 
 from reports import codes
 
+# The smallest QR code after version 1: 25 by 25 modules.
+QR_VERSION = 2
+
 
 def _first_segments(patterns, prefix=""):
     """The first fixed path segment of every route of the site, as typed."""
@@ -65,7 +68,7 @@ class CodeTests(SimpleTestCase):
         """A lower-case address needs byte mode: smaller modules that a phone misreads from afar."""
         qr = codes.qr_code("qd7jm85nwv")
         self.assertEqual(codes.qr_address("qd7jm85nwv"), "HTTPS://REPICI.HR/QD7JM85NWV")
-        self.assertEqual((qr.mode, qr.error, qr.version), ("alphanumeric", "Q", 2))
+        self.assertEqual((qr.mode, qr.error, qr.version), ("alphanumeric", "Q", QR_VERSION))
 
     def test_only_an_address_that_looks_like_a_code_gets_the_code_hint(self):
         """The 404's "no O, I or L" line helps a mistyped code and confuses anyone else."""

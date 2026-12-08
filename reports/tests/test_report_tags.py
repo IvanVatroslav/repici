@@ -8,6 +8,12 @@ from django.utils import translation
 from reports.templatetags.report_tags import ago
 
 NOW = datetime(2026, 12, 4, 18, 30, tzinfo=UTC)
+TWO_DAYS_AND_THREE_HOURS = timedelta(days=2, hours=3)
+THREE_HOURS = timedelta(hours=3)
+FIVE_HOURS = timedelta(hours=5)
+TWENTY_ONE_MINUTES = timedelta(minutes=21)
+FORTY_DAYS = timedelta(days=40)
+UNDER_A_MINUTE = timedelta(seconds=20)
 
 
 class AgoTests(SimpleTestCase):
@@ -16,16 +22,16 @@ class AgoTests(SimpleTestCase):
 
     def test_only_the_largest_unit_is_said(self):
         """ "Prije 2 dana", never "prije 2 dana, 3 sata": the exact time follows it."""
-        self.assertEqual(ago(NOW - timedelta(days=2, hours=3), NOW), "prije 2\xa0dana")
+        self.assertEqual(ago(NOW - TWO_DAYS_AND_THREE_HOURS, NOW), "prije 2\xa0dana")
 
     def test_the_unit_is_in_the_genitive_and_agrees_with_its_number(self):
         """ "Prije" takes the genitive: "1 sata", "3 sata", "5 sati", "21 minute"."""
         cases = {
             timedelta(hours=1): "prije 1\xa0sata",
-            timedelta(hours=3): "prije 3\xa0sata",
-            timedelta(hours=5): "prije 5\xa0sati",
-            timedelta(minutes=21): "prije 21\xa0minute",
-            timedelta(days=40): "prije 1\xa0mjeseca",
+            THREE_HOURS: "prije 3\xa0sata",
+            FIVE_HOURS: "prije 5\xa0sati",
+            TWENTY_ONE_MINUTES: "prije 21\xa0minute",
+            FORTY_DAYS: "prije 1\xa0mjeseca",
         }
         for delta, text in cases.items():
             with self.subTest(delta=delta):
@@ -33,4 +39,4 @@ class AgoTests(SimpleTestCase):
 
     def test_under_a_minute_is_just_now(self):
         """Never "prije 0 minuta" right after posting."""
-        self.assertEqual(ago(NOW - timedelta(seconds=20), NOW), "upravo sada")
+        self.assertEqual(ago(NOW - UNDER_A_MINUTE, NOW), "upravo sada")

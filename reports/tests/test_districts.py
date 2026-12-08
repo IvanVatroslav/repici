@@ -4,6 +4,9 @@ from django.test import SimpleTestCase, override_settings
 
 from reports import districts, geo
 
+GRID_METRES = 150
+REPEATS = 3
+
 OFFICIAL_NAMES = [
     "Brezovica",
     "Črnomerec",
@@ -76,10 +79,10 @@ class DistrictNameTests(SimpleTestCase):
         lng, lat = shared[len(shared) // 2]
         point = geo.make_point(lat, lng)
         self.assertTrue(south.shape.covers(point) and north.shape.covers(point))
-        for _ in range(3):
+        for _ in range(REPEATS):
             self.assertEqual(district_at(lat, lng), "Trešnjevka - jug")
 
-    @override_settings(PUBLIC_GRID_METERS=150)
+    @override_settings(PUBLIC_GRID_METERS=GRID_METRES)
     def test_a_pin_and_its_public_point_can_lie_in_different_districts(self):
         """Why the district must come from the public point: here the pin's own
         district would tell which side of the railway the animal's home is on."""

@@ -8,6 +8,7 @@ from django.test import SimpleTestCase
 from reports.models import Report, Status, hidden_since_ended
 
 NOW = datetime(2026, 12, 4, 12, 0, tzinfo=UTC)
+A_MONTH = timedelta(days=30)
 
 
 class EffectiveStatusTests(SimpleTestCase):
@@ -35,7 +36,7 @@ class EffectiveStatusTests(SimpleTestCase):
         """ "Home" must not turn into "expired", and a hidden report must stay hidden."""
         for status in (Status.RESOLVED, Status.HIDDEN, Status.REVIEW):
             with self.subTest(status=status):
-                report = Report(status=status, expires_at=NOW - timedelta(days=30))
+                report = Report(status=status, expires_at=NOW - A_MONTH)
                 self.assertEqual(report.effective_status, status)
 
 

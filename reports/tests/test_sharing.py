@@ -18,6 +18,14 @@ T1 = (
 LONG_NAME = "Čupko Ćiro Đurđević od Šalate, Ksaverske ceste i Mlinova sa žutom"  # 65 characters
 LONG_AREA = "Kod Cvjetnog placa, iza tržnice, pored stare pekare, Trešnjevka - sjever"
 
+HUGE_NAME = LONG_NAME * 3
+MANY_COLOURS = ["Siva"] * 12
+# The caption's lines: the warning that the link cannot be tapped, then the address.
+TAP_WARNING_LINE = 2
+ADDRESS_LINE = 3
+EXPIRED_AT = datetime(2027, 2, 3, 9, 0, tzinfo=UTC)
+CUT_LENGTH = 10
+
 
 @override_settings(SITE_URL="https://repici.example", TIME_ZONE="Europe/Zagreb")
 class ShareTextTests(SimpleTestCase):
@@ -45,12 +53,12 @@ class ShareTextTests(SimpleTestCase):
         """A long name or area must be shortened, never the link at the end."""
         long = replace(ACTIVE_LOST_CAT, name=LONG_NAME, area_name=LONG_AREA)
         text = sharing.viber_text(long)
-        self.assertLessEqual(len(text), 200)
+        self.assertLessEqual(len(text), sharing.VIBER_LIMIT)
         self.assertTrue(text.endswith(f"javite se: {SHORT}"), text)
         self.assertIn("…", text)
-        huge_name = replace(ACTIVE_LOST_CAT, name=LONG_NAME * 3, area_name=LONG_AREA)
+        huge_name = replace(ACTIVE_LOST_CAT, name=HUGE_NAME, area_name=LONG_AREA)
         text = sharing.viber_text(huge_name)
-        self.assertLessEqual(len(text), 200)
+        self.assertLessEqual(len(text), sharing.VIBER_LIMIT)
         self.assertTrue(text.endswith(f"javite se: {SHORT}"), text)
 
     def test_the_group_text_is_lines_with_the_ask_and_the_link(self):
@@ -69,9 +77,9 @@ class ShareTextTests(SimpleTestCase):
         """A link in an Instagram caption cannot be tapped: people must be able to type it."""
         caption = sharing.caption_text(ACTIVE_LOST_CAT)
         lines = caption.split("\n")
-        self.assertEqual(lines[3], "repici.example/ABC234")
+        self.assertEqual(lines[ADDRESS_LINE], "repici.example/ABC234")
         self.assertNotIn("https://", caption)
-        self.assertIn("ne može dodirnuti", lines[2])
+        self.assertIn("ne može dodirnuti", lines[TAP_WARNING_LINE])
         self.assertEqual(lines[-1], "#nestalamacka #zagreb #tresnjevka")
 
     def test_a_male_dog_gets_masculine_words(self):
@@ -136,7 +144,7 @@ class EnglishShareTextTests(SimpleTestCase):
     def test_the_english_caption_keeps_the_one_address_to_type(self):
         """Printed and typed addresses never carry a prefix (D4): one address to remember."""
         lines = sharing.caption_text(self.cat).split("\n")
-        self.assertEqual(lines[3], "repici.example/ABC234")
+        self.assertEqual(lines[ADDRESS_LINE], "repici.example/ABC234")
         self.assertEqual(sharing.share_context(self.cat)["typed_address"], "repici.example/ABC234")
 
     def test_a_dog_has_no_croatian_gender_in_english(self):
@@ -161,15 +169,19 @@ class PreviewTests(SimpleTestCase):
     def test_titles_stay_under_60_and_descriptions_under_110(self):
         """Previews cut longer text wherever they like, also in the middle of the name."""
         long = replace(
-            ACTIVE_LOST_CAT, name=LONG_NAME, area_name=LONG_AREA, colour_labels=["Siva"] * 12
+            ACTIVE_LOST_CAT, name=LONG_NAME, area_name=LONG_AREA, colour_labels=MANY_COLOURS
         )
         for report in (
             long,
             replace(long, status="resolved", outcome="home"),
             replace(long, status="expired"),
         ):
-            self.assertLessEqual(len(sharing.preview_title(report)), 60, report.status)
-            self.assertLessEqual(len(sharing.preview_description(report)), 110, report.status)
+            self.assertLessEqual(
+                len(sharing.preview_title(report)), sharing.TITLE_LIMIT, report.status
+            )
+            self.assertLessEqual(
+                len(sharing.preview_description(report)), sharing.DESCRIPTION_LIMIT, report.status
+            )
         self.assertTrue(
             sharing.preview_title(long).startswith("Nestala mačka Čupko Ćiro Đurđević od")
         )
@@ -216,9 +228,7 @@ class PreviewTests(SimpleTestCase):
 
     def test_an_expired_report_says_so_with_the_date(self):
         """An expired report may be stale; the preview must not look like a fresh alarm."""
-        expired = replace(
-            ACTIVE_LOST_CAT, status="expired", expires_at=datetime(2027, 2, 3, 9, 0, tzinfo=UTC)
-        )
+        expired = replace(ACTIVE_LOST_CAT, status="expired", expires_at=EXPIRED_AT)
         self.assertEqual(
             sharing.preview_title(expired), "Istekao oglas: nestala mačka Mrvica · Trešnjevka"
         )
@@ -254,8 +264,8 @@ class PreviewTests(SimpleTestCase):
 
     def test_cut_drops_punctuation_before_the_ellipsis(self):
         """ "Trešnjevka,…" looks broken; the cut ends on a word."""
-        self.assertEqual(sharing.cut("Jarun, Trešnjevka - jug", 10), "Jarun…")
-        self.assertEqual(sharing.cut("kratko", 10), "kratko")
+        self.assertEqual(sharing.cut("Jarun, Trešnjevka - jug", CUT_LENGTH), "Jarun…")
+        self.assertEqual(sharing.cut("kratko", CUT_LENGTH), "kratko")
 
 
 @override_settings(SITE_URL="https://repici.example", TIME_ZONE="Europe/Zagreb")

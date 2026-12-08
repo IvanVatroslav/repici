@@ -7,11 +7,13 @@ from django.contrib.gis.geos import Point
 from django.test import SimpleTestCase, override_settings
 from django.utils import timezone
 
+from reports.geo import WGS84_SRID
 from reports.models import Report
 from reports.public import PublicPhone, PublicPhoto, PublicReport, poster_url, to_public
 
 IBAN = "HR1210010051863000160"
 FUNDRAISER = "https://www.gofundme.com/f/pomoc-za-mrvicu"
+STILL_RUNNING_FOR = timedelta(days=30)
 
 ACTIVE_LOST_CAT = PublicReport(
     public_id="abc234defg",
@@ -77,7 +79,9 @@ class MapDataTests(SimpleTestCase):
     def test_geojson_coordinates_are_longitude_first(self):
         """GeoJSON is (longitude, latitude); swapped, every marker leaves Croatia."""
         geometry = ACTIVE_LOST_CAT.as_geojson_feature()["geometry"]
-        self.assertEqual(geometry, {"type": "Point", "coordinates": [15.981498, 45.814544]})
+        self.assertEqual(
+            geometry, {"type": "Point", "coordinates": [ACTIVE_LOST_CAT.lng, ACTIVE_LOST_CAT.lat]}
+        )
 
     def test_a_report_without_a_photo_has_no_thumbnail(self):
         """A sighting may have no photo; the map popup then shows none instead of failing."""
@@ -130,10 +134,10 @@ def _report(status: str) -> Report:
         species="cat",
         status=status,
         name="Mrvica",
-        event_at=datetime(2026, 12, 4, 8, 30, tzinfo=UTC),
-        public_location=Point(15.981498, 45.814544, srid=4326),
-        created_at=datetime(2026, 12, 4, 9, 0, tzinfo=UTC),
-        expires_at=timezone.now() + timedelta(days=30),
+        event_at=ACTIVE_LOST_CAT.event_at,
+        public_location=Point(ACTIVE_LOST_CAT.lng, ACTIVE_LOST_CAT.lat, srid=WGS84_SRID),
+        created_at=ACTIVE_LOST_CAT.created_at,
+        expires_at=timezone.now() + STILL_RUNNING_FOR,
     )
     report._prefetched_objects_cache = {"photos": []}
     return report

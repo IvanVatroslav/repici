@@ -13,6 +13,10 @@ HOME = {
     "hidden_at": None,
     "address_confirmed": True,
 }
+HIDDEN_AT = datetime(2026, 12, 1, tzinfo=UTC)
+THRESHOLD = 5
+FIRST_OF_DECEMBER = date(2026, 12, 1)
+LAST_OF_DECEMBER = date(2026, 12, 31)
 
 
 class CountsAsHomeTests(SimpleTestCase):
@@ -26,8 +30,7 @@ class CountsAsHomeTests(SimpleTestCase):
 
     def test_a_report_moderation_ever_hid_does_not_count(self):
         """A fake report put back later must not lift the number."""
-        hidden = datetime(2026, 12, 1, tzinfo=UTC)
-        self.assertFalse(counts_as_home(**{**HOME, "hidden_at": hidden}))
+        self.assertFalse(counts_as_home(**{**HOME, "hidden_at": HIDDEN_AT}))
 
     def test_only_the_home_outcome_of_a_resolved_report_counts(self):
         """ "Closed" says nothing about the animal; active, expired or checked is no ending."""
@@ -44,9 +47,9 @@ class CountsAsHomeTests(SimpleTestCase):
 class ShownTests(SimpleTestCase):
     def test_the_number_shows_from_the_threshold_on(self):
         """The first days must not print "1 pet is back home"."""
-        self.assertIsNone(shown(4, 5))
-        self.assertEqual(shown(5, 5), 5)
+        self.assertIsNone(shown(THRESHOLD - 1, THRESHOLD))
+        self.assertEqual(shown(THRESHOLD, THRESHOLD), THRESHOLD)
 
     def test_the_month_is_its_first_day(self):
         """Every day of a month lands in the same tally row."""
-        self.assertEqual(month_of(date(2026, 12, 31)), date(2026, 12, 1))
+        self.assertEqual(month_of(LAST_OF_DECEMBER), FIRST_OF_DECEMBER)

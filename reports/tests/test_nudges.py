@@ -5,13 +5,15 @@ from unittest import mock
 
 from django.test import SimpleTestCase, override_settings
 
+from core.dates import SECONDS_PER_DAY
 from core.links import sign
 from reports import nudges
 
-DAY = 24 * 3600
+MAX_AGE_DAYS = 60
+OLD_RUN = 2
 
 
-@override_settings(NUDGE_LINK_MAX_AGE_DAYS=60)
+@override_settings(NUDGE_LINK_MAX_AGE_DAYS=MAX_AGE_DAYS)
 class ActionTokenTests(SimpleTestCase):
     def test_a_token_does_its_own_action_on_its_own_report(self):
         """The link in the email must work, or the reminder is useless."""
@@ -42,8 +44,10 @@ class ActionTokenTests(SimpleTestCase):
 
     def test_a_token_from_an_earlier_run_is_dead(self):
         """After a reactivation or fresh links, an old "home" link must not end the report again."""
-        token = nudges.action_token("abc123", nudges.RESOLVE, 2)
-        self.assertEqual(nudges.check_action_token(token, "abc123", nudges.RESOLVE, 3), nudges.DEAD)
+        token = nudges.action_token("abc123", nudges.RESOLVE, OLD_RUN)
+        self.assertEqual(
+            nudges.check_action_token(token, "abc123", nudges.RESOLVE, OLD_RUN + 1), nudges.DEAD
+        )
 
     def test_a_token_without_a_run_is_dead(self):
         """A link signed before runs existed must not count as run 0 and outlive a reactivation."""
@@ -54,11 +58,15 @@ class ActionTokenTests(SimpleTestCase):
         """An unused link from a forgotten email must not work for ever (the owner's 60 days)."""
         token = nudges.action_token("abc123", nudges.EXTEND, 0)
         now = time.time()
-        with mock.patch("django.core.signing.time.time", return_value=now + 59 * DAY):
+        with mock.patch(
+            "django.core.signing.time.time", return_value=now + (MAX_AGE_DAYS - 1) * SECONDS_PER_DAY
+        ):
             self.assertEqual(
                 nudges.check_action_token(token, "abc123", nudges.EXTEND, 0), nudges.VALID
             )
-        with mock.patch("django.core.signing.time.time", return_value=now + 61 * DAY):
+        with mock.patch(
+            "django.core.signing.time.time", return_value=now + (MAX_AGE_DAYS + 1) * SECONDS_PER_DAY
+        ):
             self.assertEqual(
                 nudges.check_action_token(token, "abc123", nudges.EXTEND, 0), nudges.DEAD
             )
