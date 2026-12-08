@@ -6318,8 +6318,8 @@ msgstr "Samo za osoblje: popis pokazuje i nacrte. Posjetitelji ih ne vide."
 msgid "Has it already eaten something dangerous?"
 msgstr "Je li već pojeo nešto opasno?"
 
-msgid "What would you like to know? For example: can a cat have tuna"
-msgstr "Što te zanima? Na primjer: smije li mačka tunu"
+msgid "What would you like to know? For example: can a cat have tuna?"
+msgstr "Što te zanima? Na primjer: smije li mačka jesti tunu?"
 
 msgid "Everything in the guide is listed below."
 msgstr "Sve što imamo popisano je ispod."

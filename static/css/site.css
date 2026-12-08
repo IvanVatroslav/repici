@@ -1229,6 +1229,8 @@ ul.errorlist { list-style: none; padding-left: 0; margin: var(--inner-4) 0; }
 .call-first .call-first-aid { margin-top: var(--space-16); }
 .aid-vet-first { margin-top: var(--space-16); }
 .aid-vet-first > p { margin: 0 0 var(--space-16); }
+/* The tile's padding alone below its last line, as above its heading. */
+.aid-vet-first > :last-child { margin-bottom: 0; }
 .aid-rules { margin: var(--space-16) 0 0; padding-left: var(--list-indent); font-weight: var(--weight-bold); color: var(--head); }
 .aid-search { margin: var(--space-24) 0 0; }
 .aid-search-label { display: block; font-weight: var(--weight-medium); margin: 0 0 var(--label-gap); }
@@ -1263,7 +1265,10 @@ ul.errorlist { list-style: none; padding-left: 0; margin: var(--inner-4) 0; }
 .aid-list { padding-left: var(--list-indent); max-width: var(--width-reading); }
 .aid-list li { margin: var(--space-8) 0; }
 .aid-sources { padding-left: var(--list-indent); }
-.aid-sources a { display: inline-flex; align-items: center; min-height: var(--tap); overflow-wrap: anywhere; }
+/* Every source keeps 12px above and below its words, so a source that
+   wraps to two lines stands as far from its neighbours as a one-line one
+   (a one-line source is the tap height). */
+.aid-sources a { display: inline-flex; align-items: center; min-height: var(--tap); padding: var(--inner-12) 0; overflow-wrap: anywhere; }
 .aid-read, .aid-not-treatment { color: var(--muted); font-size: var(--font-size-14); line-height: var(--line-height-14); max-width: var(--width-reading); }
 .aid-not-treatment { margin-top: var(--space-32); padding-top: var(--space-16); border-top: var(--border-1) solid var(--line); max-width: none; }
 /* Under the list the last row's rule already closes it: one rule, not two. */

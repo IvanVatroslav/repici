@@ -7,7 +7,7 @@
 {% if has_first_aid %}<p class="aid-other aid-other-first">{% translate "Has it already eaten something dangerous?" %} <a href="{% url 'firstaid:list' %}">{% translate "First aid and poisons" %}</a></p>{% endif %}
 {# One plain GET form: the search and the animal. A chip shows its result at once (js/filter-chips.js); without JavaScript the "Search" button sends both. js/first-aid-search.js refreshes #aid-results as you type. The search covers first aid too. #}
 <form method="get" action="{% url 'firstaid:guide_list' %}" class="aid-search" role="search" id="aid-search" data-submit-on-type="{{ animal_parameter }}">
-  <label class="aid-search-label" for="aid-q">{% translate "What would you like to know? For example: can a cat have tuna" %}</label>
+  <label class="aid-search-label" for="aid-q">{% translate "What would you like to know? For example: can a cat have tuna?" %}</label>
   <div class="aid-search-row">
     <input type="search" id="aid-q" name="q" value="{{ query }}" maxlength="{{ query_max_length }}" autocomplete="off" spellcheck="false">
     <button type="submit" class="button">{% translate "Search" %}</button>
