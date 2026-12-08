@@ -11,6 +11,7 @@ from firstaid.loading import first_aid_entry_from, guide_entry_from
 from .test_search import GUIDE_SAMPLE
 
 CHECKED_ON = "2026-12-01"
+CHECKED_ON_DATE = date(2026, 12, 1)
 
 
 def guide_record(**changes) -> dict:
@@ -50,7 +51,7 @@ class LoadingTests(SimpleTestCase):
         draft = guide_entry_from(guide_record())
         self.assertEqual(
             [(e.is_published, e.sources_checked_on, e.vet_read_on) for e in (checked, draft)],
-            [(True, date(2026, 12, 1), None), (False, None, None)],
+            [(True, CHECKED_ON_DATE, None), (False, None, None)],
         )
 
     def test_an_unknown_field_is_refused(self):
@@ -94,6 +95,6 @@ class PublishingRuleTests(SimpleTestCase):
         """A vet's date alone, or a source check alone, lets a complete entry be published."""
         by_sources = guide_entry_from(guide_record(sources_checked_on=CHECKED_ON))
         by_vet = guide_entry_from(guide_record())
-        by_vet.vet_read_on = date(2026, 12, 1)
+        by_vet.vet_read_on = CHECKED_ON_DATE
         by_vet.is_published = True
         self.assertEqual([entry.clean() for entry in (by_sources, by_vet)], [None, None])

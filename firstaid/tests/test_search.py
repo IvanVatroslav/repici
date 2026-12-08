@@ -19,6 +19,8 @@ from firstaid.public import to_document
 from firstaid.search import AID, GUIDE, fold, rank, read_query, word_match
 
 GUIDE_SAMPLE = Path(__file__).resolve().parent / "data" / "guide-sample.json"
+# A phrase may find its entry anywhere among the first three results.
+NEAR_THE_TOP = 3
 
 
 def documents(language: str):
@@ -159,9 +161,9 @@ class SearchTableTests(SimpleTestCase):
         failures = []
         for phrase, slug, place in rows:
             found = slugs(rank(phrase, docs))
-            wanted = found[:1] if place == "first" else found[:3]
+            wanted = found[:1] if place == "first" else found[:NEAR_THE_TOP]
             if slug not in wanted:
-                failures.append(f"{phrase!r}: wanted {slug} {place}, got {found[:3]}")
+                failures.append(f"{phrase!r}: wanted {slug} {place}, got {found[:NEAR_THE_TOP]}")
         self.assertEqual(failures, [])
 
     def test_croatian_phrases_find_their_entry(self):
@@ -175,7 +177,7 @@ class SearchTableTests(SimpleTestCase):
     def test_both_parts_lead_with_what_the_phrase_asks(self):
         """ "Ate it" leads with first aid, "may it have it" with the guide, in both languages."""
         failures = [
-            f"{phrase!r}: wanted {wanted}, got {rank(phrase, docs)[:3]}"
+            f"{phrase!r}: wanted {wanted}, got {rank(phrase, docs)[:NEAR_THE_TOP]}"
             for rows, docs in ((BOTH_CROATIAN, BOTH_HR), (BOTH_ENGLISH, BOTH_EN))
             for phrase, wanted in rows
             if rank(phrase, docs)[:1] != [wanted]
