@@ -1322,3 +1322,17 @@ with no distance uses 5 km, and a photo's GPS without its N/S or E/W
 tag is taken as north and east. Some app modules landed in the commit
 "test: name the numbers inside the layout page scripts", because two
 builders committed in one checkout at the same moment.
+
+8 December 2026, first-aid source links in English. The whole BDD run
+failed `english.feature:45`: since the source labels became the host and
+the address's last part, a Croatian source on an English page showed
+Croatian words outside any `lang="hr"` element
+(`zakon.hr/…/zakon-o-zaštiti-životinja`). `firstaid.public.Source` now
+has a `language`, "hr" for a host under `.hr` (no source records its
+own language) and None otherwise, and `_sources.html` writes it as
+`lang` on the link. Run once each: `make bdd
+BDD_ARGS="features/english.feature"` (3 scenarios passed) and `make bdd
+BDD_ARGS="features/firstaid.feature"` (28 passed); `make test` passed
+(588 tests); ruff check and format check passed on `firstaid/public.py`.
+No unit test was added (none tests `source()`); the whole suite was not
+rerun, and the comments were shortened after the BDD runs.

@@ -989,6 +989,8 @@ footer and the privacy page); `FIRST_AID_VISIBLE` switches both parts.
   (`pdsa.org.uk/…/first-aid-for-burns`, `cats.org.uk/poisoning`;
   `firstaid.public.source`), so two pages of one site differ;
   `test_drafts.py` checks that no draft lists two that read the same.
+  No source records its language, so a link to a host under `.hr` is
+  marked `lang="hr"` (its words are Croatian on an English page too).
 - **The staff's view of drafts.** A browser signed in to the admin with
   the view permission on entries (`firstaid.view_firstaidentry` or `firstaid.view_guideentry`; asked only
   when the request carries a session cookie, so a visitor's page never
