@@ -1449,3 +1449,20 @@ firstaid_layout 148 passed; the new layout scenario passed; `make test`
 (601), `make check`, ruff check and format passed; `make bdd-tour` passed
 (10) and its form, manage, privacy and guide screenshots were looked at:
 no line ends with "e-". Not seen: a real phone.
+
+The "cannot be pressed twice" scenarios no longer lose the button's state
+(8 December 2026). The cause was in the step, not the app: `posting_steps.py`
+read the sent button in a 50 ms timer on the page that sent the form, and
+when the next page arrived first (a warm app answers the contact form
+within 50 ms) the browser dropped that page and its timer, so nothing was
+recorded ("The button was None"). The watcher now records the button from a
+`MutationObserver` the moment `submit-once.js` changes it, on the sending
+page, so the result depends only on the app. A route holding the POST was
+tried and dropped: `page.evaluate` inside a sync route handler deadlocks
+while the click waits for that navigation. Seen: the old step failed 5 of 5
+and the new one passed 5 of 5 against an instant response in a standalone
+Playwright script; the old step failed the same way in the suite with its
+timer raised; the new one failed with `submit-once.js` not disabling the
+button. `features/contact.feature` passed 79 of 79 three times in a row;
+the posting scenario "cannot be pressed twice" passed once; ruff check and
+format passed.
