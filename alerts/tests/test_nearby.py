@@ -7,7 +7,14 @@ from types import SimpleNamespace
 from django.test import SimpleTestCase
 
 from alerts.links import nearby_stop_token, nearby_stop_token_ok, unsubscribe_token
-from alerts.nearby import FindFacts, LostFacts, capped_due, count_sent, should_hear
+from alerts.nearby import (
+    DAILY_WINDOW,
+    FindFacts,
+    LostFacts,
+    capped_due,
+    count_sent,
+    should_hear,
+)
 
 LOSS = datetime(2026, 12, 1, 18, 0, tzinfo=UTC)
 DAYS_BEFORE = 7
@@ -89,26 +96,31 @@ class ShouldHearTests(SimpleTestCase):
 
 
 NOW = datetime(2026, 12, 4, 12, 0, tzinfo=UTC)
+DAILY_LIMIT = 3
+WINDOW_OPENED_AGO = timedelta(hours=3)
+WINDOW_ENDED_AGO = timedelta(hours=30)
 
 
 class CappedDueTests(SimpleTestCase):
     def test_below_the_limit_the_email_goes_when_due(self):
         """The cap must not delay the first few emails of a day."""
-        self.assertEqual(capped_due(NOW, NOW - timedelta(hours=3), 2, 3), NOW)
+        self.assertEqual(
+            capped_due(NOW, NOW - WINDOW_OPENED_AGO, DAILY_LIMIT - 1, DAILY_LIMIT), NOW
+        )
 
     def test_without_a_window_the_email_goes_when_due(self):
         """The very first email opens the window; nothing to wait for."""
-        self.assertEqual(capped_due(NOW, None, 0, 3), NOW)
+        self.assertEqual(capped_due(NOW, None, 0, DAILY_LIMIT), NOW)
 
     def test_at_the_limit_the_email_waits_for_the_window_to_end(self):
         """A spammer posting fake finds gets the owner no more than the cap per day."""
-        started = NOW - timedelta(hours=3)
-        self.assertEqual(capped_due(NOW, started, 3, 3), started + timedelta(hours=24))
+        started = NOW - WINDOW_OPENED_AGO
+        self.assertEqual(capped_due(NOW, started, DAILY_LIMIT, DAILY_LIMIT), started + DAILY_WINDOW)
 
     def test_a_later_due_time_is_kept(self):
         """The cap only ever delays."""
-        started = NOW - timedelta(hours=30)
-        self.assertEqual(capped_due(NOW, started, 3, 3), NOW)
+        started = NOW - WINDOW_ENDED_AGO
+        self.assertEqual(capped_due(NOW, started, DAILY_LIMIT, DAILY_LIMIT), NOW)
 
 
 class CountSentTests(SimpleTestCase):
@@ -119,14 +131,15 @@ class CountSentTests(SimpleTestCase):
 
     def test_an_email_inside_the_window_counts_on(self):
         """Without counting, the daily cap would never apply."""
-        subscription = self._subscription(NOW - timedelta(hours=1), 1)
+        sent_before = 1
+        subscription = self._subscription(NOW - timedelta(hours=1), sent_before)
         count_sent(subscription, NOW)
-        self.assertEqual(subscription.sent_in_window, 2)
+        self.assertEqual(subscription.sent_in_window, sent_before + 1)
         self.assertEqual(subscription.window_started_at, NOW - timedelta(hours=1))
 
     def test_an_email_after_the_window_opens_a_new_one(self):
         """Without a fresh window the cap would block the emails for good."""
-        subscription = self._subscription(NOW - timedelta(hours=24), 3)
+        subscription = self._subscription(NOW - DAILY_WINDOW, DAILY_LIMIT)
         count_sent(subscription, NOW)
         self.assertEqual((subscription.window_started_at, subscription.sent_in_window), (NOW, 1))
 
