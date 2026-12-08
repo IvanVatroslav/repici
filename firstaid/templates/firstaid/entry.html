@@ -5,8 +5,9 @@
 {% if staff_band %}{% translate "Staff only: a draft. No vet has read this. Visitors do not see this page." as draft_line %}{% translate "First aid is switched off for visitors." as off_line %}{% include "firstaid/_staff_band.html" %}{% endif %}
 <p class="aid-back"><a href="{% url 'firstaid:list' %}">{% translate "First aid and poisons" %}</a></p>
 <h1>{{ entry.name }}</h1>
-<p class="aid-meta"><span class="chip {{ entry.chip_class }}">{{ entry.chip_label }}</span> <span class="aid-animal">{{ entry.animal_label }}</span></p>
-<p class="aid-advice">{{ entry.urgency_advice }}</p>
+{# A prevention entry has no urgency: no chip and no advice. #}
+<p class="aid-meta">{% if entry.chip_label %}<span class="chip {{ entry.chip_class }}">{{ entry.chip_label }}</span> {% endif %}<span class="aid-animal">{{ entry.animal_label }}</span></p>
+{% if entry.urgency_advice %}<p class="aid-advice">{{ entry.urgency_advice }}</p>{% endif %}
 <p class="lead">{{ entry.summary }}</p>
 {% include "firstaid/_vet_first.html" %}
 <h2>{% translate "Do" %}</h2>

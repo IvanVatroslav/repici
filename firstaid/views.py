@@ -9,7 +9,7 @@ page with nothing on it is never shown. Nothing typed into the search is
 stored: the phrase lives only in the address (docs/ARCHITECTURE.md, "First aid").
 
 The search on either list answers from both parts, each result marked by
-its chip (an urgency or a verdict).
+its chip (an urgency or a verdict; a prevention entry has none).
 
 Staff (the admin's view permission on entries) see both lists and every
 entry whatever FIRST_AID_VISIBLE says, drafts included, under the staff

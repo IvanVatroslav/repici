@@ -215,6 +215,13 @@ def step_entry_marks(context, urgency, animal, title):
     assert order[-1].strip() == title and urgency in order[0], f"The page's order is {order}"
 
 
+@then("the entry shows no urgency, neither as a chip nor as a sentence")
+def step_entry_no_urgency(context):
+    p = page(context, "he")
+    expect(p.locator(".aid-meta .aid-animal")).to_have_count(1)
+    expect(p.locator(".aid-urgency, .aid-advice")).to_have_count(0)
+
+
 @then("the entry has the parts {names}, in this order")
 def step_entry_parts(context, names):
     p = page(context, "he")
@@ -508,6 +515,13 @@ def step_row_not_marked(context, name, chip):
     row = _row(page(context, "he"), name)
     expect(row.locator(".aid-draft")).to_have_count(0)
     assert chip not in row.inner_text(), f"The row {name!r} says {chip!r}"
+
+
+@then('the row "{name:Q}" shows no urgency')
+def step_row_no_urgency(context, name):
+    row = _row(page(context, "he"), name)
+    expect(row.locator(".aid-animal")).to_have_count(1)
+    expect(row.locator(".aid-urgency")).to_have_count(0)
 
 
 @then('the first entry found is the draft "{name:Q}"')

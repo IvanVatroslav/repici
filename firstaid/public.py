@@ -55,6 +55,8 @@ KIND_ORDER = (Kind.POISON, Kind.EMERGENCY, Kind.FOUND_INJURED, Kind.PREVENTION)
 VERDICT_ORDER = (Verdict.NEVER, Verdict.CAREFUL, Verdict.FINE)
 # The chip in lists and under an entry's title: one or two words of one
 # pattern, so the chips line up (the admin keeps the model's longer labels).
+# A prevention entry has none: it says what to do before anything has
+# happened, so no urgency is true of it.
 URGENCY_CHIP = {
     Urgency.VET_NOW: _("Vet now"),
     Urgency.VET_TODAY: _("Vet today"),
@@ -173,8 +175,9 @@ class PublicEntry:
     animal: str
     animal_label: str
     urgency: str
-    urgency_label: str
-    urgency_advice: str
+    # None for a prevention entry, which shows no urgency.
+    urgency_label: str | None
+    urgency_advice: str | None
     name: str
     summary: str
     do: tuple[str, ...]
@@ -193,7 +196,7 @@ class PublicEntry:
         return reverse("firstaid:detail", args=[self.slug])
 
     @property
-    def chip_label(self) -> str:
+    def chip_label(self) -> str | None:
         return self.urgency_label
 
     @property
@@ -235,6 +238,7 @@ class PublicGuideEntry:
 
 
 def to_public(entry: FirstAidEntry, language: str) -> PublicEntry:
+    has_urgency = entry.kind != Kind.PREVENTION
     return PublicEntry(
         slug=entry.slug,
         kind=entry.kind,
@@ -242,8 +246,8 @@ def to_public(entry: FirstAidEntry, language: str) -> PublicEntry:
         animal=entry.animal,
         animal_label=str(entry.get_animal_display()),
         urgency=entry.urgency,
-        urgency_label=str(URGENCY_CHIP[entry.urgency]),
-        urgency_advice=str(URGENCY_ADVICE[entry.urgency]),
+        urgency_label=str(URGENCY_CHIP[entry.urgency]) if has_urgency else None,
+        urgency_advice=str(URGENCY_ADVICE[entry.urgency]) if has_urgency else None,
         name=entry.text("name", language).strip(),
         summary=entry.text("summary", language).strip(),
         do=tuple(lines(entry.text("do", language))),

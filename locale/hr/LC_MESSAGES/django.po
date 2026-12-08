@@ -5813,6 +5813,13 @@ msgstr "životinja"
 msgid "how urgent"
 msgstr "koliko je hitno"
 
+msgid ""
+"Not shown on prevention entries: they say what to do before anything has "
+"happened."
+msgstr ""
+"Ne prikazuje se na unosima prevencije: oni govore što učiniti prije nego što "
+"se išta dogodi."
+
 msgid "name (Croatian)"
 msgstr "naziv (hrvatski)"
 

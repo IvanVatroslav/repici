@@ -950,7 +950,9 @@ footer and the privacy page); `FIRST_AID_VISIBLE` switches both parts.
 
 - **Data.** `FirstAidEntry`, kept in the admin: `slug` (the address), kind
   (poison, injury or illness, a found injured animal, prevention), animal
-  (cat, dog, both), urgency (vet now, call a vet today, watch), and per
+  (cat, dog, both), urgency (vet now, call a vet today, watch; never shown
+  on a prevention entry, which says what to do before anything has
+  happened, so no urgency is true of it), and per
   language (`_hr`, `_en`) the name, one summary line, "do", "do not", "how
   fast", "bring or tell the vet" (plain text, one item per line, escaped
   like any template text) and "words people type" (searched, never shown).
@@ -1064,12 +1066,13 @@ footer and the privacy page); `FIRST_AID_VISIBLE` switches both parts.
   (`places/templates/places/_nearest.html`). Then the three rules, then the search form (GET, `?q=`), the kinds as plain jump
   links in one wrapping line, and the entries as rows of one shape (the
   name; the animal and the urgency chip in fixed columns, under the name on
-  a phone, at the right from 48rem). Within a kind, and in every list of
-  names in both parts (the guide's verdicts, the guide entries a first-aid
-  entry names, a tie among search results), names sort by
-  `firstaid.public.name_order`: the Croatian alphabet in Croatian (č and ć
-  after c, dž and đ after d, lj after l, nj after n, š after s, ž after z),
-  plainly in English with a leading "A", "An" or "The" left out. The chip is one of three short labels
+  a phone, at the right from 48rem; a prevention entry has no chip). Names
+  sort by `firstaid.public.name_order` within a kind, and so in every list
+  of names in both parts (the guide's verdicts, the guide entries a
+  first-aid entry names, a tie among search results). In Croatian that is
+  the Croatian alphabet (č and ć after c, dž and đ after d, lj after l, nj
+  after n, š after s, ž after z); in English it is plain, with a leading
+  "A", "An" or "The" left out. The chip is one of three short labels
   of one width per language (`firstaid.public.URGENCY_CHIP`: "Odmah
   veterinaru", "Veterinaru danas", "Prati stanje"; "Vet now", "Vet today",
   "Watch closely"); the admin keeps the model's longer labels. Everything
@@ -1079,7 +1082,8 @@ footer and the privacy page); `FIRST_AID_VISIBLE` switches both parts.
   address while you type, swaps `#aid-results`, replaces the address and
   puts the count in the polite `#aid-status`; without it the button opens
   the page. `/prva-pomoc/<slug>/` (`firstaid:detail`): urgency and animal,
-  the urgency as a sentence (`URGENCY_ADVICE`), the summary, the same tile without the rules, "Učini", "Nemoj", "Koliko
+  the urgency as a sentence (`URGENCY_ADVICE`; a prevention entry has
+  neither), the summary, the same tile without the rules, "Učini", "Nemoj", "Koliko
   brzo", "Ponesi ili reci veterinaru", "Izvori" (each address as its host and last path part,
   `rel="noopener noreferrer nofollow"`), "read by a vet on" through
   `core/dates.py`, and the line that this is first aid, not treatment.

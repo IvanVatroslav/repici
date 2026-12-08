@@ -299,7 +299,7 @@ backlog, not here.
   `firstaid/` as `GuideEntry` beside `FirstAidEntry` (one abstract base,
   `CuratedText`) rather than in a new app. One search answers from both,
   because a person does not know which part holds the answer; the chip on
-  each result (urgency or verdict) says which. A phrase that says the pet
+  each result (urgency or verdict; a prevention entry has none) says which. A phrase that says the pet
   already ate it favours first aid, one that asks whether it may have it
   favours the guide (`firstaid/search.py`). The two lists link to each
   other once: the guide above its search ("Je li već pojeo nešto

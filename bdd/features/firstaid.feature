@@ -229,6 +229,14 @@ Feature: First aid and poisons
     And the page says "Prvo nazovi veterinara"
     And the list has the entries "Čokolada, kava i kofein" and "Krpelj"
 
+  Scenario: A prevention entry shows no urgency
+    # It says what to do before anything has happened.
+    Given the first-aid entry "dobre-namjere" is published as compared with its sources
+    When Marko opens the first-aid list
+    Then the row "Što šteti i kad je iz dobre namjere" shows no urgency
+    When Marko opens the first-aid entry "dobre-namjere"
+    Then the entry shows no urgency, neither as a chip nor as a sentence
+
   Scenario: An entry shows what to do, its sources and when a vet read it
     Given a vet has read and published the first-aid entry "cokolada"
     When Marko opens the first-aid entry "cokolada"

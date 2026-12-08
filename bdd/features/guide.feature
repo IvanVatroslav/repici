@@ -123,7 +123,7 @@ Feature: What's safe and what isn't
     Given the guide's test entries are published as compared with their sources
     And all the first-aid drafts are published as compared with their sources
     When Marko searches the guide list for "pas povraća"
-    Then the entries found are "Napuhan trbuh i pas pokušava povratiti" and "Što šteti, i kad je iz dobre namjere"
+    Then the entries found are "Napuhan trbuh i pas pokušava povratiti" and "Što šteti i kad je iz dobre namjere"
 
   Scenario: "cat not breathing" does not find a food through a word that only looks alike ("eating")
     Given the guide's test entries are published as compared with their sources

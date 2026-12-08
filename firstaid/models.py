@@ -228,7 +228,12 @@ class FirstAidEntry(CuratedText):
     kind = models.CharField(_("kind"), max_length=KIND_MAX_LENGTH, choices=Kind.choices)
     animal = models.CharField(_("animal"), max_length=ANIMAL_MAX_LENGTH, choices=Animal.choices)
     urgency = models.CharField(
-        _("how urgent"), max_length=URGENCY_MAX_LENGTH, choices=Urgency.choices
+        _("how urgent"),
+        max_length=URGENCY_MAX_LENGTH,
+        choices=Urgency.choices,
+        help_text=_(
+            "Not shown on prevention entries: they say what to do before anything has happened."
+        ),
     )
 
     name_hr = models.CharField(_("name (Croatian)"), max_length=NAME_MAX_LENGTH, blank=True)
