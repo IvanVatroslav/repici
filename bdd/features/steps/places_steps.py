@@ -1042,10 +1042,11 @@ ACTION_ROWS = """async () => {
   await document.fonts.ready;
   return [...document.querySelectorAll('main .place-actions')].map(row =>
     [...row.querySelectorAll('.button')].map(b => {
+      const ROUNDING_PX = 0.5;
       const r = b.getBoundingClientRect();
       const first = row.querySelector('.button').getBoundingClientRect();
       return {left: r.left, top: r.top, width: r.width, bottom: r.bottom,
-              below: r.top - first.top, fits: b.scrollWidth <= b.clientWidth + 0.5};
+              below: r.top - first.top, fits: b.scrollWidth <= b.clientWidth + ROUNDING_PX};
     }));
 }"""
 
@@ -1160,13 +1161,16 @@ def step_focus_on_denied(context):
 
 
 ROW_TARGETS = """() => [...document.querySelectorAll('main .county-links li')].map(li => {
+  // Points this far inside the row's corners must all be its link.
+  const INSET_PX = 2;
   li.scrollIntoView({block: 'center'});
   const r = li.getBoundingClientRect();
   const a = li.querySelector('a');
   const hit = (x, y) => a.contains(document.elementFromPoint(x, y));
   return {name: a.textContent, height: r.height,
-          whole: hit(r.right - 2, r.top + 2) && hit(r.right - 2, r.bottom - 2)
-                 && hit(r.left + 2, r.bottom - 2)};
+          whole: hit(r.right - INSET_PX, r.top + INSET_PX)
+                 && hit(r.right - INSET_PX, r.bottom - INSET_PX)
+                 && hit(r.left + INSET_PX, r.bottom - INSET_PX)};
 })"""
 
 

@@ -474,11 +474,15 @@ def step_map_short(context, pixels):
 
 # Where the button that sent a form said what it was doing, read after the
 # next page has loaded (the same tab keeps its sessionStorage).
-WATCH_BUTTON = """() => window.addEventListener('submit', event => setTimeout(() => {
-  const button = event.submitter || event.target.querySelector('button[type=submit]');
-  sessionStorage.setItem('bdd-sent-button',
-    JSON.stringify({disabled: button.disabled, text: button.textContent.trim()}));
-}, 50))"""
+WATCH_BUTTON = """() => {
+  // Read just after the form's own submit handler has run.
+  const AFTER_SUBMIT_MS = 50;
+  window.addEventListener('submit', event => setTimeout(() => {
+    const button = event.submitter || event.target.querySelector('button[type=submit]');
+    sessionStorage.setItem('bdd-sent-button',
+      JSON.stringify({disabled: button.disabled, text: button.textContent.trim()}));
+  }, AFTER_SUBMIT_MS));
+}"""
 
 
 @when("{who:Person} keeps an eye on the button that sends the form")

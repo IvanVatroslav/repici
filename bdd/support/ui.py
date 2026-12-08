@@ -394,10 +394,14 @@ TINT = "rgb(243, 238, 251)"
 def lavender_tiles(page: Page) -> list[str]:
     """The texts of the lavender tiles in the page's main part (not its pills)."""
     return page.locator("main").evaluate(
-        """(main, tint) => [...main.querySelectorAll('*')]
-            .filter(el => getComputedStyle(el).backgroundColor === tint
-                && parseFloat(getComputedStyle(el).borderTopLeftRadius) < 100)
-            .map(el => el.innerText)""",
+        """(main, tint) => {
+            // Pills are rounder than this; tiles are not.
+            const PILL_RADIUS_PX = 100;
+            return [...main.querySelectorAll('*')]
+              .filter(el => getComputedStyle(el).backgroundColor === tint
+                && parseFloat(getComputedStyle(el).borderTopLeftRadius) < PILL_RADIUS_PX)
+              .map(el => el.innerText);
+        }""",
         TINT,
     )
 

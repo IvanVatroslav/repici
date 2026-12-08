@@ -100,12 +100,17 @@ def step_focus_choice(context, who, label):
 # drawn, differ in colour from what it is drawn on, and not be cut off by
 # any box around it that hides what overflows.
 RING_CHECK = """() => {
+  // A focus ring is at least 2 px wide; a box may be off by rounding.
+  const MIN_RING_PX = 2;
+  const ROUNDING_PX = 0.5;
+  const WHITE = 'rgb(255, 255, 255)';
+  const SHOWN_HTML_CHARS = 120;
   const focused = document.activeElement;
   const hasRing = el => { const s = getComputedStyle(el);
-    return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2; };
+    return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= MIN_RING_PX; };
   const label = focused.closest('label');
   const el = hasRing(focused) ? focused : (label && hasRing(label) ? label : null);
-  if (!el) return 'no focus ring on ' + focused.outerHTML.slice(0, 120);
+  if (!el) return 'no focus ring on ' + focused.outerHTML.slice(0, SHOWN_HTML_CHARS);
   const s = getComputedStyle(el);
   const offset = parseFloat(s.outlineOffset);
   let surface = offset >= 0 ? el.parentElement : el;
@@ -113,7 +118,7 @@ RING_CHECK = """() => {
   while (surface && getComputedStyle(surface).backgroundColor === clear) {
     surface = surface.parentElement;
   }
-  const behind = surface ? getComputedStyle(surface).backgroundColor : 'rgb(255, 255, 255)';
+  const behind = surface ? getComputedStyle(surface).backgroundColor : WHITE;
   if (behind === s.outlineColor) return 'the ring has the colour of what is behind it: ' + behind;
   const grow = parseFloat(s.outlineWidth) + Math.max(0, offset);
   const r = el.getBoundingClientRect();
@@ -121,8 +126,8 @@ RING_CHECK = """() => {
     const o = getComputedStyle(a);
     if (o.overflowX === 'visible' && o.overflowY === 'visible') continue;
     const q = a.getBoundingClientRect();
-    if (r.left - grow < q.left - 0.5 || r.top - grow < q.top - 0.5 ||
-        r.right + grow > q.right + 0.5 || r.bottom + grow > q.bottom + 0.5)
+    if (r.left - grow < q.left - ROUNDING_PX || r.top - grow < q.top - ROUNDING_PX ||
+        r.right + grow > q.right + ROUNDING_PX || r.bottom + grow > q.bottom + ROUNDING_PX)
       return 'the ring is cut off by ' + a.tagName + '.' + a.className;
   }
   return 'ok';
