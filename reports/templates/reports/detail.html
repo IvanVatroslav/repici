@@ -40,7 +40,7 @@
 {% include "reports/_status_band.html" %}
 {% if just_posted and report.status == "active" %}{% include "reports/_share.html" with public_id=report.public_id first=True lead=True %}{% endif %}
 {# One reading order for every width: photos, the facts, the contact, the rest. On a desk (site.css) the photos and the contact form the left column. #}
-<article class="report-detail{% if report.photos and not report.is_dead %} has-photos{% endif %}">
+<article class="report-detail{% if report.photos and not report.is_dead %} has-photos{% endif %}{% if is_owner %} owner-view{% endif %}">
   {% if report.photos %}
   {# An animal no longer alive: the photos stay folded until the visitor presses, with no script; lazy, so a closed fold loads none. #}
   {% if report.is_dead %}<details class="photo-fold" id="photo-fold">

@@ -1527,6 +1527,9 @@ ul.errorlist { list-style: none; padding-left: 0; margin: var(--inner-4) 0; }
   .footer-links a { min-height: var(--footer-link-desk); }
   .footer-write { padding-block: var(--space-8); }
   .button-large { width: auto; padding-left: var(--button-large-pad-x); padding-right: var(--button-large-pad-x); }
+  /* A conversation has no share block to line up with: its outlined actions
+     take their own width, so none is wider than the filled "Pošalji". */
+  .thread-actions .button { width: auto; }
   /* From a tablet up the photos are a grid a mouse can reach, not a strip
      with no scrollbar: the first photo wide, the rest two to a row. */
   .has-photos .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); overflow: visible; border-radius: 0; }
@@ -1589,6 +1592,10 @@ ul.errorlist { list-style: none; padding-left: 0; margin: var(--inner-4) 0; }
   .has-photos .detail-main, .has-photos .detail-more { float: right; clear: right; width: calc(var(--detail-words-width) - var(--space-48)); }
   .has-photos .detail-head { margin-top: 0; }
   .has-photos .detail-contact { margin-top: var(--space-32); }
+  /* The owner gets a short "Poruke" instead of the form: the facts, the
+     place and sharing follow it on the left, so neither column stands empty
+     beside the search plan. */
+  .has-photos.owner-view .detail-more { float: left; clear: left; width: var(--detail-photos-width); }
 }
 
 @media (prefers-reduced-motion: reduce) { /* the visitor asked for less motion */

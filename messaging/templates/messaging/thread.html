@@ -82,13 +82,13 @@
   <input type="hidden" name="action" value="reply">
   {% include "reports/_field.html" with field=reply_form.body %}
   {% include "messaging/_photo_field.html" with field=reply_form.photo %}
-  <p><button type="submit" class="button button-primary">{% translate "Send" %}</button></p>
+  <p><button type="submit" class="button button-primary button-large">{% translate "Send" %}</button></p>
 </form>
 {% else %}
 <p class="notice">{% if thread.closed_by == "admin" %}{% translate "A moderator closed this conversation. No new messages can be sent." %}{% else %}{% translate "This conversation is closed. No new messages can be sent." %}{% endif %}</p>
 {% endif %}
 
-<ul class="actions">
+<ul class="actions thread-actions">
   {% if thread.can_resolve %}
   <li><form method="post">{% csrf_token %}<input type="hidden" name="action" value="resolve">
     <button type="submit" class="button">{% translate "Mark the report as resolved" %}</button>
