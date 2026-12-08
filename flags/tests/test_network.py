@@ -3,8 +3,7 @@
 from django.test import SimpleTestCase, override_settings
 
 from flags.network import network_key
-
-SHA256_HEX_LENGTH = 64
+from reports.models import SHA256_HEX_LENGTH
 
 
 class NetworkKeyTests(SimpleTestCase):

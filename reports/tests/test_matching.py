@@ -5,10 +5,9 @@ from datetime import UTC, datetime, timedelta
 from django.test import SimpleTestCase
 
 from reports import matching
-from reports.models import Photo, Report
+from reports.models import SHA256_HEX_LENGTH, Photo, Report
 
 NOON = datetime(2026, 12, 4, 12, 0, tzinfo=UTC)
-SHA256_HEX_LENGTH = 64
 HALF = 0.5
 QUARTER = 0.25
 # colours 0.5, sex 1.0, size 0.5, collar 0.5
