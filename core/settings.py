@@ -80,6 +80,10 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
+    # Inside CommonMiddleware, so the page's length is counted after the
+    # word is wrapped; outside the rest, so their pages (a 429, a 403) are
+    # wrapped too (core/no_break.py).
+    "core.no_break.NoBreakEmailMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",

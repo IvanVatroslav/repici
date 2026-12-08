@@ -719,6 +719,8 @@ main > .narrow, .report-form, .narrow-form { max-width: var(--width-column); }
 .card-title { margin: 0; overflow-wrap: anywhere; }
 .card-meta { margin: var(--inner-4) 0 0; font-size: var(--font-size-12); line-height: var(--line-height-12); color: var(--muted); }
 .card-area { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Words that must not break; also every "e-mail" in a page's text, wrapped
+   on the server so a phone never breaks it at its hyphen (core/no_break.py). */
 .nowrap { white-space: nowrap; }
 /* Every date, on a card or not ("prije 2 sata · 4. 12. u 19:11", with a
    message's author or a count before it, templates/_when.html): each part
